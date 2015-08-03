@@ -1,0 +1,1306 @@
+!_TAG_FILE_FORMAT	2	/extended format; --format=1 will not append ;" to lines/
+!_TAG_FILE_SORTED	1	/0=unsorted, 1=sorted, 2=foldcase/
+!_TAG_PROGRAM_AUTHOR	Darren Hiebert	/dhiebert@users.sourceforge.net/
+!_TAG_PROGRAM_NAME	Exuberant Ctags	//
+!_TAG_PROGRAM_URL	http://ctags.sourceforge.net	/official site/
+!_TAG_PROGRAM_VERSION	5.8	//
+10	autogen/reorder_header.F90	/^     10 continue$/;"	l	subroutine:alg513	file:
+10	build/manual_reordering/reorder_frontend.F90	/^     10 continue$/;"	l	subroutine:alg513	file:
+100	autogen/reorder_header.F90	/^    100 d = b$/;"	l	subroutine:alg513	file:
+100	build/manual_reordering/reorder_frontend.F90	/^    100 d = b$/;"	l	subroutine:alg513	file:
+100	tensor_algebra_dil.F90	/^100     close(DIL_TMP_FILE1)$/;"	l	function:dil_will_malloc_succeed	file:
+110	autogen/reorder_header.F90	/^    110 a(i1+1) = b$/;"	l	subroutine:alg513	file:
+110	build/manual_reordering/reorder_frontend.F90	/^    110 a(i1+1) = b$/;"	l	subroutine:alg513	file:
+120	autogen/reorder_header.F90	/^    120 iok = 0$/;"	l	subroutine:alg513	file:
+120	build/manual_reordering/reorder_frontend.F90	/^    120 iok = 0$/;"	l	subroutine:alg513	file:
+130	autogen/reorder_header.F90	/^    130 n1 = n - 1$/;"	l	subroutine:alg513	file:
+130	build/manual_reordering/reorder_frontend.F90	/^    130 n1 = n - 1$/;"	l	subroutine:alg513	file:
+140	autogen/reorder_header.F90	/^    140   continue$/;"	l	subroutine:alg513	file:
+140	build/manual_reordering/reorder_frontend.F90	/^    140   continue$/;"	l	subroutine:alg513	file:
+150	autogen/reorder_header.F90	/^    150 continue$/;"	l	subroutine:alg513	file:
+150	build/manual_reordering/reorder_frontend.F90	/^    150 continue$/;"	l	subroutine:alg513	file:
+160	autogen/reorder_header.F90	/^    160 iok = i$/;"	l	subroutine:alg513	file:
+160	build/manual_reordering/reorder_frontend.F90	/^    160 iok = i$/;"	l	subroutine:alg513	file:
+170	autogen/reorder_header.F90	/^    170 return$/;"	l	subroutine:alg513	file:
+170	build/manual_reordering/reorder_frontend.F90	/^    170 return$/;"	l	subroutine:alg513	file:
+180	autogen/reorder_header.F90	/^    180 iok = -1$/;"	l	subroutine:alg513	file:
+180	build/manual_reordering/reorder_frontend.F90	/^    180 iok = -1$/;"	l	subroutine:alg513	file:
+190	autogen/reorder_header.F90	/^    190 iok = -2$/;"	l	subroutine:alg513	file:
+190	build/manual_reordering/reorder_frontend.F90	/^    190 iok = -2$/;"	l	subroutine:alg513	file:
+20	autogen/reorder_header.F90	/^     20 ir0 = mod(ir2,ir1)$/;"	l	subroutine:alg513	file:
+20	build/manual_reordering/reorder_frontend.F90	/^     20 ir0 = mod(ir2,ir1)$/;"	l	subroutine:alg513	file:
+200	tensor_algebra_dil.F90	/^200      close(DIL_TMP_FILE1)$/;"	l	function:dil_will_malloc_succeed	file:
+30	autogen/reorder_header.F90	/^     30 i = 1$/;"	l	subroutine:alg513	file:
+30	build/manual_reordering/reorder_frontend.F90	/^     30 i = 1$/;"	l	subroutine:alg513	file:
+40	autogen/reorder_header.F90	/^     40 max = k - i$/;"	l	subroutine:alg513	file:
+40	build/manual_reordering/reorder_frontend.F90	/^     40 max = k - i$/;"	l	subroutine:alg513	file:
+50	autogen/reorder_header.F90	/^     50 i2 = m*i1 - k*(i1\/n)$/;"	l	subroutine:alg513	file:
+50	build/manual_reordering/reorder_frontend.F90	/^     50 i2 = m*i1 - k*(i1\/n)$/;"	l	subroutine:alg513	file:
+60	autogen/reorder_header.F90	/^     60 if (i2<=i .or. i2>=max) go to 70$/;"	l	subroutine:alg513	file:
+60	build/manual_reordering/reorder_frontend.F90	/^     60 if (i2<=i .or. i2>=max) go to 70$/;"	l	subroutine:alg513	file:
+70	autogen/reorder_header.F90	/^     70 if (i2\/=i) go to 40$/;"	l	subroutine:alg513	file:
+70	build/manual_reordering/reorder_frontend.F90	/^     70 if (i2\/=i) go to 40$/;"	l	subroutine:alg513	file:
+80	autogen/reorder_header.F90	/^     80 i1 = i$/;"	l	subroutine:alg513	file:
+80	build/manual_reordering/reorder_frontend.F90	/^     80 i1 = i$/;"	l	subroutine:alg513	file:
+888	tensor_algebra_dil.F90	/^888     if(VERBOSE) write(CONS_OUT,'("#ERROR(tensor_algebra_dil::dil_will_malloc_succeed): unable to open \/proc\/meminfo!")')$/;"	l	function:dil_will_malloc_succeed	file:
+90	autogen/reorder_header.F90	/^     90 i2 = m*i1 - k*(i1\/n)$/;"	l	subroutine:alg513	file:
+90	build/manual_reordering/reorder_frontend.F90	/^     90 i2 = m*i1 - k*(i1\/n)$/;"	l	subroutine:alg513	file:
+999	tensor_algebra_dil.F90	/^999     call dil_debug_to_file_finish()$/;"	l	subroutine:dil_test	file:
+999	tensor_algebra_dil.F90	/^999     if(VERBOSE) write(CONS_OUT,'("#ERROR(tensor_algebra_dil::dil_will_malloc_succeed): unable to open \/proc\/buddyinfo!")')$/;"	l	function:dil_will_malloc_succeed	file:
+ARCHITECTURE_ID	new/CMakeFiles/3.2.3/CompilerIdC/CMakeCCompilerId.c	/^#  define ARCHITECTURE_ID /;"	d	file:
+ARCHITECTURE_ID	new/CMakeFiles/3.2.3/CompilerIdCXX/CMakeCXXCompilerId.cpp	/^#  define ARCHITECTURE_ID /;"	d	file:
+AT_ALL_ACCESS	tensor_parameters.F90	/^   integer(kind=tensor_standard_int),parameter :: AT_ALL_ACCESS /;"	v	module:tensor_parameters_and_counters
+AT_MASTER_ACCESS	tensor_parameters.F90	/^   integer(kind=tensor_standard_int),parameter :: AT_MASTER_ACCESS /;"	v	module:tensor_parameters_and_counters
+AT_NO_PDM_ACCESS	tensor_parameters.F90	/^   integer(kind=tensor_standard_int),parameter :: AT_NO_PDM_ACCESS /;"	v	module:tensor_parameters_and_counters
+ArraysCreated	tensor_interface.F90	/^  integer(kind=long) :: ArraysCreated /;"	v	module:tensor_interface_module
+ArraysDestroyed	tensor_interface.F90	/^  integer(kind=long) :: ArraysDestroyed /;"	v	module:tensor_interface_module
+BS_2D	tensor_parameters.F90	/^   integer,parameter :: BS_2D /;"	v	module:tensor_parameters_and_counters
+BS_3D	tensor_parameters.F90	/^   integer,parameter :: BS_3D /;"	v	module:tensor_parameters_and_counters
+BS_4D	tensor_parameters.F90	/^   integer,parameter :: BS_4D /;"	v	module:tensor_parameters_and_counters
+CMAKE_BINARY_DIR	build/Makefile	/^CMAKE_BINARY_DIR = \/Users\/hubi\/PhD\/tensor_lib\/src\/build$/;"	m
+CMAKE_BINARY_DIR	new/Makefile	/^CMAKE_BINARY_DIR = \/Users\/hubi\/PhD\/tensor_lib\/new$/;"	m
+CMAKE_COMMAND	build/Makefile	/^CMAKE_COMMAND = \/usr\/local\/Cellar\/cmake\/3.2.3\/bin\/cmake$/;"	m
+CMAKE_COMMAND	new/Makefile	/^CMAKE_COMMAND = \/usr\/local\/Cellar\/cmake\/3.2.3\/bin\/cmake$/;"	m
+CMAKE_SOURCE_DIR	build/Makefile	/^CMAKE_SOURCE_DIR = \/Users\/hubi\/PhD\/tensor_lib\/src$/;"	m
+CMAKE_SOURCE_DIR	new/Makefile	/^CMAKE_SOURCE_DIR = \/Users\/hubi\/PhD\/tensor_lib$/;"	m
+CMakeFortranCompilerId	build/CMakeFiles/3.2.3/CompilerIdFortran/CMakeFortranCompilerId.F	/^      PROGRAM CMakeFortranCompilerId$/;"	p
+COMPILER_ID	new/CMakeFiles/3.2.3/CompilerIdC/CMakeCCompilerId.c	/^# define COMPILER_ID /;"	d	file:
+COMPILER_ID	new/CMakeFiles/3.2.3/CompilerIdCXX/CMakeCXXCompilerId.cpp	/^# define COMPILER_ID /;"	d	file:
+COMPILER_VERSION_MAJOR	new/CMakeFiles/3.2.3/CompilerIdC/CMakeCCompilerId.c	/^#  define COMPILER_VERSION_MAJOR /;"	d	file:
+COMPILER_VERSION_MAJOR	new/CMakeFiles/3.2.3/CompilerIdC/CMakeCCompilerId.c	/^# define COMPILER_VERSION_MAJOR /;"	d	file:
+COMPILER_VERSION_MAJOR	new/CMakeFiles/3.2.3/CompilerIdCXX/CMakeCXXCompilerId.cpp	/^#  define COMPILER_VERSION_MAJOR /;"	d	file:
+COMPILER_VERSION_MAJOR	new/CMakeFiles/3.2.3/CompilerIdCXX/CMakeCXXCompilerId.cpp	/^# define COMPILER_VERSION_MAJOR /;"	d	file:
+COMPILER_VERSION_MINOR	new/CMakeFiles/3.2.3/CompilerIdC/CMakeCCompilerId.c	/^#  define COMPILER_VERSION_MINOR /;"	d	file:
+COMPILER_VERSION_MINOR	new/CMakeFiles/3.2.3/CompilerIdC/CMakeCCompilerId.c	/^# define COMPILER_VERSION_MINOR /;"	d	file:
+COMPILER_VERSION_MINOR	new/CMakeFiles/3.2.3/CompilerIdCXX/CMakeCXXCompilerId.cpp	/^#  define COMPILER_VERSION_MINOR /;"	d	file:
+COMPILER_VERSION_MINOR	new/CMakeFiles/3.2.3/CompilerIdCXX/CMakeCXXCompilerId.cpp	/^# define COMPILER_VERSION_MINOR /;"	d	file:
+COMPILER_VERSION_PATCH	new/CMakeFiles/3.2.3/CompilerIdC/CMakeCCompilerId.c	/^#   define COMPILER_VERSION_PATCH /;"	d	file:
+COMPILER_VERSION_PATCH	new/CMakeFiles/3.2.3/CompilerIdC/CMakeCCompilerId.c	/^#  define COMPILER_VERSION_PATCH /;"	d	file:
+COMPILER_VERSION_PATCH	new/CMakeFiles/3.2.3/CompilerIdC/CMakeCCompilerId.c	/^# define COMPILER_VERSION_PATCH /;"	d	file:
+COMPILER_VERSION_PATCH	new/CMakeFiles/3.2.3/CompilerIdCXX/CMakeCXXCompilerId.cpp	/^#   define COMPILER_VERSION_PATCH /;"	d	file:
+COMPILER_VERSION_PATCH	new/CMakeFiles/3.2.3/CompilerIdCXX/CMakeCXXCompilerId.cpp	/^#  define COMPILER_VERSION_PATCH /;"	d	file:
+COMPILER_VERSION_PATCH	new/CMakeFiles/3.2.3/CompilerIdCXX/CMakeCXXCompilerId.cpp	/^# define COMPILER_VERSION_PATCH /;"	d	file:
+COMPILER_VERSION_TWEAK	new/CMakeFiles/3.2.3/CompilerIdC/CMakeCCompilerId.c	/^#  define COMPILER_VERSION_TWEAK /;"	d	file:
+COMPILER_VERSION_TWEAK	new/CMakeFiles/3.2.3/CompilerIdC/CMakeCCompilerId.c	/^# define COMPILER_VERSION_TWEAK /;"	d	file:
+COMPILER_VERSION_TWEAK	new/CMakeFiles/3.2.3/CompilerIdCXX/CMakeCXXCompilerId.cpp	/^#  define COMPILER_VERSION_TWEAK /;"	d	file:
+COMPILER_VERSION_TWEAK	new/CMakeFiles/3.2.3/CompilerIdCXX/CMakeCXXCompilerId.cpp	/^# define COMPILER_VERSION_TWEAK /;"	d	file:
+CreatedPDMArrays	tensor_interface.F90	/^  integer(kind=long) :: CreatedPDMArrays /;"	v	module:tensor_interface_module
+DEC	new/CMakeFiles/3.2.3/CompilerIdC/CMakeCCompilerId.c	/^#define DEC(/;"	d	file:
+DEC	new/CMakeFiles/3.2.3/CompilerIdCXX/CMakeCXXCompilerId.cpp	/^#define DEC(/;"	d	file:
+DEFAULT_TDIM	tensor_parameters.F90	/^   integer,parameter :: DEFAULT_TDIM /;"	v	module:tensor_parameters_and_counters
+DestroyedPDMArrays	tensor_interface.F90	/^  integer(kind=long) :: DestroyedPDMArrays /;"	v	module:tensor_interface_module
+EQUALS	build/Makefile	/^EQUALS = =$/;"	m
+EQUALS	new/Makefile	/^EQUALS = =$/;"	m
+HEX	new/CMakeFiles/3.2.3/CompilerIdC/CMakeCCompilerId.c	/^#define HEX(/;"	d	file:
+HEX	new/CMakeFiles/3.2.3/CompilerIdCXX/CMakeCXXCompilerId.cpp	/^#define HEX(/;"	d	file:
+HMULSUB	lspdm_tensor_operations.F90	/^  subroutine HMULSUB(/;"	s
+ID_VOID_MAIN	new/CMakeFiles/3.2.3/CompilerIdC/CMakeCCompilerId.c	/^# define ID_VOID_MAIN$/;"	d	file:
+JOB_ADD_PAR	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_ADD_PAR /;"	v
+JOB_CHANGE_ACCESS_TYPE	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_CHANGE_ACCESS_TYPE /;"	v
+JOB_CP_ARR	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_CP_ARR /;"	v
+JOB_DATA2TILED_DIST	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_DATA2TILED_DIST /;"	v
+JOB_DDOT_PAR	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_DDOT_PAR /;"	v
+JOB_DMUL_PAR	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_DMUL_PAR /;"	v
+JOB_FREE_TENSOR_PDM	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_FREE_TENSOR_PDM /;"	v
+JOB_FREE_TENSOR_STD	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_FREE_TENSOR_STD /;"	v
+JOB_GET_CC_ENERGY	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_GET_CC_ENERGY /;"	v
+JOB_GET_COMBINEDT1T2_1	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_GET_COMBINEDT1T2_1 /;"	v
+JOB_GET_COMBINEDT1T2_2	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_GET_COMBINEDT1T2_2 /;"	v
+JOB_GET_FRAG_CC_ENERGY	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_GET_FRAG_CC_ENERGY /;"	v
+JOB_GET_MP2_ENERGY	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_GET_MP2_ENERGY /;"	v
+JOB_GET_MP2_ST_GUESS	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_GET_MP2_ST_GUESS /;"	v
+JOB_GET_NORM_REPLICATED	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_GET_NORM_REPLICATED /;"	v
+JOB_GET_NRM2_TILED	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_GET_NRM2_TILED /;"	v
+JOB_GET_RPA_ENERGY	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_GET_RPA_ENERGY /;"	v
+JOB_GET_SOS_ENERGY	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_GET_SOS_ENERGY /;"	v
+JOB_GET_TILE_SEND	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_GET_TILE_SEND /;"	v
+JOB_HMUL_PAR	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_HMUL_PAR /;"	v
+JOB_INIT_TENSOR_REPLICATED	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_INIT_TENSOR_REPLICATED /;"	v
+JOB_INIT_TENSOR_TILED	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_INIT_TENSOR_TILED /;"	v
+JOB_LSPDM_FREE_GLOBAL_BUFFER	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_LSPDM_FREE_GLOBAL_BUFFER /;"	v
+JOB_LSPDM_INIT_GLOBAL_BUFFER	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_LSPDM_INIT_GLOBAL_BUFFER /;"	v
+JOB_PREC_DOUBLES_PAR	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_PREC_DOUBLES_PAR /;"	v
+JOB_PRINT_MEM_INFO1	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_PRINT_MEM_INFO1 /;"	v
+JOB_PRINT_MEM_INFO2	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_PRINT_MEM_INFO2 /;"	v
+JOB_PRINT_TI_NRM	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_PRINT_TI_NRM /;"	v
+JOB_SET_TENSOR_ALWAYS_SYNC_TRUE	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_SET_TENSOR_ALWAYS_SYNC_TRUE /;"	v
+JOB_SET_TENSOR_BACKEND_TRUE	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_SET_TENSOR_BACKEND_TRUE /;"	v
+JOB_SET_TENSOR_DEBUG_TRUE	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_SET_TENSOR_DEBUG_TRUE /;"	v
+JOB_SET_TENSOR_SEG_LENGTH	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_SET_TENSOR_SEG_LENGTH /;"	v
+JOB_SYNC_REPLICATED	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_SYNC_REPLICATED /;"	v
+JOB_TENSOR_CONTRACT_BDENSE	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_TENSOR_CONTRACT_BDENSE /;"	v
+JOB_TENSOR_CONTRACT_SIMPLE	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_TENSOR_CONTRACT_SIMPLE /;"	v
+JOB_TENSOR_EXTRACT_ODECNP	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_TENSOR_EXTRACT_ODECNP /;"	v
+JOB_TENSOR_EXTRACT_OEOS	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_TENSOR_EXTRACT_OEOS /;"	v
+JOB_TENSOR_EXTRACT_VDECNP	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_TENSOR_EXTRACT_VDECNP /;"	v
+JOB_TENSOR_EXTRACT_VEOS	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_TENSOR_EXTRACT_VEOS /;"	v
+JOB_TENSOR_SCALE	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_TENSOR_SCALE /;"	v
+JOB_TENSOR_ZERO	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_TENSOR_ZERO /;"	v
+JOB_TEST_FRAMEWORK	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_TEST_FRAMEWORK /;"	v
+JOB_tensor_rand	lspdm_tensor_operations.F90	/^  integer,parameter :: JOB_tensor_rand /;"	v
+PLATFORM_ID	new/CMakeFiles/3.2.3/CompilerIdC/CMakeCCompilerId.c	/^#  define PLATFORM_ID /;"	d	file:
+PLATFORM_ID	new/CMakeFiles/3.2.3/CompilerIdC/CMakeCCompilerId.c	/^# define PLATFORM_ID /;"	d	file:
+PLATFORM_ID	new/CMakeFiles/3.2.3/CompilerIdCXX/CMakeCXXCompilerId.cpp	/^#  define PLATFORM_ID /;"	d	file:
+PLATFORM_ID	new/CMakeFiles/3.2.3/CompilerIdCXX/CMakeCXXCompilerId.cpp	/^# define PLATFORM_ID /;"	d	file:
+RM	build/Makefile	/^RM = \/usr\/local\/Cellar\/cmake\/3.2.3\/bin\/cmake -E remove -f$/;"	m
+RM	new/Makefile	/^RM = \/usr\/local\/Cellar\/cmake\/3.2.3\/bin\/cmake -E remove -f$/;"	m
+SHELL	build/Makefile	/^SHELL = \/bin\/sh$/;"	m
+SHELL	new/Makefile	/^SHELL = \/bin\/sh$/;"	m
+SIMULATE_ID	new/CMakeFiles/3.2.3/CompilerIdC/CMakeCCompilerId.c	/^#  define SIMULATE_ID /;"	d	file:
+SIMULATE_ID	new/CMakeFiles/3.2.3/CompilerIdCXX/CMakeCXXCompilerId.cpp	/^#  define SIMULATE_ID /;"	d	file:
+SIMULATE_VERSION_MAJOR	new/CMakeFiles/3.2.3/CompilerIdC/CMakeCCompilerId.c	/^#  define SIMULATE_VERSION_MAJOR /;"	d	file:
+SIMULATE_VERSION_MAJOR	new/CMakeFiles/3.2.3/CompilerIdCXX/CMakeCXXCompilerId.cpp	/^#  define SIMULATE_VERSION_MAJOR /;"	d	file:
+SIMULATE_VERSION_MINOR	new/CMakeFiles/3.2.3/CompilerIdC/CMakeCCompilerId.c	/^#  define SIMULATE_VERSION_MINOR /;"	d	file:
+SIMULATE_VERSION_MINOR	new/CMakeFiles/3.2.3/CompilerIdCXX/CMakeCXXCompilerId.cpp	/^#  define SIMULATE_VERSION_MINOR /;"	d	file:
+SUFFIXES	build/Makefile	/^SUFFIXES =$/;"	m
+SUFFIXES	new/Makefile	/^SUFFIXES =$/;"	m
+TENSOR_MPI_MSG_LEN	tensor_parameters.F90	/^   integer(kind=tensor_standard_int) :: TENSOR_MPI_MSG_LEN /;"	v	module:tensor_parameters_and_counters
+TENSOR_MSG_LEN	tensor_parameters.F90	/^   integer,parameter :: TENSOR_MSG_LEN /;"	v	module:tensor_parameters_and_counters
+TENSOR_SLAVES_TO_SLAVE_ROUTINE	tensor_parameters.F90	/^   integer ::           TENSOR_SLAVES_TO_SLAVE_ROUTINE /;"	v	module:tensor_parameters_and_counters
+TENSOR_SLAVES_TO_SLAVE_ROUTINE_STD	tensor_parameters.F90	/^   integer,parameter :: TENSOR_SLAVES_TO_SLAVE_ROUTINE_STD /;"	v	module:tensor_parameters_and_counters
+TESTJOB_OVERALL_STRUCT	tensor_tester.F90	/^  integer, parameter :: TESTJOB_OVERALL_STRUCT /;"	v	module:tensor_tester_module
+TT_DENSE	tensor_parameters.F90	/^   integer(kind=tensor_standard_int), parameter :: TT_DENSE /;"	v	module:tensor_parameters_and_counters
+TT_REPLICATED	tensor_parameters.F90	/^   integer(kind=tensor_standard_int), parameter :: TT_REPLICATED /;"	v	module:tensor_parameters_and_counters
+TT_TILED	tensor_parameters.F90	/^   integer(kind=tensor_standard_int), parameter :: TT_TILED /;"	v	module:tensor_parameters_and_counters
+TT_TILED_DIST	tensor_parameters.F90	/^   integer(kind=tensor_standard_int), parameter :: TT_TILED_DIST /;"	v	module:tensor_parameters_and_counters
+TT_TILED_REPL	tensor_parameters.F90	/^   integer(kind=tensor_standard_int), parameter :: TT_TILED_REPL /;"	v	module:tensor_parameters_and_counters
+a	lspdm_tensor_operations.F90	/^     type(tensor),pointer :: a(/;"	k	type:persistent_array
+abc	autogen/generate_man_reord.py	/^abc = "abcdefghijklmnopqrstuvwxyz"$/;"	v
+access_type	tensor_type_def.F90	/^     integer(kind=tensor_standard_int),pointer :: access_type /;"	k	type:tensor
+add_tileddata2fort	lspdm_tensor_operations.F90	/^  subroutine add_tileddata2fort(/;"	s
+addr_p_arr	tensor_type_def.F90	/^     integer(kind=tensor_standard_int),pointer       :: addr_p_arr(/;"	k	type:tensor
+alg513	autogen/reorder_header.F90	/^  subroutine alg513(/;"	s
+alg513	build/manual_reordering/reorder_frontend.F90	/^  subroutine alg513(/;"	s	module:reorder_frontend_module
+all_size	tensor_mpi_operations.F90	/^      integer(kind=tensor_long_int) :: all_size /;"	k	type:tensor_mpi_buffer_type
+alloc	tensor_algebra_dil.F90	/^         logical, private:: alloc=/;"	k	type:contr_task_list_t
+alloc_in_dummy	tensor_parameters.F90	/^   logical,parameter :: alloc_in_dummy /;"	v	module:tensor_parameters_and_counters
+alloc_type	tensor_algebra_dil.F90	/^         integer(INTD), private:: alloc_type=/;"	k	type:dil_tens_contr_t
+alpha	tensor_algebra_dil.F90	/^         real(tensor_dp), private:: alpha /;"	k	type:dil_tens_contr_t
+arg_buf	tensor_algebra_dil.F90	/^         type(arg_buf_/;"	k	type:dev_buf_t
+arg_buf_t	tensor_algebra_dil.F90	/^        type, private:: arg_buf_t$/;"	t
+array_reorder	autogen/reorder_header.F90	/^  interface array_reorder$/;"	i
+array_reorder	build/manual_reordering/reorder_frontend.F90	/^  interface array_reorder$/;"	i	module:reorder_frontend_module
+array_reorder_2d	autogen/reorder_header.F90	/^  subroutine array_reorder_2d(/;"	s
+array_reorder_2d	build/manual_reordering/reorder_frontend.F90	/^  subroutine array_reorder_2d(/;"	s	module:reorder_frontend_module
+array_reorder_3d	autogen/reorder_header.F90	/^  subroutine array_reorder_3d(/;"	s
+array_reorder_3d	build/manual_reordering/reorder_frontend.F90	/^  subroutine array_reorder_3d(/;"	s	module:reorder_frontend_module
+array_reorder_3d_acc	autogen/reorder_header.F90	/^  subroutine array_reorder_3d_acc(/;"	s
+array_reorder_3d_acc	build/manual_reordering/reorder_frontend.F90	/^  subroutine array_reorder_3d_acc(/;"	s	module:reorder_frontend_module
+array_reorder_3d_sp	autogen/reorder_header.F90	/^  subroutine array_reorder_3d_sp(/;"	s
+array_reorder_3d_sp	build/manual_reordering/reorder_frontend.F90	/^  subroutine array_reorder_3d_sp(/;"	s	module:reorder_frontend_module
+array_reorder_3d_sp_acc	autogen/reorder_header.F90	/^  subroutine array_reorder_3d_sp_acc(/;"	s
+array_reorder_3d_sp_acc	build/manual_reordering/reorder_frontend.F90	/^  subroutine array_reorder_3d_sp_acc(/;"	s	module:reorder_frontend_module
+array_reorder_4d	autogen/reorder_header.F90	/^  subroutine array_reorder_4d(/;"	s
+array_reorder_4d	build/manual_reordering/reorder_frontend.F90	/^  subroutine array_reorder_4d(/;"	s	module:reorder_frontend_module
+array_reorder_4d_acc	autogen/reorder_header.F90	/^  subroutine array_reorder_4d_acc(/;"	s
+array_reorder_4d_acc	build/manual_reordering/reorder_frontend.F90	/^  subroutine array_reorder_4d_acc(/;"	s	module:reorder_frontend_module
+array_reorder_4d_sp	autogen/reorder_header.F90	/^  subroutine array_reorder_4d_sp(/;"	s
+array_reorder_4d_sp	build/manual_reordering/reorder_frontend.F90	/^  subroutine array_reorder_4d_sp(/;"	s	module:reorder_frontend_module
+array_reorder_4d_sp_acc	autogen/reorder_header.F90	/^  subroutine array_reorder_4d_sp_acc(/;"	s
+array_reorder_4d_sp_acc	build/manual_reordering/reorder_frontend.F90	/^  subroutine array_reorder_4d_sp_acc(/;"	s	module:reorder_frontend_module
+array_reorder_acc	autogen/reorder_header.F90	/^  interface array_reorder_acc$/;"	i
+array_reorder_acc	build/manual_reordering/reorder_frontend.F90	/^  interface array_reorder_acc$/;"	i	module:reorder_frontend_module
+arrays_allocated	lspdm_tensor_operations.F90	/^     integer :: arrays_allocated /;"	k	type:persistent_array
+arrays_deallocated	lspdm_tensor_operations.F90	/^     integer :: arrays_deallocated /;"	k	type:persistent_array
+arrays_in_use	lspdm_tensor_operations.F90	/^     integer :: arrays_in_use /;"	k	type:persistent_array
+assoc_ptr_arr	tensor_basic.F90	/^    subroutine assoc_ptr_arr(/;"	s	module:tensor_basic_module
+assoc_ptr_to_buf	lspdm_tensor_operations.F90	/^  subroutine assoc_ptr_to_buf(/;"	s
+atype	tensor_type_def.F90	/^     character(tensor_char_4)      :: atype /;"	k	type:tensor
+base	tensor_algebra_dil.F90	/^         integer(INTD), private:: base(/;"	k	type:tens_loc_t
+beta	tensor_algebra_dil.F90	/^         real(tensor_dp), private:: beta /;"	k	type:dil_tens_contr_t
+bg_alloc	tensor_type_def.F90	/^     logical(kind=tensor_standard_log) :: bg_alloc$/;"	k	type:tensor
+buf	lspdm_tensor_operations.F90	/^     real(tensor_dp), pointer :: buf(/;"	k	type:global_module_buffer
+buf_tensor_dp	tensor_bg_buf.F90	/^  type(tensor_bg_buf_dp_type) :: buf_tensor_dp$/;"	v	module:tensor_bg_buf_module
+buf_vol	tensor_algebra_dil.F90	/^         integer(INTL), private:: buf_vol=/;"	k	type:arg_buf_t
+buffer	tensor_mpi_operations.F90	/^      character, pointer            :: buffer(/;"	k	type:tensor_mpi_buffer_type
+bytes	tensor_type_def.F90	/^     integer(kind=tensor_long_int) :: bytes /;"	k	type:tensor_mpi_stats_type
+bytes_transferred_acc	lspdm_tensor_operations.F90	/^  integer(kind=long) :: bytes_transferred_acc /;"	v
+bytes_transferred_get	lspdm_tensor_operations.F90	/^  integer(kind=long) :: bytes_transferred_get /;"	v
+bytes_transferred_put	lspdm_tensor_operations.F90	/^  integer(kind=long) :: bytes_transferred_put /;"	v
+c	tensor_bg_buf.F90	/^     type(c_/;"	k	type:tensor_bg_buf_dp_type
+c	tensor_type_def.F90	/^    type(c_/;"	k	type:tile
+c_addr	tensor_bg_buf.F90	/^     type(c_ptr), pointer :: c_addr(/;"	k	type:tensor_bg_buf_dp_type
+c_mdel	tensor_bg_buf.F90	/^     type(c_ptr), pointer :: c_mdel(/;"	k	type:tensor_bg_buf_dp_type
+change_access_type	tensor_interface.F90	/^ subroutine change_access_type(/;"	s	module:tensor_interface_module
+change_access_type_td	lspdm_tensor_operations.F90	/^  subroutine change_access_type_td(/;"	s
+check_if_new_instance_needed	lspdm_tensor_operations.F90	/^  subroutine check_if_new_instance_needed(/;"	s
+cleanup	tensor_algebra_dil.F90	/^         subroutine cleanup(/;"	s	subroutine:dil_tensor_contract_pipe
+collect_total_mem	tensor_algebra_dil.F90	/^         subroutine collect_total_mem(/;"	s	function:dil_will_malloc_succeed
+combinations	autogen/generate_man_reord.py	/^def combinations(iterable, r):$/;"	f
+comm	tensor_mpi_operations.F90	/^      integer(kind=tensor_mpi_kind) :: comm /;"	k	type:tensor_mpi_buffer_type
+comm	tensor_type_def.F90	/^     integer(kind=tensor_mpi_kind) :: nnod,comm /;"	k	type:tensor
+contr_id	tensor_algebra_dil.F90	/^         integer(INTD), private:: contr_id /;"	k	type:dil_tens_contr_t
+contr_spec	tensor_algebra_dil.F90	/^         type(contr_spec_/;"	k	type:dil_tens_contr_t
+contr_spec_t	tensor_algebra_dil.F90	/^        type, private:: contr_spec_t$/;"	t
+contr_task_list_t	tensor_algebra_dil.F90	/^        type, private:: contr_task_list_t$/;"	t
+contr_task_t	tensor_algebra_dil.F90	/^        type, private:: contr_task_t$/;"	t
+contr_tasks	tensor_algebra_dil.F90	/^         type(contr_task_t), pointer, private:: contr_tasks(/;"	k	type:contr_task_list_t
+copy_array	tensor_interface.F90	/^  subroutine copy_array(/;"	s	module:tensor_interface_module
+counters	tensor_type_def.F90	/^  type(tensor_counter_type),save :: counters(/;"	v	module:tensor_type_def_module
+counters_bg	tensor_type_def.F90	/^  type(tensor_counter_type),save :: counters_bg(/;"	v	module:tensor_type_def_module
+cp_data2tiled_lowmem	lspdm_tensor_operations.F90	/^  subroutine cp_data2tiled_lowmem(/;"	s
+cp_tileddata2fort	lspdm_tensor_operations.F90	/^  subroutine cp_tileddata2fort(/;"	s
+cpu_ptr_alloc	tensor_algebra_dil.F90	/^        interface cpu_ptr_alloc$/;"	i
+cpu_ptr_alloc_r	tensor_algebra_dil.F90	/^        subroutine cpu_ptr_alloc_r(/;"	s
+cpu_ptr_free	tensor_algebra_dil.F90	/^        interface cpu_ptr_free$/;"	i
+cpu_ptr_free_r	tensor_algebra_dil.F90	/^        subroutine cpu_ptr_free_r(/;"	s
+curr_	tensor_type_def.F90	/^     integer(kind=tensor_long_int) :: curr_$/;"	k	type:tensor_counter_type
+curr_addr_on_node	lspdm_tensor_operations.F90	/^     integer :: curr_addr_on_node /;"	k	type:persistent_array
+d	tensor_type_def.F90	/^    integer(kind=/;"	k	type:tile
+d_mpi	tensor_type_def.F90	/^     integer(kind=tensor_mpi_kind) :: d_mpi /;"	k	type:tensor_mpi_stats_type
+d_mpi	tensor_type_def.F90	/^     type(MPI_Datatype)            :: d_mpi /;"	k	type:tensor_mpi_stats_type
+datetime	autogen/generate_man_reord.py	/^import sys,datetime,os,time$/;"	i
+dbase	tensor_algebra_dil.F90	/^         integer(INTD), private:: dbase(/;"	k	type:contr_spec_t
+ddims	tensor_algebra_dil.F90	/^         integer(INTD), private:: ddims(/;"	k	type:contr_spec_t
+deassoc_ptr_arr	tensor_basic.F90	/^    subroutine deassoc_ptr_arr(/;"	s	module:tensor_basic_module
+dest_arg	tensor_algebra_dil.F90	/^         type(subtens_t), private:: dest_arg /;"	k	type:contr_task_t
+dest_arg	tensor_algebra_dil.F90	/^         type(tens_arg_t), private:: dest_arg /;"	k	type:dil_tens_contr_t
+dest_zero	tensor_algebra_dil.F90	/^         logical, private:: dest_zero /;"	k	type:contr_spec_t
+dev_buf_t	tensor_algebra_dil.F90	/^        type, private:: dev_buf_t$/;"	t
+dev_id	tensor_algebra_dil.F90	/^         integer(INTD), private:: dev_id /;"	k	type:contr_task_t
+dev_kind	tensor_algebra_dil.F90	/^         integer(INTD), private:: dev_kind /;"	k	type:contr_task_t
+dil_arg_buf_clean	tensor_algebra_dil.F90	/^        subroutine dil_arg_buf_clean(/;"	s
+dil_args_load_complete	tensor_algebra_dil.F90	/^         subroutine dil_args_load_complete(/;"	s	subroutine:dil_tensor_contract_pipe
+dil_args_load_start	tensor_algebra_dil.F90	/^         subroutine dil_args_load_start(/;"	s	subroutine:dil_tensor_contract_pipe
+dil_args_prepare_input	tensor_algebra_dil.F90	/^         subroutine dil_args_prepare_input(/;"	s	subroutine:dil_tensor_contract_pipe
+dil_args_prepare_output	tensor_algebra_dil.F90	/^         subroutine dil_args_prepare_output(/;"	s	subroutine:dil_tensor_contract_pipe
+dil_args_store_complete	tensor_algebra_dil.F90	/^         subroutine dil_args_store_complete(/;"	s	subroutine:dil_tensor_contract_pipe
+dil_args_store_start	tensor_algebra_dil.F90	/^         subroutine dil_args_store_start(/;"	s	subroutine:dil_tensor_contract_pipe
+dil_array_init	tensor_algebra_dil.F90	/^        subroutine dil_array_init(/;"	s
+dil_array_norm1	tensor_algebra_dil.F90	/^        real(tensor_dp) function dil_array_norm1(/;"	f
+dil_array_print	tensor_algebra_dil.F90	/^        subroutine dil_array_print(/;"	s
+dil_clean_tens_contr	tensor_algebra_dil.F90	/^        subroutine dil_clean_tens_contr(/;"	s
+dil_contr_task_copy	tensor_algebra_dil.F90	/^        subroutine dil_contr_task_copy(/;"	s
+dil_contr_task_list_create	tensor_algebra_dil.F90	/^        subroutine dil_contr_task_list_create(/;"	s
+dil_contr_task_list_destroy	tensor_algebra_dil.F90	/^        subroutine dil_contr_task_list_destroy(/;"	s
+dil_contr_task_list_print	tensor_algebra_dil.F90	/^        subroutine dil_contr_task_list_print(/;"	s
+dil_contr_task_list_shuffle	tensor_algebra_dil.F90	/^        subroutine dil_contr_task_list_shuffle(/;"	s
+dil_contr_task_print	tensor_algebra_dil.F90	/^        subroutine dil_contr_task_print(/;"	s
+dil_contr_task_set_arg	tensor_algebra_dil.F90	/^        subroutine dil_contr_task_set_arg(/;"	s
+dil_contr_task_set_flops	tensor_algebra_dil.F90	/^        subroutine dil_contr_task_set_flops(/;"	s
+dil_debug_to_file_finish	tensor_algebra_dil.F90	/^        subroutine dil_debug_to_file_finish(/;"	s
+dil_debug_to_file_start	tensor_algebra_dil.F90	/^        subroutine dil_debug_to_file_start(/;"	s
+dil_dev_buf_destroy	tensor_algebra_dil.F90	/^        subroutine dil_dev_buf_destroy(/;"	s
+dil_dev_kind	tensor_algebra_dil.F90	/^        subroutine dil_dev_kind(/;"	s
+dil_dev_num	tensor_algebra_dil.F90	/^        integer(INTD) function dil_dev_num(/;"	f
+dil_divide_space_int	tensor_algebra_dil.F90	/^        interface dil_divide_space_int$/;"	i
+dil_divide_space_int4	tensor_algebra_dil.F90	/^        subroutine dil_divide_space_int4(/;"	s
+dil_divide_space_int8	tensor_algebra_dil.F90	/^        subroutine dil_divide_space_int8(/;"	s
+dil_get_arg_tile_vol	tensor_algebra_dil.F90	/^        integer(INTL) function dil_get_arg_tile_vol(/;"	f
+dil_get_contr_pattern	tensor_algebra_dil.F90	/^        subroutine dil_get_contr_pattern(/;"	s
+dil_get_min_buf_size	tensor_algebra_dil.F90	/^        integer(INTL) function dil_get_min_buf_size(/;"	f
+dil_get_next_task	tensor_algebra_dil.F90	/^         integer(INTD) function dil_get_next_task(/;"	f	subroutine:dil_tensor_contract_pipe
+dil_get_next_tile_signa	tensor_algebra_dil.F90	/^        subroutine dil_get_next_tile_signa(/;"	s
+dil_mark_arg_reuse	tensor_algebra_dil.F90	/^         function dil_mark_arg_reuse(/;"	f	subroutine:dil_tensor_contract_pipe
+dil_mm_compute	tensor_algebra_dil.F90	/^         subroutine dil_mm_compute(/;"	s	subroutine:dil_tensor_contract_pipe
+dil_mm_pipe_efficient	tensor_algebra_dil.F90	/^        logical function dil_mm_pipe_efficient(/;"	f
+dil_prepare_buffer	tensor_algebra_dil.F90	/^        subroutine dil_prepare_buffer(/;"	s
+dil_rank_window_clean	tensor_algebra_dil.F90	/^        subroutine dil_rank_window_clean(/;"	s
+dil_rank_window_new	tensor_algebra_dil.F90	/^        logical function dil_rank_window_new(/;"	f
+dil_set_alloc_type	tensor_algebra_dil.F90	/^        subroutine dil_set_alloc_type(/;"	s
+dil_set_tens_contr_args	tensor_algebra_dil.F90	/^        subroutine dil_set_tens_contr_args(/;"	s
+dil_set_tens_contr_spec	tensor_algebra_dil.F90	/^        subroutine dil_set_tens_contr_spec(/;"	s
+dil_subtensor_copy	tensor_algebra_dil.F90	/^        subroutine dil_subtensor_copy(/;"	s
+dil_subtensor_print	tensor_algebra_dil.F90	/^        subroutine dil_subtensor_print(/;"	s
+dil_subtensor_set	tensor_algebra_dil.F90	/^        subroutine dil_subtensor_set(/;"	s
+dil_subtensor_vol	tensor_algebra_dil.F90	/^        function dil_subtensor_vol(/;"	f
+dil_tens_arg_clean	tensor_algebra_dil.F90	/^        subroutine dil_tens_arg_clean(/;"	s
+dil_tens_arg_set	tensor_algebra_dil.F90	/^        subroutine dil_tens_arg_set(/;"	s
+dil_tens_contr_distribute	tensor_algebra_dil.F90	/^        subroutine dil_tens_contr_distribute(/;"	s
+dil_tens_contr_partition	tensor_algebra_dil.F90	/^        subroutine dil_tens_contr_partition(/;"	s
+dil_tens_contr_spec_check	tensor_algebra_dil.F90	/^        integer(INTD) function dil_tens_contr_spec_check(/;"	f
+dil_tens_contr_spec_setup	tensor_algebra_dil.F90	/^        subroutine dil_tens_contr_spec_setup(/;"	s
+dil_tens_contr_t	tensor_algebra_dil.F90	/^        type, public:: dil_tens_contr_t$/;"	t
+dil_tens_fetch_finish_prep	tensor_algebra_dil.F90	/^        subroutine dil_tens_fetch_finish_prep(/;"	s
+dil_tens_fetch_start	tensor_algebra_dil.F90	/^        subroutine dil_tens_fetch_start(/;"	s
+dil_tens_pack_into_tiles	tensor_algebra_dil.F90	/^        subroutine dil_tens_pack_into_tiles(/;"	s
+dil_tens_prep_upload_start	tensor_algebra_dil.F90	/^        subroutine dil_tens_prep_upload_start(/;"	s
+dil_tens_unpack_from_tiles	tensor_algebra_dil.F90	/^        subroutine dil_tens_unpack_from_tiles(/;"	s
+dil_tens_upload_finish	tensor_algebra_dil.F90	/^        subroutine dil_tens_upload_finish(/;"	s
+dil_tensor_contract	tensor_algebra_dil.F90	/^        subroutine dil_tensor_contract(/;"	s
+dil_tensor_contract_finalize	tensor_algebra_dil.F90	/^        subroutine dil_tensor_contract_finalize(/;"	s
+dil_tensor_contract_pipe	tensor_algebra_dil.F90	/^        subroutine dil_tensor_contract_pipe(/;"	s
+dil_tensor_init	tensor_algebra_dil.F90	/^        subroutine dil_tensor_init(/;"	s
+dil_tensor_insert	tensor_algebra_dil.F90	/^        subroutine dil_tensor_insert(/;"	s
+dil_tensor_norm1	tensor_algebra_dil.F90	/^        real(tensor_dp) function dil_tensor_norm1(/;"	f
+dil_tensor_prefetch_complete	tensor_algebra_dil.F90	/^        subroutine dil_tensor_prefetch_complete(/;"	s
+dil_tensor_prefetch_start	tensor_algebra_dil.F90	/^        subroutine dil_tensor_prefetch_start(/;"	s
+dil_tensor_slice	tensor_algebra_dil.F90	/^        subroutine dil_tensor_slice(/;"	s
+dil_tensor_transpose	tensor_algebra_dil.F90	/^        subroutine dil_tensor_transpose(/;"	s
+dil_tensor_upload_complete	tensor_algebra_dil.F90	/^        subroutine dil_tensor_upload_complete(/;"	s
+dil_tensor_upload_start	tensor_algebra_dil.F90	/^        subroutine dil_tensor_upload_start(/;"	s
+dil_test	tensor_algebra_dil.F90	/^        subroutine dil_test(/;"	s
+dil_will_malloc_succeed	tensor_algebra_dil.F90	/^        logical function dil_will_malloc_succeed(/;"	f
+dims	tensor_algebra_dil.F90	/^         integer(INTD), private:: dims(/;"	k	type:subtens_t
+dims	tensor_algebra_dil.F90	/^         integer(INTD), private:: dims(/;"	k	type:tens_loc_t
+dims	tensor_type_def.F90	/^     integer(kind=tensor_int), pointer :: dims(/;"	k	type:tensor
+divide_segment_i8	tensor_algebra_dil.F90	/^        subroutine divide_segment_i8(/;"	s
+dprmn	tensor_algebra_dil.F90	/^         integer(INTD), private:: dprmn(/;"	k	type:contr_spec_t
+dummy	build/manual_reordering/reord2d_1_reord.F90	/^  subroutine dummy(/;"	s	module:reord2d_1_reord_module
+dummy	build/manual_reordering/reord2d_1_utils_f2t.F90	/^  subroutine dummy(/;"	s	module:reord2d_1_utils_f2t_module
+dummy	build/manual_reordering/reord2d_1_utils_t2f.F90	/^  subroutine dummy(/;"	s	module:reord2d_1_utils_t2f_module
+dummy	tensor_type_def.F90	/^     real(tensor_dp),pointer     :: dummy(/;"	k	type:tensor
+dummyc	tensor_type_def.F90	/^     type(c_ptr)                   :: dummyc /;"	k	type:tensor
+dummyw	tensor_type_def.F90	/^     integer(kind=tensor_mpi_kind) :: dummyw$/;"	k	type:tensor
+e	tensor_type_def.F90	/^    integ/;"	k	type:tile
+e1c	tensor_type_def.F90	/^     type(c_ptr)                :: e1c /;"	k	type:tensor
+e_mdel	tensor_bg_buf.F90	/^     integer, pointer     :: e_mdel(/;"	k	type:tensor_bg_buf_dp_type
+elm1	tensor_type_def.F90	/^     real(tensor_dp), pointer :: elm1(/;"	k	type:tensor
+elm2	tensor_type_def.F90	/^     real(tensor_dp), pointer :: elm2(/;"	k	type:tensor
+elm3	tensor_type_def.F90	/^     real(tensor_dp), pointer :: elm3(/;"	k	type:tensor
+elm4	tensor_type_def.F90	/^     real(tensor_dp), pointer :: elm4(/;"	k	type:tensor
+elm5	tensor_type_def.F90	/^     real(tensor_dp), pointer :: elm5(/;"	k	type:tensor
+elm6	tensor_type_def.F90	/^     real(tensor_dp), pointer :: elm6(/;"	k	type:tensor
+elm7	tensor_type_def.F90	/^     real(tensor_dp), pointer :: elm7(/;"	k	type:tensor
+f_addr	tensor_bg_buf.F90	/^     integer, pointer     :: f_addr(/;"	k	type:tensor_bg_buf_dp_type
+f_mdel	tensor_bg_buf.F90	/^     type(c_ptr), pointer :: f_mdel$/;"	k	type:tensor_bg_buf_dp_type
+factorial	autogen/generate_man_reord.py	/^def factorial(d):$/;"	f
+factorial	autogen/generate_man_reord.py	/^from math import factorial$/;"	i
+features	new/CMakeFiles/feature_tests.c	/^  const char features[] = {""$/;"	v
+features	new/CMakeFiles/feature_tests.cxx	/^  const char features[] = {""$/;"	v
+fill_buddy_info	tensor_algebra_dil.F90	/^         subroutine fill_buddy_info(/;"	s	function:dil_will_malloc_succeed
+fill_buffer_for_tensor_contract_simple	lspdm_tensor_operations.F90	/^  subroutine fill_buffer_for_tensor_contract_simple(/;"	s
+find_free_pos_in_buf	lspdm_tensor_operations.F90	/^  subroutine find_free_pos_in_buf(/;"	s
+find_tile_pos_in_buf	lspdm_tensor_operations.F90	/^  subroutine find_tile_pos_in_buf(/;"	s
+first_entry	tensor_algebra_dil.F90	/^         integer(INTD), private:: first_entry=/;"	k	type:rank_win_cont_t
+flops	tensor_algebra_dil.F90	/^         integer(INTL), private:: flops /;"	k	type:contr_task_t
+free_addr_on_node	lspdm_tensor_operations.F90	/^     logical,pointer :: free_addr_on_node(/;"	k	type:persistent_array
+free_persistent_array	lspdm_tensor_operations.F90	/^  subroutine free_persistent_array(/;"	s
+get_cc_energy_parallel	lspdm_tensor_operations.F90	/^  function get_cc_energy_parallel(/;"	f
+get_cidx	get_idx.F90	/^  interface get_cidx$/;"	i	module:get_idx_mod
+get_comp_idx444	get_idx.F90	/^  function get_comp_idx444(/;"	f	module:get_idx_mod
+get_comp_idx448	get_idx.F90	/^  function get_comp_idx448(/;"	f	module:get_idx_mod
+get_comp_idx484	get_idx.F90	/^  function get_comp_idx484(/;"	f	module:get_idx_mod
+get_comp_idx488	get_idx.F90	/^  function get_comp_idx488(/;"	f	module:get_idx_mod
+get_comp_idx844	get_idx.F90	/^  function get_comp_idx844(/;"	f	module:get_idx_mod
+get_comp_idx848	get_idx.F90	/^  function get_comp_idx848(/;"	f	module:get_idx_mod
+get_comp_idx884	get_idx.F90	/^  function get_comp_idx884(/;"	f	module:get_idx_mod
+get_comp_idx888	get_idx.F90	/^  function get_comp_idx888(/;"	f	module:get_idx_mod
+get_distribution_info	lspdm_tensor_operations.F90	/^  subroutine get_distribution_info(/;"	s
+get_fragment_cc_energy_parallel	lspdm_tensor_operations.F90	/^  function get_fragment_cc_energy_parallel(/;"	f
+get_free_address	lspdm_tensor_operations.F90	/^  function get_free_address(/;"	f
+get_idx_mod	get_idx.F90	/^module get_idx_mod$/;"	m
+get_info_for_mpi_get_and_reorder_t1	lspdm_tensor_operations.F90	/^  subroutine get_info_for_mpi_get_and_reorder_t1(/;"	s
+get_int_dist_info	lspdm_tensor_operations.F90	/^  subroutine get_int_dist_info(/;"	s
+get_midx	get_idx.F90	/^  interface get_midx$/;"	i	module:get_idx_mod
+get_mode_idx4444	get_idx.F90	/^  subroutine get_mode_idx4444(/;"	s	module:get_idx_mod
+get_mode_idx4484	get_idx.F90	/^  subroutine get_mode_idx4484(/;"	s	module:get_idx_mod
+get_mode_idx4488	get_idx.F90	/^  subroutine get_mode_idx4488(/;"	s	module:get_idx_mod
+get_mode_idx4844	get_idx.F90	/^  subroutine get_mode_idx4844(/;"	s	module:get_idx_mod
+get_mode_idx4888	get_idx.F90	/^  subroutine get_mode_idx4888(/;"	s	module:get_idx_mod
+get_mode_idx8444	get_idx.F90	/^  subroutine get_mode_idx8444(/;"	s	module:get_idx_mod
+get_mode_idx8448	get_idx.F90	/^  subroutine get_mode_idx8448(/;"	s	module:get_idx_mod
+get_mode_idx8484	get_idx.F90	/^  subroutine get_mode_idx8484(/;"	s	module:get_idx_mod
+get_mode_idx8488	get_idx.F90	/^  subroutine get_mode_idx8488(/;"	s	module:get_idx_mod
+get_mode_idx8844	get_idx.F90	/^  subroutine get_mode_idx8844(/;"	s	module:get_idx_mod
+get_mode_idx8848	get_idx.F90	/^  subroutine get_mode_idx8848(/;"	s	module:get_idx_mod
+get_mode_idx8884	get_idx.F90	/^  subroutine get_mode_idx8884(/;"	s	module:get_idx_mod
+get_mode_idx8888	get_idx.F90	/^  subroutine get_mode_idx8888(/;"	s	module:get_idx_mod
+get_namestub_from_path	autogen/generate_man_reord.py	/^def get_namestub_from_path(path):$/;"	f
+get_next_mlndx	tensor_algebra_dil.F90	/^         logical function get_next_mlndx(/;"	f	subroutine:dil_tens_contr_partition
+get_residence_of_tile	lspdm_basic.F90	/^  interface get_residence_of_tile$/;"	i	module:lspdm_basic_module
+get_residence_of_tile44444	lspdm_basic.F90	/^  subroutine get_residence_of_tile44444(/;"	s	module:lspdm_basic_module
+get_residence_of_tile44448	lspdm_basic.F90	/^  subroutine get_residence_of_tile44448(/;"	s	module:lspdm_basic_module
+get_residence_of_tile44484	lspdm_basic.F90	/^  subroutine get_residence_of_tile44484(/;"	s	module:lspdm_basic_module
+get_residence_of_tile44488	lspdm_basic.F90	/^  subroutine get_residence_of_tile44488(/;"	s	module:lspdm_basic_module
+get_residence_of_tile44844	lspdm_basic.F90	/^  subroutine get_residence_of_tile44844(/;"	s	module:lspdm_basic_module
+get_residence_of_tile44848	lspdm_basic.F90	/^  subroutine get_residence_of_tile44848(/;"	s	module:lspdm_basic_module
+get_residence_of_tile44884	lspdm_basic.F90	/^  subroutine get_residence_of_tile44884(/;"	s	module:lspdm_basic_module
+get_residence_of_tile44888	lspdm_basic.F90	/^  subroutine get_residence_of_tile44888(/;"	s	module:lspdm_basic_module
+get_residence_of_tile48444	lspdm_basic.F90	/^  subroutine get_residence_of_tile48444(/;"	s	module:lspdm_basic_module
+get_residence_of_tile48448	lspdm_basic.F90	/^  subroutine get_residence_of_tile48448(/;"	s	module:lspdm_basic_module
+get_residence_of_tile48484	lspdm_basic.F90	/^  subroutine get_residence_of_tile48484(/;"	s	module:lspdm_basic_module
+get_residence_of_tile48488	lspdm_basic.F90	/^  subroutine get_residence_of_tile48488(/;"	s	module:lspdm_basic_module
+get_residence_of_tile48844	lspdm_basic.F90	/^  subroutine get_residence_of_tile48844(/;"	s	module:lspdm_basic_module
+get_residence_of_tile48848	lspdm_basic.F90	/^  subroutine get_residence_of_tile48848(/;"	s	module:lspdm_basic_module
+get_residence_of_tile48884	lspdm_basic.F90	/^  subroutine get_residence_of_tile48884(/;"	s	module:lspdm_basic_module
+get_residence_of_tile48888	lspdm_basic.F90	/^  subroutine get_residence_of_tile48888(/;"	s	module:lspdm_basic_module
+get_residence_of_tile84444	lspdm_basic.F90	/^  subroutine get_residence_of_tile84444(/;"	s	module:lspdm_basic_module
+get_residence_of_tile84448	lspdm_basic.F90	/^  subroutine get_residence_of_tile84448(/;"	s	module:lspdm_basic_module
+get_residence_of_tile84484	lspdm_basic.F90	/^  subroutine get_residence_of_tile84484(/;"	s	module:lspdm_basic_module
+get_residence_of_tile84488	lspdm_basic.F90	/^  subroutine get_residence_of_tile84488(/;"	s	module:lspdm_basic_module
+get_residence_of_tile84844	lspdm_basic.F90	/^  subroutine get_residence_of_tile84844(/;"	s	module:lspdm_basic_module
+get_residence_of_tile84848	lspdm_basic.F90	/^  subroutine get_residence_of_tile84848(/;"	s	module:lspdm_basic_module
+get_residence_of_tile84884	lspdm_basic.F90	/^  subroutine get_residence_of_tile84884(/;"	s	module:lspdm_basic_module
+get_residence_of_tile84888	lspdm_basic.F90	/^  subroutine get_residence_of_tile84888(/;"	s	module:lspdm_basic_module
+get_residence_of_tile88444	lspdm_basic.F90	/^  subroutine get_residence_of_tile88444(/;"	s	module:lspdm_basic_module
+get_residence_of_tile88448	lspdm_basic.F90	/^  subroutine get_residence_of_tile88448(/;"	s	module:lspdm_basic_module
+get_residence_of_tile88484	lspdm_basic.F90	/^  subroutine get_residence_of_tile88484(/;"	s	module:lspdm_basic_module
+get_residence_of_tile88488	lspdm_basic.F90	/^  subroutine get_residence_of_tile88488(/;"	s	module:lspdm_basic_module
+get_residence_of_tile88844	lspdm_basic.F90	/^  subroutine get_residence_of_tile88844(/;"	s	module:lspdm_basic_module
+get_residence_of_tile88848	lspdm_basic.F90	/^  subroutine get_residence_of_tile88848(/;"	s	module:lspdm_basic_module
+get_residence_of_tile88884	lspdm_basic.F90	/^  subroutine get_residence_of_tile88884(/;"	s	module:lspdm_basic_module
+get_residence_of_tile88888	lspdm_basic.F90	/^  subroutine get_residence_of_tile88888(/;"	s	module:lspdm_basic_module
+get_residence_of_tile_basic	lspdm_basic.F90	/^  subroutine get_residence_of_tile_basic(/;"	s	module:lspdm_basic_module
+get_rpa_energy_parallel	lspdm_tensor_operations.F90	/^  function get_rpa_energy_parallel(/;"	f
+get_sosex_cont_parallel	lspdm_tensor_operations.F90	/^  function get_sosex_cont_parallel(/;"	f
+get_starting_guess	tensor_interface.F90	/^  subroutine get_starting_guess(/;"	s	module:tensor_interface_module
+get_symm_tensor_segmenting_simple	tensor_interface.F90	/^  subroutine get_symm_tensor_segmenting_simple(/;"	s	module:tensor_interface_module
+get_tensor_from_parr	lspdm_tensor_operations.F90	/^  function get_tensor_from_parr(/;"	f
+get_tile_dim	lspdm_basic.F90	/^  interface get_tile_dim$/;"	i	module:lspdm_basic_module
+get_tileinfo_nels4_fromarr4mode	lspdm_basic.F90	/^  subroutine get_tileinfo_nels4_fromarr4mode(/;"	s	module:lspdm_basic_module
+get_tileinfo_nels4_fromarr8mode	lspdm_basic.F90	/^  subroutine get_tileinfo_nels4_fromarr8mode(/;"	s	module:lspdm_basic_module
+get_tileinfo_nels8_fromarr4mode	lspdm_basic.F90	/^  subroutine get_tileinfo_nels8_fromarr4mode(/;"	s	module:lspdm_basic_module
+get_tileinfo_nels8_fromarr8mode	lspdm_basic.F90	/^  subroutine get_tileinfo_nels8_fromarr8mode(/;"	s	module:lspdm_basic_module
+get_tileinfo_nels_fromarr44	lspdm_basic.F90	/^  subroutine get_tileinfo_nels_fromarr44(/;"	s	module:lspdm_basic_module
+get_tileinfo_nels_fromarr48	lspdm_basic.F90	/^  subroutine get_tileinfo_nels_fromarr48(/;"	s	module:lspdm_basic_module
+get_tileinfo_nels_fromarr84	lspdm_basic.F90	/^  subroutine get_tileinfo_nels_fromarr84(/;"	s	module:lspdm_basic_module
+get_tileinfo_nels_fromarr88	lspdm_basic.F90	/^  subroutine get_tileinfo_nels_fromarr88(/;"	s	module:lspdm_basic_module
+get_tileinfo_nels_frombas	lspdm_basic.F90	/^  subroutine get_tileinfo_nels_frombas(/;"	s	module:lspdm_basic_module
+get_tileinfo_nelspermode_fromarr4	lspdm_basic.F90	/^  subroutine get_tileinfo_nelspermode_fromarr4(/;"	s	module:lspdm_basic_module
+get_tileinfo_nelspermode_fromarr4mode	lspdm_basic.F90	/^  subroutine get_tileinfo_nelspermode_fromarr4mode(/;"	s	module:lspdm_basic_module
+get_tileinfo_nelspermode_fromarr8	lspdm_basic.F90	/^  subroutine get_tileinfo_nelspermode_fromarr8(/;"	s	module:lspdm_basic_module
+get_tileinfo_nelspermode_fromarr8mode	lspdm_basic.F90	/^  subroutine get_tileinfo_nelspermode_fromarr8mode(/;"	s	module:lspdm_basic_module
+get_tileinfo_nelspmode_frombas	lspdm_basic.F90	/^  subroutine get_tileinfo_nelspmode_frombas(/;"	s	module:lspdm_basic_module
+global_module_buffer	lspdm_tensor_operations.F90	/^  type global_module_buffer$/;"	t
+gm_buf	lspdm_tensor_operations.F90	/^  type(global_module_buffer) :: gm_buf$/;"	v
+gt	tensor_type_def.F90	/^    integer(kind=tensor_standard_int) :: gt /;"	k	type:tile
+high_	tensor_type_def.F90	/^     integer(kind=tensor_long_int) :: high_$/;"	k	type:tensor_counter_type
+info_arch	new/CMakeFiles/3.2.3/CompilerIdC/CMakeCCompilerId.c	/^char const* info_arch = "INFO" ":" "arch[" ARCHITECTURE_ID "]";$/;"	v
+info_arch	new/CMakeFiles/3.2.3/CompilerIdCXX/CMakeCXXCompilerId.cpp	/^char const* info_arch = "INFO" ":" "arch[" ARCHITECTURE_ID "]";$/;"	v
+info_compiler	new/CMakeFiles/3.2.3/CompilerIdC/CMakeCCompilerId.c	/^char const* info_compiler = "INFO" ":" "compiler[" COMPILER_ID "]";$/;"	v
+info_compiler	new/CMakeFiles/3.2.3/CompilerIdCXX/CMakeCXXCompilerId.cpp	/^char const* info_compiler = "INFO" ":" "compiler[" COMPILER_ID "]";$/;"	v
+info_platform	new/CMakeFiles/3.2.3/CompilerIdC/CMakeCCompilerId.c	/^char const* info_platform = "INFO" ":" "platform[" PLATFORM_ID "]";$/;"	v
+info_platform	new/CMakeFiles/3.2.3/CompilerIdCXX/CMakeCXXCompilerId.cpp	/^char const* info_platform = "INFO" ":" "platform[" PLATFORM_ID "]";$/;"	v
+info_simulate	new/CMakeFiles/3.2.3/CompilerIdC/CMakeCCompilerId.c	/^char const* info_simulate = "INFO" ":" "simulate[" SIMULATE_ID "]";$/;"	v
+info_simulate	new/CMakeFiles/3.2.3/CompilerIdCXX/CMakeCXXCompilerId.cpp	/^char const* info_simulate = "INFO" ":" "simulate[" SIMULATE_ID "]";$/;"	v
+info_simulate_version	new/CMakeFiles/3.2.3/CompilerIdC/CMakeCCompilerId.c	/^char const info_simulate_version[] = {$/;"	v
+info_simulate_version	new/CMakeFiles/3.2.3/CompilerIdCXX/CMakeCXXCompilerId.cpp	/^char const info_simulate_version[] = {$/;"	v
+info_version	new/CMakeFiles/3.2.3/CompilerIdC/CMakeCCompilerId.c	/^char const info_version[] = {$/;"	v
+info_version	new/CMakeFiles/3.2.3/CompilerIdCXX/CMakeCXXCompilerId.cpp	/^char const info_version[] = {$/;"	v
+init	lspdm_tensor_operations.F90	/^     logical              :: init /;"	k	type:global_module_buffer
+init	tensor_bg_buf.F90	/^     logical, pointer     :: init$/;"	k	type:tensor_bg_buf_dp_type
+init_persistent_array	lspdm_tensor_operations.F90	/^  subroutine init_persistent_array(/;"	s
+initialized	tensor_type_def.F90	/^     logical(kind=tensor_standard_log) :: initialized /;"	k	type:tensor
+int2str	tensor_algebra_dil.F90	/^        interface int2str$/;"	i
+int2str_i4	tensor_algebra_dil.F90	/^        subroutine int2str_i4(/;"	s
+int2str_i8	tensor_algebra_dil.F90	/^        subroutine int2str_i8(/;"	s
+is_initialized	tensor_mpi_operations.F90	/^      logical                       :: is_initialized /;"	k	type:tensor_mpi_buffer_type
+itype	tensor_type_def.F90	/^     integer(kind=tensor_standard_int)      :: itype /;"	k	type:tensor
+l_mdel	tensor_bg_buf.F90	/^     logical, pointer     :: l_mdel$/;"	k	type:tensor_bg_buf_dp_type
+lbase	tensor_algebra_dil.F90	/^         integer(INTD), private:: lbase(/;"	k	type:contr_spec_t
+lbnd	tensor_algebra_dil.F90	/^         integer(INTD), private:: lbnd(/;"	k	type:subtens_t
+ldims	tensor_algebra_dil.F90	/^         integer(INTD), private:: ldims(/;"	k	type:contr_spec_t
+left_arg	tensor_algebra_dil.F90	/^         type(subtens_t), private:: left_arg /;"	k	type:contr_task_t
+left_arg	tensor_algebra_dil.F90	/^         type(tens_arg_t), private:: left_arg /;"	k	type:dil_tens_contr_t
+list_async	tensor_algebra_dil.F90	/^         type(rank_win_t), private:: list_async(/;"	k	type:dil_tens_contr_t
+local_addr	tensor_type_def.F90	/^     integer(kind=tensor_standard_int)               :: local_addr /;"	k	type:tensor
+lock_set	tensor_type_def.F90	/^     logical(kind=tensor_standard_log),pointer       :: lock_set(/;"	k	type:tensor
+lprmn	tensor_algebra_dil.F90	/^         integer(INTD), private:: lprmn(/;"	k	type:contr_spec_t
+lspdm_basic_module	lspdm_basic.F90	/^module lspdm_basic_module$/;"	m
+lspdm_errout	tensor_parameters.F90	/^   integer,parameter :: lspdm_errout /;"	v	module:tensor_parameters_and_counters
+lspdm_extract_decnp_indices_occ	lspdm_tensor_operations.F90	/^  subroutine lspdm_extract_decnp_indices_occ(/;"	s
+lspdm_extract_decnp_indices_virt	lspdm_tensor_operations.F90	/^  subroutine lspdm_extract_decnp_indices_virt(/;"	s
+lspdm_extract_eos_indices_occ	lspdm_tensor_operations.F90	/^  subroutine lspdm_extract_eos_indices_occ(/;"	s
+lspdm_extract_eos_indices_virt	lspdm_tensor_operations.F90	/^  subroutine lspdm_extract_eos_indices_virt(/;"	s
+lspdm_free_global_buffer	lspdm_tensor_operations.F90	/^  subroutine lspdm_free_global_buffer(/;"	s
+lspdm_get_combined_SingleDouble_amplitudes	lspdm_tensor_operations.F90	/^  subroutine lspdm_get_combined_SingleDouble_amplitudes(/;"	s
+lspdm_get_starting_guess	lspdm_tensor_operations.F90	/^  subroutine lspdm_get_starting_guess(/;"	s
+lspdm_init_global_buffer	lspdm_tensor_operations.F90	/^  subroutine lspdm_init_global_buffer(/;"	s
+lspdm_reinit_global_buffer	lspdm_tensor_operations.F90	/^  subroutine lspdm_reinit_global_buffer(/;"	s
+lspdm_stdout	tensor_parameters.F90	/^   integer,parameter :: lspdm_stdout /;"	v	module:tensor_parameters_and_counters
+lspdm_tensor_contract_simple	lspdm_tensor_operations.F90	/^  subroutine lspdm_tensor_contract_simple(/;"	s
+lspdm_tensor_operations_module	lspdm_tensor_operations.F90	/^module lspdm_tensor_operations_module$/;"	m
+lspdm_use_comm_proc	tensor_parameters.F90	/^   logical :: lspdm_use_comm_proc$/;"	v	module:tensor_parameters_and_counters
+main	autogen/generate_man_reord.py	/^def main():$/;"	f
+main	new/CMakeFiles/3.2.3/CompilerIdC/CMakeCCompilerId.c	/^int main(int argc, char* argv[])$/;"	f
+main	new/CMakeFiles/3.2.3/CompilerIdC/CMakeCCompilerId.c	/^void main() {}$/;"	f
+main	new/CMakeFiles/3.2.3/CompilerIdCXX/CMakeCXXCompilerId.cpp	/^int main(int argc, char* argv[])$/;"	f
+main	new/CMakeFiles/feature_tests.c	/^int main(int argc, char** argv) { (void)argv; return features[argc]; }$/;"	f
+main	new/CMakeFiles/feature_tests.cxx	/^int main(int argc, char** argv) { (void)argv; return features[argc]; }$/;"	f
+make_sure_tile_is_here	lspdm_tensor_operations.F90	/^  subroutine make_sure_tile_is_here(/;"	s
+manual_1234_reordering	build/manual_reordering/reorder_frontend.F90	/^  interface manual_1234_reordering$/;"	i	module:reorder_frontend_module
+manual_1234_reordering_dp	build/manual_reordering/reord4d_1_reord.F90	/^  subroutine manual_1234_reordering_dp(/;"	s	module:reord4d_1_reord_module
+manual_1234_reordering_f2t	build/manual_reordering/reord4d_1_utils_f2t.F90	/^  subroutine manual_1234_reordering_f2t(/;"	s	module:reord4d_1_utils_f2t_module
+manual_1234_reordering_t2f	build/manual_reordering/reord4d_1_utils_t2f.F90	/^  subroutine manual_1234_reordering_t2f(/;"	s	module:reord4d_1_utils_t2f_module
+manual_123_reordering	build/manual_reordering/reorder_frontend.F90	/^  interface manual_123_reordering$/;"	i	module:reorder_frontend_module
+manual_123_reordering_dp	build/manual_reordering/reord3d_1_reord.F90	/^  subroutine manual_123_reordering_dp(/;"	s	module:reord3d_1_reord_module
+manual_123_reordering_f2t	build/manual_reordering/reord3d_1_utils_f2t.F90	/^  subroutine manual_123_reordering_f2t(/;"	s	module:reord3d_1_utils_f2t_module
+manual_123_reordering_t2f	build/manual_reordering/reord3d_1_utils_t2f.F90	/^  subroutine manual_123_reordering_t2f(/;"	s	module:reord3d_1_utils_t2f_module
+manual_1243_reordering	build/manual_reordering/reorder_frontend.F90	/^  interface manual_1243_reordering$/;"	i	module:reorder_frontend_module
+manual_1243_reordering_dp	build/manual_reordering/reord4d_2_reord.F90	/^  subroutine manual_1243_reordering_dp(/;"	s	module:reord4d_2_reord_module
+manual_1243_reordering_f2t	build/manual_reordering/reord4d_2_utils_f2t.F90	/^  subroutine manual_1243_reordering_f2t(/;"	s	module:reord4d_2_utils_f2t_module
+manual_1243_reordering_t2f	build/manual_reordering/reord4d_2_utils_t2f.F90	/^  subroutine manual_1243_reordering_t2f(/;"	s	module:reord4d_2_utils_t2f_module
+manual_1324_reordering	build/manual_reordering/reorder_frontend.F90	/^  interface manual_1324_reordering$/;"	i	module:reorder_frontend_module
+manual_1324_reordering_dp	build/manual_reordering/reord4d_3_reord.F90	/^  subroutine manual_1324_reordering_dp(/;"	s	module:reord4d_3_reord_module
+manual_1324_reordering_f2t	build/manual_reordering/reord4d_3_utils_f2t.F90	/^  subroutine manual_1324_reordering_f2t(/;"	s	module:reord4d_3_utils_f2t_module
+manual_1324_reordering_t2f	build/manual_reordering/reord4d_3_utils_t2f.F90	/^  subroutine manual_1324_reordering_t2f(/;"	s	module:reord4d_3_utils_t2f_module
+manual_132_reordering	build/manual_reordering/reorder_frontend.F90	/^  interface manual_132_reordering$/;"	i	module:reorder_frontend_module
+manual_132_reordering_dp	build/manual_reordering/reord3d_2_reord.F90	/^  subroutine manual_132_reordering_dp(/;"	s	module:reord3d_2_reord_module
+manual_132_reordering_f2t	build/manual_reordering/reord3d_2_utils_f2t.F90	/^  subroutine manual_132_reordering_f2t(/;"	s	module:reord3d_2_utils_f2t_module
+manual_132_reordering_t2f	build/manual_reordering/reord3d_2_utils_t2f.F90	/^  subroutine manual_132_reordering_t2f(/;"	s	module:reord3d_2_utils_t2f_module
+manual_1342_reordering	build/manual_reordering/reorder_frontend.F90	/^  interface manual_1342_reordering$/;"	i	module:reorder_frontend_module
+manual_1342_reordering_dp	build/manual_reordering/reord4d_4_reord.F90	/^  subroutine manual_1342_reordering_dp(/;"	s	module:reord4d_4_reord_module
+manual_1342_reordering_f2t	build/manual_reordering/reord4d_4_utils_f2t.F90	/^  subroutine manual_1342_reordering_f2t(/;"	s	module:reord4d_4_utils_f2t_module
+manual_1342_reordering_t2f	build/manual_reordering/reord4d_4_utils_t2f.F90	/^  subroutine manual_1342_reordering_t2f(/;"	s	module:reord4d_4_utils_t2f_module
+manual_1423_reordering	build/manual_reordering/reorder_frontend.F90	/^  interface manual_1423_reordering$/;"	i	module:reorder_frontend_module
+manual_1423_reordering_dp	build/manual_reordering/reord4d_5_reord.F90	/^  subroutine manual_1423_reordering_dp(/;"	s	module:reord4d_5_reord_module
+manual_1423_reordering_f2t	build/manual_reordering/reord4d_5_utils_f2t.F90	/^  subroutine manual_1423_reordering_f2t(/;"	s	module:reord4d_5_utils_f2t_module
+manual_1423_reordering_t2f	build/manual_reordering/reord4d_5_utils_t2f.F90	/^  subroutine manual_1423_reordering_t2f(/;"	s	module:reord4d_5_utils_t2f_module
+manual_1432_reordering	build/manual_reordering/reorder_frontend.F90	/^  interface manual_1432_reordering$/;"	i	module:reorder_frontend_module
+manual_1432_reordering_dp	build/manual_reordering/reord4d_6_reord.F90	/^  subroutine manual_1432_reordering_dp(/;"	s	module:reord4d_6_reord_module
+manual_1432_reordering_f2t	build/manual_reordering/reord4d_6_utils_f2t.F90	/^  subroutine manual_1432_reordering_f2t(/;"	s	module:reord4d_6_utils_f2t_module
+manual_1432_reordering_t2f	build/manual_reordering/reord4d_6_utils_t2f.F90	/^  subroutine manual_1432_reordering_t2f(/;"	s	module:reord4d_6_utils_t2f_module
+manual_2134_reordering	build/manual_reordering/reorder_frontend.F90	/^  interface manual_2134_reordering$/;"	i	module:reorder_frontend_module
+manual_2134_reordering_dp	build/manual_reordering/reord4d_7_reord.F90	/^  subroutine manual_2134_reordering_dp(/;"	s	module:reord4d_7_reord_module
+manual_2134_reordering_f2t	build/manual_reordering/reord4d_7_utils_f2t.F90	/^  subroutine manual_2134_reordering_f2t(/;"	s	module:reord4d_7_utils_f2t_module
+manual_2134_reordering_t2f	build/manual_reordering/reord4d_7_utils_t2f.F90	/^  subroutine manual_2134_reordering_t2f(/;"	s	module:reord4d_7_utils_t2f_module
+manual_213_reordering	build/manual_reordering/reorder_frontend.F90	/^  interface manual_213_reordering$/;"	i	module:reorder_frontend_module
+manual_213_reordering_dp	build/manual_reordering/reord3d_3_reord.F90	/^  subroutine manual_213_reordering_dp(/;"	s	module:reord3d_3_reord_module
+manual_213_reordering_f2t	build/manual_reordering/reord3d_3_utils_f2t.F90	/^  subroutine manual_213_reordering_f2t(/;"	s	module:reord3d_3_utils_f2t_module
+manual_213_reordering_t2f	build/manual_reordering/reord3d_3_utils_t2f.F90	/^  subroutine manual_213_reordering_t2f(/;"	s	module:reord3d_3_utils_t2f_module
+manual_2143_reordering	build/manual_reordering/reorder_frontend.F90	/^  interface manual_2143_reordering$/;"	i	module:reorder_frontend_module
+manual_2143_reordering_dp	build/manual_reordering/reord4d_8_reord.F90	/^  subroutine manual_2143_reordering_dp(/;"	s	module:reord4d_8_reord_module
+manual_2143_reordering_f2t	build/manual_reordering/reord4d_8_utils_f2t.F90	/^  subroutine manual_2143_reordering_f2t(/;"	s	module:reord4d_8_utils_f2t_module
+manual_2143_reordering_t2f	build/manual_reordering/reord4d_8_utils_t2f.F90	/^  subroutine manual_2143_reordering_t2f(/;"	s	module:reord4d_8_utils_t2f_module
+manual_21_reordering	build/manual_reordering/reorder_frontend.F90	/^  interface manual_21_reordering$/;"	i	module:reorder_frontend_module
+manual_21_reordering_dp	build/manual_reordering/reord2d_2_reord.F90	/^  subroutine manual_21_reordering_dp(/;"	s	module:reord2d_2_reord_module
+manual_21_reordering_f2t	build/manual_reordering/reord2d_2_utils_f2t.F90	/^  subroutine manual_21_reordering_f2t(/;"	s	module:reord2d_2_utils_f2t_module
+manual_21_reordering_t2f	build/manual_reordering/reord2d_2_utils_t2f.F90	/^  subroutine manual_21_reordering_t2f(/;"	s	module:reord2d_2_utils_t2f_module
+manual_2314_reordering	build/manual_reordering/reorder_frontend.F90	/^  interface manual_2314_reordering$/;"	i	module:reorder_frontend_module
+manual_2314_reordering_dp	build/manual_reordering/reord4d_9_reord.F90	/^  subroutine manual_2314_reordering_dp(/;"	s	module:reord4d_9_reord_module
+manual_2314_reordering_f2t	build/manual_reordering/reord4d_9_utils_f2t.F90	/^  subroutine manual_2314_reordering_f2t(/;"	s	module:reord4d_9_utils_f2t_module
+manual_2314_reordering_t2f	build/manual_reordering/reord4d_9_utils_t2f.F90	/^  subroutine manual_2314_reordering_t2f(/;"	s	module:reord4d_9_utils_t2f_module
+manual_231_reordering	build/manual_reordering/reorder_frontend.F90	/^  interface manual_231_reordering$/;"	i	module:reorder_frontend_module
+manual_231_reordering_dp	build/manual_reordering/reord3d_4_reord.F90	/^  subroutine manual_231_reordering_dp(/;"	s	module:reord3d_4_reord_module
+manual_231_reordering_f2t	build/manual_reordering/reord3d_4_utils_f2t.F90	/^  subroutine manual_231_reordering_f2t(/;"	s	module:reord3d_4_utils_f2t_module
+manual_231_reordering_t2f	build/manual_reordering/reord3d_4_utils_t2f.F90	/^  subroutine manual_231_reordering_t2f(/;"	s	module:reord3d_4_utils_t2f_module
+manual_2341_reordering	build/manual_reordering/reorder_frontend.F90	/^  interface manual_2341_reordering$/;"	i	module:reorder_frontend_module
+manual_2341_reordering_dp	build/manual_reordering/reord4d_10_reord.F90	/^  subroutine manual_2341_reordering_dp(/;"	s	module:reord4d_10_reord_module
+manual_2341_reordering_f2t	build/manual_reordering/reord4d_10_utils_f2t.F90	/^  subroutine manual_2341_reordering_f2t(/;"	s	module:reord4d_10_utils_f2t_module
+manual_2341_reordering_t2f	build/manual_reordering/reord4d_10_utils_t2f.F90	/^  subroutine manual_2341_reordering_t2f(/;"	s	module:reord4d_10_utils_t2f_module
+manual_2413_reordering	build/manual_reordering/reorder_frontend.F90	/^  interface manual_2413_reordering$/;"	i	module:reorder_frontend_module
+manual_2413_reordering_dp	build/manual_reordering/reord4d_11_reord.F90	/^  subroutine manual_2413_reordering_dp(/;"	s	module:reord4d_11_reord_module
+manual_2413_reordering_f2t	build/manual_reordering/reord4d_11_utils_f2t.F90	/^  subroutine manual_2413_reordering_f2t(/;"	s	module:reord4d_11_utils_f2t_module
+manual_2413_reordering_t2f	build/manual_reordering/reord4d_11_utils_t2f.F90	/^  subroutine manual_2413_reordering_t2f(/;"	s	module:reord4d_11_utils_t2f_module
+manual_2431_reordering	build/manual_reordering/reorder_frontend.F90	/^  interface manual_2431_reordering$/;"	i	module:reorder_frontend_module
+manual_2431_reordering_dp	build/manual_reordering/reord4d_12_reord.F90	/^  subroutine manual_2431_reordering_dp(/;"	s	module:reord4d_12_reord_module
+manual_2431_reordering_f2t	build/manual_reordering/reord4d_12_utils_f2t.F90	/^  subroutine manual_2431_reordering_f2t(/;"	s	module:reord4d_12_utils_f2t_module
+manual_2431_reordering_t2f	build/manual_reordering/reord4d_12_utils_t2f.F90	/^  subroutine manual_2431_reordering_t2f(/;"	s	module:reord4d_12_utils_t2f_module
+manual_3124_reordering	build/manual_reordering/reorder_frontend.F90	/^  interface manual_3124_reordering$/;"	i	module:reorder_frontend_module
+manual_3124_reordering_dp	build/manual_reordering/reord4d_13_reord.F90	/^  subroutine manual_3124_reordering_dp(/;"	s	module:reord4d_13_reord_module
+manual_3124_reordering_f2t	build/manual_reordering/reord4d_13_utils_f2t.F90	/^  subroutine manual_3124_reordering_f2t(/;"	s	module:reord4d_13_utils_f2t_module
+manual_3124_reordering_t2f	build/manual_reordering/reord4d_13_utils_t2f.F90	/^  subroutine manual_3124_reordering_t2f(/;"	s	module:reord4d_13_utils_t2f_module
+manual_312_reordering	build/manual_reordering/reorder_frontend.F90	/^  interface manual_312_reordering$/;"	i	module:reorder_frontend_module
+manual_312_reordering_dp	build/manual_reordering/reord3d_5_reord.F90	/^  subroutine manual_312_reordering_dp(/;"	s	module:reord3d_5_reord_module
+manual_312_reordering_f2t	build/manual_reordering/reord3d_5_utils_f2t.F90	/^  subroutine manual_312_reordering_f2t(/;"	s	module:reord3d_5_utils_f2t_module
+manual_312_reordering_t2f	build/manual_reordering/reord3d_5_utils_t2f.F90	/^  subroutine manual_312_reordering_t2f(/;"	s	module:reord3d_5_utils_t2f_module
+manual_3142_reordering	build/manual_reordering/reorder_frontend.F90	/^  interface manual_3142_reordering$/;"	i	module:reorder_frontend_module
+manual_3142_reordering_dp	build/manual_reordering/reord4d_14_reord.F90	/^  subroutine manual_3142_reordering_dp(/;"	s	module:reord4d_14_reord_module
+manual_3142_reordering_f2t	build/manual_reordering/reord4d_14_utils_f2t.F90	/^  subroutine manual_3142_reordering_f2t(/;"	s	module:reord4d_14_utils_f2t_module
+manual_3142_reordering_t2f	build/manual_reordering/reord4d_14_utils_t2f.F90	/^  subroutine manual_3142_reordering_t2f(/;"	s	module:reord4d_14_utils_t2f_module
+manual_3214_reordering	build/manual_reordering/reorder_frontend.F90	/^  interface manual_3214_reordering$/;"	i	module:reorder_frontend_module
+manual_3214_reordering_dp	build/manual_reordering/reord4d_15_reord.F90	/^  subroutine manual_3214_reordering_dp(/;"	s	module:reord4d_15_reord_module
+manual_3214_reordering_f2t	build/manual_reordering/reord4d_15_utils_f2t.F90	/^  subroutine manual_3214_reordering_f2t(/;"	s	module:reord4d_15_utils_f2t_module
+manual_3214_reordering_t2f	build/manual_reordering/reord4d_15_utils_t2f.F90	/^  subroutine manual_3214_reordering_t2f(/;"	s	module:reord4d_15_utils_t2f_module
+manual_321_reordering	build/manual_reordering/reorder_frontend.F90	/^  interface manual_321_reordering$/;"	i	module:reorder_frontend_module
+manual_321_reordering_dp	build/manual_reordering/reord3d_6_reord.F90	/^  subroutine manual_321_reordering_dp(/;"	s	module:reord3d_6_reord_module
+manual_321_reordering_f2t	build/manual_reordering/reord3d_6_utils_f2t.F90	/^  subroutine manual_321_reordering_f2t(/;"	s	module:reord3d_6_utils_f2t_module
+manual_321_reordering_t2f	build/manual_reordering/reord3d_6_utils_t2f.F90	/^  subroutine manual_321_reordering_t2f(/;"	s	module:reord3d_6_utils_t2f_module
+manual_3241_reordering	build/manual_reordering/reorder_frontend.F90	/^  interface manual_3241_reordering$/;"	i	module:reorder_frontend_module
+manual_3241_reordering_dp	build/manual_reordering/reord4d_16_reord.F90	/^  subroutine manual_3241_reordering_dp(/;"	s	module:reord4d_16_reord_module
+manual_3241_reordering_f2t	build/manual_reordering/reord4d_16_utils_f2t.F90	/^  subroutine manual_3241_reordering_f2t(/;"	s	module:reord4d_16_utils_f2t_module
+manual_3241_reordering_t2f	build/manual_reordering/reord4d_16_utils_t2f.F90	/^  subroutine manual_3241_reordering_t2f(/;"	s	module:reord4d_16_utils_t2f_module
+manual_3412_reordering	build/manual_reordering/reorder_frontend.F90	/^  interface manual_3412_reordering$/;"	i	module:reorder_frontend_module
+manual_3412_reordering_dp	build/manual_reordering/reord4d_17_reord.F90	/^  subroutine manual_3412_reordering_dp(/;"	s	module:reord4d_17_reord_module
+manual_3412_reordering_f2t	build/manual_reordering/reord4d_17_utils_f2t.F90	/^  subroutine manual_3412_reordering_f2t(/;"	s	module:reord4d_17_utils_f2t_module
+manual_3412_reordering_t2f	build/manual_reordering/reord4d_17_utils_t2f.F90	/^  subroutine manual_3412_reordering_t2f(/;"	s	module:reord4d_17_utils_t2f_module
+manual_3421_reordering	build/manual_reordering/reorder_frontend.F90	/^  interface manual_3421_reordering$/;"	i	module:reorder_frontend_module
+manual_3421_reordering_dp	build/manual_reordering/reord4d_18_reord.F90	/^  subroutine manual_3421_reordering_dp(/;"	s	module:reord4d_18_reord_module
+manual_3421_reordering_f2t	build/manual_reordering/reord4d_18_utils_f2t.F90	/^  subroutine manual_3421_reordering_f2t(/;"	s	module:reord4d_18_utils_f2t_module
+manual_3421_reordering_t2f	build/manual_reordering/reord4d_18_utils_t2f.F90	/^  subroutine manual_3421_reordering_t2f(/;"	s	module:reord4d_18_utils_t2f_module
+manual_4123_reordering	build/manual_reordering/reorder_frontend.F90	/^  interface manual_4123_reordering$/;"	i	module:reorder_frontend_module
+manual_4123_reordering_dp	build/manual_reordering/reord4d_19_reord.F90	/^  subroutine manual_4123_reordering_dp(/;"	s	module:reord4d_19_reord_module
+manual_4123_reordering_f2t	build/manual_reordering/reord4d_19_utils_f2t.F90	/^  subroutine manual_4123_reordering_f2t(/;"	s	module:reord4d_19_utils_f2t_module
+manual_4123_reordering_t2f	build/manual_reordering/reord4d_19_utils_t2f.F90	/^  subroutine manual_4123_reordering_t2f(/;"	s	module:reord4d_19_utils_t2f_module
+manual_4132_reordering	build/manual_reordering/reorder_frontend.F90	/^  interface manual_4132_reordering$/;"	i	module:reorder_frontend_module
+manual_4132_reordering_dp	build/manual_reordering/reord4d_20_reord.F90	/^  subroutine manual_4132_reordering_dp(/;"	s	module:reord4d_20_reord_module
+manual_4132_reordering_f2t	build/manual_reordering/reord4d_20_utils_f2t.F90	/^  subroutine manual_4132_reordering_f2t(/;"	s	module:reord4d_20_utils_f2t_module
+manual_4132_reordering_t2f	build/manual_reordering/reord4d_20_utils_t2f.F90	/^  subroutine manual_4132_reordering_t2f(/;"	s	module:reord4d_20_utils_t2f_module
+manual_4213_reordering	build/manual_reordering/reorder_frontend.F90	/^  interface manual_4213_reordering$/;"	i	module:reorder_frontend_module
+manual_4213_reordering_dp	build/manual_reordering/reord4d_21_reord.F90	/^  subroutine manual_4213_reordering_dp(/;"	s	module:reord4d_21_reord_module
+manual_4213_reordering_f2t	build/manual_reordering/reord4d_21_utils_f2t.F90	/^  subroutine manual_4213_reordering_f2t(/;"	s	module:reord4d_21_utils_f2t_module
+manual_4213_reordering_t2f	build/manual_reordering/reord4d_21_utils_t2f.F90	/^  subroutine manual_4213_reordering_t2f(/;"	s	module:reord4d_21_utils_t2f_module
+manual_4231_reordering	build/manual_reordering/reorder_frontend.F90	/^  interface manual_4231_reordering$/;"	i	module:reorder_frontend_module
+manual_4231_reordering_dp	build/manual_reordering/reord4d_22_reord.F90	/^  subroutine manual_4231_reordering_dp(/;"	s	module:reord4d_22_reord_module
+manual_4231_reordering_f2t	build/manual_reordering/reord4d_22_utils_f2t.F90	/^  subroutine manual_4231_reordering_f2t(/;"	s	module:reord4d_22_utils_f2t_module
+manual_4231_reordering_t2f	build/manual_reordering/reord4d_22_utils_t2f.F90	/^  subroutine manual_4231_reordering_t2f(/;"	s	module:reord4d_22_utils_t2f_module
+manual_4312_reordering	build/manual_reordering/reorder_frontend.F90	/^  interface manual_4312_reordering$/;"	i	module:reorder_frontend_module
+manual_4312_reordering_dp	build/manual_reordering/reord4d_23_reord.F90	/^  subroutine manual_4312_reordering_dp(/;"	s	module:reord4d_23_reord_module
+manual_4312_reordering_f2t	build/manual_reordering/reord4d_23_utils_f2t.F90	/^  subroutine manual_4312_reordering_f2t(/;"	s	module:reord4d_23_utils_f2t_module
+manual_4312_reordering_t2f	build/manual_reordering/reord4d_23_utils_t2f.F90	/^  subroutine manual_4312_reordering_t2f(/;"	s	module:reord4d_23_utils_t2f_module
+manual_4321_reordering	build/manual_reordering/reorder_frontend.F90	/^  interface manual_4321_reordering$/;"	i	module:reorder_frontend_module
+manual_4321_reordering_dp	build/manual_reordering/reord4d_24_reord.F90	/^  subroutine manual_4321_reordering_dp(/;"	s	module:reord4d_24_reord_module
+manual_4321_reordering_f2t	build/manual_reordering/reord4d_24_utils_f2t.F90	/^  subroutine manual_4321_reordering_f2t(/;"	s	module:reord4d_24_utils_f2t_module
+manual_4321_reordering_t2f	build/manual_reordering/reord4d_24_utils_t2f.F90	/^  subroutine manual_4321_reordering_t2f(/;"	s	module:reord4d_24_utils_t2f_module
+mat_transpose	autogen/reorder_header.F90	/^  subroutine mat_transpose(/;"	s
+mat_transpose	build/manual_reordering/reorder_frontend.F90	/^  subroutine mat_transpose(/;"	s	module:reorder_frontend_module
+max_usage	tensor_bg_buf.F90	/^     integer, pointer     :: max_usage$/;"	k	type:tensor_bg_buf_dp_type
+memory_allocate_dummy	lspdm_basic.F90	/^  subroutine memory_allocate_dummy(/;"	s	module:lspdm_basic_module
+memory_allocate_tensor_dense	tensor_basic.F90	/^    subroutine memory_allocate_tensor_dense(/;"	s	module:tensor_basic_module
+memory_allocate_tiles	lspdm_basic.F90	/^  subroutine memory_allocate_tiles(/;"	s	module:lspdm_basic_module
+memory_allocate_window	lspdm_basic.F90	/^  subroutine memory_allocate_window(/;"	s	module:lspdm_basic_module
+memory_deallocate_dummy	lspdm_basic.F90	/^  subroutine memory_deallocate_dummy(/;"	s	module:lspdm_basic_module
+memory_deallocate_tensor_dense	tensor_basic.F90	/^    subroutine memory_deallocate_tensor_dense(/;"	s	module:tensor_basic_module
+memory_deallocate_tile	tensor_basic.F90	/^    subroutine memory_deallocate_tile(/;"	s	module:tensor_basic_module
+memory_deallocate_window	lspdm_basic.F90	/^  subroutine memory_deallocate_window(/;"	s	module:lspdm_basic_module
+merge_sort_key_int	tensor_algebra_dil.F90	/^        interface merge_sort_key_int$/;"	i
+merge_sort_key_int4	tensor_algebra_dil.F90	/^        subroutine merge_sort_key_int4(/;"	s
+merge_sort_key_int8	tensor_algebra_dil.F90	/^        subroutine merge_sort_key_int8(/;"	s
+merge_sort_real8	tensor_algebra_dil.F90	/^        subroutine merge_sort_real8(/;"	s
+mode	tensor_type_def.F90	/^     integer(kind=tensor_standard_int)      :: mode$/;"	k	type:tensor
+my_mpi_rank	tensor_algebra_dil.F90	/^        integer(INTD) function my_mpi_rank(/;"	f
+my_mpi_size	tensor_algebra_dil.F90	/^        integer(INTD) function my_mpi_size(/;"	f
+n	lspdm_tensor_operations.F90	/^     int/;"	k	type:global_module_buffer
+n	tensor_bg_buf.F90	/^     int/;"	k	type:tensor_bg_buf_dp_type
+n_arrays	lspdm_tensor_operations.F90	/^  integer, parameter :: n_arrays /;"	v
+n_mdel	tensor_bg_buf.F90	/^     integer, pointer     :: n_mdel$/;"	k	type:tensor_bg_buf_dp_type
+n_prev	tensor_bg_buf.F90	/^     integer, pointer     :: n_prev$/;"	k	type:tensor_bg_buf_dp_type
+nbytes	tensor_mpi_operations.F90	/^      integer(kind=tensor_long_int) :: nbytes /;"	k	type:tensor_mpi_buffer_type
+ncall	tensor_type_def.F90	/^     integer(kind=tensor_long_int) :: ncall /;"	k	type:tensor_mpi_stats_type
+ndims_contr	tensor_algebra_dil.F90	/^         integer(INTD), private:: ndims_contr /;"	k	type:contr_spec_t
+ndims_left	tensor_algebra_dil.F90	/^         integer(INTD), private:: ndims_left /;"	k	type:contr_spec_t
+ndims_right	tensor_algebra_dil.F90	/^         integer(INTD), private:: ndims_right /;"	k	type:contr_spec_t
+nelms	tensor_type_def.F90	/^     integer(kind=tensor_long_int) :: nelms$/;"	k	type:tensor
+new_group_reset_persistent_array	lspdm_tensor_operations.F90	/^  subroutine new_group_reset_persistent_array$/;"	s
+new_offset	lspdm_tensor_operations.F90	/^     integer :: new_offset /;"	k	type:persistent_array
+next_rank	tensor_algebra_dil.F90	/^         integer(INTD), private:: next_rank(/;"	k	type:rank_win_cont_t
+next_win	tensor_algebra_dil.F90	/^         integer(INTD), private:: next_win(/;"	k	type:rank_win_cont_t
+nlti	tensor_type_def.F90	/^     integer(kind=tensor_standard_int) :: nlti /;"	k	type:tensor
+nmax	tensor_bg_buf.F90	/^     integer, pointer     :: nmax$/;"	k	type:tensor_bg_buf_dp_type
+nmsg	tensor_mpi_operations.F90	/^      integer(kind=tensor_long_int) :: nmsg /;"	k	type:tensor_mpi_buffer_type
+nmsg_acc	lspdm_tensor_operations.F90	/^  integer(kind=long) :: nmsg_acc /;"	v
+nmsg_get	lspdm_tensor_operations.F90	/^  integer(kind=long) :: nmsg_get /;"	v
+nmsg_put	lspdm_tensor_operations.F90	/^  integer(kind=long) :: nmsg_put /;"	v
+nnod	tensor_type_def.F90	/^     integer(kind=tensor_mpi_kind) :: nnod,/;"	k	type:tensor
+ntiles	tensor_type_def.F90	/^     integer(kind=tensor_standard_int) :: ntiles,/;"	k	type:tensor
+ntpm	tensor_type_def.F90	/^     integer(kind=tensor_standard_int),pointer       :: ntpm(/;"	k	type:tensor
+num_async	tensor_algebra_dil.F90	/^         integer(INTD), private:: num_async /;"	k	type:dil_tens_contr_t
+num_bufs	tensor_algebra_dil.F90	/^         integer(INTD), private:: num_bufs=/;"	k	type:dev_buf_t
+num_entries	tensor_algebra_dil.F90	/^         integer(INTD), private:: num_entries=/;"	k	type:rank_win_cont_t
+num_tasks	tensor_algebra_dil.F90	/^         integer(INTD), private:: num_tasks=/;"	k	type:contr_task_list_t
+nwins	tensor_type_def.F90	/^     integer(kind=tensor_int)               :: nwins /;"	k	type:tensor
+offset	tensor_bg_buf.F90	/^     integer, pointer     :: offset$/;"	k	type:tensor_bg_buf_dp_type
+offset	tensor_mpi_operations.F90	/^      integer(kind=tensor_long_int) :: offset /;"	k	type:tensor_mpi_buffer_type
+offset	tensor_type_def.F90	/^     integer(kind=tensor_standard_int) :: offset /;"	k	type:tensor
+omp_get_max_threads	tensor_algebra_dil.F90	/^        integer(4), external, private:: omp_get_max_threads,/;"	v	module:tensor_algebra_dil
+omp_get_num_threads	tensor_algebra_dil.F90	/^        integer(4), external, private:: omp_get_max_threads,omp_get_num_threads,/;"	v	module:tensor_algebra_dil
+omp_get_thread_num	tensor_algebra_dil.F90	/^        integer(4), external, private:: omp_get_max_threads,omp_get_num_threads,omp_get_thread_num$/;"	v	module:tensor_algebra_dil
+omp_get_wtime	tensor_algebra_dil.F90	/^        real(8), external, private:: omp_get_wtime$/;"	v	module:tensor_algebra_dil
+one_tile_only	tensor_algebra_dil.F90	/^         function one_tile_only(/;"	f	subroutine:dil_tensor_contract_pipe
+os	autogen/generate_man_reord.py	/^import sys,datetime,os,time$/;"	i
+p	tensor_bg_buf.F90	/^     real(tensor_dp)/;"	k	type:tensor_bg_buf_dp_type
+p_arr	lspdm_tensor_operations.F90	/^  type(persistent_array) :: p_arr$/;"	v
+pdm_tensor_slave	lspdm_slave.F90	/^subroutine pdm_tensor_slave(/;"	s
+pdm_tensor_sync	lspdm_tensor_operations.F90	/^  subroutine pdm_tensor_sync(/;"	s
+permutation_invert	tensor_algebra_dil.F90	/^        subroutine permutation_invert(/;"	s
+permutation_trivial	tensor_algebra_dil.F90	/^        function permutation_trivial(/;"	f
+permutations	autogen/generate_man_reord.py	/^def permutations(iterable):$/;"	f
+persistent_array	lspdm_tensor_operations.F90	/^  type persistent_array$/;"	t
+pn	lspdm_tensor_operations.F90	/^  subroutine pn(/;"	s
+precondition_doubles_parallel	lspdm_tensor_operations.F90	/^  subroutine precondition_doubles_parallel(/;"	s
+prefac	tensor_algebra_dil.F90	/^         real(8), private:: prefac=/;"	k	type:contr_task_t
+print_mem_per_node	lspdm_tensor_operations.F90	/^  subroutine print_mem_per_node(/;"	s
+print_memory_statistics	tensor_basic.F90	/^    subroutine print_memory_statistics(/;"	s	module:tensor_basic_module
+print_norm	tensor_interface.F90	/^  interface print_norm$/;"	i	module:tensor_interface_module
+print_norm_fort_customprint	tensor_interface.F90	/^  subroutine print_norm_fort_customprint(/;"	s	module:tensor_interface_module
+print_norm_fort_nolen1_customprint	tensor_interface.F90	/^  subroutine print_norm_fort_nolen1_customprint(/;"	s	module:tensor_interface_module
+print_norm_fort_nolen2_customprint	tensor_interface.F90	/^  subroutine print_norm_fort_nolen2_customprint(/;"	s	module:tensor_interface_module
+print_norm_fort_nolen3_customprint	tensor_interface.F90	/^  subroutine print_norm_fort_nolen3_customprint(/;"	s	module:tensor_interface_module
+print_norm_fort_nolen4_customprint	tensor_interface.F90	/^  subroutine print_norm_fort_nolen4_customprint(/;"	s	module:tensor_interface_module
+print_norm_fort_nrm	tensor_interface.F90	/^  subroutine print_norm_fort_nrm(/;"	s	module:tensor_interface_module
+print_norm_fort_wrapper1_customprint	tensor_interface.F90	/^  subroutine print_norm_fort_wrapper1_customprint(/;"	s	module:tensor_interface_module
+print_norm_fort_wrapper1_nrm	tensor_interface.F90	/^  subroutine print_norm_fort_wrapper1_nrm(/;"	s	module:tensor_interface_module
+print_norm_fort_wrapper2_customprint	tensor_interface.F90	/^  subroutine print_norm_fort_wrapper2_customprint(/;"	s	module:tensor_interface_module
+print_norm_fort_wrapper2_nrm	tensor_interface.F90	/^  subroutine print_norm_fort_wrapper2_nrm(/;"	s	module:tensor_interface_module
+print_norm_fort_wrapper3_customprint	tensor_interface.F90	/^  subroutine print_norm_fort_wrapper3_customprint(/;"	s	module:tensor_interface_module
+print_norm_fort_wrapper3_nrm	tensor_interface.F90	/^  subroutine print_norm_fort_wrapper3_nrm(/;"	s	module:tensor_interface_module
+print_norm_fort_wrapper4_customprint	tensor_interface.F90	/^  subroutine print_norm_fort_wrapper4_customprint(/;"	s	module:tensor_interface_module
+print_norm_fort_wrapper4_nrm	tensor_interface.F90	/^  subroutine print_norm_fort_wrapper4_nrm(/;"	s	module:tensor_interface_module
+printf	tensor_algebra_dil.F90	/^        subroutine printf(/;"	s
+process_wtime	tensor_algebra_dil.F90	/^        function process_wtime(/;"	f
+produce_files	autogen/generate_man_reord.py	/^def produce_files(installdir,tensordir,args,names,minr,maxr):$/;"	f
+qnxnto	new/CMakeFiles/3.2.3/CompilerIdC/CMakeCCompilerId.c	/^char const* qnxnto = "INFO" ":" "qnxnto[]";$/;"	v
+qnxnto	new/CMakeFiles/3.2.3/CompilerIdCXX/CMakeCXXCompilerId.cpp	/^char const* qnxnto = "INFO" ":" "qnxnto[]";$/;"	v
+randrange	autogen/generate_man_reord.py	/^from random import randrange$/;"	i
+rank	tensor_algebra_dil.F90	/^         integer(INTD), private:: rank /;"	k	type:subtens_t
+rank	tensor_algebra_dil.F90	/^         integer(INTD), private:: rank /;"	k	type:tens_loc_t
+rank_win_cont_t	tensor_algebra_dil.F90	/^        type, private:: rank_win_cont_t$/;"	t
+rbase	tensor_algebra_dil.F90	/^         integer(INTD), private:: rbase(/;"	k	type:contr_spec_t
+rdims	tensor_algebra_dil.F90	/^         integer(INTD), private:: rdims(/;"	k	type:contr_spec_t
+reord2d_1_reord_module	build/manual_reordering/reord2d_1_reord.F90	/^module reord2d_1_reord_module$/;"	m
+reord2d_1_utils_f2t_module	build/manual_reordering/reord2d_1_utils_f2t.F90	/^module reord2d_1_utils_f2t_module$/;"	m
+reord2d_1_utils_t2f_module	build/manual_reordering/reord2d_1_utils_t2f.F90	/^module reord2d_1_utils_t2f_module$/;"	m
+reord2d_2_reord_module	build/manual_reordering/reord2d_2_reord.F90	/^module reord2d_2_reord_module$/;"	m
+reord2d_2_utils_f2t_module	build/manual_reordering/reord2d_2_utils_f2t.F90	/^module reord2d_2_utils_f2t_module$/;"	m
+reord2d_2_utils_t2f_module	build/manual_reordering/reord2d_2_utils_t2f.F90	/^module reord2d_2_utils_t2f_module$/;"	m
+reord3d_1_reord_module	build/manual_reordering/reord3d_1_reord.F90	/^module reord3d_1_reord_module$/;"	m
+reord3d_1_utils_f2t_module	build/manual_reordering/reord3d_1_utils_f2t.F90	/^module reord3d_1_utils_f2t_module$/;"	m
+reord3d_1_utils_t2f_module	build/manual_reordering/reord3d_1_utils_t2f.F90	/^module reord3d_1_utils_t2f_module$/;"	m
+reord3d_2_reord_module	build/manual_reordering/reord3d_2_reord.F90	/^module reord3d_2_reord_module$/;"	m
+reord3d_2_utils_f2t_module	build/manual_reordering/reord3d_2_utils_f2t.F90	/^module reord3d_2_utils_f2t_module$/;"	m
+reord3d_2_utils_t2f_module	build/manual_reordering/reord3d_2_utils_t2f.F90	/^module reord3d_2_utils_t2f_module$/;"	m
+reord3d_3_reord_module	build/manual_reordering/reord3d_3_reord.F90	/^module reord3d_3_reord_module$/;"	m
+reord3d_3_utils_f2t_module	build/manual_reordering/reord3d_3_utils_f2t.F90	/^module reord3d_3_utils_f2t_module$/;"	m
+reord3d_3_utils_t2f_module	build/manual_reordering/reord3d_3_utils_t2f.F90	/^module reord3d_3_utils_t2f_module$/;"	m
+reord3d_4_reord_module	build/manual_reordering/reord3d_4_reord.F90	/^module reord3d_4_reord_module$/;"	m
+reord3d_4_utils_f2t_module	build/manual_reordering/reord3d_4_utils_f2t.F90	/^module reord3d_4_utils_f2t_module$/;"	m
+reord3d_4_utils_t2f_module	build/manual_reordering/reord3d_4_utils_t2f.F90	/^module reord3d_4_utils_t2f_module$/;"	m
+reord3d_5_reord_module	build/manual_reordering/reord3d_5_reord.F90	/^module reord3d_5_reord_module$/;"	m
+reord3d_5_utils_f2t_module	build/manual_reordering/reord3d_5_utils_f2t.F90	/^module reord3d_5_utils_f2t_module$/;"	m
+reord3d_5_utils_t2f_module	build/manual_reordering/reord3d_5_utils_t2f.F90	/^module reord3d_5_utils_t2f_module$/;"	m
+reord3d_6_reord_module	build/manual_reordering/reord3d_6_reord.F90	/^module reord3d_6_reord_module$/;"	m
+reord3d_6_utils_f2t_module	build/manual_reordering/reord3d_6_utils_f2t.F90	/^module reord3d_6_utils_f2t_module$/;"	m
+reord3d_6_utils_t2f_module	build/manual_reordering/reord3d_6_utils_t2f.F90	/^module reord3d_6_utils_t2f_module$/;"	m
+reord4d_10_reord_module	build/manual_reordering/reord4d_10_reord.F90	/^module reord4d_10_reord_module$/;"	m
+reord4d_10_utils_f2t_module	build/manual_reordering/reord4d_10_utils_f2t.F90	/^module reord4d_10_utils_f2t_module$/;"	m
+reord4d_10_utils_t2f_module	build/manual_reordering/reord4d_10_utils_t2f.F90	/^module reord4d_10_utils_t2f_module$/;"	m
+reord4d_11_reord_module	build/manual_reordering/reord4d_11_reord.F90	/^module reord4d_11_reord_module$/;"	m
+reord4d_11_utils_f2t_module	build/manual_reordering/reord4d_11_utils_f2t.F90	/^module reord4d_11_utils_f2t_module$/;"	m
+reord4d_11_utils_t2f_module	build/manual_reordering/reord4d_11_utils_t2f.F90	/^module reord4d_11_utils_t2f_module$/;"	m
+reord4d_12_reord_module	build/manual_reordering/reord4d_12_reord.F90	/^module reord4d_12_reord_module$/;"	m
+reord4d_12_utils_f2t_module	build/manual_reordering/reord4d_12_utils_f2t.F90	/^module reord4d_12_utils_f2t_module$/;"	m
+reord4d_12_utils_t2f_module	build/manual_reordering/reord4d_12_utils_t2f.F90	/^module reord4d_12_utils_t2f_module$/;"	m
+reord4d_13_reord_module	build/manual_reordering/reord4d_13_reord.F90	/^module reord4d_13_reord_module$/;"	m
+reord4d_13_utils_f2t_module	build/manual_reordering/reord4d_13_utils_f2t.F90	/^module reord4d_13_utils_f2t_module$/;"	m
+reord4d_13_utils_t2f_module	build/manual_reordering/reord4d_13_utils_t2f.F90	/^module reord4d_13_utils_t2f_module$/;"	m
+reord4d_14_reord_module	build/manual_reordering/reord4d_14_reord.F90	/^module reord4d_14_reord_module$/;"	m
+reord4d_14_utils_f2t_module	build/manual_reordering/reord4d_14_utils_f2t.F90	/^module reord4d_14_utils_f2t_module$/;"	m
+reord4d_14_utils_t2f_module	build/manual_reordering/reord4d_14_utils_t2f.F90	/^module reord4d_14_utils_t2f_module$/;"	m
+reord4d_15_reord_module	build/manual_reordering/reord4d_15_reord.F90	/^module reord4d_15_reord_module$/;"	m
+reord4d_15_utils_f2t_module	build/manual_reordering/reord4d_15_utils_f2t.F90	/^module reord4d_15_utils_f2t_module$/;"	m
+reord4d_15_utils_t2f_module	build/manual_reordering/reord4d_15_utils_t2f.F90	/^module reord4d_15_utils_t2f_module$/;"	m
+reord4d_16_reord_module	build/manual_reordering/reord4d_16_reord.F90	/^module reord4d_16_reord_module$/;"	m
+reord4d_16_utils_f2t_module	build/manual_reordering/reord4d_16_utils_f2t.F90	/^module reord4d_16_utils_f2t_module$/;"	m
+reord4d_16_utils_t2f_module	build/manual_reordering/reord4d_16_utils_t2f.F90	/^module reord4d_16_utils_t2f_module$/;"	m
+reord4d_17_reord_module	build/manual_reordering/reord4d_17_reord.F90	/^module reord4d_17_reord_module$/;"	m
+reord4d_17_utils_f2t_module	build/manual_reordering/reord4d_17_utils_f2t.F90	/^module reord4d_17_utils_f2t_module$/;"	m
+reord4d_17_utils_t2f_module	build/manual_reordering/reord4d_17_utils_t2f.F90	/^module reord4d_17_utils_t2f_module$/;"	m
+reord4d_18_reord_module	build/manual_reordering/reord4d_18_reord.F90	/^module reord4d_18_reord_module$/;"	m
+reord4d_18_utils_f2t_module	build/manual_reordering/reord4d_18_utils_f2t.F90	/^module reord4d_18_utils_f2t_module$/;"	m
+reord4d_18_utils_t2f_module	build/manual_reordering/reord4d_18_utils_t2f.F90	/^module reord4d_18_utils_t2f_module$/;"	m
+reord4d_19_reord_module	build/manual_reordering/reord4d_19_reord.F90	/^module reord4d_19_reord_module$/;"	m
+reord4d_19_utils_f2t_module	build/manual_reordering/reord4d_19_utils_f2t.F90	/^module reord4d_19_utils_f2t_module$/;"	m
+reord4d_19_utils_t2f_module	build/manual_reordering/reord4d_19_utils_t2f.F90	/^module reord4d_19_utils_t2f_module$/;"	m
+reord4d_1_reord_module	build/manual_reordering/reord4d_1_reord.F90	/^module reord4d_1_reord_module$/;"	m
+reord4d_1_utils_f2t_module	build/manual_reordering/reord4d_1_utils_f2t.F90	/^module reord4d_1_utils_f2t_module$/;"	m
+reord4d_1_utils_t2f_module	build/manual_reordering/reord4d_1_utils_t2f.F90	/^module reord4d_1_utils_t2f_module$/;"	m
+reord4d_20_reord_module	build/manual_reordering/reord4d_20_reord.F90	/^module reord4d_20_reord_module$/;"	m
+reord4d_20_utils_f2t_module	build/manual_reordering/reord4d_20_utils_f2t.F90	/^module reord4d_20_utils_f2t_module$/;"	m
+reord4d_20_utils_t2f_module	build/manual_reordering/reord4d_20_utils_t2f.F90	/^module reord4d_20_utils_t2f_module$/;"	m
+reord4d_21_reord_module	build/manual_reordering/reord4d_21_reord.F90	/^module reord4d_21_reord_module$/;"	m
+reord4d_21_utils_f2t_module	build/manual_reordering/reord4d_21_utils_f2t.F90	/^module reord4d_21_utils_f2t_module$/;"	m
+reord4d_21_utils_t2f_module	build/manual_reordering/reord4d_21_utils_t2f.F90	/^module reord4d_21_utils_t2f_module$/;"	m
+reord4d_22_reord_module	build/manual_reordering/reord4d_22_reord.F90	/^module reord4d_22_reord_module$/;"	m
+reord4d_22_utils_f2t_module	build/manual_reordering/reord4d_22_utils_f2t.F90	/^module reord4d_22_utils_f2t_module$/;"	m
+reord4d_22_utils_t2f_module	build/manual_reordering/reord4d_22_utils_t2f.F90	/^module reord4d_22_utils_t2f_module$/;"	m
+reord4d_23_reord_module	build/manual_reordering/reord4d_23_reord.F90	/^module reord4d_23_reord_module$/;"	m
+reord4d_23_utils_f2t_module	build/manual_reordering/reord4d_23_utils_f2t.F90	/^module reord4d_23_utils_f2t_module$/;"	m
+reord4d_23_utils_t2f_module	build/manual_reordering/reord4d_23_utils_t2f.F90	/^module reord4d_23_utils_t2f_module$/;"	m
+reord4d_24_reord_module	build/manual_reordering/reord4d_24_reord.F90	/^module reord4d_24_reord_module$/;"	m
+reord4d_24_utils_f2t_module	build/manual_reordering/reord4d_24_utils_f2t.F90	/^module reord4d_24_utils_f2t_module$/;"	m
+reord4d_24_utils_t2f_module	build/manual_reordering/reord4d_24_utils_t2f.F90	/^module reord4d_24_utils_t2f_module$/;"	m
+reord4d_2_reord_module	build/manual_reordering/reord4d_2_reord.F90	/^module reord4d_2_reord_module$/;"	m
+reord4d_2_utils_f2t_module	build/manual_reordering/reord4d_2_utils_f2t.F90	/^module reord4d_2_utils_f2t_module$/;"	m
+reord4d_2_utils_t2f_module	build/manual_reordering/reord4d_2_utils_t2f.F90	/^module reord4d_2_utils_t2f_module$/;"	m
+reord4d_3_reord_module	build/manual_reordering/reord4d_3_reord.F90	/^module reord4d_3_reord_module$/;"	m
+reord4d_3_utils_f2t_module	build/manual_reordering/reord4d_3_utils_f2t.F90	/^module reord4d_3_utils_f2t_module$/;"	m
+reord4d_3_utils_t2f_module	build/manual_reordering/reord4d_3_utils_t2f.F90	/^module reord4d_3_utils_t2f_module$/;"	m
+reord4d_4_reord_module	build/manual_reordering/reord4d_4_reord.F90	/^module reord4d_4_reord_module$/;"	m
+reord4d_4_utils_f2t_module	build/manual_reordering/reord4d_4_utils_f2t.F90	/^module reord4d_4_utils_f2t_module$/;"	m
+reord4d_4_utils_t2f_module	build/manual_reordering/reord4d_4_utils_t2f.F90	/^module reord4d_4_utils_t2f_module$/;"	m
+reord4d_5_reord_module	build/manual_reordering/reord4d_5_reord.F90	/^module reord4d_5_reord_module$/;"	m
+reord4d_5_utils_f2t_module	build/manual_reordering/reord4d_5_utils_f2t.F90	/^module reord4d_5_utils_f2t_module$/;"	m
+reord4d_5_utils_t2f_module	build/manual_reordering/reord4d_5_utils_t2f.F90	/^module reord4d_5_utils_t2f_module$/;"	m
+reord4d_6_reord_module	build/manual_reordering/reord4d_6_reord.F90	/^module reord4d_6_reord_module$/;"	m
+reord4d_6_utils_f2t_module	build/manual_reordering/reord4d_6_utils_f2t.F90	/^module reord4d_6_utils_f2t_module$/;"	m
+reord4d_6_utils_t2f_module	build/manual_reordering/reord4d_6_utils_t2f.F90	/^module reord4d_6_utils_t2f_module$/;"	m
+reord4d_7_reord_module	build/manual_reordering/reord4d_7_reord.F90	/^module reord4d_7_reord_module$/;"	m
+reord4d_7_utils_f2t_module	build/manual_reordering/reord4d_7_utils_f2t.F90	/^module reord4d_7_utils_f2t_module$/;"	m
+reord4d_7_utils_t2f_module	build/manual_reordering/reord4d_7_utils_t2f.F90	/^module reord4d_7_utils_t2f_module$/;"	m
+reord4d_8_reord_module	build/manual_reordering/reord4d_8_reord.F90	/^module reord4d_8_reord_module$/;"	m
+reord4d_8_utils_f2t_module	build/manual_reordering/reord4d_8_utils_f2t.F90	/^module reord4d_8_utils_f2t_module$/;"	m
+reord4d_8_utils_t2f_module	build/manual_reordering/reord4d_8_utils_t2f.F90	/^module reord4d_8_utils_t2f_module$/;"	m
+reord4d_9_reord_module	build/manual_reordering/reord4d_9_reord.F90	/^module reord4d_9_reord_module$/;"	m
+reord4d_9_utils_f2t_module	build/manual_reordering/reord4d_9_utils_f2t.F90	/^module reord4d_9_utils_f2t_module$/;"	m
+reord4d_9_utils_t2f_module	build/manual_reordering/reord4d_9_utils_t2f.F90	/^module reord4d_9_utils_t2f_module$/;"	m
+reorder_frontend_module	build/manual_reordering/reorder_frontend.F90	/^module reorder_frontend_module$/;"	m
+reorder_tester_module	build/manual_reordering/reorder_tester.F90	/^module reorder_tester_module$/;"	m
+reordered	tensor_algebra_dil.F90	/^         logical, private:: reordered=/;"	k	type:contr_task_list_t
+right_arg	tensor_algebra_dil.F90	/^         type(subtens_t), private:: right_arg /;"	k	type:contr_task_t
+right_arg	tensor_algebra_dil.F90	/^         type(tens_arg_t), private:: right_arg /;"	k	type:dil_tens_contr_t
+root	tensor_mpi_operations.F90	/^      integer(kind=tensor_mpi_kind) :: root /;"	k	type:tensor_mpi_buffer_type
+rprmn	tensor_algebra_dil.F90	/^         integer(INTD), private:: rprmn(/;"	k	type:contr_spec_t
+rw_entry	tensor_algebra_dil.F90	/^         type(rank_win_t), private:: rw_entry(/;"	k	type:rank_win_cont_t
+set_external_mem_ctr	tensor_type_def.F90	/^  subroutine set_external_mem_ctr(/;"	s	module:tensor_type_def_module
+set_signal_for_slaves	lspdm_tensor_operations.F90	/^  subroutine set_signal_for_slaves(/;"	s
+size_	tensor_type_def.F90	/^     integer(kind=tensor_long_int) :: size_ /;"	k	type:tensor_counter_type
+size_	tensor_type_def.F90	/^     integer(kind=tensor_long_int) :: size_ /;"	k	type:tensor_mpi_stats_type
+split_argument	tensor_algebra_dil.F90	/^         integer(INTD) function split_argument(/;"	f	subroutine:dil_tens_contr_partition
+std_size	tensor_mpi_operations.F90	/^      integer(kind=tensor_long_int) :: std_size /;"	k	type:tensor_mpi_buffer_type
+store_type	tensor_algebra_dil.F90	/^         character(1), private:: store_type=/;"	k	type:tens_arg_t
+str2int	tensor_algebra_dil.F90	/^        function str2int(/;"	f
+str_parse	tensor_algebra_dil.F90	/^        subroutine str_parse(/;"	s
+subtens_t	tensor_algebra_dil.F90	/^        type, public:: subtens_t$/;"	t
+sys	autogen/generate_man_reord.py	/^import sys,datetime,os,time$/;"	i
+t	tensor_type_def.F90	/^    real(te/;"	k	type:tile
+task_order	tensor_algebra_dil.F90	/^         integer(INTD), allocatable, private:: task_order(/;"	k	type:contr_task_list_t
+task_stat	tensor_algebra_dil.F90	/^         integer(INTD), private:: task_stat=/;"	k	type:contr_task_t
+tdim	tensor_type_def.F90	/^     integer(kind=tensor_standard_int),pointer       :: tdim(/;"	k	type:tensor
+tens_arg_t	tensor_algebra_dil.F90	/^        type, private:: tens_arg_t$/;"	t
+tens_distr_p	tensor_algebra_dil.F90	/^         type(tensor), pointer, private:: tens_distr_p=/;"	k	type:tens_arg_t
+tens_loc	tensor_algebra_dil.F90	/^         type(tens_loc_/;"	k	type:tens_arg_t
+tens_loc_t	tensor_algebra_dil.F90	/^        type, private:: tens_loc_t$/;"	t
+tensor	tensor_type_def.F90	/^  type tensor$/;"	t	module:tensor_type_def_module
+tensor_acc_tile	lspdm_tensor_operations.F90	/^  interface tensor_acc_tile$/;"	i	module:lspdm_tensor_operations_module
+tensor_acct44	lspdm_tensor_operations.F90	/^  subroutine tensor_acct44(/;"	s
+tensor_acct48	lspdm_tensor_operations.F90	/^  subroutine tensor_acct48(/;"	s
+tensor_acct84	lspdm_tensor_operations.F90	/^  subroutine tensor_acct84(/;"	s
+tensor_acct88	lspdm_tensor_operations.F90	/^  subroutine tensor_acct88(/;"	s
+tensor_acctile_modeidx	lspdm_tensor_operations.F90	/^  subroutine tensor_acctile_modeidx(/;"	s
+tensor_accumulate_tile_combidx	lspdm_tensor_operations.F90	/^  subroutine tensor_accumulate_tile_combidx(/;"	s
+tensor_add	tensor_interface.F90	/^  interface tensor_add$/;"	i	module:tensor_interface_module
+tensor_add_arr2fullfort	tensor_interface.F90	/^  subroutine tensor_add_arr2fullfort(/;"	s	module:tensor_interface_module
+tensor_add_fullfort2arr	tensor_interface.F90	/^  subroutine tensor_add_fullfort2arr(/;"	s	module:tensor_interface_module
+tensor_add_normal	tensor_interface.F90	/^  subroutine tensor_add_normal(/;"	s	module:tensor_interface_module
+tensor_add_par	lspdm_tensor_operations.F90	/^  subroutine tensor_add_par(/;"	s
+tensor_aif_standard_int	tensor_allocator.F90	/^      subroutine tensor_aif_standard_int(/;"	s
+tensor_ainit	tensor_interface.F90	/^  interface tensor_ainit$/;"	i	module:tensor_interface_module
+tensor_ainit44	tensor_interface.F90	/^  subroutine tensor_ainit44(/;"	s	module:tensor_interface_module
+tensor_ainit48	tensor_interface.F90	/^  subroutine tensor_ainit48(/;"	s	module:tensor_interface_module
+tensor_ainit84	tensor_interface.F90	/^  subroutine tensor_ainit84(/;"	s	module:tensor_interface_module
+tensor_ainit88	tensor_interface.F90	/^  subroutine tensor_ainit88(/;"	s	module:tensor_interface_module
+tensor_ainit_central	tensor_interface.F90	/^  subroutine tensor_ainit_central(/;"	s	module:tensor_interface_module
+tensor_alg_dil_dummy	tensor_algebra_dil.F90	/^        subroutine tensor_alg_dil_dummy(/;"	s
+tensor_algebra_dil	tensor_algebra_dil.F90	/^       module tensor_algebra_dil$/;"	m
+tensor_alloc_mem	tensor_allocator.F90	/^   interface tensor_alloc_mem$/;"	i	module:tensor_allocator
+tensor_allocate_character_1d	tensor_allocator.F90	/^   subroutine tensor_allocate_character_1d(/;"	s
+tensor_allocate_character_1d_std	tensor_allocator.F90	/^   subroutine tensor_allocate_character_1d_std(/;"	s
+tensor_allocate_character_basic	tensor_allocator.F90	/^   subroutine tensor_allocate_character_basic(/;"	s
+tensor_allocate_dense	tensor_interface.F90	/^  subroutine tensor_allocate_dense(/;"	s	module:tensor_interface_module
+tensor_allocate_tensor_1d	tensor_allocator.F90	/^   subroutine tensor_allocate_tensor_1d(/;"	s
+tensor_allocate_tensor_1d_std	tensor_allocator.F90	/^   subroutine tensor_allocate_tensor_1d_std(/;"	s
+tensor_allocate_tensor_basic	tensor_allocator.F90	/^   subroutine tensor_allocate_tensor_basic(/;"	s
+tensor_allocate_tensor_dp_1d	tensor_allocator.F90	/^   subroutine tensor_allocate_tensor_dp_1d(/;"	s
+tensor_allocate_tensor_dp_1d_mpi	tensor_allocator.F90	/^   subroutine tensor_allocate_tensor_dp_1d_mpi(/;"	s
+tensor_allocate_tensor_dp_1d_mpi_std	tensor_allocator.F90	/^   subroutine tensor_allocate_tensor_dp_1d_mpi_std(/;"	s
+tensor_allocate_tensor_dp_1d_std	tensor_allocator.F90	/^   subroutine tensor_allocate_tensor_dp_1d_std(/;"	s
+tensor_allocate_tensor_dp_2d_basic	tensor_allocator.F90	/^   subroutine tensor_allocate_tensor_dp_2d_basic(/;"	s
+tensor_allocate_tensor_dp_2d_ll	tensor_allocator.F90	/^   subroutine tensor_allocate_tensor_dp_2d_ll(/;"	s
+tensor_allocate_tensor_dp_2d_ls	tensor_allocator.F90	/^   subroutine tensor_allocate_tensor_dp_2d_ls(/;"	s
+tensor_allocate_tensor_dp_2d_sl	tensor_allocator.F90	/^   subroutine tensor_allocate_tensor_dp_2d_sl(/;"	s
+tensor_allocate_tensor_dp_2d_ss	tensor_allocator.F90	/^   subroutine tensor_allocate_tensor_dp_2d_ss(/;"	s
+tensor_allocate_tensor_dp_basic	tensor_allocator.F90	/^   subroutine tensor_allocate_tensor_dp_basic(/;"	s
+tensor_allocate_tensor_dp_basic_bg	tensor_allocator.F90	/^   subroutine tensor_allocate_tensor_dp_basic_bg(/;"	s
+tensor_allocate_tensor_dp_basic_mpi	tensor_allocator.F90	/^   subroutine tensor_allocate_tensor_dp_basic_mpi(/;"	s
+tensor_allocate_tensor_long_int_1d	tensor_allocator.F90	/^   subroutine tensor_allocate_tensor_long_int_1d(/;"	s
+tensor_allocate_tensor_long_int_1d_std	tensor_allocator.F90	/^   subroutine tensor_allocate_tensor_long_int_1d_std(/;"	s
+tensor_allocate_tensor_long_int_2d_ll	tensor_allocator.F90	/^   subroutine tensor_allocate_tensor_long_int_2d_ll(/;"	s
+tensor_allocate_tensor_long_int_2d_ls	tensor_allocator.F90	/^   subroutine tensor_allocate_tensor_long_int_2d_ls(/;"	s
+tensor_allocate_tensor_long_int_2d_sl	tensor_allocator.F90	/^   subroutine tensor_allocate_tensor_long_int_2d_sl(/;"	s
+tensor_allocate_tensor_long_int_2d_ss	tensor_allocator.F90	/^   subroutine tensor_allocate_tensor_long_int_2d_ss(/;"	s
+tensor_allocate_tensor_long_int_basic	tensor_allocator.F90	/^   subroutine tensor_allocate_tensor_long_int_basic(/;"	s
+tensor_allocate_tensor_long_log_1d	tensor_allocator.F90	/^   subroutine tensor_allocate_tensor_long_log_1d(/;"	s
+tensor_allocate_tensor_long_log_1d_std	tensor_allocator.F90	/^   subroutine tensor_allocate_tensor_long_log_1d_std(/;"	s
+tensor_allocate_tensor_long_log_basic	tensor_allocator.F90	/^   subroutine tensor_allocate_tensor_long_log_basic(/;"	s
+tensor_allocate_tensor_standard_int_1d	tensor_allocator.F90	/^   subroutine tensor_allocate_tensor_standard_int_1d(/;"	s
+tensor_allocate_tensor_standard_int_1d_std	tensor_allocator.F90	/^   subroutine tensor_allocate_tensor_standard_int_1d_std(/;"	s
+tensor_allocate_tensor_standard_int_2d_ll	tensor_allocator.F90	/^   subroutine tensor_allocate_tensor_standard_int_2d_ll(/;"	s
+tensor_allocate_tensor_standard_int_2d_ls	tensor_allocator.F90	/^   subroutine tensor_allocate_tensor_standard_int_2d_ls(/;"	s
+tensor_allocate_tensor_standard_int_2d_sl	tensor_allocator.F90	/^   subroutine tensor_allocate_tensor_standard_int_2d_sl(/;"	s
+tensor_allocate_tensor_standard_int_2d_ss	tensor_allocator.F90	/^   subroutine tensor_allocate_tensor_standard_int_2d_ss(/;"	s
+tensor_allocate_tensor_standard_int_basic	tensor_allocator.F90	/^   subroutine tensor_allocate_tensor_standard_int_basic(/;"	s
+tensor_allocate_tensor_standard_log_1d	tensor_allocator.F90	/^   subroutine tensor_allocate_tensor_standard_log_1d(/;"	s
+tensor_allocate_tensor_standard_log_1d_std	tensor_allocator.F90	/^   subroutine tensor_allocate_tensor_standard_log_1d_std(/;"	s
+tensor_allocate_tensor_standard_log_basic	tensor_allocator.F90	/^   subroutine tensor_allocate_tensor_standard_log_basic(/;"	s
+tensor_allocate_tile_1d	tensor_allocator.F90	/^   subroutine tensor_allocate_tile_1d(/;"	s
+tensor_allocate_tile_1d_std	tensor_allocator.F90	/^   subroutine tensor_allocate_tile_1d_std(/;"	s
+tensor_allocate_tile_basic	tensor_allocator.F90	/^   subroutine tensor_allocate_tile_basic(/;"	s
+tensor_allocator	tensor_allocator.F90	/^module tensor_allocator$/;"	m
+tensor_always_sync	tensor_parameters.F90	/^   logical :: tensor_always_sync /;"	v	module:tensor_parameters_and_counters
+tensor_basic_module	tensor_basic.F90	/^module tensor_basic_module$/;"	m
+tensor_bg_buf_dp_type	tensor_bg_buf.F90	/^  type tensor_bg_buf_dp_type$/;"	t	module:tensor_bg_buf_module
+tensor_bg_buf_module	tensor_bg_buf.F90	/^module tensor_bg_buf_module$/;"	m
+tensor_bg_free	tensor_bg_buf.F90	/^  function tensor_bg_free(/;"	f	module:tensor_bg_buf_module
+tensor_bg_init	tensor_bg_buf.F90	/^  function tensor_bg_init(/;"	f	module:tensor_bg_buf_module
+tensor_bg_n	tensor_bg_buf.F90	/^  function tensor_bg_n(/;"	f	module:tensor_bg_buf_module
+tensor_buffer	tensor_mpi_operations.F90	/^   interface tensor_buffer$/;"	i	module:tensor_mpi_operations_module
+tensor_buffer_char	tensor_mpi_operations.F90	/^   subroutine tensor_buffer_char(/;"	s	module:tensor_mpi_operations_module
+tensor_buffer_char_l	tensor_mpi_operations.F90	/^   subroutine tensor_buffer_char_l(/;"	s	module:tensor_mpi_operations_module
+tensor_buffer_char_s	tensor_mpi_operations.F90	/^   subroutine tensor_buffer_char_s(/;"	s	module:tensor_mpi_operations_module
+tensor_buffer_dp	tensor_mpi_operations.F90	/^   subroutine tensor_buffer_dp(/;"	s	module:tensor_mpi_operations_module
+tensor_buffer_dp_l	tensor_mpi_operations.F90	/^   subroutine tensor_buffer_dp_l(/;"	s	module:tensor_mpi_operations_module
+tensor_buffer_dp_s	tensor_mpi_operations.F90	/^   subroutine tensor_buffer_dp_s(/;"	s	module:tensor_mpi_operations_module
+tensor_buffer_dummy	tensor_mpi_operations.F90	/^   subroutine tensor_buffer_dummy(/;"	s	module:tensor_mpi_operations_module
+tensor_buffer_log	tensor_mpi_operations.F90	/^   subroutine tensor_buffer_log(/;"	s	module:tensor_mpi_operations_module
+tensor_buffer_log_l	tensor_mpi_operations.F90	/^   subroutine tensor_buffer_log_l(/;"	s	module:tensor_mpi_operations_module
+tensor_buffer_log_s	tensor_mpi_operations.F90	/^   subroutine tensor_buffer_log_s(/;"	s	module:tensor_mpi_operations_module
+tensor_buffer_long_int	tensor_mpi_operations.F90	/^   subroutine tensor_buffer_long_int(/;"	s	module:tensor_mpi_operations_module
+tensor_buffer_long_int_l	tensor_mpi_operations.F90	/^   subroutine tensor_buffer_long_int_l(/;"	s	module:tensor_mpi_operations_module
+tensor_buffer_long_int_s	tensor_mpi_operations.F90	/^   subroutine tensor_buffer_long_int_s(/;"	s	module:tensor_mpi_operations_module
+tensor_buffer_standard_int	tensor_mpi_operations.F90	/^   subroutine tensor_buffer_standard_int(/;"	s	module:tensor_mpi_operations_module
+tensor_buffer_standard_int_l	tensor_mpi_operations.F90	/^   subroutine tensor_buffer_standard_int_l(/;"	s	module:tensor_mpi_operations_module
+tensor_buffer_standard_int_s	tensor_mpi_operations.F90	/^   subroutine tensor_buffer_standard_int_s(/;"	s	module:tensor_mpi_operations_module
+tensor_bytes_per_tensor	tensor_type_def.F90	/^  integer, parameter :: tensor_bytes_per_tensor /;"	v	module:tensor_type_def_module
+tensor_bytes_per_tile	tensor_type_def.F90	/^  integer, parameter :: tensor_bytes_per_tile /;"	v	module:tensor_type_def_module
+tensor_change_atype_to_d	tensor_interface.F90	/^  subroutine tensor_change_atype_to_d(/;"	s	module:tensor_interface_module
+tensor_change_atype_to_rep	tensor_interface.F90	/^  subroutine tensor_change_atype_to_rep(/;"	s	module:tensor_interface_module
+tensor_change_itype_to_td	tensor_interface.F90	/^  subroutine tensor_change_itype_to_td(/;"	s	module:tensor_interface_module
+tensor_char_4	tensor_parameters.F90	/^   integer, parameter :: tensor_char_4 /;"	v	module:tensor_parameters_and_counters
+tensor_char_size	tensor_parameters.F90	/^   integer, parameter :: tensor_char_size /;"	v	module:tensor_parameters_and_counters
+tensor_clear_mdel_bg_buf	tensor_bg_buf.F90	/^  subroutine tensor_clear_mdel_bg_buf(/;"	s	module:tensor_bg_buf_module
+tensor_comm_null	tensor_parameters.F90	/^   integer(kind=tensor_mpi_kind), parameter :: tensor_comm_null /;"	v	module:tensor_parameters_and_counters
+tensor_contract	tensor_interface.F90	/^  subroutine tensor_contract(/;"	s	module:tensor_interface_module
+tensor_contract_dense_simple	tensor_interface.F90	/^  subroutine tensor_contract_dense_simple(/;"	s	module:tensor_interface_module
+tensor_contract_dil_backend	tensor_parameters.F90	/^   logical :: tensor_contract_dil_backend /;"	v	module:tensor_parameters_and_counters
+tensor_convert	tensor_interface.F90	/^  interface tensor_convert$/;"	i	module:tensor_interface_module
+tensor_convert_fort2arr	tensor_interface.F90	/^  subroutine tensor_convert_fort2arr(/;"	s	module:tensor_interface_module
+tensor_convert_fort2tensor_wrapper1	tensor_interface.F90	/^  subroutine tensor_convert_fort2tensor_wrapper1(/;"	s	module:tensor_interface_module
+tensor_convert_fort2tensor_wrapper2	tensor_interface.F90	/^  subroutine tensor_convert_fort2tensor_wrapper2(/;"	s	module:tensor_interface_module
+tensor_convert_fort2tensor_wrapper3	tensor_interface.F90	/^  subroutine tensor_convert_fort2tensor_wrapper3(/;"	s	module:tensor_interface_module
+tensor_convert_fort2tensor_wrapper4	tensor_interface.F90	/^  subroutine tensor_convert_fort2tensor_wrapper4(/;"	s	module:tensor_interface_module
+tensor_convert_tensor2fort	tensor_interface.F90	/^  subroutine tensor_convert_tensor2fort(/;"	s	module:tensor_interface_module
+tensor_convert_tensor2fort_wrapper1	tensor_interface.F90	/^  subroutine tensor_convert_tensor2fort_wrapper1(/;"	s	module:tensor_interface_module
+tensor_convert_tensor2fort_wrapper2	tensor_interface.F90	/^  subroutine tensor_convert_tensor2fort_wrapper2(/;"	s	module:tensor_interface_module
+tensor_convert_tensor2fort_wrapper3	tensor_interface.F90	/^  subroutine tensor_convert_tensor2fort_wrapper3(/;"	s	module:tensor_interface_module
+tensor_convert_tensor2fort_wrapper4	tensor_interface.F90	/^  subroutine tensor_convert_tensor2fort_wrapper4(/;"	s	module:tensor_interface_module
+tensor_counter_aux_a_mem	tensor_parameters.F90	/^   integer(kind=tensor_long_int) :: tensor_counter_aux_a_mem /;"	v	module:tensor_parameters_and_counters
+tensor_counter_aux_bg_a_mem	tensor_parameters.F90	/^   integer(kind=tensor_long_int) :: tensor_counter_aux_bg_a_mem /;"	v	module:tensor_parameters_and_counters
+tensor_counter_aux_bg_f_mem	tensor_parameters.F90	/^   integer(kind=tensor_long_int) :: tensor_counter_aux_bg_f_mem /;"	v	module:tensor_parameters_and_counters
+tensor_counter_aux_f_mem	tensor_parameters.F90	/^   integer(kind=tensor_long_int) :: tensor_counter_aux_f_mem /;"	v	module:tensor_parameters_and_counters
+tensor_counter_dense_a_mem	tensor_parameters.F90	/^   integer(kind=tensor_long_int) :: tensor_counter_dense_a_mem /;"	v	module:tensor_parameters_and_counters
+tensor_counter_dense_bg_a_mem	tensor_parameters.F90	/^   integer(kind=tensor_long_int) :: tensor_counter_dense_bg_a_mem /;"	v	module:tensor_parameters_and_counters
+tensor_counter_dense_bg_f_mem	tensor_parameters.F90	/^   integer(kind=tensor_long_int) :: tensor_counter_dense_bg_f_mem /;"	v	module:tensor_parameters_and_counters
+tensor_counter_dense_f_mem	tensor_parameters.F90	/^   integer(kind=tensor_long_int) :: tensor_counter_dense_f_mem /;"	v	module:tensor_parameters_and_counters
+tensor_counter_ext_mem	tensor_parameters.F90	/^   integer(kind=tensor_long_int), pointer :: tensor_counter_ext_mem /;"	v	module:tensor_parameters_and_counters
+tensor_counter_max_bg_mem	tensor_parameters.F90	/^   integer(kind=tensor_long_int) :: tensor_counter_max_bg_mem /;"	v	module:tensor_parameters_and_counters
+tensor_counter_max_hp_mem	tensor_parameters.F90	/^   integer(kind=tensor_long_int) :: tensor_counter_max_hp_mem /;"	v	module:tensor_parameters_and_counters
+tensor_counter_memory_in_use	tensor_parameters.F90	/^   integer(kind=tensor_long_int) :: tensor_counter_memory_in_use /;"	v	module:tensor_parameters_and_counters
+tensor_counter_memory_in_use_bg	tensor_parameters.F90	/^   integer(kind=tensor_long_int) :: tensor_counter_memory_in_use_bg /;"	v	module:tensor_parameters_and_counters
+tensor_counter_memory_in_use_heap	tensor_parameters.F90	/^   integer(kind=tensor_long_int) :: tensor_counter_memory_in_use_heap /;"	v	module:tensor_parameters_and_counters
+tensor_counter_tiled_a_mem	tensor_parameters.F90	/^   integer(kind=tensor_long_int) :: tensor_counter_tiled_a_mem /;"	v	module:tensor_parameters_and_counters
+tensor_counter_tiled_bg_a_mem	tensor_parameters.F90	/^   integer(kind=tensor_long_int) :: tensor_counter_tiled_bg_a_mem /;"	v	module:tensor_parameters_and_counters
+tensor_counter_tiled_bg_f_mem	tensor_parameters.F90	/^   integer(kind=tensor_long_int) :: tensor_counter_tiled_bg_f_mem /;"	v	module:tensor_parameters_and_counters
+tensor_counter_tiled_f_mem	tensor_parameters.F90	/^   integer(kind=tensor_long_int) :: tensor_counter_tiled_f_mem /;"	v	module:tensor_parameters_and_counters
+tensor_counter_type	tensor_type_def.F90	/^  type tensor_counter_type$/;"	t	module:tensor_type_def_module
+tensor_cp_data	tensor_interface.F90	/^  subroutine tensor_cp_data(/;"	s	module:tensor_interface_module
+tensor_cp_tiled	lspdm_tensor_operations.F90	/^  subroutine tensor_cp_tiled(/;"	s
+tensor_cp_tiled2dense	tensor_interface.F90	/^  subroutine tensor_cp_tiled2dense(/;"	s	module:tensor_interface_module
+tensor_ddot	tensor_interface.F90	/^  function tensor_ddot(/;"	f	module:tensor_interface_module
+tensor_ddot_par	lspdm_tensor_operations.F90	/^  function tensor_ddot_par(/;"	f
+tensor_deallocate_dense	lspdm_tensor_operations.F90	/^  subroutine tensor_deallocate_dense(/;"	s
+tensor_debug_mode	tensor_parameters.F90	/^   logical :: tensor_debug_mode /;"	v	module:tensor_parameters_and_counters
+tensor_default_batches	lspdm_tensor_operations.F90	/^  subroutine tensor_default_batches(/;"	s
+tensor_dmul	tensor_interface.F90	/^  subroutine tensor_dmul(/;"	s	module:tensor_interface_module
+tensor_dmul_par	lspdm_tensor_operations.F90	/^  subroutine tensor_dmul_par(/;"	s
+tensor_dp	tensor_parameters.F90	/^   integer, parameter :: tensor_dp /;"	v	module:tensor_parameters_and_counters
+tensor_error_handler	tensor_error_handler.F90	/^module tensor_error_handler$/;"	m
+tensor_extract_decnp_indices	tensor_interface.F90	/^  subroutine tensor_extract_decnp_indices(/;"	s	module:tensor_interface_module
+tensor_extract_eos_indices	tensor_interface.F90	/^  subroutine tensor_extract_eos_indices(/;"	s	module:tensor_interface_module
+tensor_extract_eos_indices_occ	tensor_interface.F90	/^  subroutine tensor_extract_eos_indices_occ(/;"	s	module:tensor_interface_module
+tensor_extract_eos_indices_virt	tensor_interface.F90	/^  subroutine tensor_extract_eos_indices_virt(/;"	s	module:tensor_interface_module
+tensor_finalize_interface	tensor_interface.F90	/^  subroutine tensor_finalize_interface(/;"	s	module:tensor_interface_module
+tensor_flush_win	lspdm_tensor_operations.F90	/^  subroutine tensor_flush_win(/;"	s
+tensor_free	tensor_interface.F90	/^  subroutine tensor_free(/;"	s	module:tensor_interface_module
+tensor_free_aux	tensor_basic.F90	/^  subroutine tensor_free_aux(/;"	s	module:tensor_basic_module
+tensor_free_basic	tensor_basic.F90	/^  subroutine tensor_free_basic(/;"	s	module:tensor_basic_module
+tensor_free_bg_buf	tensor_bg_buf.F90	/^  subroutine tensor_free_bg_buf(/;"	s	module:tensor_bg_buf_module
+tensor_free_character_1d	tensor_allocator.F90	/^   subroutine tensor_free_character_1d(/;"	s
+tensor_free_character_basic	tensor_allocator.F90	/^   subroutine tensor_free_character_basic(/;"	s
+tensor_free_counters	tensor_type_def.F90	/^  subroutine tensor_free_counters(/;"	s	module:tensor_type_def_module
+tensor_free_mem	tensor_allocator.F90	/^   interface tensor_free_mem$/;"	i	module:tensor_allocator
+tensor_free_mpi_buffer	tensor_mpi_operations.F90	/^   subroutine tensor_free_mpi_buffer(/;"	s	module:tensor_mpi_operations_module
+tensor_free_pdm	lspdm_tensor_operations.F90	/^  subroutine tensor_free_pdm(/;"	s
+tensor_free_rpseudo_dense	tensor_interface.F90	/^  subroutine tensor_free_rpseudo_dense(/;"	s	module:tensor_interface_module
+tensor_free_standard	tensor_interface.F90	/^  subroutine tensor_free_standard(/;"	s	module:tensor_interface_module
+tensor_free_tdpseudo_dense	tensor_interface.F90	/^  subroutine tensor_free_tdpseudo_dense(/;"	s	module:tensor_interface_module
+tensor_free_tensor_1d	tensor_allocator.F90	/^   subroutine tensor_free_tensor_1d(/;"	s
+tensor_free_tensor_basic	tensor_allocator.F90	/^   subroutine tensor_free_tensor_basic(/;"	s
+tensor_free_tensor_dp_1d	tensor_allocator.F90	/^   subroutine tensor_free_tensor_dp_1d(/;"	s
+tensor_free_tensor_dp_1d_mpi	tensor_allocator.F90	/^   subroutine tensor_free_tensor_dp_1d_mpi(/;"	s
+tensor_free_tensor_dp_2d	tensor_allocator.F90	/^   subroutine tensor_free_tensor_dp_2d(/;"	s
+tensor_free_tensor_dp_2d_basic	tensor_allocator.F90	/^   subroutine tensor_free_tensor_dp_2d_basic(/;"	s
+tensor_free_tensor_dp_basic	tensor_allocator.F90	/^   subroutine tensor_free_tensor_dp_basic(/;"	s
+tensor_free_tensor_dp_basic_bg	tensor_allocator.F90	/^   subroutine tensor_free_tensor_dp_basic_bg(/;"	s
+tensor_free_tensor_dp_basic_mpi	tensor_allocator.F90	/^   subroutine tensor_free_tensor_dp_basic_mpi(/;"	s
+tensor_free_tensor_long_int_1d	tensor_allocator.F90	/^   subroutine tensor_free_tensor_long_int_1d(/;"	s
+tensor_free_tensor_long_int_2d	tensor_allocator.F90	/^   subroutine tensor_free_tensor_long_int_2d(/;"	s
+tensor_free_tensor_long_int_basic	tensor_allocator.F90	/^   subroutine tensor_free_tensor_long_int_basic(/;"	s
+tensor_free_tensor_long_log_1d	tensor_allocator.F90	/^   subroutine tensor_free_tensor_long_log_1d(/;"	s
+tensor_free_tensor_long_log_basic	tensor_allocator.F90	/^   subroutine tensor_free_tensor_long_log_basic(/;"	s
+tensor_free_tensor_standard_int_1d	tensor_allocator.F90	/^   subroutine tensor_free_tensor_standard_int_1d(/;"	s
+tensor_free_tensor_standard_int_2d	tensor_allocator.F90	/^   subroutine tensor_free_tensor_standard_int_2d(/;"	s
+tensor_free_tensor_standard_int_basic	tensor_allocator.F90	/^   subroutine tensor_free_tensor_standard_int_basic(/;"	s
+tensor_free_tensor_standard_log_1d	tensor_allocator.F90	/^   subroutine tensor_free_tensor_standard_log_1d(/;"	s
+tensor_free_tensor_standard_log_basic	tensor_allocator.F90	/^   subroutine tensor_free_tensor_standard_log_basic(/;"	s
+tensor_free_tile_1d	tensor_allocator.F90	/^   subroutine tensor_free_tile_1d(/;"	s
+tensor_free_tile_basic	tensor_allocator.F90	/^   subroutine tensor_free_tile_basic(/;"	s
+tensor_gather	lspdm_tensor_operations.F90	/^  subroutine tensor_gather(/;"	s
+tensor_gather_2cme	lspdm_tensor_operations.F90	/^  subroutine tensor_gather_2cme(/;"	s
+tensor_get_ntpm	lspdm_basic.F90	/^  interface tensor_get_ntpm$/;"	i	module:lspdm_basic_module
+tensor_get_ntpm4444	lspdm_basic.F90	/^  subroutine tensor_get_ntpm4444(/;"	s	module:lspdm_basic_module
+tensor_get_ntpm8488	lspdm_basic.F90	/^  subroutine tensor_get_ntpm8488(/;"	s	module:lspdm_basic_module
+tensor_get_ntpm8888	lspdm_basic.F90	/^  subroutine tensor_get_ntpm8888(/;"	s	module:lspdm_basic_module
+tensor_get_rank	tensor_mpi_operations.F90	/^   subroutine tensor_get_rank(/;"	s	module:tensor_mpi_operations_module
+tensor_get_rank_for_comm	tensor_mpi_interface.F90	/^    subroutine tensor_get_rank_for_comm(/;"	s	module:tensor_mpi_interface_module
+tensor_get_size	tensor_mpi_operations.F90	/^   subroutine tensor_get_size(/;"	s	module:tensor_mpi_operations_module
+tensor_get_size_for_comm	tensor_mpi_interface.F90	/^    subroutine tensor_get_size_for_comm(/;"	s	module:tensor_mpi_interface_module
+tensor_get_tile	lspdm_tensor_operations.F90	/^  interface tensor_get_tile$/;"	i	module:lspdm_tensor_operations_module
+tensor_get_total_bg_mem	tensor_allocator.F90	/^   function tensor_get_total_bg_mem(/;"	f
+tensor_get_total_heap_mem	tensor_allocator.F90	/^   function tensor_get_total_heap_mem(/;"	f
+tensor_get_total_mem	tensor_allocator.F90	/^   function tensor_get_total_mem(/;"	f
+tensor_gett44	lspdm_tensor_operations.F90	/^  subroutine tensor_gett44(/;"	s
+tensor_gett48	lspdm_tensor_operations.F90	/^  subroutine tensor_gett48(/;"	s
+tensor_gett84	lspdm_tensor_operations.F90	/^  subroutine tensor_gett84(/;"	s
+tensor_gett88	lspdm_tensor_operations.F90	/^  subroutine tensor_gett88(/;"	s
+tensor_gettile_combidx	lspdm_tensor_operations.F90	/^  subroutine tensor_gettile_combidx(/;"	s
+tensor_gettile_modeidx	lspdm_tensor_operations.F90	/^  subroutine tensor_gettile_modeidx(/;"	s
+tensor_hmul	tensor_interface.F90	/^  subroutine tensor_hmul(/;"	s	module:tensor_interface_module
+tensor_hmul_par	lspdm_tensor_operations.F90	/^  subroutine tensor_hmul_par(/;"	s
+tensor_init	tensor_interface.F90	/^  subroutine  tensor_init(/;"	s	module:tensor_interface_module
+tensor_init_counters	tensor_type_def.F90	/^  subroutine tensor_init_counters(/;"	s	module:tensor_type_def_module
+tensor_init_lock_set	tensor_basic.F90	/^    subroutine tensor_init_lock_set(/;"	s	module:tensor_basic_module
+tensor_init_mpi_counter	tensor_type_def.F90	/^  subroutine tensor_init_mpi_counter(/;"	s	module:tensor_type_def_module
+tensor_init_replicated	lspdm_tensor_operations.F90	/^  subroutine tensor_init_replicated(/;"	s
+tensor_init_specific_counter	tensor_type_def.F90	/^  subroutine tensor_init_specific_counter(/;"	s	module:tensor_type_def_module
+tensor_init_standard	tensor_interface.F90	/^  subroutine tensor_init_standard(/;"	s	module:tensor_interface_module
+tensor_init_tiled	lspdm_tensor_operations.F90	/^  subroutine tensor_init_tiled(/;"	s
+tensor_initialize_bg_buf_from_lsdalton_bg_buf	tensor_bg_buf.F90	/^  subroutine tensor_initialize_bg_buf_from_lsdalton_bg_buf(/;"	s	module:tensor_bg_buf_module
+tensor_initialize_interface	tensor_interface.F90	/^  subroutine tensor_initialize_interface(/;"	s	module:tensor_interface_module
+tensor_initialize_mpi_buffer	tensor_mpi_operations.F90	/^   subroutine tensor_initialize_mpi_buffer(/;"	s	module:tensor_mpi_operations_module
+tensor_int	tensor_parameters.F90	/^   integer, parameter :: tensor_int /;"	v	module:tensor_parameters_and_counters
+tensor_interface_module	tensor_interface.F90	/^module tensor_interface_module$/;"	m
+tensor_lock_local_wins	lspdm_tensor_operations.F90	/^  subroutine tensor_lock_local_wins(/;"	s
+tensor_lock_win	lspdm_tensor_operations.F90	/^  interface tensor_lock_win$/;"	i	module:lspdm_tensor_operations_module
+tensor_lock_win4	lspdm_tensor_operations.F90	/^  subroutine tensor_lock_win4(/;"	s
+tensor_lock_win8	lspdm_tensor_operations.F90	/^  subroutine tensor_lock_win8(/;"	s
+tensor_lock_win_on_all_nodes	lspdm_tensor_operations.F90	/^  subroutine tensor_lock_win_on_all_nodes(/;"	s
+tensor_lock_wins	lspdm_tensor_operations.F90	/^  subroutine tensor_lock_wins(/;"	s
+tensor_log	tensor_parameters.F90	/^   integer, parameter :: tensor_log /;"	v	module:tensor_parameters_and_counters
+tensor_long_int	tensor_parameters.F90	/^   integer, parameter :: tensor_long_int /;"	v	module:tensor_parameters_and_counters
+tensor_long_log	tensor_parameters.F90	/^   integer, parameter :: tensor_long_log /;"	v	module:tensor_parameters_and_counters
+tensor_max_bg_pointers	tensor_bg_buf.F90	/^  integer, pointer            :: tensor_max_bg_pointers$/;"	v	module:tensor_bg_buf_module
+tensor_mem_idx_character	tensor_type_def.F90	/^  integer(kind=tensor_standard_int), parameter :: tensor_mem_idx_character /;"	v	module:tensor_type_def_module
+tensor_mem_idx_tensor	tensor_type_def.F90	/^  integer(kind=tensor_standard_int), parameter :: tensor_mem_idx_tensor /;"	v	module:tensor_type_def_module
+tensor_mem_idx_tensor_dp	tensor_type_def.F90	/^  integer(kind=tensor_standard_int), parameter :: tensor_mem_idx_tensor_dp /;"	v	module:tensor_type_def_module
+tensor_mem_idx_tensor_dp_mpi	tensor_type_def.F90	/^  integer(kind=tensor_standard_int), parameter :: tensor_mem_idx_tensor_dp_mpi /;"	v	module:tensor_type_def_module
+tensor_mem_idx_tensor_long_int	tensor_type_def.F90	/^  integer(kind=tensor_standard_int), parameter :: tensor_mem_idx_tensor_long_int /;"	v	module:tensor_type_def_module
+tensor_mem_idx_tensor_long_log	tensor_type_def.F90	/^  integer(kind=tensor_standard_int), parameter :: tensor_mem_idx_tensor_long_log /;"	v	module:tensor_type_def_module
+tensor_mem_idx_tensor_standard_int	tensor_type_def.F90	/^  integer(kind=tensor_standard_int), parameter :: tensor_mem_idx_tensor_standard_int /;"	v	module:tensor_type_def_module
+tensor_mem_idx_tensor_standard_log	tensor_type_def.F90	/^  integer(kind=tensor_standard_int), parameter :: tensor_mem_idx_tensor_standard_log /;"	v	module:tensor_type_def_module
+tensor_mem_idx_tile	tensor_type_def.F90	/^  integer(kind=tensor_standard_int), parameter :: tensor_mem_idx_tile /;"	v	module:tensor_type_def_module
+tensor_minit	tensor_interface.F90	/^  subroutine tensor_minit(/;"	s	module:tensor_interface_module
+tensor_mpi_acc	tensor_mpi_interface.F90	/^   interface tensor_mpi_acc$/;"	i	module:tensor_mpi_interface_module
+tensor_mpi_acc_dp_basic	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_acc_dp_basic(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_acc_dp_l	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_acc_dp_l(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_acc_dp_s	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_acc_dp_s(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_allreduce	tensor_mpi_interface.F90	/^   interface tensor_mpi_allreduce$/;"	i	module:tensor_mpi_interface_module
+tensor_mpi_allreduce_dp_basic	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_allreduce_dp_basic(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_allreduce_long_int	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_allreduce_long_int(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_allreduce_long_int_basic	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_allreduce_long_int_basic(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_allreduce_long_int_l	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_allreduce_long_int_l(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_allreduce_long_int_s	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_allreduce_long_int_s(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_allreduce_std_int	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_allreduce_std_int(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_allreduce_std_int_basic	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_allreduce_std_int_basic(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_allreduce_std_int_l	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_allreduce_std_int_l(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_allreduce_std_int_s	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_allreduce_std_int_s(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_allreduce_tensor_dp	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_allreduce_tensor_dp(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_allreduce_tensor_dp_l	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_allreduce_tensor_dp_l(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_allreduce_tensor_dp_s	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_allreduce_tensor_dp_s(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_barrier	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_barrier(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_bcast	tensor_mpi_interface.F90	/^   interface tensor_mpi_bcast$/;"	i	module:tensor_mpi_interface_module
+tensor_mpi_bcast_char	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_bcast_char(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_bcast_char_basic	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_bcast_char_basic(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_bcast_char_l	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_bcast_char_l(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_bcast_char_s	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_bcast_char_s(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_bcast_char_vec_basic	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_bcast_char_vec_basic(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_bcast_char_vec_l	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_bcast_char_vec_l(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_bcast_char_vec_s	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_bcast_char_vec_s(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_bcast_dp_basic	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_bcast_dp_basic(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_bcast_log	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_bcast_log(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_bcast_log_basic	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_bcast_log_basic(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_bcast_log_l	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_bcast_log_l(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_bcast_log_s	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_bcast_log_s(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_bcast_long_int	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_bcast_long_int(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_bcast_long_int_basic	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_bcast_long_int_basic(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_bcast_long_int_l	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_bcast_long_int_l(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_bcast_long_int_s	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_bcast_long_int_s(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_bcast_std_int	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_bcast_std_int(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_bcast_std_int_basic	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_bcast_std_int_basic(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_bcast_std_int_l	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_bcast_std_int_l(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_bcast_std_int_s	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_bcast_std_int_s(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_bcast_tensor_dp	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_bcast_tensor_dp(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_bcast_tensor_dp_l	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_bcast_tensor_dp_l(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_bcast_tensor_dp_s	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_bcast_tensor_dp_s(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_binding_module	tensor_mpi_binding.F90	/^module tensor_mpi_binding_module$/;"	m
+tensor_mpi_buffer	tensor_mpi_operations.F90	/^   type(tensor_mpi_buffer_/;"	v	module:tensor_mpi_operations_module
+tensor_mpi_buffer_increase_buffer	tensor_mpi_operations.F90	/^   subroutine tensor_mpi_buffer_increase_buffer(/;"	s	module:tensor_mpi_operations_module
+tensor_mpi_buffer_type	tensor_mpi_operations.F90	/^   type tensor_mpi_buffer_type$/;"	t	module:tensor_mpi_operations_module
+tensor_mpi_dummy	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_dummy(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_get	tensor_mpi_interface.F90	/^   interface tensor_mpi_get$/;"	i	module:tensor_mpi_interface_module
+tensor_mpi_get_count	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_get_count(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_get_dp_basic	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_get_dp_basic(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_get_dp_l	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_get_dp_l(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_get_dp_s	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_get_dp_s(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_idx_acc	tensor_type_def.F90	/^  integer(kind=tensor_standard_int), parameter :: tensor_mpi_idx_acc /;"	v	module:tensor_type_def_module
+tensor_mpi_idx_allreduce	tensor_type_def.F90	/^  integer(kind=tensor_standard_int), parameter :: tensor_mpi_idx_allreduce /;"	v	module:tensor_type_def_module
+tensor_mpi_idx_bcast	tensor_type_def.F90	/^  integer(kind=tensor_standard_int), parameter :: tensor_mpi_idx_bcast /;"	v	module:tensor_type_def_module
+tensor_mpi_idx_char	tensor_type_def.F90	/^  integer(kind=tensor_standard_int), parameter :: tensor_mpi_idx_char /;"	v	module:tensor_type_def_module
+tensor_mpi_idx_get	tensor_type_def.F90	/^  integer(kind=tensor_standard_int), parameter :: tensor_mpi_idx_get /;"	v	module:tensor_type_def_module
+tensor_mpi_idx_put	tensor_type_def.F90	/^  integer(kind=tensor_standard_int), parameter :: tensor_mpi_idx_put /;"	v	module:tensor_type_def_module
+tensor_mpi_idx_reduce	tensor_type_def.F90	/^  integer(kind=tensor_standard_int), parameter :: tensor_mpi_idx_reduce /;"	v	module:tensor_type_def_module
+tensor_mpi_idx_sendrecv	tensor_type_def.F90	/^  integer(kind=tensor_standard_int), parameter :: tensor_mpi_idx_sendrecv /;"	v	module:tensor_type_def_module
+tensor_mpi_idx_tensor_dp	tensor_type_def.F90	/^  integer(kind=tensor_standard_int), parameter :: tensor_mpi_idx_tensor_dp /;"	v	module:tensor_type_def_module
+tensor_mpi_idx_tensor_log	tensor_type_def.F90	/^  integer(kind=tensor_standard_int), parameter :: tensor_mpi_idx_tensor_log /;"	v	module:tensor_type_def_module
+tensor_mpi_idx_tensor_long_int	tensor_type_def.F90	/^  integer(kind=tensor_standard_int), parameter :: tensor_mpi_idx_tensor_long_int /;"	v	module:tensor_type_def_module
+tensor_mpi_idx_tensor_sp	tensor_type_def.F90	/^  integer(kind=tensor_standard_int), parameter :: tensor_mpi_idx_tensor_sp /;"	v	module:tensor_type_def_module
+tensor_mpi_idx_tensor_standard_int	tensor_type_def.F90	/^  integer(kind=tensor_standard_int), parameter :: tensor_mpi_idx_tensor_standard_int /;"	v	module:tensor_type_def_module
+tensor_mpi_interface_module	tensor_mpi_interface.F90	/^module tensor_mpi_interface_module$/;"	m
+tensor_mpi_kind	tensor_parameters.F90	/^   integer, parameter :: tensor_mpi_kind /;"	v	module:tensor_parameters_and_counters
+tensor_mpi_operations_module	tensor_mpi_operations.F90	/^module tensor_mpi_operations_module$/;"	m
+tensor_mpi_probe	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_probe(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_put	tensor_mpi_interface.F90	/^   interface tensor_mpi_put$/;"	i	module:tensor_mpi_interface_module
+tensor_mpi_put_dp_basic	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_put_dp_basic(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_put_dp_l	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_put_dp_l(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_put_dp_s	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_put_dp_s(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_racc_dp_basic	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_racc_dp_basic(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_racc_dp_l	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_racc_dp_l(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_racc_dp_s	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_racc_dp_s(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_reduce	tensor_mpi_interface.F90	/^   interface tensor_mpi_reduce$/;"	i	module:tensor_mpi_interface_module
+tensor_mpi_reduce_dp_basic	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_reduce_dp_basic(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_reduce_tensor_dp	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_reduce_tensor_dp(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_reduce_tensor_dp_l	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_reduce_tensor_dp_l(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_reduce_tensor_dp_s	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_reduce_tensor_dp_s(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_rget_dp_basic	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_rget_dp_basic(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_rget_dp_l	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_rget_dp_l(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_rget_dp_s	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_rget_dp_s(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_rput_dp_basic	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_rput_dp_basic(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_rput_dp_l	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_rput_dp_l(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_rput_dp_s	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_rput_dp_s(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_sendrecv	tensor_mpi_interface.F90	/^   interface tensor_mpi_sendrecv$/;"	i	module:tensor_mpi_interface_module
+tensor_mpi_sendrecv_tensor_dp	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_sendrecv_tensor_dp(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_sendrecv_tensor_dp_basic	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_sendrecv_tensor_dp_basic(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_sendrecv_tensor_dp_l	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_sendrecv_tensor_dp_l(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_sendrecv_tensor_dp_s	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_sendrecv_tensor_dp_s(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_sendrecv_tensor_long_int	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_sendrecv_tensor_long_int(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_sendrecv_tensor_long_int_basic	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_sendrecv_tensor_long_int_basic(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_sendrecv_tensor_long_int_l	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_sendrecv_tensor_long_int_l(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_sendrecv_tensor_long_int_s	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_sendrecv_tensor_long_int_s(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_sendrecv_tensor_standard_int	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_sendrecv_tensor_standard_int(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_sendrecv_tensor_standard_int_basic	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_sendrecv_tensor_standard_int_basic(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_sendrecv_tensor_standard_int_l	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_sendrecv_tensor_standard_int_l(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_sendrecv_tensor_standard_int_s	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_sendrecv_tensor_standard_int_s(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_stats	tensor_type_def.F90	/^  type(tensor_mpi_stats_/;"	v	module:tensor_type_def_module
+tensor_mpi_stats_type	tensor_type_def.F90	/^  type tensor_mpi_stats_type$/;"	t	module:tensor_type_def_module
+tensor_mpi_wait	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_wait(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_win_create	tensor_mpi_interface.F90	/^   interface tensor_mpi_win_create$/;"	i	module:tensor_mpi_interface_module
+tensor_mpi_win_create_dp_basic	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_win_create_dp_basic(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_win_create_dp_l	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_win_create_dp_l(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_win_create_dp_s	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_win_create_dp_s(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_win_fence	tensor_mpi_interface.F90	/^   interface tensor_mpi_win_fence$/;"	i	module:tensor_mpi_interface_module
+tensor_mpi_win_fence_simple	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_win_fence_simple(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_win_fence_special	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_win_fence_special(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_win_flush	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_win_flush(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_win_free	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_win_free(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_win_lock	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_win_lock(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_win_lock_all	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_win_lock_all(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_win_unlock	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_win_unlock(/;"	s	module:tensor_mpi_interface_module
+tensor_mpi_win_unlock_all	tensor_mpi_interface.F90	/^    subroutine tensor_mpi_win_unlock_all(/;"	s	module:tensor_mpi_interface_module
+tensor_mv_dense2tiled	tensor_interface.F90	/^  subroutine tensor_mv_dense2tiled(/;"	s	module:tensor_interface_module
+tensor_nmem_idx	tensor_type_def.F90	/^  integer(kind=tensor_standard_int), parameter :: tensor_nmem_idx /;"	v	module:tensor_type_def_module
+tensor_nmpi_dat	tensor_type_def.F90	/^  integer(kind=tensor_standard_int), parameter :: tensor_nmpi_dat /;"	v	module:tensor_type_def_module
+tensor_nmpi_idx	tensor_type_def.F90	/^  integer(kind=tensor_standard_int), parameter :: tensor_nmpi_idx /;"	v	module:tensor_type_def_module
+tensor_nullify_pointers	tensor_basic.F90	/^  subroutine tensor_nullify_pointers(/;"	s	module:tensor_basic_module
+tensor_parameters_and_counters	tensor_parameters.F90	/^module tensor_parameters_and_counters$/;"	m
+tensor_pdm_free_special_aux	lspdm_basic.F90	/^  subroutine tensor_pdm_free_special_aux(/;"	s	module:lspdm_basic_module
+tensor_print_mem_info	tensor_interface.F90	/^  subroutine tensor_print_mem_info(/;"	s	module:tensor_interface_module
+tensor_print_memory_currents	tensor_basic.F90	/^  subroutine tensor_print_memory_currents(/;"	s	module:tensor_basic_module
+tensor_print_norm_customprint	tensor_interface.F90	/^  subroutine tensor_print_norm_customprint(/;"	s	module:tensor_interface_module
+tensor_print_norm_nrm	tensor_interface.F90	/^  subroutine tensor_print_norm_nrm(/;"	s	module:tensor_interface_module
+tensor_print_norm_repl	lspdm_tensor_operations.F90	/^  function tensor_print_norm_repl(/;"	f
+tensor_print_tile_norm	tensor_interface.F90	/^  subroutine tensor_print_tile_norm(/;"	s	module:tensor_interface_module
+tensor_put_tile	lspdm_tensor_operations.F90	/^  interface tensor_put_tile$/;"	i	module:lspdm_tensor_operations_module
+tensor_putt44	lspdm_tensor_operations.F90	/^  subroutine tensor_putt44(/;"	s
+tensor_putt48	lspdm_tensor_operations.F90	/^  subroutine tensor_putt48(/;"	s
+tensor_putt84	lspdm_tensor_operations.F90	/^  subroutine tensor_putt84(/;"	s
+tensor_putt88	lspdm_tensor_operations.F90	/^  subroutine tensor_putt88(/;"	s
+tensor_puttile_combidx	lspdm_tensor_operations.F90	/^  subroutine tensor_puttile_combidx(/;"	s
+tensor_puttile_modeidx	lspdm_tensor_operations.F90	/^  subroutine tensor_puttile_modeidx(/;"	s
+tensor_rand_tiled_dist	lspdm_tensor_operations.F90	/^  subroutine tensor_rand_tiled_dist(/;"	s
+tensor_random	tensor_interface.F90	/^  subroutine tensor_random(/;"	s	module:tensor_interface_module
+tensor_reorder	tensor_interface.F90	/^  subroutine tensor_reorder(/;"	s	module:tensor_interface_module
+tensor_reset_value_defaults	tensor_basic.F90	/^  subroutine tensor_reset_value_defaults(/;"	s	module:tensor_basic_module
+tensor_scale	tensor_interface.F90	/^  subroutine tensor_scale(/;"	s	module:tensor_interface_module
+tensor_scale_td	lspdm_tensor_operations.F90	/^  subroutine tensor_scale_td(/;"	s
+tensor_scatter	lspdm_tensor_operations.F90	/^  subroutine tensor_scatter(/;"	s
+tensor_segment_length	tensor_parameters.F90	/^   integer(kind=tensor_long_int) :: tensor_segment_length /;"	v	module:tensor_parameters_and_counters
+tensor_segment_length_set	tensor_parameters.F90	/^   logical :: tensor_segment_length_set /;"	v	module:tensor_parameters_and_counters
+tensor_set_addr	tensor_basic.F90	/^    subroutine tensor_set_addr(/;"	s	module:tensor_basic_module
+tensor_set_always_sync_true	tensor_interface.F90	/^  subroutine tensor_set_always_sync_true(/;"	s	module:tensor_interface_module
+tensor_set_comm	lspdm_basic.F90	/^  subroutine tensor_set_comm(/;"	s	module:lspdm_basic_module
+tensor_set_debug_mode_true	tensor_interface.F90	/^  subroutine tensor_set_debug_mode_true(/;"	s	module:tensor_interface_module
+tensor_set_dil_backend	tensor_interface.F90	/^  subroutine tensor_set_dil_backend(/;"	s	module:tensor_interface_module
+tensor_set_dil_backend_true	tensor_interface.F90	/^  subroutine tensor_set_dil_backend_true(/;"	s	module:tensor_interface_module
+tensor_set_dims	tensor_basic.F90	/^  interface tensor_set_dims$/;"	i	module:tensor_basic_module
+tensor_set_dims44	tensor_basic.F90	/^    subroutine tensor_set_dims44(/;"	s	module:tensor_basic_module
+tensor_set_dims88	tensor_basic.F90	/^    subroutine tensor_set_dims88(/;"	s	module:tensor_basic_module
+tensor_set_global_segment_length	tensor_interface.F90	/^  subroutine tensor_set_global_segment_length(/;"	s	module:tensor_interface_module
+tensor_set_mpi_msg_len	tensor_interface.F90	/^  subroutine tensor_set_mpi_msg_len(/;"	s	module:tensor_interface_module
+tensor_set_ntpm	tensor_basic.F90	/^    subroutine tensor_set_ntpm(/;"	s	module:tensor_basic_module
+tensor_set_tdims	tensor_basic.F90	/^  interface tensor_set_tdims$/;"	i	module:tensor_basic_module
+tensor_set_tdims4	tensor_basic.F90	/^    subroutine tensor_set_tdims4(/;"	s	module:tensor_basic_module
+tensor_set_tdims8	tensor_basic.F90	/^    subroutine tensor_set_tdims8(/;"	s	module:tensor_basic_module
+tensor_sp	tensor_parameters.F90	/^   integer, parameter :: tensor_sp /;"	v	module:tensor_parameters_and_counters
+tensor_standard_int	tensor_parameters.F90	/^   integer, parameter :: tensor_standard_int /;"	v	module:tensor_parameters_and_counters
+tensor_standard_log	tensor_parameters.F90	/^   integer, parameter :: tensor_standard_log /;"	v	module:tensor_parameters_and_counters
+tensor_status_quit	tensor_error_handler.F90	/^   interface tensor_status_quit$/;"	i	module:tensor_error_handler
+tensor_status_quit_long	tensor_error_handler.F90	/^   subroutine tensor_status_quit_long(/;"	s	module:tensor_error_handler
+tensor_status_quit_std	tensor_error_handler.F90	/^   subroutine tensor_status_quit_std(/;"	s	module:tensor_error_handler
+tensor_sync_replicated	lspdm_tensor_operations.F90	/^  subroutine tensor_sync_replicated(/;"	s
+tensor_tester_module	tensor_tester.F90	/^module tensor_tester_module$/;"	m
+tensor_tester_slave	tensor_tester.F90	/^  subroutine tensor_tester_slave(/;"	s	module:tensor_tester_module
+tensor_tiled_pdm_get_nrm2	lspdm_tensor_operations.F90	/^  function tensor_tiled_pdm_get_nrm2(/;"	f
+tensor_tiled_pdm_print_ti_nrm	lspdm_tensor_operations.F90	/^  subroutine tensor_tiled_pdm_print_ti_nrm(/;"	s
+tensor_time_init	tensor_interface.F90	/^  real(tensor_dp) :: tensor_time_init /;"	v	module:tensor_interface_module
+tensor_transform_basis	tensor_interface.F90	/^  subroutine tensor_transform_basis(/;"	s	module:tensor_interface_module
+tensor_type_def_module	tensor_type_def.F90	/^module tensor_type_def_module$/;"	m
+tensor_unlock_local_wins	lspdm_tensor_operations.F90	/^  subroutine tensor_unlock_local_wins(/;"	s
+tensor_unlock_win	lspdm_tensor_operations.F90	/^  subroutine tensor_unlock_win(/;"	s
+tensor_unlock_wins	lspdm_tensor_operations.F90	/^  subroutine tensor_unlock_wins(/;"	s
+tensor_void_mpi	tensor_mpi_binding.F90	/^  subroutine tensor_void_mpi(/;"	s	module:tensor_mpi_binding_module
+tensor_work_comm	tensor_parameters.F90	/^   integer(kind=tensor_mpi_kind) ::            tensor_work_comm /;"	v	module:tensor_parameters_and_counters
+tensor_zero	tensor_interface.F90	/^  subroutine tensor_zero(/;"	s	module:tensor_interface_module
+tensor_zero_tiled_dist	lspdm_tensor_operations.F90	/^  subroutine tensor_zero_tiled_dist(/;"	s
+test_array_reorderings	build/manual_reordering/reorder_tester.F90	/^  subroutine test_array_reorderings(/;"	s	module:reorder_tester_module
+test_tensor_struct	tensor_tester.F90	/^  subroutine test_tensor_struct(/;"	s	module:tensor_tester_module
+this_is_letter	tensor_algebra_dil.F90	/^         logical function this_is_letter(/;"	f	subroutine:dil_get_contr_pattern
+this_is_separator	tensor_algebra_dil.F90	/^         logical function this_is_separator(/;"	f	subroutine:str_parse
+thread_wtime	tensor_algebra_dil.F90	/^        function thread_wtime(/;"	f
+ti	tensor_type_def.F90	/^     type(til/;"	k	type:tensor
+tile	tensor_type_def.F90	/^  type tile$/;"	t	module:tensor_type_def_module
+tile_from_fort	autogen/reorder_header.F90	/^  subroutine tile_from_fort(/;"	s
+tile_from_fort	build/manual_reordering/reorder_frontend.F90	/^  subroutine tile_from_fort(/;"	s	module:reorder_frontend_module
+tile_in_fort	autogen/reorder_header.F90	/^  subroutine tile_in_fort(/;"	s
+tile_in_fort	build/manual_reordering/reorder_frontend.F90	/^  subroutine tile_in_fort(/;"	s	module:reorder_frontend_module
+time	autogen/generate_man_reord.py	/^import sys,datetime,os,time$/;"	i
+time_	tensor_type_def.F90	/^     real(tensor_dp)               :: time_ /;"	k	type:tensor_mpi_stats_type
+time_finish	tensor_algebra_dil.F90	/^         real(8), private:: time_finish /;"	k	type:contr_task_t
+time_pdm_acc	lspdm_tensor_operations.F90	/^  real(tensor_dp) :: time_pdm_acc /;"	v
+time_pdm_get	lspdm_tensor_operations.F90	/^  real(tensor_dp) :: time_pdm_get /;"	v
+time_pdm_put	lspdm_tensor_operations.F90	/^  real(tensor_dp) :: time_pdm_put /;"	v
+time_start	tensor_algebra_dil.F90	/^         real(8), private:: time_start /;"	k	type:contr_task_t
+tmp	tensor_mpi_operations.F90	/^      character, pointer            :: tmp(/;"	k	type:tensor_mpi_buffer_type
+tsize	tensor_type_def.F90	/^     integer(kind=tensor_standard_int) :: ntiles,tsize /;"	k	type:tensor
+unset_external_mem_ctr	tensor_type_def.F90	/^  subroutine unset_external_mem_ctr(/;"	s	module:tensor_type_def_module
+void	tensor_bg_buf.F90	/^     integer :: void$/;"	k	type:tensor_bg_buf_dp_type
+w1	tensor_type_def.F90	/^     integer(kind=tensor_mpi_kind):: w1 /;"	k	type:tensor
+wi	tensor_type_def.F90	/^     integer(kind=tensor_mpi_kind),pointer  :: wi(/;"	k	type:tensor
+wi	tensor_type_def.F90	/^    integer(kind=tensor_mpi_kind)     :: wi /;"	k	type:tile
+write_main_header	autogen/generate_man_reord.py	/^def write_main_header(f,now,names,args,tensordir,minr,maxr,interface_types):$/;"	f
+write_simple_module_end_and_close	autogen/generate_man_reord.py	/^def write_simple_module_end_and_close(f):$/;"	f
+write_simple_module_header	autogen/generate_man_reord.py	/^def write_simple_module_header(f,idim,idx,now,args,acc):$/;"	f
+write_string_for_type	tensor_type_def.F90	/^  subroutine write_string_for_type(/;"	s	module:tensor_type_def_module
+write_subroutine_body	autogen/generate_man_reord.py	/^def write_subroutine_body(f,idxarr,perm,modes,args,ad,acc):$/;"	f
+write_subroutine_header	autogen/generate_man_reord.py	/^def write_subroutine_header(f,idxarr,perm,now,modes,ad,deb,acc):$/;"	f
+write_testing_framework	autogen/generate_man_reord.py	/^def write_testing_framework(installdir,minr,maxr):$/;"	f
+zeros	tensor_type_def.F90	/^     logical(kind=tensor_standard_log) :: zeros=/;"	k	type:tensor
