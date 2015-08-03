@@ -1,3 +1,0 @@
-file(REMOVE_RECURSE
-  "libTENSOR_LIB.a"
-)

@@ -7,6 +7,11 @@ find_package(BLAS)
 
 #add_executable(tensor.x tensor_main.F90)
 
+if(ENABLE_MPI)
+   add_definitions(-DVAR_MPI)
+endif()
+
+
 include_directories(${CMAKE_SOURCE_DIR}/inc)
 
 # automatially generate the manual_reorderdings.F90
