@@ -349,15 +349,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reorder_frontend.F90.o: CMakeFiles/T
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reorder_frontend.F90.o: manual_reordering/reorder_frontend.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_2)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reorder_frontend.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reorder_frontend.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reorder_frontend.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reorder_frontend.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reorder_frontend.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reorder_frontend.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reorder_frontend.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reorder_frontend.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reorder_frontend.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reorder_frontend.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reorder_frontend.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reorder_frontend.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reorder_frontend.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reorder_frontend.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reorder_frontend.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reorder_frontend.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reorder_frontend.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reorder_frontend.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reorder_frontend.F90.o.requires
@@ -372,15 +372,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reorder_tester.F90.o: CMakeFiles/TEN
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reorder_tester.F90.o: manual_reordering/reorder_tester.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_3)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reorder_tester.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reorder_tester.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reorder_tester.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reorder_tester.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reorder_tester.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reorder_tester.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reorder_tester.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reorder_tester.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reorder_tester.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reorder_tester.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reorder_tester.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reorder_tester.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reorder_tester.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reorder_tester.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reorder_tester.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reorder_tester.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reorder_tester.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reorder_tester.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reorder_tester.F90.o.requires
@@ -395,15 +395,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_reord.F90.o: CMakeFiles/TE
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_reord.F90.o: manual_reordering/reord2d_1_reord.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_4)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_reord.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord2d_1_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_reord.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord2d_1_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_reord.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_reord.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_reord.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord2d_1_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_reord.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord2d_1_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_reord.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_reord.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_reord.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord2d_1_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_reord.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord2d_1_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_reord.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_reord.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_reord.F90.o.requires
@@ -418,15 +418,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_reord.F90.o: CMakeFiles/TE
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_reord.F90.o: manual_reordering/reord2d_2_reord.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_5)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_reord.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord2d_2_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_reord.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord2d_2_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_reord.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_reord.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_reord.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord2d_2_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_reord.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord2d_2_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_reord.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_reord.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_reord.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord2d_2_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_reord.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord2d_2_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_reord.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_reord.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_reord.F90.o.requires
@@ -441,15 +441,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_reord.F90.o: CMakeFiles/TE
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_reord.F90.o: manual_reordering/reord3d_1_reord.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_6)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_reord.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_1_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_reord.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_1_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_reord.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_reord.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_reord.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_1_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_reord.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_1_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_reord.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_reord.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_reord.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_1_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_reord.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_1_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_reord.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_reord.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_reord.F90.o.requires
@@ -464,15 +464,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_reord.F90.o: CMakeFiles/TE
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_reord.F90.o: manual_reordering/reord3d_2_reord.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_7)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_reord.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_2_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_reord.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_2_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_reord.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_reord.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_reord.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_2_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_reord.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_2_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_reord.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_reord.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_reord.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_2_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_reord.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_2_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_reord.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_reord.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_reord.F90.o.requires
@@ -487,15 +487,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_reord.F90.o: CMakeFiles/TE
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_reord.F90.o: manual_reordering/reord3d_3_reord.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_8)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_reord.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_3_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_reord.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_3_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_reord.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_reord.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_reord.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_3_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_reord.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_3_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_reord.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_reord.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_reord.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_3_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_reord.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_3_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_reord.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_reord.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_reord.F90.o.requires
@@ -510,15 +510,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_reord.F90.o: CMakeFiles/TE
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_reord.F90.o: manual_reordering/reord3d_4_reord.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_9)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_reord.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_4_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_reord.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_4_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_reord.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_reord.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_reord.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_4_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_reord.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_4_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_reord.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_reord.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_reord.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_4_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_reord.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_4_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_reord.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_reord.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_reord.F90.o.requires
@@ -533,15 +533,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_reord.F90.o: CMakeFiles/TE
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_reord.F90.o: manual_reordering/reord3d_5_reord.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_10)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_reord.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_5_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_reord.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_5_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_reord.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_reord.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_reord.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_5_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_reord.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_5_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_reord.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_reord.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_reord.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_5_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_reord.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_5_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_reord.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_reord.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_reord.F90.o.requires
@@ -556,15 +556,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_reord.F90.o: CMakeFiles/TE
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_reord.F90.o: manual_reordering/reord3d_6_reord.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_11)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_reord.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_6_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_reord.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_6_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_reord.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_reord.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_reord.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_6_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_reord.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_6_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_reord.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_reord.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_reord.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_6_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_reord.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_6_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_reord.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_reord.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_reord.F90.o.requires
@@ -579,15 +579,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_reord.F90.o: CMakeFiles/TE
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_reord.F90.o: manual_reordering/reord4d_1_reord.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_12)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_reord.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_1_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_reord.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_1_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_reord.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_reord.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_reord.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_1_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_reord.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_1_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_reord.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_reord.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_reord.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_1_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_reord.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_1_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_reord.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_reord.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_reord.F90.o.requires
@@ -602,15 +602,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_reord.F90.o: CMakeFiles/TE
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_reord.F90.o: manual_reordering/reord4d_2_reord.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_13)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_reord.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_2_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_reord.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_2_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_reord.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_reord.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_reord.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_2_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_reord.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_2_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_reord.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_reord.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_reord.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_2_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_reord.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_2_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_reord.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_reord.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_reord.F90.o.requires
@@ -625,15 +625,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_reord.F90.o: CMakeFiles/TE
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_reord.F90.o: manual_reordering/reord4d_3_reord.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_14)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_reord.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_3_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_reord.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_3_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_reord.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_reord.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_reord.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_3_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_reord.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_3_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_reord.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_reord.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_reord.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_3_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_reord.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_3_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_reord.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_reord.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_reord.F90.o.requires
@@ -648,15 +648,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_reord.F90.o: CMakeFiles/TE
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_reord.F90.o: manual_reordering/reord4d_4_reord.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_15)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_reord.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_4_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_reord.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_4_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_reord.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_reord.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_reord.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_4_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_reord.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_4_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_reord.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_reord.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_reord.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_4_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_reord.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_4_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_reord.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_reord.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_reord.F90.o.requires
@@ -671,15 +671,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_reord.F90.o: CMakeFiles/TE
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_reord.F90.o: manual_reordering/reord4d_5_reord.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_16)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_reord.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_5_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_reord.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_5_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_reord.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_reord.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_reord.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_5_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_reord.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_5_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_reord.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_reord.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_reord.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_5_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_reord.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_5_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_reord.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_reord.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_reord.F90.o.requires
@@ -694,15 +694,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_reord.F90.o: CMakeFiles/TE
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_reord.F90.o: manual_reordering/reord4d_6_reord.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_17)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_reord.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_6_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_reord.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_6_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_reord.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_reord.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_reord.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_6_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_reord.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_6_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_reord.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_reord.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_reord.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_6_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_reord.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_6_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_reord.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_reord.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_reord.F90.o.requires
@@ -717,15 +717,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_reord.F90.o: CMakeFiles/TE
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_reord.F90.o: manual_reordering/reord4d_7_reord.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_18)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_reord.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_7_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_reord.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_7_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_reord.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_reord.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_reord.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_7_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_reord.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_7_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_reord.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_reord.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_reord.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_7_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_reord.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_7_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_reord.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_reord.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_reord.F90.o.requires
@@ -740,15 +740,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_reord.F90.o: CMakeFiles/TE
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_reord.F90.o: manual_reordering/reord4d_8_reord.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_19)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_reord.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_8_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_reord.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_8_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_reord.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_reord.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_reord.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_8_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_reord.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_8_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_reord.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_reord.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_reord.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_8_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_reord.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_8_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_reord.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_reord.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_reord.F90.o.requires
@@ -763,15 +763,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_reord.F90.o: CMakeFiles/TE
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_reord.F90.o: manual_reordering/reord4d_9_reord.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_20)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_reord.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_9_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_reord.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_9_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_reord.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_reord.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_reord.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_9_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_reord.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_9_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_reord.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_reord.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_reord.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_9_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_reord.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_9_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_reord.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_reord.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_reord.F90.o.requires
@@ -786,15 +786,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_reord.F90.o: CMakeFiles/T
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_reord.F90.o: manual_reordering/reord4d_10_reord.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_21)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_reord.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_10_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_reord.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_10_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_reord.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_reord.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_reord.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_10_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_reord.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_10_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_reord.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_reord.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_reord.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_10_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_reord.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_10_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_reord.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_reord.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_reord.F90.o.requires
@@ -809,15 +809,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_reord.F90.o: CMakeFiles/T
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_reord.F90.o: manual_reordering/reord4d_11_reord.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_22)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_reord.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_11_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_reord.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_11_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_reord.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_reord.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_reord.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_11_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_reord.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_11_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_reord.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_reord.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_reord.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_11_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_reord.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_11_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_reord.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_reord.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_reord.F90.o.requires
@@ -832,15 +832,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_reord.F90.o: CMakeFiles/T
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_reord.F90.o: manual_reordering/reord4d_12_reord.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_23)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_reord.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_12_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_reord.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_12_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_reord.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_reord.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_reord.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_12_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_reord.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_12_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_reord.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_reord.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_reord.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_12_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_reord.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_12_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_reord.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_reord.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_reord.F90.o.requires
@@ -855,15 +855,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_reord.F90.o: CMakeFiles/T
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_reord.F90.o: manual_reordering/reord4d_13_reord.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_24)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_reord.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_13_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_reord.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_13_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_reord.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_reord.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_reord.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_13_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_reord.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_13_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_reord.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_reord.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_reord.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_13_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_reord.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_13_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_reord.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_reord.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_reord.F90.o.requires
@@ -878,15 +878,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_reord.F90.o: CMakeFiles/T
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_reord.F90.o: manual_reordering/reord4d_14_reord.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_25)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_reord.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_14_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_reord.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_14_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_reord.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_reord.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_reord.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_14_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_reord.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_14_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_reord.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_reord.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_reord.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_14_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_reord.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_14_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_reord.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_reord.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_reord.F90.o.requires
@@ -901,15 +901,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_reord.F90.o: CMakeFiles/T
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_reord.F90.o: manual_reordering/reord4d_15_reord.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_26)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_reord.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_15_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_reord.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_15_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_reord.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_reord.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_reord.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_15_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_reord.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_15_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_reord.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_reord.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_reord.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_15_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_reord.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_15_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_reord.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_reord.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_reord.F90.o.requires
@@ -924,15 +924,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_reord.F90.o: CMakeFiles/T
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_reord.F90.o: manual_reordering/reord4d_16_reord.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_27)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_reord.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_16_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_reord.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_16_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_reord.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_reord.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_reord.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_16_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_reord.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_16_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_reord.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_reord.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_reord.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_16_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_reord.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_16_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_reord.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_reord.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_reord.F90.o.requires
@@ -947,15 +947,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_reord.F90.o: CMakeFiles/T
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_reord.F90.o: manual_reordering/reord4d_17_reord.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_28)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_reord.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_17_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_reord.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_17_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_reord.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_reord.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_reord.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_17_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_reord.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_17_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_reord.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_reord.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_reord.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_17_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_reord.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_17_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_reord.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_reord.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_reord.F90.o.requires
@@ -970,15 +970,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_reord.F90.o: CMakeFiles/T
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_reord.F90.o: manual_reordering/reord4d_18_reord.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_29)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_reord.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_18_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_reord.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_18_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_reord.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_reord.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_reord.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_18_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_reord.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_18_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_reord.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_reord.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_reord.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_18_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_reord.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_18_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_reord.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_reord.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_reord.F90.o.requires
@@ -993,15 +993,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_reord.F90.o: CMakeFiles/T
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_reord.F90.o: manual_reordering/reord4d_19_reord.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_30)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_reord.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_19_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_reord.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_19_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_reord.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_reord.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_reord.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_19_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_reord.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_19_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_reord.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_reord.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_reord.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_19_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_reord.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_19_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_reord.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_reord.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_reord.F90.o.requires
@@ -1016,15 +1016,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_reord.F90.o: CMakeFiles/T
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_reord.F90.o: manual_reordering/reord4d_20_reord.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_31)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_reord.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_20_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_reord.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_20_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_reord.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_reord.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_reord.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_20_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_reord.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_20_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_reord.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_reord.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_reord.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_20_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_reord.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_20_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_reord.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_reord.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_reord.F90.o.requires
@@ -1039,15 +1039,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_reord.F90.o: CMakeFiles/T
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_reord.F90.o: manual_reordering/reord4d_21_reord.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_32)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_reord.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_21_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_reord.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_21_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_reord.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_reord.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_reord.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_21_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_reord.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_21_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_reord.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_reord.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_reord.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_21_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_reord.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_21_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_reord.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_reord.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_reord.F90.o.requires
@@ -1062,15 +1062,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_reord.F90.o: CMakeFiles/T
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_reord.F90.o: manual_reordering/reord4d_22_reord.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_33)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_reord.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_22_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_reord.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_22_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_reord.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_reord.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_reord.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_22_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_reord.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_22_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_reord.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_reord.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_reord.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_22_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_reord.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_22_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_reord.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_reord.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_reord.F90.o.requires
@@ -1085,15 +1085,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_reord.F90.o: CMakeFiles/T
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_reord.F90.o: manual_reordering/reord4d_23_reord.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_34)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_reord.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_23_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_reord.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_23_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_reord.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_reord.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_reord.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_23_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_reord.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_23_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_reord.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_reord.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_reord.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_23_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_reord.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_23_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_reord.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_reord.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_reord.F90.o.requires
@@ -1108,15 +1108,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_reord.F90.o: CMakeFiles/T
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_reord.F90.o: manual_reordering/reord4d_24_reord.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_35)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_reord.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_24_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_reord.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_24_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_reord.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_reord.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_reord.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_24_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_reord.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_24_reord.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_reord.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_reord.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_reord.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_24_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_reord.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_24_reord.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_reord.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_reord.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_reord.F90.o.requires
@@ -1131,15 +1131,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_utils_f2t.F90.o: CMakeFile
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_utils_f2t.F90.o: manual_reordering/reord2d_1_utils_f2t.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_36)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_utils_f2t.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord2d_1_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_utils_f2t.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord2d_1_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_utils_f2t.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_utils_f2t.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_utils_f2t.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord2d_1_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_utils_f2t.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord2d_1_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_utils_f2t.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_utils_f2t.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_utils_f2t.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord2d_1_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_utils_f2t.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord2d_1_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_utils_f2t.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_utils_f2t.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_utils_f2t.F90.o.requires
@@ -1154,15 +1154,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_utils_f2t.F90.o: CMakeFile
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_utils_f2t.F90.o: manual_reordering/reord2d_2_utils_f2t.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_37)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_utils_f2t.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord2d_2_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_utils_f2t.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord2d_2_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_utils_f2t.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_utils_f2t.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_utils_f2t.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord2d_2_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_utils_f2t.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord2d_2_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_utils_f2t.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_utils_f2t.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_utils_f2t.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord2d_2_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_utils_f2t.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord2d_2_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_utils_f2t.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_utils_f2t.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_utils_f2t.F90.o.requires
@@ -1177,15 +1177,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_utils_f2t.F90.o: CMakeFile
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_utils_f2t.F90.o: manual_reordering/reord3d_1_utils_f2t.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_38)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_utils_f2t.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_1_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_utils_f2t.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_1_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_utils_f2t.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_utils_f2t.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_utils_f2t.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_1_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_utils_f2t.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_1_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_utils_f2t.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_utils_f2t.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_utils_f2t.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_1_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_utils_f2t.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_1_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_utils_f2t.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_utils_f2t.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_utils_f2t.F90.o.requires
@@ -1200,15 +1200,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_utils_f2t.F90.o: CMakeFile
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_utils_f2t.F90.o: manual_reordering/reord3d_2_utils_f2t.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_39)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_utils_f2t.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_2_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_utils_f2t.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_2_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_utils_f2t.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_utils_f2t.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_utils_f2t.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_2_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_utils_f2t.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_2_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_utils_f2t.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_utils_f2t.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_utils_f2t.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_2_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_utils_f2t.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_2_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_utils_f2t.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_utils_f2t.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_utils_f2t.F90.o.requires
@@ -1223,15 +1223,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_utils_f2t.F90.o: CMakeFile
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_utils_f2t.F90.o: manual_reordering/reord3d_3_utils_f2t.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_40)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_utils_f2t.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_3_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_utils_f2t.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_3_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_utils_f2t.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_utils_f2t.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_utils_f2t.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_3_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_utils_f2t.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_3_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_utils_f2t.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_utils_f2t.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_utils_f2t.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_3_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_utils_f2t.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_3_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_utils_f2t.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_utils_f2t.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_utils_f2t.F90.o.requires
@@ -1246,15 +1246,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_utils_f2t.F90.o: CMakeFile
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_utils_f2t.F90.o: manual_reordering/reord3d_4_utils_f2t.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_41)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_utils_f2t.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_4_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_utils_f2t.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_4_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_utils_f2t.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_utils_f2t.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_utils_f2t.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_4_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_utils_f2t.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_4_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_utils_f2t.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_utils_f2t.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_utils_f2t.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_4_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_utils_f2t.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_4_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_utils_f2t.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_utils_f2t.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_utils_f2t.F90.o.requires
@@ -1269,15 +1269,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_utils_f2t.F90.o: CMakeFile
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_utils_f2t.F90.o: manual_reordering/reord3d_5_utils_f2t.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_42)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_utils_f2t.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_5_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_utils_f2t.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_5_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_utils_f2t.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_utils_f2t.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_utils_f2t.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_5_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_utils_f2t.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_5_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_utils_f2t.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_utils_f2t.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_utils_f2t.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_5_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_utils_f2t.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_5_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_utils_f2t.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_utils_f2t.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_utils_f2t.F90.o.requires
@@ -1292,15 +1292,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_utils_f2t.F90.o: CMakeFile
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_utils_f2t.F90.o: manual_reordering/reord3d_6_utils_f2t.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_43)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_utils_f2t.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_6_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_utils_f2t.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_6_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_utils_f2t.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_utils_f2t.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_utils_f2t.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_6_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_utils_f2t.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_6_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_utils_f2t.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_utils_f2t.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_utils_f2t.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_6_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_utils_f2t.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_6_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_utils_f2t.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_utils_f2t.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_utils_f2t.F90.o.requires
@@ -1315,15 +1315,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_utils_f2t.F90.o: CMakeFile
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_utils_f2t.F90.o: manual_reordering/reord4d_1_utils_f2t.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_44)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_utils_f2t.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_1_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_utils_f2t.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_1_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_utils_f2t.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_utils_f2t.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_utils_f2t.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_1_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_utils_f2t.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_1_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_utils_f2t.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_utils_f2t.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_utils_f2t.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_1_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_utils_f2t.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_1_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_utils_f2t.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_utils_f2t.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_utils_f2t.F90.o.requires
@@ -1338,15 +1338,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_utils_f2t.F90.o: CMakeFile
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_utils_f2t.F90.o: manual_reordering/reord4d_2_utils_f2t.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_45)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_utils_f2t.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_2_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_utils_f2t.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_2_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_utils_f2t.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_utils_f2t.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_utils_f2t.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_2_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_utils_f2t.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_2_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_utils_f2t.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_utils_f2t.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_utils_f2t.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_2_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_utils_f2t.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_2_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_utils_f2t.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_utils_f2t.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_utils_f2t.F90.o.requires
@@ -1361,15 +1361,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_utils_f2t.F90.o: CMakeFile
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_utils_f2t.F90.o: manual_reordering/reord4d_3_utils_f2t.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_46)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_utils_f2t.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_3_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_utils_f2t.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_3_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_utils_f2t.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_utils_f2t.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_utils_f2t.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_3_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_utils_f2t.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_3_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_utils_f2t.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_utils_f2t.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_utils_f2t.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_3_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_utils_f2t.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_3_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_utils_f2t.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_utils_f2t.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_utils_f2t.F90.o.requires
@@ -1384,15 +1384,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_utils_f2t.F90.o: CMakeFile
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_utils_f2t.F90.o: manual_reordering/reord4d_4_utils_f2t.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_47)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_utils_f2t.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_4_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_utils_f2t.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_4_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_utils_f2t.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_utils_f2t.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_utils_f2t.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_4_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_utils_f2t.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_4_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_utils_f2t.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_utils_f2t.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_utils_f2t.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_4_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_utils_f2t.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_4_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_utils_f2t.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_utils_f2t.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_utils_f2t.F90.o.requires
@@ -1407,15 +1407,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_utils_f2t.F90.o: CMakeFile
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_utils_f2t.F90.o: manual_reordering/reord4d_5_utils_f2t.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_48)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_utils_f2t.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_5_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_utils_f2t.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_5_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_utils_f2t.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_utils_f2t.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_utils_f2t.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_5_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_utils_f2t.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_5_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_utils_f2t.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_utils_f2t.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_utils_f2t.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_5_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_utils_f2t.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_5_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_utils_f2t.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_utils_f2t.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_utils_f2t.F90.o.requires
@@ -1430,15 +1430,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_utils_f2t.F90.o: CMakeFile
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_utils_f2t.F90.o: manual_reordering/reord4d_6_utils_f2t.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_49)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_utils_f2t.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_6_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_utils_f2t.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_6_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_utils_f2t.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_utils_f2t.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_utils_f2t.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_6_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_utils_f2t.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_6_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_utils_f2t.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_utils_f2t.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_utils_f2t.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_6_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_utils_f2t.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_6_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_utils_f2t.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_utils_f2t.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_utils_f2t.F90.o.requires
@@ -1453,15 +1453,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_utils_f2t.F90.o: CMakeFile
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_utils_f2t.F90.o: manual_reordering/reord4d_7_utils_f2t.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_50)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_utils_f2t.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_7_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_utils_f2t.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_7_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_utils_f2t.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_utils_f2t.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_utils_f2t.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_7_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_utils_f2t.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_7_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_utils_f2t.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_utils_f2t.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_utils_f2t.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_7_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_utils_f2t.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_7_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_utils_f2t.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_utils_f2t.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_utils_f2t.F90.o.requires
@@ -1476,15 +1476,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_utils_f2t.F90.o: CMakeFile
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_utils_f2t.F90.o: manual_reordering/reord4d_8_utils_f2t.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_51)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_utils_f2t.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_8_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_utils_f2t.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_8_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_utils_f2t.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_utils_f2t.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_utils_f2t.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_8_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_utils_f2t.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_8_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_utils_f2t.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_utils_f2t.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_utils_f2t.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_8_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_utils_f2t.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_8_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_utils_f2t.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_utils_f2t.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_utils_f2t.F90.o.requires
@@ -1499,15 +1499,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_utils_f2t.F90.o: CMakeFile
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_utils_f2t.F90.o: manual_reordering/reord4d_9_utils_f2t.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_52)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_utils_f2t.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_9_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_utils_f2t.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_9_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_utils_f2t.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_utils_f2t.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_utils_f2t.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_9_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_utils_f2t.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_9_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_utils_f2t.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_utils_f2t.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_utils_f2t.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_9_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_utils_f2t.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_9_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_utils_f2t.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_utils_f2t.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_utils_f2t.F90.o.requires
@@ -1522,15 +1522,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_utils_f2t.F90.o: CMakeFil
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_utils_f2t.F90.o: manual_reordering/reord4d_10_utils_f2t.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_53)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_utils_f2t.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_10_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_utils_f2t.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_10_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_utils_f2t.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_utils_f2t.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_utils_f2t.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_10_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_utils_f2t.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_10_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_utils_f2t.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_utils_f2t.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_utils_f2t.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_10_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_utils_f2t.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_10_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_utils_f2t.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_utils_f2t.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_utils_f2t.F90.o.requires
@@ -1545,15 +1545,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_utils_f2t.F90.o: CMakeFil
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_utils_f2t.F90.o: manual_reordering/reord4d_11_utils_f2t.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_54)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_utils_f2t.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_11_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_utils_f2t.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_11_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_utils_f2t.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_utils_f2t.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_utils_f2t.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_11_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_utils_f2t.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_11_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_utils_f2t.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_utils_f2t.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_utils_f2t.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_11_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_utils_f2t.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_11_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_utils_f2t.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_utils_f2t.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_utils_f2t.F90.o.requires
@@ -1568,15 +1568,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_utils_f2t.F90.o: CMakeFil
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_utils_f2t.F90.o: manual_reordering/reord4d_12_utils_f2t.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_55)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_utils_f2t.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_12_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_utils_f2t.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_12_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_utils_f2t.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_utils_f2t.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_utils_f2t.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_12_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_utils_f2t.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_12_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_utils_f2t.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_utils_f2t.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_utils_f2t.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_12_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_utils_f2t.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_12_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_utils_f2t.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_utils_f2t.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_utils_f2t.F90.o.requires
@@ -1591,15 +1591,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_utils_f2t.F90.o: CMakeFil
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_utils_f2t.F90.o: manual_reordering/reord4d_13_utils_f2t.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_56)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_utils_f2t.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_13_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_utils_f2t.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_13_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_utils_f2t.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_utils_f2t.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_utils_f2t.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_13_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_utils_f2t.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_13_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_utils_f2t.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_utils_f2t.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_utils_f2t.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_13_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_utils_f2t.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_13_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_utils_f2t.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_utils_f2t.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_utils_f2t.F90.o.requires
@@ -1614,15 +1614,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_utils_f2t.F90.o: CMakeFil
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_utils_f2t.F90.o: manual_reordering/reord4d_14_utils_f2t.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_57)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_utils_f2t.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_14_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_utils_f2t.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_14_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_utils_f2t.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_utils_f2t.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_utils_f2t.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_14_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_utils_f2t.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_14_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_utils_f2t.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_utils_f2t.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_utils_f2t.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_14_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_utils_f2t.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_14_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_utils_f2t.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_utils_f2t.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_utils_f2t.F90.o.requires
@@ -1637,15 +1637,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_utils_f2t.F90.o: CMakeFil
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_utils_f2t.F90.o: manual_reordering/reord4d_15_utils_f2t.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_58)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_utils_f2t.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_15_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_utils_f2t.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_15_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_utils_f2t.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_utils_f2t.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_utils_f2t.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_15_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_utils_f2t.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_15_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_utils_f2t.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_utils_f2t.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_utils_f2t.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_15_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_utils_f2t.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_15_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_utils_f2t.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_utils_f2t.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_utils_f2t.F90.o.requires
@@ -1660,15 +1660,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_utils_f2t.F90.o: CMakeFil
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_utils_f2t.F90.o: manual_reordering/reord4d_16_utils_f2t.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_59)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_utils_f2t.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_16_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_utils_f2t.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_16_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_utils_f2t.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_utils_f2t.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_utils_f2t.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_16_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_utils_f2t.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_16_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_utils_f2t.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_utils_f2t.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_utils_f2t.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_16_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_utils_f2t.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_16_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_utils_f2t.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_utils_f2t.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_utils_f2t.F90.o.requires
@@ -1683,15 +1683,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_utils_f2t.F90.o: CMakeFil
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_utils_f2t.F90.o: manual_reordering/reord4d_17_utils_f2t.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_60)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_utils_f2t.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_17_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_utils_f2t.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_17_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_utils_f2t.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_utils_f2t.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_utils_f2t.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_17_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_utils_f2t.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_17_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_utils_f2t.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_utils_f2t.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_utils_f2t.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_17_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_utils_f2t.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_17_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_utils_f2t.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_utils_f2t.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_utils_f2t.F90.o.requires
@@ -1706,15 +1706,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_utils_f2t.F90.o: CMakeFil
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_utils_f2t.F90.o: manual_reordering/reord4d_18_utils_f2t.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_61)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_utils_f2t.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_18_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_utils_f2t.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_18_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_utils_f2t.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_utils_f2t.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_utils_f2t.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_18_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_utils_f2t.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_18_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_utils_f2t.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_utils_f2t.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_utils_f2t.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_18_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_utils_f2t.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_18_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_utils_f2t.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_utils_f2t.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_utils_f2t.F90.o.requires
@@ -1729,15 +1729,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_utils_f2t.F90.o: CMakeFil
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_utils_f2t.F90.o: manual_reordering/reord4d_19_utils_f2t.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_62)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_utils_f2t.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_19_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_utils_f2t.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_19_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_utils_f2t.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_utils_f2t.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_utils_f2t.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_19_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_utils_f2t.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_19_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_utils_f2t.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_utils_f2t.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_utils_f2t.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_19_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_utils_f2t.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_19_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_utils_f2t.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_utils_f2t.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_utils_f2t.F90.o.requires
@@ -1752,15 +1752,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_utils_f2t.F90.o: CMakeFil
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_utils_f2t.F90.o: manual_reordering/reord4d_20_utils_f2t.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_63)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_utils_f2t.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_20_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_utils_f2t.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_20_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_utils_f2t.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_utils_f2t.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_utils_f2t.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_20_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_utils_f2t.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_20_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_utils_f2t.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_utils_f2t.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_utils_f2t.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_20_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_utils_f2t.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_20_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_utils_f2t.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_utils_f2t.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_utils_f2t.F90.o.requires
@@ -1775,15 +1775,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_utils_f2t.F90.o: CMakeFil
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_utils_f2t.F90.o: manual_reordering/reord4d_21_utils_f2t.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_64)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_utils_f2t.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_21_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_utils_f2t.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_21_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_utils_f2t.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_utils_f2t.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_utils_f2t.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_21_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_utils_f2t.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_21_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_utils_f2t.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_utils_f2t.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_utils_f2t.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_21_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_utils_f2t.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_21_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_utils_f2t.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_utils_f2t.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_utils_f2t.F90.o.requires
@@ -1798,15 +1798,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_utils_f2t.F90.o: CMakeFil
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_utils_f2t.F90.o: manual_reordering/reord4d_22_utils_f2t.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_65)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_utils_f2t.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_22_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_utils_f2t.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_22_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_utils_f2t.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_utils_f2t.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_utils_f2t.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_22_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_utils_f2t.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_22_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_utils_f2t.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_utils_f2t.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_utils_f2t.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_22_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_utils_f2t.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_22_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_utils_f2t.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_utils_f2t.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_utils_f2t.F90.o.requires
@@ -1821,15 +1821,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_utils_f2t.F90.o: CMakeFil
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_utils_f2t.F90.o: manual_reordering/reord4d_23_utils_f2t.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_66)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_utils_f2t.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_23_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_utils_f2t.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_23_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_utils_f2t.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_utils_f2t.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_utils_f2t.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_23_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_utils_f2t.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_23_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_utils_f2t.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_utils_f2t.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_utils_f2t.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_23_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_utils_f2t.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_23_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_utils_f2t.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_utils_f2t.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_utils_f2t.F90.o.requires
@@ -1844,15 +1844,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_utils_f2t.F90.o: CMakeFil
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_utils_f2t.F90.o: manual_reordering/reord4d_24_utils_f2t.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_67)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_utils_f2t.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_24_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_utils_f2t.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_24_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_utils_f2t.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_utils_f2t.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_utils_f2t.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_24_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_utils_f2t.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_24_utils_f2t.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_utils_f2t.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_utils_f2t.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_utils_f2t.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_24_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_utils_f2t.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_24_utils_f2t.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_utils_f2t.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_utils_f2t.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_utils_f2t.F90.o.requires
@@ -1867,15 +1867,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_utils_t2f.F90.o: CMakeFile
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_utils_t2f.F90.o: manual_reordering/reord2d_1_utils_t2f.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_68)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_utils_t2f.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord2d_1_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_utils_t2f.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord2d_1_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_utils_t2f.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_utils_t2f.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_utils_t2f.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord2d_1_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_utils_t2f.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord2d_1_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_utils_t2f.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_utils_t2f.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_utils_t2f.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord2d_1_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_utils_t2f.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord2d_1_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_utils_t2f.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_utils_t2f.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_1_utils_t2f.F90.o.requires
@@ -1890,15 +1890,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_utils_t2f.F90.o: CMakeFile
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_utils_t2f.F90.o: manual_reordering/reord2d_2_utils_t2f.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_69)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_utils_t2f.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord2d_2_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_utils_t2f.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord2d_2_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_utils_t2f.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_utils_t2f.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_utils_t2f.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord2d_2_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_utils_t2f.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord2d_2_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_utils_t2f.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_utils_t2f.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_utils_t2f.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord2d_2_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_utils_t2f.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord2d_2_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_utils_t2f.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_utils_t2f.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord2d_2_utils_t2f.F90.o.requires
@@ -1913,15 +1913,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_utils_t2f.F90.o: CMakeFile
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_utils_t2f.F90.o: manual_reordering/reord3d_1_utils_t2f.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_70)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_utils_t2f.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_1_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_utils_t2f.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_1_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_utils_t2f.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_utils_t2f.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_utils_t2f.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_1_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_utils_t2f.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_1_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_utils_t2f.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_utils_t2f.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_utils_t2f.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_1_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_utils_t2f.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_1_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_utils_t2f.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_utils_t2f.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_1_utils_t2f.F90.o.requires
@@ -1936,15 +1936,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_utils_t2f.F90.o: CMakeFile
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_utils_t2f.F90.o: manual_reordering/reord3d_2_utils_t2f.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_71)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_utils_t2f.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_2_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_utils_t2f.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_2_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_utils_t2f.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_utils_t2f.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_utils_t2f.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_2_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_utils_t2f.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_2_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_utils_t2f.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_utils_t2f.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_utils_t2f.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_2_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_utils_t2f.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_2_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_utils_t2f.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_utils_t2f.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_2_utils_t2f.F90.o.requires
@@ -1959,15 +1959,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_utils_t2f.F90.o: CMakeFile
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_utils_t2f.F90.o: manual_reordering/reord3d_3_utils_t2f.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_72)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_utils_t2f.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_3_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_utils_t2f.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_3_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_utils_t2f.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_utils_t2f.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_utils_t2f.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_3_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_utils_t2f.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_3_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_utils_t2f.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_utils_t2f.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_utils_t2f.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_3_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_utils_t2f.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_3_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_utils_t2f.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_utils_t2f.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_3_utils_t2f.F90.o.requires
@@ -1982,15 +1982,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_utils_t2f.F90.o: CMakeFile
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_utils_t2f.F90.o: manual_reordering/reord3d_4_utils_t2f.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_73)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_utils_t2f.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_4_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_utils_t2f.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_4_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_utils_t2f.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_utils_t2f.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_utils_t2f.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_4_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_utils_t2f.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_4_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_utils_t2f.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_utils_t2f.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_utils_t2f.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_4_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_utils_t2f.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_4_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_utils_t2f.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_utils_t2f.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_4_utils_t2f.F90.o.requires
@@ -2005,15 +2005,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_utils_t2f.F90.o: CMakeFile
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_utils_t2f.F90.o: manual_reordering/reord3d_5_utils_t2f.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_74)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_utils_t2f.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_5_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_utils_t2f.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_5_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_utils_t2f.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_utils_t2f.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_utils_t2f.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_5_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_utils_t2f.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_5_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_utils_t2f.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_utils_t2f.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_utils_t2f.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_5_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_utils_t2f.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_5_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_utils_t2f.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_utils_t2f.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_5_utils_t2f.F90.o.requires
@@ -2028,15 +2028,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_utils_t2f.F90.o: CMakeFile
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_utils_t2f.F90.o: manual_reordering/reord3d_6_utils_t2f.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_75)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_utils_t2f.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_6_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_utils_t2f.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_6_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_utils_t2f.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_utils_t2f.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_utils_t2f.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_6_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_utils_t2f.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_6_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_utils_t2f.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_utils_t2f.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_utils_t2f.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_6_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_utils_t2f.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord3d_6_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_utils_t2f.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_utils_t2f.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord3d_6_utils_t2f.F90.o.requires
@@ -2051,15 +2051,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_utils_t2f.F90.o: CMakeFile
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_utils_t2f.F90.o: manual_reordering/reord4d_1_utils_t2f.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_76)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_utils_t2f.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_1_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_utils_t2f.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_1_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_utils_t2f.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_utils_t2f.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_utils_t2f.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_1_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_utils_t2f.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_1_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_utils_t2f.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_utils_t2f.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_utils_t2f.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_1_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_utils_t2f.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_1_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_utils_t2f.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_utils_t2f.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_1_utils_t2f.F90.o.requires
@@ -2074,15 +2074,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_utils_t2f.F90.o: CMakeFile
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_utils_t2f.F90.o: manual_reordering/reord4d_2_utils_t2f.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_77)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_utils_t2f.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_2_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_utils_t2f.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_2_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_utils_t2f.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_utils_t2f.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_utils_t2f.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_2_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_utils_t2f.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_2_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_utils_t2f.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_utils_t2f.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_utils_t2f.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_2_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_utils_t2f.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_2_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_utils_t2f.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_utils_t2f.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_2_utils_t2f.F90.o.requires
@@ -2097,15 +2097,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_utils_t2f.F90.o: CMakeFile
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_utils_t2f.F90.o: manual_reordering/reord4d_3_utils_t2f.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_78)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_utils_t2f.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_3_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_utils_t2f.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_3_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_utils_t2f.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_utils_t2f.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_utils_t2f.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_3_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_utils_t2f.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_3_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_utils_t2f.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_utils_t2f.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_utils_t2f.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_3_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_utils_t2f.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_3_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_utils_t2f.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_utils_t2f.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_3_utils_t2f.F90.o.requires
@@ -2120,15 +2120,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_utils_t2f.F90.o: CMakeFile
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_utils_t2f.F90.o: manual_reordering/reord4d_4_utils_t2f.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_79)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_utils_t2f.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_4_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_utils_t2f.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_4_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_utils_t2f.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_utils_t2f.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_utils_t2f.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_4_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_utils_t2f.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_4_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_utils_t2f.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_utils_t2f.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_utils_t2f.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_4_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_utils_t2f.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_4_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_utils_t2f.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_utils_t2f.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_4_utils_t2f.F90.o.requires
@@ -2143,15 +2143,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_utils_t2f.F90.o: CMakeFile
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_utils_t2f.F90.o: manual_reordering/reord4d_5_utils_t2f.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_80)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_utils_t2f.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_5_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_utils_t2f.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_5_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_utils_t2f.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_utils_t2f.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_utils_t2f.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_5_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_utils_t2f.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_5_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_utils_t2f.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_utils_t2f.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_utils_t2f.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_5_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_utils_t2f.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_5_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_utils_t2f.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_utils_t2f.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_5_utils_t2f.F90.o.requires
@@ -2166,15 +2166,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_utils_t2f.F90.o: CMakeFile
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_utils_t2f.F90.o: manual_reordering/reord4d_6_utils_t2f.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_81)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_utils_t2f.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_6_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_utils_t2f.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_6_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_utils_t2f.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_utils_t2f.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_utils_t2f.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_6_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_utils_t2f.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_6_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_utils_t2f.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_utils_t2f.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_utils_t2f.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_6_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_utils_t2f.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_6_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_utils_t2f.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_utils_t2f.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_6_utils_t2f.F90.o.requires
@@ -2189,15 +2189,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_utils_t2f.F90.o: CMakeFile
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_utils_t2f.F90.o: manual_reordering/reord4d_7_utils_t2f.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_82)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_utils_t2f.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_7_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_utils_t2f.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_7_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_utils_t2f.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_utils_t2f.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_utils_t2f.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_7_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_utils_t2f.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_7_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_utils_t2f.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_utils_t2f.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_utils_t2f.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_7_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_utils_t2f.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_7_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_utils_t2f.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_utils_t2f.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_7_utils_t2f.F90.o.requires
@@ -2212,15 +2212,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_utils_t2f.F90.o: CMakeFile
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_utils_t2f.F90.o: manual_reordering/reord4d_8_utils_t2f.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_83)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_utils_t2f.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_8_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_utils_t2f.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_8_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_utils_t2f.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_utils_t2f.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_utils_t2f.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_8_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_utils_t2f.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_8_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_utils_t2f.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_utils_t2f.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_utils_t2f.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_8_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_utils_t2f.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_8_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_utils_t2f.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_utils_t2f.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_8_utils_t2f.F90.o.requires
@@ -2235,15 +2235,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_utils_t2f.F90.o: CMakeFile
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_utils_t2f.F90.o: manual_reordering/reord4d_9_utils_t2f.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_84)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_utils_t2f.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_9_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_utils_t2f.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_9_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_utils_t2f.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_utils_t2f.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_utils_t2f.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_9_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_utils_t2f.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_9_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_utils_t2f.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_utils_t2f.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_utils_t2f.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_9_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_utils_t2f.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_9_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_utils_t2f.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_utils_t2f.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_9_utils_t2f.F90.o.requires
@@ -2258,15 +2258,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_utils_t2f.F90.o: CMakeFil
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_utils_t2f.F90.o: manual_reordering/reord4d_10_utils_t2f.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_85)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_utils_t2f.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_10_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_utils_t2f.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_10_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_utils_t2f.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_utils_t2f.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_utils_t2f.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_10_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_utils_t2f.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_10_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_utils_t2f.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_utils_t2f.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_utils_t2f.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_10_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_utils_t2f.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_10_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_utils_t2f.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_utils_t2f.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_10_utils_t2f.F90.o.requires
@@ -2281,15 +2281,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_utils_t2f.F90.o: CMakeFil
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_utils_t2f.F90.o: manual_reordering/reord4d_11_utils_t2f.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_86)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_utils_t2f.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_11_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_utils_t2f.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_11_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_utils_t2f.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_utils_t2f.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_utils_t2f.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_11_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_utils_t2f.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_11_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_utils_t2f.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_utils_t2f.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_utils_t2f.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_11_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_utils_t2f.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_11_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_utils_t2f.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_utils_t2f.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_11_utils_t2f.F90.o.requires
@@ -2304,15 +2304,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_utils_t2f.F90.o: CMakeFil
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_utils_t2f.F90.o: manual_reordering/reord4d_12_utils_t2f.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_87)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_utils_t2f.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_12_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_utils_t2f.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_12_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_utils_t2f.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_utils_t2f.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_utils_t2f.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_12_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_utils_t2f.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_12_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_utils_t2f.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_utils_t2f.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_utils_t2f.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_12_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_utils_t2f.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_12_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_utils_t2f.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_utils_t2f.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_12_utils_t2f.F90.o.requires
@@ -2327,15 +2327,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_utils_t2f.F90.o: CMakeFil
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_utils_t2f.F90.o: manual_reordering/reord4d_13_utils_t2f.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_88)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_utils_t2f.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_13_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_utils_t2f.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_13_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_utils_t2f.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_utils_t2f.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_utils_t2f.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_13_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_utils_t2f.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_13_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_utils_t2f.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_utils_t2f.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_utils_t2f.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_13_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_utils_t2f.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_13_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_utils_t2f.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_utils_t2f.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_13_utils_t2f.F90.o.requires
@@ -2350,15 +2350,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_utils_t2f.F90.o: CMakeFil
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_utils_t2f.F90.o: manual_reordering/reord4d_14_utils_t2f.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_89)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_utils_t2f.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_14_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_utils_t2f.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_14_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_utils_t2f.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_utils_t2f.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_utils_t2f.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_14_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_utils_t2f.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_14_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_utils_t2f.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_utils_t2f.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_utils_t2f.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_14_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_utils_t2f.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_14_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_utils_t2f.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_utils_t2f.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_14_utils_t2f.F90.o.requires
@@ -2373,15 +2373,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_utils_t2f.F90.o: CMakeFil
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_utils_t2f.F90.o: manual_reordering/reord4d_15_utils_t2f.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_90)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_utils_t2f.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_15_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_utils_t2f.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_15_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_utils_t2f.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_utils_t2f.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_utils_t2f.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_15_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_utils_t2f.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_15_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_utils_t2f.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_utils_t2f.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_utils_t2f.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_15_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_utils_t2f.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_15_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_utils_t2f.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_utils_t2f.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_15_utils_t2f.F90.o.requires
@@ -2396,15 +2396,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_utils_t2f.F90.o: CMakeFil
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_utils_t2f.F90.o: manual_reordering/reord4d_16_utils_t2f.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_91)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_utils_t2f.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_16_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_utils_t2f.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_16_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_utils_t2f.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_utils_t2f.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_utils_t2f.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_16_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_utils_t2f.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_16_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_utils_t2f.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_utils_t2f.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_utils_t2f.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_16_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_utils_t2f.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_16_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_utils_t2f.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_utils_t2f.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_16_utils_t2f.F90.o.requires
@@ -2419,15 +2419,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_utils_t2f.F90.o: CMakeFil
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_utils_t2f.F90.o: manual_reordering/reord4d_17_utils_t2f.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_92)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_utils_t2f.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_17_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_utils_t2f.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_17_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_utils_t2f.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_utils_t2f.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_utils_t2f.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_17_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_utils_t2f.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_17_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_utils_t2f.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_utils_t2f.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_utils_t2f.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_17_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_utils_t2f.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_17_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_utils_t2f.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_utils_t2f.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_17_utils_t2f.F90.o.requires
@@ -2442,15 +2442,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_utils_t2f.F90.o: CMakeFil
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_utils_t2f.F90.o: manual_reordering/reord4d_18_utils_t2f.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_93)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_utils_t2f.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_18_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_utils_t2f.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_18_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_utils_t2f.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_utils_t2f.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_utils_t2f.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_18_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_utils_t2f.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_18_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_utils_t2f.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_utils_t2f.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_utils_t2f.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_18_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_utils_t2f.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_18_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_utils_t2f.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_utils_t2f.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_18_utils_t2f.F90.o.requires
@@ -2465,15 +2465,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_utils_t2f.F90.o: CMakeFil
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_utils_t2f.F90.o: manual_reordering/reord4d_19_utils_t2f.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_94)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_utils_t2f.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_19_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_utils_t2f.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_19_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_utils_t2f.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_utils_t2f.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_utils_t2f.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_19_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_utils_t2f.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_19_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_utils_t2f.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_utils_t2f.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_utils_t2f.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_19_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_utils_t2f.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_19_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_utils_t2f.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_utils_t2f.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_19_utils_t2f.F90.o.requires
@@ -2488,15 +2488,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_utils_t2f.F90.o: CMakeFil
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_utils_t2f.F90.o: manual_reordering/reord4d_20_utils_t2f.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_95)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_utils_t2f.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_20_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_utils_t2f.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_20_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_utils_t2f.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_utils_t2f.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_utils_t2f.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_20_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_utils_t2f.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_20_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_utils_t2f.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_utils_t2f.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_utils_t2f.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_20_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_utils_t2f.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_20_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_utils_t2f.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_utils_t2f.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_20_utils_t2f.F90.o.requires
@@ -2511,15 +2511,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_utils_t2f.F90.o: CMakeFil
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_utils_t2f.F90.o: manual_reordering/reord4d_21_utils_t2f.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_96)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_utils_t2f.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_21_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_utils_t2f.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_21_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_utils_t2f.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_utils_t2f.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_utils_t2f.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_21_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_utils_t2f.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_21_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_utils_t2f.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_utils_t2f.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_utils_t2f.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_21_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_utils_t2f.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_21_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_utils_t2f.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_utils_t2f.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_21_utils_t2f.F90.o.requires
@@ -2534,15 +2534,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_utils_t2f.F90.o: CMakeFil
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_utils_t2f.F90.o: manual_reordering/reord4d_22_utils_t2f.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_97)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_utils_t2f.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_22_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_utils_t2f.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_22_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_utils_t2f.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_utils_t2f.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_utils_t2f.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_22_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_utils_t2f.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_22_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_utils_t2f.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_utils_t2f.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_utils_t2f.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_22_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_utils_t2f.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_22_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_utils_t2f.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_utils_t2f.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_22_utils_t2f.F90.o.requires
@@ -2557,15 +2557,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_utils_t2f.F90.o: CMakeFil
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_utils_t2f.F90.o: manual_reordering/reord4d_23_utils_t2f.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_98)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_utils_t2f.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_23_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_utils_t2f.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_23_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_utils_t2f.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_utils_t2f.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_utils_t2f.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_23_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_utils_t2f.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_23_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_utils_t2f.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_utils_t2f.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_utils_t2f.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_23_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_utils_t2f.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_23_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_utils_t2f.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_utils_t2f.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_23_utils_t2f.F90.o.requires
@@ -2580,15 +2580,15 @@ CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_utils_t2f.F90.o: CMakeFil
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_utils_t2f.F90.o: manual_reordering/reord4d_24_utils_t2f.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_99)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_utils_t2f.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_24_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_utils_t2f.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_24_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_utils_t2f.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_utils_t2f.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_utils_t2f.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_24_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_utils_t2f.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_24_utils_t2f.F90 > CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_utils_t2f.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_utils_t2f.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_utils_t2f.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_24_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_utils_t2f.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/build/manual_reordering/reord4d_24_utils_t2f.F90 -o CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_utils_t2f.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_utils_t2f.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/manual_reordering/reord4d_24_utils_t2f.F90.o.requires
@@ -2603,15 +2603,15 @@ CMakeFiles/TENSOR_LIB.dir/get_idx.F90.o: CMakeFiles/TENSOR_LIB.dir/flags.make
 CMakeFiles/TENSOR_LIB.dir/get_idx.F90.o: ../get_idx.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_100)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/get_idx.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/get_idx.F90 -o CMakeFiles/TENSOR_LIB.dir/get_idx.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/get_idx.F90 -o CMakeFiles/TENSOR_LIB.dir/get_idx.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/get_idx.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/get_idx.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/get_idx.F90 > CMakeFiles/TENSOR_LIB.dir/get_idx.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/get_idx.F90 > CMakeFiles/TENSOR_LIB.dir/get_idx.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/get_idx.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/get_idx.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/get_idx.F90 -o CMakeFiles/TENSOR_LIB.dir/get_idx.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/get_idx.F90 -o CMakeFiles/TENSOR_LIB.dir/get_idx.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/get_idx.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/get_idx.F90.o.requires
@@ -2626,15 +2626,15 @@ CMakeFiles/TENSOR_LIB.dir/lspdm_basic.F90.o: CMakeFiles/TENSOR_LIB.dir/flags.mak
 CMakeFiles/TENSOR_LIB.dir/lspdm_basic.F90.o: ../lspdm_basic.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_101)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/lspdm_basic.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/lspdm_basic.F90 -o CMakeFiles/TENSOR_LIB.dir/lspdm_basic.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/lspdm_basic.F90 -o CMakeFiles/TENSOR_LIB.dir/lspdm_basic.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/lspdm_basic.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/lspdm_basic.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/lspdm_basic.F90 > CMakeFiles/TENSOR_LIB.dir/lspdm_basic.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/lspdm_basic.F90 > CMakeFiles/TENSOR_LIB.dir/lspdm_basic.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/lspdm_basic.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/lspdm_basic.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/lspdm_basic.F90 -o CMakeFiles/TENSOR_LIB.dir/lspdm_basic.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/lspdm_basic.F90 -o CMakeFiles/TENSOR_LIB.dir/lspdm_basic.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/lspdm_basic.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/lspdm_basic.F90.o.requires
@@ -2649,15 +2649,15 @@ CMakeFiles/TENSOR_LIB.dir/lspdm_slave.F90.o: CMakeFiles/TENSOR_LIB.dir/flags.mak
 CMakeFiles/TENSOR_LIB.dir/lspdm_slave.F90.o: ../lspdm_slave.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_102)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/lspdm_slave.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/lspdm_slave.F90 -o CMakeFiles/TENSOR_LIB.dir/lspdm_slave.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/lspdm_slave.F90 -o CMakeFiles/TENSOR_LIB.dir/lspdm_slave.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/lspdm_slave.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/lspdm_slave.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/lspdm_slave.F90 > CMakeFiles/TENSOR_LIB.dir/lspdm_slave.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/lspdm_slave.F90 > CMakeFiles/TENSOR_LIB.dir/lspdm_slave.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/lspdm_slave.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/lspdm_slave.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/lspdm_slave.F90 -o CMakeFiles/TENSOR_LIB.dir/lspdm_slave.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/lspdm_slave.F90 -o CMakeFiles/TENSOR_LIB.dir/lspdm_slave.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/lspdm_slave.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/lspdm_slave.F90.o.requires
@@ -2672,15 +2672,15 @@ CMakeFiles/TENSOR_LIB.dir/lspdm_tensor_operations.F90.o: CMakeFiles/TENSOR_LIB.d
 CMakeFiles/TENSOR_LIB.dir/lspdm_tensor_operations.F90.o: ../lspdm_tensor_operations.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_103)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/lspdm_tensor_operations.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/lspdm_tensor_operations.F90 -o CMakeFiles/TENSOR_LIB.dir/lspdm_tensor_operations.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/lspdm_tensor_operations.F90 -o CMakeFiles/TENSOR_LIB.dir/lspdm_tensor_operations.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/lspdm_tensor_operations.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/lspdm_tensor_operations.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/lspdm_tensor_operations.F90 > CMakeFiles/TENSOR_LIB.dir/lspdm_tensor_operations.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/lspdm_tensor_operations.F90 > CMakeFiles/TENSOR_LIB.dir/lspdm_tensor_operations.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/lspdm_tensor_operations.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/lspdm_tensor_operations.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/lspdm_tensor_operations.F90 -o CMakeFiles/TENSOR_LIB.dir/lspdm_tensor_operations.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/lspdm_tensor_operations.F90 -o CMakeFiles/TENSOR_LIB.dir/lspdm_tensor_operations.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/lspdm_tensor_operations.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/lspdm_tensor_operations.F90.o.requires
@@ -2695,15 +2695,15 @@ CMakeFiles/TENSOR_LIB.dir/tensor_algebra_dil.F90.o: CMakeFiles/TENSOR_LIB.dir/fl
 CMakeFiles/TENSOR_LIB.dir/tensor_algebra_dil.F90.o: ../tensor_algebra_dil.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_104)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/tensor_algebra_dil.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/tensor_algebra_dil.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_algebra_dil.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/tensor_algebra_dil.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_algebra_dil.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/tensor_algebra_dil.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/tensor_algebra_dil.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/tensor_algebra_dil.F90 > CMakeFiles/TENSOR_LIB.dir/tensor_algebra_dil.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/tensor_algebra_dil.F90 > CMakeFiles/TENSOR_LIB.dir/tensor_algebra_dil.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/tensor_algebra_dil.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/tensor_algebra_dil.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/tensor_algebra_dil.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_algebra_dil.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/tensor_algebra_dil.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_algebra_dil.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/tensor_algebra_dil.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/tensor_algebra_dil.F90.o.requires
@@ -2718,15 +2718,15 @@ CMakeFiles/TENSOR_LIB.dir/tensor_bg_buf.F90.o: CMakeFiles/TENSOR_LIB.dir/flags.m
 CMakeFiles/TENSOR_LIB.dir/tensor_bg_buf.F90.o: ../tensor_bg_buf.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_105)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/tensor_bg_buf.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/tensor_bg_buf.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_bg_buf.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/tensor_bg_buf.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_bg_buf.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/tensor_bg_buf.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/tensor_bg_buf.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/tensor_bg_buf.F90 > CMakeFiles/TENSOR_LIB.dir/tensor_bg_buf.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/tensor_bg_buf.F90 > CMakeFiles/TENSOR_LIB.dir/tensor_bg_buf.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/tensor_bg_buf.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/tensor_bg_buf.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/tensor_bg_buf.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_bg_buf.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/tensor_bg_buf.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_bg_buf.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/tensor_bg_buf.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/tensor_bg_buf.F90.o.requires
@@ -2741,15 +2741,15 @@ CMakeFiles/TENSOR_LIB.dir/tensor_allocator.F90.o: CMakeFiles/TENSOR_LIB.dir/flag
 CMakeFiles/TENSOR_LIB.dir/tensor_allocator.F90.o: ../tensor_allocator.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_106)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/tensor_allocator.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/tensor_allocator.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_allocator.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/tensor_allocator.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_allocator.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/tensor_allocator.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/tensor_allocator.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/tensor_allocator.F90 > CMakeFiles/TENSOR_LIB.dir/tensor_allocator.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/tensor_allocator.F90 > CMakeFiles/TENSOR_LIB.dir/tensor_allocator.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/tensor_allocator.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/tensor_allocator.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/tensor_allocator.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_allocator.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/tensor_allocator.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_allocator.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/tensor_allocator.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/tensor_allocator.F90.o.requires
@@ -2764,15 +2764,15 @@ CMakeFiles/TENSOR_LIB.dir/tensor_basic.F90.o: CMakeFiles/TENSOR_LIB.dir/flags.ma
 CMakeFiles/TENSOR_LIB.dir/tensor_basic.F90.o: ../tensor_basic.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_107)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/tensor_basic.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/tensor_basic.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_basic.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/tensor_basic.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_basic.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/tensor_basic.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/tensor_basic.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/tensor_basic.F90 > CMakeFiles/TENSOR_LIB.dir/tensor_basic.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/tensor_basic.F90 > CMakeFiles/TENSOR_LIB.dir/tensor_basic.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/tensor_basic.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/tensor_basic.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/tensor_basic.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_basic.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/tensor_basic.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_basic.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/tensor_basic.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/tensor_basic.F90.o.requires
@@ -2787,15 +2787,15 @@ CMakeFiles/TENSOR_LIB.dir/tensor_error_handler.F90.o: CMakeFiles/TENSOR_LIB.dir/
 CMakeFiles/TENSOR_LIB.dir/tensor_error_handler.F90.o: ../tensor_error_handler.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_108)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/tensor_error_handler.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/tensor_error_handler.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_error_handler.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/tensor_error_handler.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_error_handler.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/tensor_error_handler.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/tensor_error_handler.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/tensor_error_handler.F90 > CMakeFiles/TENSOR_LIB.dir/tensor_error_handler.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/tensor_error_handler.F90 > CMakeFiles/TENSOR_LIB.dir/tensor_error_handler.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/tensor_error_handler.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/tensor_error_handler.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/tensor_error_handler.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_error_handler.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/tensor_error_handler.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_error_handler.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/tensor_error_handler.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/tensor_error_handler.F90.o.requires
@@ -2810,15 +2810,15 @@ CMakeFiles/TENSOR_LIB.dir/tensor_interface.F90.o: CMakeFiles/TENSOR_LIB.dir/flag
 CMakeFiles/TENSOR_LIB.dir/tensor_interface.F90.o: ../tensor_interface.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_109)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/tensor_interface.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/tensor_interface.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_interface.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/tensor_interface.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_interface.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/tensor_interface.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/tensor_interface.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/tensor_interface.F90 > CMakeFiles/TENSOR_LIB.dir/tensor_interface.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/tensor_interface.F90 > CMakeFiles/TENSOR_LIB.dir/tensor_interface.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/tensor_interface.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/tensor_interface.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/tensor_interface.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_interface.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/tensor_interface.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_interface.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/tensor_interface.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/tensor_interface.F90.o.requires
@@ -2833,15 +2833,15 @@ CMakeFiles/TENSOR_LIB.dir/tensor_mpi_binding.F90.o: CMakeFiles/TENSOR_LIB.dir/fl
 CMakeFiles/TENSOR_LIB.dir/tensor_mpi_binding.F90.o: ../tensor_mpi_binding.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_110)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/tensor_mpi_binding.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/tensor_mpi_binding.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_mpi_binding.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/tensor_mpi_binding.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_mpi_binding.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/tensor_mpi_binding.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/tensor_mpi_binding.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/tensor_mpi_binding.F90 > CMakeFiles/TENSOR_LIB.dir/tensor_mpi_binding.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/tensor_mpi_binding.F90 > CMakeFiles/TENSOR_LIB.dir/tensor_mpi_binding.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/tensor_mpi_binding.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/tensor_mpi_binding.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/tensor_mpi_binding.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_mpi_binding.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/tensor_mpi_binding.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_mpi_binding.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/tensor_mpi_binding.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/tensor_mpi_binding.F90.o.requires
@@ -2856,15 +2856,15 @@ CMakeFiles/TENSOR_LIB.dir/tensor_mpi_interface.F90.o: CMakeFiles/TENSOR_LIB.dir/
 CMakeFiles/TENSOR_LIB.dir/tensor_mpi_interface.F90.o: ../tensor_mpi_interface.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_111)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/tensor_mpi_interface.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/tensor_mpi_interface.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_mpi_interface.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/tensor_mpi_interface.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_mpi_interface.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/tensor_mpi_interface.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/tensor_mpi_interface.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/tensor_mpi_interface.F90 > CMakeFiles/TENSOR_LIB.dir/tensor_mpi_interface.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/tensor_mpi_interface.F90 > CMakeFiles/TENSOR_LIB.dir/tensor_mpi_interface.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/tensor_mpi_interface.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/tensor_mpi_interface.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/tensor_mpi_interface.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_mpi_interface.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/tensor_mpi_interface.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_mpi_interface.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/tensor_mpi_interface.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/tensor_mpi_interface.F90.o.requires
@@ -2879,15 +2879,15 @@ CMakeFiles/TENSOR_LIB.dir/tensor_mpi_operations.F90.o: CMakeFiles/TENSOR_LIB.dir
 CMakeFiles/TENSOR_LIB.dir/tensor_mpi_operations.F90.o: ../tensor_mpi_operations.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_112)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/tensor_mpi_operations.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/tensor_mpi_operations.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_mpi_operations.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/tensor_mpi_operations.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_mpi_operations.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/tensor_mpi_operations.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/tensor_mpi_operations.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/tensor_mpi_operations.F90 > CMakeFiles/TENSOR_LIB.dir/tensor_mpi_operations.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/tensor_mpi_operations.F90 > CMakeFiles/TENSOR_LIB.dir/tensor_mpi_operations.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/tensor_mpi_operations.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/tensor_mpi_operations.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/tensor_mpi_operations.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_mpi_operations.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/tensor_mpi_operations.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_mpi_operations.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/tensor_mpi_operations.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/tensor_mpi_operations.F90.o.requires
@@ -2902,15 +2902,15 @@ CMakeFiles/TENSOR_LIB.dir/tensor_parameters.F90.o: CMakeFiles/TENSOR_LIB.dir/fla
 CMakeFiles/TENSOR_LIB.dir/tensor_parameters.F90.o: ../tensor_parameters.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_113)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/tensor_parameters.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/tensor_parameters.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_parameters.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/tensor_parameters.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_parameters.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/tensor_parameters.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/tensor_parameters.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/tensor_parameters.F90 > CMakeFiles/TENSOR_LIB.dir/tensor_parameters.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/tensor_parameters.F90 > CMakeFiles/TENSOR_LIB.dir/tensor_parameters.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/tensor_parameters.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/tensor_parameters.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/tensor_parameters.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_parameters.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/tensor_parameters.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_parameters.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/tensor_parameters.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/tensor_parameters.F90.o.requires
@@ -2925,15 +2925,15 @@ CMakeFiles/TENSOR_LIB.dir/tensor_tester.F90.o: CMakeFiles/TENSOR_LIB.dir/flags.m
 CMakeFiles/TENSOR_LIB.dir/tensor_tester.F90.o: ../tensor_tester.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_114)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/tensor_tester.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/tensor_tester.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_tester.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/tensor_tester.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_tester.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/tensor_tester.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/tensor_tester.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/tensor_tester.F90 > CMakeFiles/TENSOR_LIB.dir/tensor_tester.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/tensor_tester.F90 > CMakeFiles/TENSOR_LIB.dir/tensor_tester.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/tensor_tester.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/tensor_tester.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/tensor_tester.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_tester.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/tensor_tester.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_tester.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/tensor_tester.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/tensor_tester.F90.o.requires
@@ -2948,15 +2948,15 @@ CMakeFiles/TENSOR_LIB.dir/tensor_type_def.F90.o: CMakeFiles/TENSOR_LIB.dir/flags
 CMakeFiles/TENSOR_LIB.dir/tensor_type_def.F90.o: ../tensor_type_def.F90
 	$(CMAKE_COMMAND) -E cmake_progress_report /Users/hubi/PhD/tensor_lib/src/build/CMakeFiles $(CMAKE_PROGRESS_115)
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Building Fortran object CMakeFiles/TENSOR_LIB.dir/tensor_type_def.F90.o"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/tensor_type_def.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_type_def.F90.o
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -c /Users/hubi/PhD/tensor_lib/src/tensor_type_def.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_type_def.F90.o
 
 CMakeFiles/TENSOR_LIB.dir/tensor_type_def.F90.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing Fortran source to CMakeFiles/TENSOR_LIB.dir/tensor_type_def.F90.i"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/tensor_type_def.F90 > CMakeFiles/TENSOR_LIB.dir/tensor_type_def.F90.i
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -E /Users/hubi/PhD/tensor_lib/src/tensor_type_def.F90 > CMakeFiles/TENSOR_LIB.dir/tensor_type_def.F90.i
 
 CMakeFiles/TENSOR_LIB.dir/tensor_type_def.F90.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling Fortran source to assembly CMakeFiles/TENSOR_LIB.dir/tensor_type_def.F90.s"
-	/usr/local/bin/gfortran-5  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/tensor_type_def.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_type_def.F90.s
+	/usr/local/bin/mpif90  $(Fortran_DEFINES) $(Fortran_FLAGS) -S /Users/hubi/PhD/tensor_lib/src/tensor_type_def.F90 -o CMakeFiles/TENSOR_LIB.dir/tensor_type_def.F90.s
 
 CMakeFiles/TENSOR_LIB.dir/tensor_type_def.F90.o.requires:
 .PHONY : CMakeFiles/TENSOR_LIB.dir/tensor_type_def.F90.o.requires

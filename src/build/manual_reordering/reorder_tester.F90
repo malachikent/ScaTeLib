@@ -28,8 +28,8 @@ module reorder_tester_module
       write (LUPRI,*)"TESTING 2D REORDERINGS"
       write (LUPRI,*)"**********************"
       write (LUPRI,*)""
-      na=709
-      nb=715
+      na=716
+      nb=714
       call tensor_alloc_mem(in1,na*nb)
       call tensor_alloc_mem(res,na*nb)
       call tensor_alloc_mem(sto,na*nb)
@@ -98,9 +98,9 @@ module reorder_tester_module
       write (LUPRI,*)"TESTING 3D REORDERINGS"
       write (LUPRI,*)"**********************"
       write (LUPRI,*)""
-      na=88
+      na=85
       nb=87
-      nc=86
+      nc=85
       call tensor_alloc_mem(in1,na*nb*nc)
       call tensor_alloc_mem(res,na*nb*nc)
       call tensor_alloc_mem(sto,na*nb*nc)
@@ -261,10 +261,10 @@ module reorder_tester_module
       write (LUPRI,*)"TESTING 4D REORDERINGS"
       write (LUPRI,*)"**********************"
       write (LUPRI,*)""
-      na=30
-      nb=27
-      nc=29
-      nd=36
+      na=29
+      nb=34
+      nc=35
+      nd=31
       call tensor_alloc_mem(in1,na*nb*nc*nd)
       call tensor_alloc_mem(res,na*nb*nc*nd)
       call tensor_alloc_mem(sto,na*nb*nc*nd)
@@ -869,8 +869,8 @@ module reorder_tester_module
       write (LUPRI,*)"TESTING 2D TILED REORDERINGS"
       write (LUPRI,*)"**********************"
       write (LUPRI,*)""
-      na=716
-      nb=1431
+      na=711
+      nb=1433
       call tensor_alloc_mem(til,na*(nb/2))
       call tensor_alloc_mem(in1,na*nb)
       call tensor_alloc_mem(res,na*nb)
@@ -995,9 +995,9 @@ module reorder_tester_module
       write (LUPRI,*)"TESTING 3D TILED REORDERINGS"
       write (LUPRI,*)"**********************"
       write (LUPRI,*)""
-      na=80
-      nb=88
-      nc=177
+      na=89
+      nb=86
+      nc=165
       call tensor_alloc_mem(til,na*nb*(nc/2))
       call tensor_alloc_mem(in1,na*nb*nc)
       call tensor_alloc_mem(res,na*nb*nc)
@@ -1334,10 +1334,10 @@ module reorder_tester_module
       write (LUPRI,*)"TESTING 4D TILED REORDERINGS"
       write (LUPRI,*)"**********************"
       write (LUPRI,*)""
-      na=30
-      nb=35
-      nc=33
-      nd=55
+      na=28
+      nb=36
+      nc=34
+      nd=59
       call tensor_alloc_mem(til,na*nb*nc*(nd/2))
       call tensor_alloc_mem(in1,na*nb*nc*nd)
       call tensor_alloc_mem(res,na*nb*nc*nd)

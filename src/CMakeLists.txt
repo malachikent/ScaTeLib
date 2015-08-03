@@ -149,6 +149,7 @@ set(COMMON_SOURCES
     ${CMAKE_SOURCE_DIR}/tensor_type_def.F90
     )
 
+#in the long run only the lib should be built, no necessity for the executable
 add_library(
     TENSOR_LIB
     ${MANUAL_REORDERING_SOURCES}
