@@ -20,6 +20,7 @@ Usage:
 Options:
   --fc=<FC>                         Fortran compiler [default: gfortran].
   --extra-fc-flags=<EXTRA_FCFLAGS>  Extra Fortran compiler flags [default: ''].
+  --mpi                             Enable MPI parallelization [default: False].
   --type=<TYPE>                     Set the CMake build type (debug, release, or relwithdeb) [default: release].
   --generator=<STRING>              Set the CMake build system generator [default: Unix Makefiles].
   --show                            Show CMake command and exit.
@@ -37,6 +38,7 @@ def gen_cmake_command(options, arguments):
     command.append('FC=%s' % arguments['--fc'])
     command.append('cmake')
     command.append('-DEXTRA_FCFLAGS="%s"' % arguments['--extra-fc-flags'])
+    command.append('-DENABLE_MPI=%s' % arguments['--mpi'])
     command.append('-DCMAKE_BUILD_TYPE=%s' % arguments['--type'])
     command.append('-G "%s"' % arguments['--generator'])
     if(arguments['--cmake-options']):
