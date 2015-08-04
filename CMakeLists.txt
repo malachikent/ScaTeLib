@@ -21,4 +21,6 @@ set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${PROJECT_SOURCE_DIR}/cmake/downloade
 
 # included cmake modules
 include(autocmake_fc)
+include(autocmake_GNU.Fortran)
+include(autocmake_Intel.Fortran)
 include(autocmake_src)
