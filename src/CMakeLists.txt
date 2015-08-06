@@ -156,11 +156,9 @@ add_library(
 
 add_executable(
     TENSOR_LIB.x
-    ${MANUAL_REORDERING_SOURCES}
-    ${COMMON_SOURCES}
     ${PROJECT_SOURCE_DIR}/src/tensor_main.F90
     )
 
-target_link_libraries(TENSOR_LIB.x ${BLAS_LIBRARIES})
+target_link_libraries(TENSOR_LIB.x TENSOR_LIB ${BLAS_LIBRARIES})
 
 SET_TARGET_PROPERTIES(TENSOR_LIB.x PROPERTIES LINKER_LANGUAGE Fortran)
