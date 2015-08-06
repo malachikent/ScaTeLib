@@ -3672,7 +3672,6 @@ module lspdm_tensor_operations_module
         call memory_allocate_tensor_dense(p_arr%a(addr),bg_int)
      endif
 
-
      arr = p_arr%a(addr)
 
      !if(lspdm_use_comm_proc)call tensor_free_mem(pc_buf)
