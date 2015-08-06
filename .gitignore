@@ -1,1 +1,6 @@
-build*/
+*
+!src/
+!cmake/
+!CMakeLists.txt
+!README.md
+!setup.py
