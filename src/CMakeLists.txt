@@ -9,6 +9,7 @@ find_package(BLAS)
 
 if(ENABLE_MPI)
    add_definitions(-DVAR_MPI)
+   add_definitions(-DCOMPILER_UNDERSTANDS_FORTRAN_2003)
 endif()
 
 
