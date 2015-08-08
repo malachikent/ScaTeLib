@@ -2,6 +2,8 @@ program tensor_main
 #ifdef VAR_MPI
    use mpi
 #endif
+   use reorder_tester_module
+   use tensor_tester_module
    use tensor_interface_module
    implicit none
    !This is my internal memory counter in bytes, keeping track of all allocd mem

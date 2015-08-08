@@ -4,11 +4,15 @@
 
 module tensor_tester_module
 
-  use tensor_allocator
+  !use tensor_allocator
   use tensor_parameters_and_counters
-  use lspdm_tensor_operations_module
-  use reorder_tester_module
-  use tensor_mpi_interface_module
+  use tensor_basic_module, only: memory_allocate_tensor_dense
+  use tensor_type_def_module, only : tile
+  use lspdm_basic_module, only: get_residence_of_tile
+  use lspdm_tensor_operations_module, only: JOB_TEST_FRAMEWORK
+  use reorder_frontend_module
+  use tensor_mpi_interface_module, only: tensor_mpi_bcast, tensor_mpi_barrier, tensor_mpi_sendrecv, tensor_mpi_allreduce
+  use tensor_mpi_operations_module, only: tensor_get_rank, tensor_get_size
   use tensor_interface_module
 
   !LIST OF TEST JOBS
