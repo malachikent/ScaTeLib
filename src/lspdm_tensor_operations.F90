@@ -7,11 +7,8 @@
 module lspdm_tensor_operations_module
   use,intrinsic :: iso_c_binding,only:c_f_pointer,c_loc
 
-
-#ifdef VAR_WORKAROUND_CRAY_MEM_ISSUE_LARGE_ASSIGN
-  use dec_workarounds_module
-#endif
 #ifdef TENSORS_IN_LSDALTON
+  use dec_workarounds_module
   use LSTIMING
 #endif
 
@@ -115,7 +112,7 @@ module lspdm_tensor_operations_module
 
   ! job parameters for pdm jobs
   integer,parameter :: JOB_TEST_FRAMEWORK           =  1
-
+  integer,parameter :: JOB_BARRIER                  =  2
   integer,parameter :: JOB_FREE_TENSOR_STD          =  3
   integer,parameter :: JOB_INIT_TENSOR_TILED        =  4
   integer,parameter :: JOB_FREE_TENSOR_PDM          =  5
@@ -3489,7 +3486,25 @@ module lspdm_tensor_operations_module
      call tensor_get_rank(me)
      call tensor_get_size(nlocalnodes)
 
-     tdim = DEFAULT_TDIM
+     !calculate how many of the last modes have to be combined to get at least
+     !the number of nodes tiles
+     cdims=1
+     do i=nmodes,1,-1
+        if(cdims*dims(i)>nlocalnodes) exit
+        cdims = cdims * dims(i)
+     enddo
+
+     !assing tiling dimensions
+     do j=1,nmodes
+        if(j<i)  tdim(j)=dims(j)
+        if(j==i)then
+           do div=1,dims(j)
+              if(cdims*div>=nlocalnodes)exit
+           enddo
+           tdim(j)=(dims(j))/div
+        endif
+        if(j>i)  tdim(j)=1
+     enddo
 
   end subroutine tensor_default_batches
 
@@ -3579,7 +3594,9 @@ module lspdm_tensor_operations_module
      if(.not.defdims.and.present(tdims))then
         do i=1,nmodes
            if(dflt(i)<=0)then
-              call tensor_status_quit("ERROR(tensor_init_tiled): invalid tile request, one of the dimensions is <= 0",33)
+              print *,"WARNING:INVALID NUMBER --> GET DEFAULT",dflt
+              defdims=.true.
+              exit
            endif
         enddo
      endif
@@ -3664,7 +3681,6 @@ module lspdm_tensor_operations_module
         endif
      enddo
 #endif
-     call tensor_free_mem(lg_buf)
 
      p_arr%a(addr)%bg_alloc = bg_int
 
@@ -3677,6 +3693,7 @@ module lspdm_tensor_operations_module
 
      arr = p_arr%a(addr)
 
+     call tensor_free_mem(lg_buf)
      !if(lspdm_use_comm_proc)call tensor_free_mem(pc_buf)
   end subroutine tensor_init_tiled
 
@@ -6662,6 +6679,22 @@ module lspdm_tensor_operations_module
 
   end subroutine check_if_new_instance_needed
 
+  subroutine tensor_barrier(call_slaves)
+     implicit none
+     logical, intent(in) :: call_slaves
+     integer(kind=tensor_mpi_kind), parameter :: root = 0
+     integer(kind=tensor_mpi_kind) :: nnod
+     integer(kind=tensor_mpi_kind) :: me
+#ifdef VAR_MPI
+     call tensor_get_rank(me)
+     call tensor_get_size(nnod)
+     if(me==root.and.call_slaves) then
+        call pdm_tensor_sync(JOB_BARRIER)
+     endif
+
+     call tensor_mpi_barrier(tensor_work_comm)
+#endif
+  end subroutine tensor_barrier
 end module lspdm_tensor_operations_module
 
 
