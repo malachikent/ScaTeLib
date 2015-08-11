@@ -44,8 +44,6 @@ subroutine pdm_tensor_slave()
 #endif
 
    SELECT CASE(JOB)
-   case(JOB_TEST_FRAMEWORK)
-      call tensor_tester_slave
    case(JOB_BARRIER)
       call tensor_barrier(.false.)
    case(JOB_INIT_TENSOR_TILED)

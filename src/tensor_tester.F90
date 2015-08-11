@@ -5,18 +5,31 @@
 module tensor_tester_module
 
   !use tensor_allocator
+  use mpi
   use tensor_parameters_and_counters
   use tensor_basic_module, only: memory_allocate_tensor_dense
   use tensor_type_def_module, only : tile
   use lspdm_basic_module, only: get_residence_of_tile
-  use lspdm_tensor_operations_module, only: JOB_TEST_FRAMEWORK
   use reorder_frontend_module
-  use tensor_mpi_interface_module, only: tensor_mpi_bcast, tensor_mpi_barrier, tensor_mpi_sendrecv, tensor_mpi_allreduce
+  use reorder_tester_module
+  use tensor_mpi_interface_module, only: tensor_mpi_bcast, tensor_mpi_barrier, &
+     &tensor_mpi_sendrecv, tensor_mpi_allreduce, tensor_get_rank_for_comm, &
+     &tensor_get_size_for_comm
   use tensor_mpi_operations_module, only: tensor_get_rank, tensor_get_size
   use tensor_interface_module
 
   !LIST OF TEST JOBS
   integer, parameter :: TESTJOB_OVERALL_STRUCT = 1
+  integer, parameter :: TESTJOB_EXAMPLE        = 2
+  integer, parameter :: TESTJOB_REORDERINGS    = 3
+
+  integer, parameter :: MAINTENANCE_JOB_INIT   = 51
+  integer, parameter :: MAINTENANCE_JOB_FREE   = 52
+  integer, parameter :: MAINTENANCE_JOB_SLAVE  = 53
+
+  integer, parameter :: TESTJOB_QUIT           = 125
+
+  integer(kind=tensor_long_int) :: mem_use
 
   contains
   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -227,7 +240,7 @@ module tensor_tester_module
       print *,"conversion test foo"
 
       call tensor_free(test1)
-      call tensor_init(test1,[nb,na,nv,no],4,TT_TILED_DIST,AT_MASTER_ACCESS,[0,0,0,0])
+      call tensor_init(test1,[nb,na,nv,no],4,TT_TILED_DIST,AT_MASTER_ACCESS)
       write(output,*)""
       write(output,*)""
       write(output,*)"TESTING CONVERSION TO FORT"
@@ -271,7 +284,6 @@ module tensor_tester_module
     !get the slaves into this routine
     if(master)then
       print *,"MASTER GETTING SLAVES"
-      call pdm_tensor_sync(JOB_TEST_FRAMEWORK)
       call tensor_mpi_bcast(TESTJOB_OVERALL_STRUCT,root,tensor_work_comm)
       write (output,*)""
       write (output,*)""
@@ -540,24 +552,339 @@ module tensor_tester_module
 #endif
 
   end subroutine test_tensor_struct 
-#ifdef VAR_MPI
 
-  subroutine tensor_tester_slave()
+
+  subroutine tensor_example_contraction
      implicit none
+     !This is my internal memory counter in bytes, keeping track of all allocd mem
+     !in the user code
+     integer(kind=8) :: my_mem_counter
+     integer :: order(3)
+     type(tensor)    :: al, bl
+     type(tensor)    :: a, b ,c
+     integer         :: i, j, k, l, m
+     integer(kind=tensor_mpi_kind) :: ierr,comm,rank,nnod
+     logical :: stay
+     integer :: job
+     integer, parameter :: GOTO_TENSOR_SLAVE  = 601
+     integer, parameter :: SLAVE_BARRIER      = 737
+     integer, parameter :: EXIT_SLAVE_ROUTINE = 35
+     integer, pointer :: addr(:)
      integer(kind=tensor_mpi_kind), parameter :: root = 0
-     integer :: TESTJOB
 
-     call tensor_mpi_bcast(TESTJOB,root,tensor_work_comm)
+     rank = 0
+     nnod = 1
+     comm = tensor_comm_null
+#ifdef VAR_MPI
+     comm = MPI_COMM_WORLD
+     !here mpi_init should be called in a plain program, in this case it happens
+     !outside this subroutine, instead we call the slaves by bcast
 
-     select case(TESTJOB)
+     call mpi_comm_rank(comm,rank,ierr)
+     call mpi_comm_size(comm,nnod,ierr)
+     
+     if( rank == 0 )then
+        call mpi_bcast(TESTJOB_EXAMPLE,1_tensor_mpi_kind,MPI_INTEGER,root,MPI_COMM_WORLD,ierr)
+     endif
+
+     call mpi_barrier(comm,ierr)
+
+     allocate(addr(nnod))
+#endif
+
+
+     my_mem_counter = 0
+
+     print *,"initializing the tensor interface", my_mem_counter
+     call tensor_initialize_interface(comm,pdm_slaves_signal=GOTO_TENSOR_SLAVE,mem_ctr=my_mem_counter)
+
+     i=24;j=77;k=12;l=166;m=88
+
+     if( rank == 0 )then
+        !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+        !THIS PART DEMONSTRATES THE LOCAL EXECUTION OF TENSOR CONTRATIONS!
+        !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+        print *,"LOCAL: simple tensor intialization",my_mem_counter
+        call tensor_init(al, [i,j,k],   3)
+        call tensor_init(bl, [l,k,j,m], 4)
+        call tensor_init(c,  [l,i,m],   3)
+
+        print *,"LOCAL: simple tensor data",my_mem_counter
+        call tensor_random(al)
+        call tensor_random(bl)
+        call tensor_zero(c)
+
+        call print_norm(al,"NORM(al):",print_=.true.)
+        call print_norm(bl,"NORM(bl):",print_=.true.)
+
+
+        print *,"LOCAL: simple tensor contraction C(l,i,m) = A(i,j,k) * B(l,k,j,m)",my_mem_counter
+        !the order is obtained by removing all the contracted indices from the right
+        !hand side of the contraction string and then find the necessary ordering
+        !pattern to match the left hand side
+        order = [2,1,3]
+        call tensor_contract(1.0D0,al,bl,[2,3],[3,2],2,0.0D0,c,order)
+
+        print *,"LOCAL: get the norm of the result tensor", my_mem_counter
+        call print_norm(c,"NORM(c):",print_=.true.)
+
+        print *,"LOCAL: free the tensors",my_mem_counter
+        call tensor_free(c)
+
+#ifdef VAR_MPI
+        !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+        !THIS IS THE MASTER DRIVEN MPI DEPENDENT EXECUTION FOR THE SAME CONTRACTION!
+        !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+        if( nnod > 1 )then
+
+           !A parallel distributed tensor in a master-slave type of parallel phase is
+           !initialized as follows:
+           call tensor_minit(a, [i,j,k],   3, atype="TDAR")
+           call tensor_minit(b, [l,k,j,m], 4, atype="TDAR")
+           call tensor_minit(c, [l,i,m],   3, atype="TDAR")
+
+           !We can convert the previous dense tensors to parallel distributed tensors
+           call tensor_convert(al%elm1,a)
+           call tensor_convert(bl%elm1,b)
+
+        endif
+#endif
+
+        !Free the local tensors
+        call tensor_free(al)
+        call tensor_free(bl)
+
+#ifdef VAR_MPI
+        if( nnod > 1 )then
+
+           !To make sure that the data is stored in the new containers, we can print
+           !the norms of the tensors
+           call print_norm(a,"NORM(a):",print_=.true.)
+           call print_norm(b,"NORM(b):",print_=.true.)
+
+           !again zero c
+           call tensor_zero(c)
+
+
+           !MASTER DRIVEN: simple tensor contraction C(l,i,m) = A(i,j,k) * B(l,k,j,m)
+           !the order is obtained by removing all the contracted indices from the right
+           !hand side of the contraction string and then find the necessary ordering
+           !pattern to match the left hand side
+           order = [2,1,3]
+           !The contraction now may (or may not) need the force_sync keyword to force
+           !all the processes to complete the operation before exiting this routine
+           call tensor_contract(1.0D0,a,b,[2,3],[3,2],2,0.0D0,c,order,force_sync=.true.)
+           !A synchronization may otherwise be obained by setting an explict
+           !barrier in the user code and thereby allowing for some more
+           !asynchronizity
+           call job_to_slave( SLAVE_BARRIER )
+           call mpi_barrier( comm, ierr )
+
+           !To compare with the local tensor contraction we may print the norm again
+           call print_norm(c,"NORM(c)",print_=.true.)
+
+           ! Free the result tensor
+           call tensor_free(c)
+
+           !Tell the slaves to exit the slave routine, thereby identify the arrays
+           !a and b on the slaves
+           call job_to_slave( EXIT_SLAVE_ROUTINE )
+           call mpi_bcast( a%addr_p_arr, nnod, MPI_INTEGER, root , comm, ierr )
+           call mpi_bcast( b%addr_p_arr, nnod, MPI_INTEGER, root , comm, ierr )
+        endif
+#endif
+
+     else
+
+#ifdef VAR_MPI
+        !THIS SIMULATES A SLAVE ROUTINE
+        stay = .true.
+
+        do while(stay)
+           call job_to_slave(job)
+
+           select case(job)
+           case(GOTO_TENSOR_SLAVE)
+              call pdm_tensor_slave
+           case(SLAVE_BARRIER)
+              call mpi_barrier(comm,ierr)
+           case(EXIT_SLAVE_ROUTINE)
+              stay =.false.
+              addr = 0
+              !This is how the tensors may me identified on the slaves
+              call mpi_bcast( addr, nnod, MPI_INTEGER, root , comm, ierr )
+              a = get_tensor_from_parr(addr(rank+1))
+              call mpi_bcast( addr, nnod, MPI_INTEGER, root , comm, ierr )
+              b = get_tensor_from_parr(addr(rank+1))
+           case default
+              print *,"This is a wrong exit"
+              stay =.false.
+              stop 0
+           end select
+
+        enddo
+
+#else
+        print "This is an error"
+#endif
+
+     endif
+
+#ifdef VAR_MPI
+     if( nnod > 1 )then
+        !When moving from a master-slave based phase to a part of the code where the
+        !nodes have the same priority the acces type needs to be switched in the
+        !following way:
+        a%access_type = AT_ALL_ACCESS
+        b%access_type = AT_ALL_ACCESS
+
+        !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+        !THIS IS THE MPI DEPENDENT OPERATION FOR THE SAME CONTRACTION, WHEN THE SLAVES AND THE MASTER CALL IT AT THE SAME TIME!
+        !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+        !Initialize a parallel distributed tensor in a phase where all processes work
+        !together, call tensor_ainit instead of tensor_minit
+        call tensor_ainit(c, [l,i,m],   3, atype="TDAR")
+
+        !Once the initializaiton is done all the following routines shold work the
+        !same way as before
+        call tensor_zero(c)
+
+        order = [2,1,3]
+        call tensor_contract(1.0D0,a,b,[2,3],[3,2],2,0.0D0,c,order,force_sync=.true.)
+
+        call print_norm(c,"NORM(c)",print_=(rank==0))
+
+        !Now we free all the pdm tensors
+        call tensor_free(a)
+        call tensor_free(b)
+        call tensor_free(c)
+     endif
+#endif
+
+
+     print *,"free the tensor interface", my_mem_counter
+     call tensor_finalize_interface()
+
+     print *,"current memory use:", my_mem_counter
+
+#ifdef VAR_MPI
+     deallocate(addr)
+     !call mpi_finalize --> here it is done after the routine
+
+     contains
+
+     subroutine job_to_slave(job)
+        implicit none
+        integer :: job
+        integer(kind=tensor_mpi_kind) :: ierr
+        integer(kind=tensor_mpi_kind), parameter :: root = 0
+        call mpi_bcast( job, 1_tensor_mpi_kind, MPI_INTEGER, root , MPI_COMM_WORLD, ierr )
+     end subroutine job_to_slave
+
+#endif
+
+
+  end subroutine tensor_example_contraction
+
+  subroutine run_test_nr(nr,comm,opt_quit)
+     implicit none
+     integer, intent(in)  :: nr, comm
+     logical, intent(inout), optional :: opt_quit
+     integer(kind=tensor_mpi_kind) :: rank,nnod
+     call tensor_get_rank_for_comm(comm,rank)
+     call tensor_get_size_for_comm(comm,nnod)
+
+     select case(nr)
      case(TESTJOB_OVERALL_STRUCT)
         call test_tensor_struct(6)
+     case(TESTJOB_EXAMPLE)
+        call tensor_example_contraction
+     case(TESTJOB_REORDERINGS)
+        call test_array_reorderings(6)
+
+     case(MAINTENANCE_JOB_INIT)
+        call test_init_tensor(comm)
+     case(MAINTENANCE_JOB_SLAVE)
+        call pdm_tensor_slave
+     case(MAINTENANCE_JOB_FREE)
+        call test_free_tensor(comm)
+
+     case(TESTJOB_QUIT)
+        if(.not.present(opt_quit))then
+           call tensor_status_quit("ERROR(run_test_nr): invalid job ID for MASTER",238)
+        endif
+        opt_quit = .true.
      case default
         call tensor_status_quit("ERROR(tensor_tester_slave): invalid job ID",238)
      end select
-  end subroutine tensor_tester_slave
+  end subroutine run_test_nr
 
+#ifdef VAR_MPI
+
+  subroutine tensor_tester_slave(comm)
+     implicit none
+     integer, intent(in)  :: comm
+     integer(kind=tensor_mpi_kind), parameter :: root = 0
+     integer(kind=tensor_mpi_kind) :: ierr
+     integer :: TESTJOB
+     logical :: quit
+
+     quit = .false.
+     do while( .not. quit)
+        call mpi_bcast(TESTJOB,1_tensor_mpi_kind,MPI_INTEGER,root,comm,ierr)
+
+        print *,"SLAVE GOT JOB",TESTJOB
+
+        call run_test_nr(TESTJOB,comm,opt_quit=quit)
+     enddo
+
+  end subroutine tensor_tester_slave
 #endif
+
+  subroutine test_init_tensor(comm)
+     implicit none
+     integer(kind=tensor_mpi_kind), intent(in) :: comm
+     integer(kind=tensor_mpi_kind),parameter :: root=0
+     integer(kind=tensor_mpi_kind) :: ierr,rank,nnod
+#ifdef VAR_MPI
+     call mpi_comm_rank(comm,rank,ierr)
+     call mpi_comm_size(comm,nnod,ierr)
+     print *,rank,"initializing"
+     if( rank == 0 .and. nnod>1)then
+        call mpi_bcast(MAINTENANCE_JOB_INIT,1_tensor_mpi_kind,MPI_INTEGER,root,comm,ierr)
+     endif
+
+     call tensor_initialize_interface(comm,pdm_slaves_signal=MAINTENANCE_JOB_SLAVE,mem_ctr=mem_use)
+
+     print *,"tensors initialized"
+     call mpi_barrier(comm,ierr)
+#else
+     call tensor_initialize_interface(comm,mem_ctr=mem_use)
+#endif
+  end subroutine test_init_tensor
+
+  subroutine test_free_tensor(comm)
+     implicit none
+     integer(kind=tensor_mpi_kind), intent(in) :: comm
+     integer(kind=tensor_mpi_kind),parameter :: root=0
+     integer(kind=tensor_mpi_kind) :: ierr,rank,nnod
+#ifdef VAR_MPI
+     call mpi_comm_rank(comm,rank,ierr)
+     call mpi_comm_size(comm,nnod,ierr)
+     if( rank == 0 .and. nnod>1)then
+        call mpi_bcast(MAINTENANCE_JOB_FREE,1_tensor_mpi_kind,MPI_INTEGER,root,comm,ierr)
+     endif
+#endif
+
+     call tensor_finalize_interface()
+#ifdef VAR_MPI
+     print *,"tensors initialized"
+     call mpi_barrier(comm,ierr)
+#endif
+  end subroutine test_free_tensor
+
 end module tensor_tester_module
 
 
