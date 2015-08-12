@@ -10,7 +10,6 @@ include_directories(${PROJECT_SOURCE_DIR}/src/inc)
 # automatially generate the manual_reorderdings.F90
 set(MANUAL_REORDERING_SOURCES
    ${PROJECT_BINARY_DIR}/manual_reordering/reorder_frontend.F90
-   ${PROJECT_BINARY_DIR}/manual_reordering/reorder_tester.F90
 
    ${PROJECT_BINARY_DIR}/manual_reordering/reord2d_1_reord.F90
    ${PROJECT_BINARY_DIR}/manual_reordering/reord2d_2_reord.F90
@@ -251,7 +250,6 @@ set(COMMON_SOURCES
     ${PROJECT_SOURCE_DIR}/src/tensor_mpi_interface.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_mpi_operations.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_parameters.F90
-    ${PROJECT_SOURCE_DIR}/src/tensor_tester.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_type_def.F90
     )
 
@@ -264,6 +262,8 @@ add_library(
 
 add_executable(
     TENSOR_LIB.x
+    ${PROJECT_BINARY_DIR}/manual_reordering/reorder_tester.F90
+    ${PROJECT_SOURCE_DIR}/src/tensor_tester.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_main.F90
     )
 
