@@ -7,13 +7,13 @@ subroutine pdm_tensor_slave()
    use tensor_mpi_interface_module
 #endif
    use tensor_mpi_operations_module
-   use tensor_tester_module
 
    !this is a special case since this slave routine is associated with the tensor
    !structure it is allwed to use lspdm_tensor_operaions, otherwise this is not
    !allowed
    use lspdm_tensor_operations_module
    use tensor_interface_module
+   use tensor_tester_module
 
    IMPLICIT NONE
    INTEGER(kind=tensor_mpi_kind) :: comm
@@ -44,6 +44,8 @@ subroutine pdm_tensor_slave()
 #endif
 
    SELECT CASE(JOB)
+   case(JOB_TEST_FRAMEWORK)
+      call tensor_tester_slave
    case(JOB_BARRIER)
       call tensor_barrier(.false.)
    case(JOB_INIT_TENSOR_TILED)

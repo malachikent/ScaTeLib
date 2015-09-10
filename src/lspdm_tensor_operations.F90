@@ -15,6 +15,7 @@ module lspdm_tensor_operations_module
   use LSTIMING
 #endif
 
+  use get_idx_mod
   use tensor_parameters_and_counters
   use tensor_mpi_binding_module
   use tensor_bg_buf_module
@@ -114,7 +115,7 @@ module lspdm_tensor_operations_module
   save
 
   ! job parameters for pdm jobs
-
+  integer,parameter :: JOB_TEST_FRAMEWORK           =  1
   integer,parameter :: JOB_BARRIER                  =  2
   integer,parameter :: JOB_FREE_TENSOR_STD          =  3
   integer,parameter :: JOB_INIT_TENSOR_TILED        =  4
@@ -179,8 +180,8 @@ module lspdm_tensor_operations_module
 
 #ifdef VAR_MPI
 #ifdef COMPILER_UNDERSTANDS_FORTRAN_2003
-  procedure(tensor_acct88),pointer :: acc_tlong1
-  procedure(tensor_putt88),pointer :: put_tlong1 
+  procedure(put_acc_tile),pointer :: acc_tlong1
+  procedure(put_acc_tile),pointer :: put_tlong1 
 #endif
 #endif
 

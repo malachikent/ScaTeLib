@@ -40,13 +40,13 @@ program tensor_main
 
          if(job /= TESTJOB_EXAMPLE) call test_free_tensor(comm)
             
-#ifdef VAR_MPI
-         call tensor_mpi_bcast(TESTJOB_QUIT,root,MPI_COMM_WORLD)
-#endif
-
       else
          write (*,*) "You need to give ONE argument"
       endif
+
+#ifdef VAR_MPI
+      call mpi_bcast(TESTJOB_QUIT,1_tensor_mpi_kind,MPI_INTEGER,root,MPI_COMM_WORLD,ierr)
+#endif
 
    else
 #ifdef VAR_MPI
