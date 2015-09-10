@@ -19,6 +19,8 @@ endif()
 # directories which hold included cmake modules
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${PROJECT_SOURCE_DIR}/cmake/downloaded ${PROJECT_SOURCE_DIR}/cmake)
 
+include(ConfigTesting)
+
 # included cmake modules
 include(autocmake_fc)
 include(autocmake_GNU.Fortran)
