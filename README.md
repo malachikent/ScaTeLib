@@ -1,12 +1,12 @@
-#This tensor library
+# This tensor library
 
 
-##Overview:
+## Overview:
 This project provides a flexible implementation of a tensor type in the fortran language.
 The two main types of tensors currently implemented are dense tensors and parallel distributed
 tensors and BLAS-1 like operations for the as well as tensor contractions for both tensor types.
 
-##Installation:
+## Installation:
 This project has been set up using [autocmake]: http://autocmake.readthedocs.org/en/latest () and provides the CMakeLists.txt and a setup.py script for the configuration. A simple debug build without MPI may be invoked as
 
         ./setup --type=debug
@@ -19,15 +19,15 @@ ctest has been implemented and the current executable obtained from the upper bu
 
         (mpirun -n y) ./TENSOR\_LIB.x z
 
-##Documentation:
+## Documentation:
 no current documentation available
 
 
-##Developers:
+## Developers:
 - Patrick Ettenhuber (email: pettenhuber@gmail.com)
 - Dmitry Liakh       (email: quant4me@gmail.com)
 
-###other contributions:
+### other contributions:
 - Radovan Bast
 - Thomas Kjaergaard
 - Janus Juul Eriksen
