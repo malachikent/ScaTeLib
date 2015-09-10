@@ -19,6 +19,7 @@ program tensor_main
    call mpi_comm_rank(comm,rank,ierr)
    call mpi_comm_size(comm,nnod,ierr)
    print *,"HELLO FROM RANK",rank,"OF",nnod
+   call tensor_set_slave_c(tensor_tester_slave)
    call mpi_barrier(MPI_COMM_WORLD,ierr)
 #endif
 

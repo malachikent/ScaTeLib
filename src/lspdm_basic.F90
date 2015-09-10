@@ -5,6 +5,8 @@
 !> \date April 2013
 module lspdm_basic_module
 
+  use tensor_parameters_module
+  use tensor_counters_module
   use tensor_allocator
   use tensor_bg_buf_module
   use tensor_type_def_module

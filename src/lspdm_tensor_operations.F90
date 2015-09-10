@@ -16,7 +16,8 @@ module lspdm_tensor_operations_module
 #endif
 
   use get_idx_mod
-  use tensor_parameters_and_counters
+  use tensor_parameters_module
+  use tensor_counters_module
   use tensor_mpi_binding_module
   use tensor_bg_buf_module
   use tensor_mpi_interface_module
@@ -59,7 +60,7 @@ module lspdm_tensor_operations_module
 #ifdef COMPILER_UNDERSTANDS_FORTRAN_2003
   abstract interface
   subroutine put_acc_tile(arr,globtilenr,fort,nelms,lock_set,flush_it,req)
-     use tensor_parameters_and_counters
+     use tensor_parameters_module
      import
      implicit none
      type(tensor),intent(in) :: arr
@@ -115,7 +116,7 @@ module lspdm_tensor_operations_module
   save
 
   ! job parameters for pdm jobs
-  integer,parameter :: JOB_TEST_FRAMEWORK           =  1
+  integer,parameter :: JOB_GENERIC_C                =  1
   integer,parameter :: JOB_BARRIER                  =  2
   integer,parameter :: JOB_FREE_TENSOR_STD          =  3
   integer,parameter :: JOB_INIT_TENSOR_TILED        =  4
@@ -138,7 +139,7 @@ module lspdm_tensor_operations_module
   integer,parameter :: JOB_GET_FRAG_CC_ENERGY       = 21
   integer,parameter :: JOB_CHANGE_ACCESS_TYPE       = 22
   integer,parameter :: JOB_TENSOR_SCALE             = 23
-
+  integer,parameter :: JOB_GENERIC                  = 24
   integer,parameter :: JOB_GET_MP2_ENERGY           = 25
   integer,parameter :: JOB_GET_RPA_ENERGY           = 26
   integer,parameter :: JOB_GET_SOS_ENERGY           = 27

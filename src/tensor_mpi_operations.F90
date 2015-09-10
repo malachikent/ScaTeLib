@@ -1,7 +1,8 @@
 module tensor_mpi_operations_module
 
    use tensor_error_handler
-   use tensor_parameters_and_counters
+   use tensor_parameters_module
+   use tensor_counters_module
    use tensor_mpi_binding_module
    use tensor_mpi_interface_module
    use tensor_allocator, only: tensor_alloc_mem, tensor_free_mem

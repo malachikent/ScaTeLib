@@ -3,7 +3,8 @@
 module tensor_basic_module
   use,intrinsic :: iso_c_binding, only:c_loc,c_f_pointer
 
-  use tensor_parameters_and_counters
+  use tensor_parameters_module
+  use tensor_counters_module
   use tensor_allocator
   use lspdm_basic_module
   use tensor_type_def_module

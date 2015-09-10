@@ -749,7 +749,7 @@ def write_simple_module_header(f,idim,idx,now,args,acc):
    namestub = get_namestub_from_path(f.name)
 
    f.write("module "+namestub+"_module\n")
-   f.write("  use tensor_parameters_and_counters\n")
+   f.write("  use tensor_parameters_module\n")
    if(acc):
      f.write("  use openacc\n")
    f.write("\n")
@@ -773,7 +773,7 @@ def write_main_header(f,now,names,args,tensordir,minr,maxr,interface_types):
    f.write("!END VARS\n\n")
 
    f.write("module reorder_frontend_module\n")
-   f.write("  use tensor_parameters_and_counters\n")
+   f.write("  use tensor_parameters_module\n")
    f.write("  use tensor_error_handler\n")
    f.write("  use tensor_allocator\n")
    f.write("  use get_idx_mod\n")

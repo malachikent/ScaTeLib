@@ -2,7 +2,8 @@ module tensor_allocator
    use, intrinsic :: iso_c_binding
 
    use tensor_error_handler
-   use tensor_parameters_and_counters
+   use tensor_parameters_module
+   use tensor_counters_module
    use tensor_bg_buf_module
    use tensor_mpi_binding_module
    use tensor_type_def_module
@@ -68,7 +69,7 @@ module tensor_allocator
 
    abstract interface
       subroutine tensor_aif_long_int(p,idx,stat)
-         use tensor_parameters_and_counters
+         use tensor_parameters_module
          import
          implicit none
          integer(kind=tensor_long_int),pointer, intent(inout) :: p(:)
@@ -76,7 +77,7 @@ module tensor_allocator
          integer, intent(out), optional                :: stat
       end subroutine tensor_aif_long_int
       subroutine tensor_aif_standard_int(p,idx,stat)
-         use tensor_parameters_and_counters
+         use tensor_parameters_module
          import
          implicit none
          integer(kind=tensor_standard_int),pointer, intent(inout) :: p(:)

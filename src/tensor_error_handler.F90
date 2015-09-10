@@ -1,5 +1,5 @@
 module tensor_error_handler
-   use tensor_parameters_and_counters
+   use tensor_parameters_module
 
    public :: tensor_status_quit
    private

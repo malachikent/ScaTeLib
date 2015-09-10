@@ -1,4 +1,4 @@
-module tensor_parameters_and_counters
+module tensor_parameters_module
 
    !Define atomic data types used in the tensor module
    integer, parameter :: tensor_dp           = 8
@@ -27,7 +27,7 @@ module tensor_parameters_and_counters
 #else
    integer, parameter :: tensor_mpi_kind     = 4
 #endif
-   !
+
    !L2_CACHE_SIZE = 256000 ! lower estimate of cache size in bytes:
    !BS_2D = floor(sqrt(L2_CACHE_SIZE/(2*8.0E0_realk)))
    !BS_3D = floor((L2_CACHE_SIZE/(2*8.0E0_realk))**(1/3.0E0_realk))
@@ -71,49 +71,8 @@ module tensor_parameters_and_counters
 #else
    logical,parameter :: alloc_in_dummy = .false.
 #endif
-   !STANDARD MPI MESSAGE LENGTH SET TO ~10MB
-   integer(kind=tensor_standard_int) :: TENSOR_MPI_MSG_LEN = 10000000
-   
-   !> execution time variables
-   logical :: lspdm_use_comm_proc
-   logical :: tensor_debug_mode           = .false.
-   logical :: tensor_always_sync          = .false.
-   logical :: tensor_contract_dil_backend = .false.
-   logical :: tensor_segment_length_set   = .false.
-   integer(kind=tensor_long_int) :: tensor_segment_length = -1
-   
-   !ALL COUNTERS IN BYTES!!
-   !> Max allocated memory
-   integer(kind=tensor_long_int) :: tensor_counter_max_hp_mem = 0_tensor_long_int
-   integer(kind=tensor_long_int) :: tensor_counter_max_bg_mem = 0_tensor_long_int
-
-   !> Allocated memory of dense array
-   integer(kind=tensor_long_int) :: tensor_counter_dense_a_mem     = 0_tensor_long_int
-   integer(kind=tensor_long_int) :: tensor_counter_dense_bg_a_mem  = 0_tensor_long_int
-   !> Deallocated memory of dense array
-   integer(kind=tensor_long_int) :: tensor_counter_dense_f_mem     = 0_tensor_long_int
-   integer(kind=tensor_long_int) :: tensor_counter_dense_bg_f_mem  = 0_tensor_long_int
-   !> Allocated memory of tiled array
-   integer(kind=tensor_long_int) :: tensor_counter_tiled_a_mem     = 0_tensor_long_int
-   integer(kind=tensor_long_int) :: tensor_counter_tiled_bg_a_mem  = 0_tensor_long_int
-   !> Deallocated memory of tiled array
-   integer(kind=tensor_long_int) :: tensor_counter_tiled_f_mem     = 0_tensor_long_int
-   integer(kind=tensor_long_int) :: tensor_counter_tiled_bg_f_mem  = 0_tensor_long_int
-   !> Allocated auxiliary memory of array
-   integer(kind=tensor_long_int) :: tensor_counter_aux_a_mem       = 0_tensor_long_int
-   integer(kind=tensor_long_int) :: tensor_counter_aux_bg_a_mem    = 0_tensor_long_int
-   !> Deallocated auxiliary memory of array
-   integer(kind=tensor_long_int) :: tensor_counter_aux_f_mem       = 0_tensor_long_int
-   integer(kind=tensor_long_int) :: tensor_counter_aux_bg_f_mem    = 0_tensor_long_int
-   !> Currently allocated memory on node
-   integer(kind=tensor_long_int) :: tensor_counter_memory_in_use      = 0_tensor_long_int
-   integer(kind=tensor_long_int) :: tensor_counter_memory_in_use_heap = 0_tensor_long_int
-   integer(kind=tensor_long_int) :: tensor_counter_memory_in_use_bg   = 0_tensor_long_int
-
-   integer(kind=tensor_long_int), pointer :: tensor_counter_ext_mem => null()
 
    integer(kind=tensor_standard_int), parameter :: tensor_max_int_standard = 2147483640
    integer(kind=tensor_long_int), parameter     :: long1                   = 1_tensor_long_int
    
-   
-end module tensor_parameters_and_counters
+end module tensor_parameters_module

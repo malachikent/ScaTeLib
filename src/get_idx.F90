@@ -1,5 +1,5 @@
 module get_idx_mod
-  use tensor_parameters_and_counters
+  use tensor_parameters_module
   
   public :: get_midx, get_cidx
   private

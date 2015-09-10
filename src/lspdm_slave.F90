@@ -1,7 +1,9 @@
 
 subroutine pdm_tensor_slave()
 
-   use tensor_parameters_and_counters
+   use tensor_parameters_module
+   use tensor_error_handler
+   use tensor_counters_module
    use tensor_allocator
 #ifdef VAR_MPI
    use tensor_mpi_interface_module
@@ -13,7 +15,6 @@ subroutine pdm_tensor_slave()
    !allowed
    use lspdm_tensor_operations_module
    use tensor_interface_module
-   use tensor_tester_module
 
    IMPLICIT NONE
    INTEGER(kind=tensor_mpi_kind) :: comm
@@ -44,8 +45,12 @@ subroutine pdm_tensor_slave()
 #endif
 
    SELECT CASE(JOB)
-   case(JOB_TEST_FRAMEWORK)
-      call tensor_tester_slave(comm)
+   case(JOB_GENERIC_C)
+      if(.not. associated(slave_c)) call tensor_status_quit("ERROR(pdm_tensor_slave) slave_c not associated",484)
+      call slave_c(comm)
+   case(JOB_GENERIC)
+      if(.not. associated(slave_r)) call tensor_status_quit("ERROR(pdm_tensor_slave) slave_r not associated",484)
+      call slave_r()
    case(JOB_BARRIER)
       call tensor_barrier(.false.)
    case(JOB_INIT_TENSOR_TILED)

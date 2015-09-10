@@ -19,7 +19,8 @@ module tensor_interface_module
 #endif
 
   ! Outside DEC directory
-  use tensor_parameters_and_counters
+  use tensor_parameters_module
+  use tensor_counters_module
   use tensor_mpi_interface_module
   use reorder_frontend_module
   use lspdm_tensor_operations_module
@@ -152,6 +153,7 @@ module tensor_interface_module
   public check_if_new_instance_needed, find_free_pos_in_buf, find_tile_pos_in_buf
   public assoc_ptr_to_buf, lspdm_init_global_buffer, lspdm_free_global_buffer
   public tensor_flush_win
+  public tensor_set_slave_c
 
   private
 

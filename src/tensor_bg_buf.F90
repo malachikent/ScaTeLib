@@ -6,7 +6,8 @@ module tensor_bg_buf_module
   use,intrinsic :: iso_c_binding,only:c_ptr,c_null_ptr,c_loc,c_associated
 
   use tensor_error_handler
-  use tensor_parameters_and_counters
+  use tensor_parameters_module
+  use tensor_counters_module
 
   public tensor_bg_init, tensor_bg_n, tensor_bg_free
   public tensor_bg_buf_dp_type
