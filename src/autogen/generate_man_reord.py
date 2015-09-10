@@ -33,7 +33,7 @@ def main():
   acc_write = False
   real_sp_write = False
 
-  lsdalton="/tensor_lib"
+  lsdalton="tensor_lib"
   tensor=lsdalton+"/src"
 
   for i in range(1,len(sys.argv)):
@@ -63,7 +63,7 @@ def main():
 
   else:
 
-    for paths,dirs,files in os.walk(cwd+"/.."+lsdalton):
+    for paths,dirs,files in os.walk(cwd+"/../"+lsdalton):
       if(tensor in paths):
         tensordir = paths[0:paths.find(tensor)]+tensor+"/"
         break
