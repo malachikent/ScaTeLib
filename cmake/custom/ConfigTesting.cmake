@@ -1,0 +1,32 @@
+# set cdash buildname
+set(BUILDNAME
+   "${CMAKE_SYSTEM_NAME}-${CMAKE_HOST_SYSTEM_PROCESSOR}-${CMAKE_Fortran_COMPILER_ID}-${BLAS_TYPE}-${CMAKE_BUILD_TYPE}"
+   CACHE STRING
+   "Name of build on the dashboard"
+   )
+
+# set ctest own timeout
+set(DART_TESTING_TIMEOUT
+   "1200"
+   CACHE STRING
+   "Set timeout in seconds for every single test"
+   )
+
+
+macro(add_tensor_test _name _labels)
+   if(ENABLE_MPI)
+      add_test( ${_name} mpirun -n 4 ${PROJECT_BINARY_DIR}/src/TENSOR_LIB.x ${_name})
+   else()
+      add_test( ${_name} ${PROJECT_BINARY_DIR}/src/TENSOR_LIB.x ${_name})
+   endif()
+   if(NOT "${_labels}" STREQUAL "")
+      set_tests_properties(${_name} PROPERTIES LABELS "${_labels}")
+   endif()
+endmacro()
+
+add_tensor_test(1 "tensor_struct")
+add_tensor_test(2 "tensor_example")
+add_tensor_test(3 "reorderings")
+
+include(CTest)
+enable_testing()
