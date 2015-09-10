@@ -17,7 +17,7 @@ Building a release version with MPI and OpenMP would be done the following way
 
 ctest has been implemented and the current executable obtained from the upper builds supports three testcases (z=1,2,3) which can be run individually (on y nodes) with 
 
-        (mpirun -n y) ./TENSOR\_LIB.x z
+        (mpirun -n y) ./src/TENSOR\_LIB.x z
 
 or all of them through ctest
 
