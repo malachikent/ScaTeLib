@@ -7,7 +7,7 @@ The two main types of tensors currently implemented are dense tensors and parall
 tensors and BLAS-1 like operations for the as well as tensor contractions for both tensor types.
 
 ## Installation:
-This project has been set up using [autocmake]: http://autocmake.readthedocs.org/en/latest () and provides the CMakeLists.txt and a setup.py script for the configuration. A simple debug build without MPI may be invoked as
+This project has been set up using [autocmake](http://autocmake.readthedocs.org/en/latest) and provides the CMakeLists.txt and a setup.py script for the configuration. A simple debug build without MPI may be invoked as
 
         ./setup --type=debug
 
