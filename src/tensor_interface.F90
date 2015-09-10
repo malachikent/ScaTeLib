@@ -25,135 +25,189 @@ module tensor_interface_module
   use reorder_frontend_module
   use lspdm_tensor_operations_module
 #ifdef DIL_ACTIVE
-  use tensor_algebra_dil   !`DIL: Tensor Algebra
-  public INTD,INTL         !integer sizes for DIL tensor algebra (default, long)
-  public MAX_TENSOR_RANK   !max allowed tensor rank for DIL tensor algebra
-  public DIL_TC_EACH       !parameter for <tensor_contract>: Each MPI process performs its own tensor contraction
-  public DIL_TC_ALL        !parameter for <tensor_contract>: All MPI processes work on the same tensor contraction
-  public DIL_ALLOC_NOT     !status "NOT ALLOCATED"
-  public DIL_ALLOC_BASIC   !Fortran allocate() will be used for buffer allocation in <tensor_algebra_dil>
-  public DIL_ALLOC_PINNED  !cudaMallocHost() will be used for buffer allocation in <tensor_algebra_dil>
-  public DIL_ALLOC_MPI     !MPI_ALLOC_MEM() will be used for buffer allocation in <tensor_algebra_dil> (default for MPI)
-  public DIL_ALLOC_EXT     !external buffer will be used in <tensor_algebra_dil>
-  public DIL_CONS_OUT      !output file handle for DIL messages
-  public DIL_DEBUG         !DIL debugging switch
-  public dil_tens_contr_t       !tensor contraction specification
-  public subtens_t              !subtensor (tensor slice) specification
-  public dil_subtensor_set            !subtensor (tensor slice) initialization
-  public dil_set_alloc_type           !set default memory allocation flags (BASIC,MPI_ALLOC,PINNED,etc.)
-  public dil_clean_tens_contr         !clean the tensor contraction handle
-  public dil_set_tens_contr_args      !set up an argument for a tensor contraction
-  public dil_set_tens_contr_spec      !define the tensor contraction specification
-  public dil_get_min_buf_size         !get the minimal buffer size needed to perform the tensor contraction
-  public dil_prepare_buffer           !prepare a work buffer for a tensor contraction
-  public dil_tensor_contract          !contract tensors (pipelined)
-  public dil_tensor_contract_finalize !finalize a non-blocking tensor contraction
-  public dil_debug_to_file_start      !start redirecting debugging information into a file
-  public dil_debug_to_file_finish     !finish redirecting debugging information into a file
-  public dil_array_print              !print a whole (local) array or its part
-  public dil_tensor_print             !print a distributed tensor
-  public dil_array_init               !initialize a local array
-  public dil_tensor_init              !initialize a distributed tensor
-  public dil_array_norm1              !compute the 1-norm of a local array
-  public dil_array_sym_norm1          !compute the 1-norm of a part of a local array with index symmetries
-  public dil_array_sym_hash           !compute a hash of a part of a local array with index symmetries
-  public dil_tensor_norm1             !compute the 1-norm of a distributed tensor (blocking)
-  public dil_tensor_sym_norm1         !compute the 1-norm of a part of a distributed tensor with index symmetries
-  public dil_tensor_sym_hash          !compute a hash of a part of a distributed tensor with index symmetries
-  public dil_tens_fetch_start         !non-blocking tensor slice fetching (start)
-  public dil_tens_fetch_finish_prep   !non-blocking tensor slice fetching (finish)
-  public dil_tens_prep_upload_start   !non-blocking tensor slice uploading (start)
-  public dil_tens_upload_finish       !non-blocking tensor slice uploading (finish)
-  public dil_tens_fetch               !blocking tensor slice fetching (low memory overhead)
-  public dil_tens_upload              !blocking tensor slice uploading (low memory overhead)
-  public dil_will_malloc_succeed      !tells whether a given malloc() request can succeed if issued at this time
-  public dil_tens_pack_sym2           !packs two symmetric dimensions of a local tensor into a single composite dimension
-  public dil_distr_tens_insert_sym2   !D(p,q,...,r,s)+=S(p,q,...,r<=s), where r, s, and [r<=s] can have arbitrary positions
-  public dil_update_abij_with_abc     !omega2+=o2ilej with symmetric indices i<=j
-  public thread_wtime                 !OMP thread wall time
-  public process_wtime                !MPI process wall time
-  public int2str                      !converts integers to strings
+  use tensor_algebra_dil   !`DIL: Tensor Algebra subroutines and definitions
 #endif
 
-  !CALL THESE FUNCTION PRIOR TO ANY OTHER AND AS THE VERY LAST FUNCTIONS
-  public tensor_initialize_interface, tensor_finalize_interface
-  public tensor_set_comm, tensor_comm_null
-!#ifdef TENSORS_IN_LSDALTON
-  public tensor_initialize_bg_buf_from_lsdalton_bg_buf
-  public tensor_free_bg_buf
-!#endif
 
-  ! MODIFY THE BEHAVIOUR OF THE TENSOR LIB
+  !This defines the public interface to the tensors
+  !================================================
+
+  !Call these function prior to any other and as the very last functions
+  !---------------------------------------------------------------------
+  public tensor_initialize_interface         ! initialize the tensor interface; this is the first function that has to be called
+  public tensor_finalize_interface           ! finalize the tensor interface; this is the last function that has to be called
+
+
+  public tensor                              ! The tensor type itself
+
+  !The different integer values for the implemented types of tensors 
+  public TT_DENSE                            ! local dense
+  public TT_REPLICATED                       ! dense replicated on all nodes
+  public TT_TILED                            ! local tiled
+  public TT_TILED_DIST                       ! tiled distributed on all nodes
+
+  !The different access types in order to swith between master mediated and all at the same time accesses
+  public AT_NO_PDM_ACCESS                    ! no pdm access
+  public AT_MASTER_ACCESS                    ! master directed access to tensor routines
+  public AT_ALL_ACCESS                       ! concerted access to tensor routines
+
+  public TENSOR_SLAVES_TO_SLAVE_ROUTINE_STD  ! public signal to direct slaves to the tensor specific slave routine
+
+#ifdef DIL_ACTIVE
+  public MAX_TENSOR_RANK                     ! max allowed tensor rank for DIL tensor algebra
+  public DIL_TC_EACH                         ! parameter for <tensor_contract>: Each MPI process performs its own tensor contraction
+  public DIL_TC_ALL                          ! parameter for <tensor_contract>: All MPI processes work on the same tensor contraction
+  public DIL_ALLOC_NOT                       ! status "NOT ALLOCATED"
+  public DIL_ALLOC_BASIC                     ! Fortran allocate() will be used for buffer allocation in <tensor_algebra_dil>
+  public DIL_ALLOC_PINNED                    ! cudaMallocHost() will be used for buffer allocation in <tensor_algebra_dil>
+  public DIL_ALLOC_MPI                       ! MPI_ALLOC_MEM() will be used for buffer allocation in <tensor_algebra_dil> (default for MPI)
+  public DIL_ALLOC_EXT                       ! external buffer will be used in <tensor_algebra_dil>
+  public DIL_CONS_OUT                        ! output file handle for DIL messages
+  public DIL_DEBUG                           ! DIL debugging switch
+#endif
+
+  !MPI dependend public variables of the tensor library
+  public alloc_in_dummy                      ! cryptic identifyier if the lib has been compiled using MPI3
+  public TENSOR_MSG_LEN                      ! defines the maximum MPI message length in the tensor lib
+  public tensor_set_comm                     ! set the default communicator to equal an external communicator
+  public tensor_comm_null                    ! invalid communicator in the tensor library
+
+  !Tensor timing
+  public tensor_time_init                    ! initialize timing
+
+  !special memroy handling (only implemented in LSDALTON)
+  public tensor_initialize_bg_buf_from_lsdalton_bg_buf ! intialize the background buffer struct
+  public tensor_free_bg_buf                  ! free the background buffer struct
+
+  ! User-level subroutines for the tensor allocation and deallocation
+  public tensor_init                         ! standard initialization should only be used without MPI or by experts
+  public tensor_minit                        ! master directed initialization; sets the master directed flag AT_MASTER_ACCESS
+  public tensor_ainit                        ! concerted initialization; sets the concerted flag AT_ALL_ACCESS
+  public tensor_free                         ! free the tensor
+
+  ! modify the behaviour of the tensor lib
   public tensor_set_mpi_msg_len              ! set the maximum message length of a call to MPI
   public tensor_set_always_sync_true         ! force synchronization after parallel operations
   public tensor_set_debug_mode_true          ! switch on debugging mode
   public tensor_set_dil_backend_true         ! switch on the dil backend for tensor contractions
-  public tensor_set_dil_backend
+  public tensor_set_dil_backend              ! set the dil tensor contraction backend 
 
-  !This defines the public interface to the tensors
-  !The tensor type itself
-  public tensor
-  !The different types of tensors in order to steer user level subroutines accordingly
-  public TT_DENSE, TT_REPLICATED, TT_TILED, TT_TILED_DIST
-  !The different access types in order to swith between master mediated and all at the same time accesses
-  public AT_NO_PDM_ACCESS, AT_MASTER_ACCESS, AT_ALL_ACCESS
-  ! USE THIS SIGNAL TO 
-  public TENSOR_SLAVES_TO_SLAVE_ROUTINE_STD
-  !Other parameters that may be useful for a user
-  public alloc_in_dummy, TENSOR_MSG_LEN
-  !Tensor timing
-  public tensor_time_init
-  ! User-level subroutines for the initialization
-  public tensor_init, tensor_minit, tensor_ainit, tensor_free
-
-  ! User-level subroutines for tensor operations
-  public tensor_convert, print_norm, tensor_print_tile_norm
-  public tensor_add, tensor_contract
-  public tensor_transform_basis, tensor_ddot
-  public tensor_reorder, tensor_cp_data, tensor_zero, tensor_scale, tensor_random
-  public tensor_allocate_dense, tensor_deallocate_dense, tensor_hmul
-  public tensor_print_norm_nrm
-  public tensor_barrier
-
-  ! Atomic datatypes used
-  public tensor_standard_int
-  public tensor_long_int
-  public tensor_dp
-  public tensor_mpi_kind
-
+  ! User-level subroutines for different tensor operations
+  public tensor_convert                      ! converts tensors from one type to another
+  public print_norm                          ! prints the 2-norm of a tensor
+  public tensor_print_tile_norm              ! prints the 2-norm of a tile of a tensor
+  public tensor_add                          ! adds two tensors
+  public tensor_contract                     ! general tensor contraction
+  public tensor_transform_basis              ! index transformation on each mode with a set of transformation matrices
+  public tensor_ddot                         ! dot product between two tensors of the same mode
+  public tensor_reorder                      ! reorder a tensor (THIS IS DEPRECATED AND SHOULD NOT BE USED)
+  public tensor_cp_data                      ! cp data from one tensor to another
+  public tensor_zero                         ! zero a tensor
+  public tensor_scale                        ! scale a tensor
+  public tensor_random                       ! set random numbers in a tensor
+  public tensor_allocate_dense               ! allocate the local dense portion of a tensor
+  public tensor_deallocate_dense             ! deallocate the local dense portion
+  public tensor_hmul                         ! calculate the hadamard-product of two tensors
+  public tensor_dmul                         ! if the tensors are matrices, multiply a matrix with a diagonal matrix
+  public tensor_print_norm_nrm               ! specific norm printing routine for a tensor
+  public tensor_barrier                      ! a barrier that is carried out in both modes AT_MASTER_ACCESS and AT_ALL_ACCESS
+#ifdef DIL_ACTIVE
+  public dil_tens_contr_t                    ! tensor contraction specification
+  public subtens_t                           ! subtensor (tensor slice) specification
+  public dil_subtensor_set                   ! subtensor (tensor slice) initialization
+  public dil_set_alloc_type                  ! set default memory allocation flags (BASIC,MPI_ALLOC,PINNED,etc.)
+  public dil_clean_tens_contr                ! clean the tensor contraction handle
+  public dil_set_tens_contr_args             ! set up an argument for a tensor contraction
+  public dil_set_tens_contr_spec             ! define the tensor contraction specification
+  public dil_get_min_buf_size                ! get the minimal buffer size needed to perform the tensor contraction
+  public dil_prepare_buffer                  ! prepare a work buffer for a tensor contraction
+  public dil_tensor_contract                 ! contract tensors (pipelined)
+  public dil_tensor_contract_finalize        ! finalize a non-blocking tensor contraction
+  public dil_debug_to_file_start             ! start redirecting debugging information into a file
+  public dil_debug_to_file_finish            ! finish redirecting debugging information into a file
+  public dil_array_print                     ! print a whole (local) array or its part
+  public dil_tensor_print                    ! print a distributed tensor
+  public dil_array_init                      ! initialize a local array
+  public dil_tensor_init                     ! initialize a distributed tensor
+  public dil_array_norm1                     ! compute the 1-norm of a local array
+  public dil_array_sym_norm1                 ! compute the 1-norm of a part of a local array with index symmetries
+  public dil_array_sym_hash                  ! compute a hash of a part of a local array with index symmetries
+  public dil_tensor_norm1                    ! compute the 1-norm of a distributed tensor (blocking)
+  public dil_tensor_sym_norm1                ! compute the 1-norm of a part of a distributed tensor with index symmetries
+  public dil_tensor_sym_hash                 ! compute a hash of a part of a distributed tensor with index symmetries
+  public dil_tens_fetch_start                ! non-blocking tensor slice fetching (start)
+  public dil_tens_fetch_finish_prep          ! non-blocking tensor slice fetching (finish)
+  public dil_tens_prep_upload_start          ! non-blocking tensor slice uploading (start)
+  public dil_tens_upload_finish              ! non-blocking tensor slice uploading (finish)
+  public dil_tens_fetch                      ! blocking tensor slice fetching (low memory overhead)
+  public dil_tens_upload                     ! blocking tensor slice uploading (low memory overhead)
+  public dil_will_malloc_succeed             ! tells whether a given malloc() request can succeed if issued at this time
+  public dil_tens_pack_sym2                  ! packs two symmetric dimensions of a local tensor into a single composite dimension
+  public dil_distr_tens_insert_sym2          ! D(p,q,...,r,s)+=S(p,q,...,r<=s), where r, s, and [r<=s] can have arbitrary positions
+  public dil_update_abij_with_abc            ! omega2+=o2ilej with symmetric indices i<=j
+  public thread_wtime                        ! OMP thread wall time
+  public process_wtime                       ! MPI process wall time
+  public int2str                             ! converts integers to strings
+#endif
 
   ! PDM interface to the tensor structure
-  public pdm_tensor_sync, new_group_reset_persistent_array
-  public tensor_get_tile, tensor_put_tile, tensor_acc_tile
-  public tensor_scatter, tensor_gather
-  public tensor_lock_win, tensor_lock_wins, tensor_lock_local_wins
-  public tensor_unlock_win, tensor_unlock_wins, tensor_unlock_local_wins
-  public get_tensor_from_parr
-  !subroutines changing the tensor distribution
-  public tensor_sync_replicated
-  public tensor_mv_dense2tiled, tensor_change_atype_to_d
-  public tensor_cp_tiled2dense, tensor_change_atype_to_rep
+  public pdm_tensor_sync                     ! synchronize the tensors in AT_MASTER_ACCESS mode
+  public new_group_reset_persistent_array    ! reset persistent array where the tensors are stored
+  public tensor_get_tile                     ! get a tile of a tensor
+  public tensor_put_tile                     ! put a tile in a tensor
+  public tensor_acc_tile                     ! accumulate a tile in a tensor
+  public tensor_scatter                      ! distribute a local dense tensor to become a tiled distributed tensor
+  public tensor_gather                       ! gather a tiled distributed tensor to become a local dense tensor
+  public tensor_lock_win                     ! lock the window of a specific tile
+  public tensor_lock_wins                    ! lock all windows of a tensor
+  public tensor_lock_local_wins              ! lock the local windows of a tensor
+  public tensor_unlock_win                   ! unlock the window of a specific tile
+  public tensor_unlock_wins                  ! unlock all windows of a tensor
+  public tensor_unlock_local_wins            ! unlock the local windows of a tensor
+  public tensor_flush_win                    ! flush the window of a tile
+  public get_tensor_from_parr                ! identify a tensor in the persistent array
+  public tensor_sync_replicated              ! synchronize the replicated portions of a tensor
+  public tensor_mv_dense2tiled               ! move the local dense portion of a tensor to its tiled distributed portion
+  public tensor_change_atype_to_d            ! change the tensor type to dense
+  public tensor_cp_tiled2dense               ! cp the tiled distributed portion of a tensor into its local dense part
+  public tensor_change_atype_to_rep          ! change the tensor type to replicated
 
   ! Special operations with tensors
-  public tensor_extract_eos_indices, tensor_extract_decnp_indices
-  public get_fragment_cc_energy_parallel, get_cc_energy_parallel
-  public lspdm_get_combined_SingleDouble_amplitudes, get_info_for_mpi_get_and_reorder_t1 
-  public get_rpa_energy_parallel, get_sosex_cont_parallel, get_starting_guess
-  public precondition_doubles_parallel
-  public tensor_dmul
+  public tensor_extract_eos_indices          ! DEC specific: extract eos indices of a four mode tensor
+  public tensor_extract_decnp_indices        ! DEC specific: extract decnp indices of a four mode tensor
+  public get_fragment_cc_energy_parallel     ! DEC specific: calculate the coupled cluster energy of a fragment
+  public get_cc_energy_parallel              ! CC specific: calculate the coupled cluster energy
+  public lspdm_get_combined_SingleDouble_amplitudes ! CC specific: combine t2 and t1^2
+  public get_info_for_mpi_get_and_reorder_t1 !
+  public get_rpa_energy_parallel             ! CC specific: calculate the rpa energy
+  public get_sosex_cont_parallel             ! CC specific: calculate the sosex contribution to the rpa energy
+  public get_starting_guess                  ! CC specific: get the MP2 starting guess for a CC calculation
+  public precondition_doubles_parallel       ! CC specific: preconditioning of doubles
+
+  ! Atomic datatypes used in the tensor lib
+  public tensor_standard_int                 ! standard integer defined in the tensor library
+  public tensor_long_int                     ! long integer
+  public tensor_dp                           ! double precision
+  public tensor_mpi_kind                     ! special mpi kind integer -> equals the default integer of the mpi library
+#ifdef DIL_ACTIVE
+  public INTD,INTL                           ! integer sizes for DIL tensor algebra (default, long)
+#endif
 
   ! Only for testing and debugging
-  public tensor_print_mem_info
-  public lspdm_start_up_comm_procs, lspdm_shut_down_comm_procs
+  public tensor_print_mem_info               ! print the current allocation status
 
   ! Auxiliary functions on the user level
-  public get_symm_tensor_segmenting_simple
-  public tensor_get_ntpm, get_tile_dim
-  public tensor_set_global_segment_length
-  public check_if_new_instance_needed, find_free_pos_in_buf, find_tile_pos_in_buf
-  public assoc_ptr_to_buf, lspdm_init_global_buffer, lspdm_free_global_buffer
-  public tensor_flush_win
-  public tensor_set_slave_c
+  public get_symm_tensor_segmenting_simple   ! segmenting suggestion for tensors
+  public tensor_get_ntpm                     ! calculte the number of tiles per mode of a tensor 
+  public get_tile_dim                        ! calculate the dimensions of a specific tile
+  public tensor_set_global_segment_length    ! set the maximum length for a segment of a dimension in a tile
+  public check_if_new_instance_needed        ! buffering maintenance: check if a new tile is required
+  public find_free_pos_in_buf                ! buffering maintenance: get a free position in the buffer
+  public find_tile_pos_in_buf                ! buffering maintenance: get the position of the tile in a buffer
+  public assoc_ptr_to_buf                    ! associate a pointer to the specific portion of the buffer where a tile is stored
+  public lspdm_init_global_buffer            ! initialize a global bg buffer to be used in the tensors
+  public lspdm_free_global_buffer            ! free the global bg buffer
+  public tensor_set_slave_c                  ! set the generic slave routine
 
   private
 
