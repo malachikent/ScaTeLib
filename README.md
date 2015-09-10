@@ -18,12 +18,12 @@ Documentation:
 no current documentation available
 
 
-Developpers:
+Developers:
 ------------
-Patrick Ettenhuber (pettenhuber@gmail.com)
+Patrick Ettenhuber (pettenhuber@gmail.com)\\
 Dmitry Liakh       (quant4me@gmail.com)
 
-other contributions:
-Radovan Bast
-Thomas Kjaergaard
-Janus Juul Eriksen
+other contributions:\\
+Radovan Bast\\
+Thomas Kjaergaard\\
+Janus Juul Eriksen\\
