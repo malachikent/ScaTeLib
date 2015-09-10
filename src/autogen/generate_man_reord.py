@@ -33,10 +33,13 @@ def main():
   acc_write = False
   real_sp_write = False
 
-  lsdalton="tensor_lib"
-  tensor=lsdalton+"/src"
+  source_dir_present = False
 
   for i in range(1,len(sys.argv)):
+    if "--SOURCE_DIR=" in sys.argv[i]:
+      tensordir = sys.argv[i][sys.argv[i].find("=")+1:]
+      source_dir_present = True
+      continue
     if "--CMAKE_BUILD=" in sys.argv[i]:
       args[3] = sys.argv[i][sys.argv[i].find("=")+1:]
       continue
@@ -54,25 +57,12 @@ def main():
     if "FORCE_REWRITE" in sys.argv[i] :
       force_rewrite = True
     
-  #GET THE FOLDER TO STORE THE manual_reorderings.F90
-  cwd = os.getcwd()
-  tensordir = args[0]
-  if (tensor in tensordir ):
-
-    tensordir = tensordir[0:tensordir.find(tensor)]+tensor+"/"
-
-  else:
-
-    for paths,dirs,files in os.walk(cwd+"/../"+lsdalton):
-      if(tensor in paths):
-        tensordir = paths[0:paths.find(tensor)]+tensor+"/"
-        break
-
-    if not os.path.exists(tensordir):
-      print "COULD NOT FIND "+tensor+", exiting"
-      sys.exit()
+  if not source_dir_present:
+     print "--SOURCE_DIR= has not been provided"
+     exit()
 
 
+  #Set the install dir
   installdir  = ""
   if args[3] != "" :
      installdir = args[3] +"/"

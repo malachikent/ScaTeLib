@@ -27,7 +27,7 @@ add_custom_command(
     OUTPUT
     ${AUTO_GENERATED_FILES}
     COMMAND
-    python ${PROJECT_SOURCE_DIR}/src/autogen/generate_man_reord.py --CMAKE_BUILD=${PROJECT_BINARY_DIR}/manual_reordering ${reorder_definitions}
+    python ${PROJECT_SOURCE_DIR}/src/autogen/generate_man_reord.py --SOURCE_DIR=${PROJECT_SOURCE_DIR}/src --CMAKE_BUILD=${PROJECT_BINARY_DIR}/manual_reordering ${reorder_definitions}
     DEPENDS
     ${PROJECT_SOURCE_DIR}/src/autogen/generate_man_reord.py
     )
