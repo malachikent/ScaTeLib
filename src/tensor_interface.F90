@@ -1,5 +1,5 @@
 !> @file
-!> Operations for general arrays
+!> Operations for general tensors
 !> \author Patrick Ettenhuber
 
 module tensor_interface_module
@@ -273,6 +273,16 @@ module tensor_interface_module
 
 contains
 
+  !Author: Patrick Ettenhuber
+  !Intent: This subroutine initializes the tensor interface by setting the
+  !        required information in the tensor modules.
+  !Input :
+  !       -comm: the communicator to be used by the tensors, if a non-mpi build
+  !              is made this argument is not used and may be given as tensor_comm_null
+  !       -mem_ctr: optional external memory counter which is updated by the
+  !              tensor lib
+  !       -pdm_slaves_signal: an integer identifyier which is sent to the slaves
+  !              when they are supposed to call pdm_tensor_sync
   subroutine tensor_initialize_interface(comm,mem_ctr,pdm_slaves_signal)
      implicit none
      integer(kind=tensor_mpi_kind) :: comm
@@ -280,39 +290,61 @@ contains
      integer(kind=tensor_long_int), target, optional :: mem_ctr
      integer, intent(in), optional :: pdm_slaves_signal
 
+     !Set the communicator
      call tensor_set_comm(comm)
 
+     !Set the memory counter
      if(present(mem_ctr)) call set_external_mem_ctr(mem_ctr)
 
+     !Set the slaves signal to go to pdm_tensor_sync
      if(present(pdm_slaves_signal)) call set_signal_for_slaves(pdm_slaves_signal)
 
+     !Initalize all counters
      call tensor_init_counters()
 
+     !Initalize the persistent array where all tensors are stored
      call init_persistent_array()
 
 #ifdef TENSORS_IN_LSDALTON
-     !nullify pointers
+     !nullify pointers of the tensor internal bg_buf structure
      call tensor_free_bg_buf
 #endif
   end subroutine tensor_initialize_interface
 
+
+  !Author: Patrick Ettenhuber
+  !Intent: Finalize the tensor interface and free all counters
   subroutine tensor_finalize_interface()
      implicit none
 
+     ! free the persisten array
      call free_persistent_array()
 
+     ! free all counters
      call tensor_free_counters()
 
+     ! free the external memory counter
      if(associated(tensor_counter_ext_mem))call unset_external_mem_ctr()
 
   end subroutine tensor_finalize_interface
 
+  !Author: Patrick Ettenhuber
+  !Intent: Set the global MPI message length used in the tensor library. All
+  !        larger messages will be divided into several smaller messages
+  !Input :
+  !       -len: length of the max message in #elements TODO: implement this to
+  !       be #bytes rather than #elements
   subroutine tensor_set_mpi_msg_len(len)
      implicit none
      integer(kind=tensor_long_int) :: len
      TENSOR_MPI_MSG_LEN = len
   end subroutine tensor_set_mpi_msg_len
 
+  !Author: Patrick Ettenhuber
+  !Intent: Set the maximum length of a segment used for the construction of
+  !        tiles
+  !Input :
+  !       -seg_len: length of the segment in #elements
   subroutine tensor_set_global_segment_length(seg_len)
      implicit none
      integer(kind=tensor_long_int), intent(in) :: seg_len
@@ -323,40 +355,58 @@ contains
      seg    = seg_len
 
 #ifdef VAR_MPI
+     !get my rank
      call tensor_get_rank(me)
 
+     !get the slaves
      if( me == 0 )then
         call pdm_tensor_sync(JOB_SET_TENSOR_SEG_LENGTH)
      endif
+     !broadcast the segment length to the slaves
      call tensor_mpi_bcast(seg,master,tensor_work_comm)
 #endif
 
+     !a negative length does not make sense
      if( seg<=0 )then
         call tensor_status_quit("ERROR(tensor_set_global_segment_length): invalid length",-1)
      endif
 
+     !setting the length
      print *,"SETTING LENGTH TO",seg
      tensor_segment_length_set  = .true.
      tensor_segment_length      = seg
 
   end subroutine tensor_set_global_segment_length
 
+  !Author: Patrick Ettenhuber
+  !Intent: setting the tensor lib to debug mode
+  !Input :
+  !       -call_slaves: tell the routine whether it is necessary to call the
+  !                     slaves through pdm_tensor_sync
   subroutine tensor_set_debug_mode_true(call_slaves)
      implicit none
      logical, intent(in) :: call_slaves
      integer(kind=tensor_mpi_kind) :: me
      me = 0
 #ifdef VAR_MPI
+     !get my rank
      call tensor_get_rank(me)
      if( me == 0 .and. call_slaves )then
         call pdm_tensor_sync(JOB_SET_TENSOR_DEBUG_TRUE)
      endif
 #endif
 
+     !setting debug mode
      tensor_debug_mode  = .true.
      tensor_always_sync = .true.
   end subroutine tensor_set_debug_mode_true
 
+  !Author: Patrick Ettenhuber
+  !Intent: Always synchronize the nodes after an operation for debugging
+  !        purposes
+  !Input :
+  !       -call_slaves: tell the routine whether it is necessary to call the
+  !                     slaves through pdm_tensor_sync
   subroutine tensor_set_always_sync_true(call_slaves)
      implicit none
      logical, intent(in) :: call_slaves
@@ -372,6 +422,11 @@ contains
      tensor_always_sync = .true.
   end subroutine tensor_set_always_sync_true
 
+  !Author: Patrick Ettenhuber
+  !Intent: Set tensor lib that the the dil backend for contractions is enabled
+  !Input :
+  !       -call_slaves: tell the routine whether it is necessary to call the
+  !                     slaves through pdm_tensor_sync
   subroutine tensor_set_dil_backend_true(call_slaves)
      implicit none
      logical, intent(in) :: call_slaves
@@ -386,12 +441,20 @@ contains
      tensor_contract_dil_backend = alloc_in_dummy !works only with MPI-3
   end subroutine tensor_set_dil_backend_true
 
+  !Author: Dmitry Liakh
+  !Intent: Set dil backend
   subroutine tensor_set_dil_backend(lv)
    implicit none
    logical, intent(in):: lv
    tensor_contract_dil_backend=(lv.and.alloc_in_dummy) !works only with MPI-3
   end subroutine tensor_set_dil_backend
 
+  !Author: Patrick Ettenhuber
+  !Intent: Allocate the dense portion of a tensor
+  !Input :
+  !       -T: Tensor
+  !       -bg: allocate the dense portion on the background buffer (LSDALTON)
+  !       -change: change the tensor type to TT_DENSE
   subroutine tensor_allocate_dense(T,bg,change)
      implicit none
      type(tensor), intent(inout) :: T
@@ -410,50 +473,55 @@ contains
   end subroutine tensor_allocate_dense
 
 
-  subroutine copy_array(tensor_in,tensor_out,bg)
-    implicit none
-    type(tensor), intent(in) :: tensor_in
-    type(tensor), intent(inout) :: tensor_out
-    logical, intent(in), optional :: bg
-    integer :: i
-    logical :: bg_int
+  !subroutine copy_array(tensor_in,tensor_out,bg)
+  !  implicit none
+  !  type(tensor), intent(in) :: tensor_in
+  !  type(tensor), intent(inout) :: tensor_out
+  !  logical, intent(in), optional :: bg
+  !  integer :: i
+  !  logical :: bg_int
 
-    bg_int = .false.
-    if(present(bg))bg_int = bg
+  !  bg_int = .false.
+  !  if(present(bg))bg_int = bg
 
-    tensor_out%mode = tensor_in%mode
-    tensor_out%nlti = tensor_in%nlti
-    tensor_out%tsize = tensor_in%tsize
-    tensor_out%itype = tensor_in%itype
-    tensor_out%nelms = tensor_in%nelms
-    tensor_out%ntiles = tensor_in%ntiles
-    tensor_out%access_type => tensor_in%access_type
-    if(associated(tensor_in%dims))call tensor_set_dims(tensor_out,tensor_in%dims)
-    if(associated(tensor_in%ntpm))call tensor_set_ntpm(tensor_out,tensor_in%ntpm,int(tensor_out%mode))
-    if(associated(tensor_in%tdim))call tensor_set_tdims(tensor_out,tensor_in%tdim,int(tensor_out%mode))
-    if(associated(tensor_in%addr_p_arr))call tensor_set_addr(tensor_out,int(tensor_in%addr_p_arr),&
-       &size(tensor_in%addr_p_arr,kind=tensor_mpi_kind))
-    !tensor_out%dims = tensor_in%dims
-    !tensor_out%tdim = tensor_in%tdim
-    !tensor_out%ntpm = tensor_in%ntpm
-    if(associated(tensor_in%elm1))then
-      call memory_allocate_tensor_dense(tensor_out,bg_int)
-      tensor_out%elm1=tensor_in%elm1
-    endif
-    if(associated(tensor_in%ti))then
-      call memory_allocate_tiles(tensor_out,bg_int)
-      do i=1,tensor_in%nlti
-        tensor_out%ti(i)%t=tensor_in%ti(i)%t
-      enddo
-    endif
-  end subroutine copy_array
+  !  tensor_out%mode = tensor_in%mode
+  !  tensor_out%nlti = tensor_in%nlti
+  !  tensor_out%tsize = tensor_in%tsize
+  !  tensor_out%itype = tensor_in%itype
+  !  tensor_out%nelms = tensor_in%nelms
+  !  tensor_out%ntiles = tensor_in%ntiles
+  !  tensor_out%access_type => tensor_in%access_type
+  !  if(associated(tensor_in%dims))call tensor_set_dims(tensor_out,tensor_in%dims)
+  !  if(associated(tensor_in%ntpm))call tensor_set_ntpm(tensor_out,tensor_in%ntpm,int(tensor_out%mode))
+  !  if(associated(tensor_in%tdim))call tensor_set_tdims(tensor_out,tensor_in%tdim,int(tensor_out%mode))
+  !  if(associated(tensor_in%addr_p_arr))call tensor_set_addr(tensor_out,int(tensor_in%addr_p_arr),&
+  !     &size(tensor_in%addr_p_arr,kind=tensor_mpi_kind))
+  !  !tensor_out%dims = tensor_in%dims
+  !  !tensor_out%tdim = tensor_in%tdim
+  !  !tensor_out%ntpm = tensor_in%ntpm
+  !  if(associated(tensor_in%elm1))then
+  !    call memory_allocate_tensor_dense(tensor_out,bg_int)
+  !    tensor_out%elm1=tensor_in%elm1
+  !  endif
+  !  if(associated(tensor_in%ti))then
+  !    call memory_allocate_tiles(tensor_out,bg_int)
+  !    do i=1,tensor_in%nlti
+  !      tensor_out%ti(i)%t=tensor_in%ti(i)%t
+  !    enddo
+  !  endif
+  !end subroutine copy_array
 
 
-  ! x = (a *) x + b * y
-  !> \brief add a scaled array to another array. The data may have different
-  !distributions in the two arrays to be added
-  !> \author Patrick Ettenhuber
-  !> \date late 2012
+  !Author: Patrick Ettenhuber
+  !Intent: add a scaled array to another array. The data may have different
+  !        distributions in the two arrays to be added.
+  !        adding according to x = (a *) x + b * y where a is optional
+  !Input :
+  !       -x: result tensor
+  !       -b: scaling factor for y
+  !       -y: tensor to be scaled and added to x
+  !       -a: optional scaling of x
+  !       -order: optional reorder argument from y to match x  (y -> x)
   subroutine tensor_add_normal(x,b,y,a,order)
      implicit none
      !> array input, this is the result array with overwritten data
@@ -573,11 +641,18 @@ contains
      call time_start_phase( PHASE_WORK )
 #endif
   end subroutine tensor_add_normal
-  ! x = a * x + b * d * y[order]
-  !> \brief add a scaled array to another array. The data may have different
-  !distributions in the two arrays to be added
-  !> \author Patrick Ettenhuber
-  !> \date late 2012
+
+  !Author: Thomas Kjaergaard
+  !Intent: a scaled diagonal matrix d times a matrix y is added to a scaled
+  !        matrix a*x according to x = (a *) x + b * d * y where a is optional
+  !Input :
+  !       -x: result tensor
+  !       -b: scaling factor for y
+  !       -d: diagonal matrix
+  !       -y: tensor to be scaled and added to x
+  !       -a: optional scaling of x
+  !       -order: optional reorder argument from y to match x  (y -> x) (here
+  !               only transposition)
   subroutine tensor_dmul(x,b,d,y,a,order)
      implicit none
      !> array input, this is the result array with overwritten data
@@ -675,6 +750,9 @@ contains
 #endif
   end subroutine tensor_dmul
 
+  !Author: Patrick Ettenhuber
+  !Intent: Transform the basis of each mode of all input tensors
+  !Input : -> see the respective input arguments below
   subroutine tensor_transform_basis(U,nus,tens,whichU,t,maxtensmode,ntens,bg)
      implicit none
      !> specify the number of thensors that should be transformed
