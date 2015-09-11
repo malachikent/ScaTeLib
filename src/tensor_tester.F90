@@ -5,16 +5,20 @@
 module tensor_tester_module
 
   !use tensor_allocator
+#ifdef VAR_MPI
   use mpi
+#endif
   use tensor_parameters_module
   use tensor_basic_module, only: memory_allocate_tensor_dense
   use tensor_type_def_module, only : tile
   use lspdm_basic_module, only: get_residence_of_tile
   use reorder_frontend_module
   use reorder_tester_module
+#ifdef VAR_MPI
   use tensor_mpi_interface_module, only: tensor_mpi_bcast, tensor_mpi_barrier, &
      &tensor_mpi_sendrecv, tensor_mpi_allreduce, tensor_get_rank_for_comm, &
      &tensor_get_size_for_comm
+#endif
   use tensor_mpi_operations_module, only: tensor_get_rank, tensor_get_size
   use tensor_interface_module
 
@@ -726,7 +730,7 @@ module tensor_tester_module
         enddo
 
 #else
-        print "This is an error"
+        print *,"This is an error"
 #endif
 
      endif
@@ -793,8 +797,10 @@ module tensor_tester_module
      integer, intent(in)  :: nr, comm
      logical, intent(inout), optional :: opt_quit
      integer(kind=tensor_mpi_kind) :: rank,nnod
+#ifdef VAR_MPI
      call tensor_get_rank_for_comm(comm,rank)
      call tensor_get_size_for_comm(comm,nnod)
+#endif
 
      select case(nr)
      case(TESTJOB_OVERALL_STRUCT)
