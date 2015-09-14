@@ -4,9 +4,19 @@ set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${PROJECT_SOURCE_DIR}/cmake/downloade
 #Use automatic BLAS detection
 find_package(BLAS)
 
+if(ENABLE_64BIT_INTEGER)
+   add_definitions(-DVAR_INT64)
+endif()
+if(ENABLE_OMP)
+   add_definitions(-DVAR_OMP)
+endif()
+
 if(ENABLE_MPI)
    add_definitions(-DVAR_MPI)
    add_definitions(-DCOMPILER_UNDERSTANDS_FORTRAN_2003)
+   if(ENABLE_MPI_32BIT_INT)
+      add_definitions(-DVAR_MPI_32BIT_INT)
+   endif()
 endif()
 
 #set include directories for compilation
