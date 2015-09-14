@@ -20,6 +20,7 @@ Usage:
   ./setup.py (-h | --help)
 
 Options:
+  --int64                                Enable 64bit integers [default: False].
   --fc=<FC>                              Fortran compiler [default: gfortran].
   --extra-fc-flags=<EXTRA_FCFLAGS>       Extra Fortran compiler flags [default: ''].
   --mpi                                  Enable MPI parallelization [default: False].
@@ -40,6 +41,7 @@ def gen_cmake_command(options, arguments):
     command = []
     command.append('FC=%s' % arguments['--fc'])
     command.append('%s' % arguments['--cmake-executable'])
+    command.append('-DENABLE_64BIT_INTEGERS=%s' % arguments['--int64'])
     command.append('-DEXTRA_FCFLAGS="%s"' % arguments['--extra-fc-flags'])
     command.append('-DENABLE_MPI=%s' % arguments['--mpi'])
     command.append('-DCMAKE_BUILD_TYPE=%s' % arguments['--type'])

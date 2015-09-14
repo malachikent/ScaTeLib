@@ -1,0 +1,22 @@
+if(ENABLE_64BIT_INTEGER)
+   add_definitions(-DVAR_INT64)
+endif()
+if(ENABLE_OMP)
+   add_definitions(-DVAR_OMP)
+endif()
+
+if(ENABLE_MPI)
+   add_definitions(-DVAR_MPI)
+   add_definitions(-DCOMPILER_UNDERSTANDS_FORTRAN_2003)
+   if(ENABLE_MPI_32BIT_INT)
+      add_definitions(-DVAR_MPI_32BIT_INT)
+   endif()
+endif()
+
+#Set the definitions for the automatically generated source files
+if(ENABLE_GPU)
+   set(reorder_definitions "--acc ${reorder_definitions}")
+endif()
+if(ENABLE_REAL_SP)
+   set(reorder_definitions "--real_sp ${reorder_definitions}")
+endif()
