@@ -4,36 +4,41 @@ set(MPI_FOUND FALSE)
 
 if(ENABLE_MPI)
     if(ENABLE_CRAY_WRAPPERS)
+
         message("-- Use CRAY wrappers; this disables MPI detection")
+
         set(MPI_FOUND TRUE)
+
     else()
+
         find_package(MPI)
+
         if(MPI_FOUND)
-            set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} ${MPI_COMPILE_FLAGS}")
-            include_directories(${MPI_INCLUDE_PATH})
+
+           set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} ${MPI_COMPILE_FLAGS}")
+
+           include_directories(${MPI_INCLUDE_PATH})
+
         else()
+
             message(FATAL_ERROR "-- You asked for MPI, but CMake could not find any MPI installation, check $PATH")
+
         endif()
+
     endif()
 endif()
 
 if(MPI_FOUND)
 
-    # test whether we are able to compile a simple MPI program
-    file(READ "${CMAKE_SOURCE_DIR}/cmake/custom/mpi/test-MPI-compatibility.F90" _source)
-    check_fortran_source_compiles(
-        ${_source}
-        MPI_COMPATIBLE
-        )
-
     add_definitions(-DVAR_MPI)
 
+    # test whether we are able to compile a simple MPI program
+    #file(READ "${CMAKE_SOURCE_DIR}/cmake/custom/mpi/test-MPI-compatibility.F90" _source)
+    #check_fortran_source_compiles(${_source} MPI_COMPATIBLE)
+
     # test whether MPI module is compatible with compiler
-    file(READ "${CMAKE_SOURCE_DIR}/cmake/custom/mpi/test-MPI-compiler-compatibility.F90" _source)
-    check_fortran_source_compiles(
-        ${_source}
-        MPI_COMPILER_MATCHES
-        )
+    #file(READ "${CMAKE_SOURCE_DIR}/cmake/custom/mpi/test-MPI-compiler-compatibility.F90" _source)
+    #check_fortran_source_compiles(${_source} MPI_COMPILER_MATCHES)
 
     if(MPI_COMPILER_MATCHES)
         message("-- mpi.mod matches current compiler, setting -DUSE_MPI_MOD_F90")
@@ -43,11 +48,8 @@ if(MPI_FOUND)
     endif()
 
     # test whether MPI integer type matches
-    file(READ "${CMAKE_SOURCE_DIR}/cmake/custom/mpi/test-MPI-itype-compatibility.F90" _source)
-    check_fortran_source_compiles(
-        ${_source}
-        MPI_ITYPE_MATCHES
-        )
+    #file(READ "${CMAKE_SOURCE_DIR}/cmake/custom/mpi/test-MPI-itype-compatibility.F90" _source)
+    #check_fortran_source_compiles( ${_source} MPI_ITYPE_MATCHES)
 
     if(NOT MPI_ITYPE_MATCHES)
         if(ENABLE_64BIT_INTEGERS)

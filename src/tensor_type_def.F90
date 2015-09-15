@@ -13,9 +13,9 @@ module tensor_type_def_module
 #ifdef VAR_PTR_RESHAPE
     real(tensor_dp),pointer, contiguous :: t(:) => null()         !data in tiles
 #else
-    real(tensor_dp),pointer     :: t(:) => null()         !data in tiles
+    real(tensor_dp),pointer             :: t(:) => null()         !data in tiles
 #endif
-    integer(kind=tensor_int), pointer  :: d(:) => null()  !actual dimension of the tiles
+    integer(kind=tensor_int), pointer   :: d(:) => null()  !actual dimension of the tiles
     integer(kind=tensor_long_int)     :: e               !number of elements in current tile
     integer(kind=tensor_standard_int) :: gt              !global ti nr.
     integer(kind=tensor_mpi_kind)     :: wi              !window in pc group
@@ -27,27 +27,36 @@ module tensor_type_def_module
      !mode=number of modes of the array or order of the corresponding tensor,
      !nelms=number of elements in the array
      !atype= format or distribution in which the array is stored --> dense, distributed --> see parameters in tensor_operations.f90
-     integer(kind=tensor_standard_int)      :: mode
-     integer(kind=tensor_long_int) :: nelms
-     integer(kind=tensor_standard_int)      :: itype                                              !integer type specification
-     character(tensor_char_4)      :: atype                                              !more precise character type specification
+     integer(kind=tensor_standard_int)  :: mode
+     integer(kind=tensor_long_int)      :: nelms
+     integer(kind=tensor_standard_int)  :: itype                                              !integer type specification
+     character(tensor_char_4)           :: atype                                              !more precise character type specification
 
      !> Dimensions
      integer(kind=tensor_int), pointer :: dims(:)                   => null ()
 
      !> Data, only allocate the first for the elements and use the others just
      !to reference the data in the first pointer
-     integer(kind=tensor_mpi_kind):: w1                                    ! windows for local chunk of memory
-     type(c_ptr)                :: e1c                 =  c_null_ptr   ! cpointer for local chunk, maily as fail-check
-     real(tensor_dp), pointer :: elm1(:)               => null()       ! local chunk of memory
+     integer(kind=tensor_mpi_kind) :: w1                         ! windows for local chunk of memory
+     type(c_ptr)                   :: e1c        =  c_null_ptr   ! cpointer for local chunk, maily as fail-check
+     real(tensor_dp), pointer      :: elm1(:)    => null()       ! local chunk of memory
 
      ! the following should just point to elm1
+#ifdef VAR_PTR_RESHAPE
+     real(tensor_dp), contiguous, pointer :: elm2(:,:)             => null()
+     real(tensor_dp), contiguous, pointer :: elm3(:,:,:)           => null()
+     real(tensor_dp), contiguous, pointer :: elm4(:,:,:,:)         => null()
+     real(tensor_dp), contiguous, pointer :: elm5(:,:,:,:,:)       => null()
+     real(tensor_dp), contiguous, pointer :: elm6(:,:,:,:,:,:)     => null()
+     real(tensor_dp), contiguous, pointer :: elm7(:,:,:,:,:,:,:)   => null()
+#else
      real(tensor_dp), pointer :: elm2(:,:)             => null()
      real(tensor_dp), pointer :: elm3(:,:,:)           => null()
      real(tensor_dp), pointer :: elm4(:,:,:,:)         => null()
      real(tensor_dp), pointer :: elm5(:,:,:,:,:)       => null()
      real(tensor_dp), pointer :: elm6(:,:,:,:,:,:)     => null()
      real(tensor_dp), pointer :: elm7(:,:,:,:,:,:,:)   => null()
+#endif
 
      !in order to have only one array type the tile information is always there
      integer(kind=tensor_mpi_kind) :: dummyw

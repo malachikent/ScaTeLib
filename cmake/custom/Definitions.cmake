@@ -1,16 +1,21 @@
-if(ENABLE_64BIT_INTEGER)
-   add_definitions(-DVAR_INT64)
-endif()
-if(ENABLE_OMP)
-   add_definitions(-DVAR_OMP)
+set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${PROJECT_SOURCE_DIR}/cmake/custom/mpi ${PROJECT_SOURCE_DIR}/cmake/custom/fortran_standard)
+#Use automatic BLAS detection
+if(NOT ENABLE_CRAY_WRAPPERS)
+   find_package(BLAS)
 endif()
 
-if(ENABLE_MPI)
-   add_definitions(-DVAR_MPI)
-   add_definitions(-DCOMPILER_UNDERSTANDS_FORTRAN_2003)
-   if(ENABLE_MPI_32BIT_INT)
-      add_definitions(-DVAR_MPI_32BIT_INT)
-   endif()
+#check fortran standard
+include(check_fortran_standard)
+
+#check mpi lib
+include(check_mpi)
+
+if(ENABLE_64BIT_INTEGERS)
+   add_definitions(-DVAR_INT64)
+endif()
+
+if(ENABLE_OMP)
+   add_definitions(-DVAR_OMP)
 endif()
 
 #Set the definitions for the automatically generated source files
