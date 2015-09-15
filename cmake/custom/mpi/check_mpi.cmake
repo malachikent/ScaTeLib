@@ -38,7 +38,7 @@ if(MPI_FOUND)
    check_fortran_source_compiles(${_source} MPI_COMPATIBLE)
 
    if(NOT MPI_COMPATIBLE)
-      message( "there is a problem with the MPI compatibility check, performing more checks")
+      message(FATAL_ERROR "There is a problem with the MPI compatibility - check cmake/custom/mpi/test-MPI-compatibility.F90")
    endif()
 
    # test whether MPI module is compatible with compiler
