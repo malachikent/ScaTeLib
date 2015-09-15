@@ -794,7 +794,8 @@ module tensor_tester_module
 
   subroutine run_test_nr(nr,comm,opt_quit)
      implicit none
-     integer, intent(in)  :: nr, comm
+     integer :: nr
+     integer(kind=tensor_mpi_kind), intent(in)  :: comm
      logical, intent(inout), optional :: opt_quit
      integer(kind=tensor_mpi_kind) :: rank,nnod
 #ifdef VAR_MPI
@@ -831,7 +832,7 @@ module tensor_tester_module
 
   subroutine tensor_tester_slave(comm)
      implicit none
-     integer, intent(in)  :: comm
+     integer(kind=tensor_mpi_kind), intent(in)  :: comm
      integer(kind=tensor_mpi_kind), parameter :: root = 0
      integer(kind=tensor_mpi_kind) :: ierr
      integer :: TESTJOB
