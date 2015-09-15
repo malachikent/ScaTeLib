@@ -20,9 +20,10 @@ Usage:
   ./setup.py (-h | --help)
 
 Options:
-  --int64                                Enable 64bit integers [default: False].
   --fc=<FC>                              Fortran compiler [default: gfortran].
   --extra-fc-flags=<EXTRA_FCFLAGS>       Extra Fortran compiler flags [default: ''].
+  --omp                                  Enable OpenMP parallelization [default: False].
+  --int64                                Enable 64bit integers [default: False].
   --mpi                                  Enable MPI parallelization [default: False].
   --type=<TYPE>                          Set the CMake build type (debug, release, or relwithdeb) [default: release].
   --generator=<STRING>                   Set the CMake build system generator [default: Unix Makefiles].
@@ -41,8 +42,9 @@ def gen_cmake_command(options, arguments):
     command = []
     command.append('FC=%s' % arguments['--fc'])
     command.append('%s' % arguments['--cmake-executable'])
-    command.append('-DENABLE_64BIT_INTEGERS=%s' % arguments['--int64'])
     command.append('-DEXTRA_FCFLAGS="%s"' % arguments['--extra-fc-flags'])
+    command.append('-DENABLE_OPENMP=%s' % arguments['--omp'])
+    command.append('-DENABLE_64BIT_INTEGERS=%s' % arguments['--int64'])
     command.append('-DENABLE_MPI=%s' % arguments['--mpi'])
     command.append('-DCMAKE_BUILD_TYPE=%s' % arguments['--type'])
     command.append('-G "%s"' % arguments['--generator'])

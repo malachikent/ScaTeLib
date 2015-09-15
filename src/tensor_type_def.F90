@@ -88,5 +88,6 @@ module tensor_type_def_module
 
   subroutine tensor_type_def_dummy()
      implicit none
-  end subroutine tensor_type_def_dummy()
+  end subroutine tensor_type_def_dummy
+
 end module tensor_type_def_module

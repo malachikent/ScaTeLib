@@ -25,13 +25,10 @@ add_library(
     )
 
 #build an executable for testing the framework
-add_executable(
-    TENSOR_LIB.x
-    ${EXE_SOURCES}
-    )
-
-target_link_libraries(TENSOR_LIB.x TENSOR_LIB ${BLAS_LIBRARIES})
-
-SET_TARGET_PROPERTIES(TENSOR_LIB.x PROPERTIES LINKER_LANGUAGE Fortran)
+if(NOT BUILT_AS_SUBMODULE)
+   add_executable( TENSOR_LIB.x ${EXE_SOURCES} )
+   target_link_libraries(TENSOR_LIB.x TENSOR_LIB ${BLAS_LIBRARIES})
+   SET_TARGET_PROPERTIES(TENSOR_LIB.x PROPERTIES LINKER_LANGUAGE Fortran)
+endif()
 
 install(TARGETS TENSOR_LIB ARCHIVE DESTINATION lib)

@@ -60,15 +60,6 @@
 ! * USE_MIC: enable Intel MIC accelerators (not yet implemented).
        module tensor_algebra_dil
         use lspdm_tensor_operations_module
-#ifdef COMPILER_UNDERSTANDS_FORTRAN_2003
-#ifdef VAR_PTR_RESHAPE
-#ifdef VAR_MPI
-#define DIL_ACTIVE
-#define DIL_DEBUG_ON
-#endif
-#endif
-#endif
-
 #ifdef DIL_ACTIVE
         use, intrinsic:: ISO_C_BINDING
 #ifdef VAR_OMP
