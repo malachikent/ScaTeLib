@@ -77,6 +77,15 @@ if(MPI_FOUND)
       endif()
    endif()
 
+   # test current setup and check mpi 3 features
+   file(READ "${CMAKE_SOURCE_DIR}/cmake/custom/mpi/test-MPI-3-features.F90" _source)
+   check_fortran_source_compiles(${_source} ENABLE_MPI3_FEATURES)
+
+   if(ENABLE_MPI3_FEATURES)
+      message("-- found an MPI 3 compatible MPI lib, setting -DVAR_HAVE_MPI3")
+      add_definitions(-DVAR_HAVE_MPI3)
+   endif()
+
    if(ENABLE_TITANBUILD)
       message("-- TITANBUILD requested - this is disabled for the tensors, MPI detection should work")
       #add_definitions(-DUSE_MPI_MOD_F90)
