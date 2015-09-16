@@ -1,6 +1,7 @@
 
 module tensor_counters_module
 
+   use tensor_mpi_binding_module
    use tensor_parameters_module
    use tensor_type_def_module
    use tensor_error_handler
