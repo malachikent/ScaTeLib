@@ -1,4 +1,5 @@
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${PROJECT_SOURCE_DIR}/cmake/custom/mpi ${PROJECT_SOURCE_DIR}/cmake/custom/fortran_standard)
+
 #Use automatic BLAS detection
 if(NOT ENABLE_CRAY_WRAPPERS)
    find_package(BLAS)
