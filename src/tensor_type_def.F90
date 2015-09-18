@@ -84,4 +84,10 @@ module tensor_type_def_module
   end type tensor
 
 
+  contains
+
+  subroutine tensor_type_def_dummy()
+     implicit none
+  end subroutine tensor_type_def_dummy
+
 end module tensor_type_def_module
