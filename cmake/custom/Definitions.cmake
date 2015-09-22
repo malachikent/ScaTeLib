@@ -48,8 +48,10 @@ endif()
 
 #Set the definitions for the automatically generated source files
 if(ENABLE_GPU)
+   add_definitions(-DVAR_OPENACC)
    set(reorder_definitions "--acc ${reorder_definitions}")
 endif()
 if(ENABLE_REAL_SP)
+   add_definitions(-DVAR_REAL_SP)
    set(reorder_definitions "--real_sp ${reorder_definitions}")
 endif()
