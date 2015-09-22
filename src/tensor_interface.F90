@@ -29,6 +29,7 @@ module tensor_interface_module
 
 
   public tensor                              ! The tensor type itself
+  public BasicTensor                         ! The nice tensory type
 
   !The different integer values for the implemented types of tensors 
   public TT_DENSE                            ! local dense
@@ -74,6 +75,11 @@ module tensor_interface_module
   public tensor_minit                        ! master directed initialization; sets the master directed flag AT_MASTER_ACCESS
   public tensor_ainit                        ! concerted initialization; sets the concerted flag AT_ALL_ACCESS
   public tensor_free                         ! free the tensor
+  public tensor_free_tf                         ! free the tensor
+  public tensor_init_dense
+  public tensor_init_tiled_type
+  public DenseTensor
+  public TiledTensor
 
   ! modify the behaviour of the tensor lib
   public tensor_set_mpi_msg_len              ! set the maximum message length of a call to MPI

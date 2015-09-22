@@ -26,6 +26,7 @@ module tensor_tester_module
   integer, parameter :: TESTJOB_OVERALL_STRUCT = 1
   integer, parameter :: TESTJOB_EXAMPLE        = 2
   integer, parameter :: TESTJOB_REORDERINGS    = 3
+  integer, parameter :: TESTJOB_NEWTYPES       = 4
 
   integer, parameter :: MAINTENANCE_JOB_INIT   = 51
   integer, parameter :: MAINTENANCE_JOB_FREE   = 52
@@ -792,6 +793,23 @@ module tensor_tester_module
 
   end subroutine tensor_example_contraction
 
+  subroutine test_tensor_types(fu_out)
+    implicit none
+
+    integer, intent(in) :: fu_out
+    class(BasicTensor), pointer :: T1 => null()
+    class(BasicTensor), pointer :: T2 => null()
+
+    call tensor_init_dense(T1,[24,5,3],3)
+
+    call tensor_free_tf(T1)
+
+    call tensor_init_tiled_type(T1,[24,5,3],3)
+
+    call tensor_free_tf(T1)
+
+  end subroutine test_tensor_types
+
   subroutine run_test_nr(nr,comm,opt_quit)
      implicit none
      integer :: nr
@@ -810,6 +828,8 @@ module tensor_tester_module
         call tensor_example_contraction
      case(TESTJOB_REORDERINGS)
         call test_array_reorderings(6)
+     case(TESTJOB_NEWTYPES)
+        call test_tensor_types(6)
 
      case(MAINTENANCE_JOB_INIT)
         call test_init_tensor(comm)
