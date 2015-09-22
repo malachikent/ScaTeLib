@@ -138,6 +138,8 @@ module tensor_interface_module
   public thread_wtime                        ! OMP thread wall time
   public process_wtime                       ! MPI process wall time
   public int2str                             ! converts integers to strings
+  public dil_buf_size                        !tensor contraction buffer volume
+  public dil_buffer                          !tensor contraction buffer
 #endif
 
   ! PDM interface to the tensor structure
