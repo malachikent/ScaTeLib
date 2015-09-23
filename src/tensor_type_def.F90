@@ -2,6 +2,7 @@
 module tensor_type_def_module
   use,intrinsic :: iso_c_binding, only:c_ptr,c_null_ptr
 
+  use get_idx_mod
   use tensor_error_handler
   use tensor_mpi_binding_module
   use tensor_parameters_module
@@ -9,7 +10,7 @@ module tensor_type_def_module
   !tile structure
   ! -> always compare with the sizeof function
   integer, parameter :: tensor_bytes_per_tile = 1344
-  type tile
+  type :: tile
     type(c_ptr)                         :: c    =  c_null_ptr
 #ifdef VAR_PTR_RESHAPE
     real(tensor_dp),pointer, contiguous :: t(:) => null()         !data in tiles
@@ -87,49 +88,97 @@ module tensor_type_def_module
   type :: BasicTensor
      private
      !This just defines a local chunk of memory and an associated MPI window
-     integer(kind=tensor_mpi_kind)             :: w                           ! windows for local chunk of memory
+     integer(kind=tensor_mpi_kind), pointer    :: w             => null()     ! windows for local chunk of memory
      type(c_ptr)                               :: c             =  c_null_ptr ! cpointer for local chunk, maily as fail-check
      real(tensor_dp), pointer                  :: p(:)          => null()     ! local chunk of memory
-     logical(kind=tensor_standard_log)         :: initialized   = .false.     !check variable if array is initialized
-     logical                                   :: bg_alloc                    ! logical for background allocation
-     integer(kind=tensor_standard_int)         :: local_addr    = -1          !local address in p_arr
-     integer(kind=tensor_standard_int),pointer :: addr_p_arr(:) => null()     !address of array in persistent array "p_arr" on each compute node
-     !contains
-     !procedure :: free => tensor_free_tf
+     logical, pointer                          :: bg_alloc      => null()     ! logical for background allocation
+     contains
+     procedure :: init_all => BasicTensor_init_all
+     procedure :: free_all => BasicTensor_free_all
   end type BasicTensor
 
 
   type, extends(BasicTensor) :: SweetTensor
-     integer(kind=tensor_standard_int) :: mode               ! tensor mode (in other words the number of dimensions)
-     integer(kind=tensor_long_int)     :: nelms              ! number of elements in the tensor
-     integer(kind=tensor_int), pointer :: dims(:) => null () ! Dimensions, this will be allocated as dims(mode)
+     integer(kind=tensor_standard_int), pointer :: mode => null()     ! tensor mode (in other words the number of dimensions)
+     integer(kind=tensor_long_int), pointer     :: nelms => null()    ! number of elements in the tensor
+     integer(kind=tensor_int), pointer          :: dims(:) => null () ! Dimensions, this will be allocated as dims(mode)
+     contains
+     !This is going to be a function to get a specific element
+     procedure :: get_elm  => tensor_get_element
+     procedure :: init_all => SweetTensor_init_all
+     procedure :: free_all => SweetTensor_free_all
   end type SweetTensor
 
   type, extends(BasicTensor) :: MultiTensor
-     integer(kind=tensor_long_int) :: ntensors
-     class(BasicTensor), pointer   :: T(:)
+     integer(kind=tensor_long_int), pointer :: ntensors => null()
+     class(BasicTensor), pointer            :: T(:)     => null()
   end type MultiTensor
 
+  ! Dummy class for all dense tensors
   type, extends(SweetTensor) :: DenseTensor
-     ! the following should just point to the local memory space
-#ifdef VAR_PTR_RESHAPE
-     real(tensor_dp), contiguous, pointer :: elm1(:)               => null()
-     real(tensor_dp), contiguous, pointer :: elm2(:,:)             => null()
-     real(tensor_dp), contiguous, pointer :: elm3(:,:,:)           => null()
-     real(tensor_dp), contiguous, pointer :: elm4(:,:,:,:)         => null()
-     real(tensor_dp), contiguous, pointer :: elm5(:,:,:,:,:)       => null()
-     real(tensor_dp), contiguous, pointer :: elm6(:,:,:,:,:,:)     => null()
-     real(tensor_dp), contiguous, pointer :: elm7(:,:,:,:,:,:,:)   => null()
-#else
-     real(tensor_dp), pointer :: elm1(:)               => null()
-     real(tensor_dp), pointer :: elm2(:,:)             => null()
-     real(tensor_dp), pointer :: elm3(:,:,:)           => null()
-     real(tensor_dp), pointer :: elm4(:,:,:,:)         => null()
-     real(tensor_dp), pointer :: elm5(:,:,:,:,:)       => null()
-     real(tensor_dp), pointer :: elm6(:,:,:,:,:,:)     => null()
-     real(tensor_dp), pointer :: elm7(:,:,:,:,:,:,:)   => null()
-#endif
+     contains
+     procedure :: init_all => DenseTensor_init_all
+     procedure :: free_all => DenseTensor_free_all
   end type DenseTensor
+
+  type, extends(DenseTensor) :: DenseTensor1D
+#ifdef VAR_PTR_RESHAPE
+     real(tensor_dp), contiguous, pointer :: elm(:)   => null()
+#else
+     real(tensor_dp), pointer             :: elm(:)   => null()
+#endif
+  end type DenseTensor1D
+  type, extends(DenseTensor) :: DenseTensor2D
+#ifdef VAR_PTR_RESHAPE
+     real(tensor_dp), contiguous, pointer :: elm(:,:)   => null()
+#else
+     real(tensor_dp), pointer             :: elm(:,:)   => null()
+#endif
+  end type DenseTensor2D
+  type, extends(DenseTensor) :: DenseTensor3D
+#ifdef VAR_PTR_RESHAPE
+     real(tensor_dp), contiguous, pointer :: elm(:,:,:)   => null()
+#else
+     real(tensor_dp), pointer             :: elm(:,:,:)   => null()
+#endif
+  end type DenseTensor3D
+  type, extends(DenseTensor) :: DenseTensor4D
+#ifdef VAR_PTR_RESHAPE
+     real(tensor_dp), contiguous, pointer :: elm(:,:,:,:)   => null()
+#else
+     real(tensor_dp), pointer             :: elm(:,:,:,:)   => null()
+#endif
+  end type DenseTensor4D
+  type, extends(DenseTensor) :: DenseTensor5D
+#ifdef VAR_PTR_RESHAPE
+     real(tensor_dp), contiguous, pointer :: elm(:,:,:,:,:)   => null()
+#else
+     real(tensor_dp), pointer             :: elm(:,:,:,:,:)   => null()
+#endif
+  end type DenseTensor5D
+  type, extends(DenseTensor) :: DenseTensor6D
+#ifdef VAR_PTR_RESHAPE
+     real(tensor_dp), contiguous, pointer :: elm(:,:,:,:,:,:)   => null()
+#else
+     real(tensor_dp), pointer             :: elm(:,:,:,:,:,:)   => null()
+#endif
+  end type DenseTensor6D
+  type, extends(DenseTensor) :: DenseTensor7D
+#ifdef VAR_PTR_RESHAPE
+     real(tensor_dp), contiguous, pointer :: elm(:,:,:,:,:,:,:)   => null()
+#else
+     real(tensor_dp), pointer             :: elm(:,:,:,:,:,:,:)   => null()
+#endif
+  end type DenseTensor7D
+  type, extends(DenseTensor) :: DenseTensorND
+     private
+#ifdef VAR_PTR_RESHAPE
+     real(tensor_dp), contiguous, pointer :: elm(:)   => null()
+#else
+     real(tensor_dp), pointer             :: elm(:)   => null()
+#endif
+  end type DenseTensorND
+
 
   type, extends(DenseTensor) :: ReplicatedDenseTensor
      include "tensor_struct_mpi_info.inc"
@@ -141,107 +190,249 @@ module tensor_type_def_module
      integer(kind=tensor_standard_int),pointer       :: ntpm(:)     => null()       !dimensions in the modes, number of tiles per mode, 
      integer(kind=tensor_standard_int),pointer       :: tdim(:)     => null()       !dimension of the tiles per mode(per def symmetric, but needed)
 
-     integer(kind=tensor_standard_int) :: ntiles,tsize  !batching of tiles in one mode, number of tiles, tilesize (ts^mode), amount of modes of the array
-     integer(kind=tensor_standard_int) :: nlti          !number of local tiles
-     logical(kind=tensor_standard_log) :: zeros=.false. !use zeros in tiles --> it is at the moment not recommended to use .true. here
+     integer(kind=tensor_standard_int), pointer :: tsize => null()  ! tilesize (ts^mode), amount of modes of the array
+     integer(kind=tensor_standard_int), pointer :: ntiles => null() ! number of tiles, 
+     integer(kind=tensor_standard_int), pointer :: nlti => null()   ! number of local tiles
 
   end type TiledTensor
 
   type, extends(TiledTensor) :: TiledReplicatedTensor
      include "tensor_struct_mpi_info.inc"
-     integer(kind=tensor_mpi_kind),pointer  :: wi(:) => null()       !windows for tiles, if matrix should be distributed, there are ntiles windows to be inited
-     integer(kind=tensor_int)               :: nwins = 0             !number of windows allocated
+     integer(kind=tensor_mpi_kind),pointer  :: Wi(:) => null()       !windows for tiles, if matrix should be distributed, there are ntiles windows to be inited
+     integer(kind=tensor_int), pointer      :: nWins => null()             !number of windows allocated
 
      logical(kind=tensor_standard_log),pointer  :: lock_set(:) => null()
   end type TiledReplicatedTensor
 
   type, extends(TiledTensor) :: TiledDistributedTensor
      include "tensor_struct_mpi_info.inc"
-     integer(kind=tensor_mpi_kind),pointer  :: Wi(:) => null()       !windows for tiles, if matrix should be distributed, there are ntiles windows to be inited
-     integer(kind=tensor_int)               :: nWins = 0             !number of windows allocated
+     integer(kind=tensor_mpi_kind),pointer     :: Wi(:) => null()       !windows for tiles, if matrix should be distributed, there are ntiles windows to be inited
+     integer(kind=tensor_int), pointer         :: nWins => null ()      !number of windows allocated
 
-     logical(kind=tensor_standard_log),pointer       :: lock_set(:) => null()
+     logical(kind=tensor_standard_log),pointer :: lock_set(:) => null()
   end type TiledDistributedTensor
 
-  type, extends(BasicTensor) :: ParallelMultiTensor
+  type, extends(MultiTensor) :: ParallelMultiTensor
      include "tensor_struct_mpi_info.inc"
-     integer(kind=tensor_long_int) :: nLocalTensors
+     integer(kind=tensor_long_int), pointer :: nLocalTensors => null()
   end type ParallelMultiTensor
 
   contains
 
-  !> \author Patrick Ettenhuber
-  !> \date September 2015
-  !> \brief initialization for dense tensors
-  subroutine  tensor_init_dense(T,dims,mode,bg)
-    implicit none
-    !> output  tensor
-    class(BasicTensor), pointer :: T
-    type(DenseTensor) :: Temp
-    !> nmodes=order of the array, dims=dimensions in each mode
-    integer, intent(in) :: mode
-    integer, intent(in) :: dims(mode)
-    logical, intent(in), optional :: bg 
+  subroutine tensor_type_def_dummy_routine()
+     implicit none
+  end subroutine tensor_type_def_dummy_routine
 
-    if(associated(T))then
-       call tensor_status_quit("ERROR(tensor_init_dense): tensor is already initialized",83)
-    endif
-
-    allocate(T, source = Temp)
-
-    !call tensor_init_simple(dims,mode,bg=bg)
-
-    !Default tensor and access types
+  function tensor_get_element(self,idx) result(elm)
+     implicit none
+     class(SweetTensor)  :: self
+     integer, intent(in) :: idx(self%mode)
+     real(tensor_dp)     :: elm
 
 
-  end subroutine tensor_init_dense
+     select type(self)
+     class is (DenseTensor)
+        elm = tensor_get_element_from_dense(self,idx)
+     class is (TiledTensor)
+        !elm = tensor_get_element_from_tiled(self,idx)
+        elm = 0
+     class default
+        call tensor_status_quit("ERROR(tensor_get_element): unkown Tensor class",838)
+     end select
+  end function tensor_get_element
 
-  !> \author Patrick Ettenhuber
-  !> \date September 2015
-  !> \brief initialization for tiled tensors
-  subroutine tensor_init_tiled_type(T,dims,mode,bg)
-    implicit none
-    !> output  tensor
-    class(BasicTensor), pointer :: T
-    type(TiledTensor) :: Temp
-    !> nmodes=order of the array, dims=dimensions in each mode
-    integer, intent(in) :: mode
-    integer, intent(in) :: dims(mode)
-    logical, intent(in), optional :: bg 
+  function tensor_get_element_from_dense(self,idx) result(elm)
+     implicit none
+     class(DenseTensor)  :: self
+     integer, intent(in) :: idx(self%mode)
+     real(tensor_dp)     :: elm
+     integer :: cidx
 
-    if(associated(T))then
-       call tensor_status_quit("ERROR(tensor_init_tiled_type): tensor is already initialized",83)
-    endif
+     select type(self)
+     type is(DenseTensor1D)
+        elm = self%elm(idx(1))
+     type is(DenseTensor2D)
+        elm = self%elm(idx(1),idx(2))
+     type is(DenseTensor3D)
+        elm = self%elm(idx(1),idx(2),idx(3))
+     type is(DenseTensor4D)
+        elm = self%elm(idx(1),idx(2),idx(3),idx(4))
+     type is(DenseTensor5D)
+        elm = self%elm(idx(1),idx(2),idx(3),idx(4),idx(5))
+     type is(DenseTensor6D)
+        elm = self%elm(idx(1),idx(2),idx(3),idx(4),idx(5),idx(6))
+     type is(DenseTensor7D)
+        elm = self%elm(idx(1),idx(2),idx(3),idx(4),idx(5),idx(6),idx(7))
+     type is(DenseTensorND)
+        cidx = get_cidx(idx,self%dims,self%mode)
+        elm  = self%elm(cidx)
+     class default
+        call tensor_status_quit("ERROR(tensor_get_element_from_dense): unkown DenseTensor ",838)
+     end select
 
-    allocate(T, source = Temp)
+  end function tensor_get_element_from_dense
 
-  end subroutine tensor_init_tiled_type
+  ! BasicTensor specific routines
+  subroutine BasicTensor_init_all(self,n,bg)
+     implicit none
+     integer(kind=tensor_long_int), intent(in) :: n
+     logical, optional, intent(in) :: bg
+     class(BasicTensor) :: self
 
-  !> \author Patrick Ettenhuber
-  !> \date September 2015
-  !> \brief freeing routine for the hierarchical tensor type rather than the monolithic type
-  subroutine  tensor_free_tf(T)
-    implicit none
-    !> the tensor to free
-    class(BasicTensor), pointer, intent(inout) :: T
+     allocate(self%w)
+     allocate(self%bg_alloc)
 
-    if(.not.associated(T))then
-       call tensor_status_quit("ERROR(tensor_init_tf): tensor is not initialized",84)
-    endif
+     ! set if another buffer space is used for the allocation
+     self%bg_alloc =.false.
+     if(present(bg))self%bg_alloc = bg
 
-    select type(T)
-    type is (DenseTensor)
-       print *,"Freeing Dense"
-    type is (TiledTensor)
-       print *,"Freeing Tiled"
-    class default
-       call tensor_status_quit("ERROR(tensor_init_tf): Tensor type not implemented",84)
-    end select
+     !allocate memory space
+#ifdef VAR_MPI
+     call tensor_alloc_mem(self%p,self%c,n,bg=bg)
+#else
+     call tensor_alloc_mem(self%p,n,bg=bg)
+#endif
 
+  end subroutine BasicTensor_init_all
+  subroutine BasicTensor_free_counters(self)
+     implicit none
+     class(BasicTensor) :: self
 
-    deallocate(T)
-    T => null()
+     deallocate(self%w)
+     deallocate(self%bg_alloc)
 
-  end subroutine tensor_free_tf
+     self%w          => null()
+     self%bg_alloc   => null()
 
+#ifdef VAR_MPI
+     call tensor_free_mem(self%p,self%c)
+#else
+     call tensor_free_mem(self%p)
+#endif
+  end subroutine BasicTensor_free_counters
+
+  ! SweetTensor specific routines
+  subroutine SweetTensor_init_all(self,dims,mode,bg)
+     implicit none
+     integer, intent(in) :: mode
+     integer, intent(in) :: dims(mode)
+     logical, optional, intent(in) :: bg
+     class(SweetTensor) :: self
+     integer :: i
+
+     allocate(self%mode)
+     allocate(self%nelms)
+     call tensor_alloc_mem(self%dims,mode)
+
+     self%mode  = mode
+     self%dims  = dims
+     self%nelms = 1
+     do i = 1, mode
+        self%nelms = self%nelms * dims(i)
+     enddo
+
+     call BasicTensor_init_all(self,self%nelms,bg=bg)
+
+  end subroutine SweetTensor_init_all
+  subroutine SweetTensor_free_counters(self)
+     implicit none
+     class(SweetTensor) :: self
+
+     deallocate(self%mode)
+     deallocate(self%nelms)
+
+     self%mode => null()
+     self%nelms => null()
+
+     call tensor_free_mem(self%dims)
+
+     call BasicTensor_free_counters(self)
+
+  end subroutine SweetTensor_free_counters
+
+  ! DenseTensor specific routines
+  subroutine DenseTensor_init_all(self,dims,mode,bg)
+     implicit none
+     integer, intent(in) :: mode
+     integer, intent(in) :: dims(mode)
+     logical, optional, intent(in) :: bg
+     class(DenseTensor) :: self
+
+     call SweetTensor_init_all(self,dims,mode,bg=bg)
+
+     select type(self)
+     class is (DenseTensor1D)
+
+          self%elm(1:dims(1)) => self%p
+
+     class is (DenseTensor2D)
+#ifdef VAR_PTR_RESHAPE
+          self%elm(1:dims(1),1:dims(2)) => self%p
+#else
+          call c_f_pointer(c_loc(self%p(1)),self%elm,dims)
+#endif
+     class is (DenseTensor3D)
+#ifdef VAR_PTR_RESHAPE
+          self%elm(1:dims(1),1:dims(2),1:dims(3)) => self%p
+#else
+          call c_f_pointer(c_loc(self%p(1)),self%elm,dims)
+#endif
+     class is (DenseTensor4D)
+#ifdef VAR_PTR_RESHAPE
+          self%elm(1:dims(1),1:dims(2),1:dims(3),1:dims(4)) => self%p
+#else
+          call c_f_pointer(c_loc(self%p(1)),self%elm,dims)
+#endif
+     class is (DenseTensor5D)
+#ifdef VAR_PTR_RESHAPE
+          self%elm(1:dims(1),1:dims(2),1:dims(3),1:dims(4),1:dims(5)) => self%p
+#else
+          call c_f_pointer(c_loc(self%p(1)),self%elm,dims)
+#endif
+     class is (DenseTensor6D)
+#ifdef VAR_PTR_RESHAPE
+          self%elm(1:dims(1),1:dims(2),1:dims(3),1:dims(4),1:dims(5),1:dims(6)) => self%p
+#else
+          call c_f_pointer(c_loc(self%p(1)),self%elm,dims)
+#endif
+     class is (DenseTensor7D)
+#ifdef VAR_PTR_RESHAPE
+          self%elm(1:dims(1),1:dims(2),1:dims(3),1:dims(4),1:dims(5),1:dims(6),1:dims(7)) => self%p
+#else
+          call c_f_pointer(c_loc(self%p(1)),self%elm,dims)
+#endif
+     class is (DenseTensorND)
+          self%elm(1:self%nelms) => self%p
+     class default
+        call tensor_status_quit("ERROR(DenseTensor_init_all): wrong tensor type", 43884)
+     end select
+  end subroutine DenseTensor_init_all
+  subroutine DenseTensor_free_counters(self)
+     implicit none
+     class(DenseTensor) :: self
+
+     select type(self)
+     class is (DenseTensor1D)
+          self%elm  => null()
+     class is (DenseTensor2D)
+          self%elm  => null()
+     class is (DenseTensor3D)
+          self%elm  => null()
+     class is (DenseTensor4D)
+          self%elm  => null()
+     class is (DenseTensor5D)
+          self%elm  => null()
+     class is (DenseTensor6D)
+          self%elm  => null()
+     class is (DenseTensor7D)
+          self%elm  => null()
+     class is (DenseTensorND)
+          self%elm  => null()
+     class default
+        call tensor_status_quit("ERROR(DenseTensor_init_all): wrong tensor type", 43884)
+     end select
+
+     call SweetTensor_free_counters(self)
+
+  end subroutine DenseTensor_free_counters
 end module tensor_type_def_module

@@ -2343,6 +2343,144 @@ contains
 #endif
   end subroutine tensor_init
 
+  !> \author Patrick Ettenhuber
+  !> \date September 2015
+  !> \brief initialization for dense tensors
+  subroutine  tensor_init_dense(T,dims,mode,bg)
+    implicit none
+    !> output  tensor
+    class(BasicTensor), pointer :: T
+    !> nmodes=order of the array, dims=dimensions in each mode
+    integer, intent(in) :: mode
+    integer, intent(in) :: dims(mode)
+    logical, intent(in), optional :: bg 
+    !Template tensors
+    type(DenseTensor1D) :: Temp1
+    type(DenseTensor2D) :: Temp2
+    type(DenseTensor3D) :: Temp3
+    type(DenseTensor4D) :: Temp4
+    type(DenseTensor5D) :: Temp5
+    type(DenseTensor6D) :: Temp6
+    type(DenseTensor7D) :: Temp7
+    type(DenseTensorND) :: TempN
+
+    if(associated(T))then
+       call tensor_status_quit("ERROR(tensor_init_dense): tensor is already initialized",83)
+    endif
+
+    select case(mode)
+    case(1)
+       allocate(T, source = Temp1)
+    case(2)
+       allocate(T, source = Temp2)
+    case(3)
+       allocate(T, source = Temp3)
+    case(4)
+       allocate(T, source = Temp4)
+    case(5)
+       allocate(T, source = Temp5)
+    case(6)
+       allocate(T, source = Temp6)
+    case(7)
+       allocate(T, source = Temp7)
+    case default
+       allocate(T, source = TempN)
+    end select
+
+    call T%alloc_all()
+
+
+    !call T%set_basic()
+    !SET MODE
+    !p_arr%a(addr)%mode      = nmodes
+
+    !!SET DIMS
+    !call tensor_set_dims(p_arr%a(addr),dims,nmodes)
+
+    !!SET ARRAY TYPE
+    !p_arr%a(addr)%itype     = TT_DENSE
+
+    !!SET INIT TYPE
+    !!default
+    !allocate( p_arr%a(addr)%access_type )
+    !p_arr%a(addr)%access_type = AT_NO_PDM_ACCESS
+    !!if one uses comm threads the following replace the access_type
+    !!if( pdm == AT_MASTER_ACCESS .and. lspdm_use_comm_proc )&
+    !!& p_arr%a(addr)%access_type = AT_MASTER_ACCESS
+    !!if( pdm == AT_ALL_ACCESS .and. lspdm_use_comm_proc )&
+    !!& p_arr%a(addr)%access_type = AT_ALL_ACCESS
+
+    !!SET IF ALLOCATED WITH COMM PROCS
+    !!p_arr%a(addr)%allocd_w_c_p = lspdm_use_comm_proc
+
+    !!SET NELMS
+    !nelms=1
+    !do i=1,nmodes
+    !  nelms=nelms*dims(i)
+    !enddo
+    !p_arr%a(addr)%nelms=nelms
+
+    !!put 0 in tdim, since for the replicated array it is not important
+    !tdimdummy=0
+    !call tensor_set_tdims(p_arr%a(addr),tdimdummy,nmodes)
+
+    !!ALLOCATE STORAGE SPACE FOR THE ARRAY
+    !call memory_allocate_tensor_dense(p_arr%a(addr),bg)
+
+    !!RETURN THE CURRENLY ALLOCATE ARRAY
+    !arr=p_arr%a(addr)
+
+
+  end subroutine tensor_init_dense
+
+  !> \author Patrick Ettenhuber
+  !> \date September 2015
+  !> \brief initialization for tiled tensors
+  subroutine tensor_init_tiled_type(T,dims,mode,bg)
+    implicit none
+    !> output  tensor
+    class(BasicTensor), pointer :: T
+    type(TiledTensor) :: Temp
+    !> nmodes=order of the array, dims=dimensions in each mode
+    integer, intent(in) :: mode
+    integer, intent(in) :: dims(mode)
+    logical, intent(in), optional :: bg 
+
+    if(associated(T))then
+       call tensor_status_quit("ERROR(tensor_init_tiled_type): tensor is already initialized",83)
+    endif
+
+    allocate(T, source = Temp)
+
+  end subroutine tensor_init_tiled_type
+
+  !> \author Patrick Ettenhuber
+  !> \date September 2015
+  !> \brief freeing routine for the hierarchical tensor type rather than the monolithic type
+  subroutine  tensor_free_tf(T)
+    implicit none
+    !> the tensor to free
+    class(BasicTensor), pointer, intent(inout) :: T
+
+    if(.not.associated(T))then
+       call tensor_status_quit("ERROR(tensor_init_tf): tensor is not initialized",84)
+    endif
+
+    select type(T)
+    type is (DenseTensor)
+       print *,"Freeing Dense"
+    type is (TiledTensor)
+       print *,"Freeing Tiled"
+    class default
+       call tensor_status_quit("ERROR(tensor_init_tf): Tensor type not implemented",84)
+    end select
+
+
+    deallocate(T)
+    T => null()
+
+  end subroutine tensor_free_tf
+
 
   !> \author Patrick Ettenhuber
   !> \date September 2012

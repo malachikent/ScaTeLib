@@ -106,6 +106,25 @@ module lspdm_tensor_operations_module
      logical,pointer :: free_addr_on_node(:) => null()
   endtype persistent_array
 
+  !> persistent array type-def
+  type PersistentDense
+     !> collection of arrays
+     type(DenseTensor),pointer :: a(:)
+     !> current address on node
+     integer :: curr_addr_on_node  = 1
+     !> counter for how many arrays were allocated in the persisten array
+     integer :: arrays_allocated   = 0
+     !> counter for how many arrays were deallocated
+     integer :: arrays_deallocated = 0
+     !> conter for the arrays currently in use
+     integer :: arrays_in_use      = 0
+     !> offset for the first tile allocation to get a better load distribution
+     integer :: new_offset         = 0
+     !> list of n logicals as indicator wheter an adress is free to allocate a
+     !new array
+     logical,pointer :: free_addr_on_node(:) => null()
+  endtype PersistentDense
+
   ! Global communication buffer in this module
   type global_module_buffer
      real(tensor_dp), pointer :: buf(:)

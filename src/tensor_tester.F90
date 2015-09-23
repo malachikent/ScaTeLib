@@ -799,6 +799,7 @@ module tensor_tester_module
     integer, intent(in) :: fu_out
     class(BasicTensor), pointer :: T1 => null()
     class(BasicTensor), pointer :: T2 => null()
+    class(BasicTensor), pointer :: T3(:) => null()
 
     call tensor_init_dense(T1,[24,5,3],3)
 
