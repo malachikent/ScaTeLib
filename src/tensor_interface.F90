@@ -2387,7 +2387,7 @@ contains
        allocate(T, source = TempN)
     end select
 
-    call T%alloc_all()
+    !call T%alloc_all()
 
 
     !call T%set_basic()

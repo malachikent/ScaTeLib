@@ -105,8 +105,8 @@ module tensor_type_def_module
      contains
      !This is going to be a function to get a specific element
      procedure :: get_elm  => tensor_get_element
-     procedure :: init_all => SweetTensor_init_all
-     procedure :: free_all => SweetTensor_free_all
+     !procedure :: init_all => SweetTensor_init_all
+     !procedure :: free_all => SweetTensor_free_all
   end type SweetTensor
 
   type, extends(BasicTensor) :: MultiTensor
@@ -117,8 +117,8 @@ module tensor_type_def_module
   ! Dummy class for all dense tensors
   type, extends(SweetTensor) :: DenseTensor
      contains
-     procedure :: init_all => DenseTensor_init_all
-     procedure :: free_all => DenseTensor_free_all
+     !procedure :: init_all => DenseTensor_init_all
+     !procedure :: free_all => DenseTensor_free_all
   end type DenseTensor
 
   type, extends(DenseTensor) :: DenseTensor1D
@@ -288,13 +288,13 @@ module tensor_type_def_module
 
      !allocate memory space
 #ifdef VAR_MPI
-     call tensor_alloc_mem(self%p,self%c,n,bg=bg)
+     !call tensor_alloc_mem(self%p,self%c,n,bg=bg)
 #else
-     call tensor_alloc_mem(self%p,n,bg=bg)
+     !call tensor_alloc_mem(self%p,n,bg=bg)
 #endif
 
   end subroutine BasicTensor_init_all
-  subroutine BasicTensor_free_counters(self)
+  subroutine BasicTensor_free_all(self)
      implicit none
      class(BasicTensor) :: self
 
@@ -305,11 +305,11 @@ module tensor_type_def_module
      self%bg_alloc   => null()
 
 #ifdef VAR_MPI
-     call tensor_free_mem(self%p,self%c)
+     !call tensor_free_mem(self%p,self%c)
 #else
-     call tensor_free_mem(self%p)
+     !call tensor_free_mem(self%p)
 #endif
-  end subroutine BasicTensor_free_counters
+  end subroutine BasicTensor_free_all
 
   ! SweetTensor specific routines
   subroutine SweetTensor_init_all(self,dims,mode,bg)
@@ -322,7 +322,8 @@ module tensor_type_def_module
 
      allocate(self%mode)
      allocate(self%nelms)
-     call tensor_alloc_mem(self%dims,mode)
+
+     !call tensor_alloc_mem(self%dims,mode)
 
      self%mode  = mode
      self%dims  = dims
@@ -334,7 +335,7 @@ module tensor_type_def_module
      call BasicTensor_init_all(self,self%nelms,bg=bg)
 
   end subroutine SweetTensor_init_all
-  subroutine SweetTensor_free_counters(self)
+  subroutine SweetTensor_free_all(self)
      implicit none
      class(SweetTensor) :: self
 
@@ -344,11 +345,11 @@ module tensor_type_def_module
      self%mode => null()
      self%nelms => null()
 
-     call tensor_free_mem(self%dims)
+     !call tensor_free_mem(self%dims)
 
-     call BasicTensor_free_counters(self)
+     call BasicTensor_free_all(self)
 
-  end subroutine SweetTensor_free_counters
+  end subroutine SweetTensor_free_all
 
   ! DenseTensor specific routines
   subroutine DenseTensor_init_all(self,dims,mode,bg)
@@ -407,7 +408,7 @@ module tensor_type_def_module
         call tensor_status_quit("ERROR(DenseTensor_init_all): wrong tensor type", 43884)
      end select
   end subroutine DenseTensor_init_all
-  subroutine DenseTensor_free_counters(self)
+  subroutine DenseTensor_free_all(self)
      implicit none
      class(DenseTensor) :: self
 
@@ -432,7 +433,7 @@ module tensor_type_def_module
         call tensor_status_quit("ERROR(DenseTensor_init_all): wrong tensor type", 43884)
      end select
 
-     call SweetTensor_free_counters(self)
+     call SweetTensor_free_all(self)
 
-  end subroutine DenseTensor_free_counters
+  end subroutine DenseTensor_free_all
 end module tensor_type_def_module
