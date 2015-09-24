@@ -794,26 +794,53 @@ module tensor_tester_module
   end subroutine tensor_example_contraction
 
   subroutine test_tensor_types(fu_out)
-    use tensor_type_def_module
     implicit none
 
     integer, intent(in) :: fu_out
-    class(BasicTensor), pointer :: T1 => null()
-    class(BasicTensor), pointer :: T2 => null()
-    class(BasicTensor), pointer :: T3(:) => null()
+    type(tensor_new) :: T1
+    integer, parameter :: mode = 3
+    integer, parameter :: d1   = 24
+    integer, parameter :: d2   = 5
+    integer, parameter :: d3   = 3
+    integer :: i,j,k
 
-    call tensor_init_dense(T1,[24,5,3],3)
+    call T1%init_dense([d1,d2,d3],mode)
+
+    do k = 1, d3
+       do j = 1, d2
+          do i = 1,d1
+             call T1%set_elm([i,j,k],0.1E0_tensor_dp)
+             if( i==1.and.j==2.and.k==3)then
+                call T1%set_elm([i,j,k],1.0E0_tensor_dp)
+             endif
+          enddo
+       enddo
+    enddo
+
+    print *,"Have an element",T1%get_elm([1,2,3]),T1%get_elm([1,2,1])
     
 
-    call tensor_free_tf(T1)
+    call T1%free()
 
     print *,"dense freed"
 
-    call tensor_init_tiled_type(T1,[24,5,3],3)
+    call T1%init_tiled([24,5,3],3)
 
     print *,"tiled initialized"
+    do k = 1, d3
+       do j = 1, d2
+          do i = 1,d1
+             call T1%set_elm([i,j,k],0.1E0_tensor_dp)
+             if( i==1.and.j==2.and.k==3)then
+                call T1%set_elm([i,j,k],1.0E0_tensor_dp)
+             endif
+          enddo
+       enddo
+    enddo
 
-    call tensor_free_tf(T1)
+    print *,"Have an element",T1%get_elm([1,2,3]),T1%get_elm([1,2,1])
+
+    call T1%free()
 
     print *,"tiled freed"
 

@@ -30,6 +30,7 @@ module tensor_interface_module
 
 
   public tensor                              ! The tensor type itself
+  public tensor_new                          ! The tensor type itself
   public BasicTensor                         ! The nice tensory type
 
   !The different integer values for the implemented types of tensors 
@@ -221,6 +222,17 @@ module tensor_interface_module
   
   !> TIMINGS
   real(tensor_dp) :: tensor_time_init = 0
+
+  type :: tensor_new
+     class(BasicTensor), pointer :: p => null()
+     contains
+     procedure :: get_elm    => tensor_get_element
+     procedure :: set_elm    => tensor_set_element
+     procedure :: init_dense => tensor_init_dense_type
+     procedure :: init_tiled => tensor_init_tiled_type
+     !procedure init_tiled_distributed => tensor_init_tiled_type
+     procedure :: free => tensor_free_tf
+  end type tensor_new
 
 
   !> convert arrays, the idea is for a general conversion only the interface
@@ -469,44 +481,6 @@ contains
 
   end subroutine tensor_allocate_dense
 
-
-  !subroutine copy_array(tensor_in,tensor_out,bg)
-  !  implicit none
-  !  type(tensor), intent(in) :: tensor_in
-  !  type(tensor), intent(inout) :: tensor_out
-  !  logical, intent(in), optional :: bg
-  !  integer :: i
-  !  logical :: bg_int
-
-  !  bg_int = .false.
-  !  if(present(bg))bg_int = bg
-
-  !  tensor_out%mode = tensor_in%mode
-  !  tensor_out%nlti = tensor_in%nlti
-  !  tensor_out%tsize = tensor_in%tsize
-  !  tensor_out%itype = tensor_in%itype
-  !  tensor_out%nelms = tensor_in%nelms
-  !  tensor_out%ntiles = tensor_in%ntiles
-  !  tensor_out%access_type => tensor_in%access_type
-  !  if(associated(tensor_in%dims))call tensor_set_dims(tensor_out,tensor_in%dims)
-  !  if(associated(tensor_in%ntpm))call tensor_set_ntpm(tensor_out,tensor_in%ntpm,int(tensor_out%mode))
-  !  if(associated(tensor_in%tdim))call tensor_set_tdims(tensor_out,tensor_in%tdim,int(tensor_out%mode))
-  !  if(associated(tensor_in%addr_p_arr))call tensor_set_addr(tensor_out,int(tensor_in%addr_p_arr),&
-  !     &size(tensor_in%addr_p_arr,kind=tensor_mpi_kind))
-  !  !tensor_out%dims = tensor_in%dims
-  !  !tensor_out%tdim = tensor_in%tdim
-  !  !tensor_out%ntpm = tensor_in%ntpm
-  !  if(associated(tensor_in%elm1))then
-  !    call memory_allocate_tensor_dense(tensor_out,bg_int)
-  !    tensor_out%elm1=tensor_in%elm1
-  !  endif
-  !  if(associated(tensor_in%ti))then
-  !    call memory_allocate_tiles(tensor_out,bg_int)
-  !    do i=1,tensor_in%nlti
-  !      tensor_out%ti(i)%t=tensor_in%ti(i)%t
-  !    enddo
-  !  endif
-  !end subroutine copy_array
 
 
   !Author: Patrick Ettenhuber
@@ -2347,6 +2321,22 @@ contains
   !> \author Patrick Ettenhuber
   !> \date September 2015
   !> \brief initialization for dense tensors
+  subroutine  tensor_init_dense_type(self,dims,mode,bg)
+    implicit none
+    !> output  tensor
+    class(tensor_new) :: self
+    !> nmodes=order of the array, dims=dimensions in each mode
+    integer, intent(in) :: mode
+    integer, intent(in) :: dims(mode)
+    logical, intent(in), optional :: bg 
+
+    call tensor_init_dense(self%p,dims,mode,bg=bg)
+
+  end subroutine  tensor_init_dense_type
+
+  !> \author Patrick Ettenhuber
+  !> \date September 2015
+  !> \brief initialization for dense tensors
   subroutine  tensor_init_dense(T,dims,mode,bg)
     implicit none
     !> output  tensor
@@ -2397,54 +2387,28 @@ contains
        call tensor_status_quit("ERROR(tensor_init_dense): wrong class",8484)
     end select
 
-
-    !call T%set_basic()
-    !SET MODE
-    !p_arr%a(addr)%mode      = nmodes
-
-    !!SET DIMS
-    !call tensor_set_dims(p_arr%a(addr),dims,nmodes)
-
-    !!SET ARRAY TYPE
-    !p_arr%a(addr)%itype     = TT_DENSE
-
-    !!SET INIT TYPE
-    !!default
-    !allocate( p_arr%a(addr)%access_type )
-    !p_arr%a(addr)%access_type = AT_NO_PDM_ACCESS
-    !!if one uses comm threads the following replace the access_type
-    !!if( pdm == AT_MASTER_ACCESS .and. lspdm_use_comm_proc )&
-    !!& p_arr%a(addr)%access_type = AT_MASTER_ACCESS
-    !!if( pdm == AT_ALL_ACCESS .and. lspdm_use_comm_proc )&
-    !!& p_arr%a(addr)%access_type = AT_ALL_ACCESS
-
-    !!SET IF ALLOCATED WITH COMM PROCS
-    !!p_arr%a(addr)%allocd_w_c_p = lspdm_use_comm_proc
-
-    !!SET NELMS
-    !nelms=1
-    !do i=1,nmodes
-    !  nelms=nelms*dims(i)
-    !enddo
-    !p_arr%a(addr)%nelms=nelms
-
-    !!put 0 in tdim, since for the replicated array it is not important
-    !tdimdummy=0
-    !call tensor_set_tdims(p_arr%a(addr),tdimdummy,nmodes)
-
-    !!ALLOCATE STORAGE SPACE FOR THE ARRAY
-    !call memory_allocate_tensor_dense(p_arr%a(addr),bg)
-
-    !!RETURN THE CURRENLY ALLOCATE ARRAY
-    !arr=p_arr%a(addr)
-
-
   end subroutine tensor_init_dense
 
   !> \author Patrick Ettenhuber
   !> \date September 2015
+  !> \brief initialization for dense tensors
+  subroutine  tensor_init_tiled_type(self,dims,mode,bg)
+    implicit none
+    !> output  tensor
+    class(tensor_new) :: self
+    !> nmodes=order of the array, dims=dimensions in each mode
+    integer, intent(in) :: mode
+    integer, intent(in) :: dims(mode)
+    logical, intent(in), optional :: bg 
+
+    call tensor_init_tiled_type_p(self%p,dims,mode,bg=bg)
+
+  end subroutine  tensor_init_tiled_type
+
+  !> \author Patrick Ettenhuber
+  !> \date September 2015
   !> \brief initialization for tiled tensors
-  subroutine tensor_init_tiled_type(T,dims,mode,bg)
+  subroutine tensor_init_tiled_type_p(T,dims,mode,bg)
     implicit none
     !> output  tensor
     class(BasicTensor), pointer :: T
@@ -2467,12 +2431,21 @@ contains
        call tensor_status_quit("ERROR(tensor_init_tiled_type): wrong class",83)
     end select
 
-  end subroutine tensor_init_tiled_type
+  end subroutine tensor_init_tiled_type_p
+
+  subroutine  tensor_free_tf(self)
+    implicit none
+    !> the tensor to free
+    class(tensor_new) :: self
+
+    call tensor_free_tf_p(self%p)
+
+  end subroutine tensor_free_tf
 
   !> \author Patrick Ettenhuber
   !> \date September 2015
   !> \brief freeing routine for the hierarchical tensor type rather than the monolithic type
-  subroutine  tensor_free_tf(T)
+  subroutine  tensor_free_tf_p(T)
     implicit none
     !> the tensor to free
     class(BasicTensor), pointer, intent(inout) :: T
@@ -2481,22 +2454,12 @@ contains
        call tensor_status_quit("ERROR(tensor_free_tf): tensor is not initialized",84)
     endif
 
-    select type(T)
-    class is (DenseTensor)
-       print *,"Freeing Dense"
-    class is (TiledTensor)
-       print *,"Freeing Tiled"
-    class default
-       call tensor_status_quit("ERROR(tensor_free_tf): Tensor type not implemented",84)
-    end select
-
     call T%free()
-
 
     deallocate(T)
     T => null()
 
-  end subroutine tensor_free_tf
+  end subroutine tensor_free_tf_p
 
 
   !> \author Patrick Ettenhuber
@@ -3680,6 +3643,57 @@ contains
      !endif
 
   end subroutine get_symm_tensor_segmenting_simple
+
+  function  tensor_get_element(self,idx) result(elm)
+     implicit none
+     !> the tensor to free
+     class(tensor_new) :: self
+     integer, intent(in) :: idx(:)
+     real(tensor_dp) :: elm
+     elm = tensor_get_element_basic(self%p,idx)
+  end function tensor_get_element
+  function  tensor_get_element_basic(self,idx) result(elm)
+     implicit none
+     !> the tensor to free
+     class(BasicTensor) :: self
+     integer, intent(in) :: idx(:)
+     real(tensor_dp) :: elm
+
+     select type(self)
+     class is (SweetTensor)
+        if(size(idx)/=self%mode)then
+           call tensor_status_quit("ERROR(tensor_get_element): wrong number of elements in idx",7464)
+        endif
+        elm = self%get_elm(idx)
+     class default
+        call tensor_status_quit("ERROR(tensor_get_element): wrong tensor class",4884)
+     end select
+  end function tensor_get_element_basic
+  subroutine  tensor_set_element(self,idx,elm)
+     implicit none
+     !> the tensor to free
+     class(tensor_new) :: self
+     integer, intent(in) :: idx(:)
+     real(tensor_dp), intent(in) :: elm
+     call tensor_set_element_basic(self%p,idx,elm)
+  end subroutine tensor_set_element
+  subroutine  tensor_set_element_basic(self,idx,elm)
+     implicit none
+     !> the tensor to free
+     class(BasicTensor) :: self
+     integer, intent(in) :: idx(:)
+     real(tensor_dp), intent(in) :: elm
+
+     select type(self)
+     class is (SweetTensor)
+        if(size(idx)/=self%mode)then
+           call tensor_status_quit("ERROR(tensor_set_element): wrong number of elements in idx",7464)
+        endif
+        call self%set_elm(idx,elm)
+     class default
+        call tensor_status_quit("ERROR(tensor_set_element): wrong tensor class",4884)
+     end select
+  end subroutine tensor_set_element_basic
 
 end module tensor_interface_module
 

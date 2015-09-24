@@ -91,7 +91,8 @@ module tensor_type_def_module
      integer(kind=tensor_int), pointer          :: dims(:) => null () ! Dimensions, this will be allocated as dims(mode)
      contains
      !This is going to be a function to get a specific element
-     procedure :: get_elm  => tensor_get_element
+     procedure :: get_elm  => SweetTensor_get_element
+     procedure :: set_elm  => SweetTensor_set_element
      !procedure :: init_all => SweetTensor_init_all
      procedure :: free => SweetTensor_free_all
   end type SweetTensor
@@ -105,6 +106,8 @@ module tensor_type_def_module
   type, extends(SweetTensor) :: DenseTensor
      contains
      !procedure :: init_all => DenseTensor_init_all
+     procedure :: get_elm  => DenseTensor_get_element
+     procedure :: set_elm  => DenseTensor_set_element
      procedure :: free => DenseTensor_free_all
   end type DenseTensor
 
@@ -214,7 +217,7 @@ module tensor_type_def_module
      implicit none
   end subroutine tensor_type_def_dummy_routine
 
-  function tensor_get_element(self,idx) result(elm)
+  function SweetTensor_get_element(self,idx) result(elm)
      implicit none
      class(SweetTensor)  :: self
      integer, intent(in) :: idx(self%mode)
@@ -223,16 +226,16 @@ module tensor_type_def_module
 
      select type(self)
      class is (DenseTensor)
-        elm = tensor_get_element_from_dense(self,idx)
+        elm = DenseTensor_get_element(self,idx)
      class is (TiledTensor)
         !elm = tensor_get_element_from_tiled(self,idx)
         elm = 0
      class default
-        call tensor_status_quit("ERROR(tensor_get_element): unkown Tensor class",838)
+        call tensor_status_quit("ERROR(SweetTensor_get_element): unkown Tensor class",838)
      end select
-  end function tensor_get_element
+  end function SweetTensor_get_element
 
-  function tensor_get_element_from_dense(self,idx) result(elm)
+  function DenseTensor_get_element(self,idx) result(elm)
      implicit none
      class(DenseTensor)  :: self
      integer, intent(in) :: idx(self%mode)
@@ -258,10 +261,76 @@ module tensor_type_def_module
         cidx = get_cidx(idx,self%dims,self%mode)
         elm  = self%elm(cidx)
      class default
-        call tensor_status_quit("ERROR(tensor_get_element_from_dense): unkown DenseTensor ",838)
+        call tensor_status_quit("ERROR(DenseTensor_get_element): unkown DenseTensor ",838)
      end select
 
-  end function tensor_get_element_from_dense
+  end function DenseTensor_get_element
+
+  subroutine SweetTensor_set_element(self,idx,elm)
+     implicit none
+     class(SweetTensor)  :: self
+     integer, intent(in) :: idx(self%mode)
+     real(tensor_dp),intent(in) :: elm
+
+
+     select type(self)
+     class is (DenseTensor)
+        call DenseTensor_set_element(self,idx, elm)
+     class is (TiledTensor)
+        call TiledTensor_set_element(self,idx, elm)
+     class default
+        call tensor_status_quit("ERROR(SweetTensor_set_element): unkown Tensor class",838)
+     end select
+  end subroutine SweetTensor_set_element
+
+  subroutine DenseTensor_set_element(self,idx,elm)
+     implicit none
+     class(DenseTensor)  :: self
+     integer, intent(in) :: idx(self%mode)
+     real(tensor_dp), intent(in) :: elm
+     integer :: cidx
+
+     select type(self)
+     type is(DenseTensor1D)
+        self%elm(idx(1)) = elm
+     type is(DenseTensor2D)
+        self%elm(idx(1),idx(2)) = elm
+     type is(DenseTensor3D)
+        self%elm(idx(1),idx(2),idx(3)) = elm
+     type is(DenseTensor4D)
+        self%elm(idx(1),idx(2),idx(3),idx(4)) = elm
+     type is(DenseTensor5D)
+        self%elm(idx(1),idx(2),idx(3),idx(4),idx(5)) = elm
+     type is(DenseTensor6D)
+        self%elm(idx(1),idx(2),idx(3),idx(4),idx(5),idx(6)) = elm
+     type is(DenseTensor7D)
+        self%elm(idx(1),idx(2),idx(3),idx(4),idx(5),idx(6),idx(7)) = elm
+     type is(DenseTensorND)
+        cidx = get_cidx(idx,self%dims,self%mode)
+        self%elm(cidx) = elm
+     class default
+        call tensor_status_quit("ERROR(DenseTensor_set_element): unkown DenseTensor ",838)
+     end select
+
+  end subroutine DenseTensor_set_element
+  subroutine TiledTensor_set_element(self,idx,elm)
+     implicit none
+     class(DenseTensor)  :: self
+     integer, intent(in) :: idx(self%mode)
+     real(tensor_dp), intent(in) :: elm
+     integer :: cidx
+
+     select type(self)
+     type is(TiledTensor)
+        !call get_tile_of_idx(idx,self%tdim,til)
+        !ti = get
+        self%elm(idx(1)) = elm
+     !type is(TiledDistributedTensor)
+     class default
+        call tensor_status_quit("ERROR(TiledTensor_set_element): unkown DenseTensor ",838)
+     end select
+
+  end subroutine TiledTensor_set_element
 
   ! BasicTensor specific routines
   subroutine BasicTensor_init_all(self,n,bg)
