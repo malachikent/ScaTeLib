@@ -80,8 +80,8 @@ module tensor_type_def_module
      real(tensor_dp), pointer                  :: p(:)          => null()     ! local chunk of memory
      logical, pointer                          :: bg_alloc      => null()     ! logical for background allocation
      contains
-     procedure :: init_all => BasicTensor_init_all
-     procedure :: free_all => BasicTensor_free_all
+     procedure :: init => BasicTensor_init_all
+     procedure :: free => BasicTensor_free_all
   end type BasicTensor
 
 
@@ -93,7 +93,7 @@ module tensor_type_def_module
      !This is going to be a function to get a specific element
      procedure :: get_elm  => tensor_get_element
      !procedure :: init_all => SweetTensor_init_all
-     !procedure :: free_all => SweetTensor_free_all
+     procedure :: free => SweetTensor_free_all
   end type SweetTensor
 
   type, extends(BasicTensor) :: MultiTensor
@@ -105,7 +105,7 @@ module tensor_type_def_module
   type, extends(SweetTensor) :: DenseTensor
      contains
      !procedure :: init_all => DenseTensor_init_all
-     !procedure :: free_all => DenseTensor_free_all
+     procedure :: free => DenseTensor_free_all
   end type DenseTensor
 
   type, extends(DenseTensor) :: DenseTensor1D
@@ -180,6 +180,10 @@ module tensor_type_def_module
      integer(kind=tensor_standard_int), pointer :: tsize => null()  ! tilesize (ts^mode), amount of modes of the array
      integer(kind=tensor_standard_int), pointer :: ntiles => null() ! number of tiles, 
      integer(kind=tensor_standard_int), pointer :: nlti => null()   ! number of local tiles
+
+     contains
+
+     procedure :: free => TiledTensor_free_all
 
   end type TiledTensor
 
@@ -430,4 +434,23 @@ module tensor_type_def_module
      call SweetTensor_free_all(self)
 
   end subroutine DenseTensor_free_all
+
+  ! DenseTensor specific routines
+  subroutine TiledTensor_init_all(self,dims,mode,bg)
+     implicit none
+     integer, intent(in) :: mode
+     integer, intent(in) :: dims(mode)
+     logical, optional, intent(in) :: bg
+     class(TiledTensor) :: self
+
+     call SweetTensor_init_all(self,dims,mode,bg=bg)
+
+  end subroutine TiledTensor_init_all
+  subroutine TiledTensor_free_all(self)
+     implicit none
+     class(TiledTensor) :: self
+
+     call SweetTensor_free_all(self)
+
+  end subroutine TiledTensor_free_all
 end module tensor_type_def_module

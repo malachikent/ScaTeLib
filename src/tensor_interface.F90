@@ -2460,6 +2460,13 @@ contains
 
     allocate(T, source = Temp)
 
+    select type(T)
+    class is(TiledTensor)
+       call TiledTensor_init_all(T,dims,mode,bg=bg)
+    class default
+       call tensor_status_quit("ERROR(tensor_init_tiled_type): wrong class",83)
+    end select
+
   end subroutine tensor_init_tiled_type
 
   !> \author Patrick Ettenhuber
@@ -2471,17 +2478,19 @@ contains
     class(BasicTensor), pointer, intent(inout) :: T
 
     if(.not.associated(T))then
-       call tensor_status_quit("ERROR(tensor_init_tf): tensor is not initialized",84)
+       call tensor_status_quit("ERROR(tensor_free_tf): tensor is not initialized",84)
     endif
 
     select type(T)
-    type is (DenseTensor)
+    class is (DenseTensor)
        print *,"Freeing Dense"
-    type is (TiledTensor)
+    class is (TiledTensor)
        print *,"Freeing Tiled"
     class default
-       call tensor_status_quit("ERROR(tensor_init_tf): Tensor type not implemented",84)
+       call tensor_status_quit("ERROR(tensor_free_tf): Tensor type not implemented",84)
     end select
+
+    call T%free()
 
 
     deallocate(T)

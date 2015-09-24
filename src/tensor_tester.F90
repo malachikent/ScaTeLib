@@ -794,6 +794,7 @@ module tensor_tester_module
   end subroutine tensor_example_contraction
 
   subroutine test_tensor_types(fu_out)
+    use tensor_type_def_module
     implicit none
 
     integer, intent(in) :: fu_out
@@ -803,7 +804,6 @@ module tensor_tester_module
 
     call tensor_init_dense(T1,[24,5,3],3)
     
-    print *,"dense initialized"
 
     call tensor_free_tf(T1)
 
