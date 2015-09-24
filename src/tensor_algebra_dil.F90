@@ -1,7 +1,7 @@
 !This module provides an infrastructure for distributed tensor algebra
 !that avoids loading full tensors into RAM of a single node.
 !AUTHOR: Dmitry I. Lyakh: quant4me@gmail.com, liakhdi@ornl.gov
-!REVISION: 2015/09/14 (started 2014/09/01).
+!REVISION: 2015/09/24 (started 2014/09/01).
 !DISCLAIMER:
 ! This code was developed in support of the INCITE project CHP100
 ! at the National Center for Computational Sciences at
@@ -3998,7 +3998,7 @@
  !Compute the minimal volume of the tensor part:
          if(sb(ds).gt.0) then !index group consists of segmented indices --> minimal volume exists
           do j0=ds,df
-           if(sb(j0)*sb(ds).gt.0) then !all indices must be segmented
+           if(sb(j0).gt.0) then !all indices must be segmented
             ts(j0)=min(sb(j0),ub(j0)-lb(j0)+1_INTD); pvl=pvl*ts(j0)
            else
             split_argument=1; return
@@ -4006,7 +4006,7 @@
           enddo
          else !index group consists of non-segmented indices --> set some minimal volume
           do j0=ds,df
-           if(sb(j0)*sb(ds).gt.0) then !all indices must be non-segmented
+           if(sb(j0).lt.0) then !all indices must be non-segmented
             ts(j0)=min(MIN_LOC_DIM_EXT,ub(j0)-lb(j0)+1_INTD); pvl=pvl*ts(j0)
            else
             split_argument=2; return
