@@ -11,6 +11,7 @@ module tensor_interface_module
   ! Outside DEC directory
   use tensor_parameters_module
   use tensor_counters_module
+  use tensor_type_allocator_module
   use tensor_mpi_interface_module
   use reorder_frontend_module
   use lspdm_tensor_operations_module
@@ -2387,7 +2388,14 @@ contains
        allocate(T, source = TempN)
     end select
 
-    !call T%alloc_all()
+    print *, "allocated calling init all"
+
+    select type(T)
+    class is(DenseTensor)
+       call DenseTensor_init_all(T,dims,mode,bg=bg)
+    class default
+       call tensor_status_quit("ERROR(tensor_init_dense): wrong class",8484)
+    end select
 
 
     !call T%set_basic()

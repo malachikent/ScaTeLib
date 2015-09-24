@@ -22,6 +22,7 @@ module lspdm_tensor_operations_module
   use tensor_bg_buf_module
   use tensor_mpi_interface_module
   use tensor_mpi_operations_module
+  use tensor_type_allocator_module
 
   use tensor_basic_module
   use lspdm_basic_module
@@ -214,7 +215,7 @@ module lspdm_tensor_operations_module
      implicit none
      integer :: i
 
-     call tensor_alloc_mem(p_arr%a,n_arrays)
+     call tensor_alloc_mem_type(p_arr%a,n_arrays)
      call tensor_alloc_mem(p_arr%free_addr_on_node,n_arrays)
 
 
@@ -245,7 +246,7 @@ module lspdm_tensor_operations_module
            call tensor_nullify_pointers(p_arr%a(i)) 
         end do
 
-        call tensor_free_mem(p_arr%a)
+        call tensor_free_mem_type(p_arr%a)
 
      endif
 

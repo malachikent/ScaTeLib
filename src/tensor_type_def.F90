@@ -4,26 +4,13 @@ module tensor_type_def_module
 
   use get_idx_mod
   use tensor_error_handler
+  use tensor_allocator
+  use tensor_tile_type_module
   use tensor_mpi_binding_module
   use tensor_parameters_module
 
-  !tile structure
-  ! -> always compare with the sizeof function
-  integer, parameter :: tensor_bytes_per_tile = 1344
-  type :: tile
-    type(c_ptr)                         :: c    =  c_null_ptr
-#ifdef VAR_PTR_RESHAPE
-    real(tensor_dp),pointer, contiguous :: t(:) => null()         !data in tiles
-#else
-    real(tensor_dp),pointer             :: t(:) => null()         !data in tiles
-#endif
-    integer(kind=tensor_int), pointer   :: d(:) => null()  !actual dimension of the tiles
-    integer(kind=tensor_long_int)       :: e               !number of elements in current tile
-    integer(kind=tensor_standard_int)   :: gt              !global ti nr.
-  end type tile
-
-  ! -> always compare with the sizeof function
-  integer, parameter :: tensor_bytes_per_tensor = 120
+  ! -> always compare with the sizeof function, note that this may change at runtime
+  integer :: tensor_bytes_per_tensor = 120
 
   type :: tensor
      !mode=number of modes of the array or order of the corresponding tensor,
@@ -288,9 +275,9 @@ module tensor_type_def_module
 
      !allocate memory space
 #ifdef VAR_MPI
-     !call tensor_alloc_mem(self%p,self%c,n,bg=bg)
+     call tensor_alloc_mem(self%p,self%c,n,bg=bg)
 #else
-     !call tensor_alloc_mem(self%p,n,bg=bg)
+     call tensor_alloc_mem(self%p,n,bg=bg)
 #endif
 
   end subroutine BasicTensor_init_all
@@ -305,9 +292,9 @@ module tensor_type_def_module
      self%bg_alloc   => null()
 
 #ifdef VAR_MPI
-     !call tensor_free_mem(self%p,self%c)
+     call tensor_free_mem(self%p,self%c)
 #else
-     !call tensor_free_mem(self%p)
+     call tensor_free_mem(self%p)
 #endif
   end subroutine BasicTensor_free_all
 
@@ -320,10 +307,12 @@ module tensor_type_def_module
      class(SweetTensor) :: self
      integer :: i
 
+     print *,"in sweet init assoc ptrs"
+
      allocate(self%mode)
      allocate(self%nelms)
 
-     !call tensor_alloc_mem(self%dims,mode)
+     call tensor_alloc_mem(self%dims,mode)
 
      self%mode  = mode
      self%dims  = dims
@@ -332,6 +321,7 @@ module tensor_type_def_module
         self%nelms = self%nelms * dims(i)
      enddo
 
+     print *,"in sweet call basic init",self%nelms
      call BasicTensor_init_all(self,self%nelms,bg=bg)
 
   end subroutine SweetTensor_init_all
@@ -345,7 +335,7 @@ module tensor_type_def_module
      self%mode => null()
      self%nelms => null()
 
-     !call tensor_free_mem(self%dims)
+     call tensor_free_mem(self%dims)
 
      call BasicTensor_free_all(self)
 
@@ -359,51 +349,55 @@ module tensor_type_def_module
      logical, optional, intent(in) :: bg
      class(DenseTensor) :: self
 
+     print *, "in init all call sweet init"
      call SweetTensor_init_all(self,dims,mode,bg=bg)
 
+     print *, "in init all assoc pointers"
      select type(self)
      class is (DenseTensor1D)
 
-          self%elm(1:dims(1)) => self%p
+        self%elm(1:dims(1)) => self%p
 
      class is (DenseTensor2D)
 #ifdef VAR_PTR_RESHAPE
-          self%elm(1:dims(1),1:dims(2)) => self%p
+        self%elm(1:dims(1),1:dims(2)) => self%p
 #else
-          call c_f_pointer(c_loc(self%p(1)),self%elm,dims)
+        call c_f_pointer(c_loc(self%p(1)),self%elm,dims)
 #endif
      class is (DenseTensor3D)
 #ifdef VAR_PTR_RESHAPE
-          self%elm(1:dims(1),1:dims(2),1:dims(3)) => self%p
+        self%elm(1:dims(1),1:dims(2),1:dims(3)) => self%p
 #else
-          call c_f_pointer(c_loc(self%p(1)),self%elm,dims)
+        call c_f_pointer(c_loc(self%p(1)),self%elm,dims)
 #endif
      class is (DenseTensor4D)
 #ifdef VAR_PTR_RESHAPE
-          self%elm(1:dims(1),1:dims(2),1:dims(3),1:dims(4)) => self%p
+        self%elm(1:dims(1),1:dims(2),1:dims(3),1:dims(4)) => self%p
 #else
-          call c_f_pointer(c_loc(self%p(1)),self%elm,dims)
+        call c_f_pointer(c_loc(self%p(1)),self%elm,dims)
 #endif
      class is (DenseTensor5D)
 #ifdef VAR_PTR_RESHAPE
-          self%elm(1:dims(1),1:dims(2),1:dims(3),1:dims(4),1:dims(5)) => self%p
+        self%elm(1:dims(1),1:dims(2),1:dims(3),1:dims(4),1:dims(5)) => self%p
 #else
-          call c_f_pointer(c_loc(self%p(1)),self%elm,dims)
+        call c_f_pointer(c_loc(self%p(1)),self%elm,dims)
 #endif
      class is (DenseTensor6D)
 #ifdef VAR_PTR_RESHAPE
-          self%elm(1:dims(1),1:dims(2),1:dims(3),1:dims(4),1:dims(5),1:dims(6)) => self%p
+        self%elm(1:dims(1),1:dims(2),1:dims(3),1:dims(4),1:dims(5),1:dims(6)) => self%p
 #else
-          call c_f_pointer(c_loc(self%p(1)),self%elm,dims)
+        call c_f_pointer(c_loc(self%p(1)),self%elm,dims)
 #endif
      class is (DenseTensor7D)
 #ifdef VAR_PTR_RESHAPE
-          self%elm(1:dims(1),1:dims(2),1:dims(3),1:dims(4),1:dims(5),1:dims(6),1:dims(7)) => self%p
+        self%elm(1:dims(1),1:dims(2),1:dims(3),1:dims(4),1:dims(5),1:dims(6),1:dims(7)) => self%p
 #else
-          call c_f_pointer(c_loc(self%p(1)),self%elm,dims)
+        call c_f_pointer(c_loc(self%p(1)),self%elm,dims)
 #endif
      class is (DenseTensorND)
-          self%elm(1:self%nelms) => self%p
+
+        self%elm(1:self%nelms) => self%p
+
      class default
         call tensor_status_quit("ERROR(DenseTensor_init_all): wrong tensor type", 43884)
      end select

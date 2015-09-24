@@ -223,7 +223,9 @@ set(COMMON_SOURCES
     ${PROJECT_SOURCE_DIR}/src/lspdm_tensor_operations.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_algebra_dil.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_bg_buf.F90
+    ${PROJECT_SOURCE_DIR}/src/tensor_tile_type.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_allocator.F90
+    ${PROJECT_SOURCE_DIR}/src/tensor_type_allocator.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_basic.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_error_handler.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_interface.F90

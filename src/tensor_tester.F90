@@ -802,12 +802,20 @@ module tensor_tester_module
     class(BasicTensor), pointer :: T3(:) => null()
 
     call tensor_init_dense(T1,[24,5,3],3)
+    
+    print *,"dense initialized"
 
     call tensor_free_tf(T1)
+
+    print *,"dense freed"
 
     call tensor_init_tiled_type(T1,[24,5,3],3)
 
+    print *,"tiled initialized"
+
     call tensor_free_tf(T1)
+
+    print *,"tiled freed"
 
   end subroutine test_tensor_types
 
