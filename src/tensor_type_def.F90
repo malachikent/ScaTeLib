@@ -72,9 +72,24 @@ module tensor_type_def_module
 
   end type tensor
 
+
+
+
+  ! Here the declaration of the hierarchy of types begins, this should replace
+  ! the upper monolithic tensor type, please note, that all elements of the types
+  ! are declared as pointers in order to be able to associate a front-end (user)
+  ! struct with a backend struct and if the user changes a value in the front
+  ! end, the backend should change accordingly
+
+
+
+  ! The BasicTensor type:
+  ! ---------------------
+  ! Basic Tensor type, this is just the definition of some chunk of memory
+  ! necessary for saving the tensor data. all other tensors will have more
+  ! structure
   type :: BasicTensor
      private
-     !This just defines a local chunk of memory and an associated MPI window
      integer(kind=tensor_mpi_kind), pointer    :: w             => null()     ! windows for local chunk of memory
      type(c_ptr)                               :: c             =  c_null_ptr ! cpointer for local chunk, maily as fail-check
      real(tensor_dp), pointer                  :: p(:)          => null()     ! local chunk of memory
@@ -85,6 +100,16 @@ module tensor_type_def_module
   end type BasicTensor
 
 
+  ! The SweetTensor type:
+  ! ---------------------
+  ! Child to BasicTensor
+  ! The SweetTensor is the basic type for all tensors that may be identified by
+  ! a mode, a set of dimensions and a total number of elements corresponding to
+  ! the multiplied dimension for each mode
+  ! Procedures defined:
+  !  - get_elm is a function which should return a specified element
+  !  - set_elm is a subroutine which should set a specified element in the tensor
+  !  - free frees all of the structures in the SweetTensor and parent class(es)
   type, extends(BasicTensor) :: SweetTensor
      integer(kind=tensor_standard_int), pointer :: mode => null()     ! tensor mode (in other words the number of dimensions)
      integer(kind=tensor_long_int), pointer     :: nelms => null()    ! number of elements in the tensor
@@ -97,12 +122,25 @@ module tensor_type_def_module
      procedure :: free => SweetTensor_free_all
   end type SweetTensor
 
+  ! The MultiTensor type:
+  ! ---------------------
+  ! Child to BasicTensor
+  ! The MultiTensor is an experimental type, which is an abstract type for a
+  ! collection of tensors of the same class.
   type, extends(BasicTensor) :: MultiTensor
      integer(kind=tensor_long_int), pointer :: ntensors => null()
      class(BasicTensor), pointer            :: T(:)     => null()
   end type MultiTensor
 
-  ! Dummy class for all dense tensors
+  ! The DenseTensor type:
+  ! ---------------------
+  ! Child to SweetTensor
+  ! The DenseTensor class is the parent class of all tensors that are stored
+  ! completely in local memory and have easily accessible elements
+  ! Procedures defined:
+  !  - get_elm is a function which should return a specified element
+  !  - set_elm is a subroutine which should set a specified element in the tensor
+  !  - free frees all of the structures in the SweetTensor and parent class(es)
   type, extends(SweetTensor) :: DenseTensor
      contains
      !procedure :: init_all => DenseTensor_init_all
@@ -111,6 +149,10 @@ module tensor_type_def_module
      procedure :: free => DenseTensor_free_all
   end type DenseTensor
 
+  ! The DenseTensor1D type:
+  ! ---------------------
+  ! Child to DenseTensor
+  ! The DenseTensor1D type is a vector type tensor
   type, extends(DenseTensor) :: DenseTensor1D
 #ifdef VAR_PTR_RESHAPE
      real(tensor_dp), contiguous, pointer :: elm(:)   => null()
@@ -118,6 +160,11 @@ module tensor_type_def_module
      real(tensor_dp), pointer             :: elm(:)   => null()
 #endif
   end type DenseTensor1D
+
+  ! The DenseTensor2D type:
+  ! ---------------------
+  ! Child to DenseTensor
+  ! The DenseTensor2D type is a matrix type tensor
   type, extends(DenseTensor) :: DenseTensor2D
 #ifdef VAR_PTR_RESHAPE
      real(tensor_dp), contiguous, pointer :: elm(:,:)   => null()
@@ -125,6 +172,10 @@ module tensor_type_def_module
      real(tensor_dp), pointer             :: elm(:,:)   => null()
 #endif
   end type DenseTensor2D
+
+  ! The DenseTensor3D type:
+  ! ---------------------
+  ! Child to DenseTensor
   type, extends(DenseTensor) :: DenseTensor3D
 #ifdef VAR_PTR_RESHAPE
      real(tensor_dp), contiguous, pointer :: elm(:,:,:)   => null()
@@ -132,6 +183,10 @@ module tensor_type_def_module
      real(tensor_dp), pointer             :: elm(:,:,:)   => null()
 #endif
   end type DenseTensor3D
+
+  ! The DenseTensor4D type:
+  ! ---------------------
+  ! Child to DenseTensor
   type, extends(DenseTensor) :: DenseTensor4D
 #ifdef VAR_PTR_RESHAPE
      real(tensor_dp), contiguous, pointer :: elm(:,:,:,:)   => null()
@@ -139,6 +194,10 @@ module tensor_type_def_module
      real(tensor_dp), pointer             :: elm(:,:,:,:)   => null()
 #endif
   end type DenseTensor4D
+
+  ! The DenseTensor5D type:
+  ! ---------------------
+  ! Child to DenseTensor
   type, extends(DenseTensor) :: DenseTensor5D
 #ifdef VAR_PTR_RESHAPE
      real(tensor_dp), contiguous, pointer :: elm(:,:,:,:,:)   => null()
@@ -146,6 +205,10 @@ module tensor_type_def_module
      real(tensor_dp), pointer             :: elm(:,:,:,:,:)   => null()
 #endif
   end type DenseTensor5D
+
+  ! The DenseTensor6D type:
+  ! ---------------------
+  ! Child to DenseTensor
   type, extends(DenseTensor) :: DenseTensor6D
 #ifdef VAR_PTR_RESHAPE
      real(tensor_dp), contiguous, pointer :: elm(:,:,:,:,:,:)   => null()
@@ -153,6 +216,10 @@ module tensor_type_def_module
      real(tensor_dp), pointer             :: elm(:,:,:,:,:,:)   => null()
 #endif
   end type DenseTensor6D
+
+  ! The DenseTensor7D type:
+  ! ---------------------
+  ! Child to DenseTensor
   type, extends(DenseTensor) :: DenseTensor7D
 #ifdef VAR_PTR_RESHAPE
      real(tensor_dp), contiguous, pointer :: elm(:,:,:,:,:,:,:)   => null()
@@ -160,6 +227,12 @@ module tensor_type_def_module
      real(tensor_dp), pointer             :: elm(:,:,:,:,:,:,:)   => null()
 #endif
   end type DenseTensor7D
+
+  ! The DenseTensorND type:
+  ! ---------------------
+  ! Child to DenseTensor
+  ! As fotrtran only supports 7 mode arrays the general tensor type is used for
+  ! every tensor that has a mode >7
   type, extends(DenseTensor) :: DenseTensorND
      private
 #ifdef VAR_PTR_RESHAPE
@@ -169,20 +242,39 @@ module tensor_type_def_module
 #endif
   end type DenseTensorND
 
+  ! The tensor_mpi_info type should contain all the information that is
+  ! necessary to use a tensor in an MPI parallel environment
+  type :: tensor_mpi_info
+     integer(kind=tensor_mpi_kind), pointer     :: nnod => null()    ! number of nodes at alloc time
+     integer(kind=tensor_mpi_kind), pointer     :: comm => null()    ! communicator, that was used for the allocation
+     integer(kind=tensor_standard_int), pointer :: offset => null()  ! use offset in nodes for the distribution of arrays
+     integer(kind=tensor_standard_int), pointer :: access_type       ! type of access to the array
+     integer(kind=tensor_standard_int), pointer :: addr(:) => null() ! address of array in persistent array "p_arr" on each compute node
+  end type tensor_mpi_info
 
+  ! The ReplicatedDenseTensor type:
+  ! -------------------------------
+  ! Child to DenseTensor
+  ! Is a tensor that is allocated on all of the nodes and should always be in
+  ! sync, such that the nodes can use a local portion
   type, extends(DenseTensor) :: ReplicatedDenseTensor
-     include "tensor_struct_mpi_info.inc"
+     type(tensor_mpi_info) :: mpi
   end type ReplicatedDenseTensor
 
+  ! The TiledTensor type:
+  ! ---------------------
+  ! Child to SweetTensor
+  ! The TiledTensor is a type where all the information is stored in tiles of
+  ! the dense array, i.e. all the information is local, but the sorted in a way
+  ! that makes it possible to operate on tiles rather than the full tensor
   type, extends(SweetTensor) :: TiledTensor
-     type(tile),pointer                     :: ti(:) => null()       !tiles, associated to the respective slot of local memory
+     type(tile),pointer                     :: ti(:) => null()       ! tiles, associated to the respective slot of local memory
 
-     integer(kind=tensor_standard_int),pointer       :: ntpm(:)     => null()       !dimensions in the modes, number of tiles per mode, 
-     integer(kind=tensor_standard_int),pointer       :: tdim(:)     => null()       !dimension of the tiles per mode(per def symmetric, but needed)
+     integer(kind=tensor_standard_int), pointer :: ntpm(:) => null() ! dimensions in the modes, number of tiles per mode, 
+     integer(kind=tensor_standard_int), pointer :: tdim(:) => null() ! dimension of the tiles per mode(per def symmetric, but needed)
 
      integer(kind=tensor_standard_int), pointer :: tsize => null()  ! tilesize (ts^mode), amount of modes of the array
      integer(kind=tensor_standard_int), pointer :: ntiles => null() ! number of tiles, 
-     integer(kind=tensor_standard_int), pointer :: nlti => null()   ! number of local tiles
 
      contains
 
@@ -190,28 +282,47 @@ module tensor_type_def_module
 
   end type TiledTensor
 
+
+  ! The TiledReplicatedTensor type:
+  ! -------------------------------
+  ! Child to TiledTensor
+  ! All of the information is stored as in the TiledTensor type, however the
+  ! object is allocated and synchronized among all the nodes of the communicator
   type, extends(TiledTensor) :: TiledReplicatedTensor
-     include "tensor_struct_mpi_info.inc"
-     integer(kind=tensor_mpi_kind),pointer  :: Wi(:) => null()       !windows for tiles, if matrix should be distributed, there are ntiles windows to be inited
-     integer(kind=tensor_int), pointer      :: nWins => null()             !number of windows allocated
+     type(tensor_mpi_info) :: mpi
+     integer(kind=tensor_mpi_kind),pointer  :: Wi(:) => null() ! windows for tiles, if matrix should be distributed, there are ntiles windows to be inited
+     integer(kind=tensor_int), pointer      :: nWins => null() ! number of windows allocated
 
      logical(kind=tensor_standard_log),pointer  :: lock_set(:) => null()
   end type TiledReplicatedTensor
 
+  ! The TiledDistributedTensor type:
+  ! --------------------------------
+  ! Child to TiledTensor
+  ! The tile of the tiled tensor are distributed among all nodes of the
+  ! communicator
   type, extends(TiledTensor) :: TiledDistributedTensor
-     include "tensor_struct_mpi_info.inc"
-     integer(kind=tensor_mpi_kind),pointer     :: Wi(:) => null()       !windows for tiles, if matrix should be distributed, there are ntiles windows to be inited
-     integer(kind=tensor_int), pointer         :: nWins => null ()      !number of windows allocated
+     type(tensor_mpi_info) :: mpi
+     integer(kind=tensor_standard_int), pointer :: nlti => null()  ! number of local tiles
+     integer(kind=tensor_mpi_kind),pointer     :: Wi(:) => null()  ! windows for tiles, if matrix should be distributed, there are ntiles windows to be inited
+     integer(kind=tensor_int), pointer         :: nWins => null () ! number of windows allocated
 
      logical(kind=tensor_standard_log),pointer :: lock_set(:) => null()
   end type TiledDistributedTensor
 
-  type, extends(MultiTensor) :: ParallelMultiTensor
-     include "tensor_struct_mpi_info.inc"
+  ! The DistributedMultiTensor type:
+  ! --------------------------------
+  ! Child to MultiTensor
+  ! All of the tensors of a MultiTensor are distributed among all nodes of the
+  ! communicator
+  type, extends(MultiTensor) :: DistributedMultiTensor
+     type(tensor_mpi_info) :: mpi
      integer(kind=tensor_long_int), pointer :: nLocalTensors => null()
-  end type ParallelMultiTensor
+  end type DistributedMultiTensor
+
 
   contains
+
 
   subroutine tensor_type_def_dummy_routine()
      implicit none
