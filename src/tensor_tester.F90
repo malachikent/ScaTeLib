@@ -1,12 +1,19 @@
-!> @file
-!> Operations for general arrays
-!> \author Patrick Ettenhuber
+! This file contains all the routines required for testing the tensor 
+! interface and the underlying routines
+! Patrick Ettenhuber
 
 module tensor_tester_module
 
   !use tensor_allocator
 #ifdef VAR_MPI
+#ifdef USE_MPI_MOD_F08
+  use mpi_f08
+#elif defined(USE_MPI_MOD_F90)
   use mpi
+#else
+  include 'mpif.h'
+#endif
+!ENDIF VAR_MPI
 #endif
   use tensor_parameters_module
   use tensor_basic_module, only: memory_allocate_tensor_dense
@@ -44,8 +51,10 @@ module tensor_tester_module
   !> \brief Test the array structure 
   !> \author Patrick Ettenhuber
   !> \date September 2012
-  subroutine test_tensor_struct(fu_out)
+  function test_tensor_struct(fu_out) result(success)
     implicit none
+
+    logical :: success
 
     integer, intent(in) :: fu_out
 
@@ -76,7 +85,8 @@ module tensor_tester_module
     nv =  18
     no =  12
     na =  7
- 
+   
+    success = .true.
 
 #ifdef VAR_MPI
     if(master)then
@@ -112,6 +122,7 @@ module tensor_tester_module
       call tensor_free(test2)
       call tensor_print_mem_info(output,.true.,.false.,succ)
       if(succ/=0)teststatus=" FAILED"
+      success = success .and. (succ==0)
       call tensor_init(test2,[nb,no,nv,no+1],4,TT_TILED_DIST,AT_MASTER_ACCESS,[nb,2,3,4])
       write (output,'(" ALLOC-DEALLOC TESTS: ",A7)')teststatus  
       print *,"DIFFERENT ALLOCATION AND DEALLOCATION STEPS: ",teststatus
@@ -128,6 +139,7 @@ module tensor_tester_module
       call print_norm(test1,normher)
       write(output,'("NORM OF PDM ARRAY  : ",f20.15)')normher
       if(abs(normher-ref)>1.0E-12_tensor_dp)teststatus=" FAILED"
+      success = success .and. (abs(normher-ref)<1.0E-12_tensor_dp)
       write (output,'("CNVRT: NORM, TEST STATUS:",f19.10," : ",A7)')normher,teststatus
       print *,"ALLOCATING A FULL MATRIX AND PUT IT TO DISTRIBUTED MEMORY: ",normher,teststatus
 
@@ -162,6 +174,7 @@ module tensor_tester_module
       write(output,'("NORM OF FORT AFTER GET  : ",f20.15)')normher
       if(nnod>1)then
         if(abs(normher-ref)>1.0E-12_tensor_dp)teststatus=" FAILED"
+        success = success .and. (abs(normher-ref)<1.0E-12_tensor_dp)
       else
         print *,"GET A TILE OF A PDM ARRAY has been skipped"
       endif
@@ -194,6 +207,7 @@ module tensor_tester_module
       write(output,'("NORM OF TILE AFTER PUT  : ",f20.15)')normher
       if(nnod>1)then 
         if(abs(normher-ref)>1.0E-12_tensor_dp)teststatus=" FAILED"
+        success = success .and. (abs(normher-ref)<1.0E-12_tensor_dp)
       else
         print *,"PUT A TILE OF A PDM ARRAY has been skipped"
       endif
@@ -235,6 +249,7 @@ module tensor_tester_module
       !use the tile with three in it, print its norm put and compare norms
       if(nnod>1)then 
         if(abs(normher-ref)>1.0E-12_tensor_dp)teststatus=" FAILED"
+        success = success .and. (abs(normher-ref)<1.0E-12_tensor_dp)
       else
         print *,"ACCUMULATE A TILE OF A PDM ARRAY has been skipped"
       endif
@@ -259,12 +274,14 @@ module tensor_tester_module
       call print_norm(dummy2,int(no*nv*na*nb,kind=8),normher)
       write(output,'("NORM OF CONTRACTED ARRAY: ",f20.15)')normher
       if(abs(normher-ref)>1.0E-12_tensor_dp)teststatus=" FAILED"
+      success = success .and. (abs(normher-ref)<1.0E-12_tensor_dp)
       write (output,'("CTR: NORM, TEST STATUS:  ",f20.15," : ",A7)')normher,teststatus
       teststatus="SUCCESS"
       do i=1,no*nv*na*nb
         if(abs(dummy1(i)-dummy2(i))>1.0E-12)then
           print *,"element",i,dummy1(i),dummy2(i)
           teststatus=" FAILED"
+          success = .false.
         endif
       enddo
       write (output,'("ORDER: TEST STATUS:                              ",A7)')teststatus
@@ -283,6 +300,7 @@ module tensor_tester_module
       call tensor_print_mem_info(output,.true.,.false.,succ)
       !call tensor_print_mem_info(output,.true.,.false.)
       if(succ/=0)teststatus=" FAILED"
+      success = success .and. (succ==0)
        write (output,'("FIRST HALF ALLOCATION: ",A7)')teststatus  
     endif
     !get the slaves into this routine
@@ -313,6 +331,7 @@ module tensor_tester_module
     call tensor_free(test2)
     call tensor_print_mem_info(output,.true.,.true.,succ)
     if(succ/=0)teststatus=" FAILED"
+    success = success .and. (succ==0)
     call tensor_init(test2,[nb,no,nv,no+1],4,TT_TILED_DIST,AT_ALL_ACCESS,[nb,2,3,4])
     if(master) write (output,'(" ALLOC-DEALLOC TESTS: ",A7)')teststatus  
     if(master) write (output,*)"DONE -- NOW COMMUNICATION"
@@ -384,6 +403,7 @@ module tensor_tester_module
         call tensor_mpi_sendrecv(normher,tensor_work_comm,recver,root)
         write(output,'("NORM PARALLEL 2LGN: ",f20.15)')normher
         if(abs(normher-ref)>1.0E-12_tensor_dp)teststatus=" FAILED"
+        success = success .and. (abs(normher-ref)<1.0E-12_tensor_dp)
         write (output,'("PUT-GET: NORM, TEST STATUS: ",f19.10," : ",A7)')normher,teststatus
 
         call tensor_mpi_sendrecv(ref,tensor_work_comm,recver,root)
@@ -402,6 +422,7 @@ module tensor_tester_module
        write(output,'("NORM PARALLEL WORK: ",f20.15)')normher
        if(nnod>2)then
          if(abs(normher-ref)>1.0E-12_tensor_dp)teststatus=" FAILED"
+         success = success .and. (abs(normher-ref)<1.0E-12_tensor_dp)
        else
          print *,"AS TEST WAS SKIPPED WE DO NOT CHECK FOR THE RESULT"
        endif
@@ -471,6 +492,7 @@ module tensor_tester_module
     do i=1,test1%nelms
       if(abs(test1%elm1(i)-test2%elm1(i))>1.0E-12)then
         teststatus=" FAILED"
+        success = .false.
       endif
     enddo
     call tensor_deallocate_dense(test1)
@@ -482,6 +504,7 @@ module tensor_tester_module
     if(master)then
        write(output,'("PDM REORDERINGS: ",f20.15)')normher
        if(abs(normher-ref)>1.0E-12_tensor_dp)teststatus=" FAILED"
+       success = success .and. (abs(normher-ref)<1.0E-12_tensor_dp)
        write (output,'("PDMR    : NORM, TEST STATUS: ",f19.10," : ",A7)')ref,teststatus
     endif
     if(master) write (output,*)""
@@ -534,12 +557,14 @@ module tensor_tester_module
     if(master)then
        write(output,'("PDM CONTRACTION: ",f20.15)') normher
        if(abs(normher-ref)>1.0E-10_tensor_dp) teststatus=" FAILED"
+       success = success .and. (abs(normher-ref)<1.0E-10_tensor_dp)
        write (output,'("PDCONTR : NORM, TEST STATUS: ",f19.10," : ",A7)') ref,teststatus
     endif
     if(master)then
        do i=1,test3%nelms
           if(abs(buf2(i)-buf3(i))>1.0E-10_tensor_dp)then
              teststatus=" FAILED"
+             success = .false.
              if(me==0)print *,i,buf2(i),buf3(i)
           endif
        end do
@@ -555,11 +580,12 @@ module tensor_tester_module
 
 #endif
 
-  end subroutine test_tensor_struct 
+  end function test_tensor_struct 
 
 
-  subroutine tensor_example_contraction
+  function tensor_example_contraction() result(success)
      implicit none
+     logical :: success
      !This is my internal memory counter in bytes, keeping track of all allocd mem
      !in the user code
      integer(kind=8) :: my_mem_counter
@@ -575,10 +601,12 @@ module tensor_tester_module
      integer, parameter :: EXIT_SLAVE_ROUTINE = 35
      integer, pointer :: addr(:)
      integer(kind=tensor_mpi_kind), parameter :: root = 0
+     real(tensor_dp) :: norm_ref, norm_test
 
      rank = 0
      nnod = 1
      comm = tensor_comm_null
+     success = .true.
 #ifdef VAR_MPI
      comm = MPI_COMM_WORLD
      !here mpi_init should be called in a plain program, in this case it happens
@@ -595,7 +623,6 @@ module tensor_tester_module
 
      allocate(addr(nnod))
 #endif
-
 
      my_mem_counter = 0
 
@@ -632,6 +659,7 @@ module tensor_tester_module
 
         print *,"LOCAL: get the norm of the result tensor", my_mem_counter
         call print_norm(c,"NORM(c):",print_=.true.)
+        call print_norm(c,norm_ref)
 
         print *,"LOCAL: free the tensors",my_mem_counter
         call tensor_free(c)
@@ -687,6 +715,8 @@ module tensor_tester_module
 
            !To compare with the local tensor contraction we may print the norm again
            call print_norm(c,"NORM(c)",print_=.true.)
+           call print_norm(c,norm_test)
+           success = success .and. (abs(norm_test-norm_ref)/norm_ref<1.0D-12)
 
            ! Free the result tensor
            call tensor_free(c)
@@ -724,13 +754,14 @@ module tensor_tester_module
            case default
               print *,"This is a wrong exit"
               stay =.false.
-              stop 0
+              stop 2
            end select
 
         enddo
 
 #else
-        print *,"This is an error"
+        print *,"This should never happen"
+        success = .false.
 #endif
 
      endif
@@ -759,6 +790,8 @@ module tensor_tester_module
         call tensor_contract(1.0D0,a,b,[2,3],[3,2],2,0.0D0,c,order,force_sync=.true.)
 
         call print_norm(c,"NORM(c)",print_=(rank==0))
+        call print_norm(c,norm_test)
+        if( rank == 0 ) success = success .and. (abs(norm_test-norm_ref)/norm_ref<1.0D-12)
 
         !Now we free all the pdm tensors
         call tensor_free(a)
@@ -771,7 +804,7 @@ module tensor_tester_module
      print *,"free the tensor interface", my_mem_counter
      call tensor_finalize_interface()
 
-     print *,"current memory use:", my_mem_counter
+     print *,"current memory use:", my_mem_counter, success
 
 #ifdef VAR_MPI
      deallocate(addr)
@@ -790,62 +823,85 @@ module tensor_tester_module
 #endif
 
 
-  end subroutine tensor_example_contraction
+  end function tensor_example_contraction
 
-  subroutine run_test_nr(nr,comm,opt_quit)
+  function run_test_nr(nr,comm,opt_quit) result(success)
      implicit none
      integer :: nr
      integer(kind=tensor_mpi_kind), intent(in)  :: comm
      logical, intent(inout), optional :: opt_quit
      integer(kind=tensor_mpi_kind) :: rank,nnod
+     logical :: success
 #ifdef VAR_MPI
      call tensor_get_rank_for_comm(comm,rank)
      call tensor_get_size_for_comm(comm,nnod)
 #endif
 
+     success = .false.
+
      select case(nr)
      case(TESTJOB_OVERALL_STRUCT)
-        call test_tensor_struct(6)
+        success = test_tensor_struct(6)
      case(TESTJOB_EXAMPLE)
-        call tensor_example_contraction
+        success = tensor_example_contraction()
      case(TESTJOB_REORDERINGS)
-        call test_array_reorderings(6)
+        success = test_array_reorderings(6)
 
      case(MAINTENANCE_JOB_INIT)
         call test_init_tensor(comm)
+        success = .true.
      case(MAINTENANCE_JOB_SLAVE)
         call pdm_tensor_slave
+        success = .true.
      case(MAINTENANCE_JOB_FREE)
         call test_free_tensor(comm)
+        success = .true.
 
      case(TESTJOB_QUIT)
         if(.not.present(opt_quit))then
            call tensor_status_quit("ERROR(run_test_nr): invalid job ID for MASTER",238)
+           success = .false.
         endif
         opt_quit = .true.
+        success = .true.
      case default
         call tensor_status_quit("ERROR(tensor_tester_slave): invalid job ID",238)
+        success = .false.
      end select
-  end subroutine run_test_nr
+
+  end function run_test_nr
 
 #ifdef VAR_MPI
 
   subroutine tensor_tester_slave(comm)
      implicit none
-     integer(kind=tensor_mpi_kind), intent(in)  :: comm
-     integer(kind=tensor_mpi_kind), parameter :: root = 0
-     integer(kind=tensor_mpi_kind) :: ierr
+     integer(kind=tensor_mpi_kind), intent(in) :: comm
+     integer(kind=tensor_mpi_kind), parameter  :: root = 0
+     integer(kind=tensor_mpi_kind) :: ierr, rank
      integer :: TESTJOB
-     logical :: quit
+     logical :: quit, success, non
 
-     quit = .false.
+     call mpi_comm_rank(comm,rank,ierr)
+
+     quit    = .false.
+     success = .true.
      do while( .not. quit)
         call mpi_bcast(TESTJOB,1_tensor_mpi_kind,MPI_INTEGER,root,comm,ierr)
 
         print *,"SLAVE GOT JOB",TESTJOB
 
-        call run_test_nr(TESTJOB,comm,opt_quit=quit)
+        success = success .and. run_test_nr(TESTJOB,comm,opt_quit=quit)
+
      enddo
+
+     if(success)then
+        print *,"SUCCESS ON SLAVE",rank
+     else
+        print *,"FAILURE ON SLAVE",rank
+     endif
+
+     call mpi_reduce(success,non,1_tensor_mpi_kind,MPI_LOGICAL,MPI_LAND,root,&
+         &MPI_COMM_WORLD,ierr)
 
   end subroutine tensor_tester_slave
 #endif

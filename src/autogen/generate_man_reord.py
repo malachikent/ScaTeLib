@@ -813,7 +813,8 @@ def write_testing_framework(installdir,minr,maxr):
 module reorder_tester_module\n\
   use reorder_frontend_module\n\
   contains\n\
-  subroutine test_array_reorderings(LUPRI)\n    implicit none\n\n\
+  function test_array_reorderings(LUPRI) result(success)\n    implicit none\n\n\
+    logical :: success, suc\n\
     real(tensor_dp),pointer :: in1(:),sto(:)\n\
     real(tensor_dp),pointer :: res(:),til(:)\n\
     real(tensor_dp) :: ref(6),ref1s,ref2s,ref1,ref2\n\
@@ -841,6 +842,7 @@ module reorder_tester_module\n\
     #else:
     #  header += "    test"+str(i)+"d_tiled=.false.\n"
 
+  header += "    success =.true.\n"
   header += "    rigorous=.true.\n"
   header += "    begc1 = 0.0E0_tensor_dp\n"
   header += "    begw1 = 0.0E0_tensor_dp\n"
@@ -888,15 +890,15 @@ module reorder_tester_module\n\
     maxperms = factorial(mode)
     for perm in permutations(list(xrange(mode))):
       testcase="\
-          !call LSTIMER('START',begc1,begw1,LUPRI,.false.)\n\
-          teststatus=\"SUCCESS\"\n\
+          call cpu_time(begw1)\n\
+          suc=.true.\n\
           !res = sto\n\
           call dcopy("
       for i in range(mode):
         testcase += "n"+abc[i]+"*"
       testcase = testcase[0:-1] + ",sto,1,res,1)\n"
       testcase+="\
-          !call LSTIMER('START',begc2,begw2,LUPRI,.false.)\n\
+          call cpu_time(begw2)\n\
           call array_reorder_"+str(mode)+"d(pr1,in1,"
       for i in range(mode):
         testcase += "n"+abc[i]+","
@@ -904,7 +906,7 @@ module reorder_tester_module\n\
       for i in range(mode):
         testcase += str(perm[i]+1)+","
       testcase = testcase[0:-1] +"],pr2,res)\n\
-          !call LSTIMER('START',endc2,endw2,LUPRI,.false.)\n\
+          call cpu_time(endw2)\n\
           if(rigorous)then\n"
       ofstr="            "
       for i in range(mode):
@@ -937,19 +939,25 @@ module reorder_tester_module\n\
           for j in range(i):
             testcase += "*n"+abc[perm[j]]
         testcase += "+"
-      testcase = testcase[0:-1]+"))>1.0E-11_tensor_dp)teststatus=\"FAILED \"\n"
+      testcase = testcase[0:-1]+"))>1.0E-11_tensor_dp)suc=.false.\n"
       ofstr = ofstr[0:-2]
       for i in range(mode):
         testcase += ofstr+"enddo\n"
         ofstr = ofstr[0:-2]
       testcase+="          endif\n"
       testcase +="\
-          !call LSTIMER('START',endc1,endw1,LUPRI,.false.)\n\
+          call cpu_time(endw1)\n\
+          success = success .and. suc\n\
+          if(suc)then\n\
+             teststatus = \"SUCCESS\"\n\
+          else\n\
+             teststatus = \"FAILED \"\n\
+          endif\n\
           write (LUPRI,&\n\
           &'(I1,I1,\"-"
       for i in range(mode):
         testcase += str(perm[i]+1)
-      testcase +=" C-T1: \",f9.4,\" W-T1: \",f9.4,\" C-T2: \",f9.4,\" W-T2: \",f9.4,\" STATUS=\",A7)')&\n          &p1,p2,endc1-begc1,endw1-begw1,endc2-begc2,endw2-begw2,teststatus\n\n"
+      testcase +=" W-T1: \",f9.4,\" W-T2: \",f9.4,\" STATUS=\",A7)')&\n          &p1,p2,endw1-begw1,endw2-begw2,teststatus\n\n"
     
       f.write(testcase)
       if(pc==maxperms-1):
@@ -1012,15 +1020,15 @@ module reorder_tester_module\n\
 
       #TEST THE FROM FORT REORDERINGS
       testcase="\
-          !call LSTIMER('START',begc1,begw1,LUPRI,.false.)\n\
-          teststatus=\"SUCCESS\"\n\
+          call cpu_time(begw1)\n\
+          suc=.true.\n\
           !res = sto\n\
           call dcopy("
       for i in range(mode):
         testcase += "n"+abc[i]+"*"
       testcase = testcase[0:-1] + ",sto,1,res,1)\n"
       testcase+="\
-          !call LSTIMER('START',begc2,begw2,LUPRI,.false.)\n\
+          call cpu_time(begw2)\n\
           do tile_idx=1,3\n            call tile_from_fort(1.0E0_tensor_dp,in1,["
       for i in range(mode):
         testcase += "n"+abc[i]+","
@@ -1048,7 +1056,7 @@ module reorder_tester_module\n\
       testcase = testcase [0:-1] + "])\n          enddo\n"
 
       testcase +="\
-          !call LSTIMER('START',endc2,endw2,LUPRI,.false.)\n\
+          call cpu_time(endw2)\n\
           if(rigorous)then\n"
       ofstr="            "
       for i in range(mode):
@@ -1081,31 +1089,37 @@ module reorder_tester_module\n\
           for j in range(i):
             testcase += "*n"+abc[perm[j]]
         testcase += "+"
-      testcase = testcase[0:-1]+"))>1.0E-11_tensor_dp)teststatus=\"FAILED \"\n"
+      testcase = testcase[0:-1]+"))>1.0E-11_tensor_dp)suc=.false.\n"
       ofstr = ofstr[0:-2]
       for i in range(mode):
         testcase += ofstr+"enddo\n"
         ofstr = ofstr[0:-2]
       testcase+="          endif\n"
       testcase +="\
-          !call LSTIMER('START',endc1,endw1,LUPRI,.false.)\n\
+          call cpu_time(endw1)\n\
+          success = success .and. suc\n\
+          if(suc)then\n\
+             teststatus = \"SUCCESS\"\n\
+          else\n\
+             teststatus = \"FAILED \"\n\
+          endif\n\
           write (LUPRI,&\n\
           &'(I1,I1,\"-"
       for i in range(mode):
         testcase += str(perm[i]+1)
-      testcase +=" C-T1: \",f9.4,\" W-T1: \",f9.4,\" C-T2: \",f9.4,\" W-T2: \",f9.4,\" STATUS=\",A7)')&\n          &p1,p2,endc1-begc1,endw1-begw1,endc2-begc2,endw2-begw2,teststatus\n\n"
+      testcase +=" W-T1: \",f9.4,\" W-T2: \",f9.4,\" STATUS=\",A7)')&\n          &p1,p2,endw1-begw1,endw2-begw2,teststatus\n\n"
     
       #TEST THE IN_FORT REORDERINGS
       testcase+="\
-          !call LSTIMER('START',begc1,begw1,LUPRI,.false.)\n\
-          teststatus=\"SUCCESS\"\n\
+          call cpu_time(begw1)\n\
+          suc=.true.\n\
           !res = sto\n\
           call dcopy("
       for i in range(mode):
         testcase += "n"+abc[i]+"*"
       testcase = testcase[0:-1] + ",sto,1,res,1)\n"
       testcase+="\
-          !call LSTIMER('START',begc2,begw2,LUPRI,.false.)\n\
+          call cpu_time(begw2)\n\
           do tile_idx=1,3\n            call tile_from_fort(1.0E0_tensor_dp,sto,["
       for i in range(mode):
         testcase += "n"+abc[i]+","
@@ -1143,7 +1157,7 @@ module reorder_tester_module\n\
       for i in range(mode):
           testcase += str(i+1)+","
       testcase = testcase[0:-1] + "])\n          enddo\n\
-          !call LSTIMER('START',endc2,endw2,LUPRI,.false.)\n\
+          call cpu_time(endw2)\n\
           if(rigorous)then\n"
       ofstr="            "
       for i in range(mode):
@@ -1176,19 +1190,25 @@ module reorder_tester_module\n\
           for j in range(i):
             testcase += "*n"+abc[perm[j]]
         testcase += "+"
-      testcase = testcase[0:-1]+"))>1.0E-11_tensor_dp)teststatus=\"FAILED \"\n"
+      testcase = testcase[0:-1]+"))>1.0E-11_tensor_dp)suc=.false.\n"
       ofstr = ofstr[0:-2]
       for i in range(mode):
         testcase += ofstr+"enddo\n"
         ofstr = ofstr[0:-2]
       testcase+="          endif\n"
       testcase +="\
-          !call LSTIMER('START',endc1,endw1,LUPRI,.false.)\n\
+          call cpu_time(endw1)\n\
+          success = success .and. suc\n\
+          if(suc)then\n\
+             teststatus = \"SUCCESS\"\n\
+          else\n\
+             teststatus = \"FAILED \"\n\
+          endif\n\
           write (LUPRI,&\n\
           &'(I1,I1,\"-"
       for i in range(mode):
         testcase += str(perm[i]+1)
-      testcase +=" C-T1: \",f9.4,\" W-T1: \",f9.4,\" C-T2: \",f9.4,\" W-T2: \",f9.4,\" STATUS=\",A7)')&\n          &p1,p2,endc1-begc1,endw1-begw1,endc2-begc2,endw2-begw2,teststatus\n\n"
+      testcase +=" W-T1: \",f9.4,\" W-T2: \",f9.4,\" STATUS=\",A7)')&\n          &p1,p2,endw1-begw1,endw2-begw2,teststatus\n\n"
 
 
 
@@ -1202,7 +1222,7 @@ module reorder_tester_module\n\
 
 
 
-  f.write("  end subroutine test_array_reorderings\nend module reorder_tester_module")
+  f.write("  end function test_array_reorderings\nend module reorder_tester_module")
   f.close()
 
 #ITERTOOLS COMBINATIONS AND PERMUTATIONS ARE NOT IMPLEMENTED BELOW PYTHON 2.6, THUS I COPIED THE
