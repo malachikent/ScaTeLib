@@ -396,6 +396,127 @@ module lspdm_basic_module
 
   end subroutine memory_allocate_window
 
+  subroutine TiledTensor_init_local_tiles(self,bg)
+     implicit none
+     type(tile), pointer :: t(:)
+     integer, intent(in) :: mode
+     integer, intent(in) :: dims(mode)
+     logical, optional, intent(in) :: bg
+     integer, optional, intent(in) :: tdim(mode)
+     class(TiledTensor) :: self
+     
+     call tensor_get_size(lg_nnod)
+     call tensor_get_rank(lg_me)
+
+     lg_master = (lg_me == master)
+
+     !get zero dummy matrix in size of largest tile --> size(dummy)=tsize
+     if( alloc_in_dummy )then
+        call memory_allocate_dummy(arr,bg, nel = int(arr%tsize*arr%nlti,kind=tensor_long_int))
+#ifdef VAR_MPI
+        call memory_allocate_window(arr,nwins = 1)
+        call tensor_mpi_win_create(arr%dummy,arr%wi(1),arr%tsize*arr%nlti,tensor_work_comm) 
+#endif
+     else
+        call memory_allocate_dummy( arr,bg, nel = 1_tensor_long_int)
+        !prepare the integer window in the array --> ntiles windows should be created
+        call memory_allocate_window(arr)
+     endif
+
+     call tensor_alloc_mem(idx,arr%mode)
+
+     call tensor_alloc_mem(arr%ti,arr%nlti)
+
+     vector_size = int(arr%nlti*tensor_bytes_per_tile,kind=tensor_long_int)
+     !$OMP CRITICAL
+     tensor_counter_aux_a_mem     = tensor_counter_aux_a_mem     + vector_size
+     tensor_counter_memory_in_use = tensor_counter_memory_in_use + vector_size
+     !$OMP END CRITICAL
+
+     counter = 1 
+     !allocate tiles with zeros wherever there is mod --> this is experimental
+     !and not recommended
+
+     do i=1,arr%ntiles
+
+        tidx = i
+
+        !Check if the current tile resides on the current node
+        doit=.true.
+        call get_residence_of_tile(arr,tidx,res,pos,from,widx)
+#ifdef VAR_MPI
+        if(arr%itype==TT_TILED_DIST.and.res/=lg_me) doit = .false.
+#endif
+        !convert global tile index i to local tile index loc_idx
+        loc_idx=((i-1)/lg_nnod) + 1
+
+        if (arr%itype==TT_TILED_REPL.or.arr%itype==TT_TILED)then
+           loc_idx = i 
+           from    = 1 + ( loc_idx - 1 ) * arr%tsize
+        endif
+
+        if(doit)then
+           !only do these things if tile belongs to node
+           !save global tile number
+           arr%ti(loc_idx)%gt=i
+
+           call tensor_alloc_mem(arr%ti(loc_idx)%d,arr%mode)
+           vector_size = int(size(arr%ti(loc_idx)%d)*tensor_standard_int,kind=tensor_long_int)
+           !$OMP CRITICAL
+           tensor_counter_aux_a_mem = tensor_counter_aux_a_mem + vector_size
+           tensor_counter_memory_in_use  = tensor_counter_memory_in_use  + vector_size
+           !$OMP END CRITICAL
+
+           !get the actual tile size of current tile, here the index is per mode
+           call get_tile_dim(arr%ti(loc_idx)%d,arr,i)
+           !calculate the number of elements from the tile dimensions
+           arr%ti(loc_idx)%e=1
+           do j=1,arr%mode
+              arr%ti(loc_idx)%e=arr%ti(loc_idx)%e*arr%ti(loc_idx)%d(j)
+           enddo
+
+#ifdef VAR_MPI
+           if( alloc_in_dummy )then
+              tooo = from + arr%ti(loc_idx)%e - 1
+              arr%ti(loc_idx)%t => arr%dummy(from:tooo)
+           else
+              call tensor_alloc_mem(arr%ti(loc_idx)%t,arr%ti(loc_idx)%c,arr%ti(loc_idx)%e,bg=bg)
+              vector_size = int(arr%ti(loc_idx)%e*tensor_dp,kind=tensor_long_int)
+              !$OMP CRITICAL
+              tensor_counter_tiled_a_mem = tensor_counter_tiled_a_mem + vector_size
+              tensor_counter_memory_in_use    = tensor_counter_memory_in_use + vector_size
+              !tensor_counter_max_memory       = max(tensor_counter_max_memory,tensor_counter_memory_in_use)
+              !$OMP END CRITICAL
+              call tensor_mpi_win_create(arr%ti(loc_idx)%t,arr%wi(i),arr%ti(loc_idx)%e,tensor_work_comm) 
+           endif
+
+
+           if( tensor_debug_mode )then
+              arr%ti(loc_idx)%t=0.0E0_tensor_dp
+           endif
+#endif
+
+           counter = counter +1
+        else
+
+           !open a window of size zero on the nodes where the tile does not
+           !reside
+#ifdef VAR_MPI
+           if( .not. alloc_in_dummy  )call tensor_mpi_win_create(arr%dummy,arr%wi(i),0,tensor_work_comm)
+#endif
+        endif
+#ifdef VAR_MPI
+        ! fence the window in preparation for comm
+        if( .not. alloc_in_dummy )call tensor_mpi_win_fence(arr%wi(i),.true.)
+#endif
+     enddo
+     call tensor_free_mem(idx)
+
+     if(counter-1/=arr%nlti)then
+        print*," counted wrong of node",lg_me,lg_nnod,counter-1,arr%nlti,arr%ntiles,arr%offset
+        call tensor_status_quit("something went wrong with the numbering of tiles on the nodes",lspdm_errout)
+     endif
+  end subroutine TiledTensor_init_local_tiles
 
   !> \brief Allocate memory for general arrays with memory statistics and tiled
   !structure of the data

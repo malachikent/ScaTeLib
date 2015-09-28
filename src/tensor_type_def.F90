@@ -268,7 +268,8 @@ module tensor_type_def_module
   ! the dense array, i.e. all the information is local, but the sorted in a way
   ! that makes it possible to operate on tiles rather than the full tensor
   type, extends(SweetTensor) :: TiledTensor
-     type(tile),pointer                     :: ti(:) => null()       ! tiles, associated to the respective slot of local memory
+
+     type(tile),pointer                         :: ti(:) => null()       ! tiles, associated to the respective slot of local memory
 
      integer(kind=tensor_standard_int), pointer :: ntpm(:) => null() ! dimensions in the modes, number of tiles per mode, 
      integer(kind=tensor_standard_int), pointer :: tdim(:) => null() ! dimension of the tiles per mode(per def symmetric, but needed)
@@ -324,10 +325,12 @@ module tensor_type_def_module
   contains
 
 
+  ! This routine is a dummy routine
   subroutine tensor_type_def_dummy_routine()
      implicit none
   end subroutine tensor_type_def_dummy_routine
 
+  ! Get an element from a SweetTensor class tensor
   function SweetTensor_get_element(self,idx) result(elm)
      implicit none
      class(SweetTensor)  :: self
@@ -339,8 +342,7 @@ module tensor_type_def_module
      class is (DenseTensor)
         elm = DenseTensor_get_element(self,idx)
      class is (TiledTensor)
-        !elm = tensor_get_element_from_tiled(self,idx)
-        elm = 0
+        elm = TiledTensor_get_element(self,idx)
      class default
         call tensor_status_quit("ERROR(SweetTensor_get_element): unkown Tensor class",838)
      end select
@@ -376,6 +378,38 @@ module tensor_type_def_module
      end select
 
   end function DenseTensor_get_element
+
+  function TiledTensor_get_element(self,idx) result(elm)
+     implicit none
+     class(TiledTensor)  :: self
+     integer, intent(in) :: idx(self%mode)
+     real(tensor_dp) :: elm
+     integer :: tile_comb, post_comb
+     integer :: tile_mode(self%mode)
+     integer :: post_mode(self%mode)
+     integer :: tile_dims(self%mode)
+     integer :: m
+     !identify tile and position in tile and the tile dimensions
+     do m = 1, self%mode
+        tile_mode(m) =    ( (idx(m)-1) / self%tdim(m) ) + 1
+        post_mode(m) = mod( (idx(m)-1) , self%tdim(m) ) + 1
+        if( tile_mode(m) * self%tdim(m) <= self%dims(m))then
+           tile_dims(m) = self%tdim(m)
+        else
+           tile_dims(m) = mod( self%dims(m), self%tdim(m))
+        endif
+     enddo
+     tile_comb = get_cidx(tile_mode,self%ntpm,self%mode)
+     post_comb = get_cidx(post_mode,tile_dims,self%mode)
+
+     select type(self)
+     type is(TiledTensor)
+        elm = self%ti(tile_comb)%t(post_comb)
+     class default
+        call tensor_status_quit("ERROR(TiledTensor_get_element): unkown DenseTensor ",838)
+     end select
+
+  end function TiledTensor_get_element
 
   subroutine SweetTensor_set_element(self,idx,elm)
      implicit none
@@ -424,18 +458,48 @@ module tensor_type_def_module
      end select
 
   end subroutine DenseTensor_set_element
+
+  subroutine idx_get_tile_and_pos(mode,idx,tdim,tile,pos)
+     implicit none
+     integer, intent(in) :: mode
+     integer, intent(in) :: idx(mode), tdim(mode)
+     integer, intent(out) :: tile(mode)
+     integer, intent(out) :: pos(mode)
+     integer :: m
+     !identify tile and position in tile
+     do m = 1, mode
+        tile(m) =    ( (idx(m)-1) / tdim(m) ) + 1
+        pos(m)  = mod( (idx(m)-1) , tdim(m) ) + 1
+     enddo
+  end subroutine idx_get_tile_and_pos
+
   subroutine TiledTensor_set_element(self,idx,elm)
      implicit none
-     class(DenseTensor)  :: self
+     class(TiledTensor)  :: self
      integer, intent(in) :: idx(self%mode)
      real(tensor_dp), intent(in) :: elm
-     integer :: cidx
+     integer :: tile_comb, post_comb
+     integer :: tile_mode(self%mode)
+     integer :: post_mode(self%mode)
+     integer :: tile_dims(self%mode)
+     integer :: m
+     print *,"I am in the correct routine, but my butt is not assoc",associated(self%ti)
+     !identify tile and position in tile and the tile dimensions
+     do m = 1, self%mode
+        tile_mode(m) =    ( (idx(m)-1) / self%tdim(m) ) + 1
+        post_mode(m) = mod( (idx(m)-1) , self%tdim(m) ) + 1
+        if( tile_mode(m) * self%tdim(m) <= self%dims(m))then
+           tile_dims(m) = self%tdim(m)
+        else
+           tile_dims(m) = mod( self%dims(m), self%tdim(m))
+        endif
+     enddo
+     tile_comb = get_cidx(tile_mode,self%ntpm,self%mode)
+     post_comb = get_cidx(post_mode,tile_dims,self%mode)
 
      select type(self)
      type is(TiledTensor)
-        !call get_tile_of_idx(idx,self%tdim,til)
-        !ti = get
-        self%elm(idx(1)) = elm
+        self%ti(tile_comb)%t(post_comb) = elm
      !type is(TiledDistributedTensor)
      class default
         call tensor_status_quit("ERROR(TiledTensor_set_element): unkown DenseTensor ",838)
@@ -506,7 +570,10 @@ module tensor_type_def_module
      enddo
 
      print *,"in sweet call basic init",self%nelms
-     call BasicTensor_init_all(self,self%nelms,bg=bg)
+     select type(SweetTensor)
+     class is (DenseTensor)
+        call BasicTensor_init_all(self,self%nelms,bg=bg)
+     end select
 
   end subroutine SweetTensor_init_all
   subroutine SweetTensor_free_all(self)
@@ -616,19 +683,53 @@ module tensor_type_def_module
   end subroutine DenseTensor_free_all
 
   ! DenseTensor specific routines
-  subroutine TiledTensor_init_all(self,dims,mode,bg)
+  subroutine TiledTensor_init_all(self,dims,mode,tdim,bg)
      implicit none
      integer, intent(in) :: mode
      integer, intent(in) :: dims(mode)
      logical, optional, intent(in) :: bg
+     integer, optional, intent(in) :: tdim(mode)
      class(TiledTensor) :: self
+     integer :: m
 
      call SweetTensor_init_all(self,dims,mode,bg=bg)
+     
+     call tensor_alloc_mem(self%tdim,self%modes)
+
+     if(present(tdim))then
+        self%tdim = tdim
+     else
+        self%tdim = DEFAULT_TDIM
+     endif
+
+     allocate(self%tsize)
+     self%tsize = product(self%tdim)
+
+     call tensor_alloc_mem(self%ntpm,self%modes)
+     allocate(self%ntiles)
+
+     call tensor_get_ntpm(self%dims,self%tdim,self%mode,self%ntpm,self%ntiles)
+
+     select type(T)
+     type is(TiledTensor,TiledReplicatedTensor)
+        n = self%ntiles
+     !type is(TiledDistributedTensor)
+        !call T%init_mpi_info
+        
+     class default
+        call tensor_status_quit("ERROR(TiledTensor_init_all): wrong type")
+     end select
+
 
   end subroutine TiledTensor_init_all
   subroutine TiledTensor_free_all(self)
      implicit none
      class(TiledTensor) :: self
+
+     call tensor_free_mem(self%tdim)
+     call tensor_free_mem(self%ntpm)
+     deallocate(self%tsize)
+     deallocate(self%ntiles)
 
      call SweetTensor_free_all(self)
 

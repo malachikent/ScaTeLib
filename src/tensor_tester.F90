@@ -824,19 +824,21 @@ module tensor_tester_module
 
     print *,"dense freed"
 
-    call T1%init_tiled([24,5,3],3)
+    call T1%init_tiled([d1,d2,d3],mode)
 
     print *,"tiled initialized"
-    do k = 1, d3
-       do j = 1, d2
-          do i = 1,d1
-             call T1%set_elm([i,j,k],0.1E0_tensor_dp)
-             if( i==1.and.j==2.and.k==3)then
-                call T1%set_elm([i,j,k],1.0E0_tensor_dp)
-             endif
-          enddo
-       enddo
-    enddo
+    call T1%set_elm([1,1,1],0.1E0_tensor_dp)
+    print *,"set elm"
+    !do k = 1, d3
+    !   do j = 1, d2
+    !      do i = 1,d1
+    !         call T1%set_elm([i,j,k],0.1E0_tensor_dp)
+    !         if( i==1.and.j==2.and.k==3)then
+    !            call T1%set_elm([i,j,k],1.0E0_tensor_dp)
+    !         endif
+    !      enddo
+    !   enddo
+    !enddo
 
     print *,"Have an element",T1%get_elm([1,2,3]),T1%get_elm([1,2,1])
 
