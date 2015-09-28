@@ -1,4 +1,4 @@
-# ScaTeLib - a scalable tenor library
+# ScaTeLib - a scalable tensor library
 
 ## Overview
 
