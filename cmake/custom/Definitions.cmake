@@ -33,7 +33,7 @@ if(ENABLE_64BIT_INTEGERS)
    add_definitions(-DVAR_INT64)
 endif()
 
-if(ENABLE_OMP)
+if(ENABLE_OPENMP)
    add_definitions(-DVAR_OMP)
 endif()
 
