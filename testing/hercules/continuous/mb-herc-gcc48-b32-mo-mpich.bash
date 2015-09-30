@@ -3,7 +3,7 @@ bname=`basename "$0"`
 
 source /opt/mpich-3.1.4-gnu-4.8/source.bash
 
-wrk=/home/pett/cdash_testing
+wrk=$1
 lib=tensor_lib_${bname/.bash/}
 
 if [ ! -d $wrk/$lib ]

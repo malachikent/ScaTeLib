@@ -6,7 +6,7 @@ source /opt/pgi/linux86-64/15.7/pgi.sh
 source /opt/pgi/linux86-64/15.7/mpi.sh
 export LD_LIBRARY_PATH=/opt/pgi/15.7/share_objects/lib64:$LD_LIBRARY_PATH
 
-wrk=/home/pett/cdash_testing
+wrk=$1
 lib=tensor_lib_${bname/.bash/}
 if [ ! -d $wrk/$lib ]
 then

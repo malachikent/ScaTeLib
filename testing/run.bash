@@ -13,5 +13,5 @@ fi
 
 for name in $p/*bash
 do
-   bash $name
+   bash $name $3
 done
