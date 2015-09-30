@@ -19,6 +19,3 @@ fi
 cd $bname
 #
 ctest -D Nightly
-#
-cd $wrk
-rm -rf $lib
