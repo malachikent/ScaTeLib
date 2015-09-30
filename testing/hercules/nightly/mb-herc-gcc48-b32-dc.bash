@@ -1,7 +1,8 @@
-bname=`basename "$0"`
+bname=$(basename "$0")
+bname=${bname/.bash/}
 ##########
 wrk=$1
-lib=tensor_lib_${bname/.bash/}
+lib=tensor_lib_$bname
 #
 if [ ! -d $wrk/$lib ]
 then

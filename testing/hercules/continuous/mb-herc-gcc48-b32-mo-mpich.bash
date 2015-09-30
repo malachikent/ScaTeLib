@@ -1,10 +1,11 @@
-bname=`basename "$0"`
+bname=$(basename "$0")
+bname=${bname/.bash/}
 ##########
 
 source /opt/mpich-3.1.4-gnu-4.8/source.bash
 
 wrk=$1
-lib=tensor_lib_${bname/.bash/}
+lib=tensor_lib_$bname
 
 if [ ! -d $wrk/$lib ]
 then

@@ -55,7 +55,7 @@ do
    #if nighly remove the repo from the tmp dir  
    if [[ "$buil" == "nightly" ]]
    then
-      echo rm -rf $tmpd/*"$(basename $name)"*
-      rm -rf $tmpd/*"$(basename $name)"*
+      echo rm -rf $tmpd/*"$(basename ${name/".bash"/})"*
+      rm -rf $tmpd/*"$(basename ${name/".bash"/})"*
    fi
 done
