@@ -7,7 +7,7 @@ source /opt/pgi/linux86-64/15.7/mpi.sh
 export LD_LIBRARY_PATH=/opt/pgi/15.7/share_objects/lib64:$LD_LIBRARY_PATH
 
 wrk=/home/pett/cdash_testing
-lib=tensor_lib_c
+lib=tensor_lib_${bname/.bash/}
 if [ ! -d $wrk/$lib ]
 then
    cd $wrk

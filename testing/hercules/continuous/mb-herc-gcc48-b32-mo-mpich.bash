@@ -4,7 +4,7 @@ bname=`basename "$0"`
 source /opt/mpich-3.1.4-gnu-4.8/source.bash
 
 wrk=/home/pett/cdash_testing
-lib=tensor_lib_c
+lib=tensor_lib_${bname/.bash/}
 
 if [ ! -d $wrk/$lib ]
 then
@@ -19,4 +19,3 @@ then
 fi
 cd $bname
 ctest -D Continuous
-cd $wrk
