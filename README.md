@@ -1,4 +1,4 @@
-# This tensor library
+# ScaTeLib - a scalable tensor library
 
 ## Overview
 

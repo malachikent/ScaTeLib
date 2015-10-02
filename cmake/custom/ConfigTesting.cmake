@@ -13,20 +13,21 @@ set(DART_TESTING_TIMEOUT
    )
 
 
-macro(add_tensor_test _name _labels)
+macro(add_tensor_test _num _name _labels)
    if(ENABLE_MPI)
-      add_test( ${_name} mpirun -n 4 ${PROJECT_BINARY_DIR}/src/TENSOR_LIB.x ${_name})
+      add_test( ${_name} mpirun -n 4 ${PROJECT_BINARY_DIR}/src/TENSOR_LIB.x ${_num})
    else()
-      add_test( ${_name} ${PROJECT_BINARY_DIR}/src/TENSOR_LIB.x ${_name})
+      add_test( ${_name} ${PROJECT_BINARY_DIR}/src/TENSOR_LIB.x ${_num})
    endif()
    if(NOT "${_labels}" STREQUAL "")
       set_tests_properties(${_name} PROPERTIES LABELS "${_labels}")
    endif()
 endmacro()
 
-add_tensor_test(1 "tensor_struct")
-add_tensor_test(2 "tensor_example")
-add_tensor_test(3 "reorderings")
+add_tensor_test(1 "tensor_struct"  "tensor,struct")
+add_tensor_test(2 "tensor_example" "tensor")
+add_tensor_test(3 "reorderings"    "reorder")
+add_tensor_test(4 "new_structs"    "struct")
 
 include(CTest)
 enable_testing()

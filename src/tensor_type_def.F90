@@ -485,7 +485,7 @@ module tensor_type_def_module
      integer :: post_mode(self%mode)
      integer :: tile_dims(self%mode)
      integer :: m
-     print *,"I am in the correct routine, but my butt is not assoc",associated(self%ti)
+
      !identify tile and position in tile and the tile dimensions
      do m = 1, self%mode
 
@@ -746,7 +746,6 @@ module tensor_type_def_module
      deallocate( self%ntiles )
      self%tsize  => null()
      self%ntiles => null()
-
 
      call SweetTensor_free_all(self)
 
