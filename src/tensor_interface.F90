@@ -232,7 +232,7 @@ module tensor_interface_module
      procedure :: set_elm    => tensor_set_element
      procedure :: init_dense => tensor_init_dense_type
      procedure :: init_tiled => tensor_init_tiled_type
-     !procedure init_tiled_distributed => tensor_init_tiled_type
+     procedure :: init_tiled_distributed => tensor_init_tiled_distrubuted_type
      procedure :: free => tensor_free_tf
   end type tensor_new
 
@@ -2393,7 +2393,7 @@ contains
 
   !> \author Patrick Ettenhuber
   !> \date September 2015
-  !> \brief initialization for dense tensors
+  !> \brief initialization for tiled tensors
   subroutine  tensor_init_tiled_type(self,dims,mode,bg)
     implicit none
     !> output  tensor
@@ -2434,6 +2434,53 @@ contains
     end select
 
   end subroutine tensor_init_tiled_type_p
+
+  !> \author Patrick Ettenhuber
+  !> \date September 2015
+  !> \brief initialization for tiled distributed tensors
+  subroutine  tensor_init_tiled_distributed_type(self,dims,mode,bg)
+    implicit none
+    !> output  tensor
+    class(tensor_new) :: self
+    !> nmodes=order of the array, dims=dimensions in each mode
+    integer, intent(in) :: mode
+    integer, intent(in) :: dims(mode)
+    logical, intent(in), optional :: bg 
+
+    call tensor_init_tiled_type_p(self%p,dims,mode,bg=bg)
+
+  end subroutine  tensor_init_tiled_distributed_type
+
+  !> \author Patrick Ettenhuber
+  !> \date September 2015
+  !> \brief initialization for tiled distributed tensors
+  subroutine tensor_init_tiled_type_p(T,dims,mode,bg)
+    implicit none
+    !> output  tensor
+    class(BasicTensor), pointer :: T
+    type(TiledDistributedTensor) :: Temp
+    !> nmodes=order of the array, dims=dimensions in each mode
+    integer, intent(in) :: mode
+    integer, intent(in) :: dims(mode)
+    logical, intent(in), optional :: bg 
+
+    if(associated(T))then
+       call tensor_status_quit("ERROR(tensor_init_tiled_distributed_type): tensor is already initialized",83)
+    endif
+
+    print *,"This should go to lspdm tensor operations, where further developments will be necessary"
+    stop 2
+
+    allocate(T, source = Temp)
+
+    select type(T)
+    class is(TiledDistributedTensor)
+       call TiledDistributedTensor_init_all(T,dims,mode,bg=bg)
+    class default
+       call tensor_status_quit("ERROR(tensor_init_tiled_distributed_type): wrong class",83)
+    end select
+
+  end subroutine tensor_init_tiled_distributed_type_p
 
   subroutine  tensor_free_tf(self)
     implicit none

@@ -249,6 +249,7 @@ module tensor_type_def_module
   type :: tensor_mpi_info
      integer(kind=tensor_mpi_kind), pointer     :: nnod => null()    ! number of nodes at alloc time
      integer(kind=tensor_mpi_kind), pointer     :: comm => null()    ! communicator, that was used for the allocation
+     integer(kind=tensor_mpi_kind), pointer     :: w    => null()    ! a window pointing to %p from BasicTensor 
      integer(kind=tensor_standard_int), pointer :: offset => null()  ! use offset in nodes for the distribution of arrays
      integer(kind=tensor_standard_int), pointer :: access_type       ! type of access to the array
      integer(kind=tensor_standard_int), pointer :: addr(:) => null() ! address of array in persistent array "p_arr" on each compute node
@@ -259,9 +260,9 @@ module tensor_type_def_module
   ! Child to DenseTensor
   ! Is a tensor that is allocated on all of the nodes and should always be in
   ! sync, such that the nodes can use a local portion
-  type, extends(DenseTensor) :: ReplicatedDenseTensor
+  type, extends(DenseTensor) :: DenseReplicatedTensor
      type(tensor_mpi_info) :: mpi
-  end type ReplicatedDenseTensor
+  end type DenseReplicatedTensor
 
   ! The TiledTensor type:
   ! ---------------------
@@ -461,20 +462,6 @@ module tensor_type_def_module
 
   end subroutine DenseTensor_set_element
 
-  subroutine idx_get_tile_and_pos(mode,idx,tdim,tile,pos)
-     implicit none
-     integer, intent(in) :: mode
-     integer, intent(in) :: idx(mode), tdim(mode)
-     integer, intent(out) :: tile(mode)
-     integer, intent(out) :: pos(mode)
-     integer :: m
-     !identify tile and position in tile
-     do m = 1, mode
-        tile(m) =    ( (idx(m)-1) / tdim(m) ) + 1
-        pos(m)  = mod( (idx(m)-1) , tdim(m) ) + 1
-     enddo
-  end subroutine idx_get_tile_and_pos
-
   subroutine TiledTensor_set_element(self,idx,elm)
      implicit none
      class(TiledTensor)  :: self
@@ -530,32 +517,60 @@ module tensor_type_def_module
      !allocate memory space
 #ifdef VAR_MPI
      call tensor_alloc_mem( self%p,self%c,n,bg=bg)
-     allocate(self%w)
-     call tensor_mpi_win_create(self%p,self%w,n,tensor_work_comm) 
+
+
+     select type(self)
+     type is (DenseReplicatedTensor)
+        allocate(self%mpi%w)
+        call tensor_mpi_win_create(self%p,self%mpi%w,n,tensor_work_comm) 
+     type is (TiledReplicatedTensor)
+        allocate(self%mpi%w)
+        call tensor_mpi_win_create(self%p,self%mpi%w,n,tensor_work_comm) 
+     type is (TiledDistributedTensor)
+        allocate(self%mpi%w)
+        call tensor_mpi_win_create(self%p,self%mpi%w,n,tensor_work_comm) 
+     end select
 #else
      call tensor_alloc_mem(self%p,n,bg=bg)
      self%c = c_loc(self%p)
 #endif
 
   end subroutine BasicTensor_init_all
+
   subroutine BasicTensor_free_all(self)
      implicit none
      class(BasicTensor) :: self
 
-     deallocate(self%w)
      deallocate(self%bg_alloc)
 
-     self%w          => null()
      self%bg_alloc   => null()
 
 #ifdef VAR_MPI
-     call tensor_mpi_win_free(self%w)
-     deallocate(self%w)
+
+     select type(self)
+     type is (DenseReplicatedTensor)
+        call tensor_mpi_win_free(self%mpi%w)
+        deallocate(self%mpi%w)
+        self%mpi%w => null()
+     type is (TiledReplicatedTensor)
+        call tensor_mpi_win_free(self%mpi%w)
+        deallocate(self%mpi%w)
+        self%mpi%w => null()
+     type is (TiledDistributedTensor)
+        call tensor_mpi_win_free(self%mpi%w)
+        deallocate(self%mpi%w)
+        self%mpi%w => null()
+     end select
+
      call tensor_free_mem(self%p,self%c)
+
 #else
+
      call tensor_free_mem(self%p)
      self%c = c_null_ptr
+
 #endif
+
   end subroutine BasicTensor_free_all
 
   ! SweetTensor specific routines
