@@ -3621,7 +3621,7 @@ module lspdm_tensor_operations_module
      !begin with counting the number of tiles needed in each mode
      dflt=0
      p_arr%a(addr)%nelms=1
-     call tensor_get_ntpm(p_arr%a(addr)%dims,p_arr%a(addr)%tdim,p_arr%a(addr)%mode,dflt)
+     call get_ntpm(p_arr%a(addr)%dims,p_arr%a(addr)%tdim,p_arr%a(addr)%mode,dflt)
      do i=1,p_arr%a(addr)%mode
         p_arr%a(addr)%nelms = p_arr%a(addr)%nelms * p_arr%a(addr)%dims(i)
      enddo
@@ -3805,7 +3805,7 @@ module lspdm_tensor_operations_module
      enddo
 
      tsizeB = 1
-     call tensor_get_ntpm(B%dims,fBtdim,B%mode,ntpmB)
+     call get_ntpm(B%dims,fBtdim,B%mode,ntpmB)
      do i=1,B%mode
         tsizeB = tsizeB * fBtdim(i)
      enddo

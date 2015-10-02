@@ -1,10 +1,9 @@
 module tensor_mpi_interface_module
 
    use tensor_mpi_binding_module
-   !use tensor_mpi_binding_module
    use tensor_parameters_module
    use tensor_counters_module
-   use tensor_type_def_module
+   use tensor_tile_type_module
 
    !NOTE THAT ONLY MPI_IN_PLACE HAS BEEN IMPLEMENTED FOR THE MPI COLLECTIVES
    public :: tensor_mpi_bcast

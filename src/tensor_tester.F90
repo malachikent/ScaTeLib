@@ -803,48 +803,43 @@ module tensor_tester_module
     integer, parameter :: d2   = 5
     integer, parameter :: d3   = 3
     integer :: i,j,k
+    real(tensor_dp)    :: c
 
+    !Test DenseTensor allocation and element setting
     call T1%init_dense([d1,d2,d3],mode)
-
+    c = 0.0d0
     do k = 1, d3
        do j = 1, d2
           do i = 1,d1
-             call T1%set_elm([i,j,k],0.1E0_tensor_dp)
+             c = c + 1.0d0
+             call T1%set_elm([i,j,k],c)
              if( i==1.and.j==2.and.k==3)then
-                call T1%set_elm([i,j,k],1.0E0_tensor_dp)
+                call T1%set_elm([i,j,k],-1.0d0*c)
              endif
           enddo
        enddo
     enddo
-
-    print *,"Have an element",T1%get_elm([1,2,3]),T1%get_elm([1,2,1])
-    
-
+    print *,"DenseTensor: Have an element",T1%get_elm([1,2,3]),T1%get_elm([1,2,1])
     call T1%free()
 
-    print *,"dense freed"
-
+    !Test TiledTensor allocation and element setting
     call T1%init_tiled([d1,d2,d3],mode)
-
-    print *,"tiled initialized"
     call T1%set_elm([1,1,1],0.1E0_tensor_dp)
-    print *,"set elm"
-    !do k = 1, d3
-    !   do j = 1, d2
-    !      do i = 1,d1
-    !         call T1%set_elm([i,j,k],0.1E0_tensor_dp)
-    !         if( i==1.and.j==2.and.k==3)then
-    !            call T1%set_elm([i,j,k],1.0E0_tensor_dp)
-    !         endif
-    !      enddo
-    !   enddo
-    !enddo
-
-    print *,"Have an element",T1%get_elm([1,2,3]),T1%get_elm([1,2,1])
-
+    c = 0.0d0
+    do k = 1, d3
+       do j = 1, d2
+          do i = 1,d1
+             c = c + 1.0d0
+             call T1%set_elm([i,j,k],c)
+             if( i==1.and.j==2.and.k==3)then
+                call T1%set_elm([i,j,k],-1.0d0*c)
+             endif
+          enddo
+       enddo
+    enddo
+    print *,"TiledTensor: Have an element",T1%get_elm([1,2,3]),T1%get_elm([1,2,1])
     call T1%free()
 
-    print *,"tiled freed"
 
   end subroutine test_tensor_types
 

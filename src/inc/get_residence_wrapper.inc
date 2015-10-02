@@ -8,7 +8,11 @@
 
      globaltilenumber8 = globaltilenumber
 
-     call get_residence_of_tile_basic(arr,globaltilenumber8,rank8,pos8,idx8,widx8)
+     !call get_residence_of_tile_basic(arr,globaltilenumber8,rank8,pos8,idx8,widx8)
+     call get_residence_of_tile_basic(int(arr%nnod,kind=tensor_long_int),&
+        &int(arr%offset,kind=tensor_long_int),&
+        &int(arr%tsize,kind=tensor_long_int),globaltilenumber8,rank8,&
+        &pos8,idx8,widx8)
 
      rank = rank8
      pos  = pos8
