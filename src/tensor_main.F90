@@ -1,7 +1,4 @@
 program tensor_main
-#ifdef VAR_MPI
-   use mpi
-#endif
    use reorder_tester_module
    use tensor_tester_module
    use tensor_interface_module
@@ -16,6 +13,7 @@ program tensor_main
    success     = .false.
    success_all = .false.
    
+   rank = 0
    comm = tensor_comm_null
 #ifdef VAR_MPI
    call mpi_init(ierr)
@@ -32,6 +30,8 @@ program tensor_main
       narg = 1
 
       call get_command_argument(narg, arg)
+      
+      print *,"foo what"
 
       if (len_trim(arg) /= 0)then
 
@@ -49,9 +49,7 @@ program tensor_main
          write (*,*) "You need to give ONE argument"
       endif
 
-      if( success )then
-         print *,"SUCCESS ON MASTER"
-      else 
+      if( .not. success )then
          print *,"FAILURE ON MASTER"
       endif
 
