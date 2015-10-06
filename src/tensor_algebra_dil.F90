@@ -1,7 +1,7 @@
 !This module provides an infrastructure for distributed tensor algebra
 !that avoids loading full tensors into RAM of a single node.
 !AUTHOR: Dmitry I. Lyakh: quant4me@gmail.com, liakhdi@ornl.gov
-!REVISION: 2015/09/24 (started 2014/09/01).
+!REVISION: 2015/10/06 (started 2014/09/01).
 !DISCLAIMER:
 ! This code was developed in support of the INCITE project CHP100
 ! at the National Center for Computational Sciences at
@@ -3771,14 +3771,14 @@
           l=l+1; lb(l)=IND_NUM_START+cspec%lbase(i); ub(l)=lb(l)+cspec%ldims(i)-1; ip(l)=j
           if(.not.arg_loc(1)) then
            sb(l)=larr%tdim(i) !segmented dim
-           mc=mc*sb(l)
+           mc=mc*min(sb(l),cspec%ldims(i))
           else
            if(.not.arg_loc(2)) then
             sb(l)=rarr%tdim(prmn(j,2)) !segmented dim
-            mc=mc*sb(l)
+            mc=mc*min(sb(l),cspec%ldims(i))
            else
             sb(l)=-cspec%ldims(i) !non-segmented dim (mark it negative)
-            mc=mc*MIN_LOC_DIM_EXT
+            mc=mc*min(MIN_LOC_DIM_EXT,cspec%ldims(i))
            endif
           endif
           lcd=lcd*cspec%ldims(i)
@@ -3791,14 +3791,14 @@
           k=k+1; lb(k)=IND_NUM_START+cspec%dbase(i); ub(k)=lb(k)+cspec%ddims(i)-1; ip(k)=j
           if(.not.arg_loc(0)) then
            sb(k)=darr%tdim(i) !segmented dim
-           ml=ml*sb(k)
+           ml=ml*min(sb(k),cspec%ddims(i))
           else
            if(.not.arg_loc(1)) then
             sb(k)=larr%tdim(prmn(cspec%ndims_contr+ip(k),1)) !segmented dim
-            ml=ml*sb(k)
+            ml=ml*min(sb(k),cspec%ddims(i))
            else
             sb(k)=-cspec%ddims(i) !non-segmented dim (mark it negative)
-            ml=ml*MIN_LOC_DIM_EXT
+            ml=ml*min(MIN_LOC_DIM_EXT,cspec%ddims(i))
            endif
           endif
           lld=lld*cspec%ddims(i)
@@ -3806,14 +3806,14 @@
           l=l+1; lb(l)=IND_NUM_START+cspec%dbase(i); ub(l)=lb(l)+cspec%ddims(i)-1; ip(l)=j-cspec%ndims_left
           if(.not.arg_loc(0)) then
            sb(l)=darr%tdim(i) !segmented dim
-           mr=mr*sb(l)
+           mr=mr*min(sb(l),cspec%ddims(i))
           else
            if(.not.arg_loc(2)) then
             sb(l)=rarr%tdim(prmn(cspec%ndims_contr+ip(l),2)) !segmented dim
-            mr=mr*sb(l)
+            mr=mr*min(sb(l),cspec%ddims(i))
            else
             sb(l)=-cspec%ddims(i) !non-segmented dim (mark it negative)
-            mr=mr*MIN_LOC_DIM_EXT
+            mr=mr*min(MIN_LOC_DIM_EXT,cspec%ddims(i))
            endif
           endif
           lrd=lrd*cspec%ddims(i)
@@ -3896,7 +3896,7 @@
          if(lc*ll.gt.max_arg_vol) ll=int(dble(max_arg_vol)/dble(lc))
         endif
         if(DIL_DEBUG) then
-         write(CONS_OUT,'("#DEBUG(tensor_algebra_dil::dil_tens_contr_partition)[",i2,"]: Max Vol/Dims: ",i11,3(1x,i8))')&
+         write(CONS_OUT,'("#DEBUG(tensor_algebra_dil::dil_tens_contr_partition)[",i2,"]: Max Vol/Dims(l,r,c): ",i11,3(1x,i8))')&
          &impir,max_arg_vol,ll,lr,lc !debug
         endif
         if(lc.le.0_INTL.or.ll.le.0_INTL.or.lr.le.0_INTL) then; ierr=11; return; endif
@@ -3930,8 +3930,8 @@
          &(/('l',i=1,cspec%ndims_left)/),(/('r',i=1,cspec%ndims_right)/) !markers
          write(CONS_OUT,'(1x,"#DEBUG(DIL): LB:",64(1x,i6))') lb(1:ni) !index lower bounds
          write(CONS_OUT,'(1x,"#DEBUG(DIL): UB:",64(1x,i6))') ub(1:ni) !index upper bounds
-         write(CONS_OUT,'(1x,"#DEBUG(DIL): SB:",64(1x,i6))') sb(1:ni) !index natural segments (for storage)
-         write(CONS_OUT,'(1x,"#DEBUG(DIL): TS:",64(1x,i6))') ts(1:ni) !index segments for work partitioning
+         write(CONS_OUT,'(1x,"#DEBUG(DIL): NS:",64(1x,i6))') sb(1:ni) !index natural segments (for storage)
+         write(CONS_OUT,'(1x,"#DEBUG(DIL): WS:",64(1x,i6))') ts(1:ni) !index segments for work partitioning
         endif
  !Check segmentation:
         lsm=1_INTL; do i=1,nl; lsm=lsm*ts(i); enddo
