@@ -76,11 +76,6 @@ program tensor_main
       else
          print *,"Test ",job," succeeded!"
       endif
-   else
-      if(.not. success) then
-         print *,"Test ",job," on slave ", rank, " failed!!"
-         stop 1
-      endif
    endif
 
 end program tensor_main
