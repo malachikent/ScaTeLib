@@ -73,17 +73,6 @@ subroutine pdm_tensor_slave()
       call tensor_free_aux(A)
       call tensor_init_replicated(A,intarr1,int(A%mode),AT_MASTER_ACCESS,.false.) 
       call tensor_free_mem(intarr1)
-   CASE(JOB_PRINT_MEM_INFO1)
-      call print_mem_per_node(lspdm_stdout,.false.)
-   CASE(JOB_PRINT_MEM_INFO2)
-      call tensor_get_size_for_comm(comm,MIT1)
-      call tensor_alloc_mem(lintar1,9*MIT1)
-      call tensor_alloc_mem(lintar2,MIT1)
-      lintar1 = 0
-      lintar2 = 0
-      call print_mem_per_node(lspdm_stdout,.false.,lintar1,lintar2)
-      call tensor_free_mem(lintar1)
-      call tensor_free_mem(lintar2)
    CASE(JOB_GET_NRM2_TILED)
       REAL1 = tensor_tiled_pdm_get_nrm2(A)
    CASE(JOB_GET_TILE_SEND)
@@ -435,7 +424,7 @@ subroutine pdm_tensor_slave_tens_class()
       !call tensor_init_tiled_distributed_type_p(A,) 
 
    case default
-        call tensor_status_quit("ERROR(pdm_tensor_slave): Unknown job",37)
+        call tensor_status_quit("ERROR(pdm_tensor_slave_tens_class): Unknown job",37)
    end select
 
    if( associated(A) ) deallocate(A)
@@ -464,6 +453,15 @@ subroutine pdm_tensor_slave_tens_void()
    INTEGER(kind=tensor_mpi_kind) :: comm
    INTEGER      :: JOB
    integer(kind=tensor_mpi_kind), parameter :: master = 0
+   real(tensor_dp),pointer :: realar1(:)
+   integer(kind=tensor_long_int), pointer  :: lintar1(:), lintar2(:)
+   integer, pointer  :: intarr1(:), intarr2(:), intarr3(:), intarr4(:)
+   integer(kind=tensor_mpi_kind)     :: MIT1
+   integer(kind=tensor_long_int)     :: LIN1
+   integer(kind=tensor_standard_int) :: SIN1
+   integer                           :: INT1,       INT2,       INT3,       INT4
+   real(tensor_dp)                   :: REAL1,      REAL2
+   logical                           :: LOG1
 #ifdef VAR_MPI
 
    comm = tensor_work_comm
@@ -472,10 +470,10 @@ subroutine pdm_tensor_slave_tens_void()
 
    select case(JOB)
    case(JOB_GENERIC_C)
-      if(.not. associated(slave_c)) call tensor_status_quit("ERROR(pdm_tensor_slave) slave_c not associated",484)
+      if(.not. associated(slave_c)) call tensor_status_quit("ERROR(pdm_tensor_slave_void) slave_c not associated",484)
       call slave_c(comm)
    case(JOB_GENERIC)
-      if(.not. associated(slave_r)) call tensor_status_quit("ERROR(pdm_tensor_slave) slave_r not associated",484)
+      if(.not. associated(slave_r)) call tensor_status_quit("ERROR(pdm_tensor_slave_void) slave_r not associated",484)
       call slave_r()
    case(JOB_BARRIER)
       call tensor_barrier(.false.)
@@ -483,8 +481,19 @@ subroutine pdm_tensor_slave_tens_void()
 
       !call tensor_init_tiled_distributed_type_p(A,intarr1,intarr2) 
 
+   CASE(JOB_PRINT_MEM_INFO1)
+      call print_mem_per_node(lspdm_stdout,.false.)
+   CASE(JOB_PRINT_MEM_INFO2)
+      call tensor_get_size_for_comm(comm,MIT1)
+      call tensor_alloc_mem(lintar1,9*MIT1)
+      call tensor_alloc_mem(lintar2,MIT1)
+      lintar1 = 0
+      lintar2 = 0
+      call print_mem_per_node(lspdm_stdout,.false.,lintar1,lintar2)
+      call tensor_free_mem(lintar1)
+      call tensor_free_mem(lintar2)
    case default
-        call tensor_status_quit("ERROR(pdm_tensor_slave): Unknown job",37)
+        call tensor_status_quit("ERROR(pdm_tensor_slave_tens_void): Unknown job",37)
    end select
 #endif
 end subroutine pdm_tensor_slave_tens_void
