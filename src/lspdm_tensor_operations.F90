@@ -100,7 +100,7 @@ module lspdm_tensor_operations_module
   type persistent_array
      !> collection of arrays
      type(tensor),pointer :: a(:)
-     type(footyp),pointer :: b(:)
+     !type(footyp),pointer :: b(:)
      !> current address on node
      integer :: curr_addr_on_node  = 1
      !> counter for how many arrays were allocated in the persisten array
@@ -163,7 +163,7 @@ module lspdm_tensor_operations_module
      integer :: i
 
      call tensor_alloc_mem_type(p_arr%a,n_arrays)
-     allocate(p_arr%b(n_arrays))
+     !allocate(p_arr%b(n_arrays))
      call tensor_alloc_mem(p_arr%free_addr_on_node,n_arrays)
 
 
@@ -195,7 +195,7 @@ module lspdm_tensor_operations_module
         end do
 
         call tensor_free_mem_type(p_arr%a)
-        deallocate(p_arr%b)
+        !deallocate(p_arr%b)
 
      endif
 
@@ -414,12 +414,15 @@ module lspdm_tensor_operations_module
         !2-5   = address in slot a-d
         do i = 1, n
            if (TMPI(i) > 0) then
-              T(i)%a => p_arr%b(TMPI(o+i))%a
+              !T(i)%a => p_arr%b(TMPI(o+i))%a
            endif
         enddo
 
         call tensor_free_mem(TMPI)
      endif
+
+     print *,"should not be here!!!!"
+     stop 0
 
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
@@ -6824,13 +6827,16 @@ module lspdm_tensor_operations_module
         call tensor_status_quit("ERROR(tensor_ainit_tiled_distributed_type): tensor is already initialized",83)
      endif
 
+     print *,"should not be here either"
+     stop 0
+
      !Find a free position in the persisitent array.
      p_arr%curr_addr_on_node   = get_free_address(.true.)
      addr                      = p_arr%curr_addr_on_node
      p_arr%arrays_in_use       = p_arr%arrays_in_use + 1
 
      ! allocate and init the tensor
-     allocate(p_arr%b(addr)%a, source = Temp)
+     !allocate(p_arr%b(addr)%a, source = Temp)
 
      !select type(p_arr%b(addr)%a)
      !class is(TiledDistributedTensor)
@@ -6839,8 +6845,8 @@ module lspdm_tensor_operations_module
      !   call tensor_status_quit("ERROR(tensor_ainit_tiled_distributed_type): wrong class",83)
      !end select
 
-     if(access_type == AT_ALL_ACCESS) T => p_arr%b(addr)%a
-     if(access_type == AT_MASTER_ACCESS .and. master) T => p_arr%b(addr)%a
+     !if(access_type == AT_ALL_ACCESS) T => p_arr%b(addr)%a
+     !if(access_type == AT_MASTER_ACCESS .and. master) T => p_arr%b(addr)%a
 
   end subroutine tensor_ainit_tiled_distributed_type_p
 #endif
