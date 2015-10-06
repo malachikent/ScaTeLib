@@ -1,7 +1,4 @@
 program tensor_main
-#ifdef VAR_MPI
-   use mpi
-#endif
    use reorder_tester_module
    use tensor_tester_module
    use tensor_interface_module
@@ -81,7 +78,7 @@ program tensor_main
       endif
    else
       if(.not. success) then
-         print *,"Test ",job," on slave ", rank
+         print *,"Test ",job," on slave ", rank, " failed!!"
          stop 1
       endif
    endif

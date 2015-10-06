@@ -220,6 +220,7 @@ set(COMMON_SOURCES
     ${PROJECT_SOURCE_DIR}/src/get_idx.F90
     ${PROJECT_SOURCE_DIR}/src/lspdm_basic.F90
     ${PROJECT_SOURCE_DIR}/src/lspdm_slave.F90
+    ${PROJECT_SOURCE_DIR}/src/lspdm_slave_jobs.F90
     ${PROJECT_SOURCE_DIR}/src/lspdm_tensor_operations.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_algebra_dil.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_bg_buf.F90
@@ -235,6 +236,8 @@ set(COMMON_SOURCES
     ${PROJECT_SOURCE_DIR}/src/tensor_parameters.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_counters.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_type_def.F90
+    ${PROJECT_SOURCE_DIR}/src/tensor_DenseTensor_type.F90
+    ${PROJECT_SOURCE_DIR}/src/tensor_TiledTensor_type.F90
     )
 
 set(EXE_SOURCES

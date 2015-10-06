@@ -4,16 +4,13 @@
 
 module tensor_interface_module
 
-#ifdef TENSORS_IN_LSDALTON
-  use dec_workarounds_module
-#endif
-
   ! Outside DEC directory
   use tensor_parameters_module
   use tensor_counters_module
   use tensor_type_allocator_module
   use tensor_mpi_interface_module
   use reorder_frontend_module
+  use tensor_DenseTensor_type_module
   use lspdm_tensor_operations_module
 #ifdef DIL_ACTIVE
   use tensor_algebra_dil   !`DIL: Tensor Algebra subroutines and definitions
@@ -228,11 +225,14 @@ module tensor_interface_module
   type :: tensor_new
      class(BasicTensor), pointer :: p => null()
      contains
-     procedure :: get_elm    => tensor_get_element
-     procedure :: set_elm    => tensor_set_element
-     procedure :: init_dense => tensor_init_dense_type
-     procedure :: init_tiled => tensor_init_tiled_type
-     procedure :: init_tiled_distributed => tensor_init_tiled_distrubuted_type
+     procedure :: get_elm                => tensor_get_element
+     procedure :: set_elm                => tensor_set_element
+     procedure :: init_dense             => tensor_init_dense_type
+     procedure :: init_tiled             => tensor_init_tiled_type
+#ifdef VAR_MPI
+     procedure :: ainit_tiled_distributed => tensor_ainit_tiled_distributed_type
+     procedure :: minit_tiled_distributed => tensor_minit_tiled_distributed_type
+#endif
      procedure :: free => tensor_free_tf
   end type tensor_new
 
@@ -267,7 +267,9 @@ module tensor_interface_module
 
 
   interface tensor_add
-     module procedure tensor_add_normal, tensor_add_arr2fullfort,tensor_add_fullfort2arr
+     module procedure tensor_add_normal,&
+                    & tensor_add_arr2fullfort,&
+                    & tensor_add_fullfort2arr
   end interface tensor_add
 
   interface tensor_ainit
@@ -294,12 +296,12 @@ contains
   !              tensor lib
   !       -pdm_slaves_signal: an integer identifyier which is sent to the slaves
   !              when they are supposed to call pdm_tensor_sync
-  subroutine tensor_initialize_interface(comm,mem_ctr,pdm_slaves_signal)
+  subroutine tensor_initialize_interface(comm,mem_ctr,pdm_slaves_signal,st,sv)
      implicit none
      integer(kind=tensor_mpi_kind) :: comm
      !use an external counter for memory counting
      integer(kind=tensor_long_int), target, optional :: mem_ctr
-     integer, intent(in), optional :: pdm_slaves_signal
+     integer, intent(in), optional :: pdm_slaves_signal, st,sv
 
      !Set the communicator
      call tensor_set_comm(comm)
@@ -308,7 +310,7 @@ contains
      if(present(mem_ctr)) call set_external_mem_ctr(mem_ctr)
 
      !Set the slaves signal to go to pdm_tensor_sync
-     if(present(pdm_slaves_signal)) call set_signal_for_slaves(pdm_slaves_signal)
+     if(present(pdm_slaves_signal)) call set_signal_for_slaves(pdm_slaves_signal,st=st,sv=sv)
 
      !Initalize all counters
      call tensor_init_counters()
@@ -2435,52 +2437,41 @@ contains
 
   end subroutine tensor_init_tiled_type_p
 
+#ifdef VAR_MPI
   !> \author Patrick Ettenhuber
   !> \date September 2015
   !> \brief initialization for tiled distributed tensors
-  subroutine  tensor_init_tiled_distributed_type(self,dims,mode,bg)
+  subroutine  tensor_ainit_tiled_distributed_type(self,dims,mode,tdim,bg)
     implicit none
     !> output  tensor
     class(tensor_new) :: self
     !> nmodes=order of the array, dims=dimensions in each mode
     integer, intent(in) :: mode
     integer, intent(in) :: dims(mode)
+    integer, intent(in), optional :: tdim(mode)
     logical, intent(in), optional :: bg 
 
-    call tensor_init_tiled_type_p(self%p,dims,mode,bg=bg)
+    call tensor_ainit_tiled_distributed_type_p(self%p,dims,mode,AT_ALL_ACCESS,tdim=tdim,bg=bg)
 
-  end subroutine  tensor_init_tiled_distributed_type
-
+  end subroutine  tensor_ainit_tiled_distributed_type
   !> \author Patrick Ettenhuber
   !> \date September 2015
   !> \brief initialization for tiled distributed tensors
-  subroutine tensor_init_tiled_type_p(T,dims,mode,bg)
+  subroutine  tensor_minit_tiled_distributed_type(self,dims,mode,tdim,bg)
     implicit none
     !> output  tensor
-    class(BasicTensor), pointer :: T
-    type(TiledDistributedTensor) :: Temp
+    class(tensor_new) :: self
     !> nmodes=order of the array, dims=dimensions in each mode
     integer, intent(in) :: mode
     integer, intent(in) :: dims(mode)
+    integer, intent(in), optional :: tdim(mode)
     logical, intent(in), optional :: bg 
 
-    if(associated(T))then
-       call tensor_status_quit("ERROR(tensor_init_tiled_distributed_type): tensor is already initialized",83)
-    endif
+    call tensor_minit_tiled_distributed_type_p(self%p,dims,mode,tdim=tdim,bg=bg)
 
-    print *,"This should go to lspdm tensor operations, where further developments will be necessary"
-    stop 2
+  end subroutine  tensor_minit_tiled_distributed_type
+#endif
 
-    allocate(T, source = Temp)
-
-    select type(T)
-    class is(TiledDistributedTensor)
-       call TiledDistributedTensor_init_all(T,dims,mode,bg=bg)
-    class default
-       call tensor_status_quit("ERROR(tensor_init_tiled_distributed_type): wrong class",83)
-    end select
-
-  end subroutine tensor_init_tiled_distributed_type_p
 
   subroutine  tensor_free_tf(self)
     implicit none

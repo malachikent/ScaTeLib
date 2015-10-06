@@ -26,6 +26,10 @@ module lspdm_tensor_operations_module
 
   use tensor_basic_module
   use lspdm_basic_module
+  use lspdm_slave_jobs_module
+
+  use tensor_DenseTensor_type_module
+  use tensor_TiledTensor_type_module
 
 
   !INTERFACES
@@ -80,6 +84,10 @@ module lspdm_tensor_operations_module
   !                  &tensor_accumulate_tile_modeidx_nobuff
   !end interface tensor_accumulate_tile_nobuff
 
+  !> persistent array type-def
+  type :: footyp
+     class(BasicTensor), pointer :: a => null()
+  end type footyp
 
   !Persistent array type definition
   !--------------------------------
@@ -92,6 +100,7 @@ module lspdm_tensor_operations_module
   type persistent_array
      !> collection of arrays
      type(tensor),pointer :: a(:)
+     type(footyp),pointer :: b(:)
      !> current address on node
      integer :: curr_addr_on_node  = 1
      !> counter for how many arrays were allocated in the persisten array
@@ -105,26 +114,8 @@ module lspdm_tensor_operations_module
      !> list of n logicals as indicator wheter an adress is free to allocate a
      !new array
      logical,pointer :: free_addr_on_node(:) => null()
-  endtype persistent_array
+  end type persistent_array
 
-  !> persistent array type-def
-  type PersistentDense
-     !> collection of arrays
-     type(DenseTensor),pointer :: a(:)
-     !> current address on node
-     integer :: curr_addr_on_node  = 1
-     !> counter for how many arrays were allocated in the persisten array
-     integer :: arrays_allocated   = 0
-     !> counter for how many arrays were deallocated
-     integer :: arrays_deallocated = 0
-     !> conter for the arrays currently in use
-     integer :: arrays_in_use      = 0
-     !> offset for the first tile allocation to get a better load distribution
-     integer :: new_offset         = 0
-     !> list of n logicals as indicator wheter an adress is free to allocate a
-     !new array
-     logical,pointer :: free_addr_on_node(:) => null()
-  endtype PersistentDense
 
   ! Global communication buffer in this module
   type global_module_buffer
@@ -133,71 +124,23 @@ module lspdm_tensor_operations_module
      logical              :: init = .false.
   end type global_module_buffer
 
-  save
-
-  ! job parameters for pdm jobs
-  integer,parameter :: JOB_GENERIC_C                =  1
-  integer,parameter :: JOB_BARRIER                  =  2
-  integer,parameter :: JOB_FREE_TENSOR_STD          =  3
-  integer,parameter :: JOB_INIT_TENSOR_TILED        =  4
-  integer,parameter :: JOB_FREE_TENSOR_PDM          =  5
-  integer,parameter :: JOB_INIT_TENSOR_REPLICATED   =  6
-  integer,parameter :: JOB_PRINT_MEM_INFO1          =  7
-  integer,parameter :: JOB_PRINT_MEM_INFO2          =  8
-  integer,parameter :: JOB_GET_NRM2_TILED           =  9
-  integer,parameter :: JOB_DATA2TILED_DIST          = 10
-  integer,parameter :: JOB_GET_TILE_SEND            = 11
-  integer,parameter :: JOB_PRINT_TI_NRM             = 12
-  integer,parameter :: JOB_SYNC_REPLICATED          = 13
-  integer,parameter :: JOB_GET_NORM_REPLICATED      = 14
-  integer,parameter :: JOB_PREC_DOUBLES_PAR         = 15
-  integer,parameter :: JOB_DDOT_PAR                 = 16
-  integer,parameter :: JOB_ADD_PAR                  = 17
-  integer,parameter :: JOB_CP_ARR                   = 18
-  integer,parameter :: JOB_TENSOR_ZERO              = 19
-  integer,parameter :: JOB_GET_CC_ENERGY            = 20
-  integer,parameter :: JOB_GET_FRAG_CC_ENERGY       = 21
-  integer,parameter :: JOB_CHANGE_ACCESS_TYPE       = 22
-  integer,parameter :: JOB_TENSOR_SCALE             = 23
-  integer,parameter :: JOB_GENERIC                  = 24
-  integer,parameter :: JOB_GET_MP2_ENERGY           = 25
-  integer,parameter :: JOB_GET_RPA_ENERGY           = 26
-  integer,parameter :: JOB_GET_SOS_ENERGY           = 27
-  integer,parameter :: JOB_TENSOR_CONTRACT_SIMPLE   = 28
-  integer,parameter :: JOB_TENSOR_CONTRACT_BDENSE   = 29
-  integer,parameter :: JOB_TENSOR_EXTRACT_VEOS      = 30
-  integer,parameter :: JOB_TENSOR_EXTRACT_OEOS      = 31
-  integer,parameter :: JOB_TENSOR_EXTRACT_ODECNP    = 32
-  integer,parameter :: JOB_TENSOR_EXTRACT_VDECNP    = 33
-  integer,parameter :: JOB_GET_COMBINEDT1T2_1       = 34
-  integer,parameter :: JOB_GET_COMBINEDT1T2_2       = 35
-  integer,parameter :: JOB_GET_MP2_ST_GUESS         = 36
-  integer,parameter :: JOB_tensor_rand              = 37
-  integer,parameter :: JOB_HMUL_PAR                 = 38
-  integer,parameter :: JOB_DMUL_PAR                 = 39
-  integer,parameter :: JOB_LSPDM_INIT_GLOBAL_BUFFER = 40
-  integer,parameter :: JOB_LSPDM_FREE_GLOBAL_BUFFER = 41
-  integer,parameter :: JOB_SET_TENSOR_SEG_LENGTH    = 42
-  integer,parameter :: JOB_SET_TENSOR_DEBUG_TRUE    = 43
-  integer,parameter :: JOB_SET_TENSOR_ALWAYS_SYNC_TRUE = 44
-  integer,parameter :: JOB_SET_TENSOR_BACKEND_TRUE  = 45
-
   !> definition of the persistent array 
-  type(persistent_array) :: p_arr
+  type(persistent_array), save :: p_arr
 
   !define the buffer
-  type(global_module_buffer) :: gm_buf
+  type(global_module_buffer), save :: gm_buf
+
 
   !> timing and measuring variables
-  real(tensor_dp) :: time_pdm_acc          = 0.0E0_tensor_dp
-  integer(kind=tensor_long_int) :: bytes_transferred_acc = 0
-  integer(kind=tensor_long_int) :: nmsg_acc = 0
-  real(tensor_dp) :: time_pdm_put          = 0.0E0_tensor_dp
-  integer(kind=tensor_long_int) :: bytes_transferred_put = 0
-  integer(kind=tensor_long_int) :: nmsg_put = 0
-  real(tensor_dp) :: time_pdm_get          = 0.0E0_tensor_dp
-  integer(kind=tensor_long_int) :: bytes_transferred_get = 0
-  integer(kind=tensor_long_int) :: nmsg_get = 0
+  real(tensor_dp), save :: time_pdm_acc          = 0.0E0_tensor_dp
+  integer(kind=tensor_long_int), save :: bytes_transferred_acc = 0
+  integer(kind=tensor_long_int), save :: nmsg_acc = 0
+  real(tensor_dp), save :: time_pdm_put          = 0.0E0_tensor_dp
+  integer(kind=tensor_long_int), save :: bytes_transferred_put = 0
+  integer(kind=tensor_long_int), save :: nmsg_put = 0
+  real(tensor_dp), save :: time_pdm_get          = 0.0E0_tensor_dp
+  integer(kind=tensor_long_int), save :: bytes_transferred_get = 0
+  integer(kind=tensor_long_int), save :: nmsg_get = 0
 
 #ifdef VAR_MPI
 #ifdef COMPILER_UNDERSTANDS_FORTRAN_2003
@@ -205,6 +148,10 @@ module lspdm_tensor_operations_module
   procedure(put_acc_tile),pointer :: put_tlong1 
 #endif
 #endif
+
+  interface pdm_tensor_sync
+     module procedure pdm_tensor_sync_old,pdm_tensor_sync_new,pdm_tensor_sync_jobonly
+  end interface pdm_tensor_sync
 
   contains
 
@@ -216,6 +163,7 @@ module lspdm_tensor_operations_module
      integer :: i
 
      call tensor_alloc_mem_type(p_arr%a,n_arrays)
+     allocate(p_arr%b(n_arrays))
      call tensor_alloc_mem(p_arr%free_addr_on_node,n_arrays)
 
 
@@ -247,6 +195,7 @@ module lspdm_tensor_operations_module
         end do
 
         call tensor_free_mem_type(p_arr%a)
+        deallocate(p_arr%b)
 
      endif
 
@@ -303,7 +252,7 @@ module lspdm_tensor_operations_module
            endif
         endif
 
-        if(checked>=p_arr%arrays_in_use) exit LooPAllAllocd
+        if(checked>=p_arr%arrays_in_use) exit LoopAllAllocd
 
      enddo LoopAllAllocd
 
@@ -364,10 +313,13 @@ module lspdm_tensor_operations_module
   end subroutine lspdm_free_global_buffer
 
 
-  subroutine set_signal_for_slaves(signal_idx)
+  subroutine set_signal_for_slaves(signal_idx,st,sv)
      implicit none
      integer, intent(in) :: signal_idx
+     integer, intent(in), optional :: st, sv
      TENSOR_SLAVES_TO_SLAVE_ROUTINE = signal_idx
+     if(present(st)) TENSOR_SLAVES_TO_SLAVE_ROUTINE_T = st
+     if(present(sv)) TENSOR_SLAVES_TO_SLAVE_ROUTINE_V = sv
   end subroutine set_signal_for_slaves
 
   !> \brief main subroutine for the communication of nodes on grid handling 
@@ -375,7 +327,136 @@ module lspdm_tensor_operations_module
   !the given communicator is the "manager"
   !> \author Patrick Ettenhuber
   !> \date May 2012
-  subroutine pdm_tensor_sync(job,a,b,c,d)
+  subroutine pdm_tensor_sync_new(job,T,n)
+     implicit none
+     !> job is input for master and output for slaves, the arguments have to be
+     !in the job paramenters list in top of this file
+     integer                                 :: job, n
+     !> the communicator on which this routine should work
+     !integer(kind=tensor_mpi_kind),intent(in) :: comm
+     !the array(s) to be passed to the slaves for which the operation is
+     !performed
+     type(footyp), pointer :: T(:)
+
+     !> comm 
+     integer,pointer                          :: TMPI(:) => null()
+     integer                                  :: i, o, counter
+     integer(kind=tensor_mpi_kind)            :: sendctr,me,nn, comm
+     integer(kind=tensor_mpi_kind), parameter :: root = 0
+     logical                          :: loc
+#ifdef VAR_MPI
+     comm = tensor_work_comm
+
+     call tensor_get_rank(me)
+     call tensor_get_size(nn)
+
+     loc = .false.
+     if(loc) call tensor_status_quit("ERROR(pdm_tensor_sync): this feature has been deactivated",-1)
+
+     if( me == root) then
+        !**************************************************************************************
+        !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!code for MASTER!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+        !**************************************************************************************
+        !Wake up slaves
+        call tensor_mpi_bcast( TENSOR_SLAVES_TO_SLAVE_ROUTINE_T, me, tensor_work_comm)
+
+        !1     = JOB
+        !2-5   = address in slot a-d
+
+        counter = n+1
+
+        call tensor_mpi_bcast(counter,root,comm)
+
+        call tensor_alloc_mem(TMPI,counter)
+
+        !get comm vector done
+        TMPI    = 0
+        TMPI(1) = job
+        !set the offset for the adresses in TMPI
+        o       = 1
+
+        do sendctr=1,nn-1
+           do i = 1, n
+              !select type(T(i)%a)
+              !type is (DenseReplicatedTensor)
+              !   TMPI(o+i)  = T(i)%a%mpi%addr(sendctr+1)
+              !type is (TiledReplicatedTensor)
+              !   TMPI(o+i)  = T(i)%a%mpi%addr(sendctr+1)
+              !type is (TiledDistributedTensor)
+              !   TMPI(o+i)  = T(i)%a%mpi%addr(sendctr+1)
+              !end select
+           enddo
+
+           call tensor_mpi_sendrecv( TMPI, counter, comm, root, sendctr)
+        enddo
+        !call tensor_mpi_bcast( TMPI, counter, root, comm )
+        call tensor_free_mem(TMPI)
+
+
+     else  
+
+        !**************************************************************************************
+        !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!code for SLAVES!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+        !**************************************************************************************
+        call tensor_mpi_bcast( counter, root, comm )
+        call tensor_alloc_mem( TMPI, counter )
+        call tensor_mpi_sendrecv( TMPI, counter, comm, root, me)
+        !call tensor_mpi_bcast( TMPI, counter, root, comm )
+
+        job = TMPI(1) !slaves needs to know what to do
+        ! set the offset
+        o = 1
+        n = counter - 1
+
+        allocate(T(n))
+
+        !1     = JOB
+        !2-5   = address in slot a-d
+        do i = 1, n
+           if (TMPI(i) > 0) then
+              T(i)%a => p_arr%b(TMPI(o+i))%a
+           endif
+        enddo
+
+        call tensor_free_mem(TMPI)
+     endif
+
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_WORK )
+#endif
+#endif
+  end subroutine pdm_tensor_sync_new
+
+  !> \brief send only job
+  !> \author Patrick Ettenhuber
+  !> \date May 2012
+  subroutine pdm_tensor_sync_jobonly(job)
+     implicit none
+     integer                          :: job
+
+     integer(kind=tensor_mpi_kind)            :: me,nn, comm
+     integer(kind=tensor_mpi_kind), parameter :: root = 0
+     logical                          :: loc
+#ifdef VAR_MPI
+
+     call tensor_get_rank(me)
+     call tensor_get_size(nn)
+
+     if( me == root) then
+        !Wake up slaves
+        call tensor_mpi_bcast( TENSOR_SLAVES_TO_SLAVE_ROUTINE_V, me, tensor_work_comm)
+     endif
+
+     call tensor_mpi_bcast(job,root,tensor_work_comm)
+#endif
+  end subroutine pdm_tensor_sync_jobonly
+
+  !> \brief main subroutine for the communication of nodes on grid handling 
+  !arr structures. this routine assumes, that always the process with rank 0 in
+  !the given communicator is the "manager"
+  !> \author Patrick Ettenhuber
+  !> \date May 2012
+  subroutine pdm_tensor_sync_old(job,a,b,c,d)
      implicit none
      !> job is input for master and output for slaves, the arguments have to be
      !in the job paramenters list in top of this file
@@ -384,7 +465,8 @@ module lspdm_tensor_operations_module
      !integer(kind=tensor_mpi_kind),intent(in) :: comm
      !the array(s) to be passed to the slaves for which the operation is
      !performed
-     type(tensor),optional             :: a,b,c,d
+     type(tensor)                      :: a
+     type(tensor),optional             :: b,c,d
 
      !> comm arrays
      integer,pointer                  :: TMPI(:), dims(:)
@@ -427,9 +509,9 @@ module lspdm_tensor_operations_module
         !9-13  = zero -> bool passed as integer for a-c
         !rest specifies dimensions
         counter = basic
-        if (present(A)) then
+        !if (present(A)) then
            counter     = counter+2*A%mode
-        endif
+        !endif
         if (present(B)) then
            counter     = counter+2*B%mode
         endif
@@ -458,14 +540,14 @@ module lspdm_tensor_operations_module
         !get comm vector done
         TMPI    = 0
         TMPI(1) = job
-        if (present(A)) then
+        !if (present(A)) then
            TMPI(6)                        = A%mode
            if(A%zeros) TMPI(10)           = 1
            TMPI(counter+1:counter+A%mode) = A%dims
            counter = counter + A%mode
            TMPI(counter+1:counter+A%mode) = A%tdim
            counter = counter + A%mode
-        endif
+        !endif
         if (present(B)) then
            TMPI(7)                        = B%mode
            if(B%zeros) TMPI(11)            = 1
@@ -503,7 +585,7 @@ module lspdm_tensor_operations_module
         !if(nn>1.and.present(D).and..not.associated(D%addr_loc))&
         !&call tensor_status_quit("ERROR(pdm_tensor_sync):addr_loc for array D not associated",lspdm_stdout)
         !else
-        if(nn>1.and.present(A))then
+        if(nn>1)then
            if(.not.associated(A%addr_p_arr))&
               &call tensor_status_quit("ERROR(pdm_tensor_sync):addr_p_arr for array A not associated",lspdm_stdout)
         endif
@@ -523,7 +605,7 @@ module lspdm_tensor_operations_module
 
 
         do sendctr=1,nn-1
-           if (present(A)) TMPI(2)  = A%addr_p_arr(sendctr+1)
+           TMPI(2)  = A%addr_p_arr(sendctr+1)
            if (present(B)) TMPI(3)  = B%addr_p_arr(sendctr+1)
            if (present(C)) TMPI(4)  = C%addr_p_arr(sendctr+1)
            if (present(D)) TMPI(5)  = D%addr_p_arr(sendctr+1)
@@ -619,7 +701,7 @@ module lspdm_tensor_operations_module
      call time_start_phase( PHASE_WORK )
 #endif
 #endif
-  end subroutine pdm_tensor_sync
+  end subroutine pdm_tensor_sync_old
 
   !> \author Patrick Ettenhuber
   !> \date December 2012
@@ -3545,11 +3627,8 @@ module lspdm_tensor_operations_module
      call time_start_phase(PHASE_WORK)
 #endif
 
-     call tensor_get_rank(me)
+     call tensor_get_rank(me, master)
      call tensor_get_size(nnod)
-
-     !set the initial values and overwrite them later
-     master = (me==root)
 
      pseudo_dense = .false.
      if(present(ps_d))pseudo_dense=ps_d
@@ -6697,6 +6776,75 @@ module lspdm_tensor_operations_module
      call tensor_mpi_barrier(tensor_work_comm)
 #endif
   end subroutine tensor_barrier
+
+#ifdef VAR_MPI
+
+
+  !> \author Patrick Ettenhuber
+  !> \date September 2015
+  !> \brief initialization for tiled distributed tensors
+  subroutine tensor_minit_tiled_distributed_type_p(T,dims,mode,tdim,bg)
+     implicit none
+     !> output  tensor
+     class(BasicTensor), pointer :: T
+     type(TiledDistributedTensor) :: Temp
+     !> nmodes=order of the array, dims=dimensions in each mode
+     integer, intent(in) :: mode
+     integer, intent(in) :: dims(mode)
+     integer, intent(in), optional :: tdim(mode)
+     logical, intent(in), optional :: bg 
+
+     call pdm_tensor_sync(JOB_INIT_TENSOR_TILED)
+     
+     call tensor_ainit_tiled_distributed_type_p(T,dims,mode,at=AT_MASTER_ACCESS,tdim=tdim,bg=bg)
+
+  end subroutine tensor_minit_tiled_distributed_type_p
+
+  subroutine tensor_ainit_tiled_distributed_type_p(T,dims,mode,at,tdim,bg)
+     implicit none
+     !> output  tensor
+     class(BasicTensor), pointer :: T
+     type(TiledDistributedTensor) :: Temp
+     !> nmodes=order of the array, dims=dimensions in each mode
+     integer, intent(in) :: mode
+     integer, intent(in) :: dims(mode)
+     integer, intent(in), optional :: at
+     integer, intent(in), optional :: tdim(mode)
+     logical, intent(in), optional :: bg 
+     integer :: access_type
+     integer :: me, addr
+     logical :: master
+
+     call tensor_get_rank(me, master)
+
+     access_type=AT_ALL_ACCESS
+     if(present(at)) access_type = at
+
+     if(associated(T))then
+        call tensor_status_quit("ERROR(tensor_ainit_tiled_distributed_type): tensor is already initialized",83)
+     endif
+
+     !Find a free position in the persisitent array.
+     p_arr%curr_addr_on_node   = get_free_address(.true.)
+     addr                      = p_arr%curr_addr_on_node
+     p_arr%arrays_in_use       = p_arr%arrays_in_use + 1
+
+     ! allocate and init the tensor
+     allocate(p_arr%b(addr)%a, source = Temp)
+
+     !select type(p_arr%b(addr)%a)
+     !class is(TiledDistributedTensor)
+     !   call TiledDistributedTensor_init_all(p_arr%a(addr)%b,dims,mode,access_type,address,tdim=tdim,bg=bg)
+     !class default
+     !   call tensor_status_quit("ERROR(tensor_ainit_tiled_distributed_type): wrong class",83)
+     !end select
+
+     if(access_type == AT_ALL_ACCESS) T => p_arr%b(addr)%a
+     if(access_type == AT_MASTER_ACCESS .and. master) T => p_arr%b(addr)%a
+
+  end subroutine tensor_ainit_tiled_distributed_type_p
+#endif
+
 end module lspdm_tensor_operations_module
 
 

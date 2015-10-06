@@ -15,6 +15,7 @@ subroutine pdm_tensor_slave()
    !allowed
    use lspdm_tensor_operations_module
    use tensor_interface_module
+   use lspdm_slave_jobs_module
 
    IMPLICIT NONE
    INTEGER(kind=tensor_mpi_kind) :: comm
@@ -36,13 +37,8 @@ subroutine pdm_tensor_slave()
 #ifdef VAR_MPI
 
    comm = tensor_work_comm
-#ifdef TENSORS_IN_LSDALTON
-   call time_start_phase(PHASE_COMM)
-#endif
+
    call PDM_TENSOR_SYNC(JOB,A,B,C,D) !Job is output
-#ifdef TENSORS_IN_LSDALTON
-   call time_start_phase(PHASE_WORK)
-#endif
 
    SELECT CASE(JOB)
    case(JOB_GENERIC_C)
@@ -382,3 +378,113 @@ subroutine pdm_tensor_slave()
    END SELECT
 #endif
 end subroutine pdm_tensor_slave
+
+subroutine pdm_tensor_slave_tens_class()
+
+   use tensor_parameters_module
+   use tensor_error_handler
+   use tensor_counters_module
+   use tensor_allocator
+#ifdef VAR_MPI
+   use tensor_mpi_interface_module
+#endif
+   use tensor_mpi_operations_module
+
+   !this is a special case since this slave routine is associated with the tensor
+   !structure it is allwed to use lspdm_tensor_operaions, otherwise this is not
+   !allowed
+   use lspdm_tensor_operations_module
+   use lspdm_slave_jobs_module
+   use tensor_interface_module
+
+   IMPLICIT NONE
+   INTEGER(kind=tensor_mpi_kind) :: comm
+   type(footyp), pointer   :: A(:)
+   CHARACTER    :: T(2)
+   INTEGER      :: JOB, n
+   real(tensor_dp),pointer :: realar1(:)
+   integer(kind=tensor_long_int), pointer  :: lintar1(:), lintar2(:)
+   integer, pointer  :: intarr1(:), intarr2(:), intarr3(:), intarr4(:)
+   integer(kind=tensor_mpi_kind)     :: MIT1
+   integer(kind=tensor_long_int)     :: LIN1
+   integer(kind=tensor_standard_int) :: SIN1
+   integer                           :: INT1,       INT2,       INT3,       INT4
+   real(tensor_dp)                   :: REAL1,      REAL2
+   logical                           :: LOG1
+   logical :: loc
+   integer(kind=tensor_mpi_kind), parameter :: master = 0
+   character (4) :: at 
+#ifdef VAR_MPI
+
+   comm = tensor_work_comm
+   A => null()
+   n = 0
+   call PDM_TENSOR_SYNC(JOB,A,n) !Job is output
+
+   select case(JOB)
+   case(JOB_GENERIC_C)
+      if(.not. associated(slave_c)) call tensor_status_quit("ERROR(pdm_tensor_slave) slave_c not associated",484)
+      call slave_c(comm)
+   case(JOB_GENERIC)
+      if(.not. associated(slave_r)) call tensor_status_quit("ERROR(pdm_tensor_slave) slave_r not associated",484)
+      call slave_r()
+   case(JOB_BARRIER)
+      call tensor_barrier(.false.)
+   case(JOB_INIT_TENSOR_TILED)
+
+      !call tensor_init_tiled_distributed_type_p(A,) 
+
+   case default
+        call tensor_status_quit("ERROR(pdm_tensor_slave): Unknown job",37)
+   end select
+
+   if( associated(A) ) deallocate(A)
+#endif
+end subroutine pdm_tensor_slave_tens_class
+
+subroutine pdm_tensor_slave_tens_void()
+
+   use tensor_parameters_module
+   use tensor_error_handler
+   use tensor_counters_module
+   use tensor_allocator
+#ifdef VAR_MPI
+   use tensor_mpi_interface_module
+#endif
+   use tensor_mpi_operations_module
+
+   !this is a special case since this slave routine is associated with the tensor
+   !structure it is allwed to use lspdm_tensor_operaions, otherwise this is not
+   !allowed
+   use lspdm_tensor_operations_module
+   use lspdm_slave_jobs_module
+   use tensor_interface_module
+
+   IMPLICIT NONE
+   INTEGER(kind=tensor_mpi_kind) :: comm
+   INTEGER      :: JOB
+   integer(kind=tensor_mpi_kind), parameter :: master = 0
+#ifdef VAR_MPI
+
+   comm = tensor_work_comm
+
+   call PDM_TENSOR_SYNC(JOB) !Job is output
+
+   select case(JOB)
+   case(JOB_GENERIC_C)
+      if(.not. associated(slave_c)) call tensor_status_quit("ERROR(pdm_tensor_slave) slave_c not associated",484)
+      call slave_c(comm)
+   case(JOB_GENERIC)
+      if(.not. associated(slave_r)) call tensor_status_quit("ERROR(pdm_tensor_slave) slave_r not associated",484)
+      call slave_r()
+   case(JOB_BARRIER)
+      call tensor_barrier(.false.)
+   case(JOB_INIT_TENSOR_TILED)
+
+      !call tensor_init_tiled_distributed_type_p(A,intarr1,intarr2) 
+
+   case default
+        call tensor_status_quit("ERROR(pdm_tensor_slave): Unknown job",37)
+   end select
+#endif
+end subroutine pdm_tensor_slave_tens_void

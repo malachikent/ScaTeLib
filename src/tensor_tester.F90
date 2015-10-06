@@ -4,17 +4,6 @@
 
 module tensor_tester_module
 
-  !use tensor_allocator
-#ifdef VAR_MPI
-#ifdef USE_MPI_MOD_F08
-  use mpi_f08
-#elif defined(USE_MPI_MOD_F90)
-  use mpi
-#else
-  include 'mpif.h'
-#endif
-!ENDIF VAR_MPI
-#endif
   use tensor_parameters_module
   use tensor_basic_module, only: memory_allocate_tensor_dense
   use tensor_type_def_module, only : tile
@@ -29,6 +18,16 @@ module tensor_tester_module
   use tensor_mpi_operations_module, only: tensor_get_rank, tensor_get_size
   use tensor_interface_module
 
+#ifdef VAR_MPI
+#ifdef USE_MPI_MOD_F08
+  use mpi_f08
+#elif defined(USE_MPI_MOD_F90)
+  use mpi
+#else
+  include 'mpif.h'
+#endif
+#endif
+
   !LIST OF TEST JOBS
   integer, parameter :: TESTJOB_OVERALL_STRUCT = 1
   integer, parameter :: TESTJOB_EXAMPLE        = 2
@@ -38,6 +37,8 @@ module tensor_tester_module
   integer, parameter :: MAINTENANCE_JOB_INIT   = 51
   integer, parameter :: MAINTENANCE_JOB_FREE   = 52
   integer, parameter :: MAINTENANCE_JOB_SLAVE  = 53
+  integer, parameter :: MAINTENANCE_JOB_TENS   = 54
+  integer, parameter :: MAINTENANCE_JOB_VOID   = 55
 
   integer, parameter :: TESTJOB_QUIT           = 125
 
@@ -718,6 +719,7 @@ module tensor_tester_module
            call print_norm(c,"NORM(c)",print_=.true.)
            call print_norm(c,norm_test)
            success = success .and. (abs(norm_test-norm_ref)/norm_ref<1.0D-12)
+           print *,'succ',abs(norm_test-norm_ref)/norm_ref
 
            ! Free the result tensor
            call tensor_free(c)
@@ -793,6 +795,7 @@ module tensor_tester_module
         call print_norm(c,"NORM(c)",print_=(rank==0))
         call print_norm(c,norm_test)
         if( rank == 0 ) success = success .and. (abs(norm_test-norm_ref)/norm_ref<1.0D-12)
+        print *,'succ',abs(norm_test-norm_ref)/norm_ref
 
         !Now we free all the pdm tensors
         call tensor_free(a)
@@ -838,6 +841,24 @@ module tensor_tester_module
     integer, parameter :: d3   = 3
     integer :: i,j,k
     real(tensor_dp)    :: c, reference1, reference2, check1, check2
+    integer(kind=tensor_mpi_kind) :: ierr,comm,rank,nnod
+    integer(kind=tensor_mpi_kind), parameter :: root=0
+
+    rank = 0
+    nnod = 1
+    comm = tensor_comm_null
+    success = .true.
+#ifdef VAR_MPI
+    comm = MPI_COMM_WORLD
+    !here mpi_init should be called in a plain program, in this case it happens
+    !outside this subroutine, instead we call the slaves by bcast
+
+    call mpi_comm_rank(comm,rank,ierr)
+    call mpi_comm_size(comm,nnod,ierr)
+    if( rank == 0 )then
+       call mpi_bcast(TESTJOB_NEWTYPES,1_tensor_mpi_kind,MPI_INTEGER,root,MPI_COMM_WORLD,ierr)
+    endif
+#endif
 
     !Test DenseTensor allocation and element setting
     call T1%init_dense([d1,d2,d3],mode)
@@ -884,7 +905,7 @@ module tensor_tester_module
 
 #ifdef VAR_MPI
     !Test TiledReplicatedTensor allocation and element setting
-    call T1%init_tiled_distrubuted([d1,d2,d3],mode)
+    !call T1%ainit_tiled_distributed([d1,d2,d3],mode)
     !call T1%set_elm([1,1,1],0.1E0_tensor_dp)
     !c = 0.0d0
     !do k = 1, d3
@@ -902,7 +923,7 @@ module tensor_tester_module
     !check2  = T1%get_elm([1,2,3])
     !success = success .and. (abs(check1-reference1)<1.0d-12) .and. (abs(check2-reference2)<1.0d-12)
     !print *,"TiledTensor: Have an element",check1,check2
-    call T1%free()
+    !call T1%free()
 #endif
 
   end function test_tensor_types
@@ -919,8 +940,6 @@ module tensor_tester_module
      call tensor_get_size_for_comm(comm,nnod)
 #endif
 
-     success = .false.
-
      select case(nr)
      case(TESTJOB_OVERALL_STRUCT)
         success = test_tensor_struct(6)
@@ -936,6 +955,12 @@ module tensor_tester_module
         success = .true.
      case(MAINTENANCE_JOB_SLAVE)
         call pdm_tensor_slave
+        success = .true.
+     case(MAINTENANCE_JOB_TENS)
+        call pdm_tensor_slave_tens_class
+        success = .true.
+     case(MAINTENANCE_JOB_VOID)
+        call pdm_tensor_slave_tens_void
         success = .true.
      case(MAINTENANCE_JOB_FREE)
         call test_free_tensor(comm)
@@ -970,9 +995,10 @@ module tensor_tester_module
      quit    = .false.
      success = .true.
      do while( .not. quit)
+
         call mpi_bcast(TESTJOB,1_tensor_mpi_kind,MPI_INTEGER,root,comm,ierr)
 
-        print *,"SLAVE GOT JOB",TESTJOB
+        print *,"SLAVE RUNNING TEST",TESTJOB
 
         success = success .and. run_test_nr(TESTJOB,comm,opt_quit=quit)
 
@@ -1003,7 +1029,11 @@ module tensor_tester_module
         call mpi_bcast(MAINTENANCE_JOB_INIT,1_tensor_mpi_kind,MPI_INTEGER,root,comm,ierr)
      endif
 
-     call tensor_initialize_interface(comm,pdm_slaves_signal=MAINTENANCE_JOB_SLAVE,mem_ctr=mem_use)
+     call tensor_initialize_interface(comm,&
+           &pdm_slaves_signal=MAINTENANCE_JOB_SLAVE,&
+           &st=MAINTENANCE_JOB_TENS,&
+           &sv=MAINTENANCE_JOB_VOID,&
+           &mem_ctr=mem_use)
 
      print *,"tensors initialized"
      call mpi_barrier(comm,ierr)
