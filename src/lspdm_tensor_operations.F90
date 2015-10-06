@@ -100,7 +100,7 @@ module lspdm_tensor_operations_module
   type persistent_array
      !> collection of arrays
      type(tensor),pointer :: a(:)
-     !type(footyp),pointer :: b(:)
+     type(footyp),pointer :: b(:)
      !> current address on node
      integer :: curr_addr_on_node  = 1
      !> counter for how many arrays were allocated in the persisten array
@@ -163,7 +163,7 @@ module lspdm_tensor_operations_module
      integer :: i
 
      call tensor_alloc_mem_type(p_arr%a,n_arrays)
-     !allocate(p_arr%b(n_arrays))
+     allocate(p_arr%b(n_arrays))
      call tensor_alloc_mem(p_arr%free_addr_on_node,n_arrays)
 
 
@@ -172,10 +172,6 @@ module lspdm_tensor_operations_module
         call tensor_reset_value_defaults(p_arr%a(i)) 
         call tensor_nullify_pointers(p_arr%a(i)) 
      end do
-
-     !if( lspdm_use_comm_proc ) call tensor_status_quit("ERROR(init_persistent_array)&
-     !& lspdm_use_comm_proc cannot be true at startup",-1)
-     lspdm_use_comm_proc = .false.
 
      !set defaults for comm buffer
      gm_buf%n    = 0
@@ -195,7 +191,7 @@ module lspdm_tensor_operations_module
         end do
 
         call tensor_free_mem_type(p_arr%a)
-        !deallocate(p_arr%b)
+        deallocate(p_arr%b)
 
      endif
 
@@ -203,9 +199,6 @@ module lspdm_tensor_operations_module
         call tensor_free_mem(p_arr%free_addr_on_node)
      endif
 
-     if( lspdm_use_comm_proc ) call tensor_status_quit("ERROR(free_persistent_array) &
-        & lspdm_use_comm_proc has to be disabled at shutdown, otherwise there &
-        & still might be processes running",-1)
   end subroutine free_persistent_array
 
   subroutine new_group_reset_persistent_array
