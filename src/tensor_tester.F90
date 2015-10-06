@@ -719,7 +719,6 @@ module tensor_tester_module
            call print_norm(c,"NORM(c)",print_=.true.)
            call print_norm(c,norm_test)
            success = success .and. (abs(norm_test-norm_ref)/norm_ref<1.0D-12)
-           print *,'succ',abs(norm_test-norm_ref)/norm_ref
 
            ! Free the result tensor
            call tensor_free(c)

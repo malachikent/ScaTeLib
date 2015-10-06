@@ -40,6 +40,13 @@ module get_idx_mod
                      &tensor_get_ntpm4444
   end interface get_ntpm
 
+  interface get_Tsize_m
+     module procedure get_Tsize_mm, get_Tsize_mc
+  end interface get_Tsize_m
+  interface get_Tsize_c
+     module procedure get_Tsize_cm, get_Tsize_cc
+  end interface get_Tsize_c
+
 
   contains
 
@@ -270,11 +277,27 @@ module get_idx_mod
 
   end subroutine get_residence_of_tile_basic
 
-  function get_Tsize_m(tileidx,dims,tdim,mode) result(sze)
+  function get_Tsize_mm(tileidx,dims,tdim,mode) result(sze)
      implicit none
-     integer, intent(in)  :: tileidx,mode,dims(mode),tdim(mode)
      integer :: sze(mode)
-     integer :: j,orig_addr(mode),ntpm(mode)
+     integer, intent(in)  :: mode
+     integer, intent(in)  :: tileidx(mode),dims(mode),tdim(mode)
+     integer :: j
+     !find the size of the tile in each mode
+     do j=1, mode
+        if(((dims(j)-(tileidx(j)-1)*tdim(j))/tdim(j))>=1)then
+           sze(j)=tdim(j)
+        else
+           sze(j)=mod(dims(j),tdim(j))
+        endif
+     enddo
+  end function get_Tsize_mm
+  function get_Tsize_mc(tileidx,dims,tdim,mode) result(sze)
+     implicit none
+     integer :: sze(mode)
+     integer, intent(in)  :: mode
+     integer, intent(in)  :: tileidx,dims(mode),tdim(mode)
+     integer :: j,tidx_mode(mode),ntpm(mode)
      integer(kind=tensor_int) :: dims_long(mode)
      integer(kind=tensor_standard_int) :: tdim_std(mode),ntpm_std(mode)
      integer(kind=tensor_standard_int) :: mode_std
@@ -285,24 +308,25 @@ module get_idx_mod
      call get_ntpm(dims_long,tdim_std,mode_std,ntpm_std)
      ntpm = ntpm_std
      !get the indices of the tile in the modes
-     call get_midx(tileidx,orig_addr,ntpm,mode)
-     !find the size of the tile in each mode
-     do j=1, mode
-        if(((dims(j)-(orig_addr(j)-1)*tdim(j))/tdim(j))>=1)then
-           sze(j)=tdim(j)
-        else
-           sze(j)=mod(dims(j),tdim(j))
-        endif
-     enddo
-  end function get_Tsize_m
+     call get_midx(tileidx,tidx_mode,ntpm,mode)
+     !get the size per mode
+     sze = get_Tsize_mm(tidx_mode,dims,tdim,mode)
+  end function get_Tsize_mc
 
-  function get_Tsize_c(tileidx,dims,tdim,mode) result(sze)
+  function get_Tsize_cc(tileidx,dims,tdim,mode) result(sze)
      implicit none
      integer :: sze
-     integer,intent(in) :: tileidx,mode,dims(mode),tdim(mode)
-     integer :: sze_mode(mode)
-     sze = product(get_Tsize_m(tileidx,dims,tdim,mode))
-  end function get_Tsize_c
+     integer, intent(in) :: mode
+     integer,intent(in) :: tileidx,dims(mode),tdim(mode)
+     sze = product(get_Tsize_mc(tileidx,dims,tdim,mode))
+  end function get_Tsize_cc
+  function get_Tsize_cm(tileidx,dims,tdim,mode) result(sze)
+     implicit none
+     integer :: sze
+     integer, intent(in) :: mode
+     integer, intent(in) :: tileidx(mode),dims(mode),tdim(mode)
+     sze = product(get_Tsize_mm(tileidx,dims,tdim,mode))
+  end function get_Tsize_cm
 
 end module get_idx_mod
 

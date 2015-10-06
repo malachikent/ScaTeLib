@@ -10,6 +10,7 @@ module tensor_TiledTensor_type_module
   use tensor_mpi_interface_module
   use tensor_mpi_operations_module
   use tensor_type_def_module
+  !use lspdm_basic_module
 
   ! The TiledTensor type:
   ! ---------------------

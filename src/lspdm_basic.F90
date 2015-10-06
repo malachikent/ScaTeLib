@@ -5,7 +5,6 @@
 !> \date April 2013
 module lspdm_basic_module
 
-  use get_idx_mod
   use tensor_parameters_module
   use tensor_counters_module
   use tensor_allocator
@@ -67,163 +66,137 @@ module lspdm_basic_module
                     & get_residence_of_tile88888
   end interface get_residence_of_tile
 
+  interface tensor_get_ntpm
+     module procedure tensor_get_ntpm8888,&
+                     &tensor_get_ntpm8488,&
+                     &tensor_get_ntpm4444
+  end interface tensor_get_ntpm
 
 
   contains
 
-
-
   !> \author Patrick Ettenhuber
-  subroutine get_tileinfo_nels4_fromarr8mode(nels,arr,orig_addr)
+  !> Purpose: Simple interfaces for the calculation of the size of a tile given by its global 
+  !>          index or the indices for each mode, the result is the number of elements in the tile
+  subroutine get_tileinfo_nels4_fromarr8mode(nels,arr,tidx)
      implicit none
      type(tensor),intent(in)                   :: arr
-     integer(kind=tensor_long_int), intent(in) :: orig_addr(arr%mode)
+     integer(kind=tensor_long_int), intent(in) :: tidx(arr%mode)
      integer(kind=tensor_standard_int)         :: nels
-     integer :: tnr
-     tnr = get_cidx(orig_addr,arr%dims,arr%mode)
-     call get_tile_dim(nels,arr,tnr)
+     nels = get_Tsize_c(int(tidx),int(arr%dims),int(arr%tdim),int(arr%mode))
   end subroutine get_tileinfo_nels4_fromarr8mode
-  subroutine get_tileinfo_nels8_fromarr8mode(nels,arr,orig_addr)
+  subroutine get_tileinfo_nels8_fromarr8mode(nels,arr,tidx)
      implicit none
      type(tensor),intent(in)                   :: arr
-     integer(kind=tensor_long_int), intent(in) :: orig_addr(arr%mode)
-     integer(kind=tensor_long_int)             :: nels
-     integer :: tnr
-     tnr = get_cidx(orig_addr,arr%dims,arr%mode)
-     call get_tile_dim(nels,arr,tnr)
+     integer(kind=tensor_long_int), intent(in) :: tidx(arr%mode)
+     integer(kind=tensor_long_int)         :: nels
+     nels = get_Tsize_c(int(tidx),int(arr%dims),int(arr%tdim),int(arr%mode))
   end subroutine get_tileinfo_nels8_fromarr8mode
-  !> \author Patrick Ettenhuber
-  subroutine get_tileinfo_nels8_fromarr4mode(nels,arr,orig_addr)
+  subroutine get_tileinfo_nels8_fromarr4mode(nels,arr,tidx)
      implicit none
-     type(tensor),intent(in)                       :: arr
-     integer(kind=tensor_standard_int), intent(in) :: orig_addr(arr%mode)
-     integer(kind=tensor_long_int)                 :: nels
-     integer :: tnr
-     tnr = get_cidx(orig_addr,arr%dims,arr%mode)
-     call get_tile_dim(nels,arr,tnr)
+     type(tensor),intent(in)                   :: arr
+     integer(kind=tensor_standard_int), intent(in) :: tidx(arr%mode)
+     integer(kind=tensor_long_int)         :: nels
+     nels = get_Tsize_c(int(tidx),int(arr%dims),int(arr%tdim),int(arr%mode))
   end subroutine get_tileinfo_nels8_fromarr4mode
-  subroutine get_tileinfo_nels4_fromarr4mode(nels,arr,orig_addr)
+  subroutine get_tileinfo_nels4_fromarr4mode(nels,arr,tidx)
      implicit none
      type(tensor),intent(in)                       :: arr
-     integer(kind=tensor_standard_int), intent(in) :: orig_addr(arr%mode)
+     integer(kind=tensor_standard_int), intent(in) :: tidx(arr%mode)
      integer(kind=tensor_standard_int)             :: nels
-     integer :: tnr
-     tnr = get_cidx(orig_addr,arr%dims,arr%mode)
-     call get_tile_dim(nels,arr,tnr)
+     nels = get_Tsize_c(int(tidx),int(arr%dims),int(arr%tdim),int(arr%mode))
   end subroutine get_tileinfo_nels4_fromarr4mode
-
-  !> \brief this function returns the number of elements of a tile where the tile index is
-  ! a global tile index
-  !> \author Patrick Ettenhuber
-  subroutine get_tileinfo_nels_fromarr88(nels,arr,tnumber)
+  subroutine get_tileinfo_nels_fromarr88(nels,arr,tidx)
      implicit none
      type(tensor),intent(in)                   :: arr
-     integer(kind=tensor_long_int), intent(in) :: tnumber
+     integer(kind=tensor_long_int), intent(in) :: tidx
      integer(kind=tensor_long_int)             :: nels
-     integer :: tnr, dims(arr%mode), tdim(arr%mode), mode
-     tnr  = tnumber
-     dims = arr%dims
-     tdim = arr%tdim
-     mode = arr%mode
-
-     nels = get_Tsize_c(tnr,dims,tdim,mode)
+     nels = get_Tsize_c(int(tidx),int(arr%dims),int(arr%tdim),int(arr%mode))
   end subroutine get_tileinfo_nels_fromarr88
-  subroutine get_tileinfo_nels_fromarr84(nels,arr,tnumber)
-     implicit none
-     type(tensor),intent(in)                       :: arr
-     integer(kind=tensor_standard_int), intent(in) :: tnumber
-     integer(kind=tensor_long_int)                 :: nels
-     integer :: tnr, dims(arr%mode), tdim(arr%mode), mode
-     tnr  = tnumber
-     dims = arr%dims
-     tdim = arr%tdim
-     mode = arr%mode
-
-     nels = get_Tsize_c(tnr,dims,tdim,mode)
-  end subroutine get_tileinfo_nels_fromarr84
-  subroutine get_tileinfo_nels_fromarr48(nels,arr,tnumber)
+  subroutine get_tileinfo_nels_fromarr84(nels,arr,tidx)
      implicit none
      type(tensor),intent(in)                   :: arr
-     integer(kind=tensor_long_int), intent(in) :: tnumber
-     integer(kind=tensor_standard_int)         :: nels
-     integer :: tnr, dims(arr%mode), tdim(arr%mode), mode
-     tnr  = tnumber
-     dims = arr%dims
-     tdim = arr%tdim
-     mode = arr%mode
-
-     nels = get_Tsize_c(tnr,dims,tdim,mode)
-  end subroutine get_tileinfo_nels_fromarr48
-  subroutine get_tileinfo_nels_fromarr44(nels,arr,tnumber)
+     integer(kind=tensor_standard_int), intent(in) :: tidx
+     integer(kind=tensor_long_int)             :: nels
+     nels = get_Tsize_c(int(tidx),int(arr%dims),int(arr%tdim),int(arr%mode))
+  end subroutine get_tileinfo_nels_fromarr84
+  subroutine get_tileinfo_nels_fromarr48(nels,arr,tidx)
      implicit none
-     type(tensor),intent(in)                        :: arr
-     integer(kind=tensor_standard_int), intent(in)  :: tnumber
-     integer(kind=tensor_standard_int), intent(out) :: nels
-     integer :: tnr, dims(arr%mode), tdim(arr%mode), mode
-     tnr  = tnumber
-     dims = arr%dims
-     tdim = arr%tdim
-     mode = arr%mode
-
-     nels = get_Tsize_c(tnr,dims,tdim,mode)
+     type(tensor),intent(in)                   :: arr
+     integer(kind=tensor_long_int), intent(in) :: tidx
+     integer(kind=tensor_standard_int)         :: nels
+     nels = get_Tsize_c(int(tidx),int(arr%dims),int(arr%tdim),int(arr%mode))
+  end subroutine get_tileinfo_nels_fromarr48
+  subroutine get_tileinfo_nels_fromarr44(nels,arr,tidx)
+     implicit none
+     type(tensor),intent(in)                   :: arr
+     integer(kind=tensor_standard_int), intent(in) :: tidx
+     integer(kind=tensor_standard_int)         :: nels
+     nels = get_Tsize_c(int(tidx),int(arr%dims),int(arr%tdim),int(arr%mode))
   end subroutine get_tileinfo_nels_fromarr44
 
 
-  subroutine get_tileinfo_nelspermode_fromarr8(nels,arr,tnumber)
+  !> \author Patrick Ettenhuber
+  !> Purpose: Simple interfaces for the calculation of the size of a tile given by its global 
+  !>          index or the indices for each mode, the result is the number of elements in each
+  !>          mode of a tile
+  subroutine get_tileinfo_nelspermode_fromarr8(nels,arr,tidx)
      implicit none
      type(tensor),intent(in)                   :: arr
-     integer(kind=tensor_long_int), intent(in) :: tnumber
-     integer                                   :: nels(arr%mode)
-     integer :: tnr, dims(arr%mode), tdim(arr%mode), mode
-     tnr  = tnumber
-     dims = arr%dims
-     tdim = arr%tdim
-     mode = arr%mode
-
-     nels = get_Tsize_m(tnr,dims,tdim,mode)
+     integer, intent(out)                      :: nels(arr%mode)
+     integer(kind=tensor_long_int), intent(in) :: tidx
+     nels = get_Tsize_m(int(tidx),int(arr%dims),int(arr%tdim),int(arr%mode))
   end subroutine get_tileinfo_nelspermode_fromarr8
-
-  subroutine get_tileinfo_nelspermode_fromarr4mode(nels,arr,orig_addr)
+  subroutine get_tileinfo_nelspermode_fromarr4mode(nels,arr,tidx)
      implicit none
-     type(tensor),intent(in)                       :: arr
-     integer(kind=tensor_standard_int), intent(in) :: orig_addr(arr%mode)
-     integer                                       :: nels(arr%mode)
-     integer :: tnr, dims(arr%mode), tdim(arr%mode), mode
-     dims = arr%dims
-     tdim = arr%tdim
-     mode = arr%mode
-
-     tnr  = get_cidx(orig_addr,tdim,mode)
-     nels = get_Tsize_m(tnr,dims,tdim,mode)
+     type(tensor),intent(in) :: arr
+     integer, intent(out)    :: nels(arr%mode)
+     integer(kind=tensor_standard_int), intent(in) :: tidx(arr%mode)
+     nels = get_Tsize_m(int(tidx),int(arr%dims),int(arr%tdim),int(arr%mode))
   end subroutine get_tileinfo_nelspermode_fromarr4mode
-  subroutine get_tileinfo_nelspermode_fromarr8mode(nels,arr,orig_addr)
+  subroutine get_tileinfo_nelspermode_fromarr8mode(nels,arr,tidx)
      implicit none
-     type(tensor),intent(in)                   :: arr
-     integer(kind=tensor_long_int), intent(in) :: orig_addr(arr%mode)
-     integer                                   :: nels(arr%mode)
-     integer :: tnr, dims(arr%mode), tdim(arr%mode), mode
-     dims = arr%dims
-     tdim = arr%tdim
-     mode = arr%mode
-
-     tnr  = get_cidx(orig_addr,tdim,mode)
-     nels = get_Tsize_m(tnr,dims,tdim,mode)
+     type(tensor),intent(in) :: arr
+     integer, intent(out)    :: nels(arr%mode)
+     integer(kind=tensor_long_int), intent(in) :: tidx(arr%mode)
+     nels = get_Tsize_m(int(tidx),int(arr%dims),int(arr%tdim),int(arr%mode))
   end subroutine get_tileinfo_nelspermode_fromarr8mode
-  subroutine get_tileinfo_nelspermode_fromarr4(nels,arr,tnumber)
+  subroutine get_tileinfo_nelspermode_fromarr4(nels,arr,tidx)
      implicit none
-     type(tensor),intent(in)                       :: arr
-     integer(kind=tensor_standard_int), intent(in) :: tnumber
-     integer                                       :: nels(arr%mode)
-     integer :: tnr, dims(arr%mode), tdim(arr%mode), mode
-     tnr  = tnumber
-     dims = arr%dims
-     tdim = arr%tdim
-     mode = arr%mode
-
-     nels = get_Tsize_m(tnr,dims,tdim,mode)
+     type(tensor),intent(in) :: arr
+     integer, intent(out)    :: nels(arr%mode)
+     integer(kind=tensor_standard_int), intent(in) :: tidx
+     nels = get_Tsize_m(int(tidx),int(arr%dims),int(arr%tdim),int(arr%mode))
   end subroutine get_tileinfo_nelspermode_fromarr4
 
 
+  subroutine tensor_get_ntpm8888(dims,tdim,mode,ntpm,ntiles)
+     implicit none
+     integer(kind=tensor_long_int), intent(in)  :: mode
+     integer(kind=tensor_long_int), intent(out) :: ntpm(mode)
+     integer(kind=tensor_int),     intent(in)  :: dims(mode)
+     integer(kind=tensor_long_int), intent(in)  :: tdim(mode)
+     integer(kind=tensor_long_int), optional, intent(out) :: ntiles
+     include "get_ntpm.inc"
+  end subroutine tensor_get_ntpm8888
+  subroutine tensor_get_ntpm8488(dims,tdim,mode,ntpm,ntiles)
+     implicit none
+     integer(kind=tensor_long_int), intent(in)  :: mode
+     integer(kind=tensor_long_int), intent(out) :: ntpm(mode)
+     integer(kind=tensor_int),     intent(in)  :: dims(mode)
+     integer(kind=tensor_standard_int), intent(in)  :: tdim(mode)
+     integer(kind=tensor_long_int), optional, intent(out) :: ntiles
+     include "get_ntpm.inc"
+  end subroutine tensor_get_ntpm8488
+  subroutine tensor_get_ntpm4444(dims,tdim,mode,ntpm,ntiles)
+     implicit none
+     integer(kind=tensor_standard_int), intent(in)  :: mode
+     integer(kind=tensor_standard_int), intent(out) :: ntpm(mode)
+     integer(kind=tensor_int),     intent(in)  :: dims(mode)
+     integer(kind=tensor_standard_int), intent(in)  :: tdim(mode)
+     integer(kind=tensor_standard_int), optional, intent(out) :: ntiles
+     include "get_ntpm.inc"
+  end subroutine tensor_get_ntpm4444
 
   subroutine memory_deallocate_window(arr)
      implicit none
