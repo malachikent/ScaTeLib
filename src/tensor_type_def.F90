@@ -100,6 +100,14 @@ module tensor_type_def_module
   end type BasicTensor
 
 
+  ! The BasicWorkingTypeTensor:
+  ! ---------------------------
+  ! This tensor class will constitute the base class for the user interface tensors
+  type :: BasicWorkingTypeTensor
+     class(BasicTensor), pointer :: p => null()
+  end type BasicWorkingTypeTensor
+
+
   ! The SweetTensor type:
   ! ---------------------
   ! Child to BasicTensor
@@ -120,6 +128,23 @@ module tensor_type_def_module
      procedure(SweetTensor_set_element), deferred :: set_elm  
      procedure :: free => SweetTensor_free_all
   end type SweetTensor
+
+  abstract interface
+     function SweetTensor_get_element(self,idx) result(elm)
+        import SweetTensor, tensor_dp
+        implicit none
+        class(SweetTensor)  :: self
+        integer, intent(in) :: idx(self%mode)
+        real(tensor_dp)     :: elm
+     end function SweetTensor_get_element
+     subroutine SweetTensor_set_element(self,idx,elm)
+        import SweetTensor, tensor_dp
+        implicit none
+        class(SweetTensor)  :: self
+        integer, intent(in) :: idx(self%mode)
+        real(tensor_dp),intent(in) :: elm
+     end subroutine SweetTensor_set_element
+  end interface
 
   ! The MultiTensor type:
   ! ---------------------
@@ -162,22 +187,35 @@ module tensor_type_def_module
   end type DistributedMultiTensor
 
 
-  abstract interface
-     function SweetTensor_get_element(self,idx) result(elm)
-        import SweetTensor, tensor_dp
-        implicit none
-        class(SweetTensor)  :: self
-        integer, intent(in) :: idx(self%mode)
-        real(tensor_dp)     :: elm
-     end function SweetTensor_get_element
-     subroutine SweetTensor_set_element(self,idx,elm)
-        import SweetTensor, tensor_dp
-        implicit none
-        class(SweetTensor)  :: self
-        integer, intent(in) :: idx(self%mode)
-        real(tensor_dp),intent(in) :: elm
-     end subroutine SweetTensor_set_element
-  end interface
+  !Persistent array type definition
+  !--------------------------------
+  !> \brief the persistent array is a collection of n=500 arrays on each node
+  !with some additional information. Here the storage fort tiled distributed and
+  !replicated arrays is allocated, if 500  is not enough, please change here
+  !> amount of arrays which are storable in the persistent array
+  integer, parameter :: n_arrays = 500
+  !> persistent array type-def
+  type persistent_array
+     !> collection of arrays
+     type(tensor),pointer :: a(:)
+     type(BasicWorkingTypeTensor),pointer :: b(:)
+     !> current address on node
+     integer :: curr_addr_on_node  = 1
+     !> counter for how many arrays were allocated in the persisten array
+     integer :: arrays_allocated   = 0
+     !> counter for how many arrays were deallocated
+     integer :: arrays_deallocated = 0
+     !> conter for the arrays currently in use
+     integer :: arrays_in_use      = 0
+     !> offset for the first tile allocation to get a better load distribution
+     integer :: new_offset         = 0
+     !> list of n logicals as indicator wheter an adress is free to allocate a
+     !new array
+     logical,pointer :: free_addr_on_node(:) => null()
+  end type persistent_array
+
+  !> definition of the persistent array 
+  type(persistent_array), save :: p_arr
 
   contains
 

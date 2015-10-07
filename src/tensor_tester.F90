@@ -904,7 +904,7 @@ module tensor_tester_module
 
 #ifdef VAR_MPI
     !Test TiledReplicatedTensor allocation and element setting
-    !call T1%ainit_tiled_distributed([d1,d2,d3],mode)
+    call T1%ainit_tiled_distributed([d1,d2,d3],mode)
     !call T1%set_elm([1,1,1],0.1E0_tensor_dp)
     !c = 0.0d0
     !do k = 1, d3
@@ -922,7 +922,7 @@ module tensor_tester_module
     !check2  = T1%get_elm([1,2,3])
     !success = success .and. (abs(check1-reference1)<1.0d-12) .and. (abs(check2-reference2)<1.0d-12)
     !print *,"TiledTensor: Have an element",check1,check2
-    !call T1%free()
+    call T1%free()
 #endif
 
   end function test_tensor_types

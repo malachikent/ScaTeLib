@@ -388,7 +388,7 @@ subroutine pdm_tensor_slave_tens_class()
 
    IMPLICIT NONE
    INTEGER(kind=tensor_mpi_kind) :: comm
-   type(footyp), pointer   :: A(:)
+   type(BasicWorkingTypeTensor), pointer   :: A(:)
    CHARACTER    :: T(2)
    INTEGER      :: JOB, n
    real(tensor_dp),pointer :: realar1(:)

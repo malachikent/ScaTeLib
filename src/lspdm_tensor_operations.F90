@@ -64,57 +64,19 @@ module lspdm_tensor_operations_module
 
 #ifdef COMPILER_UNDERSTANDS_FORTRAN_2003
   abstract interface
-  subroutine put_acc_tile(arr,globtilenr,fort,nelms,lock_set,flush_it,req)
-     use tensor_parameters_module
-     import
-     implicit none
-     type(tensor),intent(in) :: arr
-     integer(kind=tensor_long_int),intent(in) :: globtilenr
-     integer(kind=tensor_long_int),intent(in) :: nelms
-     real(tensor_dp),intent(inout) :: fort(nelms)
-     logical, optional, intent(in) :: lock_set,flush_it
-     integer(kind=tensor_mpi_kind),intent(inout), optional :: req
-  end subroutine put_acc_tile
+     subroutine put_acc_tile(arr,globtilenr,fort,nelms,lock_set,flush_it,req)
+        import tensor, tensor_long_int, tensor_dp, tensor_mpi_kind
+        implicit none
+        type(tensor),intent(in) :: arr
+        integer(kind=tensor_long_int),intent(in) :: globtilenr
+        integer(kind=tensor_long_int),intent(in) :: nelms
+        real(tensor_dp),intent(inout) :: fort(nelms)
+        logical, optional, intent(in) :: lock_set,flush_it
+        integer(kind=tensor_mpi_kind),intent(inout), optional :: req
+     end subroutine put_acc_tile
   end interface
 #endif
 
-  !interface tensor_accumulate_tile_nobuff
-  !  module procedure tensor_accumulate_tile_combidx4_nobuff,&
-  !                  &tensor_accumulate_tile_combidx8_nobuff,&
-  !                  &tensor_accumulate_tile_modeidx_nobuff
-  !end interface tensor_accumulate_tile_nobuff
-
-  !> persistent array type-def
-  type :: footyp
-     class(BasicTensor), pointer :: a => null()
-  end type footyp
-
-  !Persistent array type definition
-  !--------------------------------
-  !> \brief the persistent array is a collection of n=500 arrays on each node
-  !with some additional information. Here the storage fort tiled distributed and
-  !replicated arrays is allocated, if 500  is not enough, please change here
-  !> amount of arrays which are storable in the persistent array
-  integer, parameter :: n_arrays = 500
-  !> persistent array type-def
-  type persistent_array
-     !> collection of arrays
-     type(tensor),pointer :: a(:)
-     type(footyp),pointer :: b(:)
-     !> current address on node
-     integer :: curr_addr_on_node  = 1
-     !> counter for how many arrays were allocated in the persisten array
-     integer :: arrays_allocated   = 0
-     !> counter for how many arrays were deallocated
-     integer :: arrays_deallocated = 0
-     !> conter for the arrays currently in use
-     integer :: arrays_in_use      = 0
-     !> offset for the first tile allocation to get a better load distribution
-     integer :: new_offset         = 0
-     !> list of n logicals as indicator wheter an adress is free to allocate a
-     !new array
-     logical,pointer :: free_addr_on_node(:) => null()
-  end type persistent_array
 
 
   ! Global communication buffer in this module
@@ -124,8 +86,6 @@ module lspdm_tensor_operations_module
      logical              :: init = .false.
   end type global_module_buffer
 
-  !> definition of the persistent array 
-  type(persistent_array), save :: p_arr
 
   !define the buffer
   type(global_module_buffer), save :: gm_buf
@@ -329,7 +289,7 @@ module lspdm_tensor_operations_module
      !integer(kind=tensor_mpi_kind),intent(in) :: comm
      !the array(s) to be passed to the slaves for which the operation is
      !performed
-     type(footyp), pointer :: T(:)
+     type(BasicWorkingTypeTensor), pointer :: T(:)
 
      !> comm 
      integer,pointer                          :: TMPI(:) => null()
@@ -5859,7 +5819,6 @@ module lspdm_tensor_operations_module
   call time_start_phase( PHASE_WORK )
 #endif
   end subroutine tensor_free_pdm
-
   subroutine get_distribution_info(arr,force_offset)
      implicit none
      type(tensor),intent(inout) :: arr
@@ -6820,27 +6779,38 @@ module lspdm_tensor_operations_module
         call tensor_status_quit("ERROR(tensor_ainit_tiled_distributed_type): tensor is already initialized",83)
      endif
 
-     print *,"should not be here either"
-     stop 0
-
      !Find a free position in the persisitent array.
      p_arr%curr_addr_on_node   = get_free_address(.true.)
      addr                      = p_arr%curr_addr_on_node
      p_arr%arrays_in_use       = p_arr%arrays_in_use + 1
 
+     print *,"found address", addr
      ! allocate and init the tensor
-     !allocate(p_arr%b(addr)%a, source = Temp)
+     allocate(p_arr%b(addr)%p, source = Temp)
+     !This call is a workaround for an incomprehensible compiler bug, in principle there should not be a call!!
+     call tensor_ainit_tiled_distributed_type_pp(p_arr%b(addr)%p,dims,mode,at,addr,tdim=tdim,bg=bg)
 
-     !select type(p_arr%b(addr)%a)
-     !class is(TiledDistributedTensor)
-     !   call TiledDistributedTensor_init_all(p_arr%a(addr)%b,dims,mode,access_type,address,tdim=tdim,bg=bg)
-     !class default
-     !   call tensor_status_quit("ERROR(tensor_ainit_tiled_distributed_type): wrong class",83)
-     !end select
+     if(access_type == AT_ALL_ACCESS) T => p_arr%b(addr)%p
+     if(access_type == AT_MASTER_ACCESS .and. master) T => p_arr%b(addr)%p
 
-     !if(access_type == AT_ALL_ACCESS) T => p_arr%b(addr)%a
-     !if(access_type == AT_MASTER_ACCESS .and. master) T => p_arr%b(addr)%a
-
+     contains
+        subroutine tensor_ainit_tiled_distributed_type_pp(T,dims,mode,at,addr,tdim,bg)
+           implicit none
+           !> output  tensor
+           class(BasicTensor), pointer :: T
+           !> nmodes=order of the array, dims=dimensions in each mode
+           integer, intent(in) :: mode
+           integer, intent(in) :: dims(mode)
+           integer, intent(in) :: at, addr
+           integer, intent(in), optional :: tdim(mode)
+           logical, intent(in), optional :: bg 
+           select type(T)
+           class is(TiledDistributedTensor)
+              call TiledDistributedTensor_init_all(T,dims,mode,at,addr,tdim=tdim,bg=bg)
+           class default
+              call tensor_status_quit("ERROR(tensor_ainit_tiled_distributed_type): wrong class",83)
+           end select
+        end subroutine tensor_ainit_tiled_distributed_type_pp
   end subroutine tensor_ainit_tiled_distributed_type_p
 #endif
 

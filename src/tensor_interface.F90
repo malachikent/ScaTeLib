@@ -222,8 +222,7 @@ module tensor_interface_module
   !> TIMINGS
   real(tensor_dp) :: tensor_time_init = 0
 
-  type :: tensor_new
-     class(BasicTensor), pointer :: p => null()
+  type, extends(BasicWorkingTypeTensor) :: tensor_new
      contains
      procedure :: get_elm                => tensor_get_element
      procedure :: set_elm                => tensor_set_element
