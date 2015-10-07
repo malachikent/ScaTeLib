@@ -78,6 +78,8 @@
         integer :: post_mode(self%mode)
         integer :: tile_dims(self%mode)
         integer :: m
+        integer(kind=tensor_long_int) :: rank, pos, tidx, widx
+
         !identify tile and position in tile and the tile dimensions
         do m = 1, self%mode
            tile_mode(m) =    ( (idx(m)-1) / self%tdim(m) ) + 1
@@ -94,8 +96,31 @@
         select type(self)
         type is(TiledTensor)
            elm = self%ti(tile_comb)%t(post_comb)
+#ifdef VAR_MPI
+        type is(TiledDistributedTensor)
+
+           call get_residence_of_tile_basic(&
+                 &int(self%mpi%nnod,  kind=tensor_long_int),&
+                 &int(self%mpi%offset,kind=tensor_long_int),&
+                 &int(self%tsize,     kind=tensor_long_int),&
+                 &int(tile_comb,      kind=tensor_long_int),&
+                 & rank, pos, tidx, widx)
+
+           if(.not.self%lock_set(widx))then
+              call tensor_mpi_win_lock(int(rank,kind=tensor_mpi_kind),self%Wi(widx),'s')
+           endif
+
+           call tensor_mpi_get(elm,tidx+post_comb-1,int(rank,kind=tensor_mpi_kind),self%Wi(widx))
+
+           if(.not.self%lock_set(widx))then
+              call tensor_mpi_win_unlock(int(rank,kind=tensor_mpi_kind),self%Wi(widx))
+           else
+              call tensor_mpi_win_flush(int(rank,kind=tensor_mpi_kind),self%Wi(widx))
+           endif
+
+#endif
         class default
-           call tensor_status_quit("ERROR(TiledTensor_get_element): unkown DenseTensor ",838)
+           call tensor_status_quit("ERROR(TiledTensor_get_element): unkown TiledTensor or VAR_MPI not set",838)
         end select
 
      end function TiledTensor_get_element
@@ -110,6 +135,7 @@
         integer :: post_mode(self%mode)
         integer :: tile_dims(self%mode)
         integer :: m
+        integer(kind=tensor_long_int) :: rank, pos, tidx, widx
 
         !identify tile and position in tile and the tile dimensions
         do m = 1, self%mode
@@ -131,9 +157,32 @@
         select type(self)
         type is(TiledTensor)
            self%ti(tile_comb)%t(post_comb) = elm
-        !type is(TiledDistributedTensor)
+
+#ifdef VAR_MPI
+        type is(TiledDistributedTensor)
+
+           call get_residence_of_tile_basic(&
+                 &int(self%mpi%nnod,  kind=tensor_long_int),&
+                 &int(self%mpi%offset,kind=tensor_long_int),&
+                 &int(self%tsize,     kind=tensor_long_int),&
+                 &int(tile_comb,      kind=tensor_long_int),&
+                 & rank, pos, tidx, widx)
+
+           if(.not.self%lock_set(widx))then
+              call tensor_mpi_win_lock(int(rank,kind=tensor_mpi_kind),self%Wi(widx),'s')
+           endif
+
+           call tensor_mpi_put(elm,tidx+post_comb-1,int(rank,kind=tensor_mpi_kind),self%Wi(widx))
+
+           if(.not.self%lock_set(widx))then
+              call tensor_mpi_win_unlock(int(rank,kind=tensor_mpi_kind),self%Wi(widx))
+           else
+              call tensor_mpi_win_flush(int(rank,kind=tensor_mpi_kind),self%Wi(widx))
+           endif
+
+#endif
         class default
-           call tensor_status_quit("ERROR(TiledTensor_set_element): unkown DenseTensor ",838)
+           call tensor_status_quit("ERROR(TiledTensor_set_element): unkown TiledTensor or VAR_MPI not set",838)
         end select
 
      end subroutine TiledTensor_set_element

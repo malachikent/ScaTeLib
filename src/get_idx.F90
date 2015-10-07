@@ -254,14 +254,16 @@ module get_idx_mod
 
   subroutine get_residence_of_tile_basic(nnod,offset,tsize,globaltilenumber,rank,pos,idx,widx)
      implicit none
-     integer(kind=tensor_long_int), intent(in)  :: nnod
-     integer(kind=tensor_long_int), intent(in)  :: offset
-     integer(kind=tensor_long_int), intent(in)  :: tsize
-     integer(kind=tensor_long_int), intent(in)  :: globaltilenumber
-     integer(kind=tensor_long_int), intent(out) :: rank
-     integer(kind=tensor_long_int), intent(out) :: pos
-     integer(kind=tensor_long_int), intent(out) :: idx
-     integer(kind=tensor_long_int), intent(out) :: widx
+     ! INPUT
+     integer(kind=tensor_long_int), intent(in)  :: nnod              ! number of nodes
+     integer(kind=tensor_long_int), intent(in)  :: offset            ! offset for the first tile
+     integer(kind=tensor_long_int), intent(in)  :: tsize             ! size of the largest tile
+     integer(kind=tensor_long_int), intent(in)  :: globaltilenumber  ! global index of the tile
+     ! OUTPUT
+     integer(kind=tensor_long_int), intent(out) :: rank ! rank on which globaltilenumber is stored
+     integer(kind=tensor_long_int), intent(out) :: pos  ! local number of the tile on rank
+     integer(kind=tensor_long_int), intent(out) :: idx  ! local index of the first element of the tile in the window
+     integer(kind=tensor_long_int), intent(out) :: widx ! index of the window
 
      rank = mod(globaltilenumber-1+offset,nnod)
 
