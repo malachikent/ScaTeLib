@@ -2381,8 +2381,6 @@ contains
        allocate(T, source = TempN)
     end select
 
-    print *, "allocated calling init all"
-
     select type(T)
     class is(DenseTensor)
        call DenseTensor_init_all(T,dims,mode,bg=bg)

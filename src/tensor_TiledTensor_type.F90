@@ -176,7 +176,6 @@
            call tensor_get_rank(me)
            call tensor_get_size(nnod)
 
-
            if(present(force_offset))then
               self%mpi%offset  = force_offset
            else
@@ -203,6 +202,18 @@
            call self%mpi%open_win(self%p,n)
         type is (TiledDistributedTensor)
            call self%mpi%open_win(self%p,n)
+           allocate(self%nWins)
+           if( alloc_in_dummy )then
+              self%nWins = 1
+           else
+              self%nWins = self%ntiles
+           endif
+           call tensor_alloc_mem(self%Wi,self%nWins)
+           call tensor_alloc_mem(self%lock_set,self%nWins)
+           ! initially all point to the same window, which is the full block. 
+           ! if .not. alloc_in_dummy these values are overwritten in allcate tiles
+           self%Wi       = self%mpi%w
+           self%lock_set = .false.
         end select
 
         call TiledTensor_init_tiles(self)
@@ -221,7 +232,11 @@
         type is (TiledDistributedTensor)
            call self%mpi%close_win()
            deallocate(self%nlti)
-           self%nlti => null()
+           deallocate(self%nWins)
+           self%nlti  => null()
+           self%nWins => null()
+           call tensor_free_mem(self%Wi,self%nWins)
+           call tensor_free_mem(self%lock_set,self%nWins)
         end select
 
         call tensor_free_mem(self%tdim)
@@ -307,32 +322,32 @@
               !   self%ti(loc_idx)%t=0.0E0_tensor_dp
               !endif
 
-   !#ifdef VAR_MPI
-   !           if(.not. alloc_in_dummy )then
-   !              select type(self)
-   !              type is(TiledDistributedTensor)
-   !                 call tensor_mpi_win_create(self%ti(loc_idx)%t,self%wi(i),self%ti(loc_idx)%e,tensor_work_comm) 
-   !              end select
-   !           endif
-   !        else
-   !           if( .not. alloc_in_dummy  )then
-   !              select type(self)
-   !              type is(TiledDistributedTensor)
-   !                 call tensor_mpi_win_create(self%p,self%wi(i),0,tensor_work_comm)
-   !              end select
-   !           endif
-   !#endif
+#ifdef VAR_MPI
+              if(.not. alloc_in_dummy )then
+                 select type(self)
+                 type is(TiledDistributedTensor)
+                    call tensor_mpi_win_create(self%ti(loc_idx)%t,self%wi(i),self%ti(loc_idx)%e,tensor_work_comm) 
+                 end select
+              endif
+           else
+              if( .not. alloc_in_dummy  )then
+                 select type(self)
+                 type is(TiledDistributedTensor)
+                    call tensor_mpi_win_create(self%p,self%wi(i),0,tensor_work_comm)
+                 end select
+              endif
+#endif
            endif
 
-   !#ifdef VAR_MPI
-   !        ! fence the window in preparation for comm
-   !        if( .not. alloc_in_dummy )then
-   !           select type(self)
-   !           type is(TiledDistributedTensor)
-   !              call tensor_mpi_win_fence(self%wi(i),.true.)
-   !           end select
-   !        endif
-   !#endif
+#ifdef VAR_MPI
+           ! fence the window in preparation for comm
+           if( .not. alloc_in_dummy )then
+              select type(self)
+              type is(TiledDistributedTensor)
+                 call tensor_mpi_win_fence(self%wi(i),.true.)
+              end select
+           endif
+#endif
 
         enddo
 
@@ -358,17 +373,17 @@
         end select
 
 
-   !#ifdef VAR_MPI
-   !     if(.not. alloc_in_dummy )then
-   !        select type(self)
-   !        type is(TiledDistributedTensor)
-   !           do i=1,nlti
-   !              call tensor_mpi_win_fence(self%wi(i),.false.)
-   !              call tensor_mpi_win_free(self%wi(i)) 
-   !           enddo
-   !        end select
-   !     endif
-   !#endif
+#ifdef VAR_MPI
+        if(.not. alloc_in_dummy )then
+           select type(self)
+           type is(TiledDistributedTensor)
+              do i=1,nlti
+                 call tensor_mpi_win_fence(self%wi(i),.false.)
+                 call tensor_mpi_win_free(self%wi(i)) 
+              enddo
+           end select
+        endif
+#endif
 
         ! Initialize all tiles of the local tensor strcuture
         do i=1,nlti

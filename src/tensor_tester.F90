@@ -997,8 +997,6 @@ module tensor_tester_module
 
         call mpi_bcast(TESTJOB,1_tensor_mpi_kind,MPI_INTEGER,root,comm,ierr)
 
-        print *,"SLAVE RUNNING TEST",TESTJOB
-
         success = success .and. run_test_nr(TESTJOB,comm,opt_quit=quit)
 
      enddo
@@ -1023,7 +1021,6 @@ module tensor_tester_module
 #ifdef VAR_MPI
      call mpi_comm_rank(comm,rank,ierr)
      call mpi_comm_size(comm,nnod,ierr)
-     print *,rank,"initializing"
      if( rank == 0 .and. nnod>1)then
         call mpi_bcast(MAINTENANCE_JOB_INIT,1_tensor_mpi_kind,MPI_INTEGER,root,comm,ierr)
      endif
@@ -1034,7 +1031,6 @@ module tensor_tester_module
            &sv=MAINTENANCE_JOB_VOID,&
            &mem_ctr=mem_use)
 
-     print *,"tensors initialized"
      call mpi_barrier(comm,ierr)
 #else
      call tensor_initialize_interface(comm,mem_ctr=mem_use)
@@ -1056,7 +1052,6 @@ module tensor_tester_module
 
      call tensor_finalize_interface()
 #ifdef VAR_MPI
-     print *,"tensors initialized"
      call mpi_barrier(comm,ierr)
 #endif
   end subroutine test_free_tensor
