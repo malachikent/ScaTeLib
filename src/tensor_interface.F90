@@ -231,6 +231,7 @@ module tensor_interface_module
 #ifdef VAR_MPI
      procedure :: ainit_tiled_distributed => tensor_ainit_tiled_distributed_type
      procedure :: minit_tiled_distributed => tensor_minit_tiled_distributed_type
+     procedure :: switch_access           => tensor_switch_access_type
 #endif
      procedure :: free => tensor_free_tf
   end type tensor_new
@@ -3731,6 +3732,61 @@ contains
         call tensor_status_quit("ERROR(tensor_set_element): wrong tensor class",4884)
      end select
   end subroutine tensor_set_element_basic
+
+#ifdef VAR_MPI
+  !> \author Patrick Ettenhuber
+  !> \date October 2015
+  !> \brief switch the access type of a tensor
+  subroutine  tensor_switch_access_type(self)
+    implicit none
+    !> output  tensor
+    class(tensor_new) :: self
+
+    call tensor_switch_access_type_p(self%p)
+
+  end subroutine  tensor_switch_access_type
+  subroutine  tensor_switch_access_type_p(self)
+    implicit none
+    !> intput\output tensor
+    class(BasicTensor) :: self
+    integer(kind=tensor_mpi_kind), parameter :: root = 0
+    integer(kind=tensor_mpi_kind) :: me,nnod
+    logical :: master
+    integer(kind=tensor_standard_int), pointer :: addr(:)
+
+    call tensor_get_rank(me,master)
+    call tensor_get_size(nnod)
+
+    call tensor_alloc_mem(addr,nnod)
+
+    if(master)then
+       select type(self)
+       class is (TiledDistributedTensor)
+          if(self%mpi%access_type == AT_MASTER_ACCESS)then
+             call tensor_mpi_bcast( self%mpi%addr, nnod, root, tensor_work_comm)
+             self%mpi%access_type = AT_ALL_ACCESS
+          else if(self%mpi%access_type == AT_ALL_ACCESS)then
+             self%mpi%access_type = AT_MASTER_ACCESS
+          else
+             call tensor_status_quit("ERROR(tensor_switch_access_type_p): wrong access type",373)
+          endif
+       class default
+          call tensor_status_quit("ERROR(tensor_switch_access_type_p): wrong tensor class",4884)
+       end select
+    else
+       select type(self)
+       type is (BasicTensor)
+          call tensor_mpi_bcast( addr, nnod, root, tensor_work_comm)
+          self = get_tensor_from_parr_new(addr(me+1))
+       class default
+           call tensor_status_quit("ERROR(tensor_switch_access_type_p): wrong tensor class",4885)
+       end select
+    endif
+
+    call tensor_free_mem(addr)
+
+  end subroutine  tensor_switch_access_type_p
+#endif
 
 end module tensor_interface_module
 

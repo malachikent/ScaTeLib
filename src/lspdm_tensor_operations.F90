@@ -62,6 +62,7 @@ module lspdm_tensor_operations_module
      module procedure tensor_lock_win8,tensor_lock_win4
   end interface tensor_lock_win
 
+
 #ifdef COMPILER_UNDERSTANDS_FORTRAN_2003
   abstract interface
      subroutine put_acc_tile(arr,globtilenr,fort,nelms,lock_set,flush_it,req)
@@ -398,12 +399,16 @@ module lspdm_tensor_operations_module
      call tensor_get_rank(me)
      call tensor_get_size(nn)
 
+     print *,'i am here',me
+
      if( me == root) then
         !Wake up slaves
         call tensor_mpi_bcast( TENSOR_SLAVES_TO_SLAVE_ROUTINE_V, me, tensor_work_comm)
      endif
 
+     print *,'i am here 2',me
      call tensor_mpi_bcast(job,root,tensor_work_comm)
+     print *,'i am here 3',me
 #endif
   end subroutine pdm_tensor_sync_jobonly
 
@@ -670,6 +675,14 @@ module lspdm_tensor_operations_module
      type(tensor) :: arr
      arr=p_arr%a(addr)
   end function get_tensor_from_parr
+  function get_tensor_from_parr_new(addr) result(T)
+     implicit none
+     !> the address of the array to extract
+     integer,intent(in) :: addr
+     !> array extracted from persisten array 
+     class(BasicTensor), pointer :: T
+     T => p_arr%b(addr)%p
+  end function get_tensor_from_parr_new
 
 
 
@@ -6749,7 +6762,11 @@ module lspdm_tensor_operations_module
      integer, intent(in), optional :: tdim(mode)
      logical, intent(in), optional :: bg 
 
+     print *,'master in minit'
+
      call pdm_tensor_sync(JOB_INIT_TENSOR_TILED)
+
+     print *,'master in minit sync done'
      
      call tensor_ainit_tiled_distributed_type_p(T,dims,mode,at=AT_MASTER_ACCESS,tdim=tdim,bg=bg)
 
@@ -6778,12 +6795,14 @@ module lspdm_tensor_operations_module
      if(associated(T))then
         call tensor_status_quit("ERROR(tensor_ainit_tiled_distributed_type): tensor is already initialized",83)
      endif
+     print *,me,'get address'
 
      !Find a free position in the persisitent array.
      p_arr%curr_addr_on_node   = get_free_address(.true.)
      addr                      = p_arr%curr_addr_on_node
      p_arr%arrays_in_use       = p_arr%arrays_in_use + 1
 
+     print *,me,'have address alloc and init',addr
      ! allocate and init the tensor
      allocate(p_arr%b(addr)%p, source = Temp)
      !This call is a workaround for an incomprehensible compiler bug, in principle there should not be a call!!
