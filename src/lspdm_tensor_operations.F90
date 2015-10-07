@@ -6784,13 +6784,12 @@ module lspdm_tensor_operations_module
      addr                      = p_arr%curr_addr_on_node
      p_arr%arrays_in_use       = p_arr%arrays_in_use + 1
 
-     print *,"found address", addr
      ! allocate and init the tensor
      allocate(p_arr%b(addr)%p, source = Temp)
      !This call is a workaround for an incomprehensible compiler bug, in principle there should not be a call!!
      call tensor_ainit_tiled_distributed_type_pp(p_arr%b(addr)%p,dims,mode,at,addr,tdim=tdim,bg=bg)
 
-     if(access_type == AT_ALL_ACCESS) T => p_arr%b(addr)%p
+     if(access_type == AT_ALL_ACCESS)                 T => p_arr%b(addr)%p
      if(access_type == AT_MASTER_ACCESS .and. master) T => p_arr%b(addr)%p
 
      contains

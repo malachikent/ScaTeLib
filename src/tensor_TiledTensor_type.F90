@@ -43,11 +43,12 @@
      ! All of the information is stored as in the TiledTensor type, however the
      ! object is allocated and synchronized among all the nodes of the communicator
      type, extends(TiledTensor) :: TiledReplicatedTensor
-        type(tensor_mpi_info), pointer         :: mpi   => null()
-        integer(kind=tensor_mpi_kind),pointer  :: Wi(:) => null() ! windows for tiles, if matrix should be distributed, there are ntiles windows to be inited
-        integer(kind=tensor_int), pointer      :: nWins => null() ! number of windows allocated
-
+        type(tensor_mpi_info), pointer             :: mpi   => null()
+        integer(kind=tensor_mpi_kind),pointer      :: Wi(:) => null() ! windows for tiles, if matrix should be distributed, there are ntiles windows to be inited
+        integer(kind=tensor_int), pointer          :: nWins => null() ! number of windows allocated
         logical(kind=tensor_standard_log),pointer  :: lock_set(:) => null()
+        !contains
+        !procedure :: free => TiledDistributedTensor_free_all
      end type TiledReplicatedTensor
 
      ! The TiledDistributedTensor type:
@@ -60,8 +61,7 @@
         integer(kind=tensor_standard_int), pointer :: nlti  => null()  ! number of local tiles
         integer(kind=tensor_mpi_kind),pointer      :: Wi(:) => null()  ! windows for tiles, if matrix should be distributed, there are ntiles windows to be inited
         integer(kind=tensor_int), pointer          :: nWins => null () ! number of windows allocated
-
-        logical(kind=tensor_standard_log),pointer :: lock_set(:) => null()
+        logical(kind=tensor_standard_log),pointer  :: lock_set(:) => null()
         contains
         procedure :: free => TiledDistributedTensor_free_all
      end type TiledDistributedTensor
