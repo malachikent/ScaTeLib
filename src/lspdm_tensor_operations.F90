@@ -6812,6 +6812,7 @@ module lspdm_tensor_operations_module
            end select
         end subroutine tensor_ainit_tiled_distributed_type_pp
   end subroutine tensor_ainit_tiled_distributed_type_p
+
 #endif
 
 end module lspdm_tensor_operations_module
