@@ -408,7 +408,7 @@ module lspdm_tensor_operations_module
 
      print *,'i am here 2',me
      call tensor_mpi_bcast(job,root,tensor_work_comm)
-     print *,'i am here 3',me
+     print *,'i am here 3',me, job
 #endif
   end subroutine pdm_tensor_sync_jobonly
 
@@ -6761,14 +6761,27 @@ module lspdm_tensor_operations_module
      integer, intent(in) :: dims(mode)
      integer, intent(in), optional :: tdim(mode)
      logical, intent(in), optional :: bg 
+     logical :: bg_int,tdim_present
+     integer :: tdim_int(mode)
+     bg_int = .false.
+     if(present(bg))bg_int = bg
+     tdim_present = present(tdim)
 
      print *,'master in minit'
 
-     call pdm_tensor_sync(JOB_INIT_TENSOR_TILED)
+     call pdm_tensor_sync_jobonly(JOB_INIT_TENSOR_TILED)
 
      print *,'master in minit sync done'
+     call tensor_buffer(mode,root=0,comm=tensor_work_comm)
+     call tensor_buffer(dims,mode)
+     call tensor_buffer(bg_int)
+     call tensor_buffer(tdim_present, finalize=.not.tdim_present)
+     if(tdim_present)then
+        call tensor_buffer(tdim, mode, finalize=.true.)
+     endif
+     print *,'master done comming'
      
-     call tensor_ainit_tiled_distributed_type_p(T,dims,mode,at=AT_MASTER_ACCESS,tdim=tdim,bg=bg)
+     call tensor_ainit_tiled_distributed_type_p(T,dims,mode,at=AT_MASTER_ACCESS,tdim=tdim,bg=bg_int)
 
   end subroutine tensor_minit_tiled_distributed_type_p
 
@@ -6793,7 +6806,7 @@ module lspdm_tensor_operations_module
      if(present(at)) access_type = at
 
      if(associated(T))then
-        call tensor_status_quit("ERROR(tensor_ainit_tiled_distributed_type): tensor is already initialized",83)
+        call tensor_status_quit("ERROR(tensor_ainit_tiled_distributed_type): tensor is already initialized",83,rank=me)
      endif
      print *,me,'get address'
 
@@ -6807,6 +6820,13 @@ module lspdm_tensor_operations_module
      allocate(p_arr%b(addr)%p, source = Temp)
      !This call is a workaround for an incomprehensible compiler bug, in principle there should not be a call!!
      call tensor_ainit_tiled_distributed_type_pp(p_arr%b(addr)%p,dims,mode,at,addr,tdim=tdim,bg=bg)
+
+print *,me,"hast a very associative tensor t@",associated(p_arr%b(addr)%p),addr,associated(T)
+     T => p_arr%b(addr)%p
+     select type(T)
+     class is (TiledDistributedTensor)
+        print *,me,"hast with content",associated(T),T%mpi%addr
+     end select
 
      if(access_type == AT_ALL_ACCESS)                 T => p_arr%b(addr)%p
      if(access_type == AT_MASTER_ACCESS .and. master) T => p_arr%b(addr)%p

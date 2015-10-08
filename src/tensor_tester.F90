@@ -900,8 +900,40 @@ module tensor_tester_module
 
 #ifdef VAR_MPI
     !Test TiledReplicatedTensor allocation and element setting, master
+    if( rank == 0 )then
+       call T1%minit_tiled_distributed([d1,d2,d3],mode)
+       c = 0.0d0
+       do k = 1, d3
+          do j = 1, d2
+             do i = 1,d1
+                c = c + 1.0d0
+                call T1%set_elm([i,j,k],c)
+                if( i==1.and.j==2.and.k==3)then
+                   call T1%set_elm([i,j,k],-1.0d0*c)
+                endif
+             enddo
+          enddo
+       enddo
+       check1  = T1%get_elm([2,2,1])
+       check2  = T1%get_elm([1,2,3])
+       success = success .and. (abs(check1-reference1)<1.0d-12) .and. (abs(check2-reference2)<1.0d-12)
+       print *,"TiledDistributedTensor: master Have an element",check1,check2
+       call mpi_bcast(TESTJOB_NEWTYPES,1_tensor_mpi_kind,MPI_INTEGER,root,MPI_COMM_WORLD,ierr)
+    endif
+
+    ! get slaves and wait for them to perform the same tests
+    call T1%switch_access()
+
+    ! all at the same time
+    check1  = T1%get_elm([2,2,1])
+    check2  = T1%get_elm([1,2,3])
+    call mpi_barrier(MPI_COMM_WORLD, ierr)
+    success = success .and. (abs(check1-reference1)<1.0d-12) .and. (abs(check2-reference2)<1.0d-12)
+    print *,"TiledDistributedTensor: all1 Have an element",check1,check2
+    call T1%free()
+
+    !call T1%ainit_tiled_distributed([d1,d2,d3],mode)
     !if( rank == 0 )then
-    !   call T1%minit_tiled_distributed([d1,d2,d3],mode)
     !   c = 0.0d0
     !   do k = 1, d3
     !      do j = 1, d2
@@ -914,34 +946,13 @@ module tensor_tester_module
     !         enddo
     !      enddo
     !   enddo
-    !   check1  = T1%get_elm([2,2,1])
-    !   check2  = T1%get_elm([1,2,3])
-    !   success = success .and. (abs(check1-reference1)<1.0d-12) .and. (abs(check2-reference2)<1.0d-12)
-    !   print *,"TiledDistributedTensor: master Have an element",check1,check2
     !endif
-
-    !! get slaves and wait for them to perform the same tests
-    !call T1%switch_access()
     !call mpi_barrier(MPI_COMM_WORLD, ierr)
-
-    !! all at the same time
-    !call T1%minit_tiled_distributed([d1,d2,d3],mode)
-    !c = 0.0d0
-    !do k = 1, d3
-    !   do j = 1, d2
-    !      do i = 1,d1
-    !         c = c + 1.0d0
-    !         call T1%set_elm([i,j,k],c)
-    !         if( i==1.and.j==2.and.k==3)then
-    !            call T1%set_elm([i,j,k],-1.0d0*c)
-    !         endif
-    !      enddo
-    !   enddo
-    !enddo
     !check1  = T1%get_elm([2,2,1])
     !check2  = T1%get_elm([1,2,3])
     !success = success .and. (abs(check1-reference1)<1.0d-12) .and. (abs(check2-reference2)<1.0d-12)
-    !print *,"TiledDistributedTensor: master Have an element",check1,check2
+    !call mpi_barrier(MPI_COMM_WORLD, ierr)
+    !print *,"TiledDistributedTensor: all2 Have an element",check1,check2
     !call T1%free()
 #endif
 

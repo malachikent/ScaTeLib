@@ -11,11 +11,11 @@ module tensor_error_handler
 
    contains
 
-   subroutine tensor_status_quit_std(msg,stat)
+   subroutine tensor_status_quit_std(msg,stat,rank)
       integer(kind=tensor_standard_int), intent(in) :: stat
       include "error_output.inc"
    end subroutine tensor_status_quit_std
-   subroutine tensor_status_quit_long(msg,stat)
+   subroutine tensor_status_quit_long(msg,stat,rank)
       integer(kind=tensor_long_int), intent(in) :: stat
       include "error_output.inc"
    end subroutine tensor_status_quit_long

@@ -461,7 +461,8 @@ subroutine pdm_tensor_slave_tens_void()
    integer(kind=tensor_standard_int) :: SIN1
    integer                           :: INT1,       INT2,       INT3,       INT4
    real(tensor_dp)                   :: REAL1,      REAL2
-   logical                           :: LOG1
+   logical                           :: LOG1, LOG2
+   class(BasicTensor), pointer       :: T => null()
 #ifdef VAR_MPI
 
    comm = tensor_work_comm
@@ -479,7 +480,21 @@ subroutine pdm_tensor_slave_tens_void()
       call tensor_barrier(.false.)
    case(JOB_INIT_TENSOR_TILED)
 
-      !call tensor_init_tiled_distributed_type_p(A,intarr1,intarr2) 
+      call tensor_buffer(INT1,root=0,comm=tensor_work_comm)
+      call tensor_alloc_mem(intarr1,INT1)
+      call tensor_buffer(intarr1,INT1)
+      call tensor_buffer(LOG1)
+      call tensor_buffer(LOG2)
+      if(LOG2)then
+         call tensor_alloc_mem(intarr2,INT1)
+         call tensor_buffer(intarr2, INT1, finalize=.true.)
+         call tensor_ainit_tiled_distributed_type_p(T,intarr1,INT1,at=AT_MASTER_ACCESS,tdim=intarr2,bg=LOG1)
+         call tensor_free_mem(intarr2)
+      else
+         call tensor_buffer_finalize()
+         call tensor_ainit_tiled_distributed_type_p(T,intarr1,INT1,at=AT_MASTER_ACCESS,bg=LOG1)
+      endif
+      call tensor_free_mem(intarr1)
 
    CASE(JOB_PRINT_MEM_INFO1)
       call print_mem_per_node(lspdm_stdout,.false.)
