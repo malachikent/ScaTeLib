@@ -280,7 +280,7 @@ module lspdm_tensor_operations_module
   !arr structures. this routine assumes, that always the process with rank 0 in
   !the given communicator is the "manager"
   !> \author Patrick Ettenhuber
-  !> \date May 2012
+  !> \date October 2015
   subroutine pdm_tensor_sync_new(job,T,n)
      implicit none
      !> job is input for master and output for slaves, the arguments have to be
@@ -386,7 +386,7 @@ module lspdm_tensor_operations_module
 
   !> \brief send only job
   !> \author Patrick Ettenhuber
-  !> \date May 2012
+  !> \date October 2015
   subroutine pdm_tensor_sync_jobonly(job)
      implicit none
      integer                          :: job
@@ -399,16 +399,12 @@ module lspdm_tensor_operations_module
      call tensor_get_rank(me)
      call tensor_get_size(nn)
 
-     print *,'i am here',me
-
      if( me == root) then
         !Wake up slaves
         call tensor_mpi_bcast( TENSOR_SLAVES_TO_SLAVE_ROUTINE_V, me, tensor_work_comm)
      endif
 
-     print *,'i am here 2',me
      call tensor_mpi_bcast(job,root,tensor_work_comm)
-     print *,'i am here 3',me, job
 #endif
   end subroutine pdm_tensor_sync_jobonly
 

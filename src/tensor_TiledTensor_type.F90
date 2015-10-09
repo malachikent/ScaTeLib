@@ -118,7 +118,6 @@
            else
               call tensor_mpi_win_flush(int(rank,kind=tensor_mpi_kind),self%Wi(widx))
            endif
-           print *,'GET',rank,tidx,widx,tile_comb,post_comb,tidx+post_comb-1,self%lock_set(widx),elm
 
 #endif
         class default
@@ -170,7 +169,6 @@
                  &int(tile_comb,      kind=tensor_long_int),&
                  & rank, pos, tidx, widx)
 
-           print *,'PUT',rank,tidx,widx,tile_comb,post_comb,tidx+post_comb-1,self%lock_set(widx),elm
            if(.not.self%lock_set(widx))then
               call tensor_mpi_win_lock(int(rank,kind=tensor_mpi_kind),self%Wi(widx),'e')
            endif

@@ -1031,8 +1031,6 @@ module tensor_tester_module
 
         call mpi_bcast(TESTJOB,1_tensor_mpi_kind,MPI_INTEGER,root,comm,ierr)
 
-        print *,"slave hast",TESTJOB
-
         success = success .and. run_test_nr(TESTJOB,comm,opt_quit=quit)
 
      enddo
