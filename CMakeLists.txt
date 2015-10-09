@@ -4,6 +4,9 @@
 # set minimum cmake version
 cmake_minimum_required(VERSION 2.8 FATAL_ERROR)
 
+set(CMAKE_SHARED_LIBRARY_LINK_C_FLAGS "")
+set(CMAKE_SHARED_LIBRARY_LINK_CXX_FLAGS "")
+set(CMAKE_SHARED_LIBRARY_LINK_Fortran_FLAGS "")
 # project name
 project(tensor_lib)
 
