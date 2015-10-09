@@ -224,10 +224,11 @@ module tensor_interface_module
 
   type, extends(BasicWorkingTypeTensor) :: tensor_new
      contains
-     procedure :: get_elm                => tensor_get_element
-     procedure :: set_elm                => tensor_set_element
-     procedure :: init_dense             => tensor_init_dense_type
-     procedure :: init_tiled             => tensor_init_tiled_type
+     procedure :: get_elm                 => tensor_get_element
+     procedure :: set_elm                 => tensor_set_element
+     procedure :: init_dense              => tensor_init_dense_type
+     procedure :: init_tiled              => tensor_init_tiled_type
+     procedure :: print_tiles             => tensor_print_tiles
 #ifdef VAR_MPI
      procedure :: ainit_tiled_distributed => tensor_ainit_tiled_distributed_type
      procedure :: minit_tiled_distributed => tensor_minit_tiled_distributed_type
@@ -3735,6 +3736,24 @@ contains
      end select
   end subroutine tensor_set_element_basic
 
+  subroutine  tensor_print_tiles(self)
+     implicit none
+     !> the tensor to free
+     class(tensor_new) :: self
+     call tensor_print_tiles_p(self%p)
+  end subroutine tensor_print_tiles
+  subroutine  tensor_print_tiles_p(self)
+     implicit none
+     !> the tensor to free
+     class(BasicTensor) :: self
+
+     select type(self)
+     class is (TiledTensor)
+        call self%print_tiles()
+     class default
+        call tensor_status_quit("ERROR(tensor_print_tiles_p): wrong tensor class",4884)
+     end select
+  end subroutine tensor_print_tiles_p
 #ifdef VAR_MPI
   !> \author Patrick Ettenhuber
   !> \date October 2015

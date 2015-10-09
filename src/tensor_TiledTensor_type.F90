@@ -34,6 +34,7 @@
 
         procedure :: free => TiledTensor_free_all
 
+        procedure :: print_tiles => TiledTensor_print_local_tiles
      end type TiledTensor
 
 
@@ -107,7 +108,7 @@
                  & rank, pos, tidx, widx)
 
            if(.not.self%lock_set(widx))then
-              call tensor_mpi_win_lock(int(rank,kind=tensor_mpi_kind),self%Wi(widx),'s')
+              call tensor_mpi_win_lock(int(rank,kind=tensor_mpi_kind),self%Wi(widx),'e')
            endif
 
            call tensor_mpi_get(elm,tidx+post_comb-1,int(rank,kind=tensor_mpi_kind),self%Wi(widx))
@@ -117,6 +118,7 @@
            else
               call tensor_mpi_win_flush(int(rank,kind=tensor_mpi_kind),self%Wi(widx))
            endif
+           print *,'GET',rank,tidx,widx,tile_comb,post_comb,tidx+post_comb-1,self%lock_set(widx),elm
 
 #endif
         class default
@@ -168,8 +170,9 @@
                  &int(tile_comb,      kind=tensor_long_int),&
                  & rank, pos, tidx, widx)
 
+           print *,'PUT',rank,tidx,widx,tile_comb,post_comb,tidx+post_comb-1,self%lock_set(widx),elm
            if(.not.self%lock_set(widx))then
-              call tensor_mpi_win_lock(int(rank,kind=tensor_mpi_kind),self%Wi(widx),'s')
+              call tensor_mpi_win_lock(int(rank,kind=tensor_mpi_kind),self%Wi(widx),'e')
            endif
 
            call tensor_mpi_put(elm,tidx+post_comb-1,int(rank,kind=tensor_mpi_kind),self%Wi(widx))
@@ -206,6 +209,11 @@
         else
            self%tdim = DEFAULT_TDIM
         endif
+
+        if( any( self%tdim <= 0 ) )then
+           call tensor_status_quit("ERROR(TiledTensor_init_all): tdim contains an element <= 0",3454)
+        endif
+
         allocate(self%tsize)
         self%tsize = product(self%tdim)
 
@@ -478,4 +486,29 @@
         self%mpi=> null()
 
      end subroutine TiledDistributedTensor_free_all
+
+     subroutine TiledTensor_print_local_tiles(self)
+        implicit none
+        class(TiledTensor) :: self
+        integer :: i,nlti
+        integer(kind=tensor_mpi_kind) :: me
+
+        call tensor_get_rank( me )
+
+        select type(self)
+        type is(TiledDistributedTensor)
+           nlti = self%nlti
+        class default
+           nlti = self%ntiles
+        end select
+
+
+        do i=1,nlti
+
+           print *,"tile #:",self%ti(i)%gt," local tile #:",i," on rank: ",me," with dims: ",self%ti(i)%d," is ",self%ti(i)%t
+
+        enddo
+
+
+     end subroutine TiledTensor_print_local_tiles
 end module tensor_TiledTensor_type_module
