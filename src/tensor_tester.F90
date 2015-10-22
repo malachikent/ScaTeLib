@@ -444,24 +444,18 @@ module tensor_tester_module
     call memory_allocate_tensor_dense(test1,.false.)
     call random_number(test1%elm1)
     call tensor_mpi_allreduce(test1%elm1,test1%nelms,tensor_work_comm)
-    if(me==0)then
-      write (msg,*)"local test1 norm master"
-      call print_norm(test1%elm1,test1%nelms,msg)
-    endif
-    if(nnod>1)then
-      rnk = 1
-    else
-      rnk = 0
-    endif
-    if(me==rnk)then
-      write (msg,*)"local test1 norm slave"
-      call print_norm(test1%elm1,test1%nelms,msg)
-    endif
     call print_norm(test1%elm1,test1%nelms,ref)
+    if(me==0)then
+      write (*,*)"local test1 norm master: ",ref
+    else if(me /= 0 .and. nnod>1)then
+      write (*,*)"local test1 norm slave:  ",ref
+    endif
+
     call tensor_convert(test1%elm1,test2,[4,2,1,3])
     call tensor_mpi_barrier(tensor_work_comm)
+
     call print_norm(test2,normher)
-    print *,"convert",ref,normher
+    print *,me,"convert",ref,normher
     call tensor_mv_dense2tiled(test1,.false.)
     call memory_allocate_tensor_dense(test2,.false.)
     call tensor_mpi_barrier(tensor_work_comm)
