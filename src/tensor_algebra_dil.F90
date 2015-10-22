@@ -64,8 +64,6 @@
 #ifdef VAR_PTR_RESHAPE
 #ifdef VAR_MPI
         !PE THIS IS DEFINED IN THE CMAKE BUILD SYSTEM AND SHOULD NOT BE DEFINED AGAIN
-!#define DIL_ACTIVE
-!#define DIL_DEBUG_ON
 #endif
 #endif
 #endif

@@ -4,9 +4,10 @@
 # set minimum cmake version
 cmake_minimum_required(VERSION 2.8 FATAL_ERROR)
 
-set(CMAKE_SHARED_LIBRARY_LINK_C_FLAGS "")
-set(CMAKE_SHARED_LIBRARY_LINK_CXX_FLAGS "")
-set(CMAKE_SHARED_LIBRARY_LINK_Fortran_FLAGS "")
+if(NOT CMAKE_Fortran_COMPILER_ID MATCHES GNU)
+   string(REPLACE "-rdynamic" ""  CMAKE_SHARED_LIBRARY_LINK_Fortran_FLAGS "${CMAKE_SHARED_LIBRARY_LINK_Fortran_FLAGS}")
+endif()
+
 # project name
 project(tensor_lib)
 

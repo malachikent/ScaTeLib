@@ -1324,20 +1324,20 @@
      implicit none
      !> scaling factors
      real(tensor_dp) :: pre1,pre2
+     !> dimension information for the mew array
+     integer, intent(in) :: full_arr_dim(mode)
      !> input array with data in arbtirary order
-     real(tensor_dp), intent(inout) :: fort(*)
+     real(tensor_dp), intent(inout) :: fort(product(full_arr_dim))
      !> mode infortmation about how to interpret data
      integer, intent(in) :: mode
      !> the tile number in column major ordering of the tiles
      integer, intent(in) :: tnr
-     !> dimension information for the mew array
-     integer, intent(in) :: full_arr_dim(mode)
      !> batch information for the tiles
      integer, intent(in) :: tdims(mode)
      !> specify how to reorder the tile to the new full array
      integer,intent(in) :: o(mode)
      !> tile output
-     real(tensor_dp), intent(in) :: tilein(*)
+     real(tensor_dp), intent(in) :: tilein(product(tdims))
      integer :: i,nelms,k
      integer :: tmodeidx(mode)
      integer :: idxintile(mode),ro(mode),full_dim_tiled_arr(mode)
@@ -1523,14 +1523,14 @@
     implicit none
     !> scaling factors
     real(tensor_dp) :: pre1,pre2
+    !> dimension infortmation about how to interpret data
+    integer, intent(in) :: full_arr_dim(mode)
     !> input array with data in arbtirary order
-    real(tensor_dp), intent(in) :: fort(*)
+    real(tensor_dp), intent(in) :: fort(product(full_arr_dim))
     !> mode infortmation about how to interpret data
     integer, intent(in) :: mode
     !> the tile number in column major ordering of the tiles
     integer, intent(in) :: tnr
-    !> dimension infortmation about how to interpret data
-    integer, intent(in) :: full_arr_dim(mode)
     !> batch information for the tiles
     integer, intent(in) :: tdims(mode)
     !> reorder information for the array with respect to the original array,
@@ -1538,7 +1538,7 @@
     !reference to the tile to calculate
     integer, intent(in) :: o(mode)
     !> tile output
-    real(tensor_dp), intent(inout) :: tileout(*)
+    real(tensor_dp), intent(inout) :: tileout(product(tdims))
     integer :: i,nccblcks,nels,k
     integer :: tmodeidx(mode)
     integer :: idxintile(mode),glbidx

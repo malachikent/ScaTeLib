@@ -2860,20 +2860,20 @@ contains
   !> \date late 2012
   subroutine tensor_convert_fort2arr(fortarr,arr,nelms,order,wrk,iwrk)
     implicit none
-    !> the fortran array with the data
-    real(tensor_dp), intent(in) :: fortarr(*)
-    !> the array which should contain the data after the operation
-    type(tensor), intent(inout) :: arr
     !> number of elements to copy from the fortan array to the array
     integer(kind=8), intent(in) :: nelms
+    !> the fortran array with the data
+    real(tensor_dp), intent(in) :: fortarr(nelms)
+    !> the array which should contain the data after the operation
+    type(tensor), intent(inout) :: arr
     !> if the array should have a different ordering than the fortran array,
     ! this can be specified with order
     integer, intent(in),optional :: order(arr%mode)
     real(tensor_dp),intent(inout),target,optional :: wrk(*)
     integer(kind=8),intent(in),optional,target:: iwrk
     real(tensor_dp) :: tilemem,MemFree
-    integer :: i,o(arr%mode),fullfortdims(arr%mode)
-    real(tensor_dp) :: nrm
+    integer :: i,o(arr%mode),fullfortdims(arr%mode), gt, td(arr%mode), mo
+    real(tensor_dp), pointer :: t(:)
     logical :: simpleord
 
     simpleord = .true.
@@ -2927,8 +2927,11 @@ contains
 
        if(arr%access_type==AT_ALL_ACCESS)then
           do i=1,arr%nlti
-             call tile_from_fort(1.0E0_tensor_dp,fortarr,fullfortdims,int(arr%mode),&
-                &0.0E0_tensor_dp,arr%ti(i)%t,int(arr%ti(i)%gt),int(arr%tdim),o)
+             t => arr%ti(i)%t
+             gt = int(arr%ti(i)%gt)
+             td = int(arr%tdim)
+             mo = int(arr%mode)
+             call tile_from_fort(1.0E0_tensor_dp,fortarr,fullfortdims,mo,0.0E0_tensor_dp,t,gt,td,o)
           enddo
        else
           call tensor_scatter(1.0E0_tensor_dp,fortarr,0.0E0_tensor_dp,arr,nelms,oo=o,wrk=wrk,iwrk=iwrk)
@@ -2964,10 +2967,10 @@ contains
     implicit none
     !> array with the data at the beginning
     type(tensor), intent(inout) :: arr
-    !> fortan array to contain the data in the end
-    real(tensor_dp), intent(inout) :: fort(*)
     !> number of elements to convert, must be the same as elements in the array
     integer(kind=8), intent(in) :: nelms
+    !> fortan array to contain the data in the end
+    real(tensor_dp), intent(inout) :: fort(nelms)
     !> if the fortan array has a different order than the array this specifies
     !the reordering
     integer, intent(in), optional :: order(arr%mode)
@@ -2975,7 +2978,6 @@ contains
     integer(kind=8),intent(in),optional,target:: iwrk
     real(tensor_dp) :: tilemem,MemFree
     integer :: i,o(arr%mode),fullfortdims(arr%mode)
-    real(tensor_dp) :: nrm
     logical :: simpleord
 
     simpleord = .true.
@@ -3002,11 +3004,7 @@ contains
     case(TT_DENSE,TT_REPLICATED)
 
        if(simpleord)then
-!#ifdef VAR_WORKAROUND_CRAY_MEM_ISSUE_LARGE_ASSIGN
-!          call assign_in_subblocks(fort,'=',arr%elm1,nelms)
-!#else
           call dcopy(int(nelms),arr%elm1,1,fort,1)
-!#endif
        else
 
           select case(arr%mode)
