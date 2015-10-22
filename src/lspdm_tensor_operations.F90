@@ -5942,45 +5942,26 @@ module lspdm_tensor_operations_module
      integer(kind=tensor_mpi_kind), parameter :: root = 0
      integer(kind=tensor_mpi_kind) :: nnod
      integer(kind=tensor_mpi_kind) :: me
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase(PHASE_WORK)
-#endif
-
      call tensor_get_rank(me)
      call tensor_get_size(nnod)
 #ifdef VAR_MPI
      if(me==root.and.arr%access_type==AT_MASTER_ACCESS) then
-#ifdef TENSORS_IN_LSDALTON
-        call time_start_phase( PHASE_COMM )
-#endif
         call pdm_tensor_sync(JOB_GET_NRM2_TILED,arr)
-#ifdef TENSORS_IN_LSDALTON
-        call time_start_phase( PHASE_WORK )
-#endif
      endif
+
      nrm=0.0E0_tensor_dp
 
      do i=1,arr%nlti
         do j=1,arr%ti(i)%e
-           nrm = nrm +(arr%ti(i)%t(j) * arr%ti(i)%t(j))
-           !nrm = arr%ti(i)%t(j) 
+           nrm = nrm + (arr%ti(i)%t(j) * arr%ti(i)%t(j))
         enddo
      enddo
 
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_COMM )
-#endif
      if(arr%access_type==AT_MASTER_ACCESS) call tensor_mpi_reduce(nrm,root,tensor_work_comm)
      if(arr%access_type==AT_ALL_ACCESS)    call tensor_mpi_allreduce(nrm,tensor_work_comm)
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_WORK )
-#endif
 
 #else
      nrm = 0.0E0_tensor_dp
-#endif
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_WORK )
 #endif
   end function tensor_tiled_pdm_get_nrm2
 
