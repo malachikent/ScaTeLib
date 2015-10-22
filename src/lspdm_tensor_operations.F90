@@ -3709,7 +3709,7 @@ module lspdm_tensor_operations_module
      integer(kind=tensor_mpi_kind),pointer :: reqA(:),reqB(:)
      integer, pointer :: buf_posA(:), buf_posB(:)
      logical, pointer :: buf_logA(:), buf_logB(:), nfA(:), nfB(:)
-     real(tensor_dp), pointer :: w(:)
+     real(tensor_dp), pointer :: w(:), t(:)
      integer(kind=tensor_long_int) :: itest
      integer, parameter :: USE_INPUT_WORK      = 334
      integer, parameter :: USE_GLOBAL_BUFFER   = 335
@@ -4177,14 +4177,16 @@ module lspdm_tensor_operations_module
         tdim_product(i) = tdimC(ro(i))
      enddo
 
+     t => C%ti(locC)%t
+
      !ADD THE FINALIZED TILE TO THE LOCAL TILE IN THE CORRECT ORDER
      select case (C%mode)
      case(2)
-        call array_reorder_2d(pre1,wC,tdim_product(1),tdim_product(2),order,pre2,C%ti(locC)%t)
+        call array_reorder_2d(pre1,wC,tdim_product(1),tdim_product(2),order,pre2,t)
      case(3)
-        call array_reorder_3d(pre1,wC,tdim_product(1),tdim_product(2),tdim_product(3),order,pre2,C%ti(locC)%t)
+        call array_reorder_3d(pre1,wC,tdim_product(1),tdim_product(2),tdim_product(3),order,pre2,t)
      case(4)
-        call array_reorder_4d(pre1,wC,tdim_product(1),tdim_product(2),tdim_product(3),tdim_product(4),order,pre2,C%ti(locC)%t)
+        call array_reorder_4d(pre1,wC,tdim_product(1),tdim_product(2),tdim_product(3),tdim_product(4),order,pre2,t)
      case default
         call tensor_status_quit("ERROR(lspdm_tensor_contract_simple): sorting C not implemented",-1)
      end select
@@ -4226,17 +4228,12 @@ module lspdm_tensor_operations_module
   endif
 
   !critical barrier if synchronization is not achieved by other measures
-#ifdef TENSORS_IN_LSDALTON
-  call time_start_phase( PHASE_IDLE )
-#endif
   if( sync .or. tensor_always_sync ) call tensor_mpi_barrier(tensor_work_comm)
-#ifdef TENSORS_IN_LSDALTON
-  call time_start_phase( PHASE_WORK )
-#endif
-  !stop 0
+
 #else
   call tensor_status_quit("ERROR(lspdm_tensor_contract_simple): cannot be called without MPI",-1)
 #endif
+
   end subroutine lspdm_tensor_contract_simple
 
   subroutine make_sure_tile_is_here(T,cmidT,nfT,intT,ibufT,nbuffs)
@@ -5942,45 +5939,26 @@ module lspdm_tensor_operations_module
      integer(kind=tensor_mpi_kind), parameter :: root = 0
      integer(kind=tensor_mpi_kind) :: nnod
      integer(kind=tensor_mpi_kind) :: me
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase(PHASE_WORK)
-#endif
-
      call tensor_get_rank(me)
      call tensor_get_size(nnod)
 #ifdef VAR_MPI
      if(me==root.and.arr%access_type==AT_MASTER_ACCESS) then
-#ifdef TENSORS_IN_LSDALTON
-        call time_start_phase( PHASE_COMM )
-#endif
         call pdm_tensor_sync(JOB_GET_NRM2_TILED,arr)
-#ifdef TENSORS_IN_LSDALTON
-        call time_start_phase( PHASE_WORK )
-#endif
      endif
+
      nrm=0.0E0_tensor_dp
 
      do i=1,arr%nlti
         do j=1,arr%ti(i)%e
-           nrm = nrm +(arr%ti(i)%t(j) * arr%ti(i)%t(j))
-           !nrm = arr%ti(i)%t(j) 
+           nrm = nrm + (arr%ti(i)%t(j) * arr%ti(i)%t(j))
         enddo
      enddo
 
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_COMM )
-#endif
      if(arr%access_type==AT_MASTER_ACCESS) call tensor_mpi_reduce(nrm,root,tensor_work_comm)
      if(arr%access_type==AT_ALL_ACCESS)    call tensor_mpi_allreduce(nrm,tensor_work_comm)
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_WORK )
-#endif
 
 #else
      nrm = 0.0E0_tensor_dp
-#endif
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_WORK )
 #endif
   end function tensor_tiled_pdm_get_nrm2
 
