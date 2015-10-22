@@ -63,8 +63,8 @@
 #ifdef COMPILER_UNDERSTANDS_FORTRAN_2003
 #ifdef VAR_PTR_RESHAPE
 #ifdef VAR_MPI
-#define DIL_ACTIVE
-#define DIL_DEBUG_ON
+!#define DIL_ACTIVE
+!#define DIL_DEBUG_ON
 #endif
 #endif
 #endif
