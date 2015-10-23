@@ -827,7 +827,7 @@ module tensor_tester_module
     logical :: success
 
     integer, intent(in) :: fu_out
-    type(tensor_new) :: T1, T2, T3
+    type(tensor_new) :: T1, T2, T3, T4, T5, T6
     integer, parameter :: mode = 3
     integer, parameter :: d1   = 24
     integer, parameter :: d2   = 5
@@ -869,7 +869,7 @@ module tensor_tester_module
     check1  = T1%get_elm([2,2,1])
     check2  = T1%get_elm([1,2,3])
     success = (abs(check1-reference1)<1.0d-12) .and. (abs(check2-reference2)<1.0d-12)
-    print *,"DenseTensor: Have an element",check1,check2
+    print *,"DenseTensor: Have an element",check1,check2,T1%norm()
     call T1%free()
 
     !Test TiledTensor allocation and element setting
@@ -889,7 +889,7 @@ module tensor_tester_module
     check1  = T1%get_elm([2,2,1])
     check2  = T1%get_elm([1,2,3])
     success = success .and. (abs(check1-reference1)<1.0d-12) .and. (abs(check2-reference2)<1.0d-12)
-    print *,"TiledTensor: Have an element",check1,check2
+    print *,"TiledTensor: Have an element",check1,check2,T1%norm()
     call T1%free()
 
 #ifdef VAR_MPI
@@ -925,7 +925,7 @@ module tensor_tester_module
     check2  = T1%get_elm([1,2,3])
     call mpi_barrier(MPI_COMM_WORLD, ierr)
     success = success .and. (abs(check1-reference1)<1.0d-12) .and. (abs(check2-reference2)<1.0d-12)
-    print *,rank,"TiledDistributedTensor: all1 Have an element",check1,check2
+    print *,rank,"TiledDistributedTensor: all1 Have an element",check1,check2,T1%norm()
     call T1%free()
 
     call T1%ainit_tiled_distributed([d1,d2,d3],mode,tdim=[1,1,1])
@@ -974,11 +974,13 @@ module tensor_tester_module
 
     call tensor_contract_class(1.0E0_tensor_dp,T1,T2,[2,3],[3,1],2,0.0E0_tensor_dp,T3,force_sync=.true.)
 
-    !print *,"result",T3%2norm()
+    print *,"done contraction"
+    print *,"result",T3%get_elm([1,1]),T3%norm()
 
     call T1%free()
     call T2%free()
     call T3%free()
+    !call T4%free()
 #endif
 
   end function test_tensor_types

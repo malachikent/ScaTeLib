@@ -4044,19 +4044,15 @@ module lspdm_tensor_operations_module
 
      buf_posA = -1
      buf_logA = .false.
-     print *,me,"loading tiles A",nbuffsA
      call fill_buffer_for_tensor_contract_class(0,nbuffsA,buf_logA,buf_posA,nfA,A,buffA,&
            &A,B,m2cA,m2cB,nmodes2c,C,order,.true.)
-     print *,me,"loading tiles A loaded:",buf_posA
 
      select type(B)
      type is (TiledDistributedTensor)
         buf_posB = -1
         buf_logB = .false.
-        print *,me,"loading tiles B",nbuffsB
         call fill_buffer_for_tensor_contract_class(0,nbuffsB,buf_logB,buf_posB,nfB,B,buffB,&
               &A,B,m2cA,m2cB,nmodes2c,C,order,.true.)
-        print *,me,"loading tiles B loaded:",buf_posB
      end select
 
      !loop over local tiles of C and contract corresponding 

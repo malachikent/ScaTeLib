@@ -230,6 +230,7 @@ module tensor_interface_module
      procedure :: init_dense              => tensor_init_dense_type
      procedure :: init_tiled              => tensor_init_tiled_type
      procedure :: print_tiles             => tensor_print_tiles
+     procedure :: norm                    => tensor_calc_norm_x
 #ifdef VAR_MPI
      procedure :: ainit_tiled_distributed => tensor_ainit_tiled_distributed_type
      procedure :: minit_tiled_distributed => tensor_minit_tiled_distributed_type
@@ -4089,5 +4090,49 @@ contains
   end function  tensor_get_access_type_p
 #endif
 
+  function  tensor_calc_norm_x(self,x) result(elm)
+     implicit none
+     class(tensor_new) :: self
+     real(tensor_dp), intent(in), optional :: x
+     real(tensor_dp) :: elm
+     elm = tensor_calc_norm_x_p(self%p,x=x)
+  end function tensor_calc_norm_x
+  function  tensor_calc_norm_x_p(self,x) result(elm)
+     implicit none
+     class(BasicTensor), pointer :: self
+     real(tensor_dp), intent(in), optional :: x
+     real(tensor_dp)    :: elm
+     integer(kind=tensor_long_int) :: i,t
+     real(tensor_dp)    :: x_int
+     x_int = 2.0_tensor_dp
+     if(present(x)) x_int = x
+
+     elm = 0.0_tensor_dp
+
+     select type(self)
+     class is (DenseTensor)
+        do i = 1, self%nelms
+           elm = elm + self%p(i)**x_int
+        end do
+     type is (TiledTensor)
+        do t = 1, self%ntiles
+           do i = 1, self%ti(t)%e
+              elm = elm + self%ti(t)%t(i)**x_int
+           end do
+        end do
+     type is (TiledDistributedTensor)
+        do t = 1, self%nlti
+           do i = 1, self%ti(t)%e
+              elm = elm + self%ti(t)%t(i)**x_int
+           end do
+        end do
+        call tensor_mpi_allreduce(elm,tensor_work_comm)
+     class default
+        call tensor_status_quit("ERROR(tensor_calc_norm_x_p): wrong type",38)
+     end select
+
+     elm = elm**(1.0_tensor_dp/x_int)
+
+  end function tensor_calc_norm_x_p
 end module tensor_interface_module
 
