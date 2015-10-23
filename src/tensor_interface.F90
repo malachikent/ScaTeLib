@@ -93,6 +93,7 @@ module tensor_interface_module
   public tensor_print_tile_norm              ! prints the 2-norm of a tile of a tensor
   public tensor_add                          ! adds two tensors
   public tensor_contract                     ! general tensor contraction
+  public tensor_contract_class               ! general tensor contraction for the tensor class
   public tensor_transform_basis              ! index transformation on each mode with a set of transformation matrices
   public tensor_ddot                         ! dot product between two tensors of the same mode
   public tensor_reorder                      ! reorder a tensor (THIS IS DEPRECATED AND SHOULD NOT BE USED)
@@ -938,6 +939,209 @@ contains
 #endif
    end subroutine tensor_hmul
 
+  !> \brief simple general tensor conraction of the type C = pre1 * A * B + pre2 * C
+  !> \author Patrick Ettenhuber, Dmitry I. Lyakh (MPI-3 DIL backend)
+  subroutine tensor_contract_class(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,order,mem,wrk,iwrk,force_sync)
+     implicit none
+     type(tensor_new), intent(in):: A,B                       ! left and right tensors
+     type(tensor_new), intent(inout):: C                      ! destination tensor
+     !Arguments specifying the contraction
+     real(tensor_dp), intent(in):: pre1,pre2                  ! prefactors
+     integer, intent(in):: nmodes2c                           ! number of contracted dims
+     integer, intent(in):: m2cA(nmodes2c), m2cB(nmodes2c)     ! contracted dims in left and right tensors
+     !Optional arguments
+     integer, intent(in), optional :: order(:)     ! order argument for the last tensor 
+     real(tensor_dp), intent(in), optional:: mem                ! memory to use for buffering if no external buffer provided
+     real(tensor_dp), intent(inout), optional:: wrk(:)          ! external buffer
+     integer(kind=tensor_long_int), intent(in), optional:: iwrk ! length of external buffer to use, has to be provided with wrk 
+     logical, intent(in), optional:: force_sync                 ! invoke a barrier after the contraction
+
+     call tensor_contract_class_p(pre1,A%p,B%p,m2cA,m2cB,nmodes2c,pre2,C%p,&
+           &order=order,mem=mem,wrk=wrk,iwrk=iwrk,force_sync=force_sync)
+
+  end subroutine tensor_contract_class
+
+  !> \brief simple general tensor conraction of the type C = pre1 * A * B + pre2 * C
+  !> \author Patrick Ettenhuber, Dmitry I. Lyakh (MPI-3 DIL backend)
+  subroutine tensor_contract_class_p(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,order,mem,wrk,iwrk,force_sync)
+     implicit none
+     class(BasicTensor), intent(in):: A,B                     ! left and right tensors
+     class(BasicTensor), intent(inout):: C                    ! destination tensor
+     !Arguments specifying the contraction
+     real(tensor_dp), intent(in):: pre1,pre2                  ! prefactors
+     integer, intent(in):: nmodes2c                           ! number of contracted dims
+     integer, intent(in):: m2cA(nmodes2c), m2cB(nmodes2c)     ! contracted dims in left and right tensors
+     !Optional arguments
+     integer, intent(in), optional :: order(:)     ! order argument for the last tensor 
+     real(tensor_dp), intent(in), optional:: mem                ! memory to use for buffering if no external buffer provided
+     real(tensor_dp), intent(inout), optional:: wrk(:)          ! external buffer
+     integer(kind=tensor_long_int), intent(in), optional:: iwrk ! length of external buffer to use, has to be provided with wrk 
+     logical, intent(in), optional:: force_sync                 ! invoke a barrier after the contraction
+     select type(A)
+     class is (SweetTensor)
+        select type(B)
+        class is (SweetTensor)
+           select type(C)
+           class is (SweetTensor)
+              call tensor_contract_class_sweet(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,&
+                    &order=order,mem=mem,wrk=wrk,iwrk=iwrk,force_sync=force_sync)
+           class default
+              call tensor_status_quit("ERROR(tensor_contract_class_p): C needs to be class SweetTensor",-1)
+           end select
+        class default
+           call tensor_status_quit("ERROR(tensor_contract_class_p): B needs to be class SweetTensor",-1)
+        end select
+     class default
+        call tensor_status_quit("ERROR(tensor_contract_class_p): A needs to be class SweetTensor",-1)
+     end select
+
+  end subroutine tensor_contract_class_p
+
+  !> \brief simple general tensor conraction of the type C = pre1 * A * B + pre2 * C
+  !> \author Patrick Ettenhuber, Dmitry I. Lyakh (MPI-3 DIL backend)
+  recursive subroutine tensor_contract_class_sweet(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,order,mem,wrk,iwrk,force_sync)
+     implicit none
+     class(SweetTensor), intent(in):: A,B                       !left and right tensors
+     class(SweetTensor), intent(inout):: C                      !destination tensor
+     !Arguments specifying the contraction
+     real(tensor_dp), intent(in):: pre1,pre2                   ! prefactors
+     integer, intent(in) :: nmodes2c                           ! number of contracted dims
+     integer, intent(in) :: m2cA(nmodes2c), m2cB(nmodes2c)     ! contracted dims in left and right tensors
+     !Optional arguments
+     integer, intent(in), optional :: order(C%mode)             ! order argument for the last tensor 
+     real(tensor_dp), intent(in), optional:: mem                ! memory to use for buffering if no external buffer provided
+     real(tensor_dp), intent(inout), optional:: wrk(:)          ! external buffer
+     integer(kind=tensor_long_int), intent(in), optional:: iwrk ! length of external buffer to use, has to be provided with wrk 
+     logical, intent(in), optional:: force_sync                 ! invoke a barrier after the contraction
+     integer:: i,j,k
+     logical:: contraction_mode
+     integer:: rorder(C%mode), o(C%mode), sw_order(C%mode)
+     character(26), parameter:: elett='abcdefghijklmnopqrstuvwxyz'
+     integer(4):: i0,i1,i2,tcm(128)
+
+     !Argument check:
+     if( (A%mode-nmodes2c) + (B%mode-nmodes2c) /= C%mode) then
+        call tensor_status_quit("ERROR(tensor_contract): invalid contraction pattern",-1)
+     endif
+     
+     if(present(order))then
+        o = order
+     else
+        do i = 1,C%mode
+           o(i) = i
+        enddo
+     endif
+
+     do i = 1,C%mode
+        rorder(o(i)) = i
+     enddo
+
+     do i = 1,nmodes2c
+        if(A%dims(m2cA(i))/=B%dims(m2cB(i))) then
+           call tensor_status_quit("ERROR(tensor_contract): Contracted modes in A and B incompatible",-1)
+        endif
+     enddo
+
+     i0 = 0
+     i1 = 0
+     k = 1
+     do i = 1, A%mode
+        i0 = i0 + 1
+        contraction_mode=.false.
+        do j=1,nmodes2c
+           !           contraction_mode = contraction_mode.or.(m2cA(j) == i)
+           if(m2cA(j) == i) then
+              contraction_mode = .true.
+              i2=j
+              exit
+           endif
+        enddo
+        if(.not.contraction_mode) then
+           i1 = i1 + 1
+           tcm(i0) = i1
+           if(A%dims(i) /= C%dims(rorder(k))) then
+              call tensor_status_quit("ERROR(tensor_contract): Uncontracted modes in A and C incompatible",-1)
+           endif
+           k=k+1
+        else
+           tcm(i0) = -i2
+        endif
+     enddo
+     do i = 1, B%mode
+        i0 = i0 + 1
+        contraction_mode=.false.
+        do j=1,nmodes2c
+           !           contraction_mode = contraction_mode.or.(m2cB(j) == i)
+           if(m2cB(j) == i) then
+              contraction_mode = .true.
+              i2=j
+              exit
+           endif
+        enddo
+        if(.not.contraction_mode) then
+           i1 = i1 + 1
+           tcm(i0) = i1
+           if(B%dims(i) /= C%dims(rorder(k))) then
+              call tensor_status_quit("ERROR(tensor_contract): Uncontracted modes in B and C incompatible",-1)
+           endif
+           k=k+1
+        else
+           tcm(i0) = -i2
+        endif
+     enddo
+
+     if(k-1/=C%mode) then
+        call tensor_status_quit("ERROR(tensor_contract): this should have resulted in a seg fault earlier",-1)
+     endif
+
+     select type(A)
+     class is (DenseTensor)
+     type is(TiledDistributedTensor)
+     class default
+        call tensor_status_quit("ERROR(tensor_contract): Not implemented for type of A",-1)
+     end select
+     select type(B)
+     class is (DenseTensor)
+     type is(TiledDistributedTensor)
+     class default
+        call tensor_status_quit("ERROR(tensor_contract): Not implemented for type of B",-1)
+     end select
+     select type(C)
+     class is (DenseTensor)
+     type is(TiledDistributedTensor)
+     class default
+        call tensor_status_quit("ERROR(tensor_contract): Not implemented for type of C",-1)
+     end select
+      
+     select type(C)
+     type is(TiledDistributedTensor)
+        select type(A)
+        class is (DenseTensor)
+           select type(B)
+           class is (DenseTensor)
+              !call tensor_contract_dense_simple(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,o,&
+              !   &mem=mem,wrk=wrk,iwrk=iwrk)
+              print *,"needs to be implemented"
+           type is(TiledDistributedTensor)
+              print *,"THIS HAS NOT YET BEEN TESTED, PLEASE CHECK"
+              do i=1,A%mode-nmodes2c
+                 sw_order(nmodes2c+i-1) = o(i)
+              enddo
+              do i=1,B%mode-nmodes2c
+                 sw_order(i) = o(nmodes2c+i-1)
+              enddo
+              call tensor_contract_class_sweet(pre1,B,A,m2cB,m2cA,nmodes2c,pre2,C,&
+                    &order=sw_order,mem=mem,wrk=wrk,iwrk=iwrk,force_sync=force_sync)
+           end select
+        type is(TiledDistributedTensor)
+           call lspdm_tensor_contract_class(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,o,&
+              & mem=mem,wrk=wrk,iwrk=iwrk,force_sync=force_sync)
+        end select
+     class default
+        call tensor_status_quit("ERROR(tensor_contract): Not implemented for type of C",-1)
+     end select
+
+  end subroutine tensor_contract_class_sweet
 
   !> \brief simple general tensor conraction of the type C = pre1 * A * B + pre2 * C
   !> \author Patrick Ettenhuber, Dmitry I. Lyakh (MPI-3 DIL backend)

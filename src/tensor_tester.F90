@@ -827,7 +827,7 @@ module tensor_tester_module
     logical :: success
 
     integer, intent(in) :: fu_out
-    type(tensor_new) :: T1
+    type(tensor_new) :: T1, T2, T3
     integer, parameter :: mode = 3
     integer, parameter :: d1   = 24
     integer, parameter :: d2   = 5
@@ -950,7 +950,35 @@ module tensor_tester_module
     call mpi_barrier(MPI_COMM_WORLD, ierr)
     success = success .and. (abs(check1-reference1)<1.0d-12) .and. (abs(check2-reference2)<1.0d-12)
     print *,rank,"TiledDistributedTensor: all2 Have an element",check1,check2
+
+
+    !Now try a tiled tiled multiplication
+    call T2%ainit_tiled_distributed([d3,d1,d2],mode,tdim=[1,1,1])
+    call mpi_barrier(MPI_COMM_WORLD, ierr)
+    if( rank == 0 )then
+       do k = 1, d3
+          do j = 1, d2
+             do i = 1,d1
+                call random_number(c)
+                call T1%set_elm([i,j,k],c)
+                if( i==1.and.j==2.and.k==3)then
+                   call T1%set_elm([i,j,k],-1.0d0*c)
+                endif
+             enddo
+          enddo
+       enddo
+    endif
+
+    call T3%ainit_tiled_distributed([d1,d1],2,tdim=[1,1,1])
+    call mpi_barrier(MPI_COMM_WORLD, ierr)
+
+    call tensor_contract_class(1.0E0_tensor_dp,T1,T2,[2,3],[3,1],2,0.0E0_tensor_dp,T3,force_sync=.true.)
+
+    !print *,"result",T3%2norm()
+
     call T1%free()
+    call T2%free()
+    call T3%free()
 #endif
 
   end function test_tensor_types

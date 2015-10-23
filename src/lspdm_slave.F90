@@ -419,9 +419,57 @@ subroutine pdm_tensor_slave_tens_class()
       call slave_r()
    case(JOB_BARRIER)
       call tensor_barrier(.false.)
-   case(JOB_INIT_TENSOR_TILED)
 
-      !call tensor_init_tiled_distributed_type_p(A,) 
+   !case(JOB_TENSOR_CONTRACT_CLASS)
+   !   call tensor_buffer(INT1,root=master,comm=comm)
+   !   INT2 = INT1
+   !   INT3 = C%mode
+   !   call tensor_alloc_mem(intarr1,INT1)
+   !   call tensor_alloc_mem(intarr2,INT2)
+   !   call tensor_alloc_mem(intarr3,INT3)
+!
+   !   call tensor_buffer(intarr1,INT1)
+   !   call tensor_buffer(intarr2,INT2)
+   !   call tensor_buffer(intarr3,INT3)
+   !   call tensor_buffer(REAL1)
+   !   call tensor_buffer(REAL2)
+   !   call tensor_buffer(LOG1, finalize = .true.)
+!
+   !   call lspdm_tensor_contract_class(REAL1,A,B,intarr1,intarr2,INT1,REAL2,C,intarr3,force_sync=LOG1)
+!
+   !   call tensor_free_mem(intarr1)
+   !   call tensor_free_mem(intarr2)
+   !   call tensor_free_mem(intarr3)
+!
+   !case(JOB_TENSOR_CONTRACT_CBDENSE)
+   !   call tensor_buffer(INT1,root=master,comm=comm)
+   !   INT2 = INT1
+   !   INT3 = B%mode
+   !   call tensor_alloc_mem(intarr1,INT1)
+   !   call tensor_alloc_mem(intarr2,INT2)
+   !   call tensor_alloc_mem(intarr3,INT3)
+   !   call tensor_buffer(intarr1,INT1)
+   !   call tensor_buffer(intarr2,INT2)
+   !   call tensor_buffer(intarr3,INT3)
+   !   call tensor_buffer(REAL1)
+   !   call tensor_buffer(REAL2)
+   !   call tensor_buffer(LOG1)
+   !   call tensor_buffer(INT4)
+   !   call tensor_alloc_mem(intarr4,INT4)
+   !   call tensor_buffer(intarr4,INT4)
+!
+   !   call AUX%init_dense(intarr4,int4)
+!
+   !   call tensor_buffer(AUX%elm1,AUX%nelms, finalize=.true.)
+!
+   !   call lspdm_tensor_contract_class(REAL1,A,AUX,intarr1,intarr2,INT1,REAL2,B,intarr3,force_sync=LOG1)
+!
+   !   call AUX%free()
+!
+   !   call tensor_free_mem(intarr1)
+   !   call tensor_free_mem(intarr2)
+   !   call tensor_free_mem(intarr3)
+   !   call tensor_free_mem(intarr4)
 
    case default
         call tensor_status_quit("ERROR(pdm_tensor_slave_tens_class): Unknown job",37)
