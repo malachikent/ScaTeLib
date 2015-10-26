@@ -834,6 +834,7 @@ module tensor_tester_module
     integer, parameter :: d3   = 3
     integer :: i,j,k
     real(tensor_dp)    :: c, reference1, reference2, check1, check2
+    real(tensor_dp)    :: reference3,check3
     integer(kind=tensor_mpi_kind) :: ierr,comm,rank,nnod
     integer(kind=tensor_mpi_kind), parameter :: root=0
 
@@ -925,6 +926,7 @@ module tensor_tester_module
     check2  = T1%get_elm([1,2,3])
     call mpi_barrier(MPI_COMM_WORLD, ierr)
     success = success .and. (abs(check1-reference1)<1.0d-12) .and. (abs(check2-reference2)<1.0d-12)
+    print *, "NORM OF T1 OUTSIDE"
     print *,rank,"TiledDistributedTensor: all1 Have an element",check1,check2,T1%norm()
     call T1%free()
 
@@ -960,27 +962,66 @@ module tensor_tester_module
           do j = 1, d2
              do i = 1,d1
                 call random_number(c)
-                call T1%set_elm([i,j,k],c)
+                call T2%set_elm([k,i,j],c)
                 if( i==1.and.j==2.and.k==3)then
-                   call T1%set_elm([i,j,k],-1.0d0*c)
+                   call T2%set_elm([k,i,j],-1.0d0*c)
                 endif
              enddo
           enddo
        enddo
     endif
 
-    call T3%ainit_tiled_distributed([d1,d1],2,tdim=[1,1,1])
+    call T3%ainit_tiled_distributed([d1,d1],2,tdim=[1,1])
     call mpi_barrier(MPI_COMM_WORLD, ierr)
+    print *,"global copy of T2",T2%norm()
+
 
     call tensor_contract_class(1.0E0_tensor_dp,T1,T2,[2,3],[3,1],2,0.0E0_tensor_dp,T3,force_sync=.true.)
 
-    print *,"done contraction"
-    print *,"result",T3%get_elm([1,1]),T3%norm()
+    call T3%print_tiles()
+
+    reference3 = T3%norm()
+
+    !Now try a tiled tiled multiplication
+    call T4%init_dense([d3,d1,d2],mode)
+    do k = 1, d3
+       do j = 1, d2
+          do i = 1,d1
+             call T4%set_elm([k,i,j],T2%get_elm([k,i,j]))
+          enddo
+       enddo
+    enddo
+
+    call mpi_barrier(MPI_COMM_WORLD, ierr)
+
+    call tensor_contract_class(1.0E0_tensor_dp,T1,T4,[2,3],[3,1],2,0.0E0_tensor_dp,T3,force_sync=.true.)
+
+    check3 = T3%norm()
+
+    success = success .and. (abs(check3-reference3)<1.0d-12)
+    print *,rank,"TiledDistributedTensor: contract 1",reference3,check3
+
+    call T5%ainit_tiled_distributed([d1,d1],2,tdim=[1,1])
+    call mpi_barrier(MPI_COMM_WORLD, ierr)
+
+    call tensor_contract_class(1.0E0_tensor_dp,T4,T1,[3,1],[2,3],2,0.0E0_tensor_dp,T5,force_sync=.true.)
+
+    do j = 1, d1
+       do i = 1,d1
+          success = success .and. ( abs(T3%get_elm([i,j]) - T5%get_elm([j,i])) < 1.0d-12 )
+       enddo
+    enddo
+
+    check3 = T5%norm()
+
+    success = success .and. (abs(check3-reference3)<1.0d-12)
+    print *,rank,"TiledDistributedTensor: contract 2",reference3,check3
 
     call T1%free()
     call T2%free()
     call T3%free()
-    !call T4%free()
+    call T4%free()
+    call T5%free()
 #endif
 
   end function test_tensor_types

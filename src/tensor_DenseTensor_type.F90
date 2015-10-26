@@ -230,7 +230,13 @@ module tensor_DenseTensor_type_module
      class(DenseTensor)  :: self
      integer, intent(in) :: idx(self%mode)
      real(tensor_dp)     :: elm
-     integer :: cidx
+     integer :: cidx, m
+
+     do m = 1, self%mode
+        if(idx(m) <= 0 .or. idx(m) > self%dims(m))then
+           call tensor_status_quit("ERROR(DenseTensor_get_element): get out of bounds",838)
+        endif
+     enddo
 
      select type(self)
      type is(DenseTensor1D)
@@ -261,7 +267,13 @@ module tensor_DenseTensor_type_module
      class(DenseTensor)  :: self
      integer, intent(in) :: idx(self%mode)
      real(tensor_dp), intent(in) :: elm
-     integer :: cidx
+     integer :: cidx, m
+
+     do m = 1, self%mode
+        if(idx(m) <= 0 .or. idx(m) > self%dims(m))then
+           call tensor_status_quit("ERROR(DenseTensor_set_element): set out of bounds",838)
+        endif
+     enddo
 
      select type(self)
      type is(DenseTensor1D)

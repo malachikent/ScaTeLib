@@ -1124,7 +1124,6 @@ contains
               !   &mem=mem,wrk=wrk,iwrk=iwrk)
               print *,"needs to be implemented"
            type is(TiledDistributedTensor)
-              print *,"THIS HAS NOT YET BEEN TESTED, PLEASE CHECK"
               do i=1,A%mode-nmodes2c
                  sw_order(nmodes2c+i-1) = o(i)
               enddo
@@ -4114,24 +4113,21 @@ contains
         do i = 1, self%nelms
            elm = elm + self%p(i)**x_int
         end do
+        elm = elm**(1.0_tensor_dp/x_int)
      type is (TiledTensor)
         do t = 1, self%ntiles
            do i = 1, self%ti(t)%e
               elm = elm + self%ti(t)%t(i)**x_int
            end do
         end do
+        elm = elm**(1.0_tensor_dp/x_int)
      type is (TiledDistributedTensor)
-        do t = 1, self%nlti
-           do i = 1, self%ti(t)%e
-              elm = elm + self%ti(t)%t(i)**x_int
-           end do
-        end do
-        call tensor_mpi_allreduce(elm,tensor_work_comm)
+        elm = tensor_TiledDistributed_norm(self,x_int)
      class default
+        stop 1
         call tensor_status_quit("ERROR(tensor_calc_norm_x_p): wrong type",38)
      end select
 
-     elm = elm**(1.0_tensor_dp/x_int)
 
   end function tensor_calc_norm_x_p
 end module tensor_interface_module

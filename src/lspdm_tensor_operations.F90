@@ -3273,7 +3273,6 @@ module lspdm_tensor_operations_module
 
      !crucial barrier, because direct memory access is used
      call tensor_mpi_barrier(tensor_work_comm)
-     if( tensor_always_sync ) call tensor_mpi_barrier(tensor_work_comm)
 #endif
   end subroutine tensor_cp_tiled
 
@@ -3776,7 +3775,7 @@ module lspdm_tensor_operations_module
      integer :: mA(A%mode), mB(B%mode), tdimA(A%mode), tdimB(B%mode), ordA(A%mode), ordB(B%mode)
      integer :: cmidA, cmidB
      integer(kind=tensor_standard_int) :: fBtdim(B%mode), ntpmB(B%mode)
-     integer :: tdim_ord(B%mode)
+     integer :: tdim_ord(B%mode), dims_ord(B%mode), ntpm_ord(B%mode), mB_ord(B%mode)
      integer :: tdimC(C%mode),tdim_product(C%mode)
      integer :: nelmsTA, nelmsTB
      integer :: i,j,k,l, sq, cci, max_mode_ci(nmodes2c),cm,current_mode(nmodes2c)
@@ -3841,6 +3840,8 @@ module lspdm_tensor_operations_module
      select type(B)
      class is (DenseTensor)
 
+        fBtdim = -400000
+
         !Set contraction modes
         do i=1,nmodes2c
            fBtdim(m2cB(i)) = A%tdim(m2cA(i))
@@ -3849,21 +3850,17 @@ module lspdm_tensor_operations_module
         !Set uncontracted modes
         k = A%mode - nmodes2c + 1
         do i = 1, B%mode
-           contraction_mode=.false.
-           do j=1,nmodes2c
-              contraction_mode = contraction_mode.or.(m2cB(j) == i)
-           enddo
+
+           contraction_mode= any(m2cB == i)
+
            if(.not.contraction_mode)then
               fBtdim(i) = C%tdim(ro(k))
               k = k + 1
            endif
         enddo
 
-        tsizeB = 1
         call get_ntpm(B%dims,fBtdim,B%mode,ntpmB)
-        do i=1,B%mode
-           tsizeB = tsizeB * fBtdim(i)
-        enddo
+        tsizeB = product(fBtdim)
 
      type is (TiledDistributedTensor)
 
@@ -4055,6 +4052,36 @@ module lspdm_tensor_operations_module
               &A,B,m2cA,m2cB,nmodes2c,C,order,.true.)
      end select
 
+     !set the order arguments
+     k = 1
+     do i = 1, A%mode
+        if(.not.any( m2cA == i ))then
+           ordA(k) = i
+           k=k+1
+        endif
+     enddo
+     do i = 1,nmodes2c
+        ordA(k-1+i) = m2cA(i)
+        ordB(i)     = m2cB(i)
+     end do
+     l = 1
+     do i = 1, B%mode
+        if(.not.any( m2cB == i ))then
+           ordB(nmodes2c+l) = i
+           l=l+1
+        endif
+     enddo
+
+     if(B_dense)then
+        dims_ord = B%dims
+
+        do i = 1, B%mode
+           tdim_ord(i) = fBtdim(ordB(i))
+           ntpm_ord(i) = ntpmB(ordB(i))
+        enddo
+     endif
+
+
      !loop over local tiles of C and contract corresponding 
      LocalTiles: do locC = 1, C%nlti
         !get the global combined and global mode indices of the current C tile
@@ -4071,13 +4098,8 @@ module lspdm_tensor_operations_module
         !get the uncontracted mode indices of the A and B arrays
         k = 1
         do i = 1, A%mode
-           contraction_mode=.false.
-           do j=1,nmodes2c
-              contraction_mode = contraction_mode.or.(m2cA(j) == i)
-           enddo
-           if(.not.contraction_mode)then
+           if(.not.any( m2cA == i ))then
               mA(i)   = gm(ro(k))
-              ordA(k) = i
               m_gemm  = m_gemm * C%ti(locC)%d(ro(k))
               k=k+1
            endif
@@ -4087,31 +4109,15 @@ module lspdm_tensor_operations_module
            call tensor_status_quit("ERROR(lspdm_tensor_contract_class): something wrong in ordering",-1)
         endif
 
-        do i = 1,nmodes2c
-           ordA(k-1+i) = m2cA(i)
-           ordB(i)     = m2cB(i)
-        end do
-
         l = 1
         do i = 1, B%mode
-           contraction_mode=.false.
-           do j=1,nmodes2c
-              contraction_mode = contraction_mode.or.(m2cB(j) == i)
-           enddo
-           if(.not.contraction_mode)then
+           if(.not.any( m2cB == i ))then
               mB(i)            = gm(ro(k))
-              ordB(nmodes2c+l) = i
               n_gemm           = n_gemm * C%ti(locC)%d(ro(k))
               k=k+1
               l=l+1
            endif
         enddo
-
-        if(B_dense)then
-           do i = 1, B%mode
-              tdim_ord(i)   = fBtdim(ordB(i))
-           enddo
-        endif
 
         !zero local wC and accumulate all contributions therein
         wC = 0.0E0_tensor_dp
@@ -4131,16 +4137,20 @@ module lspdm_tensor_operations_module
            !get number of elements in tiles for A and B
            tdimA   = get_Tsize_m(mA,int(A%dims),int(A%tdim),int(A%mode))
            nelmsTA = product(tdimA)
+           cmidA = get_cidx(mA,A%ntpm,A%mode)
 
            select type(B)
+           class is (DenseTensor)
+              do i = 1, B%mode
+                 mB_ord(i) = mB(ordB(i))
+              enddo
+              cmidB   = get_cidx(mB_ord,ntpm_ord, B%mode)
            type is (TiledDistributedTensor)
               tdimB   = get_Tsize_m(mB,int(B%dims),int(B%tdim),int(B%mode))
               nelmsTB = product(tdimB)
+              cmidB   = get_cidx(mB,ntpmB, B%mode)
            end select
 
-           !get the tiles into the local buffer, insert multiple buffering here
-           cmidA = get_cidx(mA,A%ntpm,A%mode)
-           cmidB = get_cidx(mB,ntpmB, B%mode)
 
 
            !get buffer positions for A and B bufs
@@ -4176,7 +4186,8 @@ module lspdm_tensor_operations_module
            select type(B)
            class is (DenseTensor)
 
-              call tile_from_fort(1.0E0_tensor_dp,B%p,B%dims,int(B%mode),0.0E0_tensor_dp,wB,cmidB,tdim_ord,ordB)
+              call tile_from_fort(1.0E0_tensor_dp,B%p,dims_ord,int(B%mode),0.0E0_tensor_dp,wB,cmidB,tdim_ord,ordB)
+              tdimB = tdim_ord
 
            type is (TiledDistributedTensor)
 
@@ -4204,6 +4215,7 @@ module lspdm_tensor_operations_module
            end select
 
            !carry out the contraction
+           !print *,me,"HAS FOR CONTRACTION",locC,cm,",",norm2(wA),",",norm2(wB),",",cmidB,",",tdimB
            call dgemm('n','n',m_gemm,n_gemm,k_gemm,1.0E0_tensor_dp,wA,m_gemm,wB,k_gemm,1.0E0_tensor_dp,wC,m_gemm)
 
 
@@ -7000,6 +7012,48 @@ module lspdm_tensor_operations_module
      nrm = 0.0E0_tensor_dp
 #endif
   end function tensor_tiled_pdm_get_nrm2
+  function tensor_TiledDistributed_norm(T,x) result(nrm)
+     implicit none
+     type(TiledDistributedTensor), intent(in) :: T
+     real(tensor_dp) :: x
+     real(tensor_dp) :: nrm
+     real(tensor_dp), pointer :: tile(:) 
+     integer :: i,j,nl,nlti
+     integer(kind=tensor_mpi_kind), parameter :: root = 0
+     integer(kind=tensor_mpi_kind) :: nnod
+     integer(kind=tensor_mpi_kind) :: me
+     call tensor_get_rank(me)
+     call tensor_get_size(nnod)
+#ifdef VAR_MPI
+     !if(me==root.and.arr%access_type==AT_MASTER_ACCESS) then
+     !   call pdm_tensor_sync(JOB_GET_NRM2_TILED,arr)
+     !endif
+
+     nrm=0.0E0_tensor_dp
+
+     nlti = T%nlti
+
+     !$OMP PARALLEL DO DEFAULT(NONE) REDUCTION(+:nrm) PRIVATE(i,j,nl,tile) SHARED(T,nlti,x)
+     do i=1,nlti
+
+        nl   = T%ti(i)%e
+        tile => T%ti(i)%t
+
+        do j=1, nl
+           nrm = nrm + tile(j)**x
+        enddo
+
+     enddo
+     !$OMP END PARALLEL DO
+
+     if(T%mpi%access_type==AT_MASTER_ACCESS) call tensor_mpi_reduce(nrm,root,tensor_work_comm)
+     if(T%mpi%access_type==AT_ALL_ACCESS)    call tensor_mpi_allreduce(nrm,tensor_work_comm)
+
+     nrm = nrm**(1.0_tensor_dp/x)
+#else
+     nrm = 0.0E0_tensor_dp
+#endif
+  end function tensor_TiledDistributed_norm
 
   subroutine change_access_type_td(arr,totype)
      implicit none

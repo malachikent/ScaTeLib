@@ -83,6 +83,11 @@
 
         !identify tile and position in tile and the tile dimensions
         do m = 1, self%mode
+
+           if(idx(m) <= 0 .or. idx(m) > self%dims(m))then
+              call tensor_status_quit("ERROR(TiledTensor_get_element): get out of bounds",838)
+           endif
+
            tile_mode(m) =    ( (idx(m)-1) / self%tdim(m) ) + 1
            post_mode(m) = mod( (idx(m)-1) , self%tdim(m) ) + 1
            if( tile_mode(m) * self%tdim(m) <= self%dims(m))then
@@ -140,6 +145,10 @@
 
         !identify tile and position in tile and the tile dimensions
         do m = 1, self%mode
+
+           if(idx(m) <= 0 .or. idx(m) > self%dims(m))then
+              call tensor_status_quit("ERROR(TiledTensor_set_element): set out of bounds",838)
+           endif
 
            tile_mode(m) =    ( (idx(m)-1) / self%tdim(m) ) + 1
            post_mode(m) = mod( (idx(m)-1) , self%tdim(m) ) + 1
