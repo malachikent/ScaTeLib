@@ -926,7 +926,6 @@ module tensor_tester_module
     check2  = T1%get_elm([1,2,3])
     call mpi_barrier(MPI_COMM_WORLD, ierr)
     success = success .and. (abs(check1-reference1)<1.0d-12) .and. (abs(check2-reference2)<1.0d-12)
-    print *, "NORM OF T1 OUTSIDE"
     print *,rank,"TiledDistributedTensor: all1 Have an element",check1,check2,T1%norm()
     call T1%free()
 
@@ -994,6 +993,8 @@ module tensor_tester_module
 
     call mpi_barrier(MPI_COMM_WORLD, ierr)
 
+    call T2%free()
+
     call tensor_contract_class(1.0E0_tensor_dp,T1,T4,[2,3],[3,1],2,0.0E0_tensor_dp,T3,force_sync=.true.)
 
     check3 = T3%norm()
@@ -1018,7 +1019,6 @@ module tensor_tester_module
     print *,rank,"TiledDistributedTensor: contract 2",reference3,check3
 
     call T1%free()
-    call T2%free()
     call T3%free()
     call T4%free()
     call T5%free()
