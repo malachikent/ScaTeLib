@@ -121,7 +121,7 @@ module lspdm_tensor_operations_module
 #endif
 
   interface pdm_tensor_sync
-     module procedure pdm_tensor_sync_old,pdm_tensor_sync_new,pdm_tensor_sync_jobonly
+     module procedure pdm_tensor_sync_old,pdm_tensor_sync_new,pdm_tensor_sync_jobonly,pdm_tensor_sync_new_wrapper
   end interface pdm_tensor_sync
 
   contains
@@ -286,6 +286,42 @@ module lspdm_tensor_operations_module
      if(present(sv)) TENSOR_SLAVES_TO_SLAVE_ROUTINE_V = sv
   end subroutine set_signal_for_slaves
 
+  subroutine pdm_tensor_sync_new_wrapper(job,T)
+     implicit none
+     integer                                 :: job
+     !> comm 
+     class(BasicTensor), intent(in), target   :: T
+     integer,pointer                          :: TMPI(:) => null()
+     integer                                  :: i,n
+     integer(kind=tensor_mpi_kind)            :: sendctr,me,nn, comm
+     integer(kind=tensor_mpi_kind), parameter :: root = 0
+     logical                                  :: master
+     !performed
+     type(BasicWorkingTypeTensor), pointer :: W(:)
+#ifdef VAR_MPI
+     call tensor_get_rank(me,master)
+     call tensor_get_size(nn)
+
+     if(.not.master) call tensor_status_quit("ERROR(pdm_tensor_sync_new_wrapper): need to be master",-1)
+
+     n = 1
+
+     allocate(W(n))
+     do i = 1, n
+        W(i)%p => T
+     enddo
+
+     call pdm_tensor_sync_new(job,W,n)
+
+     do i = 1, n
+        W(i)%p => null()
+     enddo
+
+     deallocate(W)
+#endif
+
+  end subroutine pdm_tensor_sync_new_wrapper
+
   !> \brief main subroutine for the communication of nodes on grid handling 
   !arr structures. this routine assumes, that always the process with rank 0 in
   !the given communicator is the "manager"
@@ -307,86 +343,29 @@ module lspdm_tensor_operations_module
      integer                                  :: i, o, counter
      integer(kind=tensor_mpi_kind)            :: sendctr,me,nn, comm
      integer(kind=tensor_mpi_kind), parameter :: root = 0
-     logical                          :: loc
+     logical                          :: master
 #ifdef VAR_MPI
      comm = tensor_work_comm
 
-     call tensor_get_rank(me)
+     call tensor_get_rank(me,master)
      call tensor_get_size(nn)
 
-     loc = .false.
-     if(loc) call tensor_status_quit("ERROR(pdm_tensor_sync): this feature has been deactivated",-1)
+     print *,me,"in sync"
 
-     if( me == root) then
-        !**************************************************************************************
-        !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!code for MASTER!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-        !**************************************************************************************
+     if( master ) then
         !Wake up slaves
         call tensor_mpi_bcast( TENSOR_SLAVES_TO_SLAVE_ROUTINE_T, me, tensor_work_comm)
+     end if
 
-        !1     = JOB
-        !2-5   = address in slot a-d
+     call tensor_buffer(job,root=root,comm=tensor_work_comm)
+     call tensor_buffer(n)
+     if(.not.master.and.n>0) allocate(T(n))
+     do i=1,n
+        call tensor_identify_on_slaves_p(T(i)%p)
+     enddo
+     call tensor_buffer_finalize()
 
-        counter = n+1
-
-        call tensor_mpi_bcast(counter,root,comm)
-
-        call tensor_alloc_mem(TMPI,counter)
-
-        !get comm vector done
-        TMPI    = 0
-        TMPI(1) = job
-        !set the offset for the adresses in TMPI
-        o       = 1
-
-        do sendctr=1,nn-1
-           do i = 1, n
-              !select type(T(i)%a)
-              !type is (DenseReplicatedTensor)
-              !   TMPI(o+i)  = T(i)%a%mpi%addr(sendctr+1)
-              !type is (TiledReplicatedTensor)
-              !   TMPI(o+i)  = T(i)%a%mpi%addr(sendctr+1)
-              !type is (TiledDistributedTensor)
-              !   TMPI(o+i)  = T(i)%a%mpi%addr(sendctr+1)
-              !end select
-           enddo
-
-           call tensor_mpi_sendrecv( TMPI, counter, comm, root, sendctr)
-        enddo
-        !call tensor_mpi_bcast( TMPI, counter, root, comm )
-        call tensor_free_mem(TMPI)
-
-
-     else  
-
-        !**************************************************************************************
-        !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!code for SLAVES!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-        !**************************************************************************************
-        call tensor_mpi_bcast( counter, root, comm )
-        call tensor_alloc_mem( TMPI, counter )
-        call tensor_mpi_sendrecv( TMPI, counter, comm, root, me)
-        !call tensor_mpi_bcast( TMPI, counter, root, comm )
-
-        job = TMPI(1) !slaves needs to know what to do
-        ! set the offset
-        o = 1
-        n = counter - 1
-
-        allocate(T(n))
-
-        !1     = JOB
-        !2-5   = address in slot a-d
-        do i = 1, n
-           if (TMPI(i) > 0) then
-              !T(i)%a => p_arr%b(TMPI(o+i))%a
-           endif
-        enddo
-
-        call tensor_free_mem(TMPI)
-     endif
-
-     print *,"should not be here!!!!"
-     stop 0
+        
 
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
@@ -8032,7 +8011,184 @@ module lspdm_tensor_operations_module
         end subroutine tensor_ainit_tiled_distributed_type_pp
   end subroutine tensor_ainit_tiled_distributed_type_p
 
+  subroutine  tensor_switch_access_type_p(self)
+    implicit none
+    !> intput\output tensor
+    class(BasicTensor), pointer :: self
+    integer(kind=tensor_mpi_kind), parameter :: root = 0
+    integer(kind=tensor_mpi_kind) :: me,nnod
+    logical :: master
+    integer(kind=tensor_standard_int), pointer :: addr(:)
+    class(BasicWorkingTypeTensor), pointer :: tmp1 => null()
+
+    call tensor_get_rank(me,master)
+    call tensor_get_size(nnod)
+
+    call tensor_alloc_mem(addr,nnod)
+
+    if(master)then
+
+       select type(self)
+       class is (TiledDistributedTensor)
+
+          !On master switch from master to all access
+          if(self%mpi%access_type == AT_MASTER_ACCESS)then
+
+             call tensor_mpi_bcast( self%mpi%addr, nnod, root, tensor_work_comm)
+             self%mpi%access_type = AT_ALL_ACCESS
+
+          !On master switch from all access to master access
+          else if(self%mpi%access_type == AT_ALL_ACCESS)then
+
+             self%mpi%access_type = AT_MASTER_ACCESS
+
+          else
+             call tensor_status_quit("ERROR(tensor_switch_access_type_p): wrong access type",373)
+          endif
+
+       class default
+          call tensor_status_quit("ERROR(tensor_switch_access_type_p): wrong tensor class",4884)
+       end select
+
+    else
+
+       if(.not.associated(self))then
+
+          !On slave switch from master to all access
+          call tensor_mpi_bcast( addr, nnod, root, tensor_work_comm)
+          self => p_arr%b(addr(me+1))%p
+
+          select type(self)
+          class is (TiledDistributedTensor)
+             self%mpi%access_type = AT_ALL_ACCESS
+          class default
+             call tensor_status_quit("ERROR(tensor_switch_access_type_p): wrong tensor class",4885)
+          end select
+
+       else
+
+          !On slave switch from all access to master access
+          select type(self)
+          class is (TiledDistributedTensor)
+             self%mpi%access_type = AT_MASTER_ACCESS
+          class default
+             call tensor_status_quit("ERROR(tensor_switch_access_type_p): wrong tensor class",4886)
+          end select
+          self => null()
+       endif
+
+    endif
+
+    call tensor_free_mem(addr)
+
+  end subroutine  tensor_switch_access_type_p
+  subroutine  tensor_identify_on_slaves_p(self)
+    implicit none
+    !> intput\output tensor
+    class(BasicTensor), pointer :: self
+    integer(kind=tensor_mpi_kind), parameter :: root = 0
+    integer(kind=tensor_mpi_kind) :: me,nnod
+    logical :: master
+    integer(kind=tensor_standard_int), pointer :: addr(:)
+    class(BasicWorkingTypeTensor), pointer :: tmp1 => null()
+
+    call tensor_get_rank(me,master)
+    call tensor_get_size(nnod)
+
+
+    if(master)then
+
+       select type(self)
+       class is (TiledDistributedTensor)
+
+       if( tensor_buffer_is_init() ) then
+          call tensor_buffer( self%mpi%addr, nnod )
+       else
+          call tensor_mpi_bcast( self%mpi%addr, nnod, root, tensor_work_comm)
+       endif
+
+       class default
+          call tensor_status_quit("ERROR(tensor_identify_on_slaves_p): wrong tensor class",4884)
+       end select
+
+    else
+
+       call tensor_alloc_mem(addr,nnod)
+
+       if(.not.associated(self))then
+
+          !On slave switch from master to all access
+          if( tensor_buffer_is_init() ) then
+             call tensor_buffer( addr, nnod )
+          else
+             call tensor_mpi_bcast( addr, nnod, root, tensor_work_comm)
+          endif
+          self => p_arr%b(addr(me+1))%p
+
+       else
+
+          call tensor_status_quit("ERROR(tensor_identify_on_slaves_p): tensor already associated on slaves",4886)
+
+       endif
+
+       call tensor_free_mem(addr)
+
+    endif
+
+
+  end subroutine  tensor_identify_on_slaves_p
 #endif
+  !> \author Patrick Ettenhuber
+  !> \date September 2015
+  !> \brief freeing routine for the hierarchical tensor type rather than the monolithic type
+  subroutine  tensor_free_tf_p(T)
+    implicit none
+    !> the tensor to free
+    class(BasicTensor), pointer, intent(inout) :: T
+
+    if(.not.associated(T))then
+       call tensor_status_quit("ERROR(tensor_free_tf): tensor is not initialized",84)
+    endif
+        
+    if(call_slaves(T,ignore=.true.)) call pdm_tensor_sync(JOB_FREE_TENSOR_PDM,T)
+
+    call T%free()
+
+    deallocate(T)
+    T => null()
+
+  end subroutine tensor_free_tf_p
+
+  function call_slaves(T,ignore) result(cs)
+     implicit none
+     logical :: cs
+     class(BasicTensor) :: T
+     logical, intent(in), optional :: ignore
+     integer(kind=tensor_mpi_kind) :: me, nn
+     logical :: master, ign
+
+     ign = .false.
+     if(present(ignore)) ign=ignore
+
+     call tensor_get_rank(me,master)
+     call tensor_get_size(nn)
+
+     if(master .and. nn>1)then
+        select type(T)
+        type is (TiledDistributedTensor)
+           cs = (T%mpi%access_type==AT_MASTER_ACCESS)
+        class default
+           if(ign)then
+              cs =.false.
+           else
+              call tensor_status_quit("ERROR(call slaves): tensor type not implemented. This error can be ignored",84)
+           endif
+        end select
+     else
+        cs =.false.
+     endif
+
+  end function call_slaves
 
 end module lspdm_tensor_operations_module
 

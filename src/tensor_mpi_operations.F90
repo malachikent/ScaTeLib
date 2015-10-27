@@ -7,6 +7,7 @@ module tensor_mpi_operations_module
    use tensor_mpi_interface_module
    use tensor_allocator, only: tensor_alloc_mem, tensor_free_mem
 
+   public :: tensor_buffer_is_init
    public :: tensor_buffer
    public :: tensor_buffer_finalize
    public :: tensor_get_rank
@@ -95,6 +96,12 @@ module tensor_mpi_operations_module
    end subroutine tensor_buffer_dummy
 
 #ifdef VAR_MPI
+   function tensor_buffer_is_init() result(init)
+      implicit none
+      logical :: init
+      init = tensor_mpi_buffer%is_initialized
+   end function tensor_buffer_is_init
+
 
    subroutine tensor_initialize_mpi_buffer(this,sze,root,comm)
       implicit none

@@ -2687,24 +2687,6 @@ contains
 
   end subroutine tensor_free_tf
 
-  !> \author Patrick Ettenhuber
-  !> \date September 2015
-  !> \brief freeing routine for the hierarchical tensor type rather than the monolithic type
-  subroutine  tensor_free_tf_p(T)
-    implicit none
-    !> the tensor to free
-    class(BasicTensor), pointer, intent(inout) :: T
-
-    if(.not.associated(T))then
-       call tensor_status_quit("ERROR(tensor_free_tf): tensor is not initialized",84)
-    endif
-
-    call T%free()
-
-    deallocate(T)
-    T => null()
-
-  end subroutine tensor_free_tf_p
 
 
   !> \author Patrick Ettenhuber
@@ -3968,77 +3950,6 @@ contains
     call tensor_switch_access_type_p(self%p)
 
   end subroutine  tensor_switch_access_type
-  subroutine  tensor_switch_access_type_p(self)
-    implicit none
-    !> intput\output tensor
-    class(BasicTensor), pointer :: self
-    integer(kind=tensor_mpi_kind), parameter :: root = 0
-    integer(kind=tensor_mpi_kind) :: me,nnod
-    logical :: master
-    integer(kind=tensor_standard_int), pointer :: addr(:)
-    class(BasicWorkingTypeTensor), pointer :: tmp1 => null()
-
-    call tensor_get_rank(me,master)
-    call tensor_get_size(nnod)
-
-    call tensor_alloc_mem(addr,nnod)
-
-    if(master)then
-
-       select type(self)
-       class is (TiledDistributedTensor)
-
-          !On master switch from master to all access
-          if(self%mpi%access_type == AT_MASTER_ACCESS)then
-
-             call tensor_mpi_bcast( self%mpi%addr, nnod, root, tensor_work_comm)
-             self%mpi%access_type = AT_ALL_ACCESS
-
-          !On master switch from all access to master access
-          else if(self%mpi%access_type == AT_ALL_ACCESS)then
-
-             self%mpi%access_type = AT_MASTER_ACCESS
-
-          else
-             call tensor_status_quit("ERROR(tensor_switch_access_type_p): wrong access type",373)
-          endif
-
-       class default
-          call tensor_status_quit("ERROR(tensor_switch_access_type_p): wrong tensor class",4884)
-       end select
-
-    else
-
-       if(.not.associated(self))then
-
-          !On slave switch from master to all access
-          call tensor_mpi_bcast( addr, nnod, root, tensor_work_comm)
-          self => p_arr%b(addr(me+1))%p
-
-          select type(self)
-          class is (TiledDistributedTensor)
-             self%mpi%access_type = AT_ALL_ACCESS
-          class default
-             call tensor_status_quit("ERROR(tensor_switch_access_type_p): wrong tensor class",4885)
-          end select
-
-       else
-
-          !On slave switch from all access to master access
-          select type(self)
-          class is (TiledDistributedTensor)
-             self%mpi%access_type = AT_MASTER_ACCESS
-          class default
-             call tensor_status_quit("ERROR(tensor_switch_access_type_p): wrong tensor class",4886)
-          end select
-          self => null()
-       endif
-
-    endif
-
-    call tensor_free_mem(addr)
-
-  end subroutine  tensor_switch_access_type_p
 
   !> \author Patrick Ettenhuber
   !> \date October 2015

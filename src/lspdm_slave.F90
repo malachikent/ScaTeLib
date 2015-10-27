@@ -408,7 +408,7 @@ subroutine pdm_tensor_slave_tens_class()
    comm = tensor_work_comm
    A => null()
    n = 0
-   call PDM_TENSOR_SYNC(JOB,A,n) !Job is output
+   call pdm_tensor_sync(JOB,A,n) !Job is output
 
    select case(JOB)
    case(JOB_GENERIC_C)
@@ -419,6 +419,8 @@ subroutine pdm_tensor_slave_tens_class()
       call slave_r()
    case(JOB_BARRIER)
       call tensor_barrier(.false.)
+   case(JOB_FREE_TENSOR_PDM)
+      if(n==1)call tensor_free_tf_p(A(1)%p)
 
    !case(JOB_TENSOR_CONTRACT_CLASS)
    !   call tensor_buffer(INT1,root=master,comm=comm)

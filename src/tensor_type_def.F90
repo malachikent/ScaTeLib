@@ -126,7 +126,7 @@ module tensor_type_def_module
      !This is going to be a function to get a specific element
      procedure(SweetTensor_get_element), deferred :: get_elm 
      procedure(SweetTensor_set_element), deferred :: set_elm  
-     procedure :: free => SweetTensor_free_all
+     procedure :: free     => SweetTensor_free_all
   end type SweetTensor
 
   abstract interface

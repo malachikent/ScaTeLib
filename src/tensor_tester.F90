@@ -1018,10 +1018,18 @@ module tensor_tester_module
     success = success .and. (abs(check3-reference3)<1.0d-12)
     print *,rank,"TiledDistributedTensor: contract 2",reference3,check3
 
-    call T1%free()
-    call T3%free()
     call T4%free()
-    call T5%free()
+
+    call T1%switch_access()
+    call T3%switch_access()
+    call T5%switch_access()
+
+    if( rank == 0 )then
+       call T1%free()
+       call T3%free()
+       call T5%free()
+    endif
+
 #endif
 
   end function test_tensor_types
