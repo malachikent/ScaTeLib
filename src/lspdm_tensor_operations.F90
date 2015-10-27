@@ -121,7 +121,13 @@ module lspdm_tensor_operations_module
 #endif
 
   interface pdm_tensor_sync
-     module procedure pdm_tensor_sync_old,pdm_tensor_sync_new,pdm_tensor_sync_jobonly,pdm_tensor_sync_new_wrapper
+     module procedure pdm_tensor_sync_old,&
+                    & pdm_tensor_sync_new, &
+                    & pdm_tensor_sync_jobonly, &
+                    & pdm_tensor_sync_wrapper1, &
+                    & pdm_tensor_sync_wrapper2, &
+                    & pdm_tensor_sync_wrapper3, &
+                    & pdm_tensor_sync_wrapper4
   end interface pdm_tensor_sync
 
   contains
@@ -286,22 +292,19 @@ module lspdm_tensor_operations_module
      if(present(sv)) TENSOR_SLAVES_TO_SLAVE_ROUTINE_V = sv
   end subroutine set_signal_for_slaves
 
-  subroutine pdm_tensor_sync_new_wrapper(job,T)
+  subroutine pdm_tensor_sync_wrapper1(job,T)
      implicit none
      integer                                 :: job
      !> comm 
      class(BasicTensor), intent(in), target   :: T
      integer,pointer                          :: TMPI(:) => null()
      integer                                  :: i,n
-     integer(kind=tensor_mpi_kind)            :: sendctr,me,nn, comm
-     integer(kind=tensor_mpi_kind), parameter :: root = 0
+     integer(kind=tensor_mpi_kind)            :: me
      logical                                  :: master
      !performed
      type(BasicWorkingTypeTensor), pointer :: W(:)
 #ifdef VAR_MPI
      call tensor_get_rank(me,master)
-     call tensor_get_size(nn)
-
      if(.not.master) call tensor_status_quit("ERROR(pdm_tensor_sync_new_wrapper): need to be master",-1)
 
      n = 1
@@ -320,7 +323,106 @@ module lspdm_tensor_operations_module
      deallocate(W)
 #endif
 
-  end subroutine pdm_tensor_sync_new_wrapper
+  end subroutine pdm_tensor_sync_wrapper1
+  subroutine pdm_tensor_sync_wrapper2(job,T,U)
+     implicit none
+     integer                                  :: job
+     !> comm 
+     class(BasicTensor), intent(in), target   :: T,U
+     integer,pointer                          :: TMPI(:) => null()
+     integer                                  :: i,n
+     integer(kind=tensor_mpi_kind)            :: me
+     logical                                  :: master
+     !performed
+     type(BasicWorkingTypeTensor), pointer :: W(:)
+#ifdef VAR_MPI
+     call tensor_get_rank(me,master)
+
+     if(.not.master) call tensor_status_quit("ERROR(pdm_tensor_sync_new_wrapper): need to be master",-1)
+
+     n = 2
+
+     allocate(W(n))
+     W(1)%p => T
+     W(2)%p => U
+
+     call pdm_tensor_sync_new(job,W,n)
+
+     do i = 1, n
+        W(i)%p => null()
+     enddo
+
+     deallocate(W)
+#endif
+
+  end subroutine pdm_tensor_sync_wrapper2
+  subroutine pdm_tensor_sync_wrapper3(job,T,U,V)
+     implicit none
+     integer                                  :: job
+     !> comm 
+     class(BasicTensor), intent(in), target   :: T,U,V
+     integer,pointer                          :: TMPI(:) => null()
+     integer                                  :: i,n
+     integer(kind=tensor_mpi_kind)            :: me
+     logical                                  :: master
+     !performed
+     type(BasicWorkingTypeTensor), pointer :: W(:)
+#ifdef VAR_MPI
+     call tensor_get_rank(me,master)
+
+     if(.not.master) call tensor_status_quit("ERROR(pdm_tensor_sync_new_wrapper): need to be master",-1)
+
+     n = 3
+
+     allocate(W(n))
+     W(1)%p => T
+     W(2)%p => U
+     W(3)%p => V
+
+     call pdm_tensor_sync_new(job,W,n)
+
+     do i = 1, n
+        W(i)%p => null()
+     enddo
+
+     deallocate(W)
+#endif
+
+  end subroutine pdm_tensor_sync_wrapper3
+  subroutine pdm_tensor_sync_wrapper4(job,T,U,V,X)
+     implicit none
+     integer                                  :: job
+     !> comm 
+     class(BasicTensor), intent(in), target   :: T,U,V,X
+     integer,pointer                          :: TMPI(:) => null()
+     integer                                  :: i,n
+     integer(kind=tensor_mpi_kind)            :: me
+     logical                                  :: master
+     !performed
+     type(BasicWorkingTypeTensor), pointer :: W(:)
+#ifdef VAR_MPI
+     call tensor_get_rank(me,master)
+
+     if(.not.master) call tensor_status_quit("ERROR(pdm_tensor_sync_new_wrapper): need to be master",-1)
+
+     n = 4
+
+     allocate(W(n))
+     W(1)%p => T
+     W(2)%p => U
+     W(3)%p => V
+     W(3)%p => X
+
+     call pdm_tensor_sync_new(job,W,n)
+
+     do i = 1, n
+        W(i)%p => null()
+     enddo
+
+     deallocate(W)
+#endif
+
+  end subroutine pdm_tensor_sync_wrapper4
 
   !> \brief main subroutine for the communication of nodes on grid handling 
   !arr structures. this routine assumes, that always the process with rank 0 in
@@ -349,8 +451,6 @@ module lspdm_tensor_operations_module
 
      call tensor_get_rank(me,master)
      call tensor_get_size(nn)
-
-     print *,me,"in sync"
 
      if( master ) then
         !Wake up slaves
