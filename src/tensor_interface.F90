@@ -245,11 +245,22 @@ module tensor_interface_module
   !> convert arrays, the idea is for a general conversion only the interface
   !should be called
   interface tensor_convert
-     module procedure tensor_convert_fort2tensor_wrapper1,&
-        &tensor_convert_fort2tensor_wrapper2,tensor_convert_fort2tensor_wrapper3,&
-        &tensor_convert_fort2tensor_wrapper4,&
-        &tensor_convert_tensor2fort_wrapper1,tensor_convert_tensor2fort_wrapper2,&
-        &tensor_convert_tensor2fort_wrapper3,tensor_convert_tensor2fort_wrapper4
+     module procedure tensor_convert_fort2tensor_wrapper1, &
+                    & tensor_convert_fort2tensor_wrapper2, &
+                    & tensor_convert_fort2tensor_wrapper3, &
+                    & tensor_convert_fort2tensor_wrapper4, &
+                    & tensor_convert_tensor2fort_wrapper1, &
+                    & tensor_convert_tensor2fort_wrapper2, &
+                    & tensor_convert_tensor2fort_wrapper3, &
+                    & tensor_convert_tensor2fort_wrapper4, &
+                    & tensor_new_conv_fort2tensor_wrapper1, &
+                    & tensor_new_conv_fort2tensor_wrapper2, &
+                    & tensor_new_conv_fort2tensor_wrapper3, &
+                    & tensor_new_conv_fort2tensor_wrapper4, &
+                    & tensor_new_conv_tensor2fort_wrapper1, &
+                    & tensor_new_conv_tensor2fort_wrapper2, &
+                    & tensor_new_conv_tensor2fort_wrapper3, &
+                    & tensor_new_conv_tensor2fort_wrapper4
   end interface tensor_convert
   
   !> print norms of array, and fortran arrays
@@ -273,9 +284,15 @@ module tensor_interface_module
 
   interface tensor_add
      module procedure tensor_add_normal,&
+                    & tensor_add_class,&
                     & tensor_add_arr2fullfort,&
                     & tensor_add_fullfort2arr
   end interface tensor_add
+
+  interface tensor_zero
+     module procedure tensor_zero_new, &
+                    & tensor_zero_old
+  end interface tensor_zero
 
   interface tensor_ainit
      module procedure tensor_ainit88,&
@@ -283,6 +300,11 @@ module tensor_interface_module
                      &tensor_ainit48,&
                      &tensor_ainit44
   end interface tensor_ainit
+
+  interface tensor_ddot
+     module procedure tensor_ddot_new, &
+                    & tensor_ddot_old
+  end interface tensor_ddot
 
   !interface tensor_contract
   !  module procedure tensor_contract_pref
@@ -621,6 +643,163 @@ contains
      call time_start_phase( PHASE_WORK )
 #endif
   end subroutine tensor_add_normal
+  !Author: Patrick Ettenhuber
+  !Intent: add a scaled array to another array. The data may have different
+  !        distributions in the two arrays to be added.
+  !        adding according to x = (a *) x + b * y where a is optional
+  !Input :
+  !       -x: result tensor
+  !       -b: scaling factor for y
+  !       -y: tensor to be scaled and added to x
+  !       -a: optional scaling of x
+  !       -order: optional reorder argument from y to match x  (y -> x)
+  subroutine tensor_add_class(x,b,y,a,order)
+     implicit none
+     !> array input, this is the result array with overwritten data
+     type(tensor_new),intent(inout) :: x
+     !> array to add
+     type(tensor_new),intent(in)    :: y
+     !> scaling factor for array y
+     real(tensor_dp),intent(in) :: b
+     !> order the second array such that it fits the first
+     integer, intent(in), optional :: order(:)
+     !> optional argument to scale x on the fly
+     real(tensor_dp), intent(in), optional :: a
+     class(BasicTensor), pointer :: T1, T2
+
+     T1 => x%p
+     T2 => y%p
+
+     select type(T1)
+     class is (SweetTensor)
+        select type(T2)
+        class is (SweetTensor)
+
+           call SweetTensor_add(T1,b,T2,a=a,order=order)
+
+        end select
+     end select
+
+  end subroutine tensor_add_class
+
+  subroutine SweetTensor_add(x,b,y,a,order)
+     implicit none
+     !> array input, this is the result array with overwritten data
+     class(SweetTensor), intent(inout) :: x
+     !> array to add
+     class(SweetTensor), intent(in)    :: y
+     !> scaling factor for array y
+     real(tensor_dp),intent(in) :: b
+     !> order the second array such that it fits the first
+     integer, intent(in), optional :: order(x%mode)
+     !> optional argument to scale x on the fly
+     real(tensor_dp), intent(in), optional :: a
+     real(tensor_dp),pointer :: buffer(:)
+     real(tensor_dp) :: pre2
+     integer :: ti,i,nel,o(x%mode)
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_WORK )
+#endif
+
+     pre2 = 1.0E0_tensor_dp
+     if(present(a))pre2 = a
+
+
+
+     if(x%mode/=y%mode)call tensor_status_quit("ERROR(SweetTensor_add): modes of arrays not compatible",-1)
+
+     do i=1,x%mode
+        if(present(order))then
+           o(i) = order(i)
+        else
+           o(i) = i
+        endif
+        if(x%dims(i) /= y%dims(o(i)))call tensor_status_quit("ERROR(SweetTensor_add): dims of arrays not &
+           &compatible (with the given order)",-1)
+     enddo
+
+
+     select type(x)
+
+     class is (DenseTensor)
+
+        select type(y)
+        class is (DenseTensor)
+
+           if( x%mode == 1 .or. .not.present(order))then
+              if(present(a))then
+                 if(a==0.0E0_tensor_dp)then
+                    !$omp workshare
+                    x%p = 0.0E0_tensor_dp
+                    !$omp end workshare
+                 else if(a/=1.0E0_tensor_dp)then
+                    call dscal(int(x%nelms),a,x%p,1)
+                 endif
+              endif
+              call daxpy(int(x%nelms),b,y%p,1,x%p,1)
+           else
+              select case(x%mode)
+              case(2)
+                 call array_reorder_2d(b,y%p,y%dims(1),y%dims(2),o,pre2,x%p)
+              case(3)
+                 call array_reorder_3d(b,y%p,y%dims(1),y%dims(2),y%dims(3),o,pre2,x%p)
+              case(4)
+                 call array_reorder_4d(b,y%p,y%dims(1),y%dims(2),y%dims(3),y%dims(4),o,pre2,x%p)
+              case default
+                 call tensor_status_quit("ERROR(SweetTensor_add): mode not implemented",-1)
+              end select
+           end if
+
+
+        type is (TiledDistributedTensor)
+
+           call tensor_alloc_mem(buffer,y%tsize)
+           !TODO:IMPLEMENT MULTIPLE BUFFERING AND MOVE TO lspdm_tensor_operations!!!!!!
+           do ti=1,y%ntiles
+
+              nel = get_Tsize_c(int(ti),int(y%dims),int(y%tdim),int(y%mode))
+
+#ifdef TENSORS_IN_LSDALTON
+              call time_start_phase( PHASE_COMM )
+#endif
+              call tensor_get_tile(y,int(ti,kind=tensor_standard_int),buffer,nel)
+#ifdef TENSORS_IN_LSDALTON
+              call time_start_phase( PHASE_WORK )
+#endif
+
+              call tile_in_fort(b,buffer,ti,int(y%tdim),pre2,x%p,x%dims,int(x%mode),o)
+           enddo
+           call tensor_free_mem(buffer)
+
+        class default
+           call tensor_status_quit("ERROR(SweetTensor_add):not yet implemented y%itype 1",lspdm_stdout)
+        end select
+
+     type is (TiledDistributedTensor)
+
+        select type(y)
+        type is (TiledDistributedTensor)
+
+           call PDMTensor_add_par(pre2,x,b,y,o)
+
+        class default
+           call tensor_status_quit("ERROR(SweetTensor_add):not yet implemented y%itype 2",lspdm_stdout)
+        end select
+
+     class default
+           call tensor_status_quit("ERROR(SweetTensor_add):not yet implemented x%itype",lspdm_stdout)
+     end select
+
+
+     select type(x)
+     type is (DenseReplicatedTensor)
+        call DenseReplicatedTensor_sync(x)
+     end select
+
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_WORK )
+#endif
+  end subroutine SweetTensor_add
 
   !Author: Thomas Kjaergaard
   !Intent: a scaled diagonal matrix d times a matrix y is added to a scaled
@@ -1568,7 +1747,104 @@ contains
   !> \brief array dotprduct, the arrays may have different distributions
   !> \author Patrick Ettenhuber
   !> \date some time at the end 2012
-  function tensor_ddot(arr1,arr2,opt_par) result(res)
+  function tensor_ddot_new(T1,T2,opt_par) result(res)
+    implicit none
+    !> the two arrays to calculate the dotproduct from
+    type(tensor_new), intent(in)  :: T1, T2
+    !> optional integer specifying on which node the result should be stored
+    integer, optional, intent(in) :: opt_par
+    real(tensor_dp) :: res
+    
+    res = BasicTensor_ddot(T1%p,T2%p,opt_par=opt_par)
+
+  end function tensor_ddot_new
+
+  function BasicTensor_ddot(T1,T2,opt_par) result(res)
+    implicit none
+    !> the two arrays to calculate the dotproduct from
+    class(BasicTensor), intent(in) :: T1,T2
+    !> optional integer specifying on which node the result should be stored
+    integer,optional,intent(in) :: opt_par
+    real(tensor_dp) :: res
+    integer :: dest
+    real(tensor_dp), external :: ddot
+    
+    select type(T1)
+    class is (SweetTensor)
+
+       select type(T2)
+       class is (SweetTensor)
+
+          if(T1%nelms/=T2%nelms)then
+            call tensor_status_quit("ERROR(BasicTensor_ddot):operation not defined for arrays with&
+            & different nelms",lspdm_stdout)
+          endif
+
+       end select
+    end select
+
+    !find the type combination
+
+    select type(T1)
+    class is (DenseTensor)
+
+       select type(T2)
+       class is (DenseTensor)
+
+          res = ddot(int(T1%nelms),T1%p,1,T2%p,1)
+
+       type is(TiledDistributedTensor)
+
+          dest = -1
+          if(T2%mpi%access_type==AT_MASTER_ACCESS)dest=0
+          if(present(opt_par))dest=opt_par
+       
+          res = PDMTensor_ddot_par(T2,T1,dest)
+
+       class default
+
+          call tensor_status_quit("ERROR(BasicTensor_ddot):operation not yet implemented",lspdm_stdout)
+
+       end select
+
+    type is(TiledDistributedTensor)
+
+       select type(T2)
+       class is (DenseTensor)
+
+          dest = -1
+          if(T1%mpi%access_type==AT_MASTER_ACCESS)dest=0
+          if(present(opt_par))dest=opt_par
+
+          res = PDMTensor_ddot_par(T1,T2,dest)
+
+       type is(TiledDistributedTensor)
+
+          dest = -1
+          if(T1%mpi%access_type==AT_MASTER_ACCESS)dest=0
+          if(present(opt_par))dest=opt_par
+
+          res = PDMTensor_ddot_par(T1,T2,dest)
+
+       class default
+
+          call tensor_status_quit("ERROR(BasicTensor_ddot):operation not yet implemented",lspdm_stdout)
+
+       end select
+
+    class default
+
+        call tensor_status_quit("ERROR(BasicTensor_ddot):operation not yet implemented",lspdm_stdout)
+
+    end select
+
+  end function BasicTensor_ddot
+
+
+  !> \brief array dotprduct, the arrays may have different distributions
+  !> \author Patrick Ettenhuber
+  !> \date some time at the end 2012
+  function tensor_ddot_old(arr1,arr2,opt_par) result(res)
     implicit none
     !> the two arrays to calculate the dotproduct from
     type(tensor),intent(in) :: arr1,arr2
@@ -1579,7 +1855,7 @@ contains
     real(tensor_dp), external :: ddot
     
     if(arr1%nelms/=arr2%nelms)then
-      call tensor_status_quit("ERROR(tensor_ddot):operation not defined for arrays with&
+      call tensor_status_quit("ERROR(tensor_ddot_old):operation not defined for arrays with&
       & different nelms",lspdm_stdout)
     endif
 
@@ -1594,7 +1870,7 @@ contains
       case(TT_DENSE)
         res=ddot(int(arr1%nelms),arr1%elm1,1,arr2%elm1,1)
       case default
-        call tensor_status_quit("ERROR(tensor_ddot):operation not yet&
+        call tensor_status_quit("ERROR(tensor_ddot_old):operation not yet&
         & implemented",lspdm_stdout)
       end select
             
@@ -1603,15 +1879,15 @@ contains
       case(TT_TILED_DIST)
         res=tensor_ddot_par(arr1,arr2,dest)
       case default
-        call tensor_status_quit("ERROR(tensor_ddot):operation not yet&
+        call tensor_status_quit("ERROR(tensor_ddot_old):operation not yet&
         & implemented",lspdm_stdout)
       end select
     case default
-      call tensor_status_quit("ERROR(tensor_ddot):operation not yet&
+      call tensor_status_quit("ERROR(tensor_ddot_old):operation not yet&
       & implemented",lspdm_stdout)
     end select
 
-  end function tensor_ddot
+  end function tensor_ddot_old
 
   !> \brief Extract EOS indices from array for both occupied and virtual partitioning schemes:
   !> 1. tensor_occEOS: The occupied orbitals not assigned to the central atom are removed while
@@ -3039,8 +3315,6 @@ contains
     integer(kind=8),intent(in),optional,target:: iwrk
     call tensor_convert_fort2arr(fortarr,arr,arr%nelms,order=order,wrk=wrk,iwrk=iwrk)
   end subroutine tensor_convert_fort2tensor_wrapper4
-
-
   !> \brief put data of a fortan array into an arbitrary array
   !> \author Patrick Ettenhuber
   !> \date late 2012
@@ -3082,11 +3356,7 @@ contains
     select case(arr%itype)
     case(TT_DENSE,TT_REPLICATED)
        if(simpleord)then
-!#ifdef VAR_WORKAROUND_CRAY_MEM_ISSUE_LARGE_ASSIGN
-!          call assign_in_subblocks(arr%elm1,'=',fortarr,nelms)
-!#else
           call dcopy(int(nelms),fortarr,1,arr%elm1,1)
-!#endif
        else
           select case(arr%mode)
           case(2)
@@ -3128,6 +3398,213 @@ contains
     end select
  end subroutine tensor_convert_fort2arr
 
+  !\brief all the following wrappers are necessary to use the conversion routine
+  !in an interface for different shapes of the fortran Tay  
+  subroutine tensor_new_conv_tensor2fort_wrapper1(T,fort,order,wrk,iwrk)
+    implicit none
+    type(tensor_new), intent(inout) :: T
+    real(tensor_dp), intent(inout) :: fort(:)
+    integer, intent(in), optional :: order(:)
+    real(tensor_dp),intent(inout),target,optional :: wrk(*)
+    integer(kind=8),intent(in),optional,target:: iwrk
+    class(BasicTensor), pointer :: p
+    p=>T%p
+    select type(p)
+    class is (SweetTensor)
+       call tensor_new_conv_tensor2fort(p,fort,p%nelms,order=order,wrk=wrk,iwrk=iwrk)
+    end select
+  end subroutine tensor_new_conv_tensor2fort_wrapper1
+  subroutine tensor_new_conv_tensor2fort_wrapper2(T,fort,order,wrk,iwrk)
+    implicit none
+    type(tensor_new), intent(inout) :: T
+    real(tensor_dp), intent(inout) :: fort(:,:)
+    integer, intent(in), optional :: order(:)
+    real(tensor_dp),intent(inout),target,optional :: wrk(*)
+    integer(kind=8),intent(in),optional,target:: iwrk
+    class(BasicTensor), pointer :: p
+    p=>T%p
+    select type(p)
+    class is (SweetTensor)
+       call tensor_new_conv_tensor2fort(p,fort,p%nelms,order=order,wrk=wrk,iwrk=iwrk)
+    end select
+  end subroutine tensor_new_conv_tensor2fort_wrapper2
+  subroutine tensor_new_conv_tensor2fort_wrapper3(T,fort,order,wrk,iwrk)
+    implicit none
+    type(tensor_new), intent(inout) :: T
+    real(tensor_dp), intent(inout) :: fort(:,:,:)
+    integer, intent(in), optional :: order(:)
+    real(tensor_dp),intent(inout),target,optional :: wrk(*)
+    integer(kind=8),intent(in),optional,target:: iwrk
+    class(BasicTensor), pointer :: p
+    p=>T%p
+    select type(p)
+    class is (SweetTensor)
+       call tensor_new_conv_tensor2fort(p,fort,p%nelms,order=order,wrk=wrk,iwrk=iwrk)
+    end select
+  end subroutine tensor_new_conv_tensor2fort_wrapper3
+  subroutine tensor_new_conv_tensor2fort_wrapper4(T,fort,order,wrk,iwrk)
+    implicit none
+    type(tensor_new), intent(inout) :: T
+    real(tensor_dp), intent(inout) :: fort(:,:,:,:)
+    integer, intent(in), optional :: order(:)
+    real(tensor_dp),intent(inout),target,optional :: wrk(*)
+    integer(kind=8),intent(in),optional,target:: iwrk
+    class(BasicTensor), pointer :: p
+    p=>T%p
+    select type(p)
+    class is (SweetTensor)
+       call tensor_new_conv_tensor2fort(p,fort,p%nelms,order=order,wrk=wrk,iwrk=iwrk)
+    end select
+  end subroutine tensor_new_conv_tensor2fort_wrapper4
+
+  !\brief all the following wrappers are necessary to use the conversion routine
+  !in an interface for different shapes of the fortran Tay  
+  subroutine tensor_new_conv_fort2tensor_wrapper1(fortA,T,order,wrk,iwrk)
+    implicit none
+    type(tensor_new), intent(inout) :: T
+    real(tensor_dp), intent(in) :: fortA(*)
+    integer, intent(in),optional :: order(:)
+    real(tensor_dp),intent(inout),target,optional :: wrk(*)
+    integer(kind=8),intent(in),optional,target:: iwrk
+    class(BasicTensor), pointer :: p
+    p=>T%p
+    select type(p)
+    class is (SweetTensor)
+       call tensor_new_conv_fort2T(fortA,p,p%nelms,order=order,wrk=wrk,iwrk=iwrk)
+    end select
+  end subroutine tensor_new_conv_fort2tensor_wrapper1
+  subroutine tensor_new_conv_fort2tensor_wrapper2(fortA,T,order,wrk,iwrk)
+    implicit none
+    real(tensor_dp), intent(in) :: fortA(:,:)
+    type(tensor_new), intent(inout) :: T
+    real(tensor_dp),intent(inout),target,optional :: wrk(*)
+    integer(kind=8),intent(in),optional,target:: iwrk
+    integer, intent(in),optional :: order(:)
+    class(BasicTensor), pointer :: p
+    p=>T%p
+    select type(p)
+    class is (SweetTensor)
+       call tensor_new_conv_fort2T(fortA,p,p%nelms,order=order,wrk=wrk,iwrk=iwrk)
+    end select
+  end subroutine tensor_new_conv_fort2tensor_wrapper2
+  subroutine tensor_new_conv_fort2tensor_wrapper3(fortA,T,order,wrk,iwrk)
+    implicit none
+    real(tensor_dp), intent(in) :: fortA(:,:,:)
+    type(tensor_new), intent(inout) :: T
+    integer, intent(in),optional :: order(:)
+    real(tensor_dp),intent(inout),target,optional :: wrk(*)
+    integer(kind=8),intent(in),optional,target:: iwrk
+    class(BasicTensor), pointer :: p
+    p=>T%p
+    select type(p)
+    class is (SweetTensor)
+       call tensor_new_conv_fort2T(fortA,p,p%nelms,order=order,wrk=wrk,iwrk=iwrk)
+    end select
+  end subroutine tensor_new_conv_fort2tensor_wrapper3
+  subroutine tensor_new_conv_fort2tensor_wrapper4(fortA,T,order,wrk,iwrk)
+    implicit none
+    real(tensor_dp), intent(in) :: fortA(:,:,:,:)
+    type(tensor_new), intent(inout) :: T
+    integer, intent(in),optional :: order(:)
+    real(tensor_dp),intent(inout),target,optional :: wrk(*)
+    integer(kind=8),intent(in),optional,target:: iwrk
+    class(BasicTensor), pointer :: p
+    p=>T%p
+    select type(p)
+    class is (SweetTensor)
+       call tensor_new_conv_fort2T(fortA,p,p%nelms,order=order,wrk=wrk,iwrk=iwrk)
+    end select
+  end subroutine tensor_new_conv_fort2tensor_wrapper4
+
+  !> \brief put data of a fortan array into an arbitrary array
+  !> \author Patrick Ettenhuber
+  !> \date late 2012
+  subroutine tensor_new_conv_fort2T(fortA,T,nelms,order,wrk,iwrk)
+    implicit none
+    !> number of elements to copy from the fortan Tay to the Tay
+    integer(kind=8), intent(in) :: nelms
+    !> the fortran Tay with the data
+    real(tensor_dp), intent(in) :: fortA(nelms)
+    !> the Tensor which should contain the data after the operation
+    class(SweetTensor), intent(inout) :: T
+    !> if the Tay should have a different ordering than the fortran Tay,
+    ! this can be specified with order
+    integer, intent(in),optional :: order(T%mode)
+    real(tensor_dp),intent(inout),target,optional :: wrk(*)
+    integer(kind=8),intent(in),optional,target:: iwrk
+    real(tensor_dp) :: tilemem,MemFree
+    integer :: i,o(T%mode),fullfortdims(T%mode), gt, td(T%mode), mo
+    real(tensor_dp), pointer :: tt(:)
+    logical :: simpleord
+
+    simpleord = .true.
+
+    do  i=1,T%mode
+       o(i)=i
+    enddo
+    if(present(order))o=order
+    do  i=1,T%mode
+       fullfortdims(o(i))=T%dims(i)
+    enddo
+
+    do  i=1,T%mode
+       simpleord = simpleord.and.(o(i)==i)
+    enddo
+
+    if(nelms/=T%nelms)call tensor_status_quit("ERROR(tensor_new_conv_fort2T): dimensions are not the same",-1)
+
+    select type(T)
+    class is (DenseTensor)
+       if(simpleord)then
+          call dcopy(int(nelms),fortA,1,T%p,1)
+       else
+          select case(T%mode)
+          case(2)
+             call Tay_reorder_2d(1.0E0_tensor_dp,fortA,fullfortdims(1),fullfortdims(2),&
+                &o,0.0E0_tensor_dp,T%p)
+          case(3)
+             call Tay_reorder_3d(1.0E0_tensor_dp,fortA,fullfortdims(1),fullfortdims(2),&
+                &fullfortdims(3),o,0.0E0_tensor_dp,T%p)
+          case(4)
+             call Tay_reorder_4d(1.0E0_tensor_dp,fortA,fullfortdims(1),fullfortdims(2),&
+                &fullfortdims(3),fullfortdims(4),o,0.0E0_tensor_dp,T%p)
+          case default
+             call tensor_status_quit("ERROR(tensor_new_conv_fort2T): mode not implemented",-1)
+          end select
+       endif
+
+
+    type is (TiledTensor)
+
+       !call cp_data2tiled_lowmem(T,fortA,T%dims,int(T%mode))
+       call tensor_status_quit("ERROR(tensor_new_conv_fort2T): type not implemented",-1)
+
+    type is(TiledDistributedTensor)
+
+       if(T%mpi%access_type==AT_ALL_ACCESS)then
+          do i=1,T%nlti
+             tt => T%ti(i)%t
+             gt = int(T%ti(i)%gt)
+             td = int(T%tdim)
+             mo = int(T%mode)
+             call tile_from_fort(1.0E0_tensor_dp,fortA,fullfortdims,mo,0.0E0_tensor_dp,tt,gt,td,o)
+          enddo
+       else
+          call tensor_scatter(1.0E0_tensor_dp,fortA,0.0E0_tensor_dp,T,nelms,oo=o,wrk=wrk,iwrk=iwrk)
+       endif
+
+    class default
+       call tensor_status_quit("ERROR(tensor_new_conv_fort2T) the Tay type is not implemented",-1)
+    end select
+
+
+    select type(T)
+    type is (DenseReplicatedTensor)
+       call DenseReplicatedTensor_sync_replicated(T)
+    end select
+
+ end subroutine tensor_new_conv_fort2T
+
  !> \brief change the init type for a fortan array
  !> \author Patrick Ettenhuber
  !> \date late 2012
@@ -3146,6 +3623,75 @@ contains
   end subroutine change_access_type
 
   
+  !> \brief put data of an arbitrary array into a basic fortan type array
+  !> \author Patrick Ettenhuber
+  !> \date October 2015
+  subroutine tensor_new_conv_tensor2fort(T,fort,nelms,order,wrk,iwrk)
+    implicit none
+    !> array with the data at the beginning
+    class(SweetTensor), intent(inout) :: T
+    !> number of elements to convert, must be the same as elements in the array
+    integer(kind=8), intent(in) :: nelms
+    !> fortan array to contain the data in the end
+    real(tensor_dp), intent(inout) :: fort(nelms)
+    !> if the fortan array has a different order than the array this specifies
+    !the reordering
+    integer, intent(in), optional :: order(T%mode)
+    real(tensor_dp),intent(inout),target,optional :: wrk(*)
+    integer(kind=8),intent(in),optional,target:: iwrk
+    real(tensor_dp) :: tilemem,MemFree
+    integer :: i,o(T%mode),fullfortdims(T%mode)
+    logical :: simpleord
+
+    simpleord = .true.
+
+    do  i=1,T%mode
+      o(i)=i
+    enddo
+    if(present(order))o=order
+    do  i=1,T%mode
+      fullfortdims(o(i))=T%dims(i)
+    enddo
+
+    do  i=1,T%mode
+      simpleord = simpleord.and.(o(i)==i)
+    enddo
+
+
+    if(nelms/=T%nelms)call tensor_status_quit("ERROR(tensor_new_convert_tensor2fort):array&
+       &dimensions are not the same",lspdm_stdout)
+
+
+    select type(T)
+
+    class is (DenseTensor)
+
+       if(simpleord)then
+          call dcopy(int(nelms),T%p,1,fort,1)
+       else
+
+          select case(T%mode)
+          case(2)
+             call array_reorder_2d(1.0E0_tensor_dp,T%p,T%dims(1),T%dims(2),&
+                &o,0.0E0_tensor_dp,fort)
+          case(3)
+             call array_reorder_3d(1.0E0_tensor_dp,T%p,T%dims(1),T%dims(2),&
+                &T%dims(3),o,0.0E0_tensor_dp,fort)
+          case(4)
+             call array_reorder_4d(1.0E0_tensor_dp,T%p,T%dims(1),T%dims(2),&
+                &T%dims(3),T%dims(4),o,0.0E0_tensor_dp,fort)
+          case default
+             call tensor_status_quit("ERROR(tensor_convert_fort2T): mode not implemented",-1)
+          end select
+
+       endif
+
+    type is (TiledTensor)
+       call TiledTensor_cp_data2fort(T,fort,nelms,.false.,order=order)
+    type is (TiledDistributedTensor) 
+       call tensor_gather(1.0E0_tensor_dp,T,0.0E0_tensor_dp,fort,nelms,oo=order,wrk=wrk,iwrk=iwrk)
+    end select
+  end subroutine tensor_new_conv_tensor2fort
   !> \brief put data of an arbitrary array into a basic fortan type array
   !> \author Patrick Ettenhuber
   !> \date late 2012
@@ -3294,11 +3840,12 @@ contains
 
   end subroutine tensor_cp_data
 
-  subroutine tensor_zero(zeroed)
+  subroutine tensor_zero_old(zeroed)
      implicit none
      type(tensor) :: zeroed
      integer :: i
 
+      
      select case(zeroed%itype)
      case(TT_DENSE)
         zeroed%elm1=0.0E0_tensor_dp
@@ -3319,7 +3866,43 @@ contains
         call tensor_status_quit("ERROR(tensor_zero):not yet implemented",-1)
      end select
 
-  end subroutine tensor_zero
+  end subroutine tensor_zero_old
+
+  subroutine tensor_zero_new(self)
+     implicit none
+     type(tensor_new) :: self
+
+     call BasicTensor_zero(self%p)
+  end subroutine tensor_zero_new
+  subroutine BasicTensor_zero(p)
+     implicit none
+     class(BasicTensor), pointer :: p
+     integer :: i, ntiles
+     type(tile), pointer         :: t(:)
+
+      
+     select type(p)
+     class is (DenseTensor)
+        !$omp workshare
+        p%p=0.0E0_tensor_dp
+        !$omp end workshare
+     type is (TiledTensor)
+        ntiles =  p%ntiles
+        t      => p%ti
+        !$omp parallel do default(none) shared(t,ntiles) private(i)
+        do i=1,ntiles
+           t(i)%t = 0.0E0_tensor_dp
+        enddo
+        !$omp end parallel do
+     type is(TiledReplicatedTensor)
+        call PDMTiledTensor_zero(p)
+     type is(TiledDistributedTensor)
+        call PDMTiledTensor_zero(p)
+     class default
+        call tensor_status_quit("ERROR(tensor_zero):not yet implemented",-1)
+     end select
+
+  end subroutine BasicTensor_zero
 
   subroutine tensor_random(zeroed)
      implicit none
@@ -3673,7 +4256,15 @@ contains
 
 
 
-  subroutine tensor_scale(arr,sc)
+  subroutine tensor_scale_new(T,sc)
+    implicit none
+    type(tensor_new) :: T
+    real(tensor_dp)  :: sc
+    
+    call BasicTensor_scale(T%p,sc)
+  end subroutine tensor_scale_new
+
+  subroutine tensor_scale_old(arr,sc)
     implicit none
     type(tensor) :: arr
     real(tensor_dp) :: sc
@@ -3689,7 +4280,8 @@ contains
     case default
       call tensor_status_quit("ERROR(tensor_scale):not yet implemented",lspdm_stdout)
     end select
-  end subroutine tensor_scale
+  end subroutine tensor_scale_old
+
   subroutine get_symm_tensor_segmenting_simple(nnodes,a,b,a_seg,b_seg,mem_p_tile,seg_scheme)
      implicit none
      integer, intent(in)  :: a,b,nnodes,seg_scheme

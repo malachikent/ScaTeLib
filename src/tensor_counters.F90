@@ -69,7 +69,7 @@ module tensor_counters_module
   integer(kind=tensor_standard_int), parameter :: tensor_mem_idx_tensor              = 9
 
   !MAKE SURE THIS INDEX CORRESPONDS TO THE HIGHEST COUNTER IN THE LIST ABOVE
-  integer(kind=tensor_standard_int), parameter :: tensor_nmem_idx = 8
+  integer(kind=tensor_standard_int), parameter :: tensor_nmem_idx = 9
   type(tensor_counter_type),save :: counters(tensor_nmem_idx)
   type(tensor_counter_type),save :: counters_bg(tensor_nmem_idx)
 
