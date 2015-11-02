@@ -1,3 +1,3 @@
 blacklist=(
-      'dummy'
+      'lsdalton_adaptions'
       )
