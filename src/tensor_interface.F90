@@ -3560,13 +3560,13 @@ contains
        else
           select case(T%mode)
           case(2)
-             call Tay_reorder_2d(1.0E0_tensor_dp,fortA,fullfortdims(1),fullfortdims(2),&
+             call array_reorder_2d(1.0E0_tensor_dp,fortA,fullfortdims(1),fullfortdims(2),&
                 &o,0.0E0_tensor_dp,T%p)
           case(3)
-             call Tay_reorder_3d(1.0E0_tensor_dp,fortA,fullfortdims(1),fullfortdims(2),&
+             call array_reorder_3d(1.0E0_tensor_dp,fortA,fullfortdims(1),fullfortdims(2),&
                 &fullfortdims(3),o,0.0E0_tensor_dp,T%p)
           case(4)
-             call Tay_reorder_4d(1.0E0_tensor_dp,fortA,fullfortdims(1),fullfortdims(2),&
+             call array_reorder_4d(1.0E0_tensor_dp,fortA,fullfortdims(1),fullfortdims(2),&
                 &fullfortdims(3),fullfortdims(4),o,0.0E0_tensor_dp,T%p)
           case default
              call tensor_status_quit("ERROR(tensor_new_conv_fort2T): mode not implemented",-1)
@@ -3600,7 +3600,7 @@ contains
 
     select type(T)
     type is (DenseReplicatedTensor)
-       call DenseReplicatedTensor_sync_replicated(T)
+       call DenseReplicatedTensor_sync(T)
     end select
 
  end subroutine tensor_new_conv_fort2T
