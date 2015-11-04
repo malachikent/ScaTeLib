@@ -392,6 +392,7 @@ module tensor_allocator
 #ifdef VAR_MPI
       include "mpi_allocation.inc"
 #else
+      if(present(stat)) stat=223
       call tensor_status_quit("ERROR(tensor_free_tensor_dp_basic_mpi): called without mpi",223)
 #endif
 
@@ -436,6 +437,7 @@ module tensor_allocator
 #ifdef VAR_MPI
       include "mpi_deallocation.inc"
 #else
+      if(present(stat)) stat=223
       call tensor_status_quit("ERROR(tensor_free_tensor_dp_basic_mpi): called without mpi",223)
 #endif
 
