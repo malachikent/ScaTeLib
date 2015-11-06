@@ -1,16 +1,20 @@
 
   interface array_reorder
+    module procedure array_reorder_dp
 #ifdef VAR_REAL_SP
-    module procedure array_reorder_4d,&
-                    &array_reorder_3d,&
-                    &array_reorder_2d,&
-                    &array_reorder_4d_sp,&
-                    &array_reorder_3d_sp
-#else
-    module procedure array_reorder_4d,&
-                    &array_reorder_3d,&
-                    &array_reorder_2d
+    module procedure array_reorder_sp
 #endif
+!#ifdef VAR_REAL_SP
+!    module procedure array_reorder_4d,&
+!                    &array_reorder_3d,&
+!                    &array_reorder_2d,&
+!                    &array_reorder_4d_sp,&
+!                    &array_reorder_3d_sp
+!#else
+!    module procedure array_reorder_4d,&
+!                    &array_reorder_3d,&
+!                    &array_reorder_2d
+!#endif
   end interface array_reorder
 
 #ifdef VAR_OPENACC
@@ -25,6 +29,62 @@
 #endif
 
   contains
+
+  subroutine array_reorder_dp(pre1,array_in,dims,order,pre2,array_out)
+     implicit none
+     real(tensor_dp), intent(in)::    pre1,pre2
+     integer, intent(in) :: dims(:)
+     integer, intent(in) :: order(:)
+     real(tensor_dp), intent(in)    :: array_in(product(dims))
+     real(tensor_dp), intent(inout) :: array_out(product(dims))
+
+     if(size(order) /= size(dims)) then
+        call tensor_status_quit("ERROR(tensor_reorder_dp): size of dims and order&
+           & does not match",3844)
+     endif
+
+     select case(size(dims))
+     case (1)
+        !$omp workshare
+        array_out = array_in
+        !$omp end workshare
+     case (2)
+        call array_reorder_2d(pre1,array_in,dims(1),dims(2),order,pre2,array_out)
+     case (3)
+        call array_reorder_3d(pre1,array_in,dims(1),dims(2),dims(3),order,pre2,array_out)
+     case (4)
+        call array_reorder_4d(pre1,array_in,dims(1),dims(2),dims(3),dims(4),order,pre2,array_out)
+     end select
+  end subroutine array_reorder_dp
+
+#ifdef VAR_REAL_SP
+  subroutine array_reorder_sp(pre1,array_in,dims,order,pre2,array_out)
+     implicit none
+     real(tensor_sp), intent(in)::    pre1,pre2
+     integer, intent(in) :: dims(:)
+     integer, intent(in) :: order(:)
+     real(tensor_sp), intent(in)    :: array_in(product(dims))
+     real(tensor_sp), intent(inout) :: array_out(product(dims))
+
+     if(size(order) /= size(dims)) then
+        call tensor_status_quit("ERROR(tensor_reorder_sp): size of dims and order&
+           & does not match",3844)
+     endif
+
+     select case(size(dims))
+     case (1)
+        !$omp workshare
+        array_out = array_in
+        !$omp end workshare
+     case (2)
+        call array_reorder_2d(pre1,array_in,dims(1),dims(2),order,pre2,array_out)
+     case (3)
+        call array_reorder_3d(pre1,array_in,dims(1),dims(2),dims(3),order,pre2,array_out)
+     case (4)
+        call array_reorder_4d(pre1,array_in,dims(1),dims(2),dims(3),dims(4),order,pre2,array_out)
+     end select
+  end subroutine array_reorder_sp
+#endif
 
 
   !> \brief general array reordering routine, can add to destination matrix

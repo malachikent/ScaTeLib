@@ -31,6 +31,8 @@
         contains
         procedure :: get_elm => TiledTensor_get_element
         procedure :: set_elm => TiledTensor_set_element 
+        !procedure :: get_data => TiledTensor_get_data
+        !procedure :: set_data => TiledTensor_set_data
 
         procedure :: free => TiledTensor_free_all
 
@@ -518,5 +520,68 @@
 
 
      end subroutine TiledTensor_print_local_tiles
+
+     !subroutine TiledTensor_set_data(self,dat,order)
+     !   implicit none
+     !   class(TiledTensor)            :: self
+     !   real(tensor_dp), intent(in),  :: dat(self%nelms)
+     !   integer, intent(in), optional :: order(self%mode)
+     !   integer :: tile_comb, post_comb
+     !   integer(kind=tensor_long_int) :: rank, pos, tidx, widx
+     !   integer :: fullfortdims(self%mode)
+     !   integer :: i,o(T%mode), fullfortdims(T%mode), gt, td(T%mode), mo
+     !   real(tensor_dp), pointer :: tt(:)
+
+     !   if(present(order))then
+     !      o = order
+     !   else
+     !      do  i=1,T%mode
+     !         o(i)=i
+     !      enddo
+     !   endif
+
+     !   do  i=1,T%mode
+
+     !      fullfortdims(o(i)) = T%dims(i)
+
+     !   enddo
+
+
+     !   select type(self)
+     !   type is(TiledTensor)
+
+     !      do i=1,self%ntiles
+
+     !          tt => T%ti(i)%t
+     !          gt = int(T%ti(i)%gt)
+     !          td = int(T%tdim)
+     !          mo = int(T%mode)
+     !          call tile_from_fort(1.0E0_tensor_dp,fortA,fullfortdims,mo,0.0E0_tensor_dp,tt,gt,td,o)
+     !      enddo
+
+#ifdef VAR_MPI
+     !   type is(TiledDistributedTensor)
+
+     !      if( self%mpi%access_type == AT_ALL_ACCESS )then
+
+     !         do i=1,self%nlti
+
+     !            tt => T%ti(i)%t
+     !            gt = int(T%ti(i)%gt)
+     !            td = int(T%tdim)
+     !            mo = int(T%mode)
+     !            call tile_from_fort(1.0E0_tensor_dp,fortA,fullfortdims,mo,0.0E0_tensor_dp,tt,gt,td,o)
+     !         enddo
+
+     !      else
+
+     !         call tensor_scatter(1.0E0_tensor_dp,dat,0.0E0_tensor_dp,self,self%nelms,oo=o)
+     !      endif
+#endif
+     !   class default
+     !      call tensor_status_quit("ERROR(TiledTensor_set_data): unkown TiledTensor or VAR_MPI not set",838)
+     !   end select
+
+     !end subroutine TiledTensor_set_data
 
 end module tensor_TiledTensor_type_module

@@ -227,10 +227,13 @@ module tensor_interface_module
      contains
      procedure :: get_elm                 => tensor_get_element
      procedure :: set_elm                 => tensor_set_element
+     !procedure :: set_data                => tensor_set_data
      procedure :: init_dense              => tensor_init_dense_type
      procedure :: init_tiled              => tensor_init_tiled_type
      procedure :: print_tiles             => tensor_print_tiles
      procedure :: norm                    => tensor_calc_norm_x
+     procedure :: zero                    => tensor_zero_new
+     procedure :: random                  => tensor_random_new
 #ifdef VAR_MPI
      procedure :: ainit_tiled_distributed => tensor_ainit_tiled_distributed_type
      procedure :: minit_tiled_distributed => tensor_minit_tiled_distributed_type
@@ -302,7 +305,7 @@ module tensor_interface_module
   end interface tensor_ainit
 
   interface tensor_ddot
-     module procedure tensor_ddot_new, &
+     module procedure tensor_dot_new, &
                     & tensor_ddot_old
   end interface tensor_ddot
 
@@ -1747,59 +1750,123 @@ contains
   !> \brief array dotprduct, the arrays may have different distributions
   !> \author Patrick Ettenhuber
   !> \date some time at the end 2012
-  function tensor_ddot_new(T1,T2,opt_par) result(res)
+  function tensor_dot_new(T1,T2,opt_par,order) result(res)
     implicit none
     !> the two arrays to calculate the dotproduct from
     type(tensor_new), intent(in)  :: T1, T2
     !> optional integer specifying on which node the result should be stored
     integer, optional, intent(in) :: opt_par
+    !> optional, T1 -[order]-> T2
+    integer, optional, intent(in) :: order(:)
     real(tensor_dp) :: res
-    
-    res = BasicTensor_ddot(T1%p,T2%p,opt_par=opt_par)
+    class(BasicTensor), pointer   :: A, B
 
-  end function tensor_ddot_new
-
-  function BasicTensor_ddot(T1,T2,opt_par) result(res)
-    implicit none
-    !> the two arrays to calculate the dotproduct from
-    class(BasicTensor), intent(in) :: T1,T2
-    !> optional integer specifying on which node the result should be stored
-    integer,optional,intent(in) :: opt_par
-    real(tensor_dp) :: res
-    integer :: dest
-    real(tensor_dp), external :: ddot
+    A => T1%p
+    B => T2%p
     
-    select type(T1)
+    select type(A)
     class is (SweetTensor)
-
-       select type(T2)
+       select type(B)
        class is (SweetTensor)
-
-          if(T1%nelms/=T2%nelms)then
-            call tensor_status_quit("ERROR(BasicTensor_ddot):operation not defined for arrays with&
-            & different nelms",lspdm_stdout)
-          endif
-
+          res = SweetTensor_dot( A, B, opt_par=opt_par, order = order)
        end select
     end select
 
-    !find the type combination
+  end function tensor_dot_new
 
+  function SweetTensor_dot(T1,T2,opt_par,order) result(res)
+    implicit none
+    !> the two arrays to calculate the dotproduct from
+    class(SweetTensor), intent(in) :: T1
+    class(SweetTensor), intent(in) :: T2
+    !> optional integer specifying on which node the result should be stored
+    integer, optional, intent(in)  :: opt_par
+    !> optional, T1 -[order]-> T2
+    integer, optional, intent(in)  :: order(T1%mode)
+    real(tensor_dp) :: res
+    real(tensor_dp), pointer :: w(:)
+    integer :: dest, i
+    integer :: o(T1%mode), ro(T1%mode)
+    logical :: simple
+    integer(kind=tensor_long_int) :: itest
+    real(tensor_dp), external :: ddot
+
+    if(present(order))then
+       o = order
+    else
+       do i =1, T1%mode
+          o(i) = i
+       enddo
+    endif
+
+    if(T1%mode/=T2%mode)then
+       call tensor_status_quit("ERROR(SweetTensor_ddot):operation not defined for arrays with&
+          & different mode",lspdm_stdout)
+    endif
+    
+
+    if(T1%nelms/=T2%nelms)then
+       call tensor_status_quit("ERROR(BasicTensor_ddot):operation not defined for arrays with&
+          & different nelms",lspdm_stdout)
+    endif
+
+
+    do i =1, T1%mode
+       if(T1%dims(o(i)) /= T2%dims(i)) call tensor_status_quit("ERROR(BasicTensor_ddot): wrong order",lspdm_stdout)
+    enddo
+
+
+    ! Calculate the dot product
     select type(T1)
     class is (DenseTensor)
 
        select type(T2)
        class is (DenseTensor)
 
-          res = ddot(int(T1%nelms),T1%p,1,T2%p,1)
+          simple = .true.
+          do i =1,T1%mode
+             if(o(i) /= i) simple = .false.
+          end do
+
+          if( simple )then
+
+             res = ddot(int(T1%nelms),T1%p,1,T2%p,1)
+
+          else
+
+             !TODO: Lower the memory requirements 
+
+             itest = T1%nelms
+
+             if(gm_buf%init)then
+                call lspdm_reinit_global_buffer(itest)
+                w => gm_buf%buf
+             else
+                call tensor_alloc_mem(w,itest)
+             endif
+
+             call array_reorder(1.0E0_tensor_dp,T1%p,T1%dims,order,0.0E0_tensor_dp,w)
+
+             res = ddot(int(T1%nelms),w,1,T2%p,1)
+                
+             if(.not.gm_buf%init)then
+                call tensor_free_mem(w)
+             endif
+
+          endif
 
        type is(TiledDistributedTensor)
 
           dest = -1
           if(T2%mpi%access_type==AT_MASTER_ACCESS)dest=0
           if(present(opt_par))dest=opt_par
+
+          do i =1, T1%mode
+             ro(o(i)) = i
+          enddo
+
        
-          res = PDMTensor_ddot_par(T2,T1,dest)
+          res = PDMTensor_dot_par( T2, T1, dest, ro )
 
        class default
 
@@ -1816,7 +1883,7 @@ contains
           if(T1%mpi%access_type==AT_MASTER_ACCESS)dest=0
           if(present(opt_par))dest=opt_par
 
-          res = PDMTensor_ddot_par(T1,T2,dest)
+          res = PDMTensor_dot_par( T1, T2, dest, o)
 
        type is(TiledDistributedTensor)
 
@@ -1824,7 +1891,7 @@ contains
           if(T1%mpi%access_type==AT_MASTER_ACCESS)dest=0
           if(present(opt_par))dest=opt_par
 
-          res = PDMTensor_ddot_par(T1,T2,dest)
+          res = PDMTensor_dot_par( T1,T2,dest, o)
 
        class default
 
@@ -1838,7 +1905,7 @@ contains
 
     end select
 
-  end function BasicTensor_ddot
+  end function SweetTensor_dot
 
 
   !> \brief array dotprduct, the arrays may have different distributions
@@ -3870,10 +3937,12 @@ contains
 
   subroutine tensor_zero_new(self)
      implicit none
-     type(tensor_new) :: self
+     class(tensor_new) :: self
 
      call BasicTensor_zero(self%p)
+
   end subroutine tensor_zero_new
+
   subroutine BasicTensor_zero(p)
      implicit none
      class(BasicTensor), pointer :: p
@@ -3924,7 +3993,6 @@ contains
            call random_seed()
            do i=1,zeroed%ntiles
               call random_number(zeroed%ti(i)%t)
-              
            enddo
         end if
      case(TT_TILED_DIST,TT_TILED_REPL)
@@ -3934,6 +4002,42 @@ contains
      end select
 
   end subroutine tensor_random
+
+  subroutine tensor_random_new(self)
+     implicit none
+     class(tensor_new) :: self
+
+     call BasicTensor_random(self%p)
+
+  end subroutine tensor_random_new
+
+  subroutine BasicTensor_random(p)
+     implicit none
+     class(BasicTensor), pointer :: p
+     integer :: i, ntiles
+     type(tile), pointer         :: t(:)
+
+      
+     select type(p)
+     class is (DenseTensor)
+        call random_number(p%p)
+     type is (TiledTensor)
+        ntiles =  p%ntiles
+        t      => p%ti
+        !$omp parallel do default(none) shared(t,ntiles) private(i)
+        do i=1,ntiles
+           call random_number(t(i)%t)
+        enddo
+        !$omp end parallel do
+     type is(TiledReplicatedTensor)
+        call PDMTiledTensor_random(p)
+     type is(TiledDistributedTensor)
+        call PDMTiledTensor_random(p)
+     class default
+        call tensor_status_quit("ERROR(tensor_zero):not yet implemented",-1)
+     end select
+
+  end subroutine BasicTensor_random
 
   subroutine tensor_print_tile_norm(arr,globtinr,nrm,returnsquared)
     implicit none
@@ -4511,6 +4615,35 @@ contains
         call tensor_status_quit("ERROR(tensor_set_element): wrong tensor class",4884)
      end select
   end subroutine tensor_set_element_basic
+
+  !subroutine  tensor_set_data(self,dat,order)
+  !   implicit none
+  !   !> the tensor to free
+  !   class(tensor_new) :: self
+  !   real(tensor_dp), intent(in) :: idx(size(self%p%p))
+  !   integer, optional, intent(in) :: order(:)
+  !   class(BasicTensor), pointer :: T
+  !   T => self%p
+  !   select type(T)
+  !   class is (SweetTensor)
+  !      call SweetTensor_set_data(T,dat,order=order)
+  !   end select
+  !end subroutine tensor_set_data
+  !subroutine  SweetTensor_set_data(self,dat,order)
+  !   implicit none
+  !   !> the tensor to free
+  !   class(SweetTensor) :: self
+  !   real(tensor_dp), intent(in)   :: dat(self%nelms)
+  !   integer, optional, intent(in) :: order(self%mode)
+
+  !   select type(self)
+  !   class is (SweetTensor)
+  !      call self%set_data(idx,elm, order=order)
+  !   class default
+  !      call tensor_status_quit("ERROR(SweetTensor_set_data): wrong tensor class",4884)
+  !   end select
+
+  !end subroutine SweetTensor_set_data
 
   subroutine  tensor_print_tiles(self)
      implicit none

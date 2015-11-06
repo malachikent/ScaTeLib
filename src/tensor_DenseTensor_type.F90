@@ -26,6 +26,8 @@ module tensor_DenseTensor_type_module
      !procedure :: init_all => DenseTensor_init_all
      procedure :: get_elm  => DenseTensor_get_element
      procedure :: set_elm  => DenseTensor_set_element
+     !procedure :: set_data => DenseTensor_set_data
+     !procedure :: get_data => DenseTensor_get_data
      procedure :: free => DenseTensor_free_all
   end type DenseTensor
 
@@ -298,4 +300,61 @@ module tensor_DenseTensor_type_module
      end select
 
   end subroutine DenseTensor_set_element
+
+  !subroutine DenseTensor_set_data(self,dat,order)
+  !   implicit none
+  !   class(DenseTensor)  :: self
+  !   real(tensor_dp), intent(in)   :: dat(self%nelms)
+  !   integer, intent(in), optional :: order(self%mode)
+  !   integer :: o(self%mode)
+  !   integer :: cidx, m
+
+  !   if(present(order))then
+  !      simple = .true.
+  !      o      = order
+  !      do cidx = 1, self%mode
+  !         if( o(cidx) /= cidx ) simple = .false.
+  !      enddo
+  !   else
+  !      simple = .true.
+  !   endif
+
+  !   if( simple )then
+  !      !$omp workshare
+  !      self%p = dat
+  !      !$omp end workshare
+  !   else
+  !      call array_reorder(1.0E0_tensor_dp,dat,self%d,o,0.0E0_tensor_dp,self%p)
+  !   endif
+
+  !end subroutine DenseTensor_set_data
+
+  !subroutine DenseTensor_get_data(self,dat,order)
+  !   implicit none
+  !   class(DenseTensor)  :: self
+  !   real(tensor_dp), intent(inout) :: dat(self%nelms)
+  !   integer, intent(in), optional  :: order(self%mode)
+  !   integer :: o(self%mode)
+  !   integer :: cidx, m
+
+  !   if(present(order))then
+  !      simple = .true.
+  !      o      = order
+  !      do cidx = 1, self%mode
+  !         if( o(cidx) /= cidx ) simple = .false.
+  !      enddo
+  !   else
+  !      simple = .true.
+  !   endif
+
+  !   if( simple )then
+  !      !$omp workshare
+  !      dat = self%p
+  !      !$omp end workshare
+  !   else
+  !      call array_reorder(1.0E0_tensor_dp,self%p,self%d,o,0.0E0_tensor_dp,dat)
+  !   endif
+
+  !end subroutine DenseTensor_get_data
+
 end module tensor_DenseTensor_type_module

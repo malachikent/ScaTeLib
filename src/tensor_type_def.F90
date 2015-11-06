@@ -126,6 +126,8 @@ module tensor_type_def_module
      !This is going to be a function to get a specific element
      procedure(SweetTensor_get_element), deferred :: get_elm 
      procedure(SweetTensor_set_element), deferred :: set_elm  
+     !procedure(SweetTensor_set_data_i),  deferred :: set_data  
+     !procedure(SweetTensor_get_data_i),  deferred :: get_data  
      procedure :: free     => SweetTensor_free_all
   end type SweetTensor
 
@@ -144,6 +146,20 @@ module tensor_type_def_module
         integer, intent(in) :: idx(self%mode)
         real(tensor_dp),intent(in) :: elm
      end subroutine SweetTensor_set_element
+     subroutine SweetTensor_set_data_i(self,dat,order)
+        import SweetTensor, tensor_dp
+        implicit none
+        class(SweetTensor)  :: self
+        real(tensor_dp),intent(in)    :: dat(self%nelms)
+        integer, optional, intent(in) :: order(self%mode)
+     end subroutine SweetTensor_set_data_i
+     subroutine SweetTensor_get_data_i(self,dat,order)
+        import SweetTensor, tensor_dp
+        implicit none
+        class(SweetTensor)  :: self
+        real(tensor_dp),intent(inout) :: dat(self%nelms)
+        integer, optional, intent(in) :: order(self%mode)
+     end subroutine SweetTensor_get_data_i
   end interface
 
   ! The MultiTensor type:

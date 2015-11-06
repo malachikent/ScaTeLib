@@ -33,6 +33,7 @@ module tensor_tester_module
   integer, parameter :: TESTJOB_EXAMPLE        = 2
   integer, parameter :: TESTJOB_REORDERINGS    = 3
   integer, parameter :: TESTJOB_NEWTYPES       = 4
+  integer, parameter :: TESTJOB_DDOT           = 5
 
   integer, parameter :: MAINTENANCE_JOB_INIT   = 51
   integer, parameter :: MAINTENANCE_JOB_FREE   = 52
@@ -1034,6 +1035,120 @@ module tensor_tester_module
 
   end function test_tensor_types
 
+
+  function test_tensor_ddot(fu_out) result(success)
+    implicit none
+    logical :: success
+
+    integer, intent(in) :: fu_out
+    type(tensor_new) :: T1, T2, T3, T4
+    integer, parameter :: mode = 4
+    !integer, parameter :: d1   = 58
+    !integer, parameter :: d2   = 77
+    !integer, parameter :: d3   = 90
+    !integer, parameter :: d4   = 110
+    integer, parameter :: d1   = 20
+    integer, parameter :: d2   = 19
+    integer, parameter :: d3   = 18
+    integer, parameter :: d4   = 17
+    integer :: i,j,k,l
+    real(tensor_dp)    :: c, d, reference1, check1, check2
+    integer(kind=tensor_mpi_kind) :: ierr,comm,rank,nnod
+    integer(kind=tensor_mpi_kind), parameter :: root=0
+    real(tensor_dp), pointer  :: buf(:)
+    real(tensor_dp), external :: ddot
+
+
+    rank = 0
+    nnod = 1
+    comm = tensor_comm_null
+    success = .true.
+#ifdef VAR_MPI
+    comm = MPI_COMM_WORLD
+    !here mpi_init should be called in a plain program, in this case it happens
+    !outside this subroutine, instead we call the slaves by bcast
+
+    call mpi_comm_rank(comm,rank,ierr)
+    call mpi_comm_size(comm,nnod,ierr)
+    if( rank == root ) call mpi_bcast(TESTJOB_DDOT,1_tensor_mpi_kind,MPI_INTEGER,root,MPI_COMM_WORLD,ierr)
+#endif
+
+    call T1%init_dense([d1,d2,d3,d4],mode)
+    call T2%init_dense([d3,d2,d4,d1],mode)
+
+    call T1%zero()
+    call T2%zero()
+    c = 0.0D0
+    d = 0.0D0
+    do l = 1, d4
+       do k = 1, d3
+          do j = 1, d2
+             do i = 1,d1
+                c = c + 0.0001D0
+                d = d - 0.0001D0 
+                call T1%set_elm([i,j,k,l],c)
+                call T2%set_elm([k,j,l,i],d)
+             enddo
+          enddo
+       enddo
+    enddo
+
+    allocate(buf(d1*d2*d3*d4))
+    call array_reorder_4d(1.0D0,T1%p%p,d1,d2,d3,d4,[3,2,4,1],0.0D0,buf)
+    reference1 = ddot(d1*d2*d3*d4,buf,1,T2%p%p,1)
+    deallocate(buf)
+
+    check1 = tensor_ddot(T1,T2,order=[3,2,4,1])
+
+    success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
+    print *,rank,"DenseTensor: ddot",reference1,check1
+
+#ifdef VAR_MPI
+    call T3%ainit_tiled_distributed([d1,d2,d3,d4],mode,tdim=[5,6,7,8])
+    call T4%ainit_tiled_distributed([d3,d2,d4,d1],mode,tdim=[7,6,8,5])
+
+    call tensor_convert(T1%p%p,T3)
+    call tensor_convert(T2%p%p,T4)
+
+    call tensor_barrier(.false.)
+
+    do l = 1, d4
+       do k = 1, d3
+          do j = 1, d2
+             do i = 1,d1
+                if(abs(T1%get_elm([i,j,k,l]) - t3%get_elm([i,j,k,l]))/abs(T1%get_elm([i,j,k,l])) > 1.0d-12)then
+                   success = .false.
+                endif
+                if(abs(T2%get_elm([k,j,l,i]) - t4%get_elm([k,j,l,i]))/abs(T2%get_elm([k,j,l,i])) > 1.0d-12)then
+                   success = .false.
+                endif
+             enddo
+          enddo
+       enddo
+    enddo
+    call tensor_barrier(.false.)
+
+    check1 = tensor_ddot(T1,T4,order=[3,2,4,1])
+
+    success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
+    print *,rank,"Mixed: ddot",reference1,check1
+#endif
+
+    call T2%free()
+    call T1%free()
+
+#ifdef VAR_MPI
+    check1 = tensor_ddot(T3,T4,order=[3,2,4,1])
+
+    success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
+    print *,rank,"TiledDistributedTensor: ddot",reference1,check1
+
+    call T3%free()
+    call T4%free()
+#endif
+
+  end function test_tensor_ddot
+
   function run_test_nr(nr,comm,opt_quit) result(success)
      implicit none
      integer :: nr
@@ -1055,6 +1170,8 @@ module tensor_tester_module
         success = test_array_reorderings(6)
      case(TESTJOB_NEWTYPES)
         success = test_tensor_types(6)
+     case(TESTJOB_DDOT)
+        success = test_tensor_ddot(6)
 
      case(MAINTENANCE_JOB_INIT)
         call test_init_tensor(comm)

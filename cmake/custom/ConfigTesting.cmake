@@ -24,10 +24,11 @@ macro(add_tensor_test _num _name _labels)
    endif()
 endmacro()
 
-add_tensor_test(1 "tensor_struct"  "tensor,struct")
+add_tensor_test(1 "tensor_struct"  "tensor;struct")
 add_tensor_test(2 "tensor_example" "tensor")
-add_tensor_test(3 "reorderings"    "reorder")
+add_tensor_test(3 "reorderings"    "reorder;unit")
 add_tensor_test(4 "new_structs"    "struct")
+add_tensor_test(5 "dot_product"    "func;unit")
 
 include(CTest)
 enable_testing()
