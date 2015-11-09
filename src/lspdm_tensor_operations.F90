@@ -2524,22 +2524,6 @@ module lspdm_tensor_operations_module
         ordB(i)  = i
      enddo
 
-
-     select type(B) 
-     class is (DenseTensor)
-        B_dense = .true.
-     type is (TiledDistributedTensor)
-        B_dense = .false.
-     class default
-        call tensor_status_quit("ERROR(PDMTensor_dot_par): B needs to be DenseTensor or TiledDistributedTensor",-1)
-     end select
-
-     if(B_dense)then
-        ntens_to_get_from = 0
-     else
-        ntens_to_get_from = 1
-     endif
-
 #ifdef VAR_MPI
      test_all_master_access = (A%mpi%access_type == AT_MASTER_ACCESS)
      test_all_all_access    = (A%mpi%access_type == AT_ALL_ACCESS)
@@ -2561,6 +2545,8 @@ module lspdm_tensor_operations_module
      select type(B)
      class is (DenseTensor)
 
+        B_dense = .true.
+
         do i = 1, B%mode
            tdimB(i) = A%tdim(o(i))
            ntpmB(i) = A%ntpm(o(i))
@@ -2568,12 +2554,23 @@ module lspdm_tensor_operations_module
 
         tsizeB = product(tdimB)
 
+        ntens_to_get_from = 0
+        nbuffsB           = 0
+
      type is (TiledDistributedTensor)
 
-        ntpmB  = B%ntpm
-        tdimB  = B%tdim
-        tsizeB = B%tsize
+        B_dense = .false.
 
+        ntpmB   = B%ntpm
+        tdimB   = B%tdim
+        tsizeB  = B%tsize
+
+        !TODO: Optimize number of buffers for A and B
+        ntens_to_get_from = 1
+        nbuffsB           = 2
+
+     class default
+        call tensor_status_quit("ERROR(PDMTensor_dot_par): B needs to be DenseTensor or TiledDistributedTensor",-1)
      end select
 
      do i = 1, B%mode
@@ -2605,15 +2602,9 @@ module lspdm_tensor_operations_module
         endif
      endif
 
-     !TODO: Optimize number of buffers for A and B
-     if( B_dense )then
-        nbuffsB = 0
-     else
-        nbuffsB = 2
-     endif
 
      !Desired buffer size
-     itest = tsizeB*nbuffsB + A%tsize + tsizeB 
+     itest = tsizeB * nbuffsB + tsizeB 
 
      !Find possible buffer size
      if(test_all_all_access.and.present(mem))then

@@ -1096,12 +1096,13 @@ module tensor_tester_module
     allocate(buf(d1*d2*d3*d4))
     call array_reorder_4d(1.0D0,T1%p%p,d1,d2,d3,d4,[3,2,4,1],0.0D0,buf)
     reference1 = ddot(d1*d2*d3*d4,buf,1,T2%p%p,1)
+    print *,rank,"Reference:                  ",reference1
     deallocate(buf)
 
     check1 = tensor_ddot(T1,T2,order=[3,2,4,1])
 
     success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
-    print *,rank,"DenseTensor: ddot",reference1,check1
+    print *,rank,"DenseTensor: ddot           ",check1
 
 #ifdef VAR_MPI
     call T3%ainit_tiled_distributed([d1,d2,d3,d4],mode,tdim=[5,6,7,8])
@@ -1131,7 +1132,12 @@ module tensor_tester_module
     check1 = tensor_ddot(T1,T4,order=[3,2,4,1])
 
     success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
-    print *,rank,"Mixed: ddot",reference1,check1
+    print *,rank,"Mixed 1: ddot               ",check1
+
+    check1 = tensor_ddot(T3,T2,order=[3,2,4,1])
+
+    success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
+    print *,rank,"Mixed 2: ddot               ",check1
 #endif
 
     call T2%free()
@@ -1141,7 +1147,7 @@ module tensor_tester_module
     check1 = tensor_ddot(T3,T4,order=[3,2,4,1])
 
     success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
-    print *,rank,"TiledDistributedTensor: ddot",reference1,check1
+    print *,rank,"TiledDistributedTensor: ddot",check1
 
     call T3%free()
     call T4%free()
