@@ -12,6 +12,7 @@ module lspdm_tensor_operations_module
   use tensor_counters_module
   use tensor_mpi_binding_module
   use tensor_bg_buf_module
+  use tensor_buffer_handling_module
   use tensor_mpi_interface_module
   use tensor_mpi_operations_module
   use tensor_type_allocator_module
@@ -97,18 +98,18 @@ module lspdm_tensor_operations_module
 #endif
 
 
-
-  ! Global communication buffer in this module
-  type global_module_buffer
-     real(tensor_dp), pointer :: buf(:)
-     integer(kind=tensor_long_int)      :: n    = 0
-     logical              :: init = .false.
-  end type global_module_buffer
-
-
-  !define the buffer
-  type(global_module_buffer), save :: gm_buf
-
+  type tensor_async_buffer
+     integer :: n
+     integer, pointer :: i(:) => null()
+     logical, pointer :: l(:) => null()
+     logical, pointer :: f(:) => null()
+     contains
+     procedure :: init       => tensor_async_buffer_initialize
+     procedure :: free       => tensor_async_buffer_free
+     procedure :: check_l    => tensor_async_buffer_check_no_l
+     procedure :: find       => tensor_async_buf_find_tile_pos_in_buf
+     procedure :: tile_here  => tensor_async_buf_make_sure_tile_is_here
+  end type tensor_async_buffer
 
   !> timing and measuring variables
   real(tensor_dp), save :: time_pdm_acc          = 0.0E0_tensor_dp
@@ -2476,15 +2477,13 @@ module lspdm_tensor_operations_module
   !arrays must have the same tiling parameters, otherwise it is not implemented
   !> \author Patrick Ettenhuber
   !> \date October 2015
-  function PDMTensor_dot_par(A,B,dest,o,mem,wrk,iwrk) result(res)
+  function PDMTensor_dot_par(A,B,dest,o,buf) result(res)
      implicit none
      class(TiledDistributedTensor), intent(in) :: A
      class(SweetTensor), intent(in)            :: B
      integer, intent(in)                       :: dest
      integer, intent(in)                       :: o(B%mode)
-     real(tensor_dp), intent(in),    optional            :: mem !in GB
-     real(tensor_dp), intent(inout), target, optional    :: wrk(:)
-     integer(kind=tensor_long_int), intent(in), optional :: iwrk
+     type(buffer_spec), intent(in), optional   :: buf
      real(tensor_dp) :: res
      !internal variables
      integer :: order(B%mode)
@@ -2499,23 +2498,27 @@ module lspdm_tensor_operations_module
      integer :: tdim_ord(B%mode), dims_ord(B%mode), ntpm_ord(B%mode), mB_ord(B%mode)
      integer :: nelmsTA, nelmsTB
      integer :: i,j,k,l, sq
+     integer(kind=tensor_long_int), parameter :: one = 1
      integer :: ltA,nltiB
      logical :: B_dense, B_rep, locA, locB, found , simple
      integer(kind=tensor_mpi_kind),pointer :: reqA(:),reqB(:)
-     integer, pointer :: buf_posA(:), buf_posB(:)
-     logical, pointer :: buf_logA(:), buf_logB(:), nfA(:), nfB(:)
      real(tensor_dp), pointer :: w(:), t(:)
      integer(kind=tensor_long_int) :: itest
-     integer, parameter :: USE_INPUT_WORK      = 334
-     integer, parameter :: USE_GLOBAL_BUFFER   = 335
-     integer, parameter :: USE_INTERNAL_ALLOC  = 336
      integer(kind=tensor_mpi_kind), parameter :: root = 0
      integer(kind=tensor_mpi_kind) :: nnod
      integer(kind=tensor_mpi_kind) :: me
      real(tensor_dp), external     :: ddot
+     type(buffer_spec) :: buf_
+     type(tensor_async_buffer) :: asyncB
 
      call tensor_get_rank(me, master)
      call tensor_get_size(nnod)
+
+     if(present(buf))then
+        buf_ = buf
+     else
+        call buf_%init()
+     endif
 
      order = o
      simple = .true.
@@ -2531,10 +2534,6 @@ module lspdm_tensor_operations_module
      if(  (.not.test_all_master_access.and..not.test_all_all_access) .or. &
         & (     test_all_master_access.and.     test_all_all_access)  )then
         call tensor_status_quit("ERROR(tensor_ddot_par):: Invalid access types",-1)
-     endif
-
-     if(test_all_master_access.and.(present(wrk).or.present(iwrk)))then
-        print *,"WARNING(tensor_ddot_par): in master access ignoring, wrk and iwrk"
      endif
 
      !calculate reverse order
@@ -2602,85 +2601,23 @@ module lspdm_tensor_operations_module
         endif
      endif
 
-
-     !Desired buffer size
-     itest = tsizeB * nbuffsB + tsizeB 
-
-     !Find possible buffer size
-     if(test_all_all_access.and.present(mem))then
-        !use provided memory information to allcate space
-        itest = max(int(mem*1024.0E0**3)/8,itest)
-        if( gm_buf%init )then
-           use_wrk_space = USE_GLOBAL_BUFFER
-        else
-           use_wrk_space = USE_INTERNAL_ALLOC
-        endif
-     else if(test_all_all_access.and.present(wrk).and.present(iwrk))then
-        if( gm_buf%init )then
-           if( gm_buf%n > iwrk .or. itest > iwrk )then
-              use_wrk_space = USE_GLOBAL_BUFFER
-              itest = max(gm_buf%n,itest)
-           else
-              use_wrk_space = USE_INPUT_WORK
-              itest = iwrk
-           endif
-        else
-           use_wrk_space = USE_INPUT_WORK
-           itest = iwrk
-        endif
-     else
-        if( gm_buf%init )then
-           use_wrk_space = USE_GLOBAL_BUFFER
-           itest = max(gm_buf%n,itest)
-        else
-           use_wrk_space = USE_INTERNAL_ALLOC
-        endif
-     endif
-
      !calculate number of buffers from possible buffer size
      if(B_dense)then
         nbuffsB = 0
      else
-        nbuffsB = ((itest-(A%tsize + tsizeB ))/ntens_to_get_from)/tsizeB
+        nbuffsB = 3
      endif
 
-     if((nbuffsB==0.and..not.B_dense).and.use_wrk_space == USE_INPUT_WORK)then
-        print *,"WARNING(tensor_contract_par): the specified work space is too small, switching to allocations"
-        use_wrk_space = USE_INTERNAL_ALLOC
-        if(.not.B_dense) nbuffsB = 1
-     endif
-
-     if(B_dense)then
-        nbuffs  = max(2,nbuffsA)
-        nbuffsB = 0
-     else
-        nbuffs  = max(2,min(nbuffsA, nbuffsB))
-        nbuffsB = nbuffs
-     endif
-
-     select case(use_wrk_space)
-     case( USE_INPUT_WORK )
-        w => wrk
-     case( USE_GLOBAL_BUFFER )
-        call lspdm_reinit_global_buffer(itest)
-        w => gm_buf%buf
-     case( USE_INTERNAL_ALLOC )
-        call tensor_alloc_mem(w,itest)
-     case default 
-        call tensor_status_quit("ERROR(tensor_contract_par): unknown buffering scheme",-1)
-     end select
+     !Desired buffer size
+     itest = tsizeB * nbuffsB + tsizeB 
+     call buf_%set([one * tsizeB * nbuffsB, one * tsizeB], p1=w, p2=wB)
 
      if(B_dense)then
         buffB => null()
      else
-#ifdef VAR_PTR_RESHAPE
         buffB(1:tsizeB,1:nbuffsB) => w(1:tsizeB*nbuffsB)
-#else
-        call tensor_status_quit("ERROR, YOUR COMPILER IS NOT F2003 COMPATIBLE",-1)
-#endif
      endif
      
-     wB   => w(nbuffsB*tsizeB+1:nbuffsB*tsizeB+tsizeB)
      locB = .false.
 
      if( alloc_in_dummy )then
@@ -2695,25 +2632,26 @@ module lspdm_tensor_operations_module
      endif
 
      if(.not.B_dense)then
-        call tensor_alloc_mem(buf_posB,nbuffsB)
-        call tensor_alloc_mem(buf_logB,nbuffsB)
-        call tensor_alloc_mem(nfB,     nbuffsA)
+        call asyncB%init(nbuffsB)
      endif
 
      select type(B)
      type is (TiledDistributedTensor)
-        buf_posB = -1
-        buf_logB = .false.
-        !call fill_buffer_for_tensor_contract_class(0,nbuffsB,buf_logB,buf_posB,nfB,B,buffB,&
-        !      &A,B,m2cA,m2cB,nmodes2c,C,order,.true.)
+        if( B%mpi%offset /= A%mpi%offset .or. .not. simple )then
+           call fill_buffer_for_blas1_like(asyncB,0,A,B,buffB,o,.true.)
+           print *, me,"I have loaded the tiles",asyncB%i
+        endif
+        
      end select
 
      res = 0.0E0_tensor_dp
 
      !loop over local tiles of A and contract corresponding 
      LocalTiles: do ltA = 1, A%nlti
+
         !get the global combined and global mode indices of the current C tile
         gc = A%ti(ltA)%gt
+
         call get_midx(gc,mA,A%ntpm,A%mode)
 
         do i=1,B%mode
@@ -2721,15 +2659,16 @@ module lspdm_tensor_operations_module
         enddo
 
         !get number of elements in tiles for A and B
-        tdimA   = get_Tsize_m(mA,int(A%dims),int(A%tdim),int(A%mode))
-        nelmsTA = product(tdimA)
-        cmidA   = get_cidx(mA,A%ntpm,A%mode)
-        cmidB   = get_cidx(mB, ntpmB,B%mode)
-
+        tdimA   =  A%ti(ltA)%d
+        nelmsTA =  A%ti(ltA)%e
         wA      => A%ti(ltA)%t
 
+        cmidB   = get_cidx(mB, ntpmB,B%mode)
+        
         select type(B)
         class is (DenseTensor)
+
+           cmidA   = get_cidx(mA,A%ntpm,A%mode)
 
            call tile_from_fort(1.0E0_tensor_dp,B%p,B%dims,int(B%mode),0.0E0_tensor_dp,wB,cmidA,A%tdim,ro)
 
@@ -2741,50 +2680,42 @@ module lspdm_tensor_operations_module
 
            ibufB = 1
 
-           !call find_tile_pos_in_buf(int(cmidB,kind=tensor_standard_int),buf_posB,nbuffsB,ibufB,found)
-           !if( .not. found) call tensor_status_quit("ERROR(lspdm_tensor_contract_class): B tile must be present",-1)  
-
-           !call make_sure_tile_is_here_class(B,cmidB,nfB,buf_posB,ibufB,nbuffs)
-
-           buf_logB(ibufB) = .false.
-           !call fill_buffer_for_tensor_contract_class(sq,nbuffsB,buf_logB,buf_posB,nfB,B,buffB,&
-           !      &A,B,m2cA,m2cB,nmodes2c,C,order,.true.)
 
            if( B%mpi%offset == A%mpi%offset .and. simple )then
               dummy => B%ti(ltA)%t
            else
-              call tensor_get_tile(B,mB,buffB(:,ibufB),nelmsTA,flush_it=.true.)
+              ! find tile in buffer
+              call asyncB%find(int(cmidB),ibufB,found)
+              if( .not. found) call tensor_status_quit("ERROR(tensor_dot): B tile must be present",-1)  
+              ! flush the window
+              call asyncB%tile_here(B,cmidB)
+              ! load new tiles
+              call fill_buffer_for_blas1_like(asyncB,ltA,A,B,buffB,o,.true.)
+
               dummy => buffB(:,ibufB)
            endif
 
            if( simple )then
               wB => dummy
            else
-              call array_reorder(1.0E0_tensor_dp,buffB(:,ibufB) ,tdimB,ro,0.0E0_tensor_dp,wB)
+              call array_reorder(1.0E0_tensor_dp,dummy,tdimB,ro,0.0E0_tensor_dp,wB)
            endif
+
+           asyncB%l(ibufB) = .false.
 
         end select
 
         res = res + ddot(nelmsTA,wA,1,wB,1)
 
+
      enddo LocalTiles
 
-
      if(.not.B_dense)then
-        if(count(buf_logB) > 0 ) call tensor_status_quit("ERROR(lspdm_tensor_contract_class): there should be no tiles left B",-1)
-        call tensor_free_mem(buf_posB)
-        call tensor_free_mem(buf_logB)
-        call tensor_free_mem(nfB)
+        call asyncB%check_l()
+        call asyncB%free()
      endif
 
-     if(use_wrk_space==USE_INTERNAL_ALLOC)then
-        call tensor_free_mem(w)
-     endif
-
-     buffB => null()
-     wA    => null()
-     wB    => null()
-
+     call buf_%unset()
 
      if( alloc_in_dummy )then
 
@@ -9105,6 +9036,86 @@ module lspdm_tensor_operations_module
 
   end subroutine find_tile_pos_in_buf
 
+  subroutine tensor_async_buf_find_tile_pos_in_buf(buf,tilenr,pos,found)
+     implicit none
+     class(tensor_async_buffer) :: buf
+     integer, intent(in)  :: tilenr
+     logical, intent(out) :: found
+     integer, intent(out) :: pos
+     integer :: i
+
+     found = .false.
+     do i=1,buf%n
+        if(buf%i(i)==tilenr)then
+           pos   = i
+           found = .true.
+           exit
+        endif
+     enddo
+
+  end subroutine tensor_async_buf_find_tile_pos_in_buf
+  subroutine tensor_async_buf_make_sure_tile_is_here(buf,T,cmidT)
+     implicit none
+     class(tensor_async_buffer) :: buf
+     type(TiledDistributedTensor), intent(in) :: T
+     integer, intent(in)      :: cmidT
+     integer :: i, flushed_node, another_node,  dpos, didx, dwidx, ibufB
+     integer(kind=tensor_long_int) :: nnod8, offs8, tsze8, gt8, node8, pos8, idx8, widx8
+     logical :: found
+     integer :: ibufT
+
+#ifdef VAR_MPI
+     call buf%find(cmidT,ibufT,found)
+
+     if( alloc_in_dummy )then
+
+        !call tensor_mpi_wait(reqA(ibufA))
+        if( buf%f(ibufT) )then
+           nnod8 = T%mpi%nnod
+           offs8 = T%mpi%offset
+           tsze8 = T%tsize
+           gt8   = buf%i(ibufT)
+
+           call tensor_flush_win(T, gtidx=cmidT, only_owner=.true., local = .true.)
+
+           call get_residence_of_tile_basic(nnod8,offs8,tsze8,gt8,node8,pos8,idx8,widx8)
+           flushed_node = node8
+           dpos         = pos8
+           didx         = idx8
+           dwidx        = widx8
+
+           do i = 1, buf%n
+
+              if( buf%f(i) )then
+
+                 gt8   = buf%i(i)
+                 call get_residence_of_tile_basic(nnod8,offs8,tsze8,gt8,node8,pos8,idx8,widx8)
+                 another_node = node8
+                 dpos         = pos8
+                 didx         = idx8
+                 dwidx        = widx8
+
+                 if(another_node == flushed_node)then
+
+                    buf%f(i) = .false.
+
+                 endif
+
+              endif
+           enddo
+
+        endif
+
+     else
+
+        if(T%lock_set(cmidT))call tensor_unlock_win(T,cmidT)
+
+     endif
+
+#endif
+
+  end subroutine tensor_async_buf_make_sure_tile_is_here
+
   subroutine find_free_pos_in_buf(buf,nbuffs,pos,found)
      implicit none
      integer, intent(in)  :: nbuffs
@@ -9437,6 +9448,117 @@ module lspdm_tensor_operations_module
      endif
 
   end function call_slaves
+
+  subroutine tensor_async_buffer_initialize(buf,n)
+     implicit none
+     class(tensor_async_buffer) :: buf
+     integer, intent(in)        :: n
+
+     buf%n = n
+     call tensor_alloc_mem(buf%i,n)
+     call tensor_alloc_mem(buf%l,n)
+     call tensor_alloc_mem(buf%f,n)
+
+     buf%i = -1
+     buf%l = .false.
+
+  end subroutine tensor_async_buffer_initialize
+
+  subroutine tensor_async_buffer_check_no_l(buf)
+     implicit none
+     class(tensor_async_buffer) :: buf
+
+     if( any(buf%l) ) call tensor_status_quit("ERROR(tensor_async_buffer_check_no_l): .true. found",-1)
+
+  end subroutine tensor_async_buffer_check_no_l
+
+  subroutine tensor_async_buffer_free(buf)
+     implicit none
+     class(tensor_async_buffer) :: buf
+
+     buf%n = 0
+     call tensor_free_mem(buf%i)
+     call tensor_free_mem(buf%l)
+     call tensor_free_mem(buf%f)
+
+  end subroutine tensor_async_buffer_free
+
+  subroutine fill_buffer_for_blas1_like(buf,current,A,B,bbuf,order,load_it)
+     implicit none
+     class(tensor_async_buffer)     :: buf
+     class(TiledDistributedTensor), intent(in) :: A,B
+     integer, intent(in)            :: current,order(B%mode)
+     real(tensor_dp), intent(inout) :: bbuf(:,:)
+     logical, intent(in)            :: load_it
+     integer :: next, gc
+     integer :: mA(A%mode), tdimA(A%mode)
+     integer :: mB(B%mode), ntpmB(B%mode)
+     integer :: i,j,k, cmidA, cmidB, ibufB, nelmsTA
+     logical :: contM, TisA, TisB, get_new, found, break_condition, BDense
+     integer :: maxcntr
+     real(tensor_dp), pointer :: t(:)
+
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase(PHASE_WORK)
+#endif
+
+#ifdef VAR_MPI
+
+     maxcntr         = A%nlti
+     break_condition = ( count(buf%l) < buf%n ) .and. (current < maxcntr)
+     next            = current + 1
+
+     do while (break_condition)
+        
+        
+        !get the global combined and global mode indices of the current C tile
+        gc = A%ti(next)%gt
+
+        call get_midx(gc,mA,A%ntpm,A%mode)
+
+        do i=1,B%mode
+           mB(i) = mA(order(i))
+        enddo
+
+        !get number of elements in tiles for A and B
+        tdimA   =  A%ti(next)%d
+        nelmsTA =  A%ti(next)%e
+
+        cmidB   = get_cidx(mB,B%ntpm,B%mode)
+
+        call check_if_new_instance_needed(cmidB,buf%i,buf%n,get_new,pos=ibufB,set_needed=buf%l)
+
+        if( get_new .and. load_it )then
+
+           call find_free_pos_in_buf(buf%l,buf%n,ibufB,found)
+
+           if( found )then
+
+#ifdef TENSORS_IN_LSDALTON
+              call time_start_phase( PHASE_COMM )
+#endif
+
+              call tensor_get_tile(B,cmidB,bbuf(:,ibufB),nelmsTA)
+
+
+#ifdef TENSORS_IN_LSDALTON
+              call time_start_phase( PHASE_WORK )
+#endif
+
+              buf%i(ibufB) = cmidB
+              buf%l(ibufB) = .true.
+              buf%f(ibufB) = .true.
+
+           endif
+
+        endif
+
+        next = next + 1
+        break_condition = ( (count(buf%l) < buf%n) .and. ( next <= maxcntr ) )
+
+     enddo
+#endif
+  end subroutine fill_buffer_for_blas1_like
 
 end module lspdm_tensor_operations_module
 

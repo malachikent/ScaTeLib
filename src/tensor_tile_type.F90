@@ -20,8 +20,11 @@ module tensor_tile_type_module
       integer(kind=tensor_standard_int)   :: gt              !global ti nr.
    end type tile
 
+
    private
+
    public :: tile, tensor_bytes_per_tile
+
 
    contains
 
