@@ -2487,11 +2487,10 @@ module lspdm_tensor_operations_module
      real(tensor_dp) :: res
      !internal variables
      integer :: order(B%mode)
-     integer :: use_wrk_space
      logical :: test_all_master_access,test_all_all_access,master,contraction_mode
-     real(tensor_dp), pointer :: buffA(:,:),buffB(:,:),wA(:),wB(:),wC(:),tA(:),tB(:),dummy(:)
-     integer :: ibufA, ibufB, nbuffsA,nbuffsB, nbuffs, buffer_cm, ntens_to_get_from, tsizeB
-     integer :: gc, ro(B%mode), locC
+     real(tensor_dp), pointer :: buffB(:,:),wA(:),wB(:),dummy(:)
+     integer :: ibufB, ntens_to_get_from, tsizeB, nbuffsB
+     integer :: gc, ro(B%mode)
      integer :: mA(A%mode), mB(B%mode), tdimA(A%mode), tdimB(B%mode), ordB(B%mode)
      integer :: cmidA, cmidB
      integer(kind=tensor_standard_int) :: ntpmB(B%mode)
@@ -2501,15 +2500,16 @@ module lspdm_tensor_operations_module
      integer(kind=tensor_long_int), parameter :: one = 1
      integer :: ltA,nltiB
      logical :: B_dense, B_rep, locA, locB, found , simple
-     integer(kind=tensor_mpi_kind),pointer :: reqA(:),reqB(:)
      real(tensor_dp), pointer :: w(:), t(:)
      integer(kind=tensor_long_int) :: itest
      integer(kind=tensor_mpi_kind), parameter :: root = 0
      integer(kind=tensor_mpi_kind) :: nnod
      integer(kind=tensor_mpi_kind) :: me
-     real(tensor_dp), external     :: ddot
-     type(buffer_spec) :: buf_
+     ! Buffer handling
+     type(buffer_spec)         :: buf_
      type(tensor_async_buffer) :: asyncB
+     !external BLAS
+     real(tensor_dp), external     :: ddot
 
      call tensor_get_rank(me, master)
      call tensor_get_size(nnod)
@@ -2624,7 +2624,6 @@ module lspdm_tensor_operations_module
 
         select type (B)
         type is (TiledDistributedTensor)
-           call tensor_alloc_mem(reqB,nbuffsB)
            locB = B%lock_set(1)
            if(.not.locB)call tensor_lock_wins(B,'s',all_nodes=.true.)
         end select
@@ -2639,9 +2638,7 @@ module lspdm_tensor_operations_module
      type is (TiledDistributedTensor)
         if( B%mpi%offset /= A%mpi%offset .or. .not. simple )then
            call fill_buffer_for_blas1_like(asyncB,0,A,B,buffB,o,.true.)
-           print *, me,"I have loaded the tiles",asyncB%i
         endif
-        
      end select
 
      res = 0.0E0_tensor_dp
@@ -2720,7 +2717,6 @@ module lspdm_tensor_operations_module
      if( alloc_in_dummy )then
 
         if(.not.B_dense)then
-           call tensor_free_mem(reqB)
            if(.not.locB)call tensor_unlock_wins(B,all_nodes=.true.)
         endif
 

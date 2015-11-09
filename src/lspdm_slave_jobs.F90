@@ -50,4 +50,11 @@ module lspdm_slave_jobs_module
   integer,parameter :: JOB_TENSOR_CONTRACT_CBDENSE     = 47
   integer,parameter :: JOB_TENSOR_DDOT                 = 48
   integer,parameter :: JOB_TENSOR_DDOT_BDENSE          = 49
+
+  contains
+
+  subroutine lspdm_slave_jobs_module_dummy()
+     implicit none
+  end subroutine lspdm_slave_jobs_module_dummy
+
 end module lspdm_slave_jobs_module
