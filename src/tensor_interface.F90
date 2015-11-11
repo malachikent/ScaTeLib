@@ -314,6 +314,11 @@ module tensor_interface_module
   !  module procedure tensor_contract_pref
   !end interface tensor_contract
 
+  interface tensor_hmul
+     module procedure tensor_hmul_normal,&
+                    & tensor_hmul_class
+  end interface tensor_hmul
+
 
 contains
 
@@ -1065,7 +1070,7 @@ contains
   !> \brief Hadamard product Cij = alpha*Aij*Bij+beta*Cij
   !> \author Thomas Kjaergaard
   !> \date 2015
-  subroutine tensor_hmul(alpha,A,B,beta,C)
+  subroutine tensor_hmul_normal(alpha,A,B,beta,C)
      implicit none
      !> array input, this is the result array with overwritten data
      type(tensor),intent(inout) :: C
@@ -1109,7 +1114,122 @@ contains
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
 #endif
-   end subroutine tensor_hmul
+   end subroutine tensor_hmul_normal
+
+  !Author: Patrick Ettenhuber
+  !Intent: add a scaled array to another array. The data may have different
+  !        distributions in the two arrays to be added.
+  !        adding according to A = alpha * A * B 
+  !Input :
+  !       -A: result tensor
+  !       -B: second tensor of the product
+  !       -alpha: scaling factor for the result
+  !       -order: optional reorder argument from A to match B  (A -> B)
+  subroutine tensor_hmul_class(alpha,A,B,order)
+     implicit none
+     real(tensor_dp),intent(in)     :: alpha
+     type(tensor_new),intent(inout) :: A
+     type(tensor_new),intent(in)    :: B
+     integer, intent(in), optional  :: order(:)
+     !Internal
+     class(BasicTensor), pointer :: T1, T2
+
+     T1 => A%p
+     T2 => B%p
+
+     select type(T1)
+     class is (SweetTensor)
+        select type(T2)
+        class is (SweetTensor)
+
+           call SweetTensor_hmul(alpha,T1,T2,order=order)
+
+        end select
+     end select
+   end subroutine tensor_hmul_class
+  subroutine SweetTensor_hmul(alpha,x,y,order)
+     implicit none
+     !> scaling factor 
+     real(tensor_dp),intent(in) :: alpha
+     !> array input, this is the result array with overwritten data
+     class(SweetTensor), intent(inout) :: x
+     !> array to add
+     class(SweetTensor), intent(in)    :: y
+     !> order the second array such that it fits the first
+     integer, intent(in), optional :: order(x%mode)
+     real(tensor_dp),pointer :: xp(:), yp(:)
+     real(tensor_dp) :: pre1
+     integer :: ti,i,nel,o(x%mode), ro(x%mode)
+     integer :: mx(x%mode), my(y%mode), m
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_WORK )
+#endif
+
+     pre1 = alpha
+
+     if(x%mode/=y%mode)call tensor_status_quit("ERROR(SweetTensor_hmul): modes of arrays not compatible",-1)
+
+     do i=1,x%mode
+        if(present(order))then
+           o(i) = order(i)
+        else
+           o(i) = i
+        endif
+        if(x%dims(o(i)) /= y%dims(i))call tensor_status_quit("ERROR(SweetTensor_hmul): dims of arrays not &
+           &compatible (with the given order)",-1)
+     enddo
+     do i = 1, x%mode
+        ro(o(i)) = i
+     enddo
+
+
+     select type(x)
+
+     class is (DenseTensor)
+
+        select type(y)
+        class is (SweetTensor)
+
+           print *,"WARNING(SweetTensor_hmul): needs to be implemented efficiently"
+
+           do i = 1, x%nelms
+              call get_midx(i,mx,x%dims,x%mode)
+              do m=1,x%mode
+                 my(m)=mx(o(m))
+              enddo
+
+              x%p(i) = pre1*x%p(i)*y%get_elm(my)
+           end do
+
+        class default
+           call tensor_status_quit("ERROR(SweetTensor_hmul):not yet implemented y%itype 1",lspdm_stdout)
+        end select
+
+     type is (TiledDistributedTensor)
+
+        select type(y)
+        class is (SweetTensor)
+
+           call PDMTensor_hmul_par(pre1,x,y,o)
+
+        class default
+           call tensor_status_quit("ERROR(SweetTensor_hmul):not yet implemented y%itype 2",lspdm_stdout)
+        end select
+
+     class default
+           call tensor_status_quit("ERROR(SweetTensor_hmul):not yet implemented x%itype",lspdm_stdout)
+     end select
+
+
+     select type(x)
+     type is (DenseReplicatedTensor)
+        call DenseReplicatedTensor_sync(x)
+     end select
+
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_WORK )
+#endif
+  end subroutine SweetTensor_hmul
 
   !> \brief simple general tensor conraction of the type C = pre1 * A * B + pre2 * C
   !> \author Patrick Ettenhuber, Dmitry I. Lyakh (MPI-3 DIL backend)

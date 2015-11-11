@@ -51,6 +51,7 @@ module lspdm_slave_jobs_module
   integer,parameter :: JOB_TENSOR_DDOT                 = 48
   integer,parameter :: JOB_TENSOR_DDOT_BDENSE          = 49
   integer,parameter :: JOB_ADD_PAR_BDENSE              = 50
+  integer,parameter :: JOB_HMUL_PAR_BDENSE             = 51
 
   contains
 

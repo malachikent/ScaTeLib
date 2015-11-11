@@ -40,7 +40,6 @@ contains
      real(tensor_dp), external     :: ddot
      include "tensor_blas1_pre.inc"
 
-        ! Implement the tile operation here with wA and wB
         res = res + ddot(nelmsTA,wA,1,wB,1)
 
      include "tensor_blas1_post.inc"
@@ -65,7 +64,6 @@ contains
      integer, parameter :: JOB_BDENSE = JOB_ADD_PAR_BDENSE
      include "tensor_blas1_pre.inc"
 
-        ! Implement the tile operation here with wA and wB
         if( pre1 /= 1.0E0_tensor_dp) call dscal(nelmsTA,pre1,wA,1)
         call daxpy(nelmsTA,pre2,wB,1,wA,1)
 
@@ -74,5 +72,32 @@ contains
      call tensor_mpi_barrier(tensor_work_comm)
 
   end subroutine PDMTensor_add_par
+
+  !> \brief calculate the hadamard product of two tensors
+  !> \author Patrick Ettenhuber
+  !> \date October 2015
+  subroutine PDMTensor_hmul_par(pre1,A,B,o,buf)
+     implicit none
+     class(TiledDistributedTensor), intent(in) :: A
+     class(SweetTensor), intent(in)            :: B
+     integer, intent(in)                       :: o(B%mode)
+     type(buffer_spec), intent(in), optional   :: buf
+     real(tensor_dp) :: pre1, pre2
+     !internal variables
+     integer, parameter :: JOB        = JOB_HMUL_PAR
+     integer, parameter :: JOB_BDENSE = JOB_HMUL_PAR_BDENSE
+     include "tensor_blas1_pre.inc"
+
+        !$omp parallel do default(none) private(i) shared(wA,wB,pre1)
+        do i = 1,nelmsTA
+           wA(i) = pre1*wA(i)*wB(i)
+        enddo
+        !$omp end parallel do
+
+     include "tensor_blas1_post.inc"
+
+     call tensor_mpi_barrier(tensor_work_comm)
+
+  end subroutine PDMTensor_hmul_par
 
 end module tensor_blas1_like_module

@@ -30,6 +30,7 @@ add_tensor_test(3 "reorderings"    "reorder;unit")
 add_tensor_test(4 "new_structs"    "struct")
 add_tensor_test(5 "dot_product"    "func;unit")
 add_tensor_test(5 "add"            "func;unit")
+add_tensor_test(5 "hmul"           "func;unit")
 
 include(CTest)
 enable_testing()
