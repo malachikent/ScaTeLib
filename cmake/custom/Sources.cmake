@@ -222,6 +222,7 @@ set(COMMON_SOURCES
     ${PROJECT_SOURCE_DIR}/src/lspdm_slave.F90
     ${PROJECT_SOURCE_DIR}/src/lspdm_slave_jobs.F90
     ${PROJECT_SOURCE_DIR}/src/lspdm_tensor_operations.F90
+    ${PROJECT_SOURCE_DIR}/src/tensor_blas1_like.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_algebra_dil.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_bg_buf.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_buffer_handling.F90

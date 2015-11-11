@@ -1,7 +1,6 @@
 !\author Patrick Ettenhuber
-! The purpose of this module is to provide a background allcated space of
-! memory, which the application may use. This can prevent alloc-dealloc overhead
-! and prevent the memory from getting fragmented
+! The purpose of this module is to make the buffer and async buffer handling as
+! simple as possible. therefore a collection of structs is available
 module tensor_buffer_handling_module
 use,intrinsic :: iso_c_binding,only:c_ptr,c_null_ptr,c_loc,c_associated
 

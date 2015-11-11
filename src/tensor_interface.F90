@@ -12,6 +12,7 @@ module tensor_interface_module
   use reorder_frontend_module
   use tensor_DenseTensor_type_module
   use lspdm_tensor_operations_module
+  use tensor_blas1_like_module
 #ifdef DIL_ACTIVE
   use tensor_algebra_dil   !`DIL: Tensor Algebra subroutines and definitions
 #endif
@@ -526,7 +527,7 @@ contains
   !       -b: scaling factor for y
   !       -y: tensor to be scaled and added to x
   !       -a: optional scaling of x
-  !       -order: optional reorder argument from y to match x  (y -> x)
+  !       -order: optional reorder argument from x to match y  (x -> y)
   subroutine tensor_add_normal(x,b,y,a,order)
      implicit none
      !> array input, this is the result array with overwritten data
@@ -541,7 +542,7 @@ contains
      real(tensor_dp), intent(in), optional :: a
      real(tensor_dp),pointer :: buffer(:)
      real(tensor_dp) :: pre2
-     integer :: ti,i,nel,o(x%mode)
+     integer :: ti,i,nel,o(x%mode),ro(x%mode)
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
 #endif
@@ -557,10 +558,13 @@ contains
         else
            o(i) = i
         endif
-        if(x%dims(i) /= y%dims(o(i)))call tensor_status_quit("ERROR(tensor_add_normal): dims of arrays not &
+        if(x%dims(o(i)) /= y%dims(i))call tensor_status_quit("ERROR(tensor_add_normal): dims of arrays not &
            &compatible (with the given order)",-1)
      enddo
 
+     do i = 1, x%mode
+        ro(o(i)) = i
+     enddo
 
      select case(x%itype)
 
@@ -579,16 +583,7 @@ contains
               endif
               call daxpy(int(x%nelms),b,y%elm1,1,x%elm1,1)
            else
-              select case(x%mode)
-              case(2)
-                 call array_reorder_2d(b,y%elm1,y%dims(1),y%dims(2),o,pre2,x%elm1)
-              case(3)
-                 call array_reorder_3d(b,y%elm1,y%dims(1),y%dims(2),y%dims(3),o,pre2,x%elm1)
-              case(4)
-                 call array_reorder_4d(b,y%elm1,y%dims(1),y%dims(2),y%dims(3),y%dims(4),o,pre2,x%elm1)
-              case default
-                 call tensor_status_quit("ERROR(tensor_add_normal): mode not implemented",-1)
-              end select
+              call array_reorder(b,y%elm1,y%dims,ro,pre2,x%elm1)
            end if
 
            if(x%itype==TT_REPLICATED)call tensor_sync_replicated(x)
@@ -608,7 +603,7 @@ contains
               call time_start_phase( PHASE_WORK )
 #endif
 
-              call tile_in_fort(b,buffer,ti,int(y%tdim),pre2,x%elm1,x%dims,int(x%mode),o)
+              call tile_in_fort(b,buffer,ti,int(y%tdim),pre2,x%elm1,x%dims,int(x%mode),ro)
            enddo
            call tensor_free_mem(buffer)
 
@@ -630,7 +625,7 @@ contains
         select case(y%itype)
         case(TT_TILED_DIST)
 
-           call tensor_add_par(pre2,x,b,y,o)
+           call tensor_add_par(pre2,x,b,y,ro)
 
         case default
            print *,x%itype,y%itype
@@ -655,7 +650,7 @@ contains
   !       -b: scaling factor for y
   !       -y: tensor to be scaled and added to x
   !       -a: optional scaling of x
-  !       -order: optional reorder argument from y to match x  (y -> x)
+  !       -order: optional reorder argument from x to match y  (x -> y)
   subroutine tensor_add_class(x,b,y,a,order)
      implicit none
      !> array input, this is the result array with overwritten data
@@ -698,14 +693,14 @@ contains
      !> optional argument to scale x on the fly
      real(tensor_dp), intent(in), optional :: a
      real(tensor_dp),pointer :: buffer(:)
-     real(tensor_dp) :: pre2
-     integer :: ti,i,nel,o(x%mode)
+     real(tensor_dp) :: pre1
+     integer :: ti,i,nel,o(x%mode), ro(x%mode)
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
 #endif
 
-     pre2 = 1.0E0_tensor_dp
-     if(present(a))pre2 = a
+     pre1 = 1.0E0_tensor_dp
+     if(present(a))pre1 = a
 
 
 
@@ -717,8 +712,11 @@ contains
         else
            o(i) = i
         endif
-        if(x%dims(i) /= y%dims(o(i)))call tensor_status_quit("ERROR(SweetTensor_add): dims of arrays not &
+        if(x%dims(o(i)) /= y%dims(i))call tensor_status_quit("ERROR(SweetTensor_add): dims of arrays not &
            &compatible (with the given order)",-1)
+     enddo
+     do i = 1, x%mode
+        ro(o(i)) = i
      enddo
 
 
@@ -741,16 +739,7 @@ contains
               endif
               call daxpy(int(x%nelms),b,y%p,1,x%p,1)
            else
-              select case(x%mode)
-              case(2)
-                 call array_reorder_2d(b,y%p,y%dims(1),y%dims(2),o,pre2,x%p)
-              case(3)
-                 call array_reorder_3d(b,y%p,y%dims(1),y%dims(2),y%dims(3),o,pre2,x%p)
-              case(4)
-                 call array_reorder_4d(b,y%p,y%dims(1),y%dims(2),y%dims(3),y%dims(4),o,pre2,x%p)
-              case default
-                 call tensor_status_quit("ERROR(SweetTensor_add): mode not implemented",-1)
-              end select
+              call array_reorder(b,y%p,y%dims,ro,pre1,x%p)
            end if
 
 
@@ -770,7 +759,7 @@ contains
               call time_start_phase( PHASE_WORK )
 #endif
 
-              call tile_in_fort(b,buffer,ti,int(y%tdim),pre2,x%p,x%dims,int(x%mode),o)
+              call tile_in_fort(b,buffer,ti,int(y%tdim),pre1,x%p,x%dims,int(x%mode),ro)
            enddo
            call tensor_free_mem(buffer)
 
@@ -781,9 +770,9 @@ contains
      type is (TiledDistributedTensor)
 
         select type(y)
-        type is (TiledDistributedTensor)
+        class is (SweetTensor)
 
-           call PDMTensor_add_par(pre2,x,b,y,o)
+           call PDMTensor_add_par(pre1,x,b,y,o)
 
         class default
            call tensor_status_quit("ERROR(SweetTensor_add):not yet implemented y%itype 2",lspdm_stdout)
