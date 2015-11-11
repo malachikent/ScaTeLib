@@ -101,18 +101,18 @@
         if(.not. B_dense .or. B_rep)then
            call pdm_tensor_sync(JOB,A,B)
 
-           call tensor_buffer(order,B%mode,root=root,comm=tensor_work_comm)
+           call tensor_buffer(B%mode,root=root,comm=tensor_work_comm)
+           call tensor_buffer(order,B%mode)
            call tensor_buffer(pre1)
-           call tensor_buffer(pre2)
-           call tensor_buffer_finalize()
+           call tensor_buffer(pre2,finalize=.true.)
 
         else
            call pdm_tensor_sync(JOB_BDENSE,A)
 
-           call tensor_buffer(order,B%mode,root=root,comm=tensor_work_comm)
+           call tensor_buffer(B%mode,root=root,comm=tensor_work_comm)
+           call tensor_buffer(order,B%mode)
            call tensor_buffer(pre1)
            call tensor_buffer(pre2)
-           call tensor_buffer(B%mode)
            call tensor_buffer(B%dims,B%mode)
            call tensor_buffer(B%p,B%nelms, finalize=.true.)
         endif

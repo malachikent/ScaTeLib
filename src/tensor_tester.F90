@@ -34,8 +34,11 @@ module tensor_tester_module
   integer, parameter :: TESTJOB_REORDERINGS    = 3
   integer, parameter :: TESTJOB_NEWTYPES       = 4
   integer, parameter :: TESTJOB_DDOT           = 5
-  integer, parameter :: TESTJOB_ADD            = 6
-  integer, parameter :: TESTJOB_HMUL           = 7
+  integer, parameter :: TESTJOB_DDOT_MASTER    = 6
+  integer, parameter :: TESTJOB_ADD            = 7
+  integer, parameter :: TESTJOB_ADD_MASTER     = 8
+  integer, parameter :: TESTJOB_HMUL           = 9
+  integer, parameter :: TESTJOB_HMUL_MASTER    = 10
 
   integer, parameter :: MAINTENANCE_JOB_INIT   = 51
   integer, parameter :: MAINTENANCE_JOB_FREE   = 52
@@ -1037,7 +1040,6 @@ module tensor_tester_module
 
   end function test_tensor_types
 
-
   function test_tensor_ddot(fu_out) result(success)
     implicit none
     logical :: success
@@ -1156,6 +1158,116 @@ module tensor_tester_module
 #endif
 
   end function test_tensor_ddot
+
+  function test_tensor_ddot_master(fu_out) result(success)
+    implicit none
+    logical :: success
+
+    integer, intent(in) :: fu_out
+    type(tensor_new) :: T1, T2, T3, T4
+    integer, parameter :: mode = 4
+    !integer, parameter :: d1   = 58
+    !integer, parameter :: d2   = 77
+    !integer, parameter :: d3   = 90
+    !integer, parameter :: d4   = 110
+    integer, parameter :: d1   = 20
+    integer, parameter :: d2   = 19
+    integer, parameter :: d3   = 18
+    integer, parameter :: d4   = 17
+    integer :: i,j,k,l
+    real(tensor_dp)    :: c, d, reference1, check1, check2
+    integer(kind=tensor_mpi_kind) :: ierr,comm,rank,nnod
+    integer(kind=tensor_mpi_kind), parameter :: root=0
+    real(tensor_dp), pointer  :: buf(:)
+    real(tensor_dp), external :: ddot
+
+
+    rank = 0
+    nnod = 1
+    comm = tensor_comm_null
+    success = .true.
+
+    call T1%init_dense([d1,d2,d3,d4],mode)
+    call T2%init_dense([d3,d2,d4,d1],mode)
+
+    call T1%zero()
+    call T2%zero()
+    c = 0.0D0
+    d = 0.0D0
+    do l = 1, d4
+       do k = 1, d3
+          do j = 1, d2
+             do i = 1,d1
+                c = c + 0.0001D0
+                d = d - 0.0001D0 
+                call T1%set_elm([i,j,k,l],c)
+                call T2%set_elm([k,j,l,i],d)
+             enddo
+          enddo
+       enddo
+    enddo
+
+    allocate(buf(d1*d2*d3*d4))
+    call array_reorder_4d(1.0D0,T1%p%p,d1,d2,d3,d4,[3,2,4,1],0.0D0,buf)
+    reference1 = ddot(d1*d2*d3*d4,buf,1,T2%p%p,1)
+    print *,rank,"Reference:                  ",reference1
+    deallocate(buf)
+
+    check1 = tensor_ddot(T1,T2,order=[3,2,4,1])
+
+    success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
+    print *,rank,"DenseTensor: ddot           ",check1
+
+#ifdef VAR_MPI
+    call T3%minit_tiled_distributed([d1,d2,d3,d4],mode,tdim=[5,6,7,8])
+    call T4%minit_tiled_distributed([d3,d2,d4,d1],mode,tdim=[7,6,8,5])
+
+    call tensor_convert(T1%p%p,T3)
+    call tensor_convert(T2%p%p,T4)
+
+    call tensor_barrier(.true.)
+
+    do l = 1, d4
+       do k = 1, d3
+          do j = 1, d2
+             do i = 1,d1
+                if(abs(T1%get_elm([i,j,k,l]) - t3%get_elm([i,j,k,l]))/abs(T1%get_elm([i,j,k,l])) > 1.0d-12)then
+                   success = .false.
+                endif
+                if(abs(T2%get_elm([k,j,l,i]) - t4%get_elm([k,j,l,i]))/abs(T2%get_elm([k,j,l,i])) > 1.0d-12)then
+                   success = .false.
+                endif
+             enddo
+          enddo
+       enddo
+    enddo
+    call tensor_barrier(.true.)
+
+    check1 = tensor_ddot(T1,T4,order=[3,2,4,1])
+
+    success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
+    print *,rank,"Mixed 1: ddot               ",check1
+
+    check1 = tensor_ddot(T3,T2,order=[3,2,4,1])
+
+    success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
+    print *,rank,"Mixed 2: ddot               ",check1
+#endif
+
+    call T2%free()
+    call T1%free()
+
+#ifdef VAR_MPI
+    check1 = tensor_ddot(T3,T4,order=[3,2,4,1])
+
+    success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
+    print *,rank,"TiledDistributedTensor: ddot",check1
+
+    call T3%free()
+    call T4%free()
+#endif
+
+  end function test_tensor_ddot_master
 
   function test_tensor_add(fu_out) result(success)
     implicit none
@@ -1290,6 +1402,113 @@ module tensor_tester_module
 
   end function test_tensor_add
 
+  function test_tensor_add_master(fu_out) result(success)
+    implicit none
+    logical :: success
+
+    integer, intent(in) :: fu_out
+    type(tensor_new) :: T1, T2, T3, T4
+    type(tensor_new) :: TT
+    integer, parameter :: mode = 4
+    !integer, parameter :: d1   = 58
+    !integer, parameter :: d2   = 77
+    !integer, parameter :: d3   = 90
+    !integer, parameter :: d4   = 110
+    integer, parameter :: d1   = 20
+    integer, parameter :: d2   = 19
+    integer, parameter :: d3   = 18
+    integer, parameter :: d4   = 17
+    integer :: i,j,k,l
+    real(tensor_dp)    :: c, d, reference1, check1, check2
+    integer(kind=tensor_mpi_kind) :: ierr,comm,rank,nnod
+    integer(kind=tensor_mpi_kind), parameter :: root=0
+    real(tensor_dp), pointer  :: buf(:)
+    real(tensor_dp) :: pre1, pre2, x
+
+
+    rank = 0
+    nnod = 1
+    comm = tensor_comm_null
+    success = .true.
+    call random_number(pre1)
+    call random_number(pre2)
+    call random_number(x)
+
+    call T1%init_dense([d1,d2,d3,d4],mode)
+    call T2%init_dense([d3,d2,d4,d1],mode)
+
+    call T1%random()
+    call T2%random()
+
+    allocate(buf(d1*d2*d3*d4))
+    !$omp workshare
+    buf = T2%p%p
+    !$omp end workshare
+    call array_reorder_4d(pre1,T1%p%p,d1,d2,d3,d4,[3,2,4,1],pre2,buf)
+
+    reference1 = 0.0D0
+    do i = 1, size(buf)
+       reference1 = reference1 + buf(i)**x
+    enddo
+    reference1 = reference1**(1/x)
+    print *,rank,"Reference:                  ",reference1
+    deallocate(buf)
+
+    call TT%init_dense([d1,d2,d3,d4],mode)
+    call tensor_convert(T1%p%p,TT)
+
+    call tensor_add(TT,pre2,T2,a=pre1,order=[3,2,4,1])
+    check1 = TT%norm(x=x)
+    call TT%free()
+
+    success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
+    print *,rank,"DenseTensor: add            ",check1
+
+#ifdef VAR_MPI
+    call T4%minit_tiled_distributed([d3,d2,d4,d1],mode,tdim=[7,6,8,5])
+    call tensor_convert(T2%p%p,T4)
+    call tensor_barrier(.true.)
+
+    call TT%init_dense([d1,d2,d3,d4],mode)
+    call tensor_convert(T1%p%p,TT)
+
+    call tensor_add(TT,pre2,T4,a=pre1,order=[3,2,4,1])
+    check1 = TT%norm(x=x)
+    call TT%free()
+
+    success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
+    print *,rank,"Mixed 1: add                ",check1
+
+    call TT%minit_tiled_distributed([d1,d2,d3,d4],mode,tdim=[5,6,7,8])
+    call tensor_convert(T1%p%p,TT)
+    call tensor_barrier(.true.)
+
+    call tensor_add(TT,pre2,T2,a=pre1,order=[3,2,4,1])
+    check1 = TT%norm(x=x)
+    call TT%free()
+
+    success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
+    print *,rank,"Mixed 2: add                ",check1
+
+    call TT%minit_tiled_distributed([d1,d2,d3,d4],mode,tdim=[5,6,7,8])
+    call tensor_convert(T1%p%p,TT)
+    call tensor_barrier(.true.)
+
+    call tensor_add(TT,pre2,T4,a=pre1,order=[3,2,4,1])
+    check1 = TT%norm(x=x)
+    call TT%free()
+
+    success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
+    print *,rank,"TiledDistributedTensor: add ",check1
+
+    call T4%free()
+#endif
+
+    call T2%free()
+    call T1%free()
+
+  end function test_tensor_add_master
+
   function test_tensor_hmul(fu_out) result(success)
     implicit none
     logical :: success
@@ -1416,6 +1635,108 @@ module tensor_tester_module
 
   end function test_tensor_hmul
 
+  function test_tensor_hmul_master(fu_out) result(success)
+    implicit none
+    logical :: success
+
+    integer, intent(in) :: fu_out
+    type(tensor_new) :: T1, T2, T3, T4
+    type(tensor_new) :: TT
+    integer, parameter :: mode = 4
+    !integer, parameter :: d1   = 58
+    !integer, parameter :: d2   = 77
+    !integer, parameter :: d3   = 90
+    !integer, parameter :: d4   = 110
+    integer, parameter :: d1   = 20
+    integer, parameter :: d2   = 19
+    integer, parameter :: d3   = 18
+    integer, parameter :: d4   = 17
+    integer :: i,j,k,l
+    real(tensor_dp)    :: c, d, reference1, check1, check2
+    integer(kind=tensor_mpi_kind) :: ierr,comm,rank,nnod
+    integer(kind=tensor_mpi_kind), parameter :: root=0
+    real(tensor_dp), pointer  :: buf(:)
+    real(tensor_dp) :: pre1
+
+
+    rank = 0
+    nnod = 1
+    comm = tensor_comm_null
+    success = .true.
+    call random_number(pre1)
+
+    call T1%init_dense([d1,d2,d3,d4],mode)
+    call T2%init_dense([d3,d2,d4,d1],mode)
+
+    call T1%random()
+    call T2%random()
+
+    allocate(buf(d1*d2*d3*d4))
+
+    call array_reorder_4d(1.0D0,T1%p%p,d1,d2,d3,d4,[3,2,4,1],0.0D0,buf)
+    reference1 = 0.0D0
+    do i = 1, size(buf)
+       reference1 = reference1 + (pre1*buf(i)*T2%p%p(i))**2
+    enddo
+    reference1 = sqrt(reference1)
+    print *,rank,"Reference:                  ",reference1
+    deallocate(buf)
+
+    call TT%init_dense([d1,d2,d3,d4],mode)
+    call tensor_convert(T1%p%p,TT)
+
+    call tensor_hmul(pre1,TT,T2,order=[3,2,4,1])
+    check1 = TT%norm()
+    call TT%free()
+
+    success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
+    print *,rank,"DenseTensor: hmul            ",check1
+
+#ifdef VAR_MPI
+    call T4%minit_tiled_distributed([d3,d2,d4,d1],mode,tdim=[7,6,8,5])
+    call tensor_convert(T2%p%p,T4)
+    call tensor_barrier(.true.)
+
+    call TT%init_dense([d1,d2,d3,d4],mode)
+    call tensor_convert(T1%p%p,TT)
+
+    call tensor_hmul(pre1,TT,T2,order=[3,2,4,1])
+    check1 = TT%norm()
+    call TT%free()
+
+    success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
+    print *,rank,"Mixed 1: hmul                ",check1
+
+    call TT%minit_tiled_distributed([d1,d2,d3,d4],mode,tdim=[5,6,7,8])
+    call tensor_convert(T1%p%p,TT)
+    call tensor_barrier(.true.)
+
+    call tensor_hmul(pre1,TT,T2,order=[3,2,4,1])
+    check1 = TT%norm()
+    call TT%free()
+
+    success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
+    print *,rank,"Mixed 2: hmul               ",check1
+
+    call TT%minit_tiled_distributed([d1,d2,d3,d4],mode,tdim=[5,6,7,8])
+    call tensor_convert(T1%p%p,TT)
+    call tensor_barrier(.true.)
+
+    call tensor_hmul(pre1,TT,T2,order=[3,2,4,1])
+    check1 = TT%norm()
+    call TT%free()
+
+    success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
+    print *,rank,"TiledDistributedTensor: hmul",check1
+
+    call T4%free()
+#endif
+
+    call T2%free()
+    call T1%free()
+
+  end function test_tensor_hmul_master
+
   function run_test_nr(nr,comm,opt_quit) result(success)
      implicit none
      integer :: nr
@@ -1439,10 +1760,16 @@ module tensor_tester_module
         success = test_tensor_types(6)
      case(TESTJOB_DDOT)
         success = test_tensor_ddot(6)
+     case(TESTJOB_DDOT_MASTER)
+        success = test_tensor_ddot_master(6)
      case(TESTJOB_ADD)
         success = test_tensor_add(6)
+     case(TESTJOB_ADD_MASTER)
+        success = test_tensor_add_master(6)
      case(TESTJOB_HMUL)
         success = test_tensor_hmul(6)
+     case(TESTJOB_HMUL_MASTER)
+        success = test_tensor_hmul_master(6)
 
      case(MAINTENANCE_JOB_INIT)
         call test_init_tensor(comm)

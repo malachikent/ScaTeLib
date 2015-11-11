@@ -2837,9 +2837,9 @@ module lspdm_tensor_operations_module
 
   !> x = a * x + b diag(d)* y[order]
   !> \brief tensor dmul for pdm tensors
-  !> \author Patrick Ettenhuber
-  !> \date January 2013
-  subroutine tensor_dmul_par(a,x,b,d,y,order)
+  !> \author patrick ettenhuber
+  !> \date january 2013
+  subroutine tensor_dmul_normal_par(a,x,b,d,y,order)
      implicit none
      !> array to collect the result in
      type(tensor), intent(inout) :: x
@@ -2854,25 +2854,25 @@ module lspdm_tensor_operations_module
      integer :: i,lt,nbuffs,ibuf,ibuf_idx,cmidy,buffer_lt, d_len,m,n,mt,nt,of
      integer :: xmidx(x%mode), ymidx(y%mode), ytdim(y%mode), ynels
      integer(kind=tensor_mpi_kind),pointer :: req(:)
-#ifdef VAR_MPI
+#ifdef var_mpi
      integer(kind=tensor_mpi_kind), parameter :: root = 0
      integer(kind=tensor_mpi_kind) :: me, nnod
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase(PHASE_WORK)
+#ifdef tensors_in_lsdalton
+     call time_start_phase(phase_work)
 #endif
 
      call tensor_get_rank(me)
 
      !check if the access_types are the same
      if(x%access_type/=y%access_type)then
-        call tensor_status_quit("ERROR(tensor_dmul_par):different init types&
+        call tensor_status_quit("error(tensor_dmul_normal_par):different init types&
            & impossible",lspdm_stdout)
      endif
      if(x%mode/=2)then
-        call tensor_status_quit("ERROR(tensor_dmul_par):not implemented for mode>2",lspdm_stdout)
+        call tensor_status_quit("error(tensor_dmul_normal_par):not implemented for mode>2",lspdm_stdout)
      endif
      if(x%mode/=y%mode)then
-        call tensor_status_quit("ERROR(tensor_dmul_par):not implemented for x%mode /= y%mode",lspdm_stdout)
+        call tensor_status_quit("error(tensor_dmul_normal_par):not implemented for x%mode /= y%mode",lspdm_stdout)
      endif
 
      prex = a
@@ -2888,27 +2888,27 @@ module lspdm_tensor_operations_module
      endif
 
 
-     !IF NOT AT_MASTER_ACCESS all processes should know b on call-time, else b is
+     !if not at_master_access all processes should know b on call-time, else b is
      !broadcasted here
-     if(x%access_type==AT_MASTER_ACCESS.and.me==root)then
-#ifdef TENSORS_IN_LSDALTON
-        call time_start_phase(PHASE_COMM)
+     if(x%access_type==at_master_access.and.me==root)then
+#ifdef tensors_in_lsdalton
+        call time_start_phase(phase_comm)
 #endif
-        call pdm_tensor_sync(JOB_DMUL_PAR,x,y)
+        call pdm_tensor_sync(job_dmul_par,x,y)
 
         call tensor_buffer(order,x%mode,root=root,comm=tensor_work_comm)
         call tensor_buffer(prex)
         call tensor_buffer(prey)
         call tensor_buffer(d_len)
         call tensor_buffer(d(1:d_len),d_len,finalize=.true.)
-#ifdef TENSORS_IN_LSDALTON
-        call time_start_phase(PHASE_WORK)
+#ifdef tensors_in_lsdalton
+        call time_start_phase(phase_work)
 #endif
      endif
 
      do i=1,x%mode
         if(x%tdim(i) /= y%tdim(order(i))) then
-           call tensor_status_quit("ERROR(tensor_dmul_par): tdims of arrays not &
+           call tensor_status_quit("error(tensor_dmul_normal_par): tdims of arrays not &
               &compatible (with the given order)",-1)
         endif
      enddo
@@ -2947,7 +2947,266 @@ module lspdm_tensor_operations_module
            ynels = ynels * ytdim(i)
         enddo
 
-        if(ynels /= x%ti(lt)%e)call tensor_status_quit("ERROR(tensor_dmul_par): #elements in tiles mismatch",-1)
+        if(ynels /= x%ti(lt)%e)call tensor_status_quit("error(tensor_dmul_normal_par): #elements in tiles mismatch",-1)
+
+        ibuf = mod(lt-1,nbuffs)
+        ibuf_idx = ibuf*x%tsize + 1
+
+        cmidy = get_cidx(ymidx,y%ntpm,y%mode)
+
+#ifdef tensors_in_lsdalton
+        call time_start_phase( phase_comm )
+#endif
+        if(alloc_in_dummy )then
+
+           call tensor_get_tile(y,ymidx,buffer(ibuf_idx:),ynels,req=req(ibuf+1))
+
+        else
+           call tensor_lock_win(y,cmidy,'s')
+           call tensor_get_tile(y,ymidx,buffer(ibuf_idx:),ynels)
+        endif
+#ifdef tensors_in_lsdalton
+        call time_start_phase( phase_work )
+#endif
+
+     enddo
+
+
+     !lsoop over local tiles of array x
+     do lt=1,x%nlti
+
+        !buffer last element
+        buffer_lt = lt + nbuffs - 1
+        if(buffer_lt <= x%nlti)then
+           call get_midx(x%ti(buffer_lt)%gt,xmidx,x%ntpm,x%mode)
+
+           do i=1,x%mode
+              ymidx(order(i)) = xmidx(i)
+           enddo
+
+           call get_tile_dim(ytdim,y,ymidx)
+
+           ynels = 1
+           do i=1,y%mode
+              ynels = ynels * ytdim(i)
+           enddo
+
+           if(ynels /= x%ti(buffer_lt)%e)call tensor_status_quit("error(tensor_dmul_normal_par): #elements in tiles mismatch",-1)
+
+           ibuf = mod(buffer_lt-1,nbuffs)
+           ibuf_idx = ibuf*x%tsize + 1
+
+           cmidy = get_cidx(ymidx,y%ntpm,y%mode)
+
+#ifdef tensors_in_lsdalton
+           call time_start_phase( phase_comm )
+#endif
+
+           if(alloc_in_dummy )then
+
+              call tensor_get_tile(y,ymidx,buffer(ibuf_idx:),ynels,req=req(ibuf+1))
+
+           else
+
+              call tensor_lock_win(y,cmidy,'s')
+              call tensor_get_tile(y,ymidx,buffer(ibuf_idx:),ynels)
+
+           endif
+
+#ifdef tensors_in_lsdalton
+           call time_start_phase( phase_work )
+#endif
+        endif
+
+        call get_midx(x%ti(lt)%gt,xmidx,x%ntpm,x%mode)
+
+        do i=1,x%mode
+           ymidx(order(i)) = xmidx(i)
+        enddo
+
+        call get_tile_dim(ytdim,y,ymidx)
+
+        ynels = 1
+        do i=1,y%mode
+           ynels = ynels * ytdim(i)
+        enddo
+
+        if(ynels /= x%ti(lt)%e)call tensor_status_quit("error(tensor_dmul_normal_par): #elements in tiles mismatch",-1)
+
+        ibuf = mod(lt-1,nbuffs)
+        ibuf_idx = ibuf*x%tsize + 1
+
+        cmidy = get_cidx(ymidx,y%ntpm,y%mode)
+
+#ifdef tensors_in_lsdalton
+        call time_start_phase( phase_comm )
+#endif
+        if(alloc_in_dummy )then
+           call tensor_mpi_wait(req(ibuf+1))
+        else
+           call tensor_unlock_win(y,cmidy)
+        endif
+#ifdef tensors_in_lsdalton
+        call time_start_phase( phase_work )
+#endif
+
+        if(abs(prex)<1.0e-15)then
+           x%ti(lt)%t = 0.0e0_tensor_dp
+        else if(abs(prex-1.0e0_tensor_dp)>1.0e-15)then
+           call dscal(x%ti(lt)%e,prex,x%ti(lt)%t,1)
+        endif
+
+        nt = x%ti(lt)%d(1)
+        mt = x%ti(lt)%d(2)
+
+        of = (xmidx(order(1))-1)*x%tdim(order(1)) 
+
+        if (order(1) == 1 .and. order(2) == 2) then
+
+           do i=1,nt
+              call daxpy(mt,prey*d(of+i),buffer(ibuf_idx+i-1),nt,x%ti(lt)%t(i),nt)
+           enddo
+
+        else if (order(1)==2 .and. order(2)==1) then
+
+           do i=1,mt
+              call daxpy(nt,prey*d(of+i),buffer(ibuf_idx+nt*(i-1)),1,x%ti(lt)%t(i),mt)
+           enddo 
+
+        else                                                                                                                        
+           call tensor_status_quit("error(tensor_dmul_normal_par): wrong order",-1)                                                                        
+        end if
+
+     enddo
+
+     if( alloc_in_dummy )then
+        call tensor_free_mem(req)
+        call tensor_unlock_wins(y,all_nodes=.true.)
+     endif
+
+     if(.not.gm_buf%init)then
+        call tensor_free_mem(buffer)
+     endif
+
+     !crucial barrier, because direct memory access is used
+#ifdef tensors_in_lsdalton
+     call time_start_phase( phase_idle )
+#endif
+     call tensor_mpi_barrier(tensor_work_comm)
+#ifdef tensors_in_lsdalton
+     call time_start_phase( phase_work )
+#endif
+#endif
+  end subroutine tensor_dmul_normal_par
+
+  !> x = a * x + b diag(d)* y[order]
+  !> \brief tensor dmul for pdm tensors
+  !> \author Patrick Ettenhuber
+  !> \date January 2013
+  subroutine TiledDistributedTensor_dmul_par(a,x,b,d,y,order)
+     implicit none
+     !> array to collect the result in
+     type(TiledDistributedTensor), intent(inout) :: x
+     !> array to add to x
+     type(TiledDistributedTensor), intent(in) :: y
+     !> scale factor without intent, because it might be overwiritten for the slaves
+     real(tensor_dp),intent(in) :: a,b,d(:)
+     !> order y to adapt to dims of b
+     integer, intent(in) :: order(x%mode)
+     real(tensor_dp),pointer :: buffer(:)
+     real(tensor_dp) :: prex, prey
+     integer :: i,lt,nbuffs,ibuf,ibuf_idx,cmidy,buffer_lt, d_len,m,n,mt,nt,of
+     integer :: xmidx(x%mode), ymidx(y%mode), ytdim(y%mode), ynels
+     integer(kind=tensor_mpi_kind),pointer :: req(:)
+#ifdef VAR_MPI
+     integer(kind=tensor_mpi_kind), parameter :: root = 0
+     integer(kind=tensor_mpi_kind) :: me, nnod
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase(PHASE_WORK)
+#endif
+
+     call tensor_get_rank(me)
+
+     !check if the access_types are the same
+     if(x%mpi%access_type/=y%mpi%access_type)then
+        call tensor_status_quit("ERROR(TiledDistributedTensor_dmul_par):different init types&
+           & impossible",lspdm_stdout)
+     endif
+     if(x%mode/=2)then
+        call tensor_status_quit("ERROR(TiledDistributedTensor_dmul_par):not implemented for mode>2",lspdm_stdout)
+     endif
+     if(x%mode/=y%mode)then
+        call tensor_status_quit("ERROR(TiledDistributedTensor_dmul_par):not implemented for x%mode /= y%mode",lspdm_stdout)
+     endif
+
+     prex = a
+     prey = b
+
+     n = x%dims(1)
+     m = x%dims(2)
+
+     if (order(1) == 1 .and. order(2) == 2) then
+        d_len = m
+     else if (order(1) == 2 .and. order(2) == 1) then
+        d_len = n
+     endif
+
+
+     !IF NOT AT_MASTER_ACCESS all processes should know b on call-time, else b is
+     !broadcasted here
+     if(x%mpi%access_type==AT_MASTER_ACCESS.and.me==root)then
+#ifdef TENSORS_IN_LSDALTON
+        call time_start_phase(PHASE_COMM)
+#endif
+        call pdm_tensor_sync(JOB_DMUL_PAR,x,y)
+
+        call tensor_buffer(order,x%mode,root=root,comm=tensor_work_comm)
+        call tensor_buffer(prex)
+        call tensor_buffer(prey)
+        call tensor_buffer(d_len)
+        call tensor_buffer(d(1:d_len),d_len,finalize=.true.)
+#ifdef TENSORS_IN_LSDALTON
+        call time_start_phase(PHASE_WORK)
+#endif
+     endif
+
+     do i=1,x%mode
+        if(x%tdim(i) /= y%tdim(order(i))) then
+           call tensor_status_quit("ERROR(TiledDistributedTensor_dmul_par): tdims of arrays not &
+              &compatible (with the given order)",-1)
+        endif
+     enddo
+
+     ! now set to two and that ought to be enough, but should work with any number >0
+     if( gm_buf%init )then
+        nbuffs = gm_buf%n / x%tsize
+        !allocate buffer for the tiles
+        buffer => gm_buf%buf
+     else
+        nbuffs = 2
+        !allocate buffer for the tiles
+        call tensor_alloc_mem(buffer,x%tsize*nbuffs)
+     endif
+
+     if( alloc_in_dummy )then
+        call tensor_alloc_mem(req,nbuffs)
+        call tensor_lock_wins(y,'s',all_nodes=.true.)
+     endif
+
+
+     !fill buffer
+     do lt=1,min(nbuffs-1,x%nlti)
+
+        call get_midx(x%ti(lt)%gt,xmidx,x%ntpm,x%mode)
+
+        do i=1,x%mode
+           ymidx(order(i)) = xmidx(i)
+        enddo
+
+        ytdim = get_Tsize_m(int(ymidx),int(y%dims),int(y%tdim),int(y%mode))
+        ynels = product(ytdim)
+
+        if(ynels /= x%ti(lt)%e)call tensor_status_quit("ERROR(TiledDistributedTensor_dmul_par): #elements in tiles mismatch",-1)
 
         ibuf = mod(lt-1,nbuffs)
         ibuf_idx = ibuf*x%tsize + 1
@@ -2984,14 +3243,11 @@ module lspdm_tensor_operations_module
               ymidx(order(i)) = xmidx(i)
            enddo
 
-           call get_tile_dim(ytdim,y,ymidx)
+           ytdim = get_Tsize_m(int(ymidx),int(y%dims),int(y%tdim),int(y%mode))
+           ynels = product(ytdim)
 
-           ynels = 1
-           do i=1,y%mode
-              ynels = ynels * ytdim(i)
-           enddo
-
-           if(ynels /= x%ti(buffer_lt)%e)call tensor_status_quit("ERROR(tensor_dmul_par): #elements in tiles mismatch",-1)
+           if(ynels /= x%ti(buffer_lt)%e)call tensor_status_quit("ERROR(TiledDistributedTensor_dmul_par): &
+              &#elements in tiles mismatch",-1)
 
            ibuf = mod(buffer_lt-1,nbuffs)
            ibuf_idx = ibuf*x%tsize + 1
@@ -3024,14 +3280,10 @@ module lspdm_tensor_operations_module
            ymidx(order(i)) = xmidx(i)
         enddo
 
-        call get_tile_dim(ytdim,y,ymidx)
+        ytdim = get_Tsize_m(int(ymidx),int(y%dims),int(y%tdim),int(y%mode))
+        ynels = product(ytdim)
 
-        ynels = 1
-        do i=1,y%mode
-           ynels = ynels * ytdim(i)
-        enddo
-
-        if(ynels /= x%ti(lt)%e)call tensor_status_quit("ERROR(tensor_dmul_par): #elements in tiles mismatch",-1)
+        if(ynels /= x%ti(lt)%e)call tensor_status_quit("ERROR(TiledDistributedTensor_dmul_par): #elements in tiles mismatch",-1)
 
         ibuf = mod(lt-1,nbuffs)
         ibuf_idx = ibuf*x%tsize + 1
@@ -3074,7 +3326,7 @@ module lspdm_tensor_operations_module
            enddo 
 
         else                                                                                                                        
-           call tensor_status_quit("ERROR(tensor_dmul_par): wrong order",-1)                                                                        
+           call tensor_status_quit("ERROR(TiledDistributedTensor_dmul_par): wrong order",-1)                                                                        
         end if
 
      enddo
@@ -3097,7 +3349,7 @@ module lspdm_tensor_operations_module
      call time_start_phase( PHASE_WORK )
 #endif
 #endif
-  end subroutine tensor_dmul_par
+  end subroutine TiledDistributedTensor_dmul_par
 
   !> \brief Hadamard product Cij = alpha*Aij*Bij+beta*Cij for TT_TILED_DIST arrays
   !> \author Thomas Kjærgaard and Patrick Ettenhuber
@@ -7645,8 +7897,8 @@ module lspdm_tensor_operations_module
   function tensor_TiledDistributed_norm(T,x) result(nrm)
      implicit none
      type(TiledDistributedTensor), intent(in) :: T
-     real(tensor_dp) :: x
-     real(tensor_dp) :: nrm
+     real(tensor_dp), intent(in) :: x
+     real(tensor_dp) :: nrm, send_x
      real(tensor_dp), pointer :: tile(:) 
      integer :: i,j,nl,nlti
      integer(kind=tensor_mpi_kind), parameter :: root = 0
@@ -7655,15 +7907,18 @@ module lspdm_tensor_operations_module
      call tensor_get_rank(me)
      call tensor_get_size(nnod)
 #ifdef VAR_MPI
-     !if(me==root.and.arr%access_type==AT_MASTER_ACCESS) then
-     !   call pdm_tensor_sync(JOB_GET_NRM2_TILED,arr)
-     !endif
+     if(me==root.and.T%mpi%access_type==AT_MASTER_ACCESS) then
+        call pdm_tensor_sync(JOB_GET_NRM2_TILED,T)
+        send_x = x
+        call tensor_buffer(send_x,root=root,comm=tensor_work_comm)
+        call tensor_buffer_finalize()
+     endif
 
      nrm=0.0E0_tensor_dp
 
      nlti = T%nlti
 
-     !$OMP PARALLEL DO DEFAULT(NONE) REDUCTION(+:nrm) PRIVATE(i,j,nl,tile) SHARED(T,nlti,x)
+     !$omp parallel do default(NONE) reduction(+:nrm) private(i,j,nl,tile) shared(T,nlti,x)
      do i=1,nlti
 
         nl   = T%ti(i)%e
@@ -7674,12 +7929,13 @@ module lspdm_tensor_operations_module
         enddo
 
      enddo
-     !$OMP END PARALLEL DO
+     !$omp end parallel do
 
      if(T%mpi%access_type==AT_MASTER_ACCESS) call tensor_mpi_reduce(nrm,root,tensor_work_comm)
-     if(T%mpi%access_type==AT_ALL_ACCESS)    call tensor_mpi_allreduce(nrm,tensor_work_comm)
+     if(T%mpi%access_type==AT_ALL_ACCESS   ) call tensor_mpi_allreduce(nrm,tensor_work_comm)
 
      nrm = nrm**(1.0_tensor_dp/x)
+
 #else
      nrm = 0.0E0_tensor_dp
 #endif

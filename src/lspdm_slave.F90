@@ -121,7 +121,7 @@ subroutine pdm_tensor_slave()
       call time_start_phase(PHASE_WORK)
 #endif
 
-      call tensor_dmul_par(REAL1,A,REAL2,realar1,B,intarr1)
+      call tensor_dmul_normal_par(REAL1,A,REAL2,realar1,B,intarr1)
 
       call tensor_free_mem(intarr1)
       call tensor_free_mem(realar1)
@@ -385,10 +385,11 @@ subroutine pdm_tensor_slave_tens_class()
    use lspdm_tensor_operations_module
    use lspdm_slave_jobs_module
    use tensor_interface_module
+   use tensor_blas1_like_module
 
    IMPLICIT NONE
    INTEGER(kind=tensor_mpi_kind) :: comm
-   type(BasicWorkingTypeTensor), pointer   :: A(:)
+   type(BasicWorkingTypeTensor), pointer   :: TensorArray(:)
    CHARACTER    :: T(2)
    INTEGER      :: JOB, n
    real(tensor_dp),pointer :: realar1(:)
@@ -400,15 +401,21 @@ subroutine pdm_tensor_slave_tens_class()
    integer                           :: INT1,       INT2,       INT3,       INT4
    real(tensor_dp)                   :: REAL1,      REAL2
    logical                           :: LOG1
-   logical :: loc
-   integer(kind=tensor_mpi_kind), parameter :: master = 0
+   logical :: bg
+   integer(kind=tensor_mpi_kind), parameter :: root = 0
    character (4) :: at 
+   class(BasicTensor), pointer :: A,B,C,D
 #ifdef VAR_MPI
 
    comm = tensor_work_comm
+   TensorArray => null()
    A => null()
+   B => null()
+   C => null()
+   D => null()
    n = 0
-   call pdm_tensor_sync(JOB,A,n) !Job is output
+   bg = .false.
+   call pdm_tensor_sync(JOB,TensorArray,n) !Job is output
 
    select case(JOB)
    case(JOB_GENERIC_C)
@@ -420,7 +427,186 @@ subroutine pdm_tensor_slave_tens_class()
    case(JOB_BARRIER)
       call tensor_barrier(.false.)
    case(JOB_FREE_TENSOR_PDM)
-      if(n==1)call tensor_free_tf_p(A(1)%p)
+      if(n==1)call tensor_free_tf_p(TensorArray(1)%p)
+
+   CASE(JOB_GET_NRM2_TILED)
+
+      A=>TensorArray(1)%p
+      call tensor_buffer(REAL1,root=root,comm=comm)
+      call tensor_buffer_finalize()
+      select type(A)
+      type is (TiledDistributedTensor)
+         REAL2 = tensor_TiledDistributed_norm(A,REAL1)
+      end select
+      A=>null()
+
+   CASE(JOB_TENSOR_DDOT)
+
+      call tensor_buffer(SIN1,root=root,comm=comm)
+      call tensor_alloc_mem(intarr1,SIN1)
+      call tensor_buffer(intarr1,SIN1)
+      call tensor_buffer(REAL1)
+      call tensor_buffer(REAL2,finalize=.true.)
+
+      A=>TensorArray(1)%p
+      B=>TensorArray(2)%p
+
+      select type(A)
+      type is (TiledDistributedTensor)
+         select type(B)
+         class is (SweetTensor)
+            REAL1 = PDMTensor_dot_par(A,B,0,intarr1)
+         end select
+      end select
+
+      call tensor_free_mem(intarr1)
+
+      A=>null()
+      B=>null()
+
+   CASE(JOB_TENSOR_DDOT_BDENSE)
+
+      call tensor_buffer(SIN1,root=root,comm=comm)
+      call tensor_alloc_mem(intarr1,SIN1)
+      call tensor_buffer(intarr1,SIN1)
+      call tensor_buffer(REAL1)
+      call tensor_buffer(REAL2)
+      call tensor_alloc_mem(intarr2,SIN1)
+      call tensor_buffer(intarr2,SIN1)
+      call tensor_init_dense(B,intarr2,int(SIN1),bg=bg)
+      call tensor_free_mem(intarr2)
+      select type(B)
+      class is (SweetTensor)
+         call tensor_buffer(B%p,B%nelms,finalize=.true.)
+      end select
+
+      A=>TensorArray(1)%p
+
+      select type(A)
+      type is (TiledDistributedTensor)
+         select type(B)
+         class is (SweetTensor)
+            REAL1 = PDMTensor_dot_par(A,B,0,intarr1)
+         end select
+      end select
+
+      call tensor_free_mem(intarr1)
+      call B%free()
+
+      A=>null()
+      B=>null()
+
+   CASE(JOB_ADD_PAR)
+
+      call tensor_buffer(SIN1,root=root,comm=comm)
+      call tensor_alloc_mem(intarr1,SIN1)
+      call tensor_buffer(intarr1,SIN1)
+      call tensor_buffer(REAL1)
+      call tensor_buffer(REAL2,finalize=.true.)
+
+      A=>TensorArray(1)%p
+      B=>TensorArray(2)%p
+
+      select type(A)
+      type is (TiledDistributedTensor)
+         select type(B)
+         class is (SweetTensor)
+            call PDMTensor_add_par(REAL1,A,REAL2,B,intarr1)
+         end select
+      end select
+
+      call tensor_free_mem(intarr1)
+
+      A=>null()
+      B=>null()
+
+   CASE(JOB_ADD_PAR_BDENSE)
+
+      call tensor_buffer(SIN1,root=root,comm=comm)
+      call tensor_alloc_mem(intarr1,SIN1)
+      call tensor_buffer(intarr1,SIN1)
+      call tensor_buffer(REAL1)
+      call tensor_buffer(REAL2)
+      call tensor_alloc_mem(intarr2,SIN1)
+      call tensor_buffer(intarr2,SIN1)
+      call tensor_init_dense(B,intarr2,int(SIN1),bg=bg)
+      call tensor_free_mem(intarr2)
+      select type(B)
+      class is (SweetTensor)
+         call tensor_buffer(B%p,B%nelms,finalize=.true.)
+      end select
+
+      A=>TensorArray(1)%p
+
+      select type(A)
+      type is (TiledDistributedTensor)
+         select type(B)
+         class is (SweetTensor)
+            call PDMTensor_add_par(REAL1,A,REAL2,B,intarr1)
+         end select
+      end select
+
+      call tensor_free_mem(intarr1)
+      call B%free()
+
+      A=>null()
+      B=>null()
+
+   CASE(JOB_HMUL_PAR)
+
+      call tensor_buffer(SIN1,root=root,comm=comm)
+      call tensor_alloc_mem(intarr1,SIN1)
+      call tensor_buffer(intarr1,SIN1)
+      call tensor_buffer(REAL1)
+      call tensor_buffer(REAL2,finalize=.true.)
+
+      A=>TensorArray(1)%p
+      B=>TensorArray(2)%p
+
+      select type(A)
+      type is (TiledDistributedTensor)
+         select type(B)
+         class is (SweetTensor)
+            call PDMTensor_hmul_par(REAL1,A,B,intarr1)
+         end select
+      end select
+
+      call tensor_free_mem(intarr1)
+
+      A=>null()
+      B=>null()
+
+   CASE(JOB_HMUL_PAR_BDENSE)
+
+      call tensor_buffer(SIN1,root=root,comm=comm)
+      call tensor_alloc_mem(intarr1,SIN1)
+      call tensor_buffer(intarr1,SIN1)
+      call tensor_buffer(REAL1)
+      call tensor_buffer(REAL2)
+      call tensor_alloc_mem(intarr2,SIN1)
+      call tensor_buffer(intarr2,SIN1)
+      call tensor_init_dense(B,intarr2,int(SIN1),bg=bg)
+      call tensor_free_mem(intarr2)
+      select type(B)
+      class is (SweetTensor)
+         call tensor_buffer(B%p,B%nelms,finalize=.true.)
+      end select
+
+      A=>TensorArray(1)%p
+
+      select type(A)
+      type is (TiledDistributedTensor)
+         select type(B)
+         class is (SweetTensor)
+            call PDMTensor_hmul_par(REAL1,A,B,intarr1)
+         end select
+      end select
+
+      call tensor_free_mem(intarr1)
+      call B%free()
+
+      A=>null()
+      B=>null()
 
    !case(JOB_TENSOR_CONTRACT_CLASS)
    !   call tensor_buffer(INT1,root=master,comm=comm)

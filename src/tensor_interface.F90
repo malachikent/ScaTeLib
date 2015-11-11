@@ -319,6 +319,10 @@ module tensor_interface_module
                     & tensor_hmul_class
   end interface tensor_hmul
 
+  interface tensor_dmul
+     module procedure tensor_dmul_normal,&
+                    & tensor_dmul_class
+  end interface tensor_dmul
 
 contains
 
@@ -809,7 +813,7 @@ contains
   !       -a: optional scaling of x
   !       -order: optional reorder argument from y to match x  (y -> x) (here
   !               only transposition)
-  subroutine tensor_dmul(x,b,d,y,a,order)
+  subroutine tensor_dmul_normal(x,b,d,y,a,order)
      implicit none
      !> array input, this is the result array with overwritten data
      type(tensor),intent(inout) :: x
@@ -831,9 +835,9 @@ contains
      pre2 = 1.0E0_tensor_dp
      if(present(a))pre2 = a
 
-     if(x%mode /= 2) call tensor_status_quit("ERROR(tensor_dmul): only implemented for mode 2 tensors",-1)
+     if(x%mode /= 2) call tensor_status_quit("ERROR(tensor_dmul_normal): only implemented for mode 2 tensors",-1)
 
-     if(x%mode/=y%mode)call tensor_status_quit("ERROR(tensor_dmul): modes of arrays not compatible",-1)
+     if(x%mode/=y%mode)call tensor_status_quit("ERROR(tensor_dmul_normal): modes of arrays not compatible",-1)
 
      do i=1,x%mode
         if(present(order))then
@@ -841,7 +845,7 @@ contains
         else
            o(i) = i
         endif
-        if(x%dims(i) /= y%dims(o(i)))call tensor_status_quit("ERROR(tensor_dmul): dims of arrays not &
+        if(x%dims(i) /= y%dims(o(i)))call tensor_status_quit("ERROR(tensor_dmul_normal): dims of arrays not &
            &compatible (with the given order)",-1)
      enddo
 
@@ -874,7 +878,7 @@ contains
                  call daxpy(n,b*d(i),y%elm1(n*(i-1)+1),1,x%elm1(i),m)
               enddo
            else
-              call tensor_status_quit("ERROR(tensor_dmul): wrong order",-1)
+              call tensor_status_quit("ERROR(tensor_dmul_normal): wrong order",-1)
            end if
 
            if(x%itype==TT_REPLICATED)call tensor_sync_replicated(x)
@@ -889,7 +893,7 @@ contains
         select case(y%itype)
         case(TT_TILED_DIST)
 
-           call tensor_dmul_par(pre2,x,b,d,y,o)
+           call tensor_dmul_normal_par(pre2,x,b,d,y,o)
 
         case default
            print *,x%itype,y%itype
@@ -898,13 +902,149 @@ contains
 
      case default
            print *,x%itype,y%itype
-           call tensor_status_quit("ERROR(tensor_dmul):not yet implemented x%itype",lspdm_stdout)
+           call tensor_status_quit("ERROR(tensor_dmul_normal):not yet implemented x%itype",lspdm_stdout)
      end select
 
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
 #endif
-  end subroutine tensor_dmul
+  end subroutine tensor_dmul_normal
+
+  !Author: Patrick Ettenhuber (based on Thomas Kjaergaads implementation)
+  !Intent: a scaled diagonal matrix d times a matrix y is added to a scaled
+  !        matrix a*x according to x = (a *) x + b * d * y where a is optional
+  !Input :
+  !       -x: result tensor
+  !       -b: scaling factor for y
+  !       -d: diagonal matrix
+  !       -y: tensor to be scaled and added to x
+  !       -a: optional scaling of x
+  !       -order: optional reorder argument from y to match x  (y -> x) (here
+  !               only transposition)
+  subroutine tensor_dmul_class(x,b,d,y,a,order)
+     implicit none
+     !> array input, this is the result array with overwritten data
+     type(tensor_new),intent(inout) :: x
+     !> array to add
+     type(tensor_new),intent(in) :: y
+     !> scaling factor for array y
+     real(tensor_dp),intent(in) :: b,d(:)
+     !> order the second array such that it fits the first
+     integer, intent(in), optional :: order(:)
+     !> optional argument to scale x on the fly
+     real(tensor_dp), intent(in), optional :: a
+     class(BasicTensor), pointer :: T1, T2
+
+     T1 => x%p
+     T2 => y%p
+
+     select type(T1)
+     class is (SweetTensor)
+        select type(T2)
+        class is (SweetTensor)
+
+           call SweetTensor_dmul(T1,b,d,T2,a=a,order=order)
+
+        end select
+     end select
+
+  end subroutine tensor_dmul_class
+  subroutine SweetTensor_dmul(x,b,d,y,a,order)
+     implicit none
+     !> array input, this is the result array with overwritten data
+     class(SweetTensor),intent(inout) :: x
+     !> array to add
+     class(SweetTensor),intent(in) :: y
+     !> scaling factor for array y
+     real(tensor_dp),intent(in) :: b,d(:)
+     !> order the second array such that it fits the first
+     integer, intent(in), optional :: order(x%mode)
+     !> optional argument to scale x on the fly
+     real(tensor_dp), intent(in), optional :: a
+     real(tensor_dp),pointer :: buffer(:)
+     real(tensor_dp) :: pre2
+     integer :: ti,i,nel,o(x%mode),m,n
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_WORK )
+#endif
+
+     pre2 = 1.0E0_tensor_dp
+     if(present(a))pre2 = a
+
+     if(x%mode /= 2) call tensor_status_quit("ERROR(SweetTensor_dmul): only implemented for mode 2 tensors",-1)
+
+     if(x%mode/=y%mode)call tensor_status_quit("ERROR(SweetTensor_dmul): modes of arrays not compatible",-1)
+
+     do i=1,x%mode
+        if(present(order))then
+           o(i) = order(i)
+        else
+           o(i) = i
+        endif
+        if(x%dims(i) /= y%dims(o(i)))call tensor_status_quit("ERROR(SweetTensor_dmul): dims of arrays not &
+           &compatible (with the given order)",-1)
+     enddo
+
+
+     select type(x)
+
+     class is (DenseTensor)
+
+        select type(y)
+        class is (DenseTensor)
+
+           n = x%dims(1)
+           m = x%dims(2)
+
+           if(abs(pre2)<1.0E-15)then
+              x%p = 0.0E0_tensor_dp
+           else if(abs(pre2-1.0E0_tensor_dp)>1.0E-15)then
+              call dscal(x%nelms,pre2,x%p,1)
+           endif
+
+           if (o(1) == 1 .and. o(2) == 2) then
+
+              do i=1,n
+                 call daxpy(m,b*d(i),y%p(i),n,x%p(i),n)
+              enddo
+
+           else if (o(1)==2 .and. o(2)==1) then
+
+              do i=1,m
+                 call daxpy(n,b*d(i),y%p(n*(i-1)+1),1,x%p(i),m)
+              enddo
+           else
+              call tensor_status_quit("ERROR(SweetTensor_dmul): wrong order",-1)
+           end if
+
+
+        class default
+           call tensor_status_quit("ERROR(SweetTensor_dmul): not yet implemented type y",lspdm_stdout)
+        end select
+
+     type is (TiledDistributedTensor)
+
+        select type(y)
+        type is (TiledDistributedTensor)
+
+           call TiledDistributedTensor_dmul_par(pre2,x,b,d,y,o)
+
+        class default
+           call tensor_status_quit("ERROR(SweetTensor_dmul):not yet implemented y type 2",lspdm_stdout)
+        end select
+
+     class default
+           call tensor_status_quit("ERROR(SweetTensor_dmul):not yet implemented x type",lspdm_stdout)
+     end select
+
+     select type(x)
+     type is (DenseReplicatedTensor)
+        call DenseReplicatedTensor_sync(x)
+     end select
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_WORK )
+#endif
+  end subroutine SweetTensor_dmul
 
   !Author: Patrick Ettenhuber
   !Intent: Transform the basis of each mode of all input tensors
