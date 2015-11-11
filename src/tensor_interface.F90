@@ -324,6 +324,11 @@ module tensor_interface_module
                     & tensor_dmul_class
   end interface tensor_dmul
 
+  interface tensor_cp_data
+     module procedure tensor_cp_data_normal,&
+                    & tensor_cp_data_class
+  end interface tensor_cp_data
+
 contains
 
   !Author: Patrick Ettenhuber
@@ -4084,7 +4089,7 @@ contains
   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   !!!!!   ARRAY UTILITIES !!!!!!!!! !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-  subroutine tensor_cp_data(from_arr,to_arr,order,wrk,iwrk)
+  subroutine tensor_cp_data_normal(from_arr,to_arr,order,wrk,iwrk)
     implicit none
     type(tensor),intent(inout) :: from_arr
     type(tensor),intent(inout) :: to_arr
@@ -4095,7 +4100,7 @@ contains
     real(tensor_dp) :: tilemem,MemFree
     integer :: o(from_arr%mode)
     if(from_arr%nelms/=to_arr%nelms)then
-      call tensor_status_quit("ERROR(tensor_cp_data):arrays need the same number of& 
+      call tensor_status_quit("ERROR(tensor_cp_data_normal):arrays need the same number of& 
       & elements",lspdm_stdout)
     endif
 
@@ -4127,7 +4132,7 @@ contains
           endif
 
        case default
-          call tensor_status_quit("ERROR(tensor_cp_data):operation not yet implemented",lspdm_stdout)
+          call tensor_status_quit("ERROR(tensor_cp_data_normal):operation not yet implemented",lspdm_stdout)
        end select
 
 
@@ -4145,16 +4150,123 @@ contains
 
        case default
 
-          call tensor_status_quit("ERROR(tensor_cp_data):operation not yet  implemented",lspdm_stdout)
+          call tensor_status_quit("ERROR(tensor_cp_data_normal):operation not yet  implemented",lspdm_stdout)
 
        end select
 
 
     case default
-        call tensor_status_quit("ERROR(tensor_cp_data):operation not yet  implemented",lspdm_stdout)
+        call tensor_status_quit("ERROR(tensor_cp_data_normal):operation not yet  implemented",lspdm_stdout)
     end select
 
-  end subroutine tensor_cp_data
+  end subroutine tensor_cp_data_normal
+  subroutine tensor_cp_data_class(f_T,t_T,order,wrk,iwrk)
+    implicit none
+    type(tensor_new),intent(inout) :: f_T
+    type(tensor_new),intent(inout) :: t_T
+    integer, intent(in),optional :: order(:)
+    real(tensor_dp),intent(inout),target,optional :: wrk(*)
+    integer(kind=8),intent(in),optional,target:: iwrk
+    class(BasicTensor), pointer :: T1, T2
+
+     T1 => f_T%p
+     T2 => t_T%p
+
+     select type(T1)
+     class is (SweetTensor)
+        select type(T2)
+        class is (SweetTensor)
+
+           call SweetTensor_cp_data(T1,T2,order=order,wrk=wrk,iwrk=iwrk)
+
+        end select
+     end select
+
+  end subroutine tensor_cp_data_class
+  subroutine SweetTensor_cp_data(f_T,t_T,order,wrk,iwrk)
+    implicit none
+    class(SweetTensor),intent(inout) :: f_T
+    class(SweetTensor),intent(inout) :: t_T
+    integer, intent(in),optional :: order(t_T%mode)
+    real(tensor_dp),intent(inout),target,optional :: wrk(*)
+    integer(kind=8),intent(in),optional,target:: iwrk
+    integer :: i
+    real(tensor_dp) :: tilemem,MemFree
+    integer :: o(f_T%mode),ro(f_T%mode)
+    if(f_T%nelms/=t_T%nelms)then
+      call tensor_status_quit("ERROR(SweetTensor_cp_data):arrays need the same number of& 
+      & elements",lspdm_stdout)
+    endif
+
+    if(present(order))then
+       o = order
+    else
+       do i=1,f_T%mode
+          o(i) = i
+       enddo
+    endif
+    do i = 1, f_T%mode
+       ro(o(i)) = i
+    enddo
+    
+    select type(f_T)
+    class is (DenseTensor)
+
+       select type(t_T)
+
+       class is (DenseTensor)
+
+          call array_reorder(0.0E0_tensor_dp,f_T%p,t_T%dims,o,0.0E0_tensor_dp,t_T%p)
+
+       type is (TiledDistributedTensor)
+
+          if(t_T%mpi%access_type==AT_ALL_ACCESS)then
+
+             do i=1,t_T%nlti
+                call tile_from_fort(1.0E0_tensor_dp,f_T%p,f_T%dims,int(t_T%mode),&
+                   &0.0E0_tensor_dp,t_T%ti(i)%t,int(t_T%ti(i)%gt),int(t_T%tdim),o)
+             enddo
+
+          else
+
+             call tensor_scatter(1.0E0_tensor_dp,f_T%p,0.0E0_tensor_dp,t_T,f_T%nelms,oo=o,wrk=wrk,iwrk=iwrk)
+
+          endif
+
+       class default
+          call tensor_status_quit("ERROR(SweetTensor_cp_data):operation not yet implemented",lspdm_stdout)
+       end select
+
+
+
+    type is (TiledDistributedTensor)
+
+       select type(t_T)
+       class is (DenseTensor)
+
+          !call cp_tileddata2fort(f_T,t_T%elm1,f_T%nelms,.true.,order = o)
+          call tensor_gather(1.0E0_tensor_dp,f_T,0.0E0_tensor_dp,t_T%p,t_T%nelms,oo=o,wrk=wrk,iwrk=iwrk)
+
+       type is (TiledDistributedTensor)
+
+             call PDMTensor_cp(t_T,f_T,ro)
+
+       class default
+
+          call tensor_status_quit("ERROR(SweetTensor_cp_data):operation not yet  implemented",lspdm_stdout)
+
+       end select
+
+
+    class default
+       call tensor_status_quit("ERROR(SweetTensor_cp_data):operation not yet  implemented",lspdm_stdout)
+    end select
+
+    select type(t_T)
+    type is (DenseReplicatedTensor)
+       call DenseReplicatedTensor_sync(t_T)
+    end select
+  end subroutine SweetTensor_cp_data
 
   subroutine tensor_zero_old(zeroed)
      implicit none

@@ -54,10 +54,10 @@ contains
   !> \date October 2015
   subroutine PDMTensor_add_par(pre1,A,pre2,B,o,buf)
      implicit none
-     class(TiledDistributedTensor), intent(in) :: A
-     class(SweetTensor), intent(in)            :: B
-     integer, intent(in)                       :: o(B%mode)
-     type(buffer_spec), intent(in), optional   :: buf
+     class(TiledDistributedTensor), intent(inout) :: A
+     class(SweetTensor), intent(in)               :: B
+     integer, intent(in)                          :: o(B%mode)
+     type(buffer_spec), intent(in), optional      :: buf
      real(tensor_dp) :: pre1, pre2
      !internal variables
      integer, parameter :: JOB        = JOB_ADD_PAR
@@ -78,10 +78,10 @@ contains
   !> \date October 2015
   subroutine PDMTensor_hmul_par(pre1,A,B,o,buf)
      implicit none
-     class(TiledDistributedTensor), intent(in) :: A
-     class(SweetTensor), intent(in)            :: B
-     integer, intent(in)                       :: o(B%mode)
-     type(buffer_spec), intent(in), optional   :: buf
+     class(TiledDistributedTensor), intent(inout) :: A
+     class(SweetTensor), intent(in)               :: B
+     integer, intent(in)                          :: o(B%mode)
+     type(buffer_spec), intent(in), optional      :: buf
      real(tensor_dp) :: pre1, pre2
      !internal variables
      integer, parameter :: JOB        = JOB_HMUL_PAR
@@ -100,4 +100,28 @@ contains
 
   end subroutine PDMTensor_hmul_par
 
+  !> \brief cp data
+  !> \author Patrick Ettenhuber
+  !> \date October 2015
+  subroutine PDMTensor_cp(A,B,o,buf)
+     implicit none
+     class(TiledDistributedTensor), intent(inout) :: A
+     class(SweetTensor), intent(in)               :: B
+     integer, intent(in)                          :: o(B%mode)
+     type(buffer_spec), intent(in), optional      :: buf
+     real(tensor_dp) :: pre1, pre2
+     !internal variables
+     integer, parameter :: JOB        = JOB_CP_ARR
+     integer, parameter :: JOB_BDENSE = JOB_CP_ARR_BDENSE
+     include "tensor_blas1_pre.inc"
+
+        !$omp workshare
+        wA = wB
+        !$omp end workshare
+
+     include "tensor_blas1_post.inc"
+
+     call tensor_mpi_barrier(tensor_work_comm)
+
+  end subroutine PDMTensor_cp
 end module tensor_blas1_like_module
