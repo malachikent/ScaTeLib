@@ -29,7 +29,9 @@ module tensor_interface_module
 
   public tensor                              ! The tensor type itself
   public tensor_new                          ! The tensor type itself
-  public BasicTensor                         ! The nice tensory type
+  public BasicTensor                         ! The basic tensor type
+  public DenseTensor                         ! The dense tensor type
+  public TiledDistributedTensor              ! The tiled distributed tensor type
 
   !The different integer values for the implemented types of tensors 
   public TT_DENSE                            ! local dense
@@ -328,6 +330,11 @@ module tensor_interface_module
      module procedure tensor_cp_data_normal,&
                     & tensor_cp_data_class
   end interface tensor_cp_data
+
+  interface tensor_contract
+     module procedure tensor_contract_normal,&
+                    & tensor_contract_class
+  end interface tensor_contract
 
 contains
 
@@ -1581,7 +1588,7 @@ contains
 
   !> \brief simple general tensor conraction of the type C = pre1 * A * B + pre2 * C
   !> \author Patrick Ettenhuber, Dmitry I. Lyakh (MPI-3 DIL backend)
-  subroutine tensor_contract(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,order,mem,wrk,iwrk,force_sync)
+  subroutine tensor_contract_normal(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,order,mem,wrk,iwrk,force_sync)
      implicit none
      real(tensor_dp), intent(in):: pre1,pre2                  !prefactors
      type(tensor), intent(in):: A,B                       !left and right tensors
@@ -1776,7 +1783,7 @@ contains
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
 #endif
-  end subroutine tensor_contract
+  end subroutine tensor_contract_normal
 
   subroutine tensor_contract_dense_simple(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,order,mem,wrk,iwrk)
      implicit none
@@ -3259,7 +3266,7 @@ contains
   !> \author Patrick Ettenhuber
   !> \date September 2015
   !> \brief initialization for tiled distributed tensors
-  subroutine  tensor_minit_tiled_distributed_type(self,dims,mode,tdim,bg)
+  subroutine  tensor_minit_tiled_distributed_type(self,dims,mode,tdim,bg,fo)
     implicit none
     !> output  tensor
     class(tensor_new) :: self
@@ -3268,8 +3275,9 @@ contains
     integer, intent(in) :: dims(mode)
     integer, intent(in), optional :: tdim(mode)
     logical, intent(in), optional :: bg 
+    integer, intent(in), optional :: fo
 
-    call tensor_minit_tiled_distributed_type_p(self%p,dims,mode,tdim=tdim,bg=bg)
+    call tensor_minit_tiled_distributed_type_p(self%p,dims,mode,tdim=tdim,bg=bg,fo=fo)
 
   end subroutine  tensor_minit_tiled_distributed_type
 #endif

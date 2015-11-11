@@ -720,15 +720,16 @@ subroutine pdm_tensor_slave_tens_void()
       call tensor_alloc_mem(intarr1,INT1)
       call tensor_buffer(intarr1,INT1)
       call tensor_buffer(LOG1)
+      call tensor_buffer(INT2)
       call tensor_buffer(LOG2)
       if(LOG2)then
          call tensor_alloc_mem(intarr2,INT1)
          call tensor_buffer(intarr2, INT1, finalize=.true.)
-         call tensor_ainit_tiled_distributed_type_p(T,intarr1,INT1,at=AT_MASTER_ACCESS,tdim=intarr2,bg=LOG1)
+         call tensor_ainit_tiled_distributed_type_p(T,intarr1,INT1,at=AT_MASTER_ACCESS,tdim=intarr2,bg=LOG1, fo=INT2)
          call tensor_free_mem(intarr2)
       else
          call tensor_buffer_finalize()
-         call tensor_ainit_tiled_distributed_type_p(T,intarr1,INT1,at=AT_MASTER_ACCESS,bg=LOG1)
+         call tensor_ainit_tiled_distributed_type_p(T,intarr1,INT1,at=AT_MASTER_ACCESS,bg=LOG1,fo=INT2)
       endif
       call tensor_free_mem(intarr1)
 

@@ -466,7 +466,7 @@
 
 
      ! DenseTensor specific routines
-     subroutine TiledDistributedTensor_init_all(self,dims,mode,access_type,address,tdim,bg)
+     subroutine TiledDistributedTensor_init_all(self,dims,mode,access_type,address,tdim,bg,fo)
         implicit none
         integer, intent(in) :: mode
         integer, intent(in) :: dims(mode)
@@ -474,12 +474,13 @@
         integer, intent(in) :: access_type
         logical, optional, intent(in) :: bg
         integer, optional, intent(in) :: tdim(mode)
+        integer, optional, intent(in) :: fo
         class(TiledDistributedTensor) :: self
 
         allocate(self%mpi)
         call self%mpi%init_basic(access_type,address)
 
-        call TiledTensor_init_all(self,dims,mode,tdim=tdim,bg=bg)
+        call TiledTensor_init_all(self,dims,mode,tdim=tdim,bg=bg,force_offset=fo)
 
      end subroutine TiledDistributedTensor_init_all
 

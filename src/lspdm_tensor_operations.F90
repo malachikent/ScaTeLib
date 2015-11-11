@@ -9160,7 +9160,7 @@ module lspdm_tensor_operations_module
   !> \author Patrick Ettenhuber
   !> \date September 2015
   !> \brief initialization for tiled distributed tensors
-  subroutine tensor_minit_tiled_distributed_type_p(T,dims,mode,tdim,bg)
+  subroutine tensor_minit_tiled_distributed_type_p(T,dims,mode,tdim,bg,fo)
      implicit none
      !> output  tensor
      class(BasicTensor), pointer :: T
@@ -9170,10 +9170,13 @@ module lspdm_tensor_operations_module
      integer, intent(in) :: dims(mode)
      integer, intent(in), optional :: tdim(mode)
      logical, intent(in), optional :: bg 
-     logical :: bg_int,tdim_present
-     integer :: tdim_int(mode)
+     integer, intent(in), optional :: fo
+     logical :: bg_int, tdim_present
+     integer :: tdim_int(mode), fo_int
      bg_int = .false.
+     fo_int = -1
      if(present(bg))bg_int = bg
+     if(present(fo))fo_int = fo
      tdim_present = present(tdim)
 
      call pdm_tensor_sync_jobonly(JOB_INIT_TENSOR_TILED)
@@ -9181,16 +9184,17 @@ module lspdm_tensor_operations_module
      call tensor_buffer(mode,root=0,comm=tensor_work_comm)
      call tensor_buffer(dims,mode)
      call tensor_buffer(bg_int)
+     call tensor_buffer(fo_int)
      call tensor_buffer(tdim_present, finalize=.not.tdim_present)
      if(tdim_present)then
         call tensor_buffer(tdim, mode, finalize=.true.)
      endif
      
-     call tensor_ainit_tiled_distributed_type_p(T,dims,mode,at=AT_MASTER_ACCESS,tdim=tdim,bg=bg_int)
+     call tensor_ainit_tiled_distributed_type_p(T,dims,mode,at=AT_MASTER_ACCESS,tdim=tdim,bg=bg_int,fo=fo_int)
 
   end subroutine tensor_minit_tiled_distributed_type_p
 
-  subroutine tensor_ainit_tiled_distributed_type_p(T,dims,mode,at,tdim,bg)
+  subroutine tensor_ainit_tiled_distributed_type_p(T,dims,mode,at,tdim,bg,fo)
      implicit none
      !> output  tensor
      class(BasicTensor), pointer :: T
@@ -9201,9 +9205,13 @@ module lspdm_tensor_operations_module
      integer, intent(in), optional :: at
      integer, intent(in), optional :: tdim(mode)
      logical, intent(in), optional :: bg 
+     integer, intent(in), optional :: fo
      integer :: access_type
-     integer :: me, addr
+     integer :: me, addr, fo_int
      logical :: master
+
+     fo_int = -1
+     if(present(fo))fo_int = fo
 
      call tensor_get_rank(me, master)
 
@@ -9222,13 +9230,17 @@ module lspdm_tensor_operations_module
      ! allocate and init the tensor
      allocate(p_arr%b(addr)%p, source = Temp)
      !This call is a workaround for an incomprehensible compiler bug, in principle there should not be a call!!
-     call tensor_ainit_tiled_distributed_type_pp(p_arr%b(addr)%p,dims,mode,at,addr,tdim=tdim,bg=bg)
+     if(fo_int<0)then
+        call tensor_ainit_tiled_distributed_type_pp(p_arr%b(addr)%p,dims,mode,at,addr,tdim=tdim,bg=bg)
+     else
+        call tensor_ainit_tiled_distributed_type_pp(p_arr%b(addr)%p,dims,mode,at,addr,tdim=tdim,bg=bg,fo=fo_int)
+     endif
 
      if(access_type == AT_ALL_ACCESS)                 T => p_arr%b(addr)%p
      if(access_type == AT_MASTER_ACCESS .and. master) T => p_arr%b(addr)%p
 
      contains
-        subroutine tensor_ainit_tiled_distributed_type_pp(T,dims,mode,at,addr,tdim,bg)
+        subroutine tensor_ainit_tiled_distributed_type_pp(T,dims,mode,at,addr,tdim,bg,fo)
            implicit none
            !> output  tensor
            class(BasicTensor), pointer :: T
@@ -9238,9 +9250,10 @@ module lspdm_tensor_operations_module
            integer, intent(in) :: at, addr
            integer, intent(in), optional :: tdim(mode)
            logical, intent(in), optional :: bg 
+           integer, intent(in), optional :: fo
            select type(T)
            class is(TiledDistributedTensor)
-              call TiledDistributedTensor_init_all(T,dims,mode,at,addr,tdim=tdim,bg=bg)
+              call TiledDistributedTensor_init_all(T,dims,mode,at,addr,tdim=tdim,bg=bg,fo=fo)
            class default
               call tensor_status_quit("ERROR(tensor_ainit_tiled_distributed_type): wrong class",83)
            end select
