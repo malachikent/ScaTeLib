@@ -23,11 +23,11 @@ module tensor_DenseTensor_type_module
   !  - free frees all of the structures in the SweetTensor and parent class(es)
   type, abstract, extends(SweetTensor) :: DenseTensor
      contains
-     !procedure :: init_all => DenseTensor_init_all
      procedure :: get_elm  => DenseTensor_get_element
      procedure :: set_elm  => DenseTensor_set_element
      !procedure :: set_data => DenseTensor_set_data
      !procedure :: get_data => DenseTensor_get_data
+     procedure :: DenseTensorInit => DenseTensor_init_all
      procedure :: free => DenseTensor_free_all
   end type DenseTensor
 

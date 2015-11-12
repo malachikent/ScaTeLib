@@ -325,23 +325,23 @@ subroutine pdm_tensor_slave()
       call tensor_free_mem(intarr1)
       call tensor_free(AUX)
 
-   CASE(JOB_GET_COMBINEDT1T2_1)
-
-      call lspdm_get_combined_SingleDouble_amplitudes(A,B,C)
-
-   CASE(JOB_GET_COMBINEDT1T2_2)
-
-      call tensor_alloc_mem(intarr1,2)
-
-      call tensor_buffer(intarr1,2,root=master,comm=comm)
-      call tensor_init(AUX,intarr1,2)
-      call tensor_buffer(AUX%elm1,AUX%nelms,finalize=.true.)
-
-      call tensor_free_mem(intarr1)
-
-      call lspdm_get_combined_SingleDouble_amplitudes(AUX,A,B)
-
-      call tensor_free(AUX)
+!   CASE(JOB_GET_COMBINEDT1T2_1)
+!
+!      call lspdm_get_combined_SingleDouble_amplitudes(A,B,C)
+!
+!   CASE(JOB_GET_COMBINEDT1T2_2)
+!
+!      call tensor_alloc_mem(intarr1,2)
+!
+!      call tensor_buffer(intarr1,2,root=master,comm=comm)
+!      call tensor_init(AUX,intarr1,2)
+!      call tensor_buffer(AUX%elm1,AUX%nelms,finalize=.true.)
+!
+!      call tensor_free_mem(intarr1)
+!
+!      call lspdm_get_combined_SingleDouble_amplitudes(AUX,A,B)
+!
+!      call tensor_free(AUX)
    CASE(JOB_GET_MP2_ST_GUESS)
       call tensor_mpi_bcast(INT1,master,comm)
       call tensor_mpi_bcast(LOG1,master,comm)

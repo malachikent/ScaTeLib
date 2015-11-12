@@ -470,7 +470,7 @@ module lspdm_tensor_operations_module
      call tensor_buffer(n)
      if(.not.master.and.n>0) allocate(T(n))
      do i=1,n
-        call tensor_identify_on_slaves_p(T(i)%p)
+        call BasicTensor_identify(T(i)%p)
      enddo
      call tensor_buffer_finalize()
 
@@ -1803,120 +1803,6 @@ module lspdm_tensor_operations_module
 #endif
 
   end subroutine lspdm_extract_decnp_indices_occ
-
-  subroutine lspdm_get_combined_SingleDouble_amplitudes(t1,t2,u)
-     implicit none
-     !> Singles amplitudes t1(a,i)
-     type(tensor),intent(in) :: t1
-     !> Doubles amplitudes t2(a,i,b,j)
-     type(tensor),intent(in) :: t2
-     !> Combined single+double amplitudes
-     type(tensor),intent(inout) :: u
-     integer :: i,j,a,b,nocc,nvirt,da,db,di,dj,gtnr,lt,nelt
-     integer :: o(4)
-     real(tensor_dp), pointer :: tt(:,:,:,:), ut(:,:,:,:)
-     real(tensor_dp), pointer :: ttile(:)
-     integer(kind=tensor_mpi_kind), parameter :: root = 0
-     integer(kind=tensor_mpi_kind) :: me, nnod
-
-     call tensor_get_rank(me)
-
-#ifdef VAR_MPI
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_COMM )
-#endif
-     if( t2%access_type == AT_MASTER_ACCESS .and. me == root)then
-        if(t1%itype == TT_REPLICATED.or.t1%itype==TT_TILED_DIST)then
-           call pdm_tensor_sync(JOB_GET_COMBINEDT1T2_1,t1,t2,u)
-        else if(t1%itype == TT_DENSE)then
-           call pdm_tensor_sync(JOB_GET_COMBINEDT1T2_2,t2,u)
-           call tensor_buffer(t1%dims,2,root=root,comm=tensor_work_comm)
-           call tensor_buffer(t1%elm1,t1%nelms,finalize=.true.)
-        else
-           call tensor_status_quit("ERROR(lspdm_get_combined_SingleDouble_amplitudes):no valid t1%itype",-1)
-        endif
-     endif
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_WORK )
-#endif
-
-     select case(t1%itype)
-     case(TT_DENSE,TT_REPLICATED)
-
-        call tensor_alloc_mem(ttile,u%tsize)
-
-        do lt = 1, u%nlti
-
-           gtnr = u%ti(lt)%gt
-
-           nelt = u%ti(lt)%e
-
-           call get_midx(gtnr,o,u%ntpm,u%mode)
-
-           !This is just a copy since we enforced u to have the same
-           !distribution as t, but for the sake of generality we use the MPI_GET
-           !to perform the copy. For now, prefetching is not necessary
-#ifdef TENSORS_IN_LSDALTON
-           call time_start_phase( PHASE_COMM )
-#endif
-           call tensor_get_tile(t2,int(gtnr,kind=tensor_standard_int),ttile,nelt)
-#ifdef TENSORS_IN_LSDALTON
-           call time_start_phase( PHASE_WORK )
-#endif
-
-           !Facilitate access
-#ifdef VAR_PTR_RESHAPE
-           ut(1:u%ti(lt)%d(1),1:u%ti(lt)%d(2),1:u%ti(lt)%d(3),1:u%ti(lt)%d(4)) => u%ti(lt)%t
-           tt(1:u%ti(lt)%d(1),1:u%ti(lt)%d(2),1:u%ti(lt)%d(3),1:u%ti(lt)%d(4)) => ttile
-#elif defined(COMPILER_UNDERSTANDS_FORTRAN_2003)
-           call c_f_pointer( c_loc(u%ti(lt)%t(1)), ut, u%ti(lt)%d )
-           call c_f_pointer( c_loc(ttile(1)),      tt, u%ti(lt)%d )
-#else
-           call tensor_status_quit("ERROR, YOUR COMPILER IS NOT F2003 COMPATIBLE",-1)
-#endif
-
-           !get offset for tile counting
-           do j=1,u%mode
-              o(j)=(o(j)-1)*u%tdim(j)
-           enddo
-
-           da = u%ti(lt)%d(1)
-           di = u%ti(lt)%d(2)
-           db = u%ti(lt)%d(3)
-           dj = u%ti(lt)%d(4)
-
-           do j=1,dj
-              do b=1,db
-                 do i=1,di
-                    do a=1,da
-                       ut(a,i,b,j) = tt(a,i,b,j) + t1%elm2(o(1)+a,o(2)+i) * t1%elm2(o(3)+b,o(4)+j)
-                    end do
-                 end do
-              end do
-           end do
-
-
-           ut => null()
-           tt => null()
-        enddo
-
-        call tensor_free_mem(ttile)
-
-     case default
-        call tensor_status_quit("ERROR(lspdm_get_combined_SingleDouble_amplitudes): not yet&
-           & implemented for tiled t1, but it should be simple :)",-1)
-     end select
-
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_IDLE )
-#endif
-     call tensor_mpi_barrier(tensor_work_comm)
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_WORK )
-#endif
-#endif
-
-  end subroutine lspdm_get_combined_SingleDouble_amplitudes
 
 
   subroutine get_info_for_mpi_get_and_reorder_t1(arr,table_iajb,table_ibja, &
@@ -9260,7 +9146,7 @@ module lspdm_tensor_operations_module
         end subroutine tensor_ainit_tiled_distributed_type_pp
   end subroutine tensor_ainit_tiled_distributed_type_p
 
-  subroutine  tensor_switch_access_type_p(self)
+  subroutine  BasicTensor_switch_access(self)
     implicit none
     !> intput\output tensor
     class(BasicTensor), pointer :: self
@@ -9292,11 +9178,11 @@ module lspdm_tensor_operations_module
              self%mpi%access_type = AT_MASTER_ACCESS
 
           else
-             call tensor_status_quit("ERROR(tensor_switch_access_type_p): wrong access type",373)
+             call tensor_status_quit("ERROR(BasicTensor_switch_access): wrong access type",373)
           endif
 
        class default
-          call tensor_status_quit("ERROR(tensor_switch_access_type_p): wrong tensor class",4884)
+          call tensor_status_quit("ERROR(BasicTensor_switch_access): wrong tensor class",4884)
        end select
 
     else
@@ -9311,7 +9197,7 @@ module lspdm_tensor_operations_module
           class is (TiledDistributedTensor)
              self%mpi%access_type = AT_ALL_ACCESS
           class default
-             call tensor_status_quit("ERROR(tensor_switch_access_type_p): wrong tensor class",4885)
+             call tensor_status_quit("ERROR(BasicTensor_switch_access): wrong tensor class",4885)
           end select
 
        else
@@ -9321,7 +9207,7 @@ module lspdm_tensor_operations_module
           class is (TiledDistributedTensor)
              self%mpi%access_type = AT_MASTER_ACCESS
           class default
-             call tensor_status_quit("ERROR(tensor_switch_access_type_p): wrong tensor class",4886)
+             call tensor_status_quit("ERROR(BasicTensor_switch_access): wrong tensor class",4886)
           end select
           self => null()
        endif
@@ -9330,8 +9216,9 @@ module lspdm_tensor_operations_module
 
     call tensor_free_mem(addr)
 
-  end subroutine  tensor_switch_access_type_p
-  subroutine  tensor_identify_on_slaves_p(self)
+  end subroutine  BasicTensor_switch_access
+
+  subroutine  BasicTensor_identify(self)
     implicit none
     !> intput\output tensor
     class(BasicTensor), pointer :: self
@@ -9357,7 +9244,7 @@ module lspdm_tensor_operations_module
        endif
 
        class default
-          call tensor_status_quit("ERROR(tensor_identify_on_slaves_p): wrong tensor class",4884)
+          call tensor_status_quit("ERROR(BasicTensor_identify): wrong tensor class",4884)
        end select
 
     else
@@ -9376,7 +9263,7 @@ module lspdm_tensor_operations_module
 
        else
 
-          call tensor_status_quit("ERROR(tensor_identify_on_slaves_p): tensor already associated on slaves",4886)
+          call tensor_status_quit("ERROR(BasicTensor_identify): tensor already associated on slaves",4886)
 
        endif
 
@@ -9385,7 +9272,7 @@ module lspdm_tensor_operations_module
     endif
 
 
-  end subroutine  tensor_identify_on_slaves_p
+  end subroutine  BasicTensor_identify
 #endif
   !> \author Patrick Ettenhuber
   !> \date September 2015

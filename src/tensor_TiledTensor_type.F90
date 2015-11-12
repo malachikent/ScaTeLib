@@ -34,6 +34,7 @@
         !procedure :: get_data => TiledTensor_get_data
         !procedure :: set_data => TiledTensor_set_data
 
+        procedure :: TiledTensorInit => TiledTensor_init_all
         procedure :: free => TiledTensor_free_all
 
         procedure :: print_tiles => TiledTensor_print_local_tiles
@@ -66,6 +67,7 @@
         integer(kind=tensor_int), pointer          :: nWins => null () ! number of windows allocated
         logical(kind=tensor_standard_log),pointer  :: lock_set(:) => null()
         contains
+        procedure :: TiledDistributedTensorInit => TiledDistributedTensor_init_all
         procedure :: free => TiledDistributedTensor_free_all
      end type TiledDistributedTensor
 

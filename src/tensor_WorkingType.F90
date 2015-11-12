@@ -1,0 +1,549 @@
+module tensor_WorkingType_module
+
+use tensor_parameters_module
+use tensor_counters_module
+use tensor_type_allocator_module
+use tensor_mpi_interface_module
+use reorder_frontend_module
+use tensor_DenseTensor_type_module
+use lspdm_tensor_operations_module
+use tensor_blas1_like_module
+
+type, extends(BasicWorkingTypeTensor) :: tensor_new
+   contains
+   procedure :: get_nelms               => tensor_get_nelms
+   procedure :: get_mode                => tensor_get_mode
+   procedure :: get_dims                => tensor_get_dims
+   procedure :: get_elm                 => tensor_get_element
+   procedure :: set_elm                 => tensor_set_element
+   !procedure :: set_data                => tensor_set_data
+   procedure :: init_dense              => tensor_init_dense_type
+   procedure :: init_tiled              => tensor_init_tiled_type
+   procedure :: print_tiles             => tensor_print_tiles
+   procedure :: norm                    => tensor_calc_norm_x
+   procedure :: zero                    => tensor_zero_new
+   procedure :: random                  => tensor_random_new
+#ifdef VAR_MPI
+   procedure :: ainit_tiled_distributed => tensor_ainit_tiled_distributed_type
+   procedure :: minit_tiled_distributed => tensor_minit_tiled_distributed_type
+   procedure :: switch_access           => tensor_switch_access_type
+   procedure :: get_access_type         => tensor_get_access_type
+   procedure :: get_access_type_str     => tensor_get_access_type_str
+   procedure :: scatter                 => tensor_new_scatter
+   procedure :: gather                  => tensor_new_gather
+#endif
+   procedure :: free => tensor_free_tf
+end type tensor_new
+
+contains
+
+  pure function  tensor_get_nelms(self) result(nelms)
+     implicit none
+     !> the tensor to free
+     class(tensor_new), intent(in) :: self
+     integer(kind=tensor_long_int) :: nelms
+     nelms = BasicTensor_get_nelms(self%p)
+  end function tensor_get_nelms
+  pure function  BasicTensor_get_nelms(self) result(nelms)
+     implicit none
+     !> the tensor to free
+     class(BasicTensor), intent(in) :: self
+     integer(kind=tensor_long_int) :: nelms
+     select type(self)
+     class is (SweetTensor)
+        nelms = self%nelms
+     end select
+  end function BasicTensor_get_nelms
+  pure function  tensor_get_mode(self) result(mode)
+     implicit none
+     !> the tensor to free
+     class(tensor_new), intent(in) :: self
+     integer :: mode
+     mode = BasicTensor_get_mode(self%p)
+  end function tensor_get_mode
+  pure function  BasicTensor_get_mode(self) result(mode)
+     implicit none
+     !> the tensor to free
+     class(BasicTensor), intent(in) :: self
+     integer :: mode
+     select type(self)
+     class is (SweetTensor)
+        mode = self%mode
+     end select
+  end function BasicTensor_get_mode
+  pure function  tensor_get_dims(self) result(dims)
+     implicit none
+     !> the tensor to free
+     class(tensor_new), intent(in) :: self
+     integer(kind=tensor_long_int) :: dims(self%get_mode())
+     dims = BasicTensor_get_dims(self%p,self%get_mode())
+  end function tensor_get_dims
+  pure function  BasicTensor_get_dims(self,mode) result(dims)
+     implicit none
+     !> the tensor to free
+     class(BasicTensor), intent(in) :: self
+     integer, intent(in)            :: mode
+     integer                        :: dims(mode)
+     select type(self)
+     class is (SweetTensor)
+        dims = self%dims
+     end select
+  end function BasicTensor_get_dims
+
+  function  tensor_get_element(self,idx) result(elm)
+     implicit none
+     !> the tensor to free
+     class(tensor_new) :: self
+     integer, intent(in) :: idx(:)
+     real(tensor_dp) :: elm
+     elm = tensor_get_element_basic(self%p,idx)
+  end function tensor_get_element
+  function  tensor_get_element_basic(self,idx) result(elm)
+     implicit none
+     !> the tensor to free
+     class(BasicTensor) :: self
+     integer, intent(in) :: idx(:)
+     real(tensor_dp) :: elm
+
+     select type(self)
+     class is (SweetTensor)
+        if(size(idx)/=self%mode)then
+           call tensor_status_quit("ERROR(tensor_get_element): wrong number of elements in idx",7464)
+        endif
+        elm = self%get_elm(idx)
+     class default
+        call tensor_status_quit("ERROR(tensor_get_element): wrong tensor class",4884)
+     end select
+  end function tensor_get_element_basic
+  subroutine  tensor_set_element(self,idx,elm)
+     implicit none
+     !> the tensor to free
+     class(tensor_new) :: self
+     integer, intent(in) :: idx(:)
+     real(tensor_dp), intent(in) :: elm
+     call tensor_set_element_basic(self%p,idx,elm)
+  end subroutine tensor_set_element
+  subroutine  tensor_set_element_basic(self,idx,elm)
+     implicit none
+     !> the tensor to free
+     class(BasicTensor) :: self
+     integer, intent(in) :: idx(:)
+     real(tensor_dp), intent(in) :: elm
+
+     select type(self)
+     class is (SweetTensor)
+        if(size(idx)/=self%mode)then
+           call tensor_status_quit("ERROR(tensor_set_element): wrong number of elements in idx",7464)
+        endif
+        call self%set_elm(idx,elm)
+     class default
+        call tensor_status_quit("ERROR(tensor_set_element): wrong tensor class",4884)
+     end select
+  end subroutine tensor_set_element_basic
+  !> \author Patrick Ettenhuber
+  !> \date September 2015
+  !> \brief initialization for dense tensors
+  subroutine  tensor_init_dense_type(self,dims,mode,bg)
+    implicit none
+    !> output  tensor
+    class(tensor_new) :: self
+    !> nmodes=order of the array, dims=dimensions in each mode
+    integer, intent(in) :: mode
+    integer, intent(in) :: dims(mode)
+    logical, intent(in), optional :: bg 
+
+    call tensor_init_dense(self%p,dims,mode,bg=bg)
+
+  end subroutine  tensor_init_dense_type
+
+  !> \author Patrick Ettenhuber
+  !> \date September 2015
+  !> \brief initialization for dense tensors
+  subroutine  tensor_init_dense(T,dims,mode,bg)
+    implicit none
+    !> output  tensor
+    class(BasicTensor), pointer :: T
+    !> nmodes=order of the array, dims=dimensions in each mode
+    integer, intent(in) :: mode
+    integer, intent(in) :: dims(mode)
+    logical, intent(in), optional :: bg 
+    !Template tensors
+    type(DenseTensor1D) :: Temp1
+    type(DenseTensor2D) :: Temp2
+    type(DenseTensor3D) :: Temp3
+    type(DenseTensor4D) :: Temp4
+    type(DenseTensor5D) :: Temp5
+    type(DenseTensor6D) :: Temp6
+    type(DenseTensor7D) :: Temp7
+    type(DenseTensorND) :: TempN
+
+    if(associated(T))then
+       call tensor_status_quit("ERROR(tensor_init_dense): tensor is already initialized",83)
+    endif
+
+    select case(mode)
+    case(1)
+       allocate(T, source = Temp1)
+    case(2)
+       allocate(T, source = Temp2)
+    case(3)
+       allocate(T, source = Temp3)
+    case(4)
+       allocate(T, source = Temp4)
+    case(5)
+       allocate(T, source = Temp5)
+    case(6)
+       allocate(T, source = Temp6)
+    case(7)
+       allocate(T, source = Temp7)
+    case default
+       allocate(T, source = TempN)
+    end select
+
+    select type(T)
+    class is(DenseTensor)
+       call DenseTensor_init_all(T,dims,mode,bg=bg)
+    class default
+       call tensor_status_quit("ERROR(tensor_init_dense): wrong class",8484)
+    end select
+
+  end subroutine tensor_init_dense
+
+  !> \author Patrick Ettenhuber
+  !> \date September 2015
+  !> \brief initialization for tiled tensors
+  subroutine  tensor_init_tiled_type(self,dims,mode,bg)
+    implicit none
+    !> output  tensor
+    class(tensor_new) :: self
+    !> nmodes=order of the array, dims=dimensions in each mode
+    integer, intent(in) :: mode
+    integer, intent(in) :: dims(mode)
+    logical, intent(in), optional :: bg 
+
+    call tensor_init_tiled_type_p(self%p,dims,mode,bg=bg)
+
+  end subroutine  tensor_init_tiled_type
+
+  !> \author Patrick Ettenhuber
+  !> \date September 2015
+  !> \brief initialization for tiled tensors
+  subroutine tensor_init_tiled_type_p(T,dims,mode,bg)
+    implicit none
+    !> output  tensor
+    class(BasicTensor), pointer :: T
+    type(TiledTensor) :: Temp
+    !> nmodes=order of the array, dims=dimensions in each mode
+    integer, intent(in) :: mode
+    integer, intent(in) :: dims(mode)
+    logical, intent(in), optional :: bg 
+
+    if(associated(T))then
+       call tensor_status_quit("ERROR(tensor_init_tiled_type): tensor is already initialized",83)
+    endif
+
+    allocate(T, source = Temp)
+
+    select type(T)
+    class is(TiledTensor)
+       call TiledTensor_init_all(T,dims,mode,bg=bg)
+    class default
+       call tensor_status_quit("ERROR(tensor_init_tiled_type): wrong class",83)
+    end select
+
+  end subroutine tensor_init_tiled_type_p
+
+#ifdef VAR_MPI
+  !> \author Patrick Ettenhuber
+  !> \date September 2015
+  !> \brief initialization for tiled distributed tensors
+  subroutine  tensor_ainit_tiled_distributed_type(self,dims,mode,tdim,bg,fo)
+    implicit none
+    !> output  tensor
+    class(tensor_new) :: self
+    !> nmodes=order of the array, dims=dimensions in each mode
+    integer, intent(in) :: mode
+    integer, intent(in) :: dims(mode)
+    integer, intent(in), optional :: tdim(mode)
+    logical, intent(in), optional :: bg 
+    integer, intent(in), optional :: fo
+
+    call tensor_ainit_tiled_distributed_type_p(self%p,dims,mode,AT_ALL_ACCESS,tdim=tdim,bg=bg,fo=fo)
+
+  end subroutine  tensor_ainit_tiled_distributed_type
+  !> \author Patrick Ettenhuber
+  !> \date September 2015
+  !> \brief initialization for tiled distributed tensors
+  subroutine  tensor_minit_tiled_distributed_type(self,dims,mode,tdim,bg,fo)
+    implicit none
+    !> output  tensor
+    class(tensor_new) :: self
+    !> nmodes=order of the array, dims=dimensions in each mode
+    integer, intent(in) :: mode
+    integer, intent(in) :: dims(mode)
+    integer, intent(in), optional :: tdim(mode)
+    logical, intent(in), optional :: bg 
+    integer, intent(in), optional :: fo
+
+    call tensor_minit_tiled_distributed_type_p(self%p,dims,mode,tdim=tdim,bg=bg,fo=fo)
+
+  end subroutine  tensor_minit_tiled_distributed_type
+
+  !> \author Patrick Ettenhuber
+  !> \date October 2015
+  !> \brief get the access type of a tensor
+  function tensor_get_access_type(self) result(at)
+    implicit none
+    !> output  tensor
+    class(tensor_new) :: self
+    integer :: at
+
+    at = tensor_get_access_type_p(self%p)
+
+  end function  tensor_get_access_type
+  function tensor_get_access_type_str(self) result(ats)
+    implicit none
+    !> output  tensor
+    class(tensor_new) :: self
+    integer :: at
+    character(13) :: ats
+
+    at = tensor_get_access_type_p(self%p)
+
+    select case(at)
+    case(AT_NO_PDM_ACCESS)
+       ats = "NO PDM ACCESS"
+    case(AT_MASTER_ACCESS)
+       ats = "MASTER ACCESS"
+    case(AT_ALL_ACCESS)
+       ats = "ALL ACCESS   "
+    case default
+       call tensor_status_quit("ERROR(tensor_get_access_type_str): wrong access type",4886)
+    end select
+
+  end function  tensor_get_access_type_str
+  function tensor_get_access_type_p(self) result(at)
+    implicit none
+    !> output  tensor
+    class(BasicTensor) :: self
+    integer :: at
+
+    select type(self)
+    type is(TiledDistributedTensor)
+       at = self%mpi%access_type
+    class default
+       call tensor_status_quit("ERROR(tensor_get_access_type_p): wrong tensor class",4886)
+    end select
+
+  end function  tensor_get_access_type_p
+
+  function tensor_new_gather(T,pre1,pre2,oo,wrk,iwrk) result(fort)
+     implicit none
+     class(tensor_new), intent(in)             :: T
+     real(tensor_dp)                           :: fort(T%get_nelms())
+     real(tensor_dp), optional, intent(in)     :: pre1,pre2
+     integer, intent(in), optional             :: oo(:)
+     real(tensor_dp),intent(inout),target,optional :: wrk(*)
+     integer(kind=tensor_long_int),intent(in),optional,target:: iwrk
+     class(BasicTensor), pointer :: TD
+     real(tensor_dp) :: p1,p2
+
+     p1 = 1.0E0_tensor_dp
+     p2 = 1.0E0_tensor_dp
+
+     if(present(pre1)) p1 = pre1
+     if(present(pre2)) p2 = pre2
+
+     TD => T%p
+
+     select type(TD)
+     type is (TiledDistributedTensor)
+        call TiledDistributedTensor_gather(p1,TD,p2,fort,TD%nelms,oo=oo,wrk=wrk,iwrk=iwrk)
+     class default
+        call tensor_status_quit("ERROR(tensor_gather): only for TiledDistributedTensor",-1)
+     end select
+
+  end function tensor_new_gather
+
+  subroutine tensor_new_scatter(T,fort,pre1,pre2,oo,wrk,iwrk)
+     implicit none
+     class(tensor_new),intent(in)                  :: T
+     real(tensor_dp),intent(in)                    :: fort(*)
+     real(tensor_dp), optional, intent(in)         :: pre1,pre2
+     integer, intent(in), optional                 :: oo(:)
+     real(tensor_dp),intent(inout),target,optional :: wrk(*)
+     integer(kind=tensor_long_int),intent(in),optional,target:: iwrk
+     class(BasicTensor), pointer :: TD
+     real(tensor_dp) :: p1,p2
+
+     p1 = 1.0E0_tensor_dp
+     p2 = 1.0E0_tensor_dp
+
+     TD => T%p
+
+     select type(TD)
+     type is (TiledDistributedTensor)
+        call TiledDistributedTensor_scatter(p1,fort,p2,TD,TD%nelms,oo=oo,wrk=wrk,iwrk=iwrk)
+     class default
+        call tensor_status_quit("ERROR(tensor_gather): only for TiledDistributedTensor",-1)
+     end select
+  end subroutine tensor_new_scatter
+#endif
+
+
+  subroutine  tensor_free_tf(self)
+    implicit none
+    !> the tensor to free
+    class(tensor_new) :: self
+
+    call tensor_free_tf_p(self%p)
+
+  end subroutine tensor_free_tf
+
+  subroutine  tensor_print_tiles(self)
+     implicit none
+     !> the tensor to free
+     class(tensor_new) :: self
+     call tensor_print_tiles_p(self%p)
+  end subroutine tensor_print_tiles
+  subroutine  tensor_print_tiles_p(self)
+     implicit none
+     !> the tensor to free
+     class(BasicTensor) :: self
+
+     select type(self)
+     class is (TiledTensor)
+        call self%print_tiles()
+     class default
+        call tensor_status_quit("ERROR(tensor_print_tiles_p): wrong tensor class",4884)
+     end select
+  end subroutine tensor_print_tiles_p
+
+  function  tensor_calc_norm_x(self,x) result(elm)
+     implicit none
+     class(tensor_new) :: self
+     real(tensor_dp), intent(in), optional :: x
+     real(tensor_dp) :: elm
+     elm = tensor_calc_norm_x_p(self%p,x=x)
+  end function tensor_calc_norm_x
+  function  tensor_calc_norm_x_p(self,x) result(elm)
+     implicit none
+     class(BasicTensor), pointer :: self
+     real(tensor_dp), intent(in), optional :: x
+     real(tensor_dp)    :: elm
+     integer(kind=tensor_long_int) :: i,t
+     real(tensor_dp)    :: x_int
+     x_int = 2.0_tensor_dp
+     if(present(x)) x_int = x
+
+     elm = 0.0_tensor_dp
+
+     select type(self)
+     class is (DenseTensor)
+        do i = 1, self%nelms
+           elm = elm + self%p(i)**x_int
+        end do
+        elm = elm**(1.0_tensor_dp/x_int)
+     type is (TiledTensor)
+        do t = 1, self%ntiles
+           do i = 1, self%ti(t)%e
+              elm = elm + self%ti(t)%t(i)**x_int
+           end do
+        end do
+        elm = elm**(1.0_tensor_dp/x_int)
+     type is (TiledDistributedTensor)
+        elm = tensor_TiledDistributed_norm(self,x_int)
+     class default
+        stop 1
+        call tensor_status_quit("ERROR(tensor_calc_norm_x_p): wrong type",38)
+     end select
+
+
+  end function tensor_calc_norm_x_p
+  subroutine tensor_zero_new(self)
+     implicit none
+     class(tensor_new) :: self
+
+     call BasicTensor_zero(self%p)
+
+  end subroutine tensor_zero_new
+
+  subroutine BasicTensor_zero(p)
+     implicit none
+     class(BasicTensor), pointer :: p
+     integer :: i, ntiles
+     type(tile), pointer         :: t(:)
+
+      
+     select type(p)
+     class is (DenseTensor)
+        !$omp workshare
+        p%p=0.0E0_tensor_dp
+        !$omp end workshare
+     type is (TiledTensor)
+        ntiles =  p%ntiles
+        t      => p%ti
+        !$omp parallel do default(none) shared(t,ntiles) private(i)
+        do i=1,ntiles
+           t(i)%t = 0.0E0_tensor_dp
+        enddo
+        !$omp end parallel do
+     type is(TiledReplicatedTensor)
+        call PDMTiledTensor_zero(p)
+     type is(TiledDistributedTensor)
+        call PDMTiledTensor_zero(p)
+     class default
+        call tensor_status_quit("ERROR(tensor_zero):not yet implemented",-1)
+     end select
+
+  end subroutine BasicTensor_zero
+
+  subroutine tensor_random_new(self)
+     implicit none
+     class(tensor_new) :: self
+
+     call BasicTensor_random(self%p)
+
+  end subroutine tensor_random_new
+
+  subroutine BasicTensor_random(p)
+     implicit none
+     class(BasicTensor), pointer :: p
+     integer :: i, ntiles
+     type(tile), pointer         :: t(:)
+
+      
+     select type(p)
+     class is (DenseTensor)
+        call random_number(p%p)
+     type is (TiledTensor)
+        ntiles =  p%ntiles
+        t      => p%ti
+        !$omp parallel do default(none) shared(t,ntiles) private(i)
+        do i=1,ntiles
+           call random_number(t(i)%t)
+        enddo
+        !$omp end parallel do
+     type is(TiledReplicatedTensor)
+        call PDMTiledTensor_random(p)
+     type is(TiledDistributedTensor)
+        call PDMTiledTensor_random(p)
+     class default
+        call tensor_status_quit("ERROR(tensor_zero):not yet implemented",-1)
+     end select
+
+  end subroutine BasicTensor_random
+
+  !> \author Patrick Ettenhuber
+  !> \date October 2015
+  !> \brief switch the access type of a tensor
+  subroutine  tensor_switch_access_type(self)
+    implicit none
+    !> output  tensor
+    class(tensor_new) :: self
+
+    call BasicTensor_switch_access(self%p)
+
+  end subroutine  tensor_switch_access_type
+
+end module tensor_WorkingType_module

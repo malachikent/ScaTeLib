@@ -95,7 +95,7 @@ module tensor_type_def_module
      real(tensor_dp), pointer                  :: p(:)          => null()     ! local chunk of memory
      logical, pointer                          :: bg_alloc      => null()     ! logical for background allocation
      contains
-     procedure :: init => BasicTensor_init_all
+     procedure :: BasicTensorInit => BasicTensor_init_all
      procedure :: free => BasicTensor_free_all
   end type BasicTensor
 
@@ -128,7 +128,8 @@ module tensor_type_def_module
      procedure(SweetTensor_set_element), deferred :: set_elm  
      !procedure(SweetTensor_set_data_i),  deferred :: set_data  
      !procedure(SweetTensor_get_data_i),  deferred :: get_data  
-     procedure :: free     => SweetTensor_free_all
+     procedure :: SweetTensorInit => SweetTensor_init_all
+     procedure :: free            => SweetTensor_free_all
   end type SweetTensor
 
   abstract interface

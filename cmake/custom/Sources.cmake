@@ -228,6 +228,7 @@ set(COMMON_SOURCES
     ${PROJECT_SOURCE_DIR}/src/tensor_buffer_handling.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_tile_type.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_allocator.F90
+    ${PROJECT_SOURCE_DIR}/src/tensor_WorkingType.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_type_allocator.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_basic.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_error_handler.F90
