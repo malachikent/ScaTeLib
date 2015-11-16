@@ -80,7 +80,7 @@ contains
      implicit none
      !> the tensor to free
      class(tensor_new), intent(in) :: self
-     integer(kind=tensor_long_int) :: dims(self%get_mode())
+     integer(kind=tensor_long_int) :: dims(tensor_get_mode(self))
      dims = BasicTensor_get_dims(self%p,self%get_mode())
   end function tensor_get_dims
   pure function  BasicTensor_get_dims(self,mode) result(dims)
@@ -345,7 +345,7 @@ contains
   function tensor_new_gather(T,pre1,pre2,oo,wrk,iwrk) result(fort)
      implicit none
      class(tensor_new), intent(in)             :: T
-     real(tensor_dp)                           :: fort(T%get_nelms())
+     real(tensor_dp)                           :: fort(tensor_get_nelms(T))
      real(tensor_dp), optional, intent(in)     :: pre1,pre2
      integer, intent(in), optional             :: oo(:)
      real(tensor_dp),intent(inout),target,optional :: wrk(*)
