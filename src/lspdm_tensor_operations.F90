@@ -67,7 +67,7 @@ module lspdm_tensor_operations_module
      end interface tensor_unlock_wins
 
      interface tensor_flush_win
-        module procedure tensor_flush_win_type, tensor_flush_win_class
+        module procedure tensor_flush_win_type, TiledDistributedTensor_flush_win
      end interface tensor_flush_win
 
   interface tensor_unlock_win
@@ -8629,7 +8629,7 @@ module lspdm_tensor_operations_module
   end subroutine BasicTensor_scale
 
 
-  subroutine tensor_flush_win_class(T,node,gtidx,local,only_owner)
+  subroutine TiledDistributedTensor_flush_win(T,node,gtidx,local,only_owner)
      implicit none
      type(TiledDistributedTensor) :: T
      integer(kind=tensor_mpi_kind), intent(in), optional :: node
@@ -8730,7 +8730,7 @@ module lspdm_tensor_operations_module
 
      !ENDIF VAR_MPI
 #endif
-  end subroutine tensor_flush_win_class
+  end subroutine TiledDistributedTensor_flush_win
   subroutine tensor_flush_win_type(T,node,gtidx,local,only_owner)
      implicit none
      type(tensor) :: T

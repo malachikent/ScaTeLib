@@ -296,6 +296,18 @@ module tensor_type_def_module
      logical, optional, intent(in) :: bg
      class(SweetTensor) :: self
 
+     call SweetTensor_assoc(self,dims,mode)
+
+     call BasicTensor_init_all(self,n,bg=bg)
+
+  end subroutine SweetTensor_init_all
+
+  subroutine SweetTensor_assoc(self,dims,mode)
+     implicit none
+     integer, intent(in) :: mode
+     integer, intent(in) :: dims(mode)
+     class(SweetTensor) :: self
+
      allocate(self%mode)
      allocate(self%nelms)
 
@@ -305,11 +317,18 @@ module tensor_type_def_module
      self%dims  = dims
      self%nelms = product(dims)
 
-     call BasicTensor_init_all(self,n,bg=bg)
-
-  end subroutine SweetTensor_init_all
+  end subroutine SweetTensor_assoc
 
   subroutine SweetTensor_free_all(self)
+     implicit none
+     class(SweetTensor) :: self
+
+     call SweetTensor_deassoc(self)
+
+     call BasicTensor_free_all(self)
+
+  end subroutine SweetTensor_free_all
+  subroutine SweetTensor_deassoc(self)
      implicit none
      class(SweetTensor) :: self
 
@@ -321,9 +340,7 @@ module tensor_type_def_module
 
      call tensor_free_mem(self%dims)
 
-     call BasicTensor_free_all(self)
-
-  end subroutine SweetTensor_free_all
+  end subroutine SweetTensor_deassoc
 
 
   subroutine tensor_mpi_info_init_basic(self,access_type,address)

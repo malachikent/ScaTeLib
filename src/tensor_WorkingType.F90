@@ -23,6 +23,8 @@ type, extends(BasicWorkingTypeTensor) :: tensor_new
    procedure :: norm                    => tensor_calc_norm_x
    procedure :: zero                    => tensor_zero_new
    procedure :: random                  => tensor_random_new
+   procedure :: assoc                   => tensor_assoc
+   procedure :: deassoc                 => tensor_deassoc
 #ifdef VAR_MPI
    procedure :: ainit_tiled_distributed => tensor_ainit_tiled_distributed_type
    procedure :: minit_tiled_distributed => tensor_minit_tiled_distributed_type
@@ -31,6 +33,9 @@ type, extends(BasicWorkingTypeTensor) :: tensor_new
    procedure :: get_access_type_str     => tensor_get_access_type_str
    procedure :: scatter                 => tensor_new_scatter
    procedure :: gather                  => tensor_new_gather
+   procedure :: flush_win               => tensor_new_flush_win
+   procedure :: lock_wins               => tensor_new_lock_wins
+   procedure :: unlock_wins             => tensor_new_unlock_wins
 #endif
    procedure :: free => tensor_free_tf
 end type tensor_new
@@ -388,6 +393,37 @@ contains
         call tensor_status_quit("ERROR(tensor_gather): only for TiledDistributedTensor",-1)
      end select
   end subroutine tensor_new_scatter
+  subroutine tensor_new_flush_win(T,node,gtidx,local,only_owner)
+     implicit none
+     class(tensor_new) :: T
+     integer(kind=tensor_mpi_kind), intent(in), optional :: node
+     integer, intent(in), optional :: gtidx
+     logical, intent(in), optional :: local,only_owner
+     class(BasicTensor), pointer :: TD
+     TD => T%p
+     select type(TD)
+     type is (TiledDistributedTensor)
+        call  TiledDistributedTensor_flush_win(TD,node=node,gtidx=gtidx,local=local,only_owner=only_owner)
+     class default
+        call tensor_status_quit("ERROR(tensor_new_flush_win): only for TiledDistributedTensor",-1)
+     end select
+
+  end subroutine tensor_new_flush_win
+  subroutine tensor_new_lock_wins(T,locktype,assert,all_nodes,check)
+     implicit none
+     class(tensor_new) :: T
+     character, intent(in) :: locktype
+     integer(kind=tensor_mpi_kind), optional,intent(in) :: assert
+     logical, optional,intent(in) :: all_nodes, check
+     call tensor_lock_wins_class(T%p,locktype,assert=assert,all_nodes=all_nodes,check=check)
+  end subroutine tensor_new_lock_wins
+  subroutine tensor_new_unlock_wins(T,check,all_nodes)
+     implicit none
+     class(tensor_new) :: T
+     logical, intent(in),optional:: check
+     logical, optional,intent(in) :: all_nodes
+     call tensor_unlock_wins_class(T%p,check=check,all_nodes=all_nodes)
+  end subroutine tensor_new_unlock_wins
 #endif
 
 
@@ -546,4 +582,103 @@ contains
 
   end subroutine  tensor_switch_access_type
 
+  !> \author Patrick Ettenhuber
+  !> \date October 2015
+  !> \brief associate a fortan dense type with a tensor
+  subroutine  tensor_assoc(self,fort,dims)
+    implicit none
+    !> output  tensor
+    class(tensor_new)       :: self
+    integer, intent(in)     :: dims(:)
+    real(tensor_dp), target :: fort(product(dims))
+
+    call tensor_assoc_p(self%p)
+
+  end subroutine  tensor_assoc
+  subroutine  tensor_assoc_p(T,fort,dims)
+    implicit none
+    !> output  tensor
+    class(BasicTensor), pointer   :: T
+    !> nmodes=order of the array, dims=dimensions in each mode
+    integer, intent(in)           :: dims(:)
+    real(tensor_dp), target       :: fort(product(dims))
+    integer :: mode
+    !Template tensors
+    type(DenseTensor1D) :: Temp1
+    type(DenseTensor2D) :: Temp2
+    type(DenseTensor3D) :: Temp3
+    type(DenseTensor4D) :: Temp4
+    type(DenseTensor5D) :: Temp5
+    type(DenseTensor6D) :: Temp6
+    type(DenseTensor7D) :: Temp7
+    type(DenseTensorND) :: TempN
+
+    mode = size(dims)
+
+    if(associated(T))then
+       call tensor_status_quit("ERROR(tensor_assoc): tensor is already initialized",83)
+    endif
+
+    select case(mode)
+    case(1)
+       allocate(T, source = Temp1)
+    case(2)
+       allocate(T, source = Temp2)
+    case(3)
+       allocate(T, source = Temp3)
+    case(4)
+       allocate(T, source = Temp4)
+    case(5)
+       allocate(T, source = Temp5)
+    case(6)
+       allocate(T, source = Temp6)
+    case(7)
+       allocate(T, source = Temp7)
+    case default
+       allocate(T, source = TempN)
+    end select
+
+    select type(T)
+    class is(DenseTensor)
+       call SweetTensor_assoc(T,dims,mode)
+       T%p => fort
+       call DenseTensor_assoc(T,dims,mode)
+    class default
+       call tensor_status_quit("ERROR(tensor_assoc): wrong class",8484)
+    end select
+
+  end subroutine  tensor_assoc_p
+
+  !> \author Patrick Ettenhuber
+  !> \date October 2015
+  !> \brief deassociate a fortan dense type from tensor
+  subroutine  tensor_deassoc(self)
+    implicit none
+    !> output  tensor
+    class(tensor_new) :: self
+
+    call tensor_deassoc_p(self%p)
+
+  end subroutine  tensor_deassoc
+  subroutine  tensor_deassoc_p(T)
+    implicit none
+    !> the tensor to free
+    class(BasicTensor), pointer, intent(inout) :: T
+
+    if(.not.associated(T))then
+       call tensor_status_quit("ERROR(tensor_deassoc): tensor is not initialized",84)
+    endif
+        
+    select type(T)
+    class is(DenseTensor)
+       call DenseTensor_deassoc(T)
+       T%p => null()
+       call SweetTensor_deassoc(T)
+    class default
+       call tensor_status_quit("ERROR(tensor_deassoc): wrong class",8484)
+    end select
+
+    deallocate(T)
+    T => null()
+  end subroutine  tensor_deassoc_p
 end module tensor_WorkingType_module

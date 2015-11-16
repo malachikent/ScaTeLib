@@ -56,9 +56,10 @@ contains
 
 
 subroutine buffer_spec_init(buf,mem,wrk)
+   implicit none
    class(buffer_spec) :: buf
    integer, intent(in), optional :: mem
-   real(tensor_dp), pointer, intent(in), optional:: wrk(:) 
+   real(tensor_dp), target, optional:: wrk(:) 
 
    if(present(mem))then
       buf%mem = mem
@@ -74,6 +75,7 @@ subroutine buffer_spec_init(buf,mem,wrk)
 end subroutine buffer_spec_init
 
 subroutine buffer_spec_free(buf)
+   implicit none
    class(buffer_spec) :: buf
 
    buf%mem = -1

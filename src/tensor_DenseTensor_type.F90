@@ -149,6 +149,15 @@ module tensor_DenseTensor_type_module
      n = product(dims)
      call SweetTensor_init_all(self,dims,mode,n,bg=bg)
 
+     call DenseTensor_assoc(self,dims,mode)
+
+  end subroutine DenseTensor_init_all
+  subroutine DenseTensor_assoc(self,dims,mode)
+     implicit none
+     integer, intent(in) :: mode
+     integer, intent(in) :: dims(mode)
+     class(DenseTensor) :: self
+
      select type(self)
      class is (DenseTensor1D)
 
@@ -197,8 +206,16 @@ module tensor_DenseTensor_type_module
      class default
         call tensor_status_quit("ERROR(DenseTensor_init_all): wrong tensor type", 43884)
      end select
-  end subroutine DenseTensor_init_all
+  end subroutine DenseTensor_assoc
   subroutine DenseTensor_free_all(self)
+     implicit none
+     class(DenseTensor) :: self
+
+     call DenseTensor_deassoc(self)
+     call SweetTensor_free_all(self)
+
+  end subroutine DenseTensor_free_all
+  subroutine DenseTensor_deassoc(self)
      implicit none
      class(DenseTensor) :: self
 
@@ -220,12 +237,9 @@ module tensor_DenseTensor_type_module
      class is (DenseTensorND)
           self%elm  => null()
      class default
-        call tensor_status_quit("ERROR(DenseTensor_init_all): wrong tensor type", 43884)
+        call tensor_status_quit("ERROR(DenseTensor_deassoc): wrong tensor type", 43884)
      end select
-
-     call SweetTensor_free_all(self)
-
-  end subroutine DenseTensor_free_all
+  end subroutine DenseTensor_deassoc
 
   function DenseTensor_get_element(self,idx) result(elm)
      implicit none

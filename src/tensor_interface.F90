@@ -36,6 +36,8 @@ module tensor_interface_module
   public TiledTensor                         ! The dense tensor type
   public TiledDistributedTensor              ! The tiled distributed tensor type
 
+  public buffer_spec                         ! the buffer specification type
+
   !The different integer values for the implemented types of tensors 
   public TT_DENSE                            ! local dense
   public TT_REPLICATED                       ! dense replicated on all nodes
@@ -325,6 +327,11 @@ module tensor_interface_module
                     & tensor_init_from_tensor, &
                     & tensor_init_from_tensor_p
   end interface tensor_init
+
+  interface tensor_reorder
+     module procedure tensor_reorder_old,&
+                    & tensor_reorder_new
+  end interface tensor_reorder
 contains
 
   !Author: Patrick Ettenhuber
@@ -661,7 +668,7 @@ contains
   !       -y: tensor to be scaled and added to x
   !       -a: optional scaling of x
   !       -order: optional reorder argument from x to match y  (x -> y)
-  subroutine tensor_add_class(x,b,y,a,order)
+  subroutine tensor_add_class(x,b,y,a,order,buf)
      implicit none
      !> array input, this is the result array with overwritten data
      type(tensor_new),intent(inout) :: x
@@ -673,6 +680,7 @@ contains
      integer, intent(in), optional :: order(:)
      !> optional argument to scale x on the fly
      real(tensor_dp), intent(in), optional :: a
+     type(buffer_spec), optional :: buf
      class(BasicTensor), pointer :: T1, T2
 
      T1 => x%p
@@ -683,14 +691,14 @@ contains
         select type(T2)
         class is (SweetTensor)
 
-           call SweetTensor_add(T1,b,T2,a=a,order=order)
+           call SweetTensor_add(T1,b,T2,a=a,order=order,buf=buf)
 
         end select
      end select
 
   end subroutine tensor_add_class
 
-  subroutine SweetTensor_add(x,b,y,a,order)
+  subroutine SweetTensor_add(x,b,y,a,order,buf)
      implicit none
      !> array input, this is the result array with overwritten data
      class(SweetTensor), intent(inout) :: x
@@ -702,6 +710,7 @@ contains
      integer, intent(in), optional :: order(x%mode)
      !> optional argument to scale x on the fly
      real(tensor_dp), intent(in), optional :: a
+     type(buffer_spec), optional :: buf
      real(tensor_dp),pointer :: buffer(:)
      real(tensor_dp) :: pre1
      integer :: ti,i,nel,o(x%mode), ro(x%mode)
@@ -782,7 +791,7 @@ contains
         select type(y)
         class is (SweetTensor)
 
-           call PDMTensor_add_par(pre1,x,b,y,o)
+           call PDMTensor_add_par(pre1,x,b,y,o,buf=buf)
 
         class default
            call tensor_status_quit("ERROR(SweetTensor_add):not yet implemented y%itype 2",lspdm_stdout)
@@ -2692,7 +2701,7 @@ contains
 
   !> \brief Reorder indices with additional memory allocation
   !> \author Patrick Ettenhuber
-  subroutine tensor_reorder(arr,order)
+  subroutine tensor_reorder_old(arr,order)
 
      implicit none
      type(tensor), intent(inout) :: arr
@@ -2726,30 +2735,13 @@ contains
         call deassoc_ptr_arr(arr)
 
         call tensor_alloc_mem( new_data,nelms,bg=bg )
-
-        select case(arr%mode)
-        case(2)
-           call array_reorder_2d(1.0E0_tensor_dp,arr%elm1,arr%dims(1),arr%dims(2),&
-              & order,0.0E0_tensor_dp,new_data)
-        case(3)
-           call array_reorder_3d(1.0E0_tensor_dp,arr%elm1,arr%dims(1),arr%dims(2),&
-              &arr%dims(3),order,0.0E0_tensor_dp,new_data)
-        case(4)
-           call array_reorder_4d(1.0E0_tensor_dp,arr%elm1,arr%dims(1),arr%dims(2),&
-              &arr%dims(3),arr%dims(4),order,0.0E0_tensor_dp,new_data)
-        case default
-           call tensor_status_quit("ERROR(tensor_reorder) no default for arbitrary modes",-1)
-        end select
+        call array_reorder(1.0E0_tensor_dp,arr%elm1,arr%dims,order,0.0E0_tensor_dp,new_data)
 
         arr%dims=new_dims
 
-!#ifdef VAR_WORKAROUND_CRAY_MEM_ISSUE_LARGE_ASSIGN
-!        call assign_in_subblocks(arr%elm1,'=',new_data,nelms)
-!#else
-        !$OMP WORKSHARE
+        !$omp workshare
         arr%elm1 = new_data
-        !$OMP END WORKSHARE
-!#endif
+        !$omp end workshare
 
         call tensor_free_mem(new_data,bg=bg)
 
@@ -2760,7 +2752,84 @@ contains
      endif
 
 
-  end subroutine tensor_reorder
+  end subroutine tensor_reorder_old
+
+  subroutine tensor_reorder_new(arr,order)
+
+     implicit none
+     type(tensor_new), intent(inout) :: arr
+     integer,  intent(in) :: order(:)
+     class(BasicTensor), pointer :: T
+
+
+     T => arr%p
+
+
+     select type(T)
+     class is (SweetTensor)
+        call tensor_reorder_new_p(T,order)
+     end select
+
+  end subroutine tensor_reorder_new
+  subroutine tensor_reorder_new_p(arr,order)
+
+     implicit none
+     class(SweetTensor), intent(inout) :: arr
+     integer, dimension(arr%mode), intent(in) :: order
+     integer, dimension(arr%mode) :: new_dims,order1,order2
+     real(tensor_dp), pointer :: new_data(:)
+     integer :: a,b,c,d
+     integer :: dim1,dim2,dim3,dim4
+     integer :: i,j
+     integer :: aa,bb,cc,dd
+     integer :: order_type,m,n
+     real(tensor_dp) :: tcpu1,twall1,tcpu2,twall2
+     integer(kind=tensor_long_int) :: nelms
+     logical :: bg
+
+
+     print*,"!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!"
+     print*,"THIS FUNCTION IS DEPRECATED AND SHOULD NOT BE USED ANYMORE: tensor_reorder"
+
+
+     nelms = arr%nelms
+     do i=1,arr%mode
+        new_dims(i) = arr%dims(order(i))
+     end do
+     bg=(tensor_bg_init().and.nelms<=tensor_bg_free())
+
+     select type(arr)
+     class is (DenseTensor)
+
+        ! Allocate space for reordered data
+
+        call tensor_alloc_mem( new_data,nelms,bg=bg )
+        call array_reorder(1.0E0_tensor_dp,arr%p,arr%dims,order,0.0E0_tensor_dp,new_data)
+
+        arr%dims=new_dims
+
+        !$omp workshare
+        arr%p = new_data
+        !$omp end workshare
+
+        call tensor_free_mem(new_data,bg=bg)
+
+
+
+     class default
+        call tensor_status_quit("ERROR(tensor_reorder) only implemented for dense arrs yet",-1)
+     end select
+     select type(arr)
+     type is (DenseTensor2D)
+        arr%elm(1:arr%dims(1),1:arr%dims(2)) => arr%p
+     type is (DenseTensor3D)
+        arr%elm(1:arr%dims(1),1:arr%dims(2),1:arr%dims(3)) => arr%p
+     type is (DenseTensor4D)
+        arr%elm(1:arr%dims(1),1:arr%dims(2),1:arr%dims(3),1:arr%dims(4)) => arr%p
+     end select
+
+
+  end subroutine tensor_reorder_new_p
 
 
   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
