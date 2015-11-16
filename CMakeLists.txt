@@ -4,12 +4,8 @@
 # set minimum cmake version
 cmake_minimum_required(VERSION 2.8 FATAL_ERROR)
 
-if(NOT CMAKE_Fortran_COMPILER_ID MATCHES GNU)
-   string(REPLACE "-rdynamic" ""  CMAKE_SHARED_LIBRARY_LINK_Fortran_FLAGS "${CMAKE_SHARED_LIBRARY_LINK_Fortran_FLAGS}")
-endif()
-
 # project name
-project(tensor_lib)
+project(ScaTeLib)
 
 # do not rebuild if rules (compiler flags) change
 set(CMAKE_SKIP_RULE_DEPENDENCY TRUE)
@@ -20,7 +16,6 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 
 # directories which hold included cmake modules
-
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${PROJECT_SOURCE_DIR}/cmake/custom)
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${PROJECT_SOURCE_DIR}/cmake/downloaded)
 
