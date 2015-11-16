@@ -15,9 +15,9 @@ set(DART_TESTING_TIMEOUT
 
 macro(add_tensor_test _num _name _labels)
    if(ENABLE_MPI)
-      add_test( ${_name} mpirun -n 4 ${PROJECT_BINARY_DIR}/src/TENSOR_LIB.x ${_num})
+      add_test( ${_name} mpirun -n 4 ${PROJECT_BINARY_DIR}/src/ScaTeLib.x ${_num})
    else()
-      add_test( ${_name} ${PROJECT_BINARY_DIR}/src/TENSOR_LIB.x ${_num})
+      add_test( ${_name} ${PROJECT_BINARY_DIR}/src/ScaTeLib.x ${_num})
    endif()
    if(NOT "${_labels}" STREQUAL "")
       set_tests_properties(${_name} PROPERTIES LABELS "${_labels}")

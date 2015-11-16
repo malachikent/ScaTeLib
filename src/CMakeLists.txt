@@ -1,3 +1,8 @@
+#This is a workaround for a CMake bug
+if(NOT CMAKE_Fortran_COMPILER_ID MATCHES GNU)
+   string(REPLACE "-rdynamic" ""  CMAKE_SHARED_LIBRARY_LINK_Fortran_FLAGS "${CMAKE_SHARED_LIBRARY_LINK_Fortran_FLAGS}")
+endif()
+
 # directories which hold included cmake modules
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${PROJECT_SOURCE_DIR}/cmake/downloaded ${PROJECT_SOURCE_DIR}/cmake)
 
@@ -19,16 +24,16 @@ add_custom_command(
 
 #build the library
 add_library(
-    TENSOR_LIB
+    ScaTeLib
     ${MANUAL_REORDERING_SOURCES}
     ${COMMON_SOURCES}
     )
 
 #build an executable for testing the framework
 if(NOT BUILT_AS_SUBMODULE)
-   add_executable( TENSOR_LIB.x ${EXE_SOURCES} )
-   target_link_libraries(TENSOR_LIB.x TENSOR_LIB ${BLAS_LIBRARIES})
-   SET_TARGET_PROPERTIES(TENSOR_LIB.x PROPERTIES LINKER_LANGUAGE Fortran)
+   add_executable( ScaTeLib.x ${EXE_SOURCES} )
+   target_link_libraries(ScaTeLib.x ScaTeLib ${BLAS_LIBRARIES})
+   SET_TARGET_PROPERTIES(ScaTeLib.x PROPERTIES LINKER_LANGUAGE Fortran)
 endif()
 
-install(TARGETS TENSOR_LIB ARCHIVE DESTINATION lib)
+install(TARGETS ScaTeLib ARCHIVE DESTINATION lib)
