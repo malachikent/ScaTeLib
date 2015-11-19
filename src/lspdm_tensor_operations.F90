@@ -5981,22 +5981,22 @@ module lspdm_tensor_operations_module
   end subroutine tensor_scatter_old
 
   ! arr = pre1 * fort + pre2 * arr
-  subroutine TiledDistributedTensor_scatter(pre1,fort,pre2,arr,nelms,oo,wrk,iwrk)
+  subroutine TiledDistributedTensor_scatter(pre1,fort,pre2,T,nelms,order,buf)
      implicit none
      real(tensor_dp),intent(in)                 :: pre1,pre2
-     type(TiledDistributedTensor),intent(in)    :: arr
+     type(TiledDistributedTensor),intent(in)    :: T
      integer(kind=tensor_long_int), intent(in)  :: nelms
      real(tensor_dp),intent(in)                 :: fort(nelms)
      integer(kind=tensor_mpi_kind)              :: nod
-     integer, intent(in), optional              :: oo(arr%mode)
-     real(tensor_dp),intent(inout),target,optional :: wrk(*)
-     integer(kind=tensor_long_int),intent(in),optional,target:: iwrk
+     integer, intent(in), optional              :: order(T%mode)
+     type(buffer_spec), intent(inout), optional :: buf
      integer(kind=tensor_mpi_kind) :: src
-     integer :: mode, tdim(arr%mode)
-     integer               :: i,ltidx,o(arr%mode)
-     integer               :: fullfortdim(arr%mode)
+     integer :: mode, tdim(T%mode)
+     integer               :: i,ltidx,o(T%mode)
+     integer               :: fullfortdim(T%mode)
      real(tensor_dp), pointer  :: tmp(:)
-     integer               :: tmps, elms_sent,last_flush_i,j
+     integer(kind=tensor_long_int) :: tmps
+     integer               :: elms_sent,last_flush_i,j
      logical               :: internal_alloc,lock_outside,ls
      integer               :: maxintmp,b,e,minstart,bidx
      integer(kind=tensor_mpi_kind),pointer   :: req(:)
@@ -6007,6 +6007,7 @@ module lspdm_tensor_operations_module
      integer(kind=tensor_mpi_kind), parameter :: root = 0
      integer(kind=tensor_mpi_kind) :: nnod
      integer(kind=tensor_mpi_kind) :: me
+     type(buffer_spec) :: buf_
      procedure(put_acc_tile), pointer :: put_acc => null()
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase(PHASE_WORK)
@@ -6018,15 +6019,15 @@ module lspdm_tensor_operations_module
      acc_tlong1 => tensor_acct88
      put_tlong1 => tensor_putt88
 
-     mode = arr%mode
-     tdim = arr%tdim
+     mode = T%mode
+     tdim = T%tdim
 
-     do i=1,arr%mode
+     do i=1,T%mode
         o(i)=i
      enddo
-     if(present(oo))o=oo
+     if(present(order))o=order
 
-     if(arr%mode==4)then
+     if(T%mode==4)then
         if(o(1) == 2.and.o(2)==4.and.o(3)==1.and.o(4)==3)&
            &print *,"WARNING(tensor_scatter)this sort may be implemented,&
            & wrongly, plese check your results"
@@ -6036,85 +6037,62 @@ module lspdm_tensor_operations_module
      if(pre2/=0.0E0_tensor_dp) put_acc => tensor_acct88
 
      if(pre2/=0.0E0_tensor_dp.and.pre2/=1.0E0_tensor_dp)then
-        call TiledDistributedTensor_scale(arr,pre2)
+        call TiledDistributedTensor_scale(T,pre2)
      endif
-
-#ifdef VAR_LSDEBUG
-     if((present(wrk).and..not.present(iwrk)).or.(.not.present(wrk).and.present(iwrk)))then
-        call tensor_status_quit("ERROR(tensor_scatter):both or neither wrk and iwrk have to &
-           &be given",-1)
-     endif
-#endif
 
      !CHECK WHICH BUFFERING METHOD TO USE
-     internal_alloc = .not. gm_buf%init
-     itest          = 0
-     if(present(wrk).and.present(iwrk))then
-        if( iwrk > arr%tsize )then
-           internal_alloc = .false.
-        endif
-        itest = iwrk
-     endif
-
-     if(internal_alloc)then
-#ifdef VAR_LSDEBUG
-        print *,'WARNING(tensor_scatter):Allocating internally'
-#endif
-        tmps = arr%tsize
-        call tensor_alloc_mem(tmp,tmps)
+     if(present(buf))then
+        buf_ = buf
      else
-        if( itest > gm_buf%n )then
-           tmps =  itest
-           tmp  => wrk(1:tmps)
-        else
-           tmps =  gm_buf%n
-           tmp  => gm_buf%buf(1:tmps)
-        endif
+        call buf_%init()
      endif
 
+     call buf_%set([2_tensor_long_int*T%tsize], p1=tmp, outsize = tmps)
+
+
 #ifdef VAR_LSDEBUG
-     if(nelms/=arr%nelms)call tensor_status_quit("ERROR(tensor_scatter):array&
+     if(nelms/=T%nelms)call tensor_status_quit("ERROR(tensor_scatter):array&
         &dimensions are not the same",lspdm_stdout)
 #endif
 
-     do i = 1, arr%mode
-        fullfortdim(i) = arr%dims(o(i))
+     do i = 1, T%mode
+        fullfortdim(i) = T%dims(o(i))
      enddo
 
-     maxintmp = tmps / arr%tsize
+     maxintmp = tmps / T%tsize
 
      call tensor_alloc_mem(req,maxintmp)
 
-     lock_was_not_set = .not.arr%lock_set(1)
-     if( alloc_in_dummy .and. lock_was_not_set)call tensor_lock_wins(arr,'s', all_nodes = .true. )
+     lock_was_not_set = .not.T%lock_set(1)
+     if( alloc_in_dummy .and. lock_was_not_set)call tensor_lock_wins(T,'s', all_nodes = .true. )
      elms_sent    = 0
      last_flush_i = 0
 
-     do i=1,arr%ntiles
+     do i=1,T%ntiles
 
         !set the buffer index
         bidx = mod(i-1,maxintmp)+1
 
         if( i>maxintmp )then
            if(alloc_in_dummy)then
-              nelintile = get_Tsize_c(i-maxintmp,int(arr%dims),int(arr%tdim),int(arr%mode))
+              nelintile = get_Tsize_c(i-maxintmp,int(T%dims),int(T%tdim),int(T%mode))
               call tensor_mpi_wait(req(bidx))
 
            else
-              if(arr%lock_set(i-maxintmp)) call tensor_unlock_win(arr,i-maxintmp)
+              if(T%lock_set(i-maxintmp)) call tensor_unlock_win(T,i-maxintmp)
            endif
         endif
 
-        nelintile = get_Tsize_c(i,int(arr%dims),int(arr%tdim),int(arr%mode))
+        nelintile = get_Tsize_c(i,int(T%dims),int(T%tdim),int(T%mode))
 
         !ADDRESSING IN TMP BUFFER ALWAYS WITH FULL TILE SIZES
-        b = 1 +( bidx - 1 ) * arr%tsize
+        b = 1 +( bidx - 1 ) * T%tsize
         e = b + nelintile - 1
 
         if( alloc_in_dummy )then
-           ls = arr%lock_set(1)
+           ls = T%lock_set(1)
         else
-           ls = arr%lock_set(i)
+           ls = T%lock_set(i)
         endif
 
         call tile_from_fort(pre1,fort,fullfortdim,mode,0.0E0_tensor_dp,tmp(b:e),i,tdim,o)
@@ -6122,42 +6100,44 @@ module lspdm_tensor_operations_module
         iti = i
 
         if( alloc_in_dummy )then
-           call put_acc(arr,iti,tmp(b:e),nelintile,req=req(bidx))
+           call put_acc(T,iti,tmp(b:e),nelintile,req=req(bidx))
         else
-           call put_acc(arr,iti,tmp(b:e),nelintile)
+           call put_acc(T,iti,tmp(b:e),nelintile)
         endif
 
         elms_sent = elms_sent + nelintile
 
      enddo
 
-     if(arr%ntiles - maxintmp >= 0)then
-        minstart = arr%ntiles - maxintmp + 1
+     if(T%ntiles - maxintmp >= 0)then
+        minstart = T%ntiles - maxintmp + 1
      else
         minstart = 1
      endif
 
      if( alloc_in_dummy )then
-        do i=minstart, arr%ntiles
-           nelintile = get_Tsize_c(i,int(arr%dims),int(arr%tdim),int(arr%mode))
+        do i=minstart, T%ntiles
+           nelintile = get_Tsize_c(i,int(T%dims),int(T%tdim),int(T%mode))
            bidx      = mod(i-1,maxintmp)+1
            call tensor_mpi_wait(req(bidx))
         enddo
-        if(arr%lock_set(1).and.lock_was_not_set)call tensor_unlock_wins(arr, all_nodes = .true.)
+        if(T%lock_set(1).and.lock_was_not_set)call tensor_unlock_wins(T, all_nodes = .true.)
      else
-        do i=minstart, arr%ntiles
-           if(arr%lock_set(i))call tensor_unlock_win(arr,i)
+        do i=minstart, T%ntiles
+           if(T%lock_set(i))call tensor_unlock_win(T,i)
         enddo
      endif
 
-     if(internal_alloc)then
-        if(.not.lock_was_not_set.and.alloc_in_dummy)call tensor_mpi_win_flush(arr%wi(1), local = .true.)
-        call tensor_free_mem(tmp)
-     else
-        tmp  => null()
-     endif
+     if(.not.lock_was_not_set.and.alloc_in_dummy)call tensor_mpi_win_flush(T%wi(1), local = .true.)
+     tmp  => null()
 
      call tensor_free_mem(req)
+     call buf_%unset()
+
+     if(.not.present(buf))then
+        call buf_%free()
+     endif
+
 #else
      call tensor_status_quit("ERROR(tensor_scatter):this routine is FORTRAN 2003 only",-1)
 #endif
@@ -6166,26 +6146,27 @@ module lspdm_tensor_operations_module
 #endif
   end subroutine TiledDistributedTensor_scatter
 
-  subroutine TiledDistributedTensor_gather(pre1,T,pre2,fort,nelms,oo,wrk,iwrk)
+  subroutine TiledDistributedTensor_gather(pre1,T,pre2,fort,nelms,order,buf)
      implicit none
      real(tensor_dp),intent(in)                :: pre1,pre2
      type(TiledDistributedTensor),intent(in)   :: T
      integer(kind=tensor_long_int), intent(in) :: nelms
      real(tensor_dp),intent(inout)             :: fort(nelms)
      integer(kind=tensor_mpi_kind)             :: nod
-     integer, intent(in), optional             :: oo(T%mode)
-     real(tensor_dp),intent(inout),target,optional :: wrk(*)
-     integer(kind=tensor_long_int),intent(in),optional,target:: iwrk
+     integer, intent(in), optional             :: order(T%mode)
+     type(buffer_spec), intent(inout), optional :: buf
      integer :: tdim(T%mode), mode
      integer               :: i,ltidx,o(T%mode)
      integer               :: nelintile,fullfortdim(T%mode)
      real(tensor_dp), pointer  :: tmp(:)
-     integer               :: tmps, elms_sent,last_flush_i,j,bidx, itest
+     integer(kind=tensor_long_int) :: tmps
+     integer               :: elms_sent,last_flush_i,j,bidx, itest
      logical               :: internal_alloc,lock_outside,so,consecutive,ff,ls,lock_was_not_set
      integer               :: maxintmp,b,e,minstart
 #ifdef VAR_MPI
      integer(kind=tensor_mpi_kind),pointer :: req(:)
      real(tensor_dp)   :: nrm
+     type(buffer_spec) :: buf_
 
      tdim = T%tdim
      mode = T%mode
@@ -6193,7 +6174,7 @@ module lspdm_tensor_operations_module
      do i=1,T%mode
         o(i)=i
      enddo
-     if(present(oo))o=oo
+     if(present(order))o=order
 
      so = .true.
      do i=1,T%mode
@@ -6207,26 +6188,13 @@ module lspdm_tensor_operations_module
      endif
 #endif
 
-
      !CHECK WHICH BUFFERING METHOD TO USE
-     internal_alloc = .not. gm_buf%init
-     itest          = 0
-     if(present(wrk).and.present(iwrk))then
-        if( iwrk > T%tsize )then
-           internal_alloc = .false.
-        endif
-        itest = iwrk
+     if(present(buf))then
+        buf_ = buf
+     else
+        call buf_%init()
      endif
-
-     if(.not. internal_alloc)then
-        if( itest > gm_buf%n )then
-           tmps =  itest
-           tmp  => wrk(1:tmps)
-        else
-           tmps =  gm_buf%n
-           tmp  => gm_buf%buf(1:tmps)
-        endif
-     endif
+     call buf_%set([2_tensor_long_int*T%tsize], p1=tmp, outsize = tmps)
 
 #ifdef VAR_LSDEBUG
      if(nelms/=T%nelms)call tensor_status_quit('ERROR(tensor_gather):array&
@@ -6362,6 +6330,7 @@ module lspdm_tensor_operations_module
            if(T%lock_set(i))call tensor_status_quit("ERROR(tensor_gather) a window is not freed",-1)
         enddo
      endif
+     call buf_%unset()
 #else
      call tensor_status_quit('ERROR(tensor_gather):this routine is MPI only',-1)
 #endif

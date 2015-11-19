@@ -1459,11 +1459,8 @@ contains
      real(tensor_dp) :: pre1,pre2
      integer :: left_arg_len
      character, pointer :: left1_order(:), left2_order(:), right1_order(:), right2_order(:)
-     character(26), parameter:: abc_s='abcdefghijklmnopqrstuvwxyz '
-     character(26), parameter:: abc_c='ABCDEFGHIJKLMNOPQRSTUVWXYZ '
      character(5), parameter:: alpha_s = 'alpha'
      character(4), parameter:: beta_s  = 'beta'
-     character(3), parameter:: ops     = '=+-*'
      integer :: argC_pl, argC_pr, alpha_p, beta_p, eq_p
      integer :: k,l,m,n, offs, idxs, r,s, nfree, ncontr, strlen
      integer :: nlpar, nrpar, neqs, npar, sublen
@@ -4136,126 +4133,118 @@ contains
 
   !\brief all the following wrappers are necessary to use the conversion routine
   !in an interface for different shapes of the fortran Tay  
-  subroutine tensor_new_conv_tensor2fort_wrapper1(T,fort,order,wrk,iwrk)
+  subroutine tensor_new_conv_tensor2fort_wrapper1(T,fort,order,buf)
     implicit none
     type(tensor_new), intent(inout) :: T
     real(tensor_dp), intent(inout) :: fort(:)
     integer, intent(in), optional :: order(:)
-    real(tensor_dp),intent(inout),target,optional :: wrk(*)
-    integer(kind=8),intent(in),optional,target:: iwrk
+    type(buffer_spec), intent(inout), optional :: buf
     class(BasicTensor), pointer :: p
     p=>T%p
     select type(p)
     class is (SweetTensor)
-       call tensor_new_conv_tensor2fort(p,fort,p%nelms,order=order,wrk=wrk,iwrk=iwrk)
+       call tensor_new_conv_tensor2fort(p,fort,p%nelms,order=order,buf=buf)
     end select
   end subroutine tensor_new_conv_tensor2fort_wrapper1
-  subroutine tensor_new_conv_tensor2fort_wrapper2(T,fort,order,wrk,iwrk)
+  subroutine tensor_new_conv_tensor2fort_wrapper2(T,fort,order,buf)
     implicit none
     type(tensor_new), intent(inout) :: T
     real(tensor_dp), intent(inout) :: fort(:,:)
     integer, intent(in), optional :: order(:)
-    real(tensor_dp),intent(inout),target,optional :: wrk(*)
-    integer(kind=8),intent(in),optional,target:: iwrk
+    type(buffer_spec), intent(inout), optional :: buf
     class(BasicTensor), pointer :: p
     p=>T%p
     select type(p)
     class is (SweetTensor)
-       call tensor_new_conv_tensor2fort(p,fort,p%nelms,order=order,wrk=wrk,iwrk=iwrk)
+       call tensor_new_conv_tensor2fort(p,fort,p%nelms,order=order,buf=buf)
     end select
   end subroutine tensor_new_conv_tensor2fort_wrapper2
-  subroutine tensor_new_conv_tensor2fort_wrapper3(T,fort,order,wrk,iwrk)
+  subroutine tensor_new_conv_tensor2fort_wrapper3(T,fort,order,buf)
     implicit none
     type(tensor_new), intent(inout) :: T
     real(tensor_dp), intent(inout) :: fort(:,:,:)
     integer, intent(in), optional :: order(:)
-    real(tensor_dp),intent(inout),target,optional :: wrk(*)
-    integer(kind=8),intent(in),optional,target:: iwrk
+    type(buffer_spec), intent(inout), optional :: buf
     class(BasicTensor), pointer :: p
     p=>T%p
     select type(p)
     class is (SweetTensor)
-       call tensor_new_conv_tensor2fort(p,fort,p%nelms,order=order,wrk=wrk,iwrk=iwrk)
+       call tensor_new_conv_tensor2fort(p,fort,p%nelms,order=order,buf=buf)
     end select
   end subroutine tensor_new_conv_tensor2fort_wrapper3
-  subroutine tensor_new_conv_tensor2fort_wrapper4(T,fort,order,wrk,iwrk)
+  subroutine tensor_new_conv_tensor2fort_wrapper4(T,fort,order,buf)
     implicit none
     type(tensor_new), intent(inout) :: T
     real(tensor_dp), intent(inout) :: fort(:,:,:,:)
     integer, intent(in), optional :: order(:)
-    real(tensor_dp),intent(inout),target,optional :: wrk(*)
-    integer(kind=8),intent(in),optional,target:: iwrk
+    type(buffer_spec), intent(inout), optional :: buf
     class(BasicTensor), pointer :: p
     p=>T%p
     select type(p)
     class is (SweetTensor)
-       call tensor_new_conv_tensor2fort(p,fort,p%nelms,order=order,wrk=wrk,iwrk=iwrk)
+       call tensor_new_conv_tensor2fort(p,fort,p%nelms,order=order,buf=buf)
     end select
   end subroutine tensor_new_conv_tensor2fort_wrapper4
 
   !\brief all the following wrappers are necessary to use the conversion routine
   !in an interface for different shapes of the fortran Tay  
-  subroutine tensor_new_conv_fort2tensor_wrapper1(fortA,T,order,wrk,iwrk)
+  subroutine tensor_new_conv_fort2tensor_wrapper1(fortA,T,order,buf)
     implicit none
     type(tensor_new), intent(inout) :: T
     real(tensor_dp), intent(in) :: fortA(*)
     integer, intent(in),optional :: order(:)
-    real(tensor_dp),intent(inout),target,optional :: wrk(*)
-    integer(kind=8),intent(in),optional,target:: iwrk
+    type(buffer_spec), intent(inout), optional :: buf
     class(BasicTensor), pointer :: p
     p=>T%p
     select type(p)
     class is (SweetTensor)
-       call tensor_new_conv_fort2T(fortA,p,p%nelms,order=order,wrk=wrk,iwrk=iwrk)
+       call tensor_new_conv_fort2T(fortA,p,p%nelms,order=order,buf=buf)
     end select
   end subroutine tensor_new_conv_fort2tensor_wrapper1
-  subroutine tensor_new_conv_fort2tensor_wrapper2(fortA,T,order,wrk,iwrk)
+  subroutine tensor_new_conv_fort2tensor_wrapper2(fortA,T,order,buf)
     implicit none
     real(tensor_dp), intent(in) :: fortA(:,:)
     type(tensor_new), intent(inout) :: T
-    real(tensor_dp),intent(inout),target,optional :: wrk(*)
-    integer(kind=8),intent(in),optional,target:: iwrk
+    type(buffer_spec), intent(inout), optional :: buf
     integer, intent(in),optional :: order(:)
     class(BasicTensor), pointer :: p
     p=>T%p
     select type(p)
     class is (SweetTensor)
-       call tensor_new_conv_fort2T(fortA,p,p%nelms,order=order,wrk=wrk,iwrk=iwrk)
+       call tensor_new_conv_fort2T(fortA,p,p%nelms,order=order,buf=buf)
     end select
   end subroutine tensor_new_conv_fort2tensor_wrapper2
-  subroutine tensor_new_conv_fort2tensor_wrapper3(fortA,T,order,wrk,iwrk)
+  subroutine tensor_new_conv_fort2tensor_wrapper3(fortA,T,order,buf)
     implicit none
     real(tensor_dp), intent(in) :: fortA(:,:,:)
     type(tensor_new), intent(inout) :: T
     integer, intent(in),optional :: order(:)
-    real(tensor_dp),intent(inout),target,optional :: wrk(*)
-    integer(kind=8),intent(in),optional,target:: iwrk
+    type(buffer_spec), intent(inout), optional :: buf
     class(BasicTensor), pointer :: p
     p=>T%p
     select type(p)
     class is (SweetTensor)
-       call tensor_new_conv_fort2T(fortA,p,p%nelms,order=order,wrk=wrk,iwrk=iwrk)
+       call tensor_new_conv_fort2T(fortA,p,p%nelms,order=order,buf=buf)
     end select
   end subroutine tensor_new_conv_fort2tensor_wrapper3
-  subroutine tensor_new_conv_fort2tensor_wrapper4(fortA,T,order,wrk,iwrk)
+  subroutine tensor_new_conv_fort2tensor_wrapper4(fortA,T,order,buf)
     implicit none
     real(tensor_dp), intent(in) :: fortA(:,:,:,:)
     type(tensor_new), intent(inout) :: T
     integer, intent(in),optional :: order(:)
-    real(tensor_dp),intent(inout),target,optional :: wrk(*)
-    integer(kind=8),intent(in),optional,target:: iwrk
+    type(buffer_spec), intent(inout), optional :: buf
     class(BasicTensor), pointer :: p
     p=>T%p
     select type(p)
     class is (SweetTensor)
-       call tensor_new_conv_fort2T(fortA,p,p%nelms,order=order,wrk=wrk,iwrk=iwrk)
+       call tensor_new_conv_fort2T(fortA,p,p%nelms,order=order,buf=buf)
     end select
   end subroutine tensor_new_conv_fort2tensor_wrapper4
 
   !> \brief put data of a fortan array into an arbitrary array
   !> \author Patrick Ettenhuber
   !> \date late 2012
-  subroutine tensor_new_conv_fort2T(fortA,T,nelms,order,wrk,iwrk)
+  subroutine tensor_new_conv_fort2T(fortA,T,nelms,order,buf)
     implicit none
     !> number of elements to copy from the fortan Tay to the Tay
     integer(kind=8), intent(in) :: nelms
@@ -4266,8 +4255,7 @@ contains
     !> if the Tay should have a different ordering than the fortran Tay,
     ! this can be specified with order
     integer, intent(in),optional :: order(T%mode)
-    real(tensor_dp),intent(inout),target,optional :: wrk(*)
-    integer(kind=8),intent(in),optional,target:: iwrk
+    type(buffer_spec), intent(inout), optional :: buf
     real(tensor_dp) :: tilemem,MemFree
     integer :: i,o(T%mode),fullfortdims(T%mode), gt, td(T%mode), mo
     real(tensor_dp), pointer :: tt(:)
@@ -4294,19 +4282,7 @@ contains
        if(simpleord)then
           call dcopy(int(nelms),fortA,1,T%p,1)
        else
-          select case(T%mode)
-          case(2)
-             call array_reorder_2d(1.0E0_tensor_dp,fortA,fullfortdims(1),fullfortdims(2),&
-                &o,0.0E0_tensor_dp,T%p)
-          case(3)
-             call array_reorder_3d(1.0E0_tensor_dp,fortA,fullfortdims(1),fullfortdims(2),&
-                &fullfortdims(3),o,0.0E0_tensor_dp,T%p)
-          case(4)
-             call array_reorder_4d(1.0E0_tensor_dp,fortA,fullfortdims(1),fullfortdims(2),&
-                &fullfortdims(3),fullfortdims(4),o,0.0E0_tensor_dp,T%p)
-          case default
-             call tensor_status_quit("ERROR(tensor_new_conv_fort2T): mode not implemented",-1)
-          end select
+          call array_reorder(1.0E0_tensor_dp,fortA,fullfortdims,o,0.0E0_tensor_dp,T%p)
        endif
 
 
@@ -4326,7 +4302,7 @@ contains
              call tile_from_fort(1.0E0_tensor_dp,fortA,fullfortdims,mo,0.0E0_tensor_dp,tt,gt,td,o)
           enddo
        else
-          call tensor_scatter(1.0E0_tensor_dp,fortA,0.0E0_tensor_dp,T,nelms,oo=o,wrk=wrk,iwrk=iwrk)
+          call tensor_scatter(1.0E0_tensor_dp,fortA,0.0E0_tensor_dp,T,nelms,order=o,buf=buf)
        endif
 
     class default
@@ -4362,7 +4338,7 @@ contains
   !> \brief put data of an arbitrary array into a basic fortan type array
   !> \author Patrick Ettenhuber
   !> \date October 2015
-  subroutine tensor_new_conv_tensor2fort(T,fort,nelms,order,wrk,iwrk)
+  subroutine tensor_new_conv_tensor2fort(T,fort,nelms,order,buf)
     implicit none
     !> array with the data at the beginning
     class(SweetTensor), intent(inout) :: T
@@ -4373,8 +4349,7 @@ contains
     !> if the fortan array has a different order than the array this specifies
     !the reordering
     integer, intent(in), optional :: order(T%mode)
-    real(tensor_dp),intent(inout),target,optional :: wrk(*)
-    integer(kind=8),intent(in),optional,target:: iwrk
+     type(buffer_spec), intent(inout), optional :: buf
     real(tensor_dp) :: tilemem,MemFree
     integer :: i,o(T%mode),fullfortdims(T%mode)
     logical :: simpleord
@@ -4425,7 +4400,7 @@ contains
     type is (TiledTensor)
        call TiledTensor_cp_data2fort(T,fort,nelms,.false.,order=order)
     type is (TiledDistributedTensor) 
-       call tensor_gather(1.0E0_tensor_dp,T,0.0E0_tensor_dp,fort,nelms,oo=order,wrk=wrk,iwrk=iwrk)
+       call tensor_gather(1.0E0_tensor_dp,T,0.0E0_tensor_dp,fort,nelms,order=order,buf=buf)
     end select
   end subroutine tensor_new_conv_tensor2fort
   !> \brief put data of an arbitrary array into a basic fortan type array
@@ -4575,13 +4550,12 @@ contains
     end select
 
   end subroutine tensor_cp_data_normal
-  subroutine tensor_cp_data_class(f_T,t_T,order,wrk,iwrk)
+  subroutine tensor_cp_data_class(f_T,t_T,order,buf)
     implicit none
     type(tensor_new),intent(inout) :: f_T
     type(tensor_new),intent(inout) :: t_T
     integer, intent(in),optional :: order(:)
-    real(tensor_dp),intent(inout),target,optional :: wrk(*)
-    integer(kind=8),intent(in),optional,target:: iwrk
+    type(buffer_spec), intent(inout), optional :: buf
     class(BasicTensor), pointer :: T1, T2
 
      T1 => f_T%p
@@ -4592,19 +4566,18 @@ contains
         select type(T2)
         class is (SweetTensor)
 
-           call SweetTensor_cp_data(T1,T2,order=order,wrk=wrk,iwrk=iwrk)
+           call SweetTensor_cp_data(T1,T2,order=order,buf=buf)
 
         end select
      end select
 
   end subroutine tensor_cp_data_class
-  subroutine SweetTensor_cp_data(f_T,t_T,order,wrk,iwrk)
+  subroutine SweetTensor_cp_data(f_T,t_T,order,buf)
     implicit none
     class(SweetTensor),intent(inout) :: f_T
     class(SweetTensor),intent(inout) :: t_T
     integer, intent(in),optional :: order(t_T%mode)
-    real(tensor_dp),intent(inout),target,optional :: wrk(*)
-    integer(kind=8),intent(in),optional,target:: iwrk
+     type(buffer_spec), intent(inout), optional :: buf
     integer :: i
     real(tensor_dp) :: tilemem,MemFree
     integer :: o(f_T%mode),ro(f_T%mode)
@@ -4644,7 +4617,7 @@ contains
 
           else
 
-             call tensor_scatter(1.0E0_tensor_dp,f_T%p,0.0E0_tensor_dp,t_T,f_T%nelms,oo=o,wrk=wrk,iwrk=iwrk)
+             call tensor_scatter(1.0E0_tensor_dp,f_T%p,0.0E0_tensor_dp,t_T,f_T%nelms,order=order,buf=buf)
 
           endif
 
@@ -4660,7 +4633,7 @@ contains
        class is (DenseTensor)
 
           !call cp_tileddata2fort(f_T,t_T%elm1,f_T%nelms,.true.,order = o)
-          call tensor_gather(1.0E0_tensor_dp,f_T,0.0E0_tensor_dp,t_T%p,t_T%nelms,oo=o,wrk=wrk,iwrk=iwrk)
+          call tensor_gather(1.0E0_tensor_dp,f_T,0.0E0_tensor_dp,t_T%p,t_T%nelms,order=order,buf=buf)
 
        type is (TiledDistributedTensor)
 

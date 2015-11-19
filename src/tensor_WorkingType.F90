@@ -80,7 +80,7 @@ contains
      implicit none
      !> the tensor to free
      class(tensor_new), intent(in) :: self
-     integer(kind=tensor_long_int) :: dims(tensor_get_mode(self))
+     integer                       :: dims(tensor_get_mode(self))
      dims = BasicTensor_get_dims(self%p,self%get_mode())
   end function tensor_get_dims
   pure function  BasicTensor_get_dims(self,mode) result(dims)
@@ -342,19 +342,18 @@ contains
 
   end function  tensor_get_access_type_p
 
-  function tensor_new_gather(T,pre1,pre2,oo,wrk,iwrk) result(fort)
+  subroutine tensor_new_gather(T,fort,pre1,pre2,order,buf)
      implicit none
-     class(tensor_new), intent(in)             :: T
-     real(tensor_dp)                           :: fort(tensor_get_nelms(T))
-     real(tensor_dp), optional, intent(in)     :: pre1,pre2
-     integer, intent(in), optional             :: oo(:)
-     real(tensor_dp),intent(inout),target,optional :: wrk(*)
-     integer(kind=tensor_long_int),intent(in),optional,target:: iwrk
+     class(tensor_new), intent(in)                :: T
+     real(tensor_dp),   intent(inout)             :: fort(tensor_get_nelms(T))
+     real(tensor_dp),   intent(in),    optional   :: pre1,pre2
+     integer,           intent(in),    optional   :: order(:)
+     type(buffer_spec), intent(inout), optional   :: buf
      class(BasicTensor), pointer :: TD
      real(tensor_dp) :: p1,p2
 
      p1 = 1.0E0_tensor_dp
-     p2 = 1.0E0_tensor_dp
+     p2 = 0.0E0_tensor_dp
 
      if(present(pre1)) p1 = pre1
      if(present(pre2)) p2 = pre2
@@ -363,32 +362,34 @@ contains
 
      select type(TD)
      type is (TiledDistributedTensor)
-        call TiledDistributedTensor_gather(p1,TD,p2,fort,TD%nelms,oo=oo,wrk=wrk,iwrk=iwrk)
+        call TiledDistributedTensor_gather(p1,TD,p2,fort,TD%nelms,order=order,buf=buf)
      class default
         call tensor_status_quit("ERROR(tensor_gather): only for TiledDistributedTensor",-1)
      end select
 
-  end function tensor_new_gather
+  end subroutine tensor_new_gather
 
-  subroutine tensor_new_scatter(T,fort,pre1,pre2,oo,wrk,iwrk)
+  subroutine tensor_new_scatter(T,fort,pre1,pre2,order,buf)
      implicit none
-     class(tensor_new),intent(in)                  :: T
-     real(tensor_dp),intent(in)                    :: fort(*)
-     real(tensor_dp), optional, intent(in)         :: pre1,pre2
-     integer, intent(in), optional                 :: oo(:)
-     real(tensor_dp),intent(inout),target,optional :: wrk(*)
-     integer(kind=tensor_long_int),intent(in),optional,target:: iwrk
+     class(tensor_new), intent(in)                :: T
+     real(tensor_dp),   intent(in)                :: fort(tensor_get_nelms(T))
+     real(tensor_dp),   intent(in),    optional   :: pre1,pre2
+     integer,           intent(in),    optional   :: order(:)
+     type(buffer_spec), intent(inout), optional   :: buf
      class(BasicTensor), pointer :: TD
      real(tensor_dp) :: p1,p2
 
      p1 = 1.0E0_tensor_dp
-     p2 = 1.0E0_tensor_dp
+     p2 = 0.0E0_tensor_dp
+
+     if(present(pre1)) p1 = pre1
+     if(present(pre2)) p2 = pre2
 
      TD => T%p
 
      select type(TD)
      type is (TiledDistributedTensor)
-        call TiledDistributedTensor_scatter(p1,fort,p2,TD,TD%nelms,oo=oo,wrk=wrk,iwrk=iwrk)
+        call TiledDistributedTensor_scatter(p1,fort,p2,TD,TD%nelms,order=order,buf=buf)
      class default
         call tensor_status_quit("ERROR(tensor_gather): only for TiledDistributedTensor",-1)
      end select
@@ -592,7 +593,7 @@ contains
     integer, intent(in)     :: dims(:)
     real(tensor_dp), target :: fort(product(dims))
 
-    call tensor_assoc_p(self%p)
+    call tensor_assoc_p(self%p,fort,dims)
 
   end subroutine  tensor_assoc
   subroutine  tensor_assoc_p(T,fort,dims)

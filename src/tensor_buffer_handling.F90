@@ -17,8 +17,8 @@ private
 
 type :: buffer_spec
    private
-   real(tensor_dp),pointer             :: p(:)   => null()  ! internal alloc
    real(tensor_dp),pointer             :: wrk(:) => null()  ! data
+   real(tensor_dp),pointer             :: p(:)   => null()  ! internal alloc
    integer(kind=tensor_long_int)       :: mem               ! mem in bytes
    integer(kind=tensor_standard_int)   :: gt                ! global ti nr.
    real(tensor_dp),pointer             :: p1(:) => null()      ! associated pointers
@@ -48,9 +48,9 @@ end type global_module_buffer
 !define the buffer
 type(global_module_buffer), save :: gm_buf
 
-integer, parameter :: USE_INPUT_WORK      = 334
-integer, parameter :: USE_GLOBAL_BUFFER   = 335
-integer, parameter :: USE_INTERNAL_ALLOC  = 336
+integer, parameter :: USE_GLOBAL_BUFFER   = 1
+integer, parameter :: USE_INPUT_WORK      = 2
+integer, parameter :: USE_INTERNAL_ALLOC  = 3
 
 contains
 
@@ -83,10 +83,11 @@ subroutine buffer_spec_free(buf)
 
 end subroutine buffer_spec_free
 
-subroutine tensor_buffer_spec_set_buf(buf,sizes,force_alloc,p1,p2,p3,p4,p5,p6,p7)
+subroutine tensor_buffer_spec_set_buf(buf,sizes,outsize,force_alloc,p1,p2,p3,p4,p5,p6,p7)
    implicit none
    class(buffer_spec) :: buf
-   integer(kind=tensor_long_int), intent(in) :: sizes(:)
+   integer(kind=tensor_long_int), intent(in)              :: sizes(:)
+   integer(kind=tensor_long_int), intent(inout), optional :: outsize
    real(tensor_dp), intent(out), pointer, optional :: p1(:),p2(:),p3(:),p4(:),p5(:),p6(:),p7(:)
    logical, intent(in), optional :: force_alloc
    integer :: i,j, use_wrk_space
@@ -94,7 +95,7 @@ subroutine tensor_buffer_spec_set_buf(buf,sizes,force_alloc,p1,p2,p3,p4,p5,p6,p7
    integer(kind=tensor_long_int) :: sze_wrk, sze_mem, sze_bgb
    integer(kind=tensor_long_int) :: beg_wrk, beg_mem, beg_bgb
    integer(kind=tensor_long_int) :: end_wrk, end_mem, end_bgb
-   logical :: split, force
+   logical :: split, force, AsBigAsPoss
 
    buf%nptr = size(sizes)
 
@@ -112,7 +113,10 @@ subroutine tensor_buffer_spec_set_buf(buf,sizes,force_alloc,p1,p2,p3,p4,p5,p6,p7
    sze_mem = -1
 
    force = .false.
-   if( present( force_alloc )) force = force_alloc
+   AsBigAsPoss = .false.
+   if( present( force_alloc )) force       = force_alloc
+   if( present( outsize     )) AsBigAsPoss = .true.
+ 
    
    ! force the internal allocation if none of the options for buffering have
    ! been specified
@@ -139,15 +143,35 @@ subroutine tensor_buffer_spec_set_buf(buf,sizes,force_alloc,p1,p2,p3,p4,p5,p6,p7
 
    ! check which of the possibilities to use
    split     = .true.
-   if( sze_bgb >= sum(sizes) )then
-      use_wrk_space = USE_GLOBAL_BUFFER
-      split     = .false.
-   else if( sze_wrk >= sum(sizes) )then
-      use_wrk_space = USE_INPUT_WORK
-      split     = .false.
-   else if( sze_mem >= sum(sizes) )then
-      use_wrk_space = USE_INTERNAL_ALLOC
-      split     = .false.
+   if( AsBigAsPoss )then
+
+      if( buf%nptr > 1) call tensor_status_quit("ERROR(tensor_buffer_spec_set_buf): outsize only allowed with one argument",44)
+      split = .false.
+      
+      select case( maxloc([sze_bgb,sze_wrk,sze_mem],1) )
+      case( USE_GLOBAL_BUFFER )
+         use_wrk_space = USE_GLOBAL_BUFFER
+         if(present(outsize)) outsize = sze_bgb
+      case( USE_INPUT_WORK )
+         use_wrk_space = USE_INPUT_WORK
+         if(present(outsize)) outsize = sze_wrk
+      case( USE_INTERNAL_ALLOC )
+         use_wrk_space = USE_INTERNAL_ALLOC
+         if(present(outsize)) outsize = sze_mem
+      end select
+
+   else
+      if( sze_bgb >= sum(sizes) )then
+         use_wrk_space = USE_GLOBAL_BUFFER
+         split     = .false.
+      else if( sze_wrk >= sum(sizes) )then
+         use_wrk_space = USE_INPUT_WORK
+         split     = .false.
+         if(present(outsize)) outsize = sze_wrk
+      else if( sze_mem >= sum(sizes) )then
+         use_wrk_space = USE_INTERNAL_ALLOC
+         split     = .false.
+      endif
    endif
 
    buf%allocd   = .false.
