@@ -9,7 +9,7 @@ wrk=$1
 #
 if [ ! -d $bname ]   
 then
-   ./setup.py --fc=pgf90 --omp --type=debug --cmake-options="-DBUILDNAME=$bname" $bname
+   ./setup --fc=pgf90 --omp --type=debug --cmake-options="-DBUILDNAME=$bname" $bname
 fi
 #
 cd $bname
