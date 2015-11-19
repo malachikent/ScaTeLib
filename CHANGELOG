@@ -1,2 +1,3 @@
  - Switching from one combined type to a hierarchical class of tensors
  - Testing Framework
+ - Added a symbolic interface for the tensor contractions

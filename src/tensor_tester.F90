@@ -657,7 +657,8 @@ module tensor_tester_module
         !hand side of the contraction string and then find the necessary ordering
         !pattern to match the left hand side
         order = [2,1,3]
-        call tensor_contract(1.0D0,al,bl,[2,3],[3,2],2,0.0D0,c,order)
+        !call tensor_contract(1.0D0,al,bl,[2,3],[3,2],2,0.0D0,c,order)
+        call tensor_contract_symbolic(c,"foo(fim) = beta*foo(fim) + alpha * A(i,j,foo) * B(f,foo,j,m)",al,bl,alpha=1.0D0,beta=0.0D0)
 
         print *,"LOCAL: get the norm of the result tensor", my_mem_counter
         call print_norm(c,"NORM(c):",print_=.true.)
@@ -793,8 +794,9 @@ module tensor_tester_module
 
         call print_norm(c,"NORM(c)",print_=(rank==0))
         call print_norm(c,norm_test)
-        if( rank == 0 ) success = success .and. (abs(norm_test-norm_ref)/norm_ref<1.0D-12)
-        print *,'succ',abs(norm_test-norm_ref)/norm_ref
+        if( rank == 0 )then
+           success = success .and. (abs(norm_test-norm_ref)/norm_ref<1.0D-12)
+        endif
 
         !Now we free all the pdm tensors
         call tensor_free(a)

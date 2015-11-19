@@ -2,12 +2,12 @@ bname=$(basename "$0")
 bname=${bname/.bash/}
 ##########
 wrk=$1
-lib=tensor_lib_$bname
+lib=ScaTeLib_$bname
 #
 if [ ! -d $wrk/$lib ]
 then
    cd $wrk
-   git clone git@gitlab.com:pett/tensor_lib.git $lib
+   git clone git@gitlab.com:pett/ScaTeLib.git $lib
 fi
 #
 cd $wrk/$lib
