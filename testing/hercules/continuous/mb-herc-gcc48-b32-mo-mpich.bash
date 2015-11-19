@@ -16,7 +16,7 @@ fi
 cd $wrk/$lib
 if [ ! -d $wrk/$lib/$bname ]   
 then
-   ./setup.py --fc=mpif90 --omp --cmake-options="-DBUILDNAME=$bname" $bname
+   ./setup --fc=mpif90 --omp --cmake-options="-DBUILDNAME=$bname" $bname
 fi
 cd $bname
 ctest -D Continuous

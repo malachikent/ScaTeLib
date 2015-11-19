@@ -1664,11 +1664,11 @@ contains
 
      ! get the index strings
      call tensor_alloc_mem(left1_order,  maxcharlenC*C%mode)
-     call get_internal_order(spec(lfree_par(1)+1:rfree_par(1)-1),left1_order, maxcharlenC, C%mode)
+     call get_internal_order(spec(lfree_par(1)+1:rfree_par(1)-1),left1_order, maxcharlenC, int(C%mode))
      ! check whether the orders of C coincide
      if( nfree == 2 )then
         call tensor_alloc_mem(left2_order,  maxcharlenC*C%mode)
-        call get_internal_order(spec(lfree_par(2)+1:rfree_par(2)-1),left2_order, maxcharlenC, C%mode)
+        call get_internal_order(spec(lfree_par(2)+1:rfree_par(2)-1),left2_order, maxcharlenC, int(C%mode))
         write(cstr,*)left1_order
         write(dstr,*)left2_order
         if( trim(cstr) /= trim(dstr) )then
@@ -1741,8 +1741,8 @@ contains
      call tensor_alloc_mem(right1_order,maxcharlenA*A%mode)
      call tensor_alloc_mem(right2_order,maxcharlenB*B%mode)
 
-     call get_internal_order(spec(lcontr_par(1)+1:rcontr_par(1)-1),right1_order, maxcharlenA, A%mode)
-     call get_internal_order(spec(lcontr_par(2)+1:rcontr_par(2)-1),right2_order, maxcharlenB, B%mode)
+     call get_internal_order(spec(lcontr_par(1)+1:rcontr_par(1)-1),right1_order, maxcharlenA, int(A%mode))
+     call get_internal_order(spec(lcontr_par(2)+1:rcontr_par(2)-1),right2_order, maxcharlenB, int(B%mode))
 
      ! Find scaling factor for A*B
      pre1 = 1.0E0_tensor_dp
