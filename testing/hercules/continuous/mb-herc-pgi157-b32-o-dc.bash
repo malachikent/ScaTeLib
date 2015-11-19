@@ -17,7 +17,7 @@ cd $wrk/$lib
 
 if [ ! -d $wrk/$lib/$bname ]
 then
-   ./setup.py --fc=pgf90 --omp --type=debug --cmake-options="-DBUILDNAME=$bname" $bname
+   ./setup --fc=pgf90 --omp --type=debug --cmake-options="-DBUILDNAME=$bname" $bname
 fi
 cd $bname
 ctest -D Continuous
