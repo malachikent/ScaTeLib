@@ -28,7 +28,7 @@ module tensor_DenseTensor_type_module
      !procedure :: set_data => DenseTensor_set_data
      !procedure :: get_data => DenseTensor_get_data
      procedure :: DenseTensorInit => DenseTensor_init_all
-     procedure :: free => DenseTensor_free_all
+     !procedure :: free => DenseTensor_free_all
   end type DenseTensor
 
   ! The DenseTensor1D type:

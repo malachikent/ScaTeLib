@@ -35,7 +35,7 @@
         !procedure :: set_data => TiledTensor_set_data
 
         procedure :: TiledTensorInit => TiledTensor_init_all
-        procedure :: free => TiledTensor_free_all
+        !procedure :: free => TiledTensor_free_all
 
         procedure :: print_tiles => TiledTensor_print_local_tiles
      end type TiledTensor
@@ -485,6 +485,19 @@
         call TiledTensor_init_all(self,dims,mode,tdim=tdim,bg=bg,force_offset=fo)
 
      end subroutine TiledDistributedTensor_init_all
+
+     subroutine TiledReplicatedTensor_free_all(self)
+        implicit none
+        class(TiledReplicatedTensor) :: self
+
+        call TiledTensor_free_all(self)
+
+        call self%mpi%free()
+
+        deallocate(self%mpi)
+        self%mpi=> null()
+
+     end subroutine TiledReplicatedTensor_free_all
 
      subroutine TiledDistributedTensor_free_all(self)
         implicit none

@@ -88,7 +88,7 @@ contains
      integer, parameter :: JOB_BDENSE = JOB_HMUL_PAR_BDENSE
      include "tensor_blas1_pre.inc"
 
-        !$omp parallel do default(none) private(i) shared(wA,wB,pre1)
+        !$omp parallel do default(none) private(i) shared(nelmsTA,wA,wB,pre1)
         do i = 1,nelmsTA
            wA(i) = pre1*wA(i)*wB(i)
         enddo

@@ -9291,12 +9291,49 @@ module lspdm_tensor_operations_module
         
     if(call_slaves(T,ignore=.true.)) call pdm_tensor_sync(JOB_FREE_TENSOR_PDM,T)
 
-    call T%free()
+    ! This is a workaround for the pgi compiler, otherwise we would just call T%free()
+    call tensor_free_all(T)
 
     deallocate(T)
     T => null()
 
   end subroutine tensor_free_tf_p
+
+  subroutine tensor_free_all(T)
+    implicit none
+    !> the tensor to free
+    class(BasicTensor), pointer, intent(inout) :: T
+
+    ! each type should be implemented individually
+    select type(T)
+    type is(DenseTensor1D)
+       call DenseTensor_free_all(T)
+    type is(DenseTensor2D)
+       call DenseTensor_free_all(T)
+    type is(DenseTensor3D)
+       call DenseTensor_free_all(T)
+    type is(DenseTensor4D)
+       call DenseTensor_free_all(T)
+    type is(DenseTensor5D)
+       call DenseTensor_free_all(T)
+    type is(DenseTensor6D)
+       call DenseTensor_free_all(T)
+    type is(DenseTensor7D)
+       call DenseTensor_free_all(T)
+    type is(DenseTensorND)
+       call DenseTensor_free_all(T)
+    type is(DenseReplicatedTensor)
+       call DenseTensor_free_all(T)
+    type is(TiledTensor)
+       call TiledTensor_free_all(T)
+    type is(TiledReplicatedTensor)
+       call TiledReplicatedTensor_free_all(T)
+    type is(TiledDistributedTensor)
+       call TiledDistributedTensor_free_all(T)
+    class default
+       call tensor_status_quit("ERROR(tensor_free_all): type not implemented",84)
+    end select
+  end subroutine tensor_free_all
 
   function call_slaves(T,ignore) result(cs)
      implicit none
