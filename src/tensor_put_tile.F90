@@ -1,5 +1,5 @@
 !@file: this file contains the interfaces necessary for putting the tiles
-module tensor_get_tile_module
+module tensor_put_tile_module
   use,intrinsic :: iso_c_binding,only:c_f_pointer,c_loc
 
   use get_idx_mod
@@ -29,12 +29,14 @@ module tensor_get_tile_module
                      &tensor_putt48_c,&
                      &tensor_putt84_c,&
                      &tensor_putt88_c,&
-                     &tensor_puttile_modeidx_c, &
-                     &tensor_new_puttile_modeidx_c,&
-                     &tensor_new_puttile_combidx_c
+                     &tensor_puttile_modeidx_c
   end interface tensor_put_tile
 
-   contains
+  real(tensor_dp), save :: time_pdm_put          = 0.0E0_tensor_dp
+  integer(kind=tensor_long_int), save :: bytes_transferred_put = 0
+  integer(kind=tensor_long_int), save :: nmsg_put = 0
+
+  contains
 
   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   !!!!!!!                   PUT TILES
@@ -109,40 +111,6 @@ module tensor_get_tile_module
      n  = nelms
      call tensor_puttile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
   end subroutine tensor_putt44_t
-  subroutine tensor_new_puttile_modeidx_c(T,modidx,fort,nelms,flush_it,req)
-     implicit none
-     class(tensor_new),intent(in) :: T
-     integer,intent(in) :: modidx(:),nelms
-     real(tensor_dp),intent(inout) :: fort(nelms)
-     logical, optional, intent(in) :: flush_it
-     integer(kind=tensor_mpi_kind), intent(inout), optional :: req
-     integer(kind=tensor_long_int) :: gt
-     integer(kind=tensor_long_int) :: n
-     type(BasicTensor), pointer :: Tp
-     Tp => T%p
-     select type(Tp)
-     type is (TiledDistributedTensor)
-        call tensor_puttile_modeidx_c(Tp,modidx,fort,nelms,flush_it=flush_it,req=req)
-     end select
-  end subroutine tensor_new_puttile_modeidx_c
-  subroutine tensor_new_puttile_combidx_c(T,cidx,fort,nelms,flush_it,req)
-     implicit none
-     class(tensor_new),intent(in) ::T
-     integer,intent(in) :: cidx, nelms
-     real(tensor_dp),intent(inout) :: fort(nelms)
-     logical, optional, intent(in) :: flush_it
-     integer(kind=tensor_mpi_kind),intent(inout),optional :: req
-     logical :: ls
-     integer(kind=tensor_long_int) :: cidx8, nelms8
-     type(BasicTensor), pointer :: Tp
-     Tp => T%p
-     select type(Tp)
-     type is (TiledDistributedTensor)
-        cidx8  = cidx
-        nelms8 = nelms
-        call tensor_putt88_c(Tp,cidx8,fort,nelms8,flush_it=flush_it,req=req)
-     end select
-  end subroutine tensor_new_puttile_combidx_c
   subroutine tensor_puttile_modeidx_c(T,modidx,fort,nelms,flush_it,req)
      implicit none
      type(TiledDistributedTensor),intent(in) :: T
@@ -152,7 +120,6 @@ module tensor_get_tile_module
      integer(kind=tensor_mpi_kind), intent(inout), optional :: req
      integer(kind=tensor_long_int) :: gt
      integer(kind=tensor_long_int) :: n
-
      gt= get_cidx(modidx,T%ntpm,T%mode)
      n = nelms
      call TiledDistributedTensor_puttile_combidx(T,gt,fort,n,flush_it=flush_it,req=req)
@@ -324,4 +291,4 @@ module tensor_get_tile_module
 #endif
 #endif
   end subroutine TiledDistributedTensor_puttile_combidx
-end module tensor_get_tile_module
+end module tensor_put_tile_module

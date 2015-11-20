@@ -4398,7 +4398,7 @@ contains
        endif
 
     type is (TiledTensor)
-       call TiledTensor_cp_data2fort(T,fort,nelms,.false.,order=order)
+       call TiledTensor_cp_data2fort(T,fort,nelms,order=order)
     type is (TiledDistributedTensor) 
        call tensor_gather(1.0E0_tensor_dp,T,0.0E0_tensor_dp,fort,nelms,order=order,buf=buf)
     end select

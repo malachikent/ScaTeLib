@@ -9,6 +9,10 @@ use tensor_DenseTensor_type_module
 use lspdm_tensor_operations_module
 use tensor_blas1_like_module
 
+use tensor_get_tile_module
+use tensor_put_tile_module
+use tensor_acc_tile_module
+
 type, extends(BasicWorkingTypeTensor) :: tensor_new
    contains
    procedure :: get_nelms               => tensor_get_nelms
@@ -860,5 +864,112 @@ contains
         residence = rank
      end select
   end function tensor_new_get_residence_of_tile_p
+  subroutine tensor_new_acctile_modeidx_c(T,modidx,fort,nelms,flush_it,req)
+     implicit none
+     !> input array for which a tile should be accumulated
+     class(tensor_new),intent(in) :: T
+     !> input, the index of the tile in modular form and the number of elements
+     integer,intent(in)  :: modidx(:),nelms
+     !> input the fortan array which should be transferred to the tile
+     real(tensor_dp),intent(inout) :: fort(nelms)
+     logical, optional, intent(in) :: flush_it
+     integer(kind=tensor_mpi_kind),intent(inout), optional :: req
+     integer(kind=tensor_long_int) :: gt
+     integer(kind=tensor_long_int) :: n
+     class(BasicTensor), pointer :: Tp
+     Tp => T%p
+     select type(Tp)
+     type is (TiledDistributedTensor)
+        call tensor_acctile_modeidx_c(Tp,modidx,fort,nelms,flush_it=flush_it,req=req)
+     end select
+  end subroutine tensor_new_acctile_modeidx_c
+  subroutine tensor_new_acctile_combidx_c(T,cidx,fort,nelms,flush_it,req)
+     implicit none
+     !> input array for which a tile should be accumulated
+     class(tensor_new),intent(in) :: T
+     !> input, the index of the tile in modular form and the number of elements
+     integer,intent(in)  :: cidx,nelms
+     !> input the fortan array which should be transferred to the tile
+     real(tensor_dp),intent(inout) :: fort(nelms)
+     logical, optional, intent(in) :: flush_it
+     integer(kind=tensor_mpi_kind),intent(inout), optional :: req
+     integer(kind=tensor_long_int) :: cidx8, nelms8
+     class(BasicTensor), pointer :: Tp
+     Tp => T%p
+     select type(Tp)
+     type is (TiledDistributedTensor)
+        cidx8  = cidx
+        nelms8 = nelms
+        call tensor_acct88_c(Tp,cidx8,fort,nelms8,flush_it=flush_it,req=req)
+     end select
+  end subroutine tensor_new_acctile_combidx_c
+  subroutine tensor_new_gettile_modeidx_c(T,modidx,fort,nelms,flush_it,req)
+     implicit none
+     class(tensor_new),intent(in) ::T
+     integer,intent(in) :: modidx(:),nelms
+     real(tensor_dp),intent(inout) :: fort(nelms)
+     logical, optional, intent(in) :: flush_it
+     integer(kind=tensor_mpi_kind),intent(inout),optional :: req
+     logical :: ls
+     integer(kind=tensor_long_int) :: cidx
+     class(BasicTensor), pointer :: Tp
+     Tp => T%p
+     select type(Tp)
+     type is (TiledDistributedTensor)
+        call tensor_gettile_modeidx_c(Tp,modidx,fort,nelms,flush_it=flush_it,req=req)
+     end select
+  end subroutine tensor_new_gettile_modeidx_c
+  subroutine tensor_new_gettile_combidx_c(T,cidx,fort,nelms,flush_it,req)
+     implicit none
+     class(tensor_new),intent(in) ::T
+     integer,intent(in) :: cidx, nelms
+     real(tensor_dp),intent(inout) :: fort(nelms)
+     logical, optional, intent(in) :: flush_it
+     integer(kind=tensor_mpi_kind),intent(inout),optional :: req
+     logical :: ls
+     integer(kind=tensor_long_int) :: cidx8, nelms8
+     class(BasicTensor), pointer :: Tp
+     Tp => T%p
+     select type(Tp)
+     type is (TiledDistributedTensor)
+        cidx8  = cidx
+        nelms8 = nelms
+        call tensor_gett88_c(Tp,cidx8,fort,nelms8,flush_it=flush_it,req=req)
+     end select
+  end subroutine tensor_new_gettile_combidx_c
+  subroutine tensor_new_puttile_modeidx_c(T,modidx,fort,nelms,flush_it,req)
+     implicit none
+     class(tensor_new),intent(in) :: T
+     integer,intent(in) :: modidx(:),nelms
+     real(tensor_dp),intent(inout) :: fort(nelms)
+     logical, optional, intent(in) :: flush_it
+     integer(kind=tensor_mpi_kind), intent(inout), optional :: req
+     integer(kind=tensor_long_int) :: gt
+     integer(kind=tensor_long_int) :: n
+     class(BasicTensor), pointer :: Tp
+     Tp => T%p
+     select type(Tp)
+     type is (TiledDistributedTensor)
+        call tensor_puttile_modeidx_c(Tp,modidx,fort,nelms,flush_it=flush_it,req=req)
+     end select
+  end subroutine tensor_new_puttile_modeidx_c
+  subroutine tensor_new_puttile_combidx_c(T,cidx,fort,nelms,flush_it,req)
+     implicit none
+     class(tensor_new),intent(in) ::T
+     integer,intent(in) :: cidx, nelms
+     real(tensor_dp),intent(inout) :: fort(nelms)
+     logical, optional, intent(in) :: flush_it
+     integer(kind=tensor_mpi_kind),intent(inout),optional :: req
+     logical :: ls
+     integer(kind=tensor_long_int) :: cidx8, nelms8
+     class(BasicTensor), pointer :: Tp
+     Tp => T%p
+     select type(Tp)
+     type is (TiledDistributedTensor)
+        cidx8  = cidx
+        nelms8 = nelms
+        call tensor_putt88_c(Tp,cidx8,fort,nelms8,flush_it=flush_it,req=req)
+     end select
+  end subroutine tensor_new_puttile_combidx_c
 #endif
 end module tensor_WorkingType_module

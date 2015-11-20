@@ -29,12 +29,14 @@ module tensor_get_tile_module
                      &tensor_gett48_c,&
                      &tensor_gett84_c,&
                      &tensor_gett88_c,&
-                     &tensor_gettile_modeidx_c,&
-                     &tensor_new_gettile_modeidx_c,&
-                     &tensor_new_gettile_combidx_c
+                     &tensor_gettile_modeidx_c
    end interface tensor_get_tile
 
-   contains
+  real(tensor_dp), save :: time_pdm_get          = 0.0E0_tensor_dp
+  integer(kind=tensor_long_int), save :: bytes_transferred_get = 0
+  integer(kind=tensor_long_int), save :: nmsg_get = 0
+
+  contains
 
    !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
    !!!!!!!                   GET TILES
@@ -96,40 +98,6 @@ module tensor_get_tile_module
          call tensor_gettile_combidx(arr,int(globtilenr,kind=tensor_long_int),&
                &fort,int(nelms,kind=tensor_long_int),flush_it=flush_it,req=req)
    end subroutine tensor_gett44_t
-   subroutine tensor_new_gettile_modeidx_c(T,modidx,fort,nelms,flush_it,req)
-         implicit none
-         class(tensor_new),intent(in) ::T
-         integer,intent(in) :: modidx(:),nelms
-         real(tensor_dp),intent(inout) :: fort(nelms)
-         logical, optional, intent(in) :: flush_it
-         integer(kind=tensor_mpi_kind),intent(inout),optional :: req
-         logical :: ls
-         integer(kind=tensor_long_int) :: cidx
-         type(BasicTensor), pointer :: Tp
-         Tp => T%p
-         select type(Tp)
-         type is (TiledDistributedTensor)
-            call tensor_gettile_modeidx_c(Tp,modidx,fort,nelms,flush_it=flush_it,req=req)
-         end select
-   end subroutine tensor_new_gettile_modeidx_c
-   subroutine tensor_new_gettile_combidx_c(T,cidx,fort,nelms,flush_it,req)
-         implicit none
-         class(tensor_new),intent(in) ::T
-         integer,intent(in) :: cidx, nelms
-         real(tensor_dp),intent(inout) :: fort(nelms)
-         logical, optional, intent(in) :: flush_it
-         integer(kind=tensor_mpi_kind),intent(inout),optional :: req
-         logical :: ls
-         integer(kind=tensor_long_int) :: cidx8, nelms8
-         type(BasicTensor), pointer :: Tp
-         Tp => T%p
-         select type(Tp)
-         type is (TiledDistributedTensor)
-            cidx8  = cidx
-            nelms8 = nelms
-            call tensor_gett88_c(Tp,cidx8,fort,nelms8,flush_it=flush_it,req=req)
-         end select
-   end subroutine tensor_new_gettile_combidx_c
    subroutine tensor_gettile_modeidx_c(T,modidx,fort,nelms,flush_it,req)
          implicit none
          type(TiledDistributedTensor),intent(in) ::T
@@ -153,7 +121,7 @@ module tensor_get_tile_module
          call TiledDistributedTensor_gettile_combidx(T,int(globtilenr,kind=tensor_long_int),&
                &fort,int(nelms,kind=tensor_long_int),flush_it=flush_it,req=req)
    end subroutine tensor_gett88_c
-   subroutine tensor_gett48_c_c(T,globtilenr,fort,nelms,flush_it,req)
+   subroutine tensor_gett48_c(T,globtilenr,fort,nelms,flush_it,req)
          implicit none
          type(TiledDistributedTensor),intent(in) :: T
          integer(kind=tensor_standard_int),intent(in) :: globtilenr
@@ -163,8 +131,8 @@ module tensor_get_tile_module
          integer(kind=tensor_mpi_kind),intent(inout),optional :: req
          call TiledDistributedTensor_gettile_combidx(T,int(globtilenr,kind=tensor_long_int),&
                &fort,int(nelms,kind=tensor_long_int),flush_it=flush_it,req=req)
-   end subroutine tensor_gett48_c_c
-   subroutine tensor_gett84(T,globtilenr,fort,nelms,flush_it,req)
+   end subroutine tensor_gett48_c
+   subroutine tensor_gett84_c(T,globtilenr,fort,nelms,flush_it,req)
          implicit none
          type(TiledDistributedTensor),intent(in) :: T
          integer(kind=tensor_long_int),intent(in) :: globtilenr
@@ -174,7 +142,7 @@ module tensor_get_tile_module
          integer(kind=tensor_mpi_kind),intent(inout),optional :: req
          call TiledDistributedTensor_gettile_combidx(T,int(globtilenr,kind=tensor_long_int),&
                &fort,int(nelms,kind=tensor_long_int),flush_it=flush_it,req=req)
-   end subroutine tensor_gett84
+   end subroutine tensor_gett84_c
    subroutine tensor_gett44_c(T,globtilenr,fort,nelms,flush_it,req)
          implicit none
          type(TiledDistributedTensor),intent(in) :: T

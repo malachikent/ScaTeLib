@@ -64,16 +64,26 @@ module lspdm_tensor_operations_module
 
 #ifdef COMPILER_UNDERSTANDS_FORTRAN_2003
   abstract interface
-     subroutine put_acc_tile(arr,globtilenr,fort,nelms,flush_it,req)
-        import tensor_long_int, tensor_dp, tensor_mpi_kind
+     subroutine put_acc_tile_t(arr,globtilenr,fort,nelms,flush_it,req)
+        import tensor,tensor_long_int, tensor_dp, tensor_mpi_kind
         implicit none
-        class(*),intent(in) :: arr
+        type(tensor),intent(in) :: arr
         integer(kind=tensor_long_int),intent(in) :: globtilenr
         integer(kind=tensor_long_int),intent(in) :: nelms
         real(tensor_dp),intent(inout) :: fort(nelms)
         logical, optional, intent(in) :: flush_it
         integer(kind=tensor_mpi_kind),intent(inout), optional :: req
-     end subroutine put_acc_tile
+     end subroutine put_acc_tile_t
+     subroutine put_acc_tile_c(arr,globtilenr,fort,nelms,flush_it,req)
+        import TiledDistributedTensor,tensor_long_int, tensor_dp, tensor_mpi_kind
+        implicit none
+        type(TiledDistributedTensor),intent(in) :: arr
+        integer(kind=tensor_long_int),intent(in) :: globtilenr
+        integer(kind=tensor_long_int),intent(in) :: nelms
+        real(tensor_dp),intent(inout) :: fort(nelms)
+        logical, optional, intent(in) :: flush_it
+        integer(kind=tensor_mpi_kind),intent(inout), optional :: req
+     end subroutine put_acc_tile_c
   end interface
 #endif
 
@@ -90,24 +100,6 @@ module lspdm_tensor_operations_module
      procedure :: find       => tensor_async_buf_find_tile_pos_in_buf
      procedure :: tile_here  => tensor_async_buf_make_sure_tile_is_here
   end type tensor_async_buffer
-
-  !> timing and measuring variables
-  real(tensor_dp), save :: time_pdm_acc          = 0.0E0_tensor_dp
-  integer(kind=tensor_long_int), save :: bytes_transferred_acc = 0
-  integer(kind=tensor_long_int), save :: nmsg_acc = 0
-  real(tensor_dp), save :: time_pdm_put          = 0.0E0_tensor_dp
-  integer(kind=tensor_long_int), save :: bytes_transferred_put = 0
-  integer(kind=tensor_long_int), save :: nmsg_put = 0
-  real(tensor_dp), save :: time_pdm_get          = 0.0E0_tensor_dp
-  integer(kind=tensor_long_int), save :: bytes_transferred_get = 0
-  integer(kind=tensor_long_int), save :: nmsg_get = 0
-
-#ifdef VAR_MPI
-#ifdef COMPILER_UNDERSTANDS_FORTRAN_2003
-  procedure(put_acc_tile),pointer :: acc_tlong1
-  procedure(put_acc_tile),pointer :: put_tlong1 
-#endif
-#endif
 
   interface pdm_tensor_sync
      module procedure pdm_tensor_sync_old,&
@@ -5722,12 +5714,11 @@ module lspdm_tensor_operations_module
      endif
   end subroutine cp_tileddata2fort
 
-  subroutine TiledTensor_cp_data2fort(arr,fort,nelms,pdm,order)
+  subroutine TiledTensor_cp_data2fort(arr,fort,nelms,order)
      implicit none
-     type(TiledTensor),intent(in) :: arr
+     class(TiledTensor),intent(in) :: arr
      integer(kind=tensor_long_int), intent(in) :: nelms
      real(tensor_dp),intent(inout) :: fort(nelms)
-     logical, intent(in) :: pdm
      integer, intent(in), optional :: order(arr%mode)
      integer :: i,j,k,minimode(arr%mode),o(arr%mode), mode
      integer :: glbmodeidx(arr%mode),glbidx,nelintile,tdim(arr%mode),fullfortdim(arr%mode)
@@ -5739,9 +5730,10 @@ module lspdm_tensor_operations_module
 
      if(nelms/=arr%nelms)call tensor_status_quit("ERROR(cp_tileddate2fort):array&
         &dimensions are not the same",lspdm_stdout)
-     if(pdm)then
+     select type(arr)
+     type is (TiledDistributedTensor)
         call tensor_alloc_mem(tmp,arr%tsize)
-     endif
+     end select
      do i=1,arr%mode
         o(i)=i
      enddo
@@ -5752,23 +5744,26 @@ module lspdm_tensor_operations_module
      enddo
 
      do i=1,arr%ntiles
+
         nelintile = get_Tsize_c(i,int(arr%dims),int(arr%tdim),int(arr%mode))
 
-        if(pdm)then
-#ifdef VAR_MPI
+        select type(arr)
+        type is (TiledDistributedTensor)
            call tensor_get_tile(arr,int(i,kind=tensor_standard_int),tmp,nelintile)
-#endif
-        else
+        class default
            tmp => arr%ti(i)%t
-        endif
+        end select
+
         call tile_in_fort(1.0E0_tensor_dp,tmp,i,tdim,0.0E0_tensor_dp,fort,fullfortdim,mode,o)
      enddo
 
-     if(pdm)then
+     select type(arr)
+     type is (TiledDistributedTensor)
         call tensor_free_mem(tmp)
-     else
+     class default
         nullify(tmp)
-     endif
+     end select
+
   end subroutine TiledTensor_cp_data2fort
 
 
@@ -5800,16 +5795,13 @@ module lspdm_tensor_operations_module
      integer(kind=tensor_mpi_kind), parameter :: root = 0
      integer(kind=tensor_mpi_kind) :: nnod
      integer(kind=tensor_mpi_kind) :: me
-     procedure(put_acc_tile), pointer :: put_acc => null()
+     procedure(put_acc_tile_t), pointer :: put_acc => null()
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase(PHASE_WORK)
 #endif
 
      call tensor_get_rank(me)
      call tensor_get_size(nnod)
-
-     acc_tlong1 => tensor_acct88
-     put_tlong1 => tensor_putt88
 
      mode = arr%mode
      tdim = arr%tdim
@@ -5825,8 +5817,8 @@ module lspdm_tensor_operations_module
            & wrongly, plese check your results"
      endif
 
-     if(pre2==0.0E0_tensor_dp) put_acc => tensor_putt88
-     if(pre2/=0.0E0_tensor_dp) put_acc => tensor_acct88
+     if(pre2==0.0E0_tensor_dp) put_acc => tensor_putt88_t
+     if(pre2/=0.0E0_tensor_dp) put_acc => tensor_acct88_t
 
      if(pre2/=0.0E0_tensor_dp.and.pre2/=1.0E0_tensor_dp)then
         call tensor_scale_td(arr,pre2)
@@ -5988,16 +5980,13 @@ module lspdm_tensor_operations_module
      integer(kind=tensor_mpi_kind) :: nnod
      integer(kind=tensor_mpi_kind) :: me
      type(buffer_spec) :: buf_
-     procedure(put_acc_tile), pointer :: put_acc => null()
+     procedure(put_acc_tile_c), pointer :: put_acc => null()
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase(PHASE_WORK)
 #endif
 
      call tensor_get_rank(me)
      call tensor_get_size(nnod)
-
-     acc_tlong1 => tensor_acct88
-     put_tlong1 => tensor_putt88
 
      mode = T%mode
      tdim = T%tdim
@@ -6013,8 +6002,8 @@ module lspdm_tensor_operations_module
            & wrongly, plese check your results"
      endif
 
-     if(pre2==0.0E0_tensor_dp) put_acc => tensor_putt88
-     if(pre2/=0.0E0_tensor_dp) put_acc => tensor_acct88
+     if(pre2==0.0E0_tensor_dp) put_acc => tensor_putt88_c
+     if(pre2/=0.0E0_tensor_dp) put_acc => tensor_acct88_c
 
      if(pre2/=0.0E0_tensor_dp.and.pre2/=1.0E0_tensor_dp)then
         call TiledDistributedTensor_scale(T,pre2)

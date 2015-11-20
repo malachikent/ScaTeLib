@@ -491,7 +491,7 @@ subroutine pdm_tensor_slave_tens_class()
       end select
 
       call tensor_free_mem(intarr1)
-      call B%free()
+      call tensor_free_all(B)
 
       A=>null()
       B=>null()
@@ -547,7 +547,7 @@ subroutine pdm_tensor_slave_tens_class()
       end select
 
       call tensor_free_mem(intarr1)
-      call B%free()
+      call tensor_free_all(B)
 
       A=>null()
       B=>null()
@@ -603,7 +603,7 @@ subroutine pdm_tensor_slave_tens_class()
       end select
 
       call tensor_free_mem(intarr1)
-      call B%free()
+      call tensor_free_all(B)
 
       A=>null()
       B=>null()

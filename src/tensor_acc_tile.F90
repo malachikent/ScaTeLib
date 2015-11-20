@@ -1,5 +1,5 @@
 !@file: this file contains the interfaces necessary for accumulating the tiles
-module tensor_get_tile_module
+module tensor_acc_tile_module
   use,intrinsic :: iso_c_binding,only:c_f_pointer,c_loc
 
   use get_idx_mod
@@ -29,13 +29,14 @@ module tensor_get_tile_module
                      &tensor_acct48_c,&
                      &tensor_acct84_c,&
                      &tensor_acct88_c,&
-                     &tensor_acctile_modeidx_c,&
-                     &tensor_new_acctile_modeidx_c,&
-                     &tensor_new_acctile_combidx_c
+                     &tensor_acctile_modeidx_c
   end interface tensor_acc_tile
 
+  real(tensor_dp), save :: time_pdm_acc          = 0.0E0_tensor_dp
+  integer(kind=tensor_long_int), save :: bytes_transferred_acc = 0
+  integer(kind=tensor_long_int), save :: nmsg_acc = 0
 
-   contains
+  contains
 
 
   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -116,47 +117,6 @@ module tensor_get_tile_module
      n  = nelms
      call tensor_accumulate_tile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
   end subroutine tensor_acct88_t
-  subroutine tensor_new_acctile_modeidx_c(T,modidx,fort,nelms,flush_it,req)
-     implicit none
-     !> input array for which a tile should be accumulated
-     class(tensor_new),intent(in) :: T
-     !> input, the index of the tile in modular form and the number of elements
-     integer,intent(in)  :: modidx(:),nelms
-     !> input the fortan array which should be transferred to the tile
-     real(tensor_dp),intent(inout) :: fort(nelms)
-     logical, optional, intent(in) :: flush_it
-     integer(kind=tensor_mpi_kind),intent(inout), optional :: req
-     integer(kind=tensor_long_int) :: gt
-     integer(kind=tensor_long_int) :: n
-     type(BasicTensor), pointer :: Tp
-     Tp => T%p
-     select type(Tp)
-     type is (TiledDistributedTensor)
-        call tensor_acctile_modeidx_c(Tp,modidx,fort,nelms,flush_it=flush_it,req=req)
-     end select
-  end subroutine tensor_new_acctile_modeidx_c
-  subroutine tensor_new_acctile_combidx_c(T,cidx,fort,nelms,flush_it,req)
-     implicit none
-     !> input array for which a tile should be accumulated
-     class(tensor_new),intent(in) :: T
-     !> input, the index of the tile in modular form and the number of elements
-     integer,intent(in)  :: cidx,nelms
-     !> input the fortan array which should be transferred to the tile
-     real(tensor_dp),intent(inout) :: fort(nelms)
-     logical, optional, intent(in) :: flush_it
-     integer(kind=tensor_mpi_kind),intent(inout), optional :: req
-     integer(kind=tensor_long_int) :: gt
-     integer(kind=tensor_long_int) :: n
-     integer(kind=tensor_long_int) :: cidx8, nelms8
-     type(BasicTensor), pointer :: Tp
-     Tp => T%p
-     select type(Tp)
-     type is (TiledDistributedTensor)
-        cidx8  = cidx
-        nelms8 = nelms
-        call tensor_acct88_c(Tp,modidx,fort,nelms,flush_it=flush_it,req=req)
-     end select
-  end subroutine tensor_new_acctile_combidx_c
   subroutine tensor_acctile_modeidx_c(T,modidx,fort,nelms,flush_it,req)
      implicit none
      !> input array for which a tile should be accumulated
@@ -336,4 +296,4 @@ module tensor_get_tile_module
 #endif
   end subroutine TiledDistributedTensor_accumulate_tile_combidx
 
-end module tensor_get_tile_module
+end module tensor_acc_tile_module
