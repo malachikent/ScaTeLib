@@ -9138,7 +9138,34 @@ module lspdm_tensor_operations_module
           !On master switch from master to all access
           if(self%mpi%access_type == AT_MASTER_ACCESS)then
 
-             call tensor_mpi_bcast( self%mpi%addr, nnod, root, tensor_work_comm)
+             if( tensor_buffer_is_init() ) then
+                call tensor_buffer( self%mpi%addr, nnod )
+             else
+                call tensor_mpi_bcast( self%mpi%addr, nnod, root, tensor_work_comm)
+             endif
+
+             self%mpi%access_type = AT_ALL_ACCESS
+
+          !On master switch from all access to master access
+          else if(self%mpi%access_type == AT_ALL_ACCESS)then
+
+             self%mpi%access_type = AT_MASTER_ACCESS
+
+          else
+             call tensor_status_quit("ERROR(BasicTensor_switch_access): wrong access type",373)
+          endif
+
+       class is (DenseReplicatedTensor)
+
+          !On master switch from master to all access
+          if(self%mpi%access_type == AT_MASTER_ACCESS)then
+
+             if( tensor_buffer_is_init() ) then
+                call tensor_buffer( self%mpi%addr, nnod )
+             else
+                call tensor_mpi_bcast( self%mpi%addr, nnod, root, tensor_work_comm)
+             endif
+
              self%mpi%access_type = AT_ALL_ACCESS
 
           !On master switch from all access to master access
@@ -9159,7 +9186,12 @@ module lspdm_tensor_operations_module
        if(.not.associated(self))then
 
           !On slave switch from master to all access
-          call tensor_mpi_bcast( addr, nnod, root, tensor_work_comm)
+          if( tensor_buffer_is_init() ) then
+             call tensor_buffer( addr, nnod )
+          else
+             call tensor_mpi_bcast( addr, nnod, root, tensor_work_comm)
+          endif
+
           self => p_arr%b(addr(me+1))%p
 
           select type(self)
@@ -9174,6 +9206,8 @@ module lspdm_tensor_operations_module
           !On slave switch from all access to master access
           select type(self)
           class is (TiledDistributedTensor)
+             self%mpi%access_type = AT_MASTER_ACCESS
+          type is (DenseReplicatedTensor)
              self%mpi%access_type = AT_MASTER_ACCESS
           class default
              call tensor_status_quit("ERROR(BasicTensor_switch_access): wrong tensor class",4886)

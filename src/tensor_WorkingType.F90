@@ -25,10 +25,17 @@ type, extends(BasicWorkingTypeTensor) :: tensor_new
    procedure :: random                  => tensor_random_new
    procedure :: assoc                   => tensor_assoc
    procedure :: deassoc                 => tensor_deassoc
+   procedure :: get_addr                => tensor_get_address
+   procedure :: is_TiledDistributed     => tensor_is_TiledDistributed
+   procedure :: is_TiledReplicated      => tensor_is_TiledReplicated
+   procedure :: is_Dense                => tensor_is_Dense
+   procedure :: is_DenseReplicated      => tensor_is_DenseReplicated
 #ifdef VAR_MPI
    procedure :: ainit_tiled_distributed => tensor_ainit_tiled_distributed_type
    procedure :: minit_tiled_distributed => tensor_minit_tiled_distributed_type
    procedure :: switch_access           => tensor_switch_access_type
+   procedure :: identify                => tensor_identify
+   procedure :: set_access_type         => tensor_set_access_type
    procedure :: get_access_type         => tensor_get_access_type
    procedure :: get_access_type_str     => tensor_get_access_type_str
    procedure :: scatter                 => tensor_new_scatter
@@ -36,6 +43,7 @@ type, extends(BasicWorkingTypeTensor) :: tensor_new
    procedure :: flush_win               => tensor_new_flush_win
    procedure :: lock_wins               => tensor_new_lock_wins
    procedure :: unlock_wins             => tensor_new_unlock_wins
+   procedure :: tile_loc                => tensor_new_get_residence_of_tile
 #endif
    procedure :: free => tensor_free_tf
 end type tensor_new
@@ -94,6 +102,20 @@ contains
         dims = self%dims
      end select
   end function BasicTensor_get_dims
+
+  subroutine tensor_get_address(self,addr)
+     implicit none
+     !> the tensor to free
+     class(tensor_new), intent(in)  :: self
+     integer, intent(out)           :: addr(:)
+     class(BasicTensor), pointer    :: T
+
+     T => self%p
+     select type(T)
+     type is (TiledDistributedTensor)
+        addr = T%mpi%addr
+     end select
+  end subroutine tensor_get_address
 
   function  tensor_get_element(self,idx) result(elm)
      implicit none
@@ -258,174 +280,6 @@ contains
 
   end subroutine tensor_init_tiled_type_p
 
-#ifdef VAR_MPI
-  !> \author Patrick Ettenhuber
-  !> \date September 2015
-  !> \brief initialization for tiled distributed tensors
-  subroutine  tensor_ainit_tiled_distributed_type(self,dims,mode,tdim,bg,fo)
-    implicit none
-    !> output  tensor
-    class(tensor_new) :: self
-    !> nmodes=order of the array, dims=dimensions in each mode
-    integer, intent(in) :: mode
-    integer, intent(in) :: dims(mode)
-    integer, intent(in), optional :: tdim(mode)
-    logical, intent(in), optional :: bg 
-    integer, intent(in), optional :: fo
-
-    call tensor_ainit_tiled_distributed_type_p(self%p,dims,mode,AT_ALL_ACCESS,tdim=tdim,bg=bg,fo=fo)
-
-  end subroutine  tensor_ainit_tiled_distributed_type
-  !> \author Patrick Ettenhuber
-  !> \date September 2015
-  !> \brief initialization for tiled distributed tensors
-  subroutine  tensor_minit_tiled_distributed_type(self,dims,mode,tdim,bg,fo)
-    implicit none
-    !> output  tensor
-    class(tensor_new) :: self
-    !> nmodes=order of the array, dims=dimensions in each mode
-    integer, intent(in) :: mode
-    integer, intent(in) :: dims(mode)
-    integer, intent(in), optional :: tdim(mode)
-    logical, intent(in), optional :: bg 
-    integer, intent(in), optional :: fo
-
-    call tensor_minit_tiled_distributed_type_p(self%p,dims,mode,tdim=tdim,bg=bg,fo=fo)
-
-  end subroutine  tensor_minit_tiled_distributed_type
-
-  !> \author Patrick Ettenhuber
-  !> \date October 2015
-  !> \brief get the access type of a tensor
-  function tensor_get_access_type(self) result(at)
-    implicit none
-    !> output  tensor
-    class(tensor_new) :: self
-    integer :: at
-
-    at = tensor_get_access_type_p(self%p)
-
-  end function  tensor_get_access_type
-  function tensor_get_access_type_str(self) result(ats)
-    implicit none
-    !> output  tensor
-    class(tensor_new) :: self
-    integer :: at
-    character(13) :: ats
-
-    at = tensor_get_access_type_p(self%p)
-
-    select case(at)
-    case(AT_NO_PDM_ACCESS)
-       ats = "NO PDM ACCESS"
-    case(AT_MASTER_ACCESS)
-       ats = "MASTER ACCESS"
-    case(AT_ALL_ACCESS)
-       ats = "ALL ACCESS   "
-    case default
-       call tensor_status_quit("ERROR(tensor_get_access_type_str): wrong access type",4886)
-    end select
-
-  end function  tensor_get_access_type_str
-  function tensor_get_access_type_p(self) result(at)
-    implicit none
-    !> output  tensor
-    class(BasicTensor) :: self
-    integer :: at
-
-    select type(self)
-    type is(TiledDistributedTensor)
-       at = self%mpi%access_type
-    class default
-       call tensor_status_quit("ERROR(tensor_get_access_type_p): wrong tensor class",4886)
-    end select
-
-  end function  tensor_get_access_type_p
-
-  subroutine tensor_new_gather(T,fort,pre1,pre2,order,buf)
-     implicit none
-     class(tensor_new), intent(in)                :: T
-     real(tensor_dp),   intent(inout)             :: fort(tensor_get_nelms(T))
-     real(tensor_dp),   intent(in),    optional   :: pre1,pre2
-     integer,           intent(in),    optional   :: order(:)
-     type(buffer_spec), intent(inout), optional   :: buf
-     class(BasicTensor), pointer :: TD
-     real(tensor_dp) :: p1,p2
-
-     p1 = 1.0E0_tensor_dp
-     p2 = 0.0E0_tensor_dp
-
-     if(present(pre1)) p1 = pre1
-     if(present(pre2)) p2 = pre2
-
-     TD => T%p
-
-     select type(TD)
-     type is (TiledDistributedTensor)
-        call TiledDistributedTensor_gather(p1,TD,p2,fort,TD%nelms,order=order,buf=buf)
-     class default
-        call tensor_status_quit("ERROR(tensor_gather): only for TiledDistributedTensor",-1)
-     end select
-
-  end subroutine tensor_new_gather
-
-  subroutine tensor_new_scatter(T,fort,pre1,pre2,order,buf)
-     implicit none
-     class(tensor_new), intent(in)                :: T
-     real(tensor_dp),   intent(in)                :: fort(tensor_get_nelms(T))
-     real(tensor_dp),   intent(in),    optional   :: pre1,pre2
-     integer,           intent(in),    optional   :: order(:)
-     type(buffer_spec), intent(inout), optional   :: buf
-     class(BasicTensor), pointer :: TD
-     real(tensor_dp) :: p1,p2
-
-     p1 = 1.0E0_tensor_dp
-     p2 = 0.0E0_tensor_dp
-
-     if(present(pre1)) p1 = pre1
-     if(present(pre2)) p2 = pre2
-
-     TD => T%p
-
-     select type(TD)
-     type is (TiledDistributedTensor)
-        call TiledDistributedTensor_scatter(p1,fort,p2,TD,TD%nelms,order=order,buf=buf)
-     class default
-        call tensor_status_quit("ERROR(tensor_gather): only for TiledDistributedTensor",-1)
-     end select
-  end subroutine tensor_new_scatter
-  subroutine tensor_new_flush_win(T,node,gtidx,local,only_owner)
-     implicit none
-     class(tensor_new) :: T
-     integer(kind=tensor_mpi_kind), intent(in), optional :: node
-     integer, intent(in), optional :: gtidx
-     logical, intent(in), optional :: local,only_owner
-     class(BasicTensor), pointer :: TD
-     TD => T%p
-     select type(TD)
-     type is (TiledDistributedTensor)
-        call  TiledDistributedTensor_flush_win(TD,node=node,gtidx=gtidx,local=local,only_owner=only_owner)
-     class default
-        call tensor_status_quit("ERROR(tensor_new_flush_win): only for TiledDistributedTensor",-1)
-     end select
-
-  end subroutine tensor_new_flush_win
-  subroutine tensor_new_lock_wins(T,locktype,assert,all_nodes,check)
-     implicit none
-     class(tensor_new) :: T
-     character, intent(in) :: locktype
-     integer(kind=tensor_mpi_kind), optional,intent(in) :: assert
-     logical, optional,intent(in) :: all_nodes, check
-     call tensor_lock_wins_class(T%p,locktype,assert=assert,all_nodes=all_nodes,check=check)
-  end subroutine tensor_new_lock_wins
-  subroutine tensor_new_unlock_wins(T,check,all_nodes)
-     implicit none
-     class(tensor_new) :: T
-     logical, intent(in),optional:: check
-     logical, optional,intent(in) :: all_nodes
-     call tensor_unlock_wins_class(T%p,check=check,all_nodes=all_nodes)
-  end subroutine tensor_new_unlock_wins
-#endif
 
 
   subroutine  tensor_free_tf(self)
@@ -573,7 +427,7 @@ contains
 
   !> \author Patrick Ettenhuber
   !> \date October 2015
-  !> \brief switch the access type of a tensor
+  !> \brief switch the access type of a tensor (collective)
   subroutine  tensor_switch_access_type(self)
     implicit none
     !> output  tensor
@@ -582,6 +436,17 @@ contains
     call BasicTensor_switch_access(self%p)
 
   end subroutine  tensor_switch_access_type
+  !> \author Patrick Ettenhuber
+  !> \date October 2015
+  !> \brief identify tensor on the slaves (collective) 
+  subroutine  tensor_identify(self)
+    implicit none
+    !> output  tensor
+    class(tensor_new) :: self
+
+    call BasicTensor_identify(self%p)
+
+  end subroutine  tensor_identify
 
   !> \author Patrick Ettenhuber
   !> \date October 2015
@@ -682,4 +547,318 @@ contains
     deallocate(T)
     T => null()
   end subroutine  tensor_deassoc_p
+
+  !> \author Patrick Ettenhuber
+  !> \date October 2015
+  !> \brief check if tensor is tiled distributed
+  function  tensor_is_TiledDistributed(self) result(is_type)
+    implicit none
+    !> output  tensor
+    class(tensor_new),intent(in) :: self
+    logical :: is_type
+    class(BasicTensor), pointer :: T
+
+    T => self%p
+
+    select type(T)
+    type is (TiledDistributedTensor)
+       is_type = .true.
+    class default
+       is_type = .false.
+    end select
+
+  end function  tensor_is_TiledDistributed
+  !> \author Patrick Ettenhuber
+  !> \date October 2015
+  !> \brief check if tensor is tiled replicated
+  function  tensor_is_TiledReplicated(self) result(is_type)
+    implicit none
+    !> output  tensor
+    class(tensor_new),intent(in) :: self
+    logical :: is_type
+    class(BasicTensor), pointer :: T
+
+    T => self%p
+
+    select type(T)
+    type is (TiledReplicatedTensor)
+       is_type = .true.
+    class default
+       is_type = .false.
+    end select
+
+  end function  tensor_is_TiledReplicated
+  !> \author Patrick Ettenhuber
+  !> \date October 2015
+  !> \brief check if tensor is of class Dense
+  function  tensor_is_Dense(self) result(is_type)
+    implicit none
+    !> output  tensor
+    class(tensor_new),intent(in) :: self
+    logical :: is_type
+    class(BasicTensor), pointer :: T
+
+    T => self%p
+
+    select type(T)
+    class is (DenseTensor)
+       is_type = .true.
+    class default
+       is_type = .false.
+    end select
+
+  end function  tensor_is_Dense
+  !> \author Patrick Ettenhuber
+  !> \date October 2015
+  !> \brief check if tensor is dense replicated
+  function  tensor_is_DenseReplicated(self) result(is_type)
+    implicit none
+    !> output  tensor
+    class(tensor_new),intent(in) :: self
+    logical :: is_type
+    class(BasicTensor), pointer :: T
+
+    T => self%p
+
+    select type(T)
+    type is (DenseReplicatedTensor)
+       is_type = .true.
+    class default
+       is_type = .false.
+    end select
+
+  end function  tensor_is_DenseReplicated
+
+
+
+!MPI DEPENDENT ROUTINES  
+#ifdef VAR_MPI
+  !> \author Patrick Ettenhuber
+  !> \date September 2015
+  !> \brief initialization for tiled distributed tensors
+  subroutine  tensor_ainit_tiled_distributed_type(self,dims,mode,tdim,bg,fo)
+    implicit none
+    !> output  tensor
+    class(tensor_new) :: self
+    !> nmodes=order of the array, dims=dimensions in each mode
+    integer, intent(in) :: mode
+    integer, intent(in) :: dims(mode)
+    integer, intent(in), optional :: tdim(mode)
+    logical, intent(in), optional :: bg 
+    integer, intent(in), optional :: fo
+
+    call tensor_ainit_tiled_distributed_type_p(self%p,dims,mode,AT_ALL_ACCESS,tdim=tdim,bg=bg,fo=fo)
+
+  end subroutine  tensor_ainit_tiled_distributed_type
+  !> \author Patrick Ettenhuber
+  !> \date September 2015
+  !> \brief initialization for tiled distributed tensors
+  subroutine  tensor_minit_tiled_distributed_type(self,dims,mode,tdim,bg,fo)
+    implicit none
+    !> output  tensor
+    class(tensor_new) :: self
+    !> nmodes=order of the array, dims=dimensions in each mode
+    integer, intent(in) :: mode
+    integer, intent(in) :: dims(mode)
+    integer, intent(in), optional :: tdim(mode)
+    logical, intent(in), optional :: bg 
+    integer, intent(in), optional :: fo
+
+    call tensor_minit_tiled_distributed_type_p(self%p,dims,mode,tdim=tdim,bg=bg,fo=fo)
+
+  end subroutine  tensor_minit_tiled_distributed_type
+
+  !> \author Patrick Ettenhuber
+  !> \date October 2015
+  !> \brief set the access type of a tensor
+  subroutine tensor_set_access_type(self,at)
+    implicit none
+    !> output  tensor
+    class(tensor_new) :: self
+    integer, intent(in) :: at
+
+    call tensor_set_access_type_p(self%p,at)
+
+  end subroutine  tensor_set_access_type
+  subroutine tensor_set_access_type_p(self,at)
+    implicit none
+    !> output  tensor
+    class(BasicTensor) :: self
+    integer, intent(in) :: at
+
+    select type(self)
+    type is(DenseReplicatedTensor)
+       self%mpi%access_type = at
+    type is(TiledDistributedTensor)
+       self%mpi%access_type = at
+    type is(TiledReplicatedTensor)
+       self%mpi%access_type = at
+    class default
+       call tensor_status_quit("ERROR(tensor_get_access_type_p): wrong tensor class",4886)
+    end select
+
+  end subroutine  tensor_set_access_type_p
+  !> \author Patrick Ettenhuber
+  !> \date October 2015
+  !> \brief get the access type of a tensor
+  function tensor_get_access_type(self) result(at)
+    implicit none
+    !> output  tensor
+    class(tensor_new) :: self
+    integer :: at
+
+    at = tensor_get_access_type_p(self%p)
+
+  end function  tensor_get_access_type
+  function tensor_get_access_type_p(self) result(at)
+    implicit none
+    !> output  tensor
+    class(BasicTensor) :: self
+    integer :: at
+
+    select type(self)
+    type is(DenseReplicatedTensor)
+       at = self%mpi%access_type
+    type is(TiledDistributedTensor)
+       at = self%mpi%access_type
+    type is(TiledReplicatedTensor)
+       at = self%mpi%access_type
+    class default
+       call tensor_status_quit("ERROR(tensor_get_access_type_p): wrong tensor class",4886)
+    end select
+
+  end function  tensor_get_access_type_p
+  function tensor_get_access_type_str(self) result(ats)
+    implicit none
+    !> output  tensor
+    class(tensor_new) :: self
+    integer :: at
+    character(13) :: ats
+
+    at = tensor_get_access_type_p(self%p)
+
+    select case(at)
+    case(AT_NO_PDM_ACCESS)
+       ats = "NO PDM ACCESS"
+    case(AT_MASTER_ACCESS)
+       ats = "MASTER ACCESS"
+    case(AT_ALL_ACCESS)
+       ats = "ALL ACCESS   "
+    case default
+       call tensor_status_quit("ERROR(tensor_get_access_type_str): wrong access type",4886)
+    end select
+
+  end function  tensor_get_access_type_str
+
+  subroutine tensor_new_gather(T,fort,pre1,pre2,order,buf)
+     implicit none
+     class(tensor_new), intent(in)                :: T
+     real(tensor_dp),   intent(inout)             :: fort(tensor_get_nelms(T))
+     real(tensor_dp),   intent(in),    optional   :: pre1,pre2
+     integer,           intent(in),    optional   :: order(:)
+     type(buffer_spec), intent(inout), optional   :: buf
+     class(BasicTensor), pointer :: TD
+     real(tensor_dp) :: p1,p2
+
+     p1 = 1.0E0_tensor_dp
+     p2 = 0.0E0_tensor_dp
+
+     if(present(pre1)) p1 = pre1
+     if(present(pre2)) p2 = pre2
+
+     TD => T%p
+
+     select type(TD)
+     type is (TiledDistributedTensor)
+        call TiledDistributedTensor_gather(p1,TD,p2,fort,TD%nelms,order=order,buf=buf)
+     class default
+        call tensor_status_quit("ERROR(tensor_gather): only for TiledDistributedTensor",-1)
+     end select
+
+  end subroutine tensor_new_gather
+
+  subroutine tensor_new_scatter(T,fort,pre1,pre2,order,buf)
+     implicit none
+     class(tensor_new), intent(in)                :: T
+     real(tensor_dp),   intent(in)                :: fort(tensor_get_nelms(T))
+     real(tensor_dp),   intent(in),    optional   :: pre1,pre2
+     integer,           intent(in),    optional   :: order(:)
+     type(buffer_spec), intent(inout), optional   :: buf
+     class(BasicTensor), pointer :: TD
+     real(tensor_dp) :: p1,p2
+
+     p1 = 1.0E0_tensor_dp
+     p2 = 0.0E0_tensor_dp
+
+     if(present(pre1)) p1 = pre1
+     if(present(pre2)) p2 = pre2
+
+     TD => T%p
+
+     select type(TD)
+     type is (TiledDistributedTensor)
+        call TiledDistributedTensor_scatter(p1,fort,p2,TD,TD%nelms,order=order,buf=buf)
+     class default
+        call tensor_status_quit("ERROR(tensor_gather): only for TiledDistributedTensor",-1)
+     end select
+  end subroutine tensor_new_scatter
+  subroutine tensor_new_flush_win(T,node,gtidx,local,only_owner)
+     implicit none
+     class(tensor_new) :: T
+     integer(kind=tensor_mpi_kind), intent(in), optional :: node
+     integer, intent(in), optional :: gtidx
+     logical, intent(in), optional :: local,only_owner
+     class(BasicTensor), pointer :: TD
+     TD => T%p
+     select type(TD)
+     type is (TiledDistributedTensor)
+        call  TiledDistributedTensor_flush_win(TD,node=node,gtidx=gtidx,local=local,only_owner=only_owner)
+     class default
+        call tensor_status_quit("ERROR(tensor_new_flush_win): only for TiledDistributedTensor",-1)
+     end select
+
+  end subroutine tensor_new_flush_win
+  subroutine tensor_new_lock_wins(T,locktype,assert,all_nodes,check)
+     implicit none
+     class(tensor_new) :: T
+     character, intent(in) :: locktype
+     integer(kind=tensor_mpi_kind), optional,intent(in) :: assert
+     logical, optional,intent(in) :: all_nodes, check
+     call tensor_lock_wins_class(T%p,locktype,assert=assert,all_nodes=all_nodes,check=check)
+  end subroutine tensor_new_lock_wins
+  subroutine tensor_new_unlock_wins(T,check,all_nodes)
+     implicit none
+     class(tensor_new) :: T
+     logical, intent(in),optional:: check
+     logical, optional,intent(in) :: all_nodes
+     call tensor_unlock_wins_class(T%p,check=check,all_nodes=all_nodes)
+  end subroutine tensor_new_unlock_wins
+
+  ! get the position of a tile based on its column major ordered index
+  function tensor_new_get_residence_of_tile(self,nr) result(residence)
+     implicit none
+     class(tensor_new)   :: self
+     integer, intent(in) :: nr
+     integer :: residence
+     residence = tensor_new_get_residence_of_tile_p(self%p,nr)
+  end function tensor_new_get_residence_of_tile
+  function tensor_new_get_residence_of_tile_p(self,nr) result(residence)
+     implicit none
+     class(BasicTensor) :: self
+     integer, intent(in) :: nr
+     integer :: residence
+     integer(kind=tensor_long_int) :: nnod, offset, tsize, gtnr, rank, pos, idx, widx
+     select type(self)
+     type is (TiledDistributedTensor)
+        nnod   = self%mpi%nnod
+        offset = self%mpi%offset
+        tsize  = self%tsize
+        gtnr   = nr
+
+        call get_residence_of_tile_basic(nnod,offset,tsize,gtnr,rank,pos,idx,widx)
+
+        residence = rank
+     end select
+  end function tensor_new_get_residence_of_tile_p
+#endif
 end module tensor_WorkingType_module
