@@ -35,6 +35,14 @@ module tensor_interface_module
   public DenseReplicatedTensor               ! The dense replicated tensor type
   public TiledTensor                         ! The dense tensor type
   public TiledDistributedTensor              ! The tiled distributed tensor type
+  public DenseTensor1D                       ! 1D tensor
+  public DenseTensor2D                       ! 2D tensor
+  public DenseTensor3D                       ! 3D tensor
+  public DenseTensor4D                       ! 4D tensor
+  public DenseTensor5D                       ! 5D tensor
+  public DenseTensor6D                       ! 6D tensor
+  public DenseTensor7D                       ! 7D tensor
+  public DenseTensorND                       ! ND tensor
 
   public buffer_spec                         ! the buffer specification type
 
@@ -82,7 +90,8 @@ module tensor_interface_module
   public tensor_minit                        ! master directed initialization; sets the master directed flag AT_MASTER_ACCESS
   public tensor_ainit                        ! concerted initialization; sets the concerted flag AT_ALL_ACCESS
   public tensor_free                         ! free the tensor
-  public tensor_free_tf                         ! free the tensor
+  public tensor_free_tf                      ! free the tensor
+  public tensor_free_all                     ! free all types of tensors
   public tensor_init_dense
   public tensor_init_tiled_type
 

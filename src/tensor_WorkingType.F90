@@ -18,6 +18,9 @@ type, extends(BasicWorkingTypeTensor) :: tensor_new
    procedure :: get_nelms               => tensor_get_nelms
    procedure :: get_mode                => tensor_get_mode
    procedure :: get_dims                => tensor_get_dims
+   procedure :: get_tdim                => tensor_get_tdim
+   procedure :: get_ntpm                => tensor_new_get_ntpm
+   procedure :: get_nlti                => tensor_new_get_nlti
    procedure :: get_elm                 => tensor_get_element
    procedure :: set_elm                 => tensor_set_element
    !procedure :: set_data                => tensor_set_data
@@ -34,6 +37,13 @@ type, extends(BasicWorkingTypeTensor) :: tensor_new
    procedure :: is_TiledReplicated      => tensor_is_TiledReplicated
    procedure :: is_Dense                => tensor_is_Dense
    procedure :: is_DenseReplicated      => tensor_is_DenseReplicated
+   procedure :: data_ptr                => tensor_get_data_ptr
+   !procedure :: tile_acc_m              => tensor_new_acctile_modeidx_c
+   !procedure :: tile_put_m              => tensor_new_puttile_modeidx_c
+   !procedure :: tile_get_m              => tensor_new_gettile_modeidx_c
+   procedure :: tile_acc              => tensor_new_acctile_combidx_c
+   procedure :: tile_put              => tensor_new_puttile_combidx_c
+   procedure :: tile_get              => tensor_new_gettile_combidx_c
 #ifdef VAR_MPI
    procedure :: ainit_tiled_distributed => tensor_ainit_tiled_distributed_type
    procedure :: minit_tiled_distributed => tensor_minit_tiled_distributed_type
@@ -48,6 +58,9 @@ type, extends(BasicWorkingTypeTensor) :: tensor_new
    procedure :: lock_wins               => tensor_new_lock_wins
    procedure :: unlock_wins             => tensor_new_unlock_wins
    procedure :: tile_loc                => tensor_new_get_residence_of_tile
+   procedure :: local_tile_gt           => tensor_local_tile_gt
+   procedure :: local_tile_dims         => tensor_local_tile_dims
+   procedure :: local_tile_ptr          => tensor_local_tile_ptr
 #endif
    procedure :: free => tensor_free_tf
 end type tensor_new
@@ -118,8 +131,173 @@ contains
      select type(T)
      type is (TiledDistributedTensor)
         addr = T%mpi%addr
+     class default
+        addr = -1
      end select
   end subroutine tensor_get_address
+
+  pure function  tensor_get_tdim(self) result(tdim)
+     implicit none
+     !> the tensor to free
+     class(tensor_new), intent(in) :: self
+     integer                       :: tdim(tensor_get_mode(self))
+     tdim = BasicTensor_get_tdim(self%p,self%get_mode())
+  end function tensor_get_tdim
+  pure function  BasicTensor_get_tdim(self,mode) result(tdim)
+     implicit none
+     !> the tensor to free
+     class(BasicTensor), intent(in) :: self
+     integer, intent(in)            :: mode
+     integer                        :: tdim(mode)
+     select type(self)
+     class is (TiledTensor)
+        tdim = self%tdim
+     class is (DenseTensor)
+        tdim = self%dims
+     class default
+        tdim = -1
+     end select
+  end function BasicTensor_get_tdim
+  pure function  tensor_new_get_ntpm(self) result(ntpm)
+     implicit none
+     !> the tensor to free
+     class(tensor_new), intent(in) :: self
+     integer                       :: ntpm(tensor_get_mode(self))
+     ntpm = BasicTensor_get_ntpm(self%p,self%get_mode())
+  end function tensor_new_get_ntpm
+  pure function  BasicTensor_get_ntpm(self,mode) result(ntpm)
+     implicit none
+     !> the tensor to free
+     class(BasicTensor), intent(in) :: self
+     integer, intent(in)            :: mode
+     integer                        :: ntpm(mode)
+     select type(self)
+     class is (TiledTensor)
+        ntpm = self%ntpm
+     class is (DenseTensor)
+        ntpm = 1
+     class default
+        ntpm = -1
+     end select
+  end function BasicTensor_get_ntpm
+  pure function  tensor_new_get_nlti(self) result(nlti)
+     implicit none
+     !> the tensor to free
+     class(tensor_new), intent(in) :: self
+     integer                       :: nlti
+     nlti = BasicTensor_get_nlti(self%p,self%get_mode())
+  end function tensor_new_get_nlti
+  pure function  BasicTensor_get_nlti(self,mode) result(nlti)
+     implicit none
+     !> the tensor to free
+     class(BasicTensor), intent(in) :: self
+     integer, intent(in)            :: mode
+     integer                        :: nlti
+     select type(self)
+     type is (TiledDistributedTensor)
+        nlti = self%nlti
+     class is (TiledTensor)
+        nlti = self%ntiles
+     class is (DenseTensor)
+        nlti = 1
+     class default
+        nlti = -1
+     end select
+  end function BasicTensor_get_nlti
+  pure function  tensor_local_tile_gt(self,lt_idx) result(gt)
+     implicit none
+     !> the tensor to free
+     class(tensor_new), intent(in) :: self
+     integer,intent(in) :: lt_idx
+     integer :: gt
+     gt = BasicTensor_local_tile_gt(self%p,lt_idx)
+  end function tensor_local_tile_gt
+  pure function  BasicTensor_local_tile_gt(self,lt_idx) result(gt)
+     implicit none
+     !> the tensor to free
+     class(BasicTensor), intent(in) :: self
+     integer,intent(in) :: lt_idx
+     integer :: gt
+     select type(self)
+     type is (TiledTensor)
+        gt = lt_idx
+     type is (TiledReplicatedTensor)
+        gt = lt_idx
+     type is (TiledDistributedTensor)
+        gt = self%ti(lt_idx)%gt
+     class is (DenseTensor)
+        gt = 1
+     class default
+        gt = -1
+     end select
+  end function BasicTensor_local_tile_gt
+  pure function  tensor_local_tile_dims(self,lt_idx) result(dims)
+     implicit none
+     !> the tensor to free
+     class(tensor_new), intent(in) :: self
+     integer,intent(in) :: lt_idx
+     integer :: dims(tensor_get_mode(self))
+     dims = BasicTensor_local_tile_dims(self%p,lt_idx)
+  end function tensor_local_tile_dims
+  pure function  BasicTensor_local_tile_dims(self,lt_idx) result(dims)
+     implicit none
+     !> the tensor to free
+     class(BasicTensor), intent(in) :: self
+     integer,intent(in) :: lt_idx
+     integer :: dims(BasicTensor_get_mode(self))
+     select type(self)
+     type is (TiledDistributedTensor)
+        dims = self%ti(lt_idx)%gt
+     class is (TiledTensor)
+        dims = self%tdim
+     class is (DenseTensor)
+        dims = self%dims
+     class default
+        dims = -1
+     end select
+  end function BasicTensor_local_tile_dims
+  pure function  tensor_local_tile_ptr(self,lt_idx) result(ptr)
+     implicit none
+     !> the tensor to free
+     class(tensor_new), intent(in) :: self
+     integer,intent(in) :: lt_idx
+     real(tensor_dp), pointer :: ptr(:)
+     ptr => BasicTensor_local_tile_ptr(self%p,lt_idx)
+  end function tensor_local_tile_ptr
+  pure function  BasicTensor_local_tile_ptr(self,lt_idx) result(ptr)
+     implicit none
+     !> the tensor to free
+     class(BasicTensor), intent(in) :: self
+     integer,intent(in) :: lt_idx
+     real(tensor_dp), pointer :: ptr(:)
+     select type(self)
+     class is (TiledTensor)
+        ptr => self%ti(lt_idx)%t
+     class is (DenseTensor)
+        ptr => self%p
+     class default
+        ptr => null()
+     end select
+  end function BasicTensor_local_tile_ptr
+  pure function  tensor_get_data_ptr(self) result(ptr)
+     implicit none
+     !> the tensor to free
+     class(tensor_new), intent(in) :: self
+     real(tensor_dp), pointer :: ptr(:)
+     ptr => BasicTensor_get_data_ptr(self%p)
+  end function tensor_get_data_ptr
+  pure function  BasicTensor_get_data_ptr(self) result(ptr)
+     implicit none
+     !> the tensor to free
+     class(BasicTensor), intent(in) :: self
+     real(tensor_dp), pointer :: ptr(:)
+     select type(self)
+     class is (SweetTensor)
+        ptr => self%p
+     class default
+        ptr => null()
+     end select
+  end function BasicTensor_get_data_ptr
 
   function  tensor_get_element(self,idx) result(elm)
      implicit none
@@ -864,111 +1042,150 @@ contains
         residence = rank
      end select
   end function tensor_new_get_residence_of_tile_p
-  subroutine tensor_new_acctile_modeidx_c(T,modidx,fort,nelms,flush_it,req)
+  subroutine tensor_new_acctile_modeidx_c(T,modidx,fort,flush_it,req,tdim)
      implicit none
      !> input array for which a tile should be accumulated
-     class(tensor_new),intent(in) :: T
+     class(tensor_new),intent(in)  :: T
      !> input, the index of the tile in modular form and the number of elements
-     integer,intent(in)  :: modidx(:),nelms
+     integer,intent(in)            :: modidx(tensor_get_mode(T))
      !> input the fortan array which should be transferred to the tile
-     real(tensor_dp),intent(inout) :: fort(nelms)
+     real(tensor_dp),intent(inout) :: fort(tensor_get_nelms(T))
      logical, optional, intent(in) :: flush_it
      integer(kind=tensor_mpi_kind),intent(inout), optional :: req
-     integer(kind=tensor_long_int) :: gt
-     integer(kind=tensor_long_int) :: n
+     integer, optional, intent(in) :: tdim(:)
+     integer :: cidx
      class(BasicTensor), pointer :: Tp
      Tp => T%p
      select type(Tp)
-     type is (TiledDistributedTensor)
-        call tensor_acctile_modeidx_c(Tp,modidx,fort,nelms,flush_it=flush_it,req=req)
+     class is (TiledTensor)
+        cidx = get_cidx(modidx,Tp%ntpm,Tp%mode)
+        call tensor_new_acctile_combidx_c(T,cidx,fort,flush_it=flush_it,req=req,tdim=tdim)
      end select
   end subroutine tensor_new_acctile_modeidx_c
-  subroutine tensor_new_acctile_combidx_c(T,cidx,fort,nelms,flush_it,req)
+  subroutine tensor_new_acctile_combidx_c(T,cidx,fort,flush_it,req,tdim)
      implicit none
      !> input array for which a tile should be accumulated
-     class(tensor_new),intent(in) :: T
+     class(tensor_new),intent(in)  :: T
      !> input, the index of the tile in modular form and the number of elements
-     integer,intent(in)  :: cidx,nelms
+     integer,intent(in)            :: cidx
      !> input the fortan array which should be transferred to the tile
-     real(tensor_dp),intent(inout) :: fort(nelms)
+     real(tensor_dp),intent(inout) :: fort(tensor_get_nelms(T))
      logical, optional, intent(in) :: flush_it
      integer(kind=tensor_mpi_kind),intent(inout), optional :: req
-     integer(kind=tensor_long_int) :: cidx8, nelms8
+     integer, optional, intent(in) :: tdim(:)
+     integer(kind=tensor_long_int) :: cidx8, nelms
      class(BasicTensor), pointer :: Tp
+     integer :: o(tensor_get_mode(T)), i
      Tp => T%p
+     nelms = tensor_get_nelms(T)
      select type(Tp)
      type is (TiledDistributedTensor)
         cidx8  = cidx
-        nelms8 = nelms
-        call tensor_acct88_c(Tp,cidx8,fort,nelms8,flush_it=flush_it,req=req)
+        call tensor_acct88_c(Tp,cidx8,fort,nelms,flush_it=flush_it,req=req)
+     type is (TiledTensor)
+        call daxpy(nelms,1.0E0_tensor_dp,fort,1,Tp%ti(cidx)%t,1)
+     type is (TiledReplicatedTensor)
+        call daxpy(nelms,1.0E0_tensor_dp,fort,1,Tp%ti(cidx)%t,1)
+     class is (DenseTensor)
+        if(.not. present(tdim))then
+           call tensor_status_quit("error(tensor_new_acctile_combidx_c): tdim required for a dense tensor",349)
+        endif
+        do i = 1, tensor_get_mode(t); o(i) = i; enddo
+        call tile_in_fort(1.0e0_tensor_dp,fort,cidx,tdim,1.0e0_tensor_dp,Tp%p,Tp%dims,Tp%mode,o=o)
      end select
   end subroutine tensor_new_acctile_combidx_c
-  subroutine tensor_new_gettile_modeidx_c(T,modidx,fort,nelms,flush_it,req)
+  subroutine tensor_new_gettile_modeidx_c(T,modidx,fort,flush_it,req,tdim)
      implicit none
      class(tensor_new),intent(in) ::T
-     integer,intent(in) :: modidx(:),nelms
-     real(tensor_dp),intent(inout) :: fort(nelms)
+     integer,intent(in)            :: modidx(tensor_get_mode(T))
+     real(tensor_dp),intent(inout) :: fort(tensor_get_nelms(T))
      logical, optional, intent(in) :: flush_it
      integer(kind=tensor_mpi_kind),intent(inout),optional :: req
-     logical :: ls
-     integer(kind=tensor_long_int) :: cidx
+     integer, optional, intent(in) :: tdim(:)
+     integer :: cidx
      class(BasicTensor), pointer :: Tp
      Tp => T%p
      select type(Tp)
      type is (TiledDistributedTensor)
-        call tensor_gettile_modeidx_c(Tp,modidx,fort,nelms,flush_it=flush_it,req=req)
+        cidx = get_cidx(modidx,Tp%ntpm,Tp%mode)
+        call tensor_new_gettile_combidx_c(T,cidx,fort,flush_it=flush_it,req=req,tdim=tdim)
      end select
   end subroutine tensor_new_gettile_modeidx_c
-  subroutine tensor_new_gettile_combidx_c(T,cidx,fort,nelms,flush_it,req)
+  subroutine tensor_new_gettile_combidx_c(T,cidx,fort,flush_it,req,tdim)
      implicit none
-     class(tensor_new),intent(in) ::T
-     integer,intent(in) :: cidx, nelms
-     real(tensor_dp),intent(inout) :: fort(nelms)
+     class(tensor_new),intent(in)  ::T
+     integer,intent(in)            :: cidx
+     real(tensor_dp),intent(inout) :: fort(tensor_get_nelms(T))
      logical, optional, intent(in) :: flush_it
      integer(kind=tensor_mpi_kind),intent(inout),optional :: req
+     integer, optional, intent(in) :: tdim(:)
+     integer :: o(tensor_get_mode(T)), i
      logical :: ls
-     integer(kind=tensor_long_int) :: cidx8, nelms8
+     integer(kind=tensor_long_int) :: cidx8, nelms
      class(BasicTensor), pointer :: Tp
      Tp => T%p
+     nelms = tensor_get_nelms(T)
      select type(Tp)
      type is (TiledDistributedTensor)
         cidx8  = cidx
-        nelms8 = nelms
-        call tensor_gett88_c(Tp,cidx8,fort,nelms8,flush_it=flush_it,req=req)
+        call tensor_gett88_c(Tp,cidx8,fort,nelms,flush_it=flush_it,req=req)
+     type is (TiledTensor)
+        call dcopy(nelms,Tp%ti(cidx)%t,1,fort,1)
+     type is (TiledReplicatedTensor)
+        call dcopy(nelms,Tp%ti(cidx)%t,1,fort,1)
+     class is (DenseTensor)
+        if(.not. present(tdim))then
+           call tensor_status_quit("error(tensor_new_gettile_combidx_c): tdim required for a dense tensor",349)
+        endif
+        do i = 1, tensor_get_mode(t); o(i) = i; enddo
+        call tile_from_fort(1.0E0_tensor_dp,Tp%p,Tp%dims,Tp%mode,0.0E0_tensor_dp,fort,cidx,tdim,o=o)
      end select
   end subroutine tensor_new_gettile_combidx_c
-  subroutine tensor_new_puttile_modeidx_c(T,modidx,fort,nelms,flush_it,req)
+  subroutine tensor_new_puttile_modeidx_c(T,modidx,fort,flush_it,req,tdim)
      implicit none
      class(tensor_new),intent(in) :: T
-     integer,intent(in) :: modidx(:),nelms
-     real(tensor_dp),intent(inout) :: fort(nelms)
+     integer,intent(in)            :: modidx(tensor_get_mode(T))
+     real(tensor_dp),intent(inout) :: fort(tensor_get_nelms(T))
      logical, optional, intent(in) :: flush_it
      integer(kind=tensor_mpi_kind), intent(inout), optional :: req
-     integer(kind=tensor_long_int) :: gt
-     integer(kind=tensor_long_int) :: n
+     integer, optional, intent(in) :: tdim(:)
+     integer :: cidx
      class(BasicTensor), pointer :: Tp
      Tp => T%p
      select type(Tp)
      type is (TiledDistributedTensor)
-        call tensor_puttile_modeidx_c(Tp,modidx,fort,nelms,flush_it=flush_it,req=req)
+        cidx = get_cidx(modidx,Tp%ntpm,Tp%mode)
+        call tensor_new_puttile_combidx_c(T,cidx,fort,flush_it=flush_it,req=req,tdim=tdim)
      end select
   end subroutine tensor_new_puttile_modeidx_c
-  subroutine tensor_new_puttile_combidx_c(T,cidx,fort,nelms,flush_it,req)
+  subroutine tensor_new_puttile_combidx_c(T,cidx,fort,flush_it,req,tdim)
      implicit none
      class(tensor_new),intent(in) ::T
-     integer,intent(in) :: cidx, nelms
-     real(tensor_dp),intent(inout) :: fort(nelms)
+     integer,intent(in)            :: cidx
+     real(tensor_dp),intent(inout) :: fort(tensor_get_nelms(T))
      logical, optional, intent(in) :: flush_it
      integer(kind=tensor_mpi_kind),intent(inout),optional :: req
+     integer, optional, intent(in) :: tdim(:)
+     integer :: o(tensor_get_mode(T)), i
      logical :: ls
-     integer(kind=tensor_long_int) :: cidx8, nelms8
+     integer(kind=tensor_long_int) :: cidx8, nelms
      class(BasicTensor), pointer :: Tp
      Tp => T%p
+     nelms = tensor_get_nelms(T)
      select type(Tp)
      type is (TiledDistributedTensor)
         cidx8  = cidx
-        nelms8 = nelms
-        call tensor_putt88_c(Tp,cidx8,fort,nelms8,flush_it=flush_it,req=req)
+        call tensor_putt88_c(Tp,cidx8,fort,nelms,flush_it=flush_it,req=req)
+     type is (TiledTensor)
+        call dcopy(nelms,fort,1,Tp%ti(cidx)%t,1)
+     type is (TiledReplicatedTensor)
+        call dcopy(nelms,fort,1,Tp%ti(cidx)%t,1)
+     class is (DenseTensor)
+        if(.not. present(tdim))then
+           call tensor_status_quit("error(tensor_new_puttile_combidx_c): tdim required for a dense tensor",349)
+        endif
+        do i = 1, tensor_get_mode(t); o(i) = i; enddo
+        call tile_in_fort(1.0E0_tensor_dp,fort,cidx,tdim,0.0E0_tensor_dp,Tp%p,Tp%dims,Tp%mode,o=o)
      end select
   end subroutine tensor_new_puttile_combidx_c
 #endif
