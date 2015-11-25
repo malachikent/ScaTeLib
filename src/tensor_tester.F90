@@ -1224,6 +1224,9 @@ module tensor_tester_module
     call T3%minit_tiled_distributed([d1,d2,d3,d4],mode,tdim=[5,6,7,8])
     call T4%minit_tiled_distributed([d3,d2,d4,d1],mode,tdim=[7,6,8,5])
 
+    call T3%zero()
+    call T4%zero()
+
     call tensor_convert(T1%p%p,T3)
     call tensor_convert(T2%p%p,T4)
 
@@ -1243,6 +1246,7 @@ module tensor_tester_module
           enddo
        enddo
     enddo
+    print *,"Conversion: ",success
     call tensor_barrier(.true.)
 
     check1 = tensor_ddot(T1,T4,order=[3,2,4,1])

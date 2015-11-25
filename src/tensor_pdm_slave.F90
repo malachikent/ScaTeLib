@@ -442,6 +442,15 @@ subroutine pdm_tensor_slave_tens_class()
       end select
       A=>null()
 
+   CASE(JOB_TENSOR_ZERO)
+
+      A=>TensorArray(1)%p
+      select type(A)
+      class is (TiledTensor)
+         call PDMTiledTensor_zero(A)
+      end select
+      A => null()
+
    CASE(JOB_TENSOR_DDOT)
 
       call tensor_buffer(SIN1,root=root,comm=comm)

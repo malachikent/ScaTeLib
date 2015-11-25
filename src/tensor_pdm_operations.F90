@@ -1910,7 +1910,7 @@ module tensor_pdm_operations_module
      call time_start_phase(PHASE_WORK)
 #endif
      !get the slaves here
-     if(call_slaves(self)) call pdm_tensor_sync(JOB_tensor_ZERO,self)
+     if(call_slaves(self)) call pdm_tensor_sync(JOB_TENSOR_ZERO,self)
 
      select type(self)
      type is (TiledReplicatedTensor)
@@ -4393,8 +4393,12 @@ module tensor_pdm_operations_module
            & wrongly, plese check your results"
      endif
 
-     if(pre2==0.0E0_tensor_dp) put_acc => tensor_putt88_c
-     if(pre2/=0.0E0_tensor_dp) put_acc => tensor_acct88_c
+     if(abs(pre2-0.0E0_tensor_dp) < 1.0E-13_tensor_dp)then
+        put_acc => tensor_putt88_c
+     else
+        put_acc => tensor_acct88_c
+     endif
+
 
      if(pre2/=0.0E0_tensor_dp.and.pre2/=1.0E0_tensor_dp)then
         call TiledDistributedTensor_scale(T,pre2)
@@ -4408,7 +4412,6 @@ module tensor_pdm_operations_module
      endif
 
      call buf_%set([2_tensor_long_int*T%tsize], p1=tmp, outsize = tmps)
-
 
 #ifdef VAR_LSDEBUG
      if(nelms/=T%nelms)call tensor_status_quit("ERROR(tensor_scatter):array&
@@ -4460,9 +4463,21 @@ module tensor_pdm_operations_module
         iti = i
 
         if( alloc_in_dummy )then
-           call put_acc(T,iti,tmp(b:e),nelintile,req=req(bidx))
+           ! Again a workaround for the PGI compiler
+           !call put_acc(T,iti,tmp(b:e),nelintile,req=req(bidx))
+           if(abs(pre2-0.0E0_tensor_dp) < 1.0E-13_tensor_dp)then
+              call tensor_putt88_c(T,iti,tmp(b:e),nelintile,req=req(bidx))
+           else
+              call tensor_acct88_c(T,iti,tmp(b:e),nelintile,req=req(bidx))
+           endif
         else
-           call put_acc(T,iti,tmp(b:e),nelintile)
+           ! Again a workaround for the PGI compiler
+           !call put_acc(T,iti,tmp(b:e),nelintile)
+           if(abs(pre2-0.0E0_tensor_dp) < 1.0E-13_tensor_dp)then
+              call tensor_putt88_c(T,iti,tmp(b:e),nelintile)
+           else
+              call tensor_acct88_c(T,iti,tmp(b:e),nelintile)
+           endif
         endif
 
         elms_sent = elms_sent + nelintile
@@ -4475,23 +4490,23 @@ module tensor_pdm_operations_module
         minstart = 1
      endif
 
+
      if( alloc_in_dummy )then
         do i=minstart, T%ntiles
            nelintile = get_Tsize_c(i,int(T%dims),int(T%tdim),int(T%mode))
            bidx      = mod(i-1,maxintmp)+1
            call tensor_mpi_wait(req(bidx))
         enddo
-        if(T%lock_set(1).and.lock_was_not_set)call tensor_unlock_wins(T, all_nodes = .true.)
+        call tensor_mpi_win_flush(T%wi(1), local = .true.)
+        if(T%lock_set(1).and.lock_was_not_set) call tensor_unlock_wins(T, all_nodes = .true.)
      else
         do i=minstart, T%ntiles
            if(T%lock_set(i))call tensor_unlock_win(T,i)
         enddo
      endif
 
-     if(.not.lock_was_not_set.and.alloc_in_dummy)call tensor_mpi_win_flush(T%wi(1), local = .true.)
-     tmp  => null()
-
      call tensor_free_mem(req)
+     tmp  => null()
      call buf_%unset()
 
      if(.not.present(buf))then
