@@ -4,7 +4,7 @@ module tensor_type_def_module
 
   use get_idx_mod
   use tensor_error_handler
-  use tensor_allocator
+  use tensor_allocator_module
   use tensor_tile_type_module
   use tensor_mpi_binding_module
   use tensor_parameters_module

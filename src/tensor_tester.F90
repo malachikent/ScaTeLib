@@ -7,7 +7,7 @@ module tensor_tester_module
   use tensor_parameters_module
   use tensor_basic_module, only: memory_allocate_tensor_dense
   use tensor_type_def_module, only : tile
-  use lspdm_basic_module, only: get_residence_of_tile
+  use tensor_pdm_basic_module, only: get_residence_of_tile
   use reorder_frontend_module
   use reorder_tester_module
 #ifdef VAR_MPI

@@ -5,8 +5,8 @@ module tensor_basic_module
 
   use tensor_parameters_module
   use tensor_counters_module
-  use tensor_allocator
-  use lspdm_basic_module
+  use tensor_allocator_module
+  use tensor_pdm_basic_module
   use tensor_type_def_module
 
   interface tensor_set_tdims

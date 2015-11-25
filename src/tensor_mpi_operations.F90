@@ -5,7 +5,7 @@ module tensor_mpi_operations_module
    use tensor_counters_module
    use tensor_mpi_binding_module
    use tensor_mpi_interface_module
-   use tensor_allocator, only: tensor_alloc_mem, tensor_free_mem
+   use tensor_allocator_module, only: tensor_alloc_mem, tensor_free_mem
 
    public :: tensor_buffer_is_init
    public :: tensor_buffer

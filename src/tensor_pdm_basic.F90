@@ -3,11 +3,11 @@
 !different rma vendors is possible
 !> \author Patrick Ettenhuber
 !> \date April 2013
-module lspdm_basic_module
+module tensor_pdm_basic_module
 
   use tensor_parameters_module
   use tensor_counters_module
-  use tensor_allocator
+  use tensor_allocator_module
   use tensor_bg_buf_module
   use tensor_type_def_module
   use tensor_mpi_operations_module
@@ -844,4 +844,4 @@ module lspdm_basic_module
      tensor_work_comm => comm
   end subroutine tensor_set_comm
 
-end module lspdm_basic_module
+end module tensor_pdm_basic_module

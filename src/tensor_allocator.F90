@@ -1,4 +1,4 @@
-module tensor_allocator
+module tensor_allocator_module
    use, intrinsic :: iso_c_binding
 
    use tensor_error_handler
@@ -998,4 +998,4 @@ module tensor_allocator
    end subroutine tensor_free_tile_basic
 
 
-end module tensor_allocator
+end module tensor_allocator_module

@@ -1,5 +1,5 @@
 
-module lspdm_slave_jobs_module
+module tensor_pdm_jobs_module
   ! job parameters for pdm jobs
   integer,parameter :: JOB_GENERIC_C                   =  1
   integer,parameter :: JOB_BARRIER                     =  2
@@ -34,7 +34,7 @@ module lspdm_slave_jobs_module
   integer,parameter :: JOB_TENSOR_EXTRACT_OEOS         = 31
   integer,parameter :: JOB_TENSOR_EXTRACT_ODECNP       = 32
   integer,parameter :: JOB_TENSOR_EXTRACT_VDECNP       = 33
-!  integer,parameter :: JOB_GET_COMBINEDT1T2_1          = 34
+  integer,parameter :: JOB_INIT_TENSOR_TILED_REPL      = 34
 !  integer,parameter :: JOB_GET_COMBINEDT1T2_2          = 35
   integer,parameter :: JOB_GET_MP2_ST_GUESS            = 36
   integer,parameter :: JOB_tensor_rand                 = 37
@@ -60,4 +60,4 @@ module lspdm_slave_jobs_module
      implicit none
   end subroutine lspdm_slave_jobs_module_dummy
 
-end module lspdm_slave_jobs_module
+end module tensor_pdm_jobs_module

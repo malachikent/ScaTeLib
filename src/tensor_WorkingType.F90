@@ -6,7 +6,7 @@ use tensor_type_allocator_module
 use tensor_mpi_interface_module
 use reorder_frontend_module
 use tensor_DenseTensor_type_module
-use lspdm_tensor_operations_module
+use tensor_pdm_operations_module
 use tensor_blas1_like_module
 
 use tensor_get_tile_module
@@ -38,13 +38,13 @@ type, extends(BasicWorkingTypeTensor) :: tensor_new
    procedure :: is_Dense                => tensor_is_Dense
    procedure :: is_DenseReplicated      => tensor_is_DenseReplicated
    procedure :: data_ptr                => tensor_get_data_ptr
-   !procedure :: tile_acc_m              => tensor_new_acctile_modeidx_c
-   !procedure :: tile_put_m              => tensor_new_puttile_modeidx_c
-   !procedure :: tile_get_m              => tensor_new_gettile_modeidx_c
-   procedure :: tile_acc              => tensor_new_acctile_combidx_c
-   procedure :: tile_put              => tensor_new_puttile_combidx_c
-   procedure :: tile_get              => tensor_new_gettile_combidx_c
+   procedure :: tile_acc                => tensor_new_acctile_combidx_c
+   procedure :: tile_put                => tensor_new_puttile_combidx_c
+   procedure :: tile_get                => tensor_new_gettile_combidx_c
+   procedure :: sync_replicated         => tensor_new_sync_replicated
 #ifdef VAR_MPI
+   procedure :: ainit_tiled_replicated  => tensor_ainit_tiled_replicated_type
+   procedure :: minit_tiled_replicated  => tensor_minit_tiled_replicated_type
    procedure :: ainit_tiled_distributed => tensor_ainit_tiled_distributed_type
    procedure :: minit_tiled_distributed => tensor_minit_tiled_distributed_type
    procedure :: switch_access           => tensor_switch_access_type
@@ -61,6 +61,8 @@ type, extends(BasicWorkingTypeTensor) :: tensor_new
    procedure :: local_tile_gt           => tensor_local_tile_gt
    procedure :: local_tile_dims         => tensor_local_tile_dims
    procedure :: local_tile_ptr          => tensor_local_tile_ptr
+   procedure :: tile_lock_win           => tensor_tile_lock_win
+   procedure :: tile_unlock_win         => tensor_tile_unlock_win
 #endif
    procedure :: free => tensor_free_tf
 end type tensor_new
@@ -610,30 +612,30 @@ contains
   !> \author Patrick Ettenhuber
   !> \date October 2015
   !> \brief switch the access type of a tensor (collective)
-  subroutine  tensor_switch_access_type(self)
+  subroutine tensor_switch_access_type(self)
     implicit none
     !> output  tensor
     class(tensor_new) :: self
 
     call BasicTensor_switch_access(self%p)
 
-  end subroutine  tensor_switch_access_type
+  end subroutine tensor_switch_access_type
   !> \author Patrick Ettenhuber
   !> \date October 2015
   !> \brief identify tensor on the slaves (collective) 
-  subroutine  tensor_identify(self)
+  subroutine tensor_identify(self)
     implicit none
     !> output  tensor
     class(tensor_new) :: self
 
     call BasicTensor_identify(self%p)
 
-  end subroutine  tensor_identify
+  end subroutine tensor_identify
 
   !> \author Patrick Ettenhuber
   !> \date October 2015
   !> \brief associate a fortan dense type with a tensor
-  subroutine  tensor_assoc(self,fort,dims)
+  subroutine tensor_assoc(self,fort,dims)
     implicit none
     !> output  tensor
     class(tensor_new)       :: self
@@ -642,8 +644,8 @@ contains
 
     call tensor_assoc_p(self%p,fort,dims)
 
-  end subroutine  tensor_assoc
-  subroutine  tensor_assoc_p(T,fort,dims)
+  end subroutine tensor_assoc
+  subroutine tensor_assoc_p(T,fort,dims)
     implicit none
     !> output  tensor
     class(BasicTensor), pointer   :: T
@@ -695,20 +697,20 @@ contains
        call tensor_status_quit("ERROR(tensor_assoc): wrong class",8484)
     end select
 
-  end subroutine  tensor_assoc_p
+  end subroutine tensor_assoc_p
 
   !> \author Patrick Ettenhuber
   !> \date October 2015
   !> \brief deassociate a fortan dense type from tensor
-  subroutine  tensor_deassoc(self)
+  subroutine tensor_deassoc(self)
     implicit none
     !> output  tensor
     class(tensor_new) :: self
 
     call tensor_deassoc_p(self%p)
 
-  end subroutine  tensor_deassoc
-  subroutine  tensor_deassoc_p(T)
+  end subroutine tensor_deassoc
+  subroutine tensor_deassoc_p(T)
     implicit none
     !> the tensor to free
     class(BasicTensor), pointer, intent(inout) :: T
@@ -728,12 +730,12 @@ contains
 
     deallocate(T)
     T => null()
-  end subroutine  tensor_deassoc_p
+  end subroutine tensor_deassoc_p
 
   !> \author Patrick Ettenhuber
   !> \date October 2015
   !> \brief check if tensor is tiled distributed
-  function  tensor_is_TiledDistributed(self) result(is_type)
+  function tensor_is_TiledDistributed(self) result(is_type)
     implicit none
     !> output  tensor
     class(tensor_new),intent(in) :: self
@@ -749,11 +751,11 @@ contains
        is_type = .false.
     end select
 
-  end function  tensor_is_TiledDistributed
+  end function tensor_is_TiledDistributed
   !> \author Patrick Ettenhuber
   !> \date October 2015
   !> \brief check if tensor is tiled replicated
-  function  tensor_is_TiledReplicated(self) result(is_type)
+  function tensor_is_TiledReplicated(self) result(is_type)
     implicit none
     !> output  tensor
     class(tensor_new),intent(in) :: self
@@ -769,11 +771,11 @@ contains
        is_type = .false.
     end select
 
-  end function  tensor_is_TiledReplicated
+  end function tensor_is_TiledReplicated
   !> \author Patrick Ettenhuber
   !> \date October 2015
   !> \brief check if tensor is of class Dense
-  function  tensor_is_Dense(self) result(is_type)
+  function tensor_is_Dense(self) result(is_type)
     implicit none
     !> output  tensor
     class(tensor_new),intent(in) :: self
@@ -789,11 +791,11 @@ contains
        is_type = .false.
     end select
 
-  end function  tensor_is_Dense
+  end function tensor_is_Dense
   !> \author Patrick Ettenhuber
   !> \date October 2015
   !> \brief check if tensor is dense replicated
-  function  tensor_is_DenseReplicated(self) result(is_type)
+  function tensor_is_DenseReplicated(self) result(is_type)
     implicit none
     !> output  tensor
     class(tensor_new),intent(in) :: self
@@ -809,12 +811,65 @@ contains
        is_type = .false.
     end select
 
-  end function  tensor_is_DenseReplicated
+  end function tensor_is_DenseReplicated
 
 
+  !> \author Patrick Ettenhuber
+  !> \date October 2015
+  !> \brief synchronize the instances fom
+  subroutine tensor_new_sync_replicated(self,from)
+    implicit none
+    !> output  tensor
+    class(tensor_new) :: self
+    integer,optional, intent(in) :: from
+    class(BasicTensor), pointer :: T
+    
+    T => self%p
+
+    select type(T)
+    type is (DenseReplicatedTensor)
+       call DenseReplicatedTensor_sync(T,fromnode=from)
+    type is (TiledReplicatedTensor)
+       print *,"TILED REPLICATED SYNC NOT YET IMPLEMENTED"
+    end select
+
+  end subroutine tensor_new_sync_replicated
 
 !MPI DEPENDENT ROUTINES  
 #ifdef VAR_MPI
+  !> \author Patrick Ettenhuber
+  !> \date November 2015
+  !> \brief initialization for tiled replicated tensors
+  subroutine  tensor_ainit_tiled_replicated_type(self,dims,mode,tdim,bg)
+    implicit none
+    !> output  tensor
+    class(tensor_new) :: self
+    !> nmodes=order of the array, dims=dimensions in each mode
+    integer, intent(in) :: mode
+    integer, intent(in) :: dims(mode)
+    integer, intent(in), optional :: tdim(mode)
+    logical, intent(in), optional :: bg 
+
+    call tensor_ainit_tiled_replicated_type_p(self%p,dims,mode,AT_ALL_ACCESS,tdim=tdim,bg=bg)
+
+  end subroutine  tensor_ainit_tiled_replicated_type
+  !> \author Patrick Ettenhuber
+  !> \date November 2015
+  !> \brief initialization for tiled replicated tensors
+  subroutine  tensor_minit_tiled_replicated_type(self,dims,mode,tdim,bg)
+    implicit none
+    !> output  tensor
+    class(tensor_new) :: self
+    !> nmodes=order of the array, dims=dimensions in each mode
+    integer, intent(in) :: mode
+    integer, intent(in) :: dims(mode)
+    integer, intent(in), optional :: tdim(mode)
+    logical, intent(in), optional :: bg 
+
+    call tensor_minit_tiled_replicated_type_p(self%p,dims,mode,tdim=tdim,bg=bg)
+
+  end subroutine  tensor_minit_tiled_replicated_type
+
   !> \author Patrick Ettenhuber
   !> \date September 2015
   !> \brief initialization for tiled distributed tensors
@@ -1016,6 +1071,7 @@ contains
      call tensor_unlock_wins_class(T%p,check=check,all_nodes=all_nodes)
   end subroutine tensor_new_unlock_wins
 
+
   ! get the position of a tile based on its column major ordered index
   function tensor_new_get_residence_of_tile(self,nr) result(residence)
      implicit none
@@ -1188,5 +1244,20 @@ contains
         call tile_in_fort(1.0E0_tensor_dp,fort,cidx,tdim,0.0E0_tensor_dp,Tp%p,Tp%dims,Tp%mode,o=o)
      end select
   end subroutine tensor_new_puttile_combidx_c
+
+  subroutine tensor_tile_lock_win(T,ti_idx,locktype,assert)
+     implicit none
+     class(tensor_new)     :: T
+     integer, intent(in)   :: ti_idx
+     character, intent(in) :: locktype
+     integer(kind=tensor_mpi_kind), optional,intent(in) :: assert
+     call tensor_lock_win(T%p,ti_idx,locktype,assert=assert)
+  end subroutine tensor_tile_lock_win
+  subroutine tensor_tile_unlock_win(T,ti_idx)
+     implicit none
+     class(tensor_new) :: T
+     integer, intent(in)   :: ti_idx
+     call tensor_unlock_win(T%p,ti_idx)
+  end subroutine tensor_tile_unlock_win
 #endif
 end module tensor_WorkingType_module

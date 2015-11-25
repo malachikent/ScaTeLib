@@ -12,12 +12,12 @@ use tensor_mpi_operations_module
 use tensor_type_allocator_module
 
 use tensor_basic_module
-use lspdm_basic_module
-use lspdm_slave_jobs_module
+use tensor_pdm_basic_module
+use tensor_pdm_jobs_module
 
 use tensor_DenseTensor_type_module
 use tensor_TiledTensor_type_module
-use lspdm_tensor_operations_module
+use tensor_pdm_operations_module
 
 contains
 

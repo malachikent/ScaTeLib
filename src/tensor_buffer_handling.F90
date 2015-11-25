@@ -7,7 +7,7 @@ use,intrinsic :: iso_c_binding,only:c_ptr,c_null_ptr,c_loc,c_associated
 use tensor_error_handler
 use tensor_parameters_module
 use tensor_counters_module
-use tensor_allocator
+use tensor_allocator_module
 
 public buffer_spec
 public gm_buf

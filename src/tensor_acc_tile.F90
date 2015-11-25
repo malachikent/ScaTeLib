@@ -13,8 +13,8 @@ module tensor_acc_tile_module
   use tensor_type_allocator_module
 
   use tensor_basic_module
-  use lspdm_basic_module
-  use lspdm_slave_jobs_module
+  use tensor_pdm_basic_module
+  use tensor_pdm_jobs_module
 
   use tensor_DenseTensor_type_module
   use tensor_TiledTensor_type_module

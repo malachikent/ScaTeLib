@@ -10,7 +10,8 @@ module tensor_interface_module
   use tensor_mpi_interface_module
   use reorder_frontend_module
   use tensor_DenseTensor_type_module
-  use lspdm_tensor_operations_module
+  use tensor_pdm_operations_module
+  use tensor_pdm_special_cc_module
   use tensor_blas1_like_module
   use tensor_WorkingType_module
 #ifdef DIL_ACTIVE

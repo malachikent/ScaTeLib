@@ -59,7 +59,7 @@
 ! * DIL_DEBUG_ON: enable debugging information;
 ! * USE_MIC: enable Intel MIC accelerators (not yet implemented).
        module tensor_algebra_dil
-        use lspdm_tensor_operations_module
+        use tensor_pdm_operations_module
 #ifdef COMPILER_UNDERSTANDS_FORTRAN_2003
 #ifdef VAR_PTR_RESHAPE
 #ifdef VAR_MPI

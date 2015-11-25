@@ -4,7 +4,7 @@ subroutine pdm_tensor_slave()
    use tensor_parameters_module
    use tensor_error_handler
    use tensor_counters_module
-   use tensor_allocator
+   use tensor_allocator_module
 #ifdef VAR_MPI
    use tensor_mpi_interface_module
 #endif
@@ -13,9 +13,10 @@ subroutine pdm_tensor_slave()
    !this is a special case since this slave routine is associated with the tensor
    !structure it is allwed to use lspdm_tensor_operaions, otherwise this is not
    !allowed
-   use lspdm_tensor_operations_module
+   use tensor_pdm_operations_module
+   use tensor_pdm_special_cc_module
    use tensor_interface_module
-   use lspdm_slave_jobs_module
+   use tensor_pdm_jobs_module
 
    IMPLICIT NONE
    INTEGER(kind=tensor_mpi_kind) :: comm
@@ -373,7 +374,7 @@ subroutine pdm_tensor_slave_tens_class()
    use tensor_parameters_module
    use tensor_error_handler
    use tensor_counters_module
-   use tensor_allocator
+   use tensor_allocator_module
 #ifdef VAR_MPI
    use tensor_mpi_interface_module
 #endif
@@ -382,8 +383,9 @@ subroutine pdm_tensor_slave_tens_class()
    !this is a special case since this slave routine is associated with the tensor
    !structure it is allwed to use lspdm_tensor_operaions, otherwise this is not
    !allowed
-   use lspdm_tensor_operations_module
-   use lspdm_slave_jobs_module
+   use tensor_pdm_operations_module
+   use tensor_pdm_special_cc_module
+   use tensor_pdm_jobs_module
    use tensor_interface_module
    use tensor_blas1_like_module
 
@@ -672,7 +674,7 @@ subroutine pdm_tensor_slave_tens_void()
    use tensor_parameters_module
    use tensor_error_handler
    use tensor_counters_module
-   use tensor_allocator
+   use tensor_allocator_module
 #ifdef VAR_MPI
    use tensor_mpi_interface_module
 #endif
@@ -681,8 +683,9 @@ subroutine pdm_tensor_slave_tens_void()
    !this is a special case since this slave routine is associated with the tensor
    !structure it is allwed to use lspdm_tensor_operaions, otherwise this is not
    !allowed
-   use lspdm_tensor_operations_module
-   use lspdm_slave_jobs_module
+   use tensor_pdm_operations_module
+   use tensor_pdm_special_cc_module
+   use tensor_pdm_jobs_module
    use tensor_interface_module
 
    IMPLICIT NONE
@@ -730,6 +733,24 @@ subroutine pdm_tensor_slave_tens_void()
       else
          call tensor_buffer_finalize()
          call tensor_ainit_tiled_distributed_type_p(T,intarr1,INT1,at=AT_MASTER_ACCESS,bg=LOG1,fo=INT2)
+      endif
+      call tensor_free_mem(intarr1)
+
+   case(JOB_INIT_TENSOR_TILED_REPL)
+
+      call tensor_buffer(INT1,root=0,comm=tensor_work_comm)
+      call tensor_alloc_mem(intarr1,INT1)
+      call tensor_buffer(intarr1,INT1)
+      call tensor_buffer(LOG1)
+      call tensor_buffer(LOG2)
+      if(LOG2)then
+         call tensor_alloc_mem(intarr2,INT1)
+         call tensor_buffer(intarr2, INT1, finalize=.true.)
+         call tensor_ainit_tiled_replicated_type_p(T,intarr1,INT1,at=AT_MASTER_ACCESS,tdim=intarr2,bg=LOG1 )
+         call tensor_free_mem(intarr2)
+      else
+         call tensor_buffer_finalize()
+         call tensor_ainit_tiled_replicated_type_p(T,intarr1,INT1,at=AT_MASTER_ACCESS,bg=LOG1)
       endif
       call tensor_free_mem(intarr1)
 
