@@ -165,7 +165,7 @@ contains
      !> the tensor to free
      class(tensor_new), intent(in) :: self
      integer                       :: ntpm(tensor_get_mode(self))
-     ntpm = BasicTensor_get_ntpm(self%p,self%get_mode())
+     ntpm = BasicTensor_get_ntpm(self%p,tensor_get_mode(self))
   end function tensor_new_get_ntpm
   pure function  BasicTensor_get_ntpm(self,mode) result(ntpm)
      implicit none
@@ -187,7 +187,7 @@ contains
      !> the tensor to free
      class(tensor_new), intent(in) :: self
      integer                       :: nlti
-     nlti = BasicTensor_get_nlti(self%p,self%get_mode())
+     nlti = BasicTensor_get_nlti(self%p,tensor_get_mode(self))
   end function tensor_new_get_nlti
   pure function  BasicTensor_get_nlti(self,mode) result(nlti)
      implicit none
@@ -488,7 +488,7 @@ contains
 
      select type(self)
      class is (TiledTensor)
-        call self%print_tiles()
+        call TiledTensor_print_local_tiles(self)
      class default
         call tensor_status_quit("ERROR(tensor_print_tiles_p): wrong tensor class",4884)
      end select

@@ -934,7 +934,7 @@ module tensor_tester_module
     check2  = T1%get_elm([1,2,3])
     call mpi_barrier(MPI_COMM_WORLD, ierr)
     success = success .and. (abs(check1-reference1)<1.0d-12) .and. (abs(check2-reference2)<1.0d-12)
-    print *,rank,"TiledDistributedTensor: all1 Have an element",check1,check2,T1%norm()
+    print *,rank,"TiledDistributedTensor: all1 Have an element",check1,check2,T1%norm(),success
     call T1%free()
 
     call T1%ainit_tiled_distributed([d1,d2,d3],mode,tdim=[1,1,1])
@@ -958,7 +958,7 @@ module tensor_tester_module
     check2  = T1%get_elm([1,2,3])
     call mpi_barrier(MPI_COMM_WORLD, ierr)
     success = success .and. (abs(check1-reference1)<1.0d-12) .and. (abs(check2-reference2)<1.0d-12)
-    print *,rank,"TiledDistributedTensor: all2 Have an element",check1,check2
+    print *,rank,"TiledDistributedTensor: all2 Have an element",check1,check2,success
 
 
     !Now try a tiled tiled multiplication
@@ -1007,8 +1007,8 @@ module tensor_tester_module
 
     check3 = T3%norm()
 
-    success = success .and. (abs(check3-reference3)<1.0d-12)
-    print *,rank,"TiledDistributedTensor: contract 1",reference3,check3
+    success = success .and. (abs(check3-reference3)/abs(reference3)<1.0d-12)
+    print *,rank,"TiledDistributedTensor: contract 1",reference3,check3, success
 
     call T5%ainit_tiled_distributed([d1,d1],2,tdim=[1,1])
     call mpi_barrier(MPI_COMM_WORLD, ierr)
@@ -1017,14 +1017,14 @@ module tensor_tester_module
 
     do j = 1, d1
        do i = 1,d1
-          success = success .and. ( abs(T3%get_elm([i,j]) - T5%get_elm([j,i])) < 1.0d-12 )
+          success = success .and. ( abs((T3%get_elm([i,j]) - T5%get_elm([j,i]))/T3%get_elm([i,j])) < 1.0d-12 )
        enddo
     enddo
 
     check3 = T5%norm()
 
-    success = success .and. (abs(check3-reference3)<1.0d-12)
-    print *,rank,"TiledDistributedTensor: contract 2",reference3,check3
+    success = success .and. (abs(check3-reference3)/abs(reference3)<1.0d-12)
+    print *,rank,"TiledDistributedTensor: contract 2",reference3,check3, success
 
     call T4%free()
 
