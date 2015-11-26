@@ -98,6 +98,7 @@ module tensor_interface_module
   public tensor_free_all                     ! free all types of tensors
   public tensor_init_dense
   public tensor_init_tiled_type
+  public lspdm_get_combined_SingleDouble_amplitudes
 
   ! modify the behaviour of the tensor lib
   public tensor_set_mpi_msg_len              ! set the maximum message length of a call to MPI

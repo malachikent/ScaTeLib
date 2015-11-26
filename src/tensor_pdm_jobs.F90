@@ -35,7 +35,7 @@ module tensor_pdm_jobs_module
   integer,parameter :: JOB_TENSOR_EXTRACT_ODECNP       = 32
   integer,parameter :: JOB_TENSOR_EXTRACT_VDECNP       = 33
   integer,parameter :: JOB_INIT_TENSOR_TILED_REPL      = 34
-!  integer,parameter :: JOB_GET_COMBINEDT1T2_2          = 35
+  !integer,parameter :: JOB_GET_COMBINEDT1T2_2          = 35
   integer,parameter :: JOB_GET_MP2_ST_GUESS            = 36
   integer,parameter :: JOB_tensor_rand                 = 37
   integer,parameter :: JOB_HMUL_PAR                    = 38
@@ -53,6 +53,8 @@ module tensor_pdm_jobs_module
   integer,parameter :: JOB_ADD_PAR_BDENSE              = 50
   integer,parameter :: JOB_HMUL_PAR_BDENSE             = 51
   integer,parameter :: JOB_CP_ARR_BDENSE               = 52
+  integer,parameter :: JOB_GET_COMBINEDT1T2_1          = 53
+  integer,parameter :: JOB_GET_COMBINEDT1T2_2          = 54
 
   contains
 
