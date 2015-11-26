@@ -14,6 +14,9 @@ module tensor_interface_module
   use tensor_pdm_special_cc_module
   use tensor_blas1_like_module
   use tensor_WorkingType_module
+  use tensor_acc_tile_module, only: tensor_acc_tile
+  use tensor_put_tile_module, only: tensor_put_tile
+  use tensor_get_tile_module, only: tensor_get_tile
 #ifdef DIL_ACTIVE
   use tensor_algebra_dil   !`DIL: Tensor Algebra subroutines and definitions
 #endif
@@ -190,6 +193,7 @@ module tensor_interface_module
   public tensor_change_atype_to_d            ! change the tensor type to dense
   public tensor_cp_tiled2dense               ! cp the tiled distributed portion of a tensor into its local dense part
   public tensor_change_atype_to_rep          ! change the tensor type to replicated
+  public get_residence_of_tile               ! change the tensor type to replicated
 
   ! Special operations with tensors
   public tensor_extract_eos_indices          ! DEC specific: extract eos indices of a four mode tensor
@@ -307,6 +311,11 @@ module tensor_interface_module
      module procedure tensor_dot_new, &
                     & tensor_ddot_old
   end interface tensor_ddot
+
+  interface tensor_scale
+     module procedure tensor_scale_new, &
+                    & tensor_scale_old
+  end interface tensor_scale
 
   !interface tensor_contract
   !  module procedure tensor_contract_pref
@@ -4312,7 +4321,8 @@ contains
              call tile_from_fort(1.0E0_tensor_dp,fortA,fullfortdims,mo,0.0E0_tensor_dp,tt,gt,td,o)
           enddo
        else
-          call tensor_scatter(1.0E0_tensor_dp,fortA,0.0E0_tensor_dp,T,nelms,order=o,buf=buf)
+          !call tensor_scatter(1.0E0_tensor_dp,fortA,0.0E0_tensor_dp,T,nelms,order=o,buf=buf)
+          call TiledDistributedTensor_scatter(1.0E0_tensor_dp,fortA,0.0E0_tensor_dp,T,nelms,order=o,buf=buf)
        endif
 
     class default
@@ -4410,7 +4420,8 @@ contains
     type is (TiledTensor)
        call TiledTensor_cp_data2fort(T,fort,nelms,order=order)
     type is (TiledDistributedTensor) 
-       call tensor_gather(1.0E0_tensor_dp,T,0.0E0_tensor_dp,fort,nelms,order=order,buf=buf)
+       !call tensor_gather(1.0E0_tensor_dp,T,0.0E0_tensor_dp,fort,nelms,order=order,buf=buf)
+       call TiledDistributedTensor_gather(1.0E0_tensor_dp,T,0.0E0_tensor_dp,fort,nelms,order=order,buf=buf)
     end select
   end subroutine tensor_new_conv_tensor2fort
   !> \brief put data of an arbitrary array into a basic fortan type array
@@ -4627,7 +4638,8 @@ contains
 
           else
 
-             call tensor_scatter(1.0E0_tensor_dp,f_T%p,0.0E0_tensor_dp,t_T,f_T%nelms,order=order,buf=buf)
+             !call tensor_scatter(1.0E0_tensor_dp,f_T%p,0.0E0_tensor_dp,t_T,f_T%nelms,order=order,buf=buf)
+             call TiledDistributedTensor_scatter(1.0E0_tensor_dp,f_T%p,0.0E0_tensor_dp,t_T,f_T%nelms,order=order,buf=buf)
 
           endif
 
@@ -4643,7 +4655,7 @@ contains
        class is (DenseTensor)
 
           !call cp_tileddata2fort(f_T,t_T%elm1,f_T%nelms,.true.,order = o)
-          call tensor_gather(1.0E0_tensor_dp,f_T,0.0E0_tensor_dp,t_T%p,t_T%nelms,order=order,buf=buf)
+          call TiledDistributedTensor_gather(1.0E0_tensor_dp,f_T,0.0E0_tensor_dp,t_T%p,t_T%nelms,order=order,buf=buf)
 
        type is (TiledDistributedTensor)
 
@@ -5045,7 +5057,6 @@ contains
     if(.not.squareback)norm = sqrt(norm)
     print *,string,norm
   end subroutine print_norm_fort_customprint
-
 
 
   subroutine tensor_scale_new(T,sc)

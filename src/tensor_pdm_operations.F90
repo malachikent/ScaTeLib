@@ -54,13 +54,13 @@ module tensor_pdm_operations_module
      module procedure tensor_unlock_win_type, tensor_unlock_win_class
   end interface tensor_unlock_win
 
-  interface tensor_scatter
-     module procedure tensor_scatter_old, TiledDistributedTensor_scatter
-  end interface tensor_scatter
+  !interface tensor_scatter
+  !   module procedure tensor_scatter_old, TiledDistributedTensor_scatter
+  !end interface tensor_scatter
 
-  interface tensor_gather
-     module procedure tensor_gather_old, TiledDistributedTensor_gather
-  end interface tensor_gather
+  !interface tensor_gather
+  !   module procedure tensor_gather_old, TiledDistributedTensor_gather
+  !end interface tensor_gather
 
 #ifdef COMPILER_UNDERSTANDS_FORTRAN_2003
   abstract interface
@@ -4160,7 +4160,7 @@ module tensor_pdm_operations_module
 
 
   ! arr = pre1 * fort + pre2 * arr
-  subroutine tensor_scatter_old(pre1,fort,pre2,arr,nelms,oo,wrk,iwrk)
+  subroutine tensor_scatter(pre1,fort,pre2,arr,nelms,oo,wrk,iwrk)
      implicit none
      real(tensor_dp),intent(in)          :: pre1,pre2
      type(tensor),intent(in)         :: arr
@@ -4341,7 +4341,7 @@ module tensor_pdm_operations_module
 #else
      call tensor_status_quit("ERROR(tensor_scatter):this routine is MPI only",-1)
 #endif
-  end subroutine tensor_scatter_old
+  end subroutine tensor_scatter
 
   ! arr = pre1 * fort + pre2 * arr
   subroutine TiledDistributedTensor_scatter(pre1,fort,pre2,T,nelms,order,buf)
@@ -4712,7 +4712,7 @@ module tensor_pdm_operations_module
   end subroutine TiledDistributedTensor_gather
 
   ! fort = pre1 * arr + pre2 *fort
-  subroutine tensor_gather_old(pre1,arr,pre2,fort,nelms,oo,wrk,iwrk)
+  subroutine tensor_gather(pre1,arr,pre2,fort,nelms,oo,wrk,iwrk)
      implicit none
      real(tensor_dp),intent(in)             :: pre1,pre2
      type(tensor),intent(in)            :: arr
@@ -4911,7 +4911,7 @@ module tensor_pdm_operations_module
 #else
      call tensor_status_quit('ERROR(tensor_gather):this routine is MPI only',-1)
 #endif
-  end subroutine tensor_gather_old
+  end subroutine tensor_gather
 
   !gather as 2 coulomb minus exchange
   subroutine tensor_gather_2cme(arr,fort,nelms,pos,oo,wrk,iwrk)
