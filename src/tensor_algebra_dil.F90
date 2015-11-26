@@ -52,23 +52,17 @@
 ! * The code assumes Fortran-2003/2008 & MPI-3 (defined COMPILER_UNDERSTANDS_FORTRAN_2003, VAR_PTR_RESHAPE, VAR_MPI)!
 ! * The number of OMP threads spawned on CPU or MIC must not exceed the MAX_THREADS parameter!
 ! * In order to activate the debugging mode, define the DIL_DEBUG_ON macro below.
+!   In addition, you will need to open log files using <dil_debug_to_file_start>,
+!   otherwise all the output from all processes will go to the screen.
 !PREPROCESSOR:
 ! * VAR_OMP: use OpenMP;
 ! * USE_OMP_MOD: use omp_lib module;
 ! * USE_BASIC_ALLOC: disable MPI_ALLOC_MEM() calls and stick to basic allocate()/malloc();
-! * DIL_DEBUG_ON: enable debugging information;
+! * DIL_DEBUG_ON: enable log files and collection of debugging information;
 ! * USE_MIC: enable Intel MIC accelerators (not yet implemented).
        module tensor_algebra_dil
+#undef DIL_DEBUG_ON
         use tensor_pdm_operations_module
-#ifdef COMPILER_UNDERSTANDS_FORTRAN_2003
-#ifdef VAR_PTR_RESHAPE
-#ifdef VAR_MPI
-        !PE THIS IS DEFINED IN THE CMAKE BUILD SYSTEM AND SHOULD NOT BE DEFINED AGAIN
-#endif
-#endif
-#endif
-
-#ifdef DIL_ACTIVE
         use, intrinsic:: ISO_C_BINDING
 #ifdef VAR_OMP
 #ifdef USE_OMP_MOD
@@ -2622,7 +2616,7 @@
              ks=ks-1; if(ks.lt.0) exit loop1
             enddo loop1
             if(lb.ne.0_INTL) then
-             if(VERBOSE) write(CONS_OUT,'("ERROR(dil_tensor_algebra::dil_tensor_transpose): invalid remainder: ",i11,1x,i4)') lb,n
+             if(VERBOSE) write(CONS_OUT,'("#ERROR(dil_tensor_algebra::dil_tensor_transpose): invalid remainder: ",i11,1x,i4)') lb,n
              ierr=2
              exit loop0
             endif
@@ -3502,12 +3496,14 @@
           endif
           sbvol=1_INTL; do i=1,ni; sbvol=sbvol*tcs(i); enddo !subblock volume
           npieces=1_INTL; do i=1,ni; npieces=npieces*((tcc(i)-1_INTD)/tcs(i)+1_INTD); enddo !number of work pieces
-          if(DIL_DEBUG) write(CONS_OUT,'(1x,"#DEBUG(dil_tens_contr_distribute) [",i5,"]: initial subblock segs:",64(1x,i6))')&
-          &impir,tcs(1:ni)
-          if(DIL_DEBUG) write(CONS_OUT,'(1x,"#DEBUG(dil_tens_contr_distribute) [",i5,"]: initial subblock volume = ",i12)')&
-          &impir,sbvol
-          if(DIL_DEBUG) write(CONS_OUT,'(1x,"#DEBUG(dil_tens_contr_distribute) [",i5,"]: initial work pieces = ",i12)')&
-          &impir,npieces
+          if(DIL_DEBUG) then
+           write(CONS_OUT,'(1x,"#DEBUG(dil_tens_contr_distribute) [",i5,"]: initial subblock segs:",64(1x,i6))')&
+           &impir,tcs(1:ni)
+           write(CONS_OUT,'(1x,"#DEBUG(dil_tens_contr_distribute) [",i5,"]: initial subblock volume = ",i12)')&
+           &impir,sbvol
+           write(CONS_OUT,'(1x,"#DEBUG(dil_tens_contr_distribute) [",i5,"]: initial work pieces = ",i12)')&
+           &impir,npieces
+          endif
 !Adjust the initial work distribution (cover all space):
           if(npieces.lt.n) then !subblock size may need to be decreased
            trn(0:ni)=(/+1_INTD,(i,i=1_INTD,ni)/)
@@ -3531,12 +3527,14 @@
             endif
            enddo
            sbvol=1_INTL; do i=1,ni; sbvol=sbvol*tcs(i); enddo !subblock volume
-           if(DIL_DEBUG) write(CONS_OUT,'(1x,"#DEBUG(dil_tens_contr_distribute) [",i5,"]: adjusted subblock segs:",64(1x,i6))')&
-           &impir,tcs(1:ni)
-           if(DIL_DEBUG) write(CONS_OUT,'(1x,"#DEBUG(dil_tens_contr_distribute) [",i5,"]: adjusted subblock volume = ",i12)')&
-           &impir,sbvol
-           if(DIL_DEBUG) write(CONS_OUT,'(1x,"#DEBUG(dil_tens_contr_distribute) [",i5,"]: adjusted work pieces = ",i12)')&
-           &impir,npieces
+           if(DIL_DEBUG) then
+            write(CONS_OUT,'(1x,"#DEBUG(dil_tens_contr_distribute) [",i5,"]: adjusted subblock segs:",64(1x,i6))')&
+            &impir,tcs(1:ni)
+            write(CONS_OUT,'(1x,"#DEBUG(dil_tens_contr_distribute) [",i5,"]: adjusted subblock volume = ",i12)')&
+            &impir,sbvol
+            write(CONS_OUT,'(1x,"#DEBUG(dil_tens_contr_distribute) [",i5,"]: adjusted work pieces = ",i12)')&
+            &impir,npieces
+           endif
           endif
           l=0
           do while(npieces.gt.n) !subblock size may need to be increased
@@ -3565,14 +3563,16 @@
            enddo
           enddo
           sbvol=1_INTL; do i=1,ni; sbvol=sbvol*tcs(i); enddo !subblock volume
-          if(DIL_DEBUG) write(CONS_OUT,'(1x,"#DEBUG(dil_tens_contr_distribute) [",i5,"]: adjusted subblock segs:",64(1x,i6))')&
-          &impir,tcs(1:ni)
-          if(DIL_DEBUG) write(CONS_OUT,'(1x,"#DEBUG(dil_tens_contr_distribute) [",i5,"]: adjusted subblock volume = ",i12)')&
-          &impir,sbvol
-          if(DIL_DEBUG) write(CONS_OUT,'(1x,"#DEBUG(dil_tens_contr_distribute) [",i5,"]: adjusted work pieces = ",i12)')&
-          &impir,npieces
-          if(DIL_DEBUG) write(CONS_OUT,'(1x,"#DEBUG(dil_tens_contr_distribute) [",i5,"]: work starving = ",F10.4)')&
-          &impir,(dble(n)/dble(npieces)-1d0)
+          if(DIL_DEBUG) then
+           write(CONS_OUT,'(1x,"#DEBUG(dil_tens_contr_distribute) [",i5,"]: adjusted subblock segs:",64(1x,i6))')&
+           &impir,tcs(1:ni)
+           write(CONS_OUT,'(1x,"#DEBUG(dil_tens_contr_distribute) [",i5,"]: adjusted subblock volume = ",i12)')&
+           &impir,sbvol
+           write(CONS_OUT,'(1x,"#DEBUG(dil_tens_contr_distribute) [",i5,"]: adjusted work pieces = ",i12)')&
+           &impir,npieces
+           write(CONS_OUT,'(1x,"#DEBUG(dil_tens_contr_distribute) [",i5,"]: work starving = ",F10.4)')&
+           &impir,(dble(n)/dble(npieces)-1d0)
+          endif
 !Distribute the work subspaces among MPI processes:
  !Compute the starting point in the tensor contraction space for each MPI process:
           do i=1,ni; trn(i)=(tcc(i)-1_INTD)/tcs(i)+1_INTD; enddo !number of work segments per dimension
@@ -5915,7 +5915,7 @@
 
         ierr=0; nullify(slice); nullify(tile)
         impir=my_mpi_rank(tensor_work_comm)
-!        if(DIL_DEBUG) write(*,'("#DEBUG(DIL::dil_distr_tens_insert_sym2): Entered process ",i7,":")') impir !debug
+!        if(DIL_DEBUG) write(CONS_OUT,'("#DEBUG(DIL::dil_distr_tens_insert_sym2): Entered process ",i7,":")') impir !debug
         if(stens%mode.lt.1.or.dtens%mode.ne.stens%mode+1) then; call proc_clean(1_INTD); return; endif
         n=dtens%mode !n: destination tensor rank, (n-1): source tensor rank
         if(ud1.le.0.or.ud1.gt.n.or.ud2.le.0.or.ud2.gt.n.or.ud1.eq.ud2.or.fd.le.0.or.fd.gt.stens%mode) then
@@ -5929,7 +5929,7 @@
         if(ntl.le.0) then; call proc_clean(0_INTD); return; endif !no local tiles --> no work
         if(ntl.gt.dtens%ntiles) then; call proc_clean(4_INTD); return; endif
         allocate(tkey(n,ntl),tnum(ntl),STAT=ierr); if(ierr.ne.0) then; call proc_clean(5_INTD); return; endif
-!        if(DIL_DEBUG) write(*,'("#DEBUG(DIL::dil_distr_tens_insert_sym2)[",i4,"]: List length/height = ",i5,1x,i5,1x,i2)')&
+!        if(DIL_DEBUG) write(CONS_OUT,'("#DEBUG(DIL::dil_distr_tens_insert_sym2)[",i4,"]: List length/height = ",i5,1x,i5,1x,i2)')&
 !         &impir,ntl,ntb,n !debug
 !Create a list of local tiles of <dtens>:
         do i=1,ntl
@@ -5943,20 +5943,20 @@
         j=0; do i=1,n; if(i.ne.ud1.and.i.ne.ud2) then; j=j+1; ip1(j)=i; endif; enddo
         ip1(j+1:n)=0 !two internal dimensions (ud1,ud2) do not participate in sorting
         if(j.ne.n-2) then; call proc_clean(7_INTD); return; endif
-!        if(DIL_DEBUG) write(*,'("#DEBUG(DIL::dil_distr_tens_insert_sym2)[",i4,"]: ip1 = ",16(1x,i2))')&
+!        if(DIL_DEBUG) write(CONS_OUT,'("#DEBUG(DIL::dil_distr_tens_insert_sym2)[",i4,"]: ip1 = ",16(1x,i2))')&
 !         &impir,ip1(1:n) !debug
-!        if(DIL_DEBUG) write(*,'("#DEBUG(DIL::dil_distr_tens_insert_sym2)[",i4,"]: ip2 = ",16(1x,i2))')&
+!        if(DIL_DEBUG) write(CONS_OUT,'("#DEBUG(DIL::dil_distr_tens_insert_sym2)[",i4,"]: ip2 = ",16(1x,i2))')&
 !         &impir,ip2(1:stens%mode) !debug
 !Sort the list of local tiles:
 !        if(DIL_DEBUG) then !debug begin
-!         write(*,'("#DEBUG(DIL::dil_distr_tens_insert_sym2)[",i4,"]: Unordered tile list: ",i5)') impir,ntl
-!         do i=1,ntl; write(*,'(1x,i7,3x,16(1x,i3))') tnum(i),tkey(1:n,i); enddo
+!         write(CONS_OUT,'("#DEBUG(DIL::dil_distr_tens_insert_sym2)[",i4,"]: Unordered tile list: ",i5)') impir,ntl
+!         do i=1,ntl; write(CONS_OUT,'(1x,i7,3x,16(1x,i3))') tnum(i),tkey(1:n,i); enddo
 !        endif !debug end
         if(n-2.gt.0) call multord_i(n,ntb,ntl,ip1,tkey,tnum,ierr)
         if(ierr.ne.0) then; call proc_clean(8_INTD); return; endif
 !        if(DIL_DEBUG) then !debug begin
-!         write(*,'("#DEBUG(DIL::dil_distr_tens_insert_sym2)[",i4,"]: Ordered tile list:",i5)') impir,ntl
-!         do i=1,ntl; write(*,'(1x,i7,3x,16(1x,i3))') tnum(i),tkey(1:n,i); enddo
+!         write(CONS_OUT,'("#DEBUG(DIL::dil_distr_tens_insert_sym2)[",i4,"]: Ordered tile list:",i5)') impir,ntl
+!         do i=1,ntl; write(CONS_OUT,'(1x,i7,3x,16(1x,i3))') tnum(i),tkey(1:n,i); enddo
 !        endif !debug end
 !Allocate temporary buffers:
         max_slice_vol=stens%dims(fd) !the composite dimension (r<=s) is taken fully
@@ -5967,7 +5967,7 @@
         if(ierr.ne.0) then; call proc_clean(9_INTD); return; endif
         call cpu_ptr_alloc(tile,int(stens%tsize,INTL),ierr)
         if(ierr.ne.0) then; call proc_clean(10_INTD); return; endif
-!        if(DIL_DEBUG) write(*,'("#DEBUG(DIL::dil_distr_tens_insert_sym2)[",i4,"]: max_slice/tile_size = ",i11,1x,i11)')&
+!        if(DIL_DEBUG) write(CONS_OUT,'("#DEBUG(DIL::dil_distr_tens_insert_sym2)[",i4,"]: max_slice/tile_size = ",i11,1x,i11)')&
 !         &impir,max_slice_vol,stens%tsize !debug
 !Process local tiles:
         l=1; cml(1:n-2)=-1; m=+1
@@ -5990,9 +5990,9 @@
           call dil_subtensor_set(subt,int(stens%mode,INTD),sbas(1:stens%mode),sbas(1:stens%mode)+sdim(1:stens%mode)-1_INTD,ierr)
           if(ierr.ne.0) exit tloop
 !          if(DIL_DEBUG) then !debug begin
-!           write(*,'("#DEBUG(DIL::dil_distr_tens_insert_sym2)[",i4,"]: New tensor slice:")') impir
-!           write(*,'(i7,3x,16(1x,i4))') impir,sbas(1:stens%mode)
-!           write(*,'(i7,3x,16(1x,i4))') impir,sdim(1:stens%mode)
+!           write(CONS_OUT,'("#DEBUG(DIL::dil_distr_tens_insert_sym2)[",i4,"]: New tensor slice:")') impir
+!           write(CONS_OUT,'(i7,3x,16(1x,i4))') impir,sbas(1:stens%mode)
+!           write(CONS_OUT,'(i7,3x,16(1x,i4))') impir,sdim(1:stens%mode)
 !          endif !debug end
   !Fetch/prepare the slice:
           if(present(locked)) then
@@ -6003,7 +6003,7 @@
          elseif(m.lt.0) then !invalid order of external multi-indices (not sorted)
           ierr=1; exit tloop
          endif
-!         if(DIL_DEBUG) write(*,'("#DEBUG(DIL::dil_distr_tens_insert_sym2)[",i4,"]: Slice vol/norm = ",i13,1x,D22.14)')&
+!         if(DIL_DEBUG) write(CONS_OUT,'("#DEBUG(DIL::dil_distr_tens_insert_sym2)[",i4,"]: Slice vol/norm = ",i13,1x,D22.14)')&
 !          &impir,dil_subtensor_vol(subt),dil_array_norm1(slice,dil_subtensor_vol(subt)) !debug
  !Set addressing arithmetic:
          bd1=(tkey(ud1,l)-1)*dtens%tdim(ud1)+1 !base orbital for index r (numeration from 1)
@@ -6063,7 +6063,7 @@
 #else
         call tensor_status_quit("ERROR(dil_distr_tens_insert_sym2): no MPI3",383)
 #endif
-!        if(DIL_DEBUG) write(*,'("#DEBUG(DIL::dil_distr_tens_insert_sym2): Exited process ",i7)') impir !debug
+!        if(DIL_DEBUG) write(CONS_OUT,'("#DEBUG(DIL::dil_distr_tens_insert_sym2): Exited process ",i7)') impir !debug
         return
 
         contains
@@ -6101,7 +6101,7 @@
 
         ierr=0; nullify(slice); nullify(tile) !work buffers
         impir=my_mpi_rank(tensor_work_comm)
-!        if(DIL_DEBUG) write(*,'("#DEBUG(DIL::dil_update_abij_with_abc): Entered process ",i7,":")') impir !debug
+!        if(DIL_DEBUG) write(CONS_OUT,'("#DEBUG(DIL::dil_update_abij_with_abc): Entered process ",i7,":")') impir !debug
         if(dtens%mode.ne.4.or.stens%mode.ne.3) then; call proc_clean(1_INTD); return; endif
         if(dtens%dims(3).ne.dtens%dims(4).or.dtens%dims(3)*(dtens%dims(3)+1)/2.ne.stens%dims(3)) then
          call proc_clean(2_INTD); return
@@ -6111,7 +6111,8 @@
         ntl=dtens%nlti; if(ntl.le.0) then; call proc_clean(0_INTD); return; endif !no local tiles --> no work
         if(ntl.gt.dtens%ntiles) then; call proc_clean(4_INTD); return; endif
         allocate(tkey(2,2*ntl),tnum(2*ntl),STAT=ierr); if(ierr.ne.0) then; call proc_clean(5_INTD); return; endif
-!        if(DIL_DEBUG) write(*,'("#DEBUG(DIL::dil_update_abij_with_abc)[",i4,"]: List allocated half-length/height = ",i5,1x,i5)')&
+!        if(DIL_DEBUG)&
+!         &write(CONS_OUT,'("#DEBUG(DIL::dil_update_abij_with_abc)[",i4,"]: List allocated half-length/height = ",i5,1x,i5)')&
 !         &impir,ntl,ntb !debug
 !Create a list of unique (a,b) pairs needed:
         nlp=0 !will be the actual list length
@@ -6135,7 +6136,7 @@
         max_slice_vol=stens%tdim(1)*stens%tdim(2)*stens%dims(3) !the 3rd slice dimension is full [i<=j]
         call cpu_ptr_alloc(slice,max_slice_vol,ierr); if(ierr.ne.0) then; call proc_clean(7_INTD); return; endif
         call cpu_ptr_alloc(tile,int(stens%tsize,INTL),ierr); if(ierr.ne.0) then; call proc_clean(8_INTD); return; endif
-!        if(DIL_DEBUG) write(*,'("#DEBUG(DIL::dil_update_abij_with_abc)[",i4,"]: max_slice/tile_size = ",i11,1x,i11)')&
+!        if(DIL_DEBUG) write(CONS_OUT,'("#DEBUG(DIL::dil_update_abij_with_abc)[",i4,"]: max_slice/tile_size = ",i11,1x,i11)')&
 !         &impir,max_slice_vol,stens%tsize !debug
 !Process local tiles:
         cml(1:2)=-1
@@ -6156,9 +6157,9 @@
           ll=1; do i=1,3; sb(i)=ll; ll=ll*sdim(i); enddo !addressing bases for the current <stens> slice
           call dil_subtensor_set(subt,3_INTD,sbas(1:3),sbas(1:3)+sdim(1:3)-1_INTD,ierr); if(ierr.ne.0) exit tloop
 !          if(DIL_DEBUG) then !debug begin
-!           write(*,'("#DEBUG(DIL::dil_update_abij_with_abc)[",i4,"]: New tensor slice:")') impir
-!           write(*,'(i7,3x,16(1x,i4))') impir,sbas(1:3)
-!           write(*,'(i7,3x,16(1x,i4))') impir,sdim(1:3)
+!           write(CONS_OUT,'("#DEBUG(DIL::dil_update_abij_with_abc)[",i4,"]: New tensor slice:")') impir
+!           write(CONS_OUT,'(i7,3x,16(1x,i4))') impir,sbas(1:3)
+!           write(CONS_OUT,'(i7,3x,16(1x,i4))') impir,sdim(1:3)
 !          endif !debug end
   !Fetch/prepare the slice:
           if(present(locked)) then
@@ -6169,7 +6170,7 @@
          elseif(m.lt.0) then !invalid order of (a,b) pairs (not sorted)
           ierr=1; exit tloop
          endif
-!         if(DIL_DEBUG) write(*,'("#DEBUG(DIL::dil_update_abij_with_abc)[",i4,"]: Slice vol/norm = ",i13,1x,D22.14)')&
+!         if(DIL_DEBUG) write(CONS_OUT,'("#DEBUG(DIL::dil_update_abij_with_abc)[",i4,"]: Slice vol/norm = ",i13,1x,D22.14)')&
 !          &impir,dil_subtensor_vol(subt),dil_array_norm1(slice,dil_subtensor_vol(subt)) !debug
  !Set the addressing arithmetic:
          m=abs(tnum(l)); if(tnum(l).lt.0) then; invrs=.true.; else; invrs=.false.; endif !m: local tile number
@@ -6224,7 +6225,7 @@
 #else
         call tensor_status_quit("ERROR(dil_update_abij_with_abc): no MPI3",383)
 #endif
-!        if(DIL_DEBUG) write(*,'("#DEBUG(DIL::dil_update_abij_with_abc): Exited process ",i7)') impir !debug
+!        if(DIL_DEBUG) write(CONS_OUT,'("#DEBUG(DIL::dil_update_abij_with_abc): Exited process ",i7)') impir !debug
         return
 
         contains
@@ -6242,11 +6243,4 @@
 
         end subroutine dil_update_abij_with_abc
 
-!DIL_ACTIVE (assumes Fortran-2003/2008, MPI-3):
-#else
-       contains
-        subroutine tensor_alg_dil_dummy()
-        end subroutine tensor_alg_dil_dummy
-!DIL_ACTIVE (assumes Fortran-2003/2008, MPI-3):
-#endif
        end module tensor_algebra_dil
