@@ -670,6 +670,42 @@ subroutine pdm_tensor_slave_tens_class()
    !   call tensor_free_mem(intarr3)
    !   call tensor_free_mem(intarr4)
 
+   CASE(JOB_TENSOR_EXTRACT_VEOS)
+      call tensor_buffer(INT1,root=master,comm=comm)
+      call tensor_alloc_mem(intarr1,INT1)
+      call tensor_buffer(intarr1,INT1)
+      call tensor_buffer(INT2)
+      call tensor_alloc_mem(intarr2,INT2)
+      call tensor_buffer(intarr2,INT2,finalize=.true.)
+
+      call tensor_init(AUX,intarr2,INT2)
+
+      call tensor_free_mem(intarr2)
+
+      call TiledDistributedTensor_extract_eos_virt(AUX,A,INT1,intarr1)
+
+      call tensor_free_mem(intarr1)
+      call tensor_free(AUX)
+
+   CASE(JOB_TENSOR_EXTRACT_OEOS)
+      call tensor_buffer(INT1,root=master,comm=comm)
+      call tensor_alloc_mem(intarr1,INT1)
+      call tensor_buffer(intarr1,INT1)
+      call tensor_buffer(INT2)
+      call tensor_alloc_mem(intarr2,INT2)
+      call tensor_buffer(intarr2,INT2,finalize=.true.)
+      
+      call tensor_init(AUX,intarr2,INT2)
+
+      call tensor_free_mem(intarr2)
+
+      call tensor_zero(AUX)
+
+      call lspdm_extract_eos_indices_occ(AUX,A,INT1,intarr1)
+
+      call tensor_free_mem(intarr1)
+      call tensor_free(AUX)
+
    case default
         call tensor_status_quit("ERROR(pdm_tensor_slave_tens_class): Unknown job",37)
    end select

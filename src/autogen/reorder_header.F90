@@ -45,9 +45,32 @@
 
      select case(size(dims))
      case (1)
-        !$omp workshare
-        array_out = array_in
-        !$omp end workshare
+        if(abs(pre2-0.0E0_tensor_dp)<1.0E-13_tensor_dp)then
+           if(abs(pre1-0.0E0_tensor_dp)<1.0E-13_tensor_dp)then
+              !$omp workshare
+              array_out = 0.0E0_tensor_dp
+              !$omp end workshare
+           else if(abs(pre1-1.0E0_tensor_dp)<1.0E-13_tensor_dp)then
+              !$omp workshare
+              array_out = array_in
+              !$omp end workshare
+           else
+              !$omp workshare
+              array_out = pre1*array_in
+              !$omp end workshare
+           endif
+        else if(abs(pre2-1.0E0_tensor_dp)<1.0E-13_tensor_dp)then
+           if(abs(pre1-0.0E0_tensor_dp)<1.0E-13_tensor_dp)then
+              ! do nothing
+           else
+              call daxpy(dims(1),pre1,array_in,1,array_out,1)
+           endif
+        else 
+
+           call dscal(dims(1),pre2,array_out,1)
+           call daxpy(dims(1),pre1,array_in,1,array_out,1)
+
+        endif
      case (2)
         call array_reorder_2d(pre1,array_in,dims(1),dims(2),order,pre2,array_out)
      case (3)

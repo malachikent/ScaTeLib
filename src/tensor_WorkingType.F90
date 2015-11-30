@@ -43,6 +43,7 @@ type, extends(BasicWorkingTypeTensor) :: tensor_new
    procedure :: tile_get                => tensor_new_gettile_combidx_c
    procedure :: sync_replicated         => tensor_new_sync_replicated
 #ifdef VAR_MPI
+   procedure :: get_mpi_offset          => tensor_get_mpi_offset
    procedure :: ainit_tiled_replicated  => tensor_ainit_tiled_replicated_type
    procedure :: minit_tiled_replicated  => tensor_minit_tiled_replicated_type
    procedure :: ainit_tiled_distributed => tensor_ainit_tiled_distributed_type
@@ -57,6 +58,8 @@ type, extends(BasicWorkingTypeTensor) :: tensor_new
    procedure :: flush_win               => tensor_new_flush_win
    procedure :: lock_wins               => tensor_new_lock_wins
    procedure :: unlock_wins             => tensor_new_unlock_wins
+   procedure :: lock_local_wins         => tensor_new_lock_local_wins
+   procedure :: unlock_local_wins       => tensor_new_unlock_local_wins
    procedure :: tile_loc                => tensor_new_get_residence_of_tile
    procedure :: local_tile_gt           => tensor_local_tile_gt
    procedure :: local_tile_dims         => tensor_local_tile_dims
@@ -300,6 +303,25 @@ contains
         ptr => null()
      end select
   end function BasicTensor_get_data_ptr
+  pure function  tensor_get_mpi_offset(self) result(mpi_offset)
+     implicit none
+     !> the tensor to free
+     class(tensor_new), intent(in) :: self
+     integer :: mpi_offset
+     mpi_offset = BasicTensor_get_mpi_offset(self%p)
+  end function tensor_get_mpi_offset
+  pure function  BasicTensor_get_mpi_offset(self) result(mpi_offset)
+     implicit none
+     !> the tensor to free
+     class(BasicTensor), intent(in) :: self
+     integer :: mpi_offset
+     select type(self)
+     type is (TiledDistributedTensor)
+        mpi_offset = self%mpi%offset
+     class default
+        mpi_offset = -1
+     end select
+  end function BasicTensor_get_mpi_offset
 
   function  tensor_get_element(self,idx) result(elm)
      implicit none
@@ -1071,6 +1093,18 @@ contains
      call tensor_unlock_wins_class(T%p,check=check,all_nodes=all_nodes)
   end subroutine tensor_new_unlock_wins
 
+  subroutine tensor_new_lock_local_wins(T,locktype,assert)
+     implicit none
+     class(tensor_new) :: T
+     character, intent(in) :: locktype
+     integer(kind=tensor_mpi_kind), optional,intent(in) :: assert
+     call tensor_lock_local_wins_class(T%p,locktype,assert=assert)
+  end subroutine tensor_new_lock_local_wins
+  subroutine tensor_new_unlock_local_wins(T)
+     implicit none
+     class(tensor_new) :: T
+     call tensor_unlock_local_wins_class(T%p)
+  end subroutine tensor_new_unlock_local_wins
 
   ! get the position of a tile based on its column major ordered index
   function tensor_new_get_residence_of_tile(self,nr) result(residence)
