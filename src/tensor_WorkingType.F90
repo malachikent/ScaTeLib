@@ -134,8 +134,10 @@ contains
 
      T => self%p
      select type(T)
+#ifdef VAR_MPI 
      type is (TiledDistributedTensor)
         addr = T%mpi%addr
+#endif
      class default
         addr = -1
      end select
@@ -199,8 +201,10 @@ contains
      integer, intent(in)            :: mode
      integer                        :: nlti
      select type(self)
+#ifdef VAR_MPI 
      type is (TiledDistributedTensor)
         nlti = self%nlti
+#endif
      class is (TiledTensor)
         nlti = self%ntiles
      class is (DenseTensor)
@@ -226,10 +230,12 @@ contains
      select type(self)
      type is (TiledTensor)
         gt = lt_idx
+#ifdef VAR_MPI 
      type is (TiledReplicatedTensor)
         gt = lt_idx
      type is (TiledDistributedTensor)
         gt = self%ti(lt_idx)%gt
+#endif
      class is (DenseTensor)
         gt = 1
      class default
@@ -251,8 +257,10 @@ contains
      integer,intent(in) :: lt_idx
      integer :: dims(BasicTensor_get_mode(self))
      select type(self)
+#ifdef VAR_MPI 
      type is (TiledDistributedTensor)
         dims = self%ti(lt_idx)%gt
+#endif
      class is (TiledTensor)
         dims = self%tdim
      class is (DenseTensor)
@@ -548,8 +556,10 @@ contains
            end do
         end do
         elm = elm**(1.0_tensor_dp/x_int)
+#ifdef VAR_MPI 
      type is (TiledDistributedTensor)
         elm = tensor_TiledDistributed_norm(self,x_int)
+#endif
      class default
         stop 1
         call tensor_status_quit("ERROR(tensor_calc_norm_x_p): wrong type",38)
@@ -585,10 +595,12 @@ contains
            t(i)%t = 0.0E0_tensor_dp
         enddo
         !$omp end parallel do
+#ifdef VAR_MPI 
      type is(TiledReplicatedTensor)
         call PDMTiledTensor_zero(p)
      type is(TiledDistributedTensor)
         call PDMTiledTensor_zero(p)
+#endif
      class default
         call tensor_status_quit("ERROR(tensor_zero):not yet implemented",-1)
      end select
@@ -621,10 +633,12 @@ contains
            call random_number(t(i)%t)
         enddo
         !$omp end parallel do
+#ifdef VAR_MPI 
      type is(TiledReplicatedTensor)
         call PDMTiledTensor_random(p)
      type is(TiledDistributedTensor)
         call PDMTiledTensor_random(p)
+#endif
      class default
         call tensor_status_quit("ERROR(tensor_zero):not yet implemented",-1)
      end select
@@ -639,7 +653,9 @@ contains
     !> output  tensor
     class(tensor_new) :: self
 
+#ifdef VAR_MPI
     call BasicTensor_switch_access(self%p)
+#endif
 
   end subroutine tensor_switch_access_type
   !> \author Patrick Ettenhuber
@@ -650,7 +666,9 @@ contains
     !> output  tensor
     class(tensor_new) :: self
 
+#ifdef VAR_MPI
     call BasicTensor_identify(self%p)
+#endif
 
   end subroutine tensor_identify
 
@@ -764,6 +782,7 @@ contains
     logical :: is_type
     class(BasicTensor), pointer :: T
 
+#ifdef VAR_MPI 
     T => self%p
 
     select type(T)
@@ -772,6 +791,9 @@ contains
     class default
        is_type = .false.
     end select
+#else
+    is_type = .false.
+#endif
 
   end function tensor_is_TiledDistributed
   !> \author Patrick Ettenhuber
@@ -784,6 +806,7 @@ contains
     logical :: is_type
     class(BasicTensor), pointer :: T
 
+#ifdef VAR_MPI 
     T => self%p
 
     select type(T)
@@ -792,6 +815,9 @@ contains
     class default
        is_type = .false.
     end select
+#else
+    is_type = .false.
+#endif
 
   end function tensor_is_TiledReplicated
   !> \author Patrick Ettenhuber
@@ -824,6 +850,7 @@ contains
     logical :: is_type
     class(BasicTensor), pointer :: T
 
+#ifdef VAR_MPI 
     T => self%p
 
     select type(T)
@@ -832,6 +859,9 @@ contains
     class default
        is_type = .false.
     end select
+#else
+    is_type = .false.
+#endif
 
   end function tensor_is_DenseReplicated
 
@@ -846,6 +876,7 @@ contains
     integer,optional, intent(in) :: from
     class(BasicTensor), pointer :: T
     
+#ifdef VAR_MPI 
     T => self%p
 
     select type(T)
@@ -854,6 +885,7 @@ contains
     type is (TiledReplicatedTensor)
        print *,"TILED REPLICATED SYNC NOT YET IMPLEMENTED"
     end select
+#endif
 
   end subroutine tensor_new_sync_replicated
 
@@ -1152,38 +1184,6 @@ contains
         call tensor_new_acctile_combidx_c(T,cidx,fort,flush_it=flush_it,req=req,tdim=tdim)
      end select
   end subroutine tensor_new_acctile_modeidx_c
-  subroutine tensor_new_acctile_combidx_c(T,cidx,fort,flush_it,req,tdim)
-     implicit none
-     !> input array for which a tile should be accumulated
-     class(tensor_new),intent(in)  :: T
-     !> input, the index of the tile in modular form and the number of elements
-     integer,intent(in)            :: cidx
-     !> input the fortan array which should be transferred to the tile
-     real(tensor_dp),intent(inout) :: fort(tensor_get_nelms(T))
-     logical, optional, intent(in) :: flush_it
-     integer(kind=tensor_mpi_kind),intent(inout), optional :: req
-     integer, optional, intent(in) :: tdim(:)
-     integer(kind=tensor_long_int) :: cidx8, nelms
-     class(BasicTensor), pointer :: Tp
-     integer :: o(tensor_get_mode(T)), i
-     Tp => T%p
-     nelms = tensor_get_nelms(T)
-     select type(Tp)
-     type is (TiledDistributedTensor)
-        cidx8  = cidx
-        call tensor_acct88_c(Tp,cidx8,fort,nelms,flush_it=flush_it,req=req)
-     type is (TiledTensor)
-        call daxpy(nelms,1.0E0_tensor_dp,fort,1,Tp%ti(cidx)%t,1)
-     type is (TiledReplicatedTensor)
-        call daxpy(nelms,1.0E0_tensor_dp,fort,1,Tp%ti(cidx)%t,1)
-     class is (DenseTensor)
-        if(.not. present(tdim))then
-           call tensor_status_quit("error(tensor_new_acctile_combidx_c): tdim required for a dense tensor",349)
-        endif
-        do i = 1, tensor_get_mode(t); o(i) = i; enddo
-        call tile_in_fort(1.0e0_tensor_dp,fort,cidx,tdim,1.0e0_tensor_dp,Tp%p,Tp%dims,Tp%mode,o=o)
-     end select
-  end subroutine tensor_new_acctile_combidx_c
   subroutine tensor_new_gettile_modeidx_c(T,modidx,fort,flush_it,req,tdim)
      implicit none
      class(tensor_new),intent(in) ::T
@@ -1201,36 +1201,6 @@ contains
         call tensor_new_gettile_combidx_c(T,cidx,fort,flush_it=flush_it,req=req,tdim=tdim)
      end select
   end subroutine tensor_new_gettile_modeidx_c
-  subroutine tensor_new_gettile_combidx_c(T,cidx,fort,flush_it,req,tdim)
-     implicit none
-     class(tensor_new),intent(in)  ::T
-     integer,intent(in)            :: cidx
-     real(tensor_dp),intent(inout) :: fort(tensor_get_nelms(T))
-     logical, optional, intent(in) :: flush_it
-     integer(kind=tensor_mpi_kind),intent(inout),optional :: req
-     integer, optional, intent(in) :: tdim(:)
-     integer :: o(tensor_get_mode(T)), i
-     logical :: ls
-     integer(kind=tensor_long_int) :: cidx8, nelms
-     class(BasicTensor), pointer :: Tp
-     Tp => T%p
-     nelms = tensor_get_nelms(T)
-     select type(Tp)
-     type is (TiledDistributedTensor)
-        cidx8  = cidx
-        call tensor_gett88_c(Tp,cidx8,fort,nelms,flush_it=flush_it,req=req)
-     type is (TiledTensor)
-        call dcopy(nelms,Tp%ti(cidx)%t,1,fort,1)
-     type is (TiledReplicatedTensor)
-        call dcopy(nelms,Tp%ti(cidx)%t,1,fort,1)
-     class is (DenseTensor)
-        if(.not. present(tdim))then
-           call tensor_status_quit("error(tensor_new_gettile_combidx_c): tdim required for a dense tensor",349)
-        endif
-        do i = 1, tensor_get_mode(t); o(i) = i; enddo
-        call tile_from_fort(1.0E0_tensor_dp,Tp%p,Tp%dims,Tp%mode,0.0E0_tensor_dp,fort,cidx,tdim,o=o)
-     end select
-  end subroutine tensor_new_gettile_combidx_c
   subroutine tensor_new_puttile_modeidx_c(T,modidx,fort,flush_it,req,tdim)
      implicit none
      class(tensor_new),intent(in) :: T
@@ -1248,36 +1218,6 @@ contains
         call tensor_new_puttile_combidx_c(T,cidx,fort,flush_it=flush_it,req=req,tdim=tdim)
      end select
   end subroutine tensor_new_puttile_modeidx_c
-  subroutine tensor_new_puttile_combidx_c(T,cidx,fort,flush_it,req,tdim)
-     implicit none
-     class(tensor_new),intent(in) ::T
-     integer,intent(in)            :: cidx
-     real(tensor_dp),intent(inout) :: fort(tensor_get_nelms(T))
-     logical, optional, intent(in) :: flush_it
-     integer(kind=tensor_mpi_kind),intent(inout),optional :: req
-     integer, optional, intent(in) :: tdim(:)
-     integer :: o(tensor_get_mode(T)), i
-     logical :: ls
-     integer(kind=tensor_long_int) :: cidx8, nelms
-     class(BasicTensor), pointer :: Tp
-     Tp => T%p
-     nelms = tensor_get_nelms(T)
-     select type(Tp)
-     type is (TiledDistributedTensor)
-        cidx8  = cidx
-        call tensor_putt88_c(Tp,cidx8,fort,nelms,flush_it=flush_it,req=req)
-     type is (TiledTensor)
-        call dcopy(nelms,fort,1,Tp%ti(cidx)%t,1)
-     type is (TiledReplicatedTensor)
-        call dcopy(nelms,fort,1,Tp%ti(cidx)%t,1)
-     class is (DenseTensor)
-        if(.not. present(tdim))then
-           call tensor_status_quit("error(tensor_new_puttile_combidx_c): tdim required for a dense tensor",349)
-        endif
-        do i = 1, tensor_get_mode(t); o(i) = i; enddo
-        call tile_in_fort(1.0E0_tensor_dp,fort,cidx,tdim,0.0E0_tensor_dp,Tp%p,Tp%dims,Tp%mode,o=o)
-     end select
-  end subroutine tensor_new_puttile_combidx_c
 
   subroutine tensor_tile_lock_win(T,ti_idx,locktype,assert)
      implicit none
@@ -1294,4 +1234,103 @@ contains
      call tensor_unlock_win(T%p,ti_idx)
   end subroutine tensor_tile_unlock_win
 #endif
+
+  subroutine tensor_new_acctile_combidx_c(T,cidx,fort,flush_it,req,tdim)
+     implicit none
+     !> input array for which a tile should be accumulated
+     class(tensor_new),intent(in)  :: T
+     !> input, the index of the tile in modular form and the number of elements
+     integer,intent(in)            :: cidx
+     !> input the fortan array which should be transferred to the tile
+     real(tensor_dp),intent(inout) :: fort(tensor_get_nelms(T))
+     logical, optional, intent(in) :: flush_it
+     integer(kind=tensor_mpi_kind),intent(inout), optional :: req
+     integer, optional, intent(in) :: tdim(:)
+     integer(kind=tensor_long_int) :: cidx8, nelms
+     class(BasicTensor), pointer :: Tp
+     integer :: o(tensor_get_mode(T)), i
+     Tp => T%p
+     nelms = tensor_get_nelms(T)
+     select type(Tp)
+#ifdef VAR_MPI
+     type is (TiledDistributedTensor)
+        cidx8  = cidx
+        call tensor_acct88_c(Tp,cidx8,fort,nelms,flush_it=flush_it,req=req)
+     type is (TiledReplicatedTensor)
+        call daxpy(nelms,1.0E0_tensor_dp,fort,1,Tp%ti(cidx)%t,1)
+#endif
+     type is (TiledTensor)
+        call daxpy(nelms,1.0E0_tensor_dp,fort,1,Tp%ti(cidx)%t,1)
+     class is (DenseTensor)
+        if(.not. present(tdim))then
+           call tensor_status_quit("error(tensor_new_acctile_combidx_c): tdim required for a dense tensor",349)
+        endif
+        do i = 1, tensor_get_mode(t); o(i) = i; enddo
+        call tile_in_fort(1.0e0_tensor_dp,fort,cidx,tdim,1.0e0_tensor_dp,Tp%p,Tp%dims,Tp%mode,o=o)
+     end select
+  end subroutine tensor_new_acctile_combidx_c
+  subroutine tensor_new_gettile_combidx_c(T,cidx,fort,flush_it,req,tdim)
+     implicit none
+     class(tensor_new),intent(in)  ::T
+     integer,intent(in)            :: cidx
+     real(tensor_dp),intent(inout) :: fort(tensor_get_nelms(T))
+     logical, optional, intent(in) :: flush_it
+     integer(kind=tensor_mpi_kind),intent(inout),optional :: req
+     integer, optional, intent(in) :: tdim(:)
+     integer :: o(tensor_get_mode(T)), i
+     logical :: ls
+     integer(kind=tensor_long_int) :: cidx8, nelms
+     class(BasicTensor), pointer :: Tp
+     Tp => T%p
+     nelms = tensor_get_nelms(T)
+     select type(Tp)
+#ifdef VAR_MPI
+     type is (TiledDistributedTensor)
+        cidx8  = cidx
+        call tensor_gett88_c(Tp,cidx8,fort,nelms,flush_it=flush_it,req=req)
+     type is (TiledReplicatedTensor)
+        call dcopy(nelms,Tp%ti(cidx)%t,1,fort,1)
+#endif
+     type is (TiledTensor)
+        call dcopy(nelms,Tp%ti(cidx)%t,1,fort,1)
+     class is (DenseTensor)
+        if(.not. present(tdim))then
+           call tensor_status_quit("error(tensor_new_gettile_combidx_c): tdim required for a dense tensor",349)
+        endif
+        do i = 1, tensor_get_mode(t); o(i) = i; enddo
+        call tile_from_fort(1.0E0_tensor_dp,Tp%p,Tp%dims,Tp%mode,0.0E0_tensor_dp,fort,cidx,tdim,o=o)
+     end select
+  end subroutine tensor_new_gettile_combidx_c
+  subroutine tensor_new_puttile_combidx_c(T,cidx,fort,flush_it,req,tdim)
+     implicit none
+     class(tensor_new),intent(in) ::T
+     integer,intent(in)            :: cidx
+     real(tensor_dp),intent(inout) :: fort(tensor_get_nelms(T))
+     logical, optional, intent(in) :: flush_it
+     integer(kind=tensor_mpi_kind),intent(inout),optional :: req
+     integer, optional, intent(in) :: tdim(:)
+     integer :: o(tensor_get_mode(T)), i
+     logical :: ls
+     integer(kind=tensor_long_int) :: cidx8, nelms
+     class(BasicTensor), pointer :: Tp
+     Tp => T%p
+     nelms = tensor_get_nelms(T)
+     select type(Tp)
+#ifdef VAR_MPI
+     type is (TiledDistributedTensor)
+        cidx8  = cidx
+        call tensor_putt88_c(Tp,cidx8,fort,nelms,flush_it=flush_it,req=req)
+     type is (TiledReplicatedTensor)
+        call dcopy(nelms,fort,1,Tp%ti(cidx)%t,1)
+#endif
+     type is (TiledTensor)
+        call dcopy(nelms,fort,1,Tp%ti(cidx)%t,1)
+     class is (DenseTensor)
+        if(.not. present(tdim))then
+           call tensor_status_quit("error(tensor_new_puttile_combidx_c): tdim required for a dense tensor",349)
+        endif
+        do i = 1, tensor_get_mode(t); o(i) = i; enddo
+        call tile_in_fort(1.0E0_tensor_dp,fort,cidx,tdim,0.0E0_tensor_dp,Tp%p,Tp%dims,Tp%mode,o=o)
+     end select
+  end subroutine tensor_new_puttile_combidx_c
 end module tensor_WorkingType_module

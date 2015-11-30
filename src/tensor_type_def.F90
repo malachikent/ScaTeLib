@@ -177,6 +177,7 @@ module tensor_type_def_module
 
   ! The tensor_mpi_info type should contain all the information that is
   ! necessary to use a tensor in an MPI parallel environment
+#ifdef VAR_MPI
   type :: tensor_mpi_info
      integer(kind=tensor_mpi_kind), pointer     :: nnod => null()    ! number of nodes at alloc time
      integer(kind=tensor_mpi_kind), pointer     :: comm => null()    ! communicator, that was used for the allocation
@@ -202,6 +203,8 @@ module tensor_type_def_module
      type(tensor_mpi_info) :: mpi
      integer(kind=tensor_long_int), pointer :: nLocalTensors => null()
   end type DistributedMultiTensor
+
+#endif
 
 
   !Persistent array type definition
@@ -261,7 +264,7 @@ module tensor_type_def_module
 
 #else
      call tensor_alloc_mem(self%p,n,bg=bg)
-     self%c = c_loc(self%p)
+     self%c = c_loc(self%p(1))
 #endif
 
   end subroutine BasicTensor_init_all
@@ -343,6 +346,7 @@ module tensor_type_def_module
   end subroutine SweetTensor_deassoc
 
 
+#ifdef VAR_MPI
   subroutine tensor_mpi_info_init_basic(self,access_type,address)
      implicit none
      class(tensor_mpi_info) :: self
@@ -409,5 +413,6 @@ module tensor_type_def_module
      call tensor_free_mem(self%addr)
   end subroutine tensor_mpi_info_free
 
+#endif
 
 end module tensor_type_def_module

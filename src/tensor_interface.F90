@@ -14,6 +14,11 @@ module tensor_interface_module
   use tensor_pdm_special_cc_module
   use tensor_blas1_like_module
   use tensor_WorkingType_module
+#ifdef VAR_MPI
+  use tensor_acc_tile_module, only: tensor_acc_tile
+  use tensor_put_tile_module, only: tensor_put_tile
+  use tensor_get_tile_module, only: tensor_get_tile
+#endif
 #ifdef DIL_ACTIVE
   use tensor_algebra_dil   !`DIL: Tensor Algebra subroutines and definitions
 #endif
@@ -33,9 +38,7 @@ module tensor_interface_module
   public BasicTensor                         ! The basic tensor type
   public SweetTensor                         ! The abstract sweet tensor type which categorizes all derived types with mode and dims(mode)
   public DenseTensor                         ! The dense tensor type
-  public DenseReplicatedTensor               ! The dense replicated tensor type
   public TiledTensor                         ! The dense tensor type
-  public TiledDistributedTensor              ! The tiled distributed tensor type
   public DenseTensor1D                       ! 1D tensor
   public DenseTensor2D                       ! 2D tensor
   public DenseTensor3D                       ! 3D tensor
@@ -44,6 +47,10 @@ module tensor_interface_module
   public DenseTensor6D                       ! 6D tensor
   public DenseTensor7D                       ! 7D tensor
   public DenseTensorND                       ! ND tensor
+#ifdef VAR_MPI
+  public TiledDistributedTensor              ! The tiled distributed tensor type
+  public DenseReplicatedTensor               ! The dense replicated tensor type
+#endif
 
   public buffer_spec                         ! the buffer specification type
 
@@ -95,6 +102,7 @@ module tensor_interface_module
   public tensor_free_all                     ! free all types of tensors
   public tensor_init_dense
   public tensor_init_tiled_type
+  public lspdm_get_combined_SingleDouble_amplitudes
 
   ! modify the behaviour of the tensor lib
   public tensor_set_mpi_msg_len              ! set the maximum message length of a call to MPI
@@ -172,6 +180,7 @@ module tensor_interface_module
   ! PDM interface to the tensor structure
   public pdm_tensor_sync                     ! synchronize the tensors in AT_MASTER_ACCESS mode
   public new_group_reset_persistent_array    ! reset persistent array where the tensors are stored
+#ifdef VAR_MPI
   public tensor_get_tile                     ! get a tile of a tensor
   public tensor_put_tile                     ! put a tile in a tensor
   public tensor_acc_tile                     ! accumulate a tile in a tensor
@@ -184,12 +193,14 @@ module tensor_interface_module
   public tensor_unlock_wins                  ! unlock all windows of a tensor
   public tensor_unlock_local_wins            ! unlock the local windows of a tensor
   public tensor_flush_win                    ! flush the window of a tile
-  public get_tensor_from_parr                ! identify a tensor in the persistent array
   public tensor_sync_replicated              ! synchronize the replicated portions of a tensor
+#endif
+  public get_tensor_from_parr                ! identify a tensor in the persistent array
   public tensor_mv_dense2tiled               ! move the local dense portion of a tensor to its tiled distributed portion
   public tensor_change_atype_to_d            ! change the tensor type to dense
   public tensor_cp_tiled2dense               ! cp the tiled distributed portion of a tensor into its local dense part
   public tensor_change_atype_to_rep          ! change the tensor type to replicated
+  public get_residence_of_tile               ! change the tensor type to replicated
 
   ! Special operations with tensors
   public tensor_extract_eos_indices          ! DEC specific: extract eos indices of a four mode tensor
@@ -308,9 +319,10 @@ module tensor_interface_module
                     & tensor_ddot_old
   end interface tensor_ddot
 
-  !interface tensor_contract
-  !  module procedure tensor_contract_pref
-  !end interface tensor_contract
+  interface tensor_scale
+     module procedure tensor_scale_new, &
+                    & tensor_scale_old
+  end interface tensor_scale
 
   interface tensor_hmul
      module procedure tensor_hmul_normal,&
@@ -330,7 +342,9 @@ module tensor_interface_module
 
   interface tensor_contract
      module procedure tensor_contract_normal,&
-                    & tensor_contract_class
+                    & tensor_contract_class, &
+                    & tensor_contract_symbolic, &
+                    & tensor_contract_symbolic_class
   end interface tensor_contract
 
   interface tensor_init
@@ -614,9 +628,12 @@ contains
               call array_reorder(b,y%elm1,y%dims,ro,pre2,x%elm1)
            end if
 
+#ifdef VAR_MPI
            if(x%itype==TT_REPLICATED)call tensor_sync_replicated(x)
+#endif
 
         case(TT_TILED_DIST)
+#ifdef VAR_MPI
 
            call tensor_alloc_mem(buffer,y%tsize)
            !TODO:IMPLEMENT MULTIPLE BUFFERING AND MOVE TO lspdm_tensor_operations!!!!!!
@@ -643,11 +660,14 @@ contains
            call time_start_phase( PHASE_WORK )
 #endif
 
+#endif 
+
         case default
            print *,x%itype,y%itype
            call tensor_status_quit("ERROR(tensor_add):not yet implemented y%itype 1",lspdm_stdout)
         end select
 
+#ifdef VAR_MPI
      case(TT_TILED_DIST)
 
         select case(y%itype)
@@ -660,6 +680,7 @@ contains
            call tensor_status_quit("ERROR(tensor_add):not yet implemented y%itype 2",lspdm_stdout)
         end select
 
+#endif
      case default
            print *,x%itype,y%itype
            call tensor_status_quit("ERROR(tensor_add_normal):not yet implemented x%itype",lspdm_stdout)
@@ -772,6 +793,7 @@ contains
               call array_reorder(b,y%p,y%dims,ro,pre1,x%p)
            end if
 
+#ifdef VAR_MPI
 
         type is (TiledDistributedTensor)
 
@@ -793,10 +815,13 @@ contains
            enddo
            call tensor_free_mem(buffer)
 
+#endif
+
         class default
            call tensor_status_quit("ERROR(SweetTensor_add):not yet implemented y%itype 1",lspdm_stdout)
         end select
 
+#ifdef VAR_MPI
      type is (TiledDistributedTensor)
 
         select type(y)
@@ -808,15 +833,19 @@ contains
            call tensor_status_quit("ERROR(SweetTensor_add):not yet implemented y%itype 2",lspdm_stdout)
         end select
 
+#endif
+
      class default
            call tensor_status_quit("ERROR(SweetTensor_add):not yet implemented x%itype",lspdm_stdout)
      end select
 
 
+#ifdef VAR_MPI
      select type(x)
      type is (DenseReplicatedTensor)
         call DenseReplicatedTensor_sync(x)
      end select
+#endif
 
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
@@ -902,7 +931,9 @@ contains
               call tensor_status_quit("ERROR(tensor_dmul_normal): wrong order",-1)
            end if
 
+#ifdef VAR_MPI
            if(x%itype==TT_REPLICATED)call tensor_sync_replicated(x)
+#endif
 
         case default
            print *,x%itype,y%itype
@@ -912,9 +943,11 @@ contains
      case(TT_TILED_DIST)
 
         select case(y%itype)
+#ifdef VAR_MPI
         case(TT_TILED_DIST)
 
            call tensor_dmul_normal_par(pre2,x,b,d,y,o)
+#endif
 
         case default
            print *,x%itype,y%itype
@@ -1043,6 +1076,7 @@ contains
            call tensor_status_quit("ERROR(SweetTensor_dmul): not yet implemented type y",lspdm_stdout)
         end select
 
+#ifdef VAR_MPI
      type is (TiledDistributedTensor)
 
         select type(y)
@@ -1054,14 +1088,17 @@ contains
            call tensor_status_quit("ERROR(SweetTensor_dmul):not yet implemented y type 2",lspdm_stdout)
         end select
 
+#endif
      class default
            call tensor_status_quit("ERROR(SweetTensor_dmul):not yet implemented x type",lspdm_stdout)
      end select
 
+#ifdef VAR_MPI
      select type(x)
      type is (DenseReplicatedTensor)
         call DenseReplicatedTensor_sync(x)
      end select
+#endif
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
 #endif
@@ -1178,7 +1215,9 @@ contains
       case(TT_TILED)
         call tensor_status_quit("ERROR(tensor_add_fullfort2arr):not implemented",-1)
       case(TT_TILED_DIST)
+#ifdef VAR_MPI
         call tensor_scatter(b,fortarry,1.0E0_tensor_dp,arrx,arrx%nelms,oo=order,wrk=wrk,iwrk=iwrk)
+#endif
     end select
 
 #ifdef TENSORS_IN_LSDALTON
@@ -1258,7 +1297,9 @@ contains
 
            case(TT_TILED_DIST)
 
+#ifdef VAR_MPI
               call tensor_hmul_par(alpha,A,B,beta,C)
+#endif
            case default
               print *,A%itype,B%itype,C%itype
               call tensor_status_quit("ERROR(tensor_hmul_normal):not yet implemented B%itype",lspdm_stdout)
@@ -1366,6 +1407,7 @@ contains
            call tensor_status_quit("ERROR(SweetTensor_hmul):not yet implemented y%itype 1",lspdm_stdout)
         end select
 
+#ifdef VAR_MPI
      type is (TiledDistributedTensor)
 
         select type(y)
@@ -1377,15 +1419,18 @@ contains
            call tensor_status_quit("ERROR(SweetTensor_hmul):not yet implemented y%itype 2",lspdm_stdout)
         end select
 
+#endif
      class default
            call tensor_status_quit("ERROR(SweetTensor_hmul):not yet implemented x%itype",lspdm_stdout)
      end select
 
 
+#ifdef VAR_MPI
      select type(x)
      type is (DenseReplicatedTensor)
         call DenseReplicatedTensor_sync(x)
      end select
+#endif
 
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
@@ -1449,6 +1494,428 @@ contains
      end select
 
   end subroutine tensor_contract_class_p
+
+  !> \brief simple general tensor conraction of the type C = alpha * A * B + beta * C
+  !> \author Patrick Ettenhuber
+  subroutine tensor_contract_symbolic_class(C,contract_spec,A,B,alpha,beta,err,force_sync)
+     implicit none
+     type(tensor_new), intent(inout):: C                      ! left tensor argument
+     character*(*), intent(in)  :: contract_spec
+     type(tensor_new), intent(in)   :: A,B                    ! right argutment
+     integer, intent(out), optional :: err                ! error code
+     real(tensor_dp), intent(in), optional :: alpha,beta  ! prefactors
+     logical, intent(in), optional:: force_sync           ! call a barrier after the contracteion
+     !internal variables (PETT)
+     integer :: i,j, pos_eq, first, last
+     integer :: lleft_p,  lright_p
+     integer :: r1left_p, r1right_p
+     integer :: r2left_p, r2right_p
+     integer :: r3left_p, r3right_p
+     real(tensor_dp) :: pre1,pre2
+     integer :: left_arg_len
+     character, pointer :: left1_order(:), left2_order(:), right1_order(:), right2_order(:)
+     character(5), parameter:: alpha_s = 'alpha'
+     character(4), parameter:: beta_s  = 'beta'
+     integer :: argC_pl, argC_pr, alpha_p, beta_p, eq_p
+     integer :: k,l,m,n, offs, idxs, r,s, nfree, ncontr, strlen
+     integer :: nlpar, nrpar, neqs, npar, sublen
+     integer :: maxcharlen, maxcharlenA, maxcharlenB, maxcharlenC
+     integer :: lcontr_par(2), rcontr_par(2), lfree_par(2), rfree_par(2)
+     character, pointer :: spec(:), str(:), arg_idx(:,:)
+     character(len(contract_spec)) :: cspec, cstr, dstr, estr
+     character(len(contract_spec)) :: left_arg_label, right1_arg_label, right2_arg_label
+     integer, pointer :: left_par_pos(:), right_par_pos(:), idx(:)
+     logical :: stands_with, comm_s,  comm_sA, comm_sB, comm_sC, check_left, check_right
+     integer, pointer :: cmA(:), cmB(:), ordC(:)
+     integer :: nm2c
+
+     ! we assume that the order of tensors reference in the input string is C=1, A=2 and B=3
+
+     ! Remove blank characters from input string and adjust l to new length
+     l = 0; j = 0
+     do i =1, len(contract_spec); if( contract_spec(i:i) /= ' ' ) l = l + 1; enddo
+     call tensor_alloc_mem(spec,l); call tensor_alloc_mem(idx,l); call tensor_alloc_mem(str,l)
+     do i =1, len(contract_spec)
+        if( contract_spec(i:i) /= ' ' )then
+           j = j + 1
+           spec(j:j) = contract_spec(i:i)
+        endif
+     enddo
+
+     ! align spec and cspec and work with whatever is more convenient
+     write(cspec,*) spec
+     cspec = adjustl(cspec)
+     
+     pre1 = 1.0E0_tensor_dp
+
+     ! sanity check: the number of openened and closed parenthesis has to match,
+     ! and continue only using npar as the number of consistently closed
+     ! parenthesis
+     nlpar = count( spec == '(' ); nrpar = count( spec == ')' )
+     if( nlpar < 3 )then
+        call tensor_status_quit("ERROR(tensor_contract_symbolic): not enough index bearing arguments",4884)
+     endif
+     if( nlpar > 4 )then
+        call tensor_status_quit("ERROR(tensor_contract_symbolic): too many index bearing arguments",4884)
+     endif
+     if( nlpar /= nrpar)then
+        call tensor_status_quit("ERROR(tensor_contract_symbolic): unbalanced parenthesis",4884)
+     endif
+     npar = nlpar
+     call tensor_alloc_mem(left_par_pos,npar); call tensor_alloc_mem(right_par_pos,npar)
+
+     ! find the equal sign to split left from right arguments
+     neqs = count( spec == '=' )
+     if( neqs /= 1 )then
+        call tensor_status_quit("ERROR(tensor_contract_symbolic): exactly one equal sign allowed/necessary",4884)
+     endif
+     idx = index( spec, '=' ); do i = 1,l; if (idx(i)==1)then; eq_p = i; exit; endif; enddo
+
+     ! find the arguments in the input string
+     idx = index( spec, '(' ); j=0; do i = 1,l; if (idx(i)==1)then; j = j + 1; left_par_pos(j)  = i; endif; enddo
+     idx = index( spec, ')' ); j=0; do i = 1,l; if (idx(i)==1)then; j = j + 1; right_par_pos(j) = i; endif; enddo
+
+     ! define the index strings for all arguments, find out whether to use ","
+     ! comma separated or character indices for the lists and transform them
+     ! into the internal index format
+     maxcharlenA = 1; maxcharlenB = 1; maxcharlenC = 1
+     alpha_p     = 0; beta_p      = 0
+
+     ! check that no alpha or beta is specified for the left argument (excpet in
+     ! the parenthesis)
+     write(cstr,*) spec(1:left_par_pos(1)),spec(right_par_pos(1):eq_p)
+     if( index( trim(cstr), alpha_s ) /= 0 ) then
+        call tensor_status_quit("ERROR(tensor_contract_symbolic): alpha not allowd on the left side of =",4884)
+     endif
+     if( index( trim(cstr), beta_s ) /= 0 ) then
+        call tensor_status_quit("ERROR(tensor_contract_symbolic): beta not allowd on the left side of =",4884)
+     endif
+
+     lfree_par = 0; rfree_par = 0
+     ncontr = 0; nfree = 0
+     do i = 1, npar
+
+        maxcharlen = 1
+
+        if( left_par_pos(i)>=right_par_pos(i) ) then
+           call tensor_status_quit("ERROR(tensor_contract_symbolic): something went wrong finding the parenthesis",4884)
+        endif
+
+        ! If a comma is detected between the parenthesis we assume a comma
+        ! separated list for the  parenthesis
+        comm_s = any( spec(left_par_pos(i):right_par_pos(i)) == "," ) 
+        if( comm_s ) then
+           ! use a comma separated list 
+           sublen = right_par_pos(i)-left_par_pos(i)-1
+           idx(1:sublen) = index(spec(left_par_pos(i)+1:right_par_pos(i)-1),',')
+           k = 0; idxs = 1
+           do j = 1,sublen
+              if( idx(j) == 0 )then
+                 k = k + 1
+                 maxcharlen = max(maxcharlen,k)
+              else
+                 k = 0
+                 idxs = idxs + 1
+              endif
+           enddo
+        else
+           ! use the indices given as a string
+           idxs = right_par_pos(i)-left_par_pos(i)-1
+        endif
+
+        ! extract the string between two parenthesis to check for the presence
+        ! of alpha or beta
+        r = right_par_pos(i)
+        if( i < npar)then
+           s = left_par_pos(i+1)
+        else
+           s = l
+        endif
+        write(cstr,*) spec( r : s )
+
+        ! check alpha input sanity
+        j = index( trim(cstr), alpha_s )
+        if( j /= 0 )then
+           if( alpha_p /= 0)then
+              call tensor_status_quit("ERROR(tensor_contract_symbolic): prefactor alpha may only appear once",4884)
+           endif
+           alpha_p = r + j
+        endif
+
+        ! check beta input sanity
+        j = index( trim(cstr), beta_s )
+        if( j /= 0 )then
+           if( beta_p /= 0)then
+              call tensor_status_quit("ERROR(tensor_contract_symbolic): prefactor beta may only appear once",4884)
+           endif
+           beta_p = r + j
+        endif
+
+        ! Identify the parenthesis that specify the contraction
+        stands_with = .false.
+
+        if(i>1)then
+           check_left = .not. (any( spec(right_par_pos(i-1):left_par_pos(i))  == '=' ) )
+           check_left = check_left .and. .not. (any( spec(right_par_pos(i-1):left_par_pos(i))  == '+' ) )
+           check_left = check_left .and. .not. (any( spec(right_par_pos(i-1):left_par_pos(i))  == '-' ) )
+        else
+           check_left = .false.
+        endif
+        if(i<npar)then
+           check_right = .not. (any( spec(right_par_pos(i):left_par_pos(i+1))  == '=' ) )
+           check_right = check_right .and. .not. (any( spec(right_par_pos(i):left_par_pos(i+1))  == '+' ) )
+           check_right = check_right .and. .not. (any( spec(right_par_pos(i):left_par_pos(i+1))  == '-' ) )
+        else
+           check_right = .false.
+        endif
+        stands_with = check_left .or. check_right
+
+        if( stands_with ) then
+           ncontr = ncontr + 1
+           if( ncontr > 2 )then
+              call tensor_status_quit("ERROR(tensor_contract_symbolic): too many arguments for the contraction",4884)
+           endif
+           lcontr_par(ncontr) = left_par_pos(i)
+           rcontr_par(ncontr) = right_par_pos(i)
+           if( ncontr == 1) then
+              if( idxs /= A%get_mode() )then
+                 call tensor_status_quit("ERROR(tensor_contract_symbolic): the argument and the&
+                    & input tensor for A have different modes",488)
+              endif
+              maxcharlenA = maxcharlen
+              comm_sA     = comm_s
+           else
+              if( idxs /= B%get_mode() )then
+                 call tensor_status_quit("ERROR(tensor_contract_symbolic): the argument and the&
+                    & input tensor for B have different modes",488)
+              endif
+              maxcharlenB = maxcharlen
+              comm_sB     = comm_s
+           endif
+        else
+           nfree = nfree + 1
+           if( nfree > 2 )then
+              call tensor_status_quit("ERROR(tensor_contract_symbolic): only one additional tensor for addition from the right",488)
+           endif
+           if( nfree == 2 .and. maxcharlen /= maxcharlenC)then
+              call tensor_status_quit("ERROR(tensor_contract_symbolic): wrong input for the indices in C",488)
+           endif
+           lfree_par(nfree) = left_par_pos(i)
+           rfree_par(nfree) = right_par_pos(i)
+           if( idxs /= C%get_mode() )then
+              call tensor_status_quit("ERROR(tensor_contract_symbolic): the argument and the&
+                 & input tensor for C have different modes",488)
+           endif
+           maxcharlenC = maxcharlen
+           comm_sC     = comm_s
+        endif
+
+     enddo
+
+     if( (alpha_p /= 0 .and. .not. present(alpha)) .or. (alpha_p == 0 .and. present(alpha)))then
+        call tensor_status_quit("ERROR(tensor_contract_symbolic): inconsistent string/input for alpha",4884)
+     endif
+     if( (beta_p /= 0 .and. .not. present(beta)) .or. (beta_p == 0 .and. present(beta)))then
+        call tensor_status_quit("ERROR(tensor_contract_symbolic): inconsistent string/input for beta",4884)
+     endif
+
+     if(ncontr/=2)then
+        call tensor_status_quit("ERROR(tensor_contract_symbolic): something wrong with the contraction specification",4884)
+     endif
+
+     ! get the index strings
+     call tensor_alloc_mem(left1_order,  maxcharlenC*C%get_mode())
+     call get_internal_order(spec(lfree_par(1)+1:rfree_par(1)-1),left1_order, maxcharlenC, int(C%get_mode()))
+     ! check whether the orders of C coincide
+     if( nfree == 2 )then
+        call tensor_alloc_mem(left2_order,  maxcharlenC*C%get_mode())
+        call get_internal_order(spec(lfree_par(2)+1:rfree_par(2)-1),left2_order, maxcharlenC, int(C%get_mode()))
+        write(cstr,*)left1_order
+        write(dstr,*)left2_order
+        if( trim(cstr) /= trim(dstr) )then
+           call tensor_status_quit("ERROR(tensor_contract_symbolic): C has to have the same order left and right of =",4884)
+        endif
+        call tensor_free_mem(left2_order)
+     endif
+
+     ! define the left argument name
+     left_arg_len = left_par_pos(1) - 1
+
+     write(left_arg_label,*) spec(1:left_arg_len)
+     left_arg_label = adjustl(left_arg_label)
+
+     ! check if the label of C occurs once more in the string besides being left argument
+     argC_pl = index( cspec, trim(left_arg_label) )
+     argC_pr = index( cspec, trim(left_arg_label), back=.true. )
+
+     if( nfree==2 .and. argC_pr==argC_pl)then
+        call tensor_status_quit("ERROR(tensor_contract_symbolic): labels for C left and right do not match",4884)
+     endif
+
+     ! check how to update or overwrite the left argument
+     if( spec(eq_p-1) == "+" )then
+
+        if(  argC_pr > 1 )then
+           call tensor_status_quit("ERROR(tensor_contract_symbolic): update specification douplicated by&
+              & += and additional specification of C",4884)
+        endif
+
+        ! Update
+        pre2 = 1.0E0_tensor_dp
+
+     else
+
+        if(  argC_pr /= argC_pl)then
+
+           ! Scaled addition
+           pre2 = 1.0E0_tensor_dp
+
+           ! check if argument C is disconnnected from alpha or beta  by one of the critical characters
+           ! check alpha
+           if( alpha_p /= 0 )then
+              stands_with = .not. any( spec(min(argC_pr, alpha_p) : max(argC_pr, alpha_p))  == '=' ) 
+              stands_with = stands_with .and. .not. any( spec(min(argC_pr, alpha_p) : max(argC_pr, alpha_p))  == '+' )
+              stands_with = stands_with .and. .not. any( spec(min(argC_pr, alpha_p) : max(argC_pr, alpha_p))  == '-' ) 
+              if( stands_with) pre2 = pre2 * alpha
+           endif
+
+           ! check beta
+           if( beta_p /= 0 )then
+              stands_with = .not.  any( spec(min(argC_pr, beta_p) : max(argC_pr, beta_p)) == '=' )
+              stands_with = stands_with .and. .not.  any( spec(min(argC_pr, beta_p) : max(argC_pr, beta_p)) == '+' )
+              stands_with = stands_with .and. .not.  any( spec(min(argC_pr, beta_p) : max(argC_pr, beta_p)) == '-' )
+              if( stands_with) pre2 = pre2 * beta
+           endif
+
+        else
+
+           ! overwrite
+           pre2 = 0.0E0_tensor_dp
+
+        endif
+
+     endif
+     
+     maxcharlen = max(maxcharlenA,maxcharlenB,maxcharlenC)
+
+     ! get the right index strings
+     call tensor_alloc_mem(right1_order,maxcharlenA*A%get_mode())
+     call tensor_alloc_mem(right2_order,maxcharlenB*B%get_mode())
+
+     call get_internal_order(spec(lcontr_par(1)+1:rcontr_par(1)-1),right1_order, maxcharlenA, int(A%get_mode()))
+     call get_internal_order(spec(lcontr_par(2)+1:rcontr_par(2)-1),right2_order, maxcharlenB, int(B%get_mode()))
+
+     ! Find scaling factor for A*B
+     pre1 = 1.0E0_tensor_dp
+
+     ! check if argument A is disconnnected from alpha or beta  by one of the critical characters
+     ! check alpha
+     if( alpha_p /= 0 )then
+        stands_with = .not. any( spec(min(lcontr_par(1), alpha_p) : max(lcontr_par(1), alpha_p))  == '=' ) 
+        stands_with = stands_with .and. .not. any( spec(min(lcontr_par(1), alpha_p) : max(lcontr_par(1), alpha_p))  == '+' )
+        stands_with = stands_with .and. .not. any( spec(min(lcontr_par(1), alpha_p) : max(lcontr_par(1), alpha_p))  == '-' ) 
+        if( stands_with ) pre1 = pre1 * alpha
+     endif
+
+     ! check beta
+     if( beta_p /= 0 )then
+        stands_with = .not.  any( spec(min(lcontr_par(1), beta_p) : max(lcontr_par(1), beta_p)) == '=' )
+        stands_with = stands_with .and. .not.  any( spec(min(lcontr_par(1), beta_p) : max(lcontr_par(1), beta_p)) == '+' )
+        stands_with = stands_with .and. .not.  any( spec(min(lcontr_par(1), beta_p) : max(lcontr_par(1), beta_p)) == '-' )
+        if( stands_with) pre1 = pre1 * beta
+     endif
+
+     nm2c = 0
+     do j = 1, B%get_mode()
+
+        write( dstr, * ) right2_order(1+(j-1)*maxcharlenB:maxcharlenB+(j-1)*maxcharlenB)
+
+        do i = 1, A%get_mode()
+
+           write( cstr, * ) right1_order(1+(i-1)*maxcharlenA:maxcharlenA+(i-1)*maxcharlenA)
+
+           if( trim(cstr) == trim(dstr) ) nm2c = nm2c + 1
+        enddo
+     enddo
+
+     call tensor_alloc_mem(cmA,nm2c)
+     call tensor_alloc_mem(cmB,nm2c)
+     call tensor_alloc_mem(ordC,C%get_mode())
+     k = 0; m = 0; r = 1; s = 1
+
+     do j = 1, B%get_mode()
+
+        ! Convert the string from B
+        write( dstr, * ) right2_order(1+(j-1)*maxcharlenB:maxcharlenB+(j-1)*maxcharlenB)
+
+        do i = 1, A%get_mode()
+
+           ! convert the string from A
+           write( cstr, * ) right1_order(1+(i-1)*maxcharlenA:maxcharlenA+(i-1)*maxcharlenA)
+
+           if( cstr == dstr )then
+              m = m + 1
+              cmA(m) = i
+              cmB(m) = j
+           endif
+
+        enddo
+     enddo
+
+     k = 0
+     do i = 1, A%get_mode()
+        if( .not. any( cmA == i ) )then
+
+           write( cstr, * ) right1_order(1+(i-1)*maxcharlenA:maxcharlenA+(i-1)*maxcharlenA)
+
+           CloopA: do j = 1, C%get_mode()
+
+              write( estr, * ) left1_order(1+(j-1)*maxcharlenC:maxcharlenC+(j-1)*maxcharlenC)
+
+              if( trim(cstr) == trim(estr) )then
+                 k = k + 1
+                 ordC(j) = k
+                 exit CloopA
+              endif
+
+           enddo CloopA
+        endif
+     enddo
+     do i = 1, B%get_mode()
+        if( .not. any( cmB == i ) )then
+
+           write( cstr, * ) right2_order(1+(i-1)*maxcharlenB:maxcharlenB+(i-1)*maxcharlenB)
+
+           CloopB: do j = 1, C%get_mode()
+
+              write( estr, * ) left1_order(1+(j-1)*maxcharlenC:maxcharlenC+(j-1)*maxcharlenC)
+
+              if( trim(cstr) == trim(estr) )then
+                 k = k + 1
+                 ordC(j) = k
+                 exit CloopB
+              endif
+
+           enddo CloopB
+        endif
+     enddo
+
+     call tensor_contract_class(pre1,A,B,cmA,cmB,nm2c,pre2,C,ordC,force_sync=force_sync)
+
+     !! Free all
+     call tensor_free_mem(left1_order)
+     call tensor_free_mem(right1_order)
+     call tensor_free_mem(right2_order)
+     call tensor_free_mem(spec)
+     call tensor_free_mem(str)
+     call tensor_free_mem(idx)
+     call tensor_free_mem(left_par_pos)
+     call tensor_free_mem(right_par_pos)
+     call tensor_free_mem(cmA)
+     call tensor_free_mem(cmB)
+     call tensor_free_mem(ordC)
+
+  end subroutine tensor_contract_symbolic_class
 
   !> \brief simple general tensor conraction of the type C = alpha * A * B + beta * C
   !> \author Patrick Ettenhuber
@@ -1837,7 +2304,7 @@ contains
         endif
      enddo
      do i = 1, B%mode
-        if( .not. any( cmA == i ) )then
+        if( .not. any( cmB == i ) )then
 
            write( cstr, * ) right2_order(1+(i-1)*maxcharlenB:maxcharlenB+(i-1)*maxcharlenB)
 
@@ -2001,6 +2468,7 @@ contains
         call tensor_status_quit("ERROR(tensor_contract): this should have resulted in a seg fault earlier",-1)
      endif
 
+#ifdef VAR_MPI
      select type(A)
      class is (DenseTensor)
      type is(TiledDistributedTensor)
@@ -2046,6 +2514,7 @@ contains
      class default
         call tensor_status_quit("ERROR(tensor_contract): Not implemented for type of C",-1)
      end select
+#endif
 
   end subroutine tensor_contract_class_sweet
 
@@ -2163,7 +2632,9 @@ contains
            case(TT_DENSE,TT_REPLICATED)
               call tensor_contract_dense_simple(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,order,&
                  &mem=mem,wrk=wrk,iwrk=iwrk)
+#ifdef VAR_MPI
               if(C%itype==TT_REPLICATED)call tensor_sync_replicated(C)
+#endif
            case default
               call tensor_status_quit("ERROR(tensor_contract_simple): C%itype not implemented",-1)
            end select
@@ -2177,18 +2648,22 @@ contains
         case(TT_DENSE,TT_REPLICATED)
 
            select case(C%itype)
+#ifdef VAR_MPI
            case(TT_TILED_DIST)
               call lspdm_tensor_contract_simple(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,order,&
                  & mem=mem,wrk=wrk,iwrk=iwrk,force_sync=force_sync)
+#endif
            case default
               call tensor_status_quit("error(tensor_contract_simple): c%itype not implemented",-1)
            end select
 
         case(TT_TILED_DIST)
            select case(C%itype)
+#ifdef VAR_MPI
            case(TT_TILED_DIST)
               call lspdm_tensor_contract_simple(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,order,&
                  & mem=mem,wrk=wrk,iwrk=iwrk,force_sync=force_sync)
+#endif
            case default
               call tensor_status_quit("error(tensor_contract_simple): c%itype not implemented",-1)
            end select
@@ -2579,6 +3054,7 @@ contains
 
           endif
 
+#ifdef VAR_MPI
        type is(TiledDistributedTensor)
 
           dest = -1
@@ -2591,6 +3067,7 @@ contains
 
        
           res = PDMTensor_dot_par( T2, T1, dest, ro )
+#endif
 
        class default
 
@@ -2598,6 +3075,7 @@ contains
 
        end select
 
+#ifdef VAR_MPI
     type is(TiledDistributedTensor)
 
        select type(T2)
@@ -2623,6 +3101,7 @@ contains
 
        end select
 
+#endif
     class default
 
         call tensor_status_quit("ERROR(BasicTensor_ddot):operation not yet implemented",lspdm_stdout)
@@ -2667,8 +3146,10 @@ contains
             
     case(TT_TILED_DIST)
       select case(arr2%itype)
+#ifdef VAR_MPI
       case(TT_TILED_DIST)
         res=tensor_ddot_par(arr1,arr2,dest)
+#endif
       case default
         call tensor_status_quit("ERROR(tensor_ddot_old):operation not yet&
         & implemented",lspdm_stdout)
@@ -3153,10 +3634,12 @@ contains
       case(TT_DENSE)
         call tensor_init_standard(arr,dims,nmodes,pdmtype,bg_int)
         arr%atype = 'LDAR'
+#ifdef VAR_MPI
       case(TT_REPLICATED)
         call tensor_init_replicated(arr,dims,nmodes,pdmtype,bg_int)
         arr%atype = 'REAR'
         CreatedPDMArrays = CreatedPDMArrays+1
+#endif
       case(TT_TILED)
         call tensor_init_tiled(arr,dims,nmodes,'TIAR',it,pdmtype,bg_int,tdims=tdims,force_offset=fo)
       case(TT_TILED_DIST)
@@ -3202,12 +3685,14 @@ contains
        call tensor_init_dense(self%p,template%dims,template%mode,bg=bg)
     type is (TiledTensor)
        call tensor_init_tiled_type_p(self%p,template%dims,template%mode,bg=bg)
+#ifdef VAR_MPI
     type is (TiledDistributedTensor)
        if(template%mpi%access_type == AT_ALL_ACCESS )then
           call tensor_ainit_tiled_distributed_type_p(self%p,template%dims,template%mode,AT_ALL_ACCESS,tdim=template%tdim,bg=bg)
        else
           call tensor_minit_tiled_distributed_type_p(self%p,template%dims,template%mode,tdim=template%tdim,bg=bg)
        endif
+#endif
     class default
        call tensor_status_quit("ERROR(tensor_init_from_tensor_p): template type not implemented",38848)
     end select
@@ -3362,7 +3847,9 @@ contains
     case('LDAR')
       call tensor_free_standard(arr)
     case('TDAR','REAR','TDPD','REPD','RTAR')
+#ifdef VAR_MPI
       call tensor_free_pdm(arr)
+#endif
       DestroyedPDMArrays = DestroyedPDMArrays + 1
     case('TIAR')
         call tensor_status_quit("ERROR(tensor_free): local tiled not maintained",-1)
@@ -3448,6 +3935,7 @@ contains
     integer,intent(in),optional:: order(arr%mode)
     logical, intent(in),optional :: bg
     logical :: pdm, bg_int
+#ifdef VAR_MPI
     pdm=.false.
     bg_int = .false.
     if(present(bg)) bg_int = bg
@@ -3464,6 +3952,7 @@ contains
       if(present(order))call cp_tileddata2fort(arr,arr%elm1,arr%nelms,pdm,order)
       if(change)arr%itype=TT_DENSE
     endif
+#endif
   end subroutine tensor_cp_tiled2dense
 
   !> \brief copy the dense part of an array to its tiled distributed part and
@@ -3633,7 +4122,9 @@ contains
           end select
        endif
 
+#ifdef VAR_MPI
        if(arr%itype==TT_REPLICATED)call tensor_sync_replicated(arr)
+#endif
 
     case(TT_TILED)
 
@@ -3650,7 +4141,9 @@ contains
              call tile_from_fort(1.0E0_tensor_dp,fortarr,fullfortdims,mo,0.0E0_tensor_dp,t,gt,td,o)
           enddo
        else
+#ifdef VAR_MPI
           call tensor_scatter(1.0E0_tensor_dp,fortarr,0.0E0_tensor_dp,arr,nelms,oo=o,wrk=wrk,iwrk=iwrk)
+#endif
        endif
 
     case default
@@ -3818,6 +4311,7 @@ contains
        !call cp_data2tiled_lowmem(T,fortA,T%dims,int(T%mode))
        call tensor_status_quit("ERROR(tensor_new_conv_fort2T): type not implemented",-1)
 
+#ifdef VAR_MPI
     type is(TiledDistributedTensor)
 
        if(T%mpi%access_type==AT_ALL_ACCESS)then
@@ -3829,18 +4323,22 @@ contains
              call tile_from_fort(1.0E0_tensor_dp,fortA,fullfortdims,mo,0.0E0_tensor_dp,tt,gt,td,o)
           enddo
        else
-          call tensor_scatter(1.0E0_tensor_dp,fortA,0.0E0_tensor_dp,T,nelms,order=o,buf=buf)
+          !call tensor_scatter(1.0E0_tensor_dp,fortA,0.0E0_tensor_dp,T,nelms,order=o,buf=buf)
+          call TiledDistributedTensor_scatter(1.0E0_tensor_dp,fortA,0.0E0_tensor_dp,T,nelms,order=o,buf=buf)
        endif
 
+#endif
     class default
        call tensor_status_quit("ERROR(tensor_new_conv_fort2T) the Tay type is not implemented",-1)
     end select
 
 
+#ifdef VAR_MPI
     select type(T)
     type is (DenseReplicatedTensor)
        call DenseReplicatedTensor_sync(T)
     end select
+#endif
 
  end subroutine tensor_new_conv_fort2T
 
@@ -3853,12 +4351,14 @@ contains
     type(tensor),intent(inout) :: arr
     !> type to change it to
     integer,intent(in) :: totype
+#ifdef VAR_MPI
     if(arr%itype==TT_TILED_DIST.or.arr%itype==TT_REPLICATED.or. &
        & totype==TT_TILED_DIST.or.totype==TT_REPLICATED)then
        call change_access_type_td(arr,totype)
     else
        call tensor_status_quit("ERROR(change_access_type): what you want to do is not implemented",-1)
     endif
+#endif
   end subroutine change_access_type
 
   
@@ -3926,8 +4426,11 @@ contains
 
     type is (TiledTensor)
        call TiledTensor_cp_data2fort(T,fort,nelms,order=order)
+#ifdef VAR_MPI
     type is (TiledDistributedTensor) 
-       call tensor_gather(1.0E0_tensor_dp,T,0.0E0_tensor_dp,fort,nelms,order=order,buf=buf)
+       !call tensor_gather(1.0E0_tensor_dp,T,0.0E0_tensor_dp,fort,nelms,order=order,buf=buf)
+       call TiledDistributedTensor_gather(1.0E0_tensor_dp,T,0.0E0_tensor_dp,fort,nelms,order=order,buf=buf)
+#endif
     end select
   end subroutine tensor_new_conv_tensor2fort
   !> \brief put data of an arbitrary array into a basic fortan type array
@@ -3996,7 +4499,9 @@ contains
     case(TT_TILED)
        call cp_tileddata2fort(arr,fort,nelms,.false.,order=order)
     case(TT_TILED_DIST)
+#ifdef VAR_MPI
        call tensor_gather(1.0E0_tensor_dp,arr,0.0E0_tensor_dp,fort,nelms,oo=order,wrk=wrk,iwrk=iwrk)
+#endif
     end select
   end subroutine tensor_convert_tensor2fort
 
@@ -4035,10 +4540,13 @@ contains
        case(TT_DENSE,TT_REPLICATED)
 
           call tensor_convert(from_arr, to_arr%elm1, order = o)
+#ifdef VAR_MPI
           if(to_arr%itype == TT_REPLICATED)call tensor_sync_replicated(to_arr)
+#endif
 
        case(TT_TILED_DIST)
 
+#ifdef VAR_MPI
           if(to_arr%access_type==AT_ALL_ACCESS)then
              do i=1,to_arr%nlti
                 call tile_from_fort(1.0E0_tensor_dp,from_arr%elm1,from_arr%dims,int(to_arr%mode),&
@@ -4047,6 +4555,7 @@ contains
           else
              call tensor_scatter(1.0E0_tensor_dp,from_arr%elm1,0.0E0_tensor_dp,to_arr,from_arr%nelms,oo=o,wrk=wrk,iwrk=iwrk)
           endif
+#endif
 
        case default
           call tensor_status_quit("ERROR(tensor_cp_data_normal):operation not yet implemented",lspdm_stdout)
@@ -4061,9 +4570,11 @@ contains
 
           call cp_tileddata2fort(from_arr,to_arr%elm1,from_arr%nelms,.true.,order = o)
 
+#ifdef VAR_MPI
        case(TT_TILED_DIST)
 
           call tensor_cp_tiled(from_arr,to_arr,o)
+#endif
 
        case default
 
@@ -4133,6 +4644,7 @@ contains
 
           call array_reorder(0.0E0_tensor_dp,f_T%p,t_T%dims,o,0.0E0_tensor_dp,t_T%p)
 
+#ifdef VAR_MPI
        type is (TiledDistributedTensor)
 
           if(t_T%mpi%access_type==AT_ALL_ACCESS)then
@@ -4144,15 +4656,18 @@ contains
 
           else
 
-             call tensor_scatter(1.0E0_tensor_dp,f_T%p,0.0E0_tensor_dp,t_T,f_T%nelms,order=order,buf=buf)
+             !call tensor_scatter(1.0E0_tensor_dp,f_T%p,0.0E0_tensor_dp,t_T,f_T%nelms,order=order,buf=buf)
+             call TiledDistributedTensor_scatter(1.0E0_tensor_dp,f_T%p,0.0E0_tensor_dp,t_T,f_T%nelms,order=order,buf=buf)
 
           endif
 
+#endif
        class default
           call tensor_status_quit("ERROR(SweetTensor_cp_data):operation not yet implemented",lspdm_stdout)
        end select
 
 
+#ifdef VAR_MPI
 
     type is (TiledDistributedTensor)
 
@@ -4160,7 +4675,7 @@ contains
        class is (DenseTensor)
 
           !call cp_tileddata2fort(f_T,t_T%elm1,f_T%nelms,.true.,order = o)
-          call tensor_gather(1.0E0_tensor_dp,f_T,0.0E0_tensor_dp,t_T%p,t_T%nelms,order=order,buf=buf)
+          call TiledDistributedTensor_gather(1.0E0_tensor_dp,f_T,0.0E0_tensor_dp,t_T%p,t_T%nelms,order=order,buf=buf)
 
        type is (TiledDistributedTensor)
 
@@ -4173,14 +4688,17 @@ contains
        end select
 
 
+#endif
     class default
        call tensor_status_quit("ERROR(SweetTensor_cp_data):operation not yet  implemented",lspdm_stdout)
     end select
 
+#ifdef VAR_MPI
     select type(t_T)
     type is (DenseReplicatedTensor)
        call DenseReplicatedTensor_sync(t_T)
     end select
+#endif
   end subroutine SweetTensor_cp_data
 
   subroutine tensor_zero_old(zeroed)
@@ -4194,17 +4712,23 @@ contains
         zeroed%elm1=0.0E0_tensor_dp
      case(TT_REPLICATED)
         zeroed%elm1=0.0E0_tensor_dp
+#ifdef VAR_MPI
         call tensor_sync_replicated(zeroed)
+#endif
      case(TT_TILED)
         if (zeroed%atype=='RTAR') then
+#ifdef VAR_MPI
            call tensor_zero_tiled_dist(zeroed)
+#endif
         else
            do i=1,zeroed%ntiles
               zeroed%ti(i)%t=0.0E0_tensor_dp
            enddo
         end if
      case(TT_TILED_DIST,TT_TILED_REPL)
+#ifdef VAR_MPI
         call tensor_zero_tiled_dist(zeroed)
+#endif
      case default
         call tensor_status_quit("ERROR(tensor_zero):not yet implemented",-1)
      end select
@@ -4225,10 +4749,14 @@ contains
      case(TT_REPLICATED)
         call random_seed()
         call random_number(zeroed%elm1)
+#ifdef VAR_MPI
         call tensor_sync_replicated(zeroed)
+#endif
      case(TT_TILED)
         if (zeroed%atype=='RTAR') then
+#ifdef VAR_MPI
            call tensor_rand_tiled_dist(zeroed)
+#endif
         else
            call random_seed()
            do i=1,zeroed%ntiles
@@ -4236,7 +4764,9 @@ contains
            enddo
         end if
      case(TT_TILED_DIST,TT_TILED_REPL)
+#ifdef VAR_MPI
         call tensor_rand_tiled_dist(zeroed)
+#endif
      case default
         call tensor_status_quit("ERROR(tensor_rand):not yet implemented",-1)
      end select
@@ -4271,8 +4801,10 @@ contains
           norm=norm + arr%ti(globtinr)%t(j) * arr%ti(globtinr)%t(j)
         enddo
         on = 1
+#ifdef VAR_MPI
       case(TT_TILED_DIST)
         call tensor_tiled_pdm_print_ti_nrm(arr,globtinr,on,norm)
+#endif
     end select
     if(.not.squareback)norm=sqrt(norm)
     if(present(nrm))nrm=norm
@@ -4299,7 +4831,9 @@ contains
           norm=norm+arr%elm1(i)*arr%elm1(i)
         enddo
       case(TT_REPLICATED)
+#ifdef VAR_MPI
         norm = tensor_print_norm_repl(arr)
+#endif
       case(TT_TILED)
         do i=1,arr%nlti
           do j=1,arr%ti(i)%e
@@ -4313,7 +4847,9 @@ contains
           enddo
         enddo
       case(TT_TILED_DIST)
+#ifdef VAR_MPI
         norm=tensor_tiled_pdm_get_nrm2(arr)
+#endif
     end select
     if(.not.squareback)norm = sqrt(norm)
     if(.not.squareback.and..not.present(nrm))print *,"NORM:",norm
@@ -4344,7 +4880,9 @@ contains
           norm=norm+arr%elm1(i)*arr%elm1(i)
        enddo
     case(TT_REPLICATED)
+#ifdef VAR_MPI
        norm = tensor_print_norm_repl(arr)
+#endif
     case(TT_TILED)
        do i=1,arr%nlti
           do j=1,arr%ti(i)%e
@@ -4352,7 +4890,9 @@ contains
           enddo
        enddo
     case(TT_TILED_DIST,TT_TILED_REPL)
+#ifdef VAR_MPI
        norm=tensor_tiled_pdm_get_nrm2(arr)
+#endif
     end select
 
     if(.not.squareback)norm = sqrt(norm)
@@ -4391,6 +4931,7 @@ contains
       red_info = 0
       narr     = 0
     endif
+#ifdef VAR_MPI
     if(alln)then
       if(present(allaccess).and.red)call print_mem_per_node(output,allaccess,red_info,narr)
       if(.not.present(allaccess).and.red)call print_mem_per_node(output,.false.,red_info,narr)
@@ -4399,6 +4940,7 @@ contains
     else
       call tensor_print_memory_currents(output)
     endif
+#endif
 
     if(red)then
        !set test status
@@ -4564,7 +5106,6 @@ contains
   end subroutine print_norm_fort_customprint
 
 
-
   subroutine tensor_scale_new(T,sc)
     implicit none
     type(tensor_new) :: T
@@ -4583,9 +5124,13 @@ contains
       call dscal(int(arr%nelms),sc,arr%elm1,1)
     case(TT_REPLICATED)
       call dscal(int(arr%nelms),sc,arr%elm1,1)
+#ifdef VAR_MPI
       call tensor_sync_replicated(arr)
+#endif
     case(TT_TILED_DIST)
+#ifdef VAR_MPI
       call tensor_scale_td(arr,sc)
+#endif
     case default
       call tensor_status_quit("ERROR(tensor_scale):not yet implemented",lspdm_stdout)
     end select

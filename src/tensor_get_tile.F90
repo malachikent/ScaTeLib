@@ -19,6 +19,7 @@ module tensor_get_tile_module
   use tensor_DenseTensor_type_module
   use tensor_TiledTensor_type_module
 
+#ifdef VAR_MPI
   interface tensor_get_tile
      module procedure tensor_gett44_t,&
                      &tensor_gett48_t,&
@@ -35,9 +36,11 @@ module tensor_get_tile_module
   real(tensor_dp), save :: time_pdm_get          = 0.0E0_tensor_dp
   integer(kind=tensor_long_int), save :: bytes_transferred_get = 0
   integer(kind=tensor_long_int), save :: nmsg_get = 0
+#endif
 
   contains
 
+#ifdef VAR_MPI
    !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
    !!!!!!!                   GET TILES
    !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -262,4 +265,11 @@ module tensor_get_tile_module
 #endif
 #endif
    end subroutine TiledDistributedTensor_gettile_combidx
+
+#else
+   subroutine tensor_get_tile_dummy_non_mpi()
+      implicit none
+   end subroutine tensor_get_tile_dummy_non_mpi
+#endif
+
 end module tensor_get_tile_module

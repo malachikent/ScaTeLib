@@ -129,9 +129,11 @@ module tensor_DenseTensor_type_module
   ! Child to DenseTensor
   ! Is a tensor that is allocated on all of the nodes and should always be in
   ! sync, such that the nodes can use a local portion
+#ifdef VAR_MPI
   type, extends(DenseTensor) :: DenseReplicatedTensor
      type(tensor_mpi_info) :: mpi
   end type DenseReplicatedTensor
+#endif
 
 
 

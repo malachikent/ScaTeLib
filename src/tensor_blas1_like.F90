@@ -21,6 +21,7 @@ use tensor_pdm_operations_module
 
 contains
 
+#ifdef VAR_MPI
   !> \brief calculate the dot product of two parallel distributed arrays. the
   !arrays must have the same tiling parameters, otherwise it is not implemented
   !> \author Patrick Ettenhuber
@@ -124,4 +125,9 @@ contains
      call tensor_mpi_barrier(tensor_work_comm)
 
   end subroutine PDMTensor_cp
+#else
+  subroutine tensor_blas1_like_module_dummy()
+     implicit none
+  end subroutine tensor_blas1_like_module_dummy
+#endif
 end module tensor_blas1_like_module

@@ -1305,6 +1305,7 @@ module tensor_pdm_special_cc_module
 
         call tensor_buffer(nEOS,root=root,comm=tensor_work_comm)
         call tensor_buffer(EOS_idx,nEOS)
+        call tensor_buffer(decnp)
         call tensor_buffer(4)
         call tensor_buffer(new_dims,4,finalize=.true.)
 #ifdef TENSORS_IN_LSDALTON
@@ -1476,10 +1477,10 @@ module tensor_pdm_special_cc_module
 
      if( decnp )then
         new_dims = [nvirt,nEOS,nvirt,nocc] ! nEOS=Number of occupied EOS orbitals
-        Eos(1:nvirt,nEOS,nvirt,nocc) => Arr%p
+        Eos(1:nvirt,1:nEOS,1:nvirt,1:nocc) => Arr%p
      else
         new_dims = [nvirt,nEOS,nvirt,nEOS] ! nEOS=Number of occupied EOS orbitals
-        Eos(1:nvirt,nEOS,nvirt,nEOS) => Arr%p
+        Eos(1:nvirt,1:nEOS,1:nvirt,1:nEOS) => Arr%p
      endif
 
 #ifdef VAR_MPI
@@ -1491,6 +1492,7 @@ module tensor_pdm_special_cc_module
 
      call tensor_buffer(nEOS,root=root,comm=tensor_work_comm)
      call tensor_buffer(EOS_idx,nEOS)
+     call tensor_buffer(decnp)
      call tensor_buffer(4)
      call tensor_buffer(new_dims,4,finalize=.true.)
 #ifdef TENSORS_IN_LSDALTON
@@ -2443,14 +2445,14 @@ module tensor_pdm_special_cc_module
     ! ****************************************************************
 
     if(present(tensor_virtEOS))then
-       call tensor_extract_eos_indices_tensor_virt(tensor_virtEOS,tensor_orig,nv,idxv(1:nv))
+       call tensor_extract_eos_indices_virt(tensor_virtEOS,tensor_orig,nv,idxv(1:nv))
     endif
 
     ! Extract occupied EOS indices and leave virtual indices untouched
     ! ****************************************************************
 
     if(present(tensor_occEOS))then
-       call tensor_extract_eos_indices_tensor_occ(tensor_occEOS,tensor_orig,no,idxo(1:no))
+       call tensor_extract_eos_indices_occ(tensor_occEOS,tensor_orig,no,idxo(1:no))
     endif
 
   end subroutine tensor_extract_eos_indices_tensor
@@ -2523,7 +2525,7 @@ module tensor_pdm_special_cc_module
 
      ! Initiate Arr with new dimensions (nvirt_EOS,nocc,nvirt_EOS,nocc) on the
      ! local node, as the tensor will be small enough to store locally
-     call tensor_init(Arr,new_dims,4)
+     !call tensor_init(Arr,new_dims,4)
 
      select case ( tensor_full%itype )
      case( TT_DENSE, TT_REPLICATED )
@@ -2543,7 +2545,7 @@ module tensor_pdm_special_cc_module
 
      case( TT_TILED_DIST )
 
-        call tensor_zero(Arr)
+        Arr%elm1 = 0.0E0_tensor_dp
 
         call lspdm_extract_eos_indices_virt(Arr,tensor_full,nEOS,EOS_idx)
 
@@ -2622,7 +2624,7 @@ module tensor_pdm_special_cc_module
      ! *********************************************
 
      ! Initiate Arr with new dimensions (nvirt,nocc_EOS,nvirt,nocc_EOS)
-     call tensor_init(Arr,new_dims,4)
+     !call tensor_init(Arr,new_dims,4)
 
      select case( tensor_full%itype )
      case( TT_DENSE, TT_REPLICATED )
@@ -2642,7 +2644,7 @@ module tensor_pdm_special_cc_module
 
      case( TT_TILED_DIST )
 
-        call tensor_zero(Arr)
+        Arr%elm1 = 0.0E0_tensor_dp
 
         call lspdm_extract_eos_indices_occ(Arr,tensor_full,nEOS,EOS_idx)
 
@@ -2658,25 +2660,36 @@ module tensor_pdm_special_cc_module
   !>                the virtual indices are unchanged.
   !> 2. tensor_virtEOS: The virtual orbitals not assigned to the central atom are removed while
   !>                 the occupied indices are unchanged.
-  !> \author Patrick Ettenhuber, adapted from Kasper Kristensen
+  !> \author Patristensen
   !> \date August 2014
-  subroutine tensor_extract_eos_indices_tensor_new(tensor_orig,no,nv,idxo,idxv,tensor_occEOS,tensor_virtEOS)
-
+  subroutine tensor_extract_eos_indices_tensor_new(tensor_orig,noEOS,nvEOS,idxo,idxv,tensor_occEOS,tensor_virtEOS,decnp)
 
     implicit none
     !> Original array with AOS fragment indices for both occ and virt spaces
     type(tensor_new),intent(in) :: tensor_orig
     !number of occupied and virtual EOS indices
-    integer, intent(in) :: no, nv
+    integer, intent(in) :: noEOS, nvEOS
     !mapping arrays
-    integer, intent(in) :: idxo(no), idxv(nv)
-
+    integer, intent(in) :: idxo(noEOS), idxv(nvEOS)
     !> Array where occupied EOS indices are extracted
     type(tensor_new),intent(inout),optional :: tensor_occEOS
     !> Array where virtual EOS indices are extracted
     type(tensor_new),intent(inout),optional :: tensor_virtEOS
+    ! decnp indices?
+    logical, intent(in), optional :: decnp
+
     class(BasicTensor), pointer :: T,V,O
+    integer :: no, nv
+    integer :: dims(4)
+    logical :: decnp_int
     T => tensor_orig%p
+
+    decnp_int = .false.
+    if(present(decnp)) decnp_int = decnp
+
+    dims = tensor_orig%get_dims()
+    nv   = dims(1)
+    no   = dims(2)
 
     select type(T)
     class is (SweetTensor)
@@ -2685,27 +2698,47 @@ module tensor_pdm_special_cc_module
        ! ****************************************************************
 
        if(present(tensor_virtEOS))then
+          if( decnp )then
+             call tensor_init_dense(tensor_virtEOS%p,[nvEOS,no,nv,no],4)
+          else
+             call tensor_init_dense(tensor_virtEOS%p,[nvEOS,no,nvEOS,no],4)
+          endif
+
           V=>tensor_virtEOS%p
+
           select type(V)
           class is (DenseTensor)
-             call tensor_extract_eos_indices_tensor_virt(V,T,nv,idxv(1:nv))
+             call SweetTensor_extract_eos_virt(V,T,nvEOS,idxv(1:nvEOS),decnp_int)
           end select
+
+          V => null()
+
        endif
 
        ! Extract occupied EOS indices and leave virtual indices untouched
        ! ****************************************************************
 
        if(present(tensor_occEOS))then
+          if( decnp )then
+             call tensor_init_dense(tensor_occEOS%p,[nv,noEOS,nv,no],4)
+          else
+             call tensor_init_dense(tensor_occEOS%p,[nv,noEOS,nv,noEOS],4)
+          endif
+
           O=>tensor_occEOS%p
+
           select type(O)
           class is (DenseTensor)
-             call tensor_extract_eos_indices_tensor_occ(O,T,no,idxo(1:no))
+             call SweetTensor_extract_eos_occ(O,T,noEOS,idxo(1:noEOS),decnp_int)
           end select
+
+          O => null()
+
        endif
     end select
 
   end subroutine tensor_extract_eos_indices_tensor_new
-  subroutine SweetTensor_extract_eos_virt(Arr,tensor_full,nEOS,EOS_idx)
+  subroutine SweetTensor_extract_eos_virt(Arr,tensor_full,nEOS,EOS_idx,decnp)
 
      implicit none
      !> Array output where EOS indices are extracted
@@ -2716,6 +2749,8 @@ module tensor_pdm_special_cc_module
      integer,intent(in) :: nEOS
      !> List of EOS indices in the total (EOS+buffer) list of orbitals
      integer, dimension(nEOS),intent(in) :: EOS_idx
+     !> extract decnp indices ? if not normal eos indices
+     logical, intent(in) :: decnp
      integer :: nocc,nvirt,i,a,b,j,ax,bx
      integer, dimension(4) :: new_dims
      real(tensor_dp), pointer :: h1(:,:,:,:), h2(:,:,:,:)
@@ -2770,40 +2805,56 @@ module tensor_pdm_special_cc_module
 
      ! Extract virtual EOS indices and store in Arr
      ! ********************************************
-
-     ! Initiate Arr with new dimensions (nvirt_EOS,nocc,nvirt_EOS,nocc) on the
-     ! local node, as the tensor will be small enough to store locally
-     call tensor_init(Arr,new_dims,4)
-
      select type ( tensor_full )
      class is ( DenseTensor )
 
         h1(1:nvirt,1:nocc,1:nvirt,1:nocc) => tensor_full%p
-        h2(1:nEOS,1:nocc,1:nEOS,1:nocc)   => Arr%p
 
-        ! Set Arr equal to the EOS indices of the original Arr array (tensor_full)
-        !$omp parallel do default(none) shared(h1,h2,nocc,nEOS,EOS_idx) private(i,j,a,b,ax,bx) collapse(2)
-        do j=1,nocc
-           do b=1,nEOS
-              bx=EOS_idx(b)
-              do i=1,nocc
-                 do a=1,nEOS
-                    ax=EOS_idx(a)
-                    h2(a,i,b,j) = h1(ax,i,bx,j)
+        if( decnp )then
+           h2(1:nEOS,1:nocc,1:nvirt,1:nocc)   => Arr%p
+
+           ! Set Arr equal to the EOS indices of the original Arr array (tensor_full)
+           !$omp parallel do default(none) shared(h1,h2,nocc,nEOS,EOS_idx,nvirt) private(i,j,a,b,ax,bx) collapse(2)
+           do j=1,nocc
+              do b=1,nvirt
+                 do i=1,nocc
+                    do a=1,nEOS
+                       ax=EOS_idx(a)
+                       h2(a,i,b,j) = h1(ax,i,b,j)
+                    end do
                  end do
               end do
            end do
-        end do
-        !$omp end parallel do
+           !$omp end parallel do
+        else
+           h2(1:nEOS,1:nocc,1:nEOS,1:nocc)   => Arr%p
+
+           ! Set Arr equal to the EOS indices of the original Arr array (tensor_full)
+           !$omp parallel do default(none) shared(h1,h2,nocc,nEOS,EOS_idx) private(i,j,a,b,ax,bx) collapse(2)
+           do j=1,nocc
+              do b=1,nEOS
+                 bx=EOS_idx(b)
+                 do i=1,nocc
+                    do a=1,nEOS
+                       ax=EOS_idx(a)
+                       h2(a,i,b,j) = h1(ax,i,bx,j)
+                    end do
+                 end do
+              end do
+           end do
+           !$omp end parallel do
+        endif
 
         h1 => null()
         h2 => null()
 
      type is ( TiledDistributedTensor )
 
-        call tensor_zero(Arr)
+        !$omp workshare
+        Arr%p = 0.0E0_tensor_dp
+        !$omp end workshare
 
-        call TiledDistributedTensor_extract_eos_virt(Arr,tensor_full,nEOS,EOS_idx)
+        call TiledDistributedTensor_extract_eos_virt(Arr,tensor_full,nEOS,EOS_idx,decnp)
 
      class default
         call tensor_status_quit("ERROR(SweetTensor_extract_eos_virt): NO PDM version implemented yet",-1)
@@ -2882,36 +2933,54 @@ module tensor_pdm_special_cc_module
      ! Extract occupied EOS indices and store in Arr
      ! *********************************************
 
-     ! Initiate Arr with new dimensions (nvirt,nocc_EOS,nvirt,nocc_EOS)
-     call tensor_init(Arr,new_dims,4)
-
      select type ( tensor_full )
      class is ( DenseTensor )
 
         h1(1:nvirt,1:nocc,1:nvirt,1:nocc) => tensor_full%p
-        h2(1:nvirt,1:nEOS,1:nocc,1:nEOS)  => Arr%p
 
-        ! Set Arr equal to the EOS indices of the original Arr array (tensor_full)
-        !$omp parallel do default(none) shared(h1,h2,nocc,nEOS,EOS_idx) private(i,j,a,b,ix,jx) collapse(2)
-        do j=1,nEOS
-           jx=EOS_idx(j)
-           do b=1,nvirt
-              do i=1,nEOS
-                 ix=EOS_idx(i)
-                 do a=1,nvirt
-                    h2(a,i,b,j) = h1(a,ix,b,jx)
+        if( decnp )then
+           h2(1:nvirt,1:nEOS,1:nvirt,1:nocc)  => Arr%p
+
+           ! Set Arr equal to the EOS indices of the original Arr array (tensor_full)
+           !$omp parallel do default(none) shared(h1,h2,nocc,nEOS,EOS_idx,nvirt) private(i,j,a,b,ix) collapse(2)
+           do j=1,nocc
+              do b=1,nvirt
+                 do i=1,nEOS
+                    ix=EOS_idx(i)
+                    do a=1,nvirt
+                       h2(a,i,b,j) = h1(a,ix,b,j)
+                    end do
                  end do
               end do
            end do
-        end do
-        !$omp end parallel do
+           !$omp end parallel do
+        else
+           h2(1:nvirt,1:nEOS,1:nvirt,1:nEOS)  => Arr%p
+
+           ! Set Arr equal to the EOS indices of the original Arr array (tensor_full)
+           !$omp parallel do default(none) shared(h1,h2,nvirt,nEOS,EOS_idx) private(i,j,a,b,ix,jx)
+           do j=1,nEOS
+              jx=EOS_idx(j)
+              do b=1,nvirt
+                 do i=1,nEOS
+                    ix=EOS_idx(i)
+                    do a=1,nvirt
+                       h2(a,i,b,j) = h1(a,ix,b,jx)
+                    end do
+                 end do
+              end do
+           end do
+           !$omp end parallel do
+        endif
 
         h1 => null()
         h2 => null()
 
      type is ( TiledDistributedTensor )
 
-        call tensor_zero(Arr)
+        !$omp workshare
+        Arr%p = 0.0E0_tensor_dp
+        !$omp end workshare
 
         call TiledDistributedTensor_extract_eos_occ(Arr,tensor_full,nEOS,EOS_idx,decnp)
 
@@ -3006,7 +3075,7 @@ module tensor_pdm_special_cc_module
      ! ************************************************
 
      ! Initiate ArrOcc with new dimensions (nvirt,nocc,nvirt,nocc_EOS)
-     call tensor_init(ArrOcc,new_dims,4)
+     !call tensor_init(ArrOcc,new_dims,4)
 
      select case( tensor_full%itype )
      case( TT_DENSE, TT_REPLICATED )
@@ -3025,7 +3094,7 @@ module tensor_pdm_special_cc_module
 
      case( TT_TILED_DIST )
 
-        call tensor_zero(ArrOcc)
+        ArrOcc%elm1 = 0.0E0_tensor_dp
 
         call lspdm_extract_decnp_indices_occ(ArrOcc,tensor_full,nEOS,EOS_idx)
 
@@ -3072,7 +3141,7 @@ module tensor_pdm_special_cc_module
 
      ! Initiate ArrVir with new dimensions (nvirt_EOS,nocc,nvirt_EOS,nocc) on the
      ! local node, as the tensor will be small enough to store locally
-     call tensor_init(ArrVir,new_dims,4)
+     !call tensor_init(ArrVir,new_dims,4)
 
      select case ( tensor_full%itype )
      case( TT_DENSE, TT_REPLICATED )
@@ -3091,7 +3160,7 @@ module tensor_pdm_special_cc_module
 
      case( TT_TILED_DIST )
 
-        call tensor_zero(ArrVir)
+        ArrVir%elm1 = 0.0E0_tensor_dp
 
         call lspdm_extract_decnp_indices_virt(ArrVir,tensor_full,nEOS,EOS_idx)
 

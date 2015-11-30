@@ -30,7 +30,7 @@ module tensor_pdm_operations_module
 
   !INTERFACES
   !**********
-
+#ifdef VAR_MPI
   interface tensor_lock_win
      module procedure tensor_lock_win8, &
                     & tensor_lock_win4, &
@@ -54,13 +54,13 @@ module tensor_pdm_operations_module
      module procedure tensor_unlock_win_type, tensor_unlock_win_class
   end interface tensor_unlock_win
 
-  interface tensor_scatter
-     module procedure tensor_scatter_old, TiledDistributedTensor_scatter
-  end interface tensor_scatter
+  !interface tensor_scatter
+  !   module procedure tensor_scatter_old, TiledDistributedTensor_scatter
+  !end interface tensor_scatter
 
-  interface tensor_gather
-     module procedure tensor_gather_old, TiledDistributedTensor_gather
-  end interface tensor_gather
+  !interface tensor_gather
+  !   module procedure tensor_gather_old, TiledDistributedTensor_gather
+  !end interface tensor_gather
 
   interface tensor_lock_local_wins
      module procedure tensor_lock_local_wins_type, tensor_lock_local_wins_class
@@ -118,6 +118,7 @@ module tensor_pdm_operations_module
                     & pdm_tensor_sync_wrapper3, &
                     & pdm_tensor_sync_wrapper4
   end interface pdm_tensor_sync
+#endif
 
   contains
 
@@ -281,6 +282,7 @@ module tensor_pdm_operations_module
      if(present(sv)) TENSOR_SLAVES_TO_SLAVE_ROUTINE_V = sv
   end subroutine set_signal_for_slaves
 
+#ifdef VAR_MPI
   subroutine pdm_tensor_sync_wrapper1(job,T)
      implicit none
      integer                                 :: job
@@ -292,7 +294,6 @@ module tensor_pdm_operations_module
      logical                                  :: master
      !performed
      type(BasicWorkingTypeTensor), pointer :: W(:)
-#ifdef VAR_MPI
      call tensor_get_rank(me,master)
      if(.not.master) call tensor_status_quit("ERROR(pdm_tensor_sync_new_wrapper): need to be master",-1)
 
@@ -310,7 +311,6 @@ module tensor_pdm_operations_module
      enddo
 
      deallocate(W)
-#endif
 
   end subroutine pdm_tensor_sync_wrapper1
   subroutine pdm_tensor_sync_wrapper2(job,T,U)
@@ -2272,218 +2272,7 @@ module tensor_pdm_operations_module
   end subroutine tensor_sync_replicated
 
 
-  !> \brief calculate the default tile-dimensions for the tiled dirtributed
-  !array. default tile dimensions are currently a compromize between data
-  !distribution and communication cost, it is cheaper to communicate large
-  !chunks than many of them
-  !> \author Patrick Ettenhuber
-  !> \date march 2013
-  subroutine tensor_default_batches(dims,nmodes,tdim,div)
-     implicit none
-     !> mode of the array
-     integer :: nmodes
-     !> dimensions in the modes
-     integer :: dims(nmodes)
-     !> divisor the last dimension whic is slict
-     integer,intent(inout) :: div
-     !> tdim output 
-     integer(kind=tensor_standard_int) :: tdim(nmodes)
-     integer :: i,j
-     integer(kind=tensor_mpi_kind) :: nlocalnodes
-     integer :: cdims
-     integer(kind=tensor_mpi_kind), parameter :: root = 0
-     integer(kind=tensor_mpi_kind) :: me
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase(PHASE_WORK)
-#endif
 
-     call tensor_get_rank(me)
-     call tensor_get_size(nlocalnodes)
-
-     tdim = DEFAULT_TDIM
-
-  end subroutine tensor_default_batches
-
-
-  !> \author Patrick Ettenhuber
-  !> \date September 2012
-  !> \brief initialized a distributed tiled array
-  subroutine tensor_init_tiled(arr,dims,nmodes,at,it,pdm,bg,tdims,ps_d,force_offset)
-     implicit none
-     type(tensor),intent(inout) :: arr
-     integer,intent(in) :: nmodes,dims(nmodes)
-     character(4) :: at
-     integer(kind=tensor_standard_int) :: it
-     integer(kind=tensor_standard_int) :: pdm
-     logical, intent(in) :: bg
-     integer,optional :: tdims(nmodes)
-     logical, optional :: ps_d
-     integer,intent(in), optional :: force_offset
-     integer(kind=tensor_long_int) :: i,j
-     integer ::addr,pdmt,k,div
-     integer(kind=tensor_standard_int) :: dflt(nmodes)
-     integer :: cdims
-     integer, pointer :: lg_buf(:)
-     logical :: master,defdims, pseudo_dense
-     integer :: infobuf(2),fo
-     logical,parameter :: zeros_in_tiles=.false.
-     integer(kind=tensor_mpi_kind), parameter :: root = 0
-     integer(kind=tensor_mpi_kind) :: nnod
-     integer(kind=tensor_mpi_kind) :: me
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase(PHASE_WORK)
-#endif
-
-     call tensor_get_rank(me, master)
-     call tensor_get_size(nnod)
-
-     pseudo_dense = .false.
-     if(present(ps_d))pseudo_dense=ps_d
-
-     fo = -1
-     if(present(force_offset))then
-        fo = force_offset
-     endif
-
-     !allocate all tiled arrays in p_arr, get free
-     p_arr%curr_addr_on_node   = get_free_address(.true.)
-     addr                      = p_arr%curr_addr_on_node
-     p_arr%arrays_in_use       = p_arr%arrays_in_use + 1
-     p_arr%a(addr)%local_addr  = addr
-     p_arr%a(addr)%initialized = .true.
-     p_arr%a(addr)%bg_alloc    = bg
-#ifdef VAR_MPI
-     p_arr%a(addr)%nnod        = nnod
-     p_arr%a(addr)%comm        = tensor_work_comm
-#else
-     !set to invalid, since not used here
-     p_arr%a(addr)%nnod        = -1
-     p_arr%a(addr)%comm        = -1
-#endif
-
-     allocate( p_arr%a(addr)%access_type )
-     p_arr%a(addr)%access_type = pdm
-
-     !INITIALIZE TILE STRUCTURE, if master from basics, if slave most is already
-     !there
-     defdims = .false.
-     p_arr%a(addr)%zeros = zeros_in_tiles
-
-     !SET MODE
-     p_arr%a(addr)%mode = nmodes
-
-     !SET DIMS
-     call tensor_set_dims(p_arr%a(addr),dims,nmodes)
-
-     if(present(tdims))then
-        dflt=tdims
-     else
-        defdims=.true.
-        !insert a routine for estimation of ts according to mem here
-     endif
-
-     !check if invalid numbers occur and fall back to default if so
-     if(.not.defdims.and.present(tdims))then
-        do i=1,nmodes
-           if(dflt(i)<=0)then
-              call tensor_status_quit("ERROR(tensor_init_tiled): invalid tile request, one of the dimensions is <= 0",33)
-           endif
-        enddo
-     endif
-
-     !if needed, get default batch sizes, which are chosen such, that the best
-     !distribution in terms of transfer speed and even distribution occur 
-     !-> lots of consecutive !elements, big tiles, enough tiles
-     if(defdims)then
-        call tensor_default_batches(dims,nmodes,dflt,div)
-     endif
-     call tensor_set_tdims(p_arr%a(addr),dflt,int(p_arr%a(addr)%mode))
-     if (master) then 
-        p_arr%a(addr)%itype=it
-        p_arr%a(addr)%atype=at
-     end if    
-
-     !divide A into tiles, according to dimensions
-     !begin with counting the number of tiles needed in each mode
-     dflt=0
-     p_arr%a(addr)%nelms=1
-     call get_ntpm(p_arr%a(addr)%dims,p_arr%a(addr)%tdim,p_arr%a(addr)%mode,dflt)
-     do i=1,p_arr%a(addr)%mode
-        p_arr%a(addr)%nelms = p_arr%a(addr)%nelms * p_arr%a(addr)%dims(i)
-     enddo
-     call tensor_set_ntpm(p_arr%a(addr),dflt,int(p_arr%a(addr)%mode))
-     !count the total number of tiles for the array and allocate in structure
-     !calculate tilesize
-
-     p_arr%a(addr)%ntiles = 1
-     p_arr%a(addr)%tsize  = 1
-     do i=1,p_arr%a(addr)%mode
-        p_arr%a(addr)%ntiles = p_arr%a(addr)%ntiles * p_arr%a(addr)%ntpm(i)
-        p_arr%a(addr)%tsize  = p_arr%a(addr)%tsize  * min(p_arr%a(addr)%tdim(i),p_arr%a(addr)%dims(i))
-     enddo
-
-     !Adapt background buffer
-     if( gm_buf%init) call lspdm_reinit_global_buffer(2*long1*p_arr%a(addr)%tsize)
-
-     !In the initialization the addess has to be set, since pdm_tensor_sync
-     !depends on the  adresses, but setting them correctly is done later
-     call tensor_alloc_mem(lg_buf,2*nnod)
-     lg_buf = 0
-
-     !if master init only master has to get addresses
-     if(master .and. p_arr%a(addr)%access_type==AT_MASTER_ACCESS)then
-        call tensor_set_addr(p_arr%a(addr),lg_buf,nnod)
-#ifdef VAR_MPI
-        call pdm_tensor_sync(JOB_INIT_TENSOR_TILED,p_arr%a(addr))
-#endif
-     endif
-
-#ifdef VAR_MPI
-     call tensor_buffer(p_arr%a(addr)%itype,&
-        & init_size = tensor_int + tensor_standard_int + len(p_arr%a(addr)%atype)*tensor_char_size + tensor_log,&
-        & root = root, comm = tensor_work_comm)
-     call tensor_buffer( fo )
-     call tensor_buffer( p_arr%a(addr)%atype )
-     call tensor_buffer( p_arr%a(addr)%bg_alloc, finalize=.true. )
-#endif
-
-     !if AT_ALL_ACCESS only all have to know the addresses
-     if(p_arr%a(addr)%access_type==AT_ALL_ACCESS)call tensor_set_addr(p_arr%a(addr),lg_buf,nnod)
-
-     if(fo==-1)then
-        call get_distribution_info(p_arr%a(addr))
-     else
-        call get_distribution_info(p_arr%a(addr),force_offset = fo)
-     endif
-
-#ifdef VAR_MPI
-     lg_buf(me+1)=addr 
-     lg_buf(nnod+me+1)=p_arr%a(addr)%offset
-     call tensor_mpi_allreduce(lg_buf,2*nnod,tensor_work_comm)
-
-     call tensor_set_addr(p_arr%a(addr),lg_buf,nnod)
-
-     do i=1,nnod
-        if(lg_buf(nnod+i)/=p_arr%a(addr)%offset)then
-           print * ,me,"found",lg_buf(nnod+i),p_arr%a(addr)%offset,i,fo
-           call tensor_status_quit("ERROR(tensor_init_tiled):offset &
-              &is not the same on all nodes",lspdm_stdout)
-        endif
-     enddo
-#endif
-     call tensor_free_mem(lg_buf)
-
-     call tensor_init_lock_set(p_arr%a(addr))
-     call memory_allocate_tiles(p_arr%a(addr),p_arr%a(addr)%bg_alloc)
-
-     if(pseudo_dense .and. (master.or.p_arr%a(addr)%access_type==AT_ALL_ACCESS))then
-        call memory_allocate_tensor_dense(p_arr%a(addr),p_arr%a(addr)%bg_alloc)
-     endif
-
-     arr = p_arr%a(addr)
-
-     !if(lspdm_use_comm_proc)call tensor_free_mem(pc_buf)
-  end subroutine tensor_init_tiled
 
   subroutine lspdm_tensor_contract_class(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,o,mem,wrk,iwrk,force_sync)
      implicit none
@@ -4064,111 +3853,11 @@ module tensor_pdm_operations_module
 #endif
   end subroutine add_tileddata2fort
 
-  subroutine cp_tileddata2fort(arr,fort,nelms,pdm,order)
-     implicit none
-     type(tensor),intent(in) :: arr
-     integer(kind=tensor_long_int), intent(in) :: nelms
-     real(tensor_dp),intent(inout) :: fort(nelms)
-     logical, intent(in) :: pdm
-     integer, intent(in), optional :: order(arr%mode)
-     integer :: i,j,k,minimode(arr%mode),o(arr%mode), mode
-     integer :: glbmodeidx(arr%mode),glbidx,nelintile,tdim(arr%mode),fullfortdim(arr%mode)
-     real(tensor_dp), pointer :: tmp(:)
-
-     tdim = arr%tdim
-     mode = arr%mode
-
-
-     if(nelms/=arr%nelms)call tensor_status_quit("ERROR(cp_tileddate2fort):array&
-        &dimensions are not the same",lspdm_stdout)
-     if(pdm)then
-        call tensor_alloc_mem(tmp,arr%tsize)
-     endif
-     do i=1,arr%mode
-        o(i)=i
-     enddo
-     if(present(order))o=order
-
-     do i = 1, arr%mode
-        fullfortdim(i) = arr%dims(o(i))
-     enddo
-
-     do i=1,arr%ntiles
-        !call get_midx(i,tmdidx,arr%ntpm,arr%mode)
-        call get_tile_dim(nelintile,arr,i)
-        if(pdm)then
-#ifdef VAR_MPI
-           call tensor_get_tile(arr,int(i,kind=tensor_standard_int),tmp,nelintile)
-#endif
-        else
-           tmp => arr%ti(i)%t
-        endif
-        call tile_in_fort(1.0E0_tensor_dp,tmp,i,tdim,0.0E0_tensor_dp,fort,fullfortdim,mode,o)
-     enddo
-
-     if(pdm)then
-        call tensor_free_mem(tmp)
-     else
-        nullify(tmp)
-     endif
-  end subroutine cp_tileddata2fort
-
-  subroutine TiledTensor_cp_data2fort(arr,fort,nelms,order)
-     implicit none
-     class(TiledTensor),intent(in) :: arr
-     integer(kind=tensor_long_int), intent(in) :: nelms
-     real(tensor_dp),intent(inout) :: fort(nelms)
-     integer, intent(in), optional :: order(arr%mode)
-     integer :: i,j,k,minimode(arr%mode),o(arr%mode), mode
-     integer :: glbmodeidx(arr%mode),glbidx,nelintile,tdim(arr%mode),fullfortdim(arr%mode)
-     real(tensor_dp), pointer :: tmp(:)
-
-     tdim = arr%tdim
-     mode = arr%mode
-
-
-     if(nelms/=arr%nelms)call tensor_status_quit("ERROR(cp_tileddate2fort):array&
-        &dimensions are not the same",lspdm_stdout)
-     select type(arr)
-     type is (TiledDistributedTensor)
-        call tensor_alloc_mem(tmp,arr%tsize)
-     end select
-     do i=1,arr%mode
-        o(i)=i
-     enddo
-     if(present(order))o=order
-
-     do i = 1, arr%mode
-        fullfortdim(i) = arr%dims(o(i))
-     enddo
-
-     do i=1,arr%ntiles
-
-        nelintile = get_Tsize_c(i,int(arr%dims),int(arr%tdim),int(arr%mode))
-
-        select type(arr)
-        type is (TiledDistributedTensor)
-           call tensor_get_tile(arr,int(i,kind=tensor_standard_int),tmp,nelintile)
-        class default
-           tmp => arr%ti(i)%t
-        end select
-
-        call tile_in_fort(1.0E0_tensor_dp,tmp,i,tdim,0.0E0_tensor_dp,fort,fullfortdim,mode,o)
-     enddo
-
-     select type(arr)
-     type is (TiledDistributedTensor)
-        call tensor_free_mem(tmp)
-     class default
-        nullify(tmp)
-     end select
-
-  end subroutine TiledTensor_cp_data2fort
 
 
 
   ! arr = pre1 * fort + pre2 * arr
-  subroutine tensor_scatter_old(pre1,fort,pre2,arr,nelms,oo,wrk,iwrk)
+  subroutine tensor_scatter(pre1,fort,pre2,arr,nelms,oo,wrk,iwrk)
      implicit none
      real(tensor_dp),intent(in)          :: pre1,pre2
      type(tensor),intent(in)         :: arr
@@ -4349,7 +4038,7 @@ module tensor_pdm_operations_module
 #else
      call tensor_status_quit("ERROR(tensor_scatter):this routine is MPI only",-1)
 #endif
-  end subroutine tensor_scatter_old
+  end subroutine tensor_scatter
 
   ! arr = pre1 * fort + pre2 * arr
   subroutine TiledDistributedTensor_scatter(pre1,fort,pre2,T,nelms,order,buf)
@@ -4720,7 +4409,7 @@ module tensor_pdm_operations_module
   end subroutine TiledDistributedTensor_gather
 
   ! fort = pre1 * arr + pre2 *fort
-  subroutine tensor_gather_old(pre1,arr,pre2,fort,nelms,oo,wrk,iwrk)
+  subroutine tensor_gather(pre1,arr,pre2,fort,nelms,oo,wrk,iwrk)
      implicit none
      real(tensor_dp),intent(in)             :: pre1,pre2
      type(tensor),intent(in)            :: arr
@@ -4919,7 +4608,7 @@ module tensor_pdm_operations_module
 #else
      call tensor_status_quit('ERROR(tensor_gather):this routine is MPI only',-1)
 #endif
-  end subroutine tensor_gather_old
+  end subroutine tensor_gather
 
   !gather as 2 coulomb minus exchange
   subroutine tensor_gather_2cme(arr,fort,nelms,pos,oo,wrk,iwrk)
@@ -5202,146 +4891,6 @@ module tensor_pdm_operations_module
   end subroutine print_mem_per_node
 
 
-  subroutine cp_data2tiled_lowmem(arr,A,dims,mode)
-     implicit none
-     type(tensor),intent(inout) :: arr
-     real(tensor_dp),intent(in) :: A(*)
-     integer,intent(in) :: mode, dims(mode)
-     integer :: fib,lt,ce,j,step,mod_step,iter,nccblocks,st
-     integer(kind=tensor_mpi_kind) :: dest, assert,ierr, act_step
-     integer :: loc_ti,i,nelms,fe_in_block
-     integer, pointer :: elm_in_tile(:),in_tile_mode(:),orig_addr(:),remote_td(:)
-     integer(kind=tensor_long_int) :: widx, comp_ti, comp_el, dpos,didx,dwidx
-     logical :: pdm
-     integer(kind=tensor_mpi_kind), parameter :: root = 0
-     integer(kind=tensor_mpi_kind) :: nnod
-     integer(kind=tensor_mpi_kind) :: me
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase(PHASE_WORK)
-#endif
-
-     call tensor_get_rank(me)
-     call tensor_get_size(nnod)
-
-     pdm=(arr%itype==TT_TILED_DIST)
-
-     !TRY TO INCLUDE MPI_PUT FOR THAT OPERATION,SO MAYBE MASTER_SLAVE DEPENDENCE
-     !IN THIS ROUTINE IS GONE
-
-     !begin with sanity checks
-     if(arr%mode/=mode)then
-        print *,"ERROR(cp_data2tiled_lowmem):mode of array does not match mode of tiled_array"
-        stop 1
-     endif
-     do i=1,mode
-        if(arr%dims(i)/=dims(i))then
-           print *,"ERROR(cp_data2tiled_lowmem):dims in input do not match dims of tiled_array"
-           stop 1
-        endif
-     enddo
-     ! corresponding elements
-     call tensor_alloc_mem(elm_in_tile,arr%mode)
-     call tensor_alloc_mem(in_tile_mode,arr%mode)
-     call tensor_alloc_mem(orig_addr,arr%mode)
-     call tensor_alloc_mem(remote_td,arr%mode)
-
-     !find consecutive elements in both full and tiled matrix according to tile
-     !dimensions --> determines largest memory blocks that can be transferred in
-     !one go --> step
-     step=arr%tdim(1)
-     do i=1,arr%mode
-        if(arr%tdim(i)==arr%dims(i).and.i<arr%mode)then
-           step=step*arr%tdim(i+1)
-        else
-           exit
-        endif
-     enddo
-     !determine the truncated block size --> mod_step is first the number of
-     !elements in dimensions 1..i, this is used to determine the number of
-     !iterations needed with the determined step size, and the mod gives the
-     !remainder 
-     mod_step=1
-     do j=1,i
-        mod_step = mod_step * arr%dims(j)
-     enddo
-     ! determine how many blocks, including truncated blocks fit into the
-     ! (eventually comnbined) dimensions of the full matrix for if none
-     ! of the following modes are considered
-     iter = mod_step/step 
-     mod_step = mod(mod_step,step)
-     if(mod_step>0)iter=iter+1
-     if(mod_step==0)mod_step=step
-     ! determine how many consecutive blocks are in the full matrix, i.e.
-     ! multiplying iter=number of blocks in the (combined) dimension by the
-     ! number of elements in the non-consecutive modes of the array
-     nccblocks = iter
-     do j=i+1,arr%mode
-        nccblocks = nccblocks * arr%dims(j)
-     enddo
-     !print *,step,mod_step,iter,nccblocks,arr%nelms
-
-     fe_in_block=1
-     do i=1,nccblocks
-        if(mod(i,iter)>0) act_step=step
-        if(mod(i,iter)==0)act_step=mod_step
-        ! get the position for the tile of the first element in the block, the previous
-        ! treatment ensures that all the following act_step elements are
-        ! consecutive in the same tile
-        call get_midx(fe_in_block,orig_addr,arr%dims,arr%mode)
-
-        do j=1,arr%mode
-           in_tile_mode(j)=(orig_addr(j)-1)/arr%tdim(j) + 1
-        enddo
-        comp_ti=get_cidx(in_tile_mode,arr%ntpm,arr%mode)
-
-        !check where the current tile resides and jump the following steps if not
-        !master where the full matrix resides or the destination slave
-        !dest = mod(comp_ti-1+arr%offset,nnod) 
-        if(pdm)call get_residence_of_tile(arr,comp_ti,dest,dpos,didx,dwidx) 
-
-        !get the dimensions of the remote tile
-        call get_tile_dim(remote_td,arr,comp_ti)
-
-        !now get position of the first element of the batch in the current tile
-        do j=1,arr%mode
-           elm_in_tile(j) = mod(orig_addr(j)-1,arr%tdim(j)) + 1
-        enddo
-
-        !get the one index element number for the remote tile
-        comp_el=get_cidx(elm_in_tile,remote_td,arr%mode)
-
-        !copy data to the identified places
-        if(pdm)then
-           if( alloc_in_dummy ) then
-              widx = 1
-           else
-              widx = comp_ti
-           endif
-#ifdef VAR_MPI
-#ifdef TENSORS_IN_LSDALTON
-           call time_start_phase( PHASE_COMM )
-#endif
-           call tensor_mpi_win_lock(dest,arr%wi(comp_ti),'e')
-           call tensor_mpi_put(A(fe_in_block:fe_in_block+act_step-1),act_step,comp_el,dest,arr%wi(widx))
-           call tensor_mpi_win_unlock(dest,arr%wi(comp_ti))
-#ifdef TENSORS_IN_LSDALTON
-           call time_start_phase( PHASE_WORK )
-#endif
-#endif
-        else
-           call dcopy(act_step,A(fe_in_block),1,arr%ti(comp_ti)%t(comp_el),1)
-        endif
-        fe_in_block=fe_in_block + act_step
-     enddo
-     call tensor_free_mem(remote_td)
-     call tensor_free_mem(elm_in_tile)
-     call tensor_free_mem(in_tile_mode)
-     call tensor_free_mem(orig_addr)
-
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_WORK )
-#endif
-  end subroutine cp_data2tiled_lowmem
 
 
 
@@ -6002,91 +5551,7 @@ module tensor_pdm_operations_module
   call time_start_phase( PHASE_WORK )
 #endif
   end subroutine tensor_free_pdm
-  subroutine get_distribution_info(arr,force_offset)
-     implicit none
-     type(tensor),intent(inout) :: arr
-     integer, intent(in), optional :: force_offset
-     integer :: i,ntiles2dis
-     logical :: parent
-     integer(kind=tensor_mpi_kind) :: me,nnod,pc_me,pc_nnod,buf(2)
-#ifdef VAR_MPI
-     integer(kind=tensor_mpi_kind), parameter :: root = 0
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase(PHASE_WORK)
-#endif
 
-     call tensor_get_rank(me)
-     call tensor_get_size(nnod)
-
-     if(arr%access_type==AT_NO_PDM_ACCESS)then
-
-        arr%offset       = 0
-        p_arr%new_offset = 0
-        arr%nlti         = arr%ntiles
-
-     else
-
-        select case(arr%itype)
-        case(TT_TILED, TT_TILED_REPL)
-
-           arr%offset       = 0
-           p_arr%new_offset = 0
-           arr%nlti         = arr%ntiles
-
-        case(TT_TILED_DIST)
-
-           if(present(force_offset))then
-              arr%offset       = force_offset
-           else
-              arr%offset       = p_arr%new_offset
-              p_arr%new_offset = mod(p_arr%new_offset+arr%ntiles,nnod)
-           endif
-
-           arr%nlti         = arr%ntiles/nnod
-
-           if(mod(arr%ntiles,nnod)>mod(me+nnod-arr%offset,nnod))then
-              arr%nlti=arr%nlti+1
-           endif
-
-        case default
-           call tensor_status_quit("ERROR(get_distribution_info): unknown array%itype",-1)
-        end select
-
-     end if
-#endif
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_WORK )
-#endif
-  end subroutine get_distribution_info
-
-  !> \brief routine to get a free address in the persisten array
-  !> \autor Patrick Ettenhuber
-  function get_free_address(occ_addr) result(addr)
-     implicit none
-     !> retrurn value with the address
-     integer :: addr
-     !> logical which tells the routine to set the value of the found address to occupied
-     logical, intent(in) :: occ_addr
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_WORK )
-#endif
-
-     if(p_arr%arrays_in_use==n_arrays)then
-        call tensor_status_quit("ERROR(get_free_address):max number of arrays in p_arr allocated, change&
-           & the parameter n_arrays in lsutil/lspdm_tensor_operations.F90 and recompile",-1)
-     endif
-
-     do addr=1,p_arr%arrays_in_use+1
-        if(p_arr%free_addr_on_node(addr))then
-           if(occ_addr)p_arr%free_addr_on_node(addr) = .false.
-           return
-        endif
-     enddo
-
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_WORK )
-#endif
-  end function get_free_address
 
   !> \brief debugging routine to check the norms of individual tiles
   !> \author Patrick Ettenhuber
@@ -6341,52 +5806,6 @@ module tensor_pdm_operations_module
 
 #endif
   end subroutine tensor_scale_td
-  subroutine BasicTensor_scale(T,sc)
-     implicit none
-     class(BasicTensor) :: T
-     real(tensor_dp)    :: sc
-#ifdef VAR_MPI
-     integer     :: i,ntiles
-     integer(kind=tensor_mpi_kind), parameter :: root = 0
-     integer(kind=tensor_mpi_kind) :: me
-
-
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_COMM )
-#endif
-
-     if(call_slaves(T,ignore=.true.))then
-        call pdm_tensor_sync(JOB_TENSOR_SCALE,T)
-        call tensor_mpi_bcast(sc,root,tensor_work_comm)
-     endif
-
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_WORK )
-#endif
-
-     select type(T)
-     class is (DenseTensor)
-        call dscal(int(T%nelms),sc,T%p,1)
-
-     type is (TiledReplicatedTensor)
-        do i=1,T%ntiles
-           call dscal(int(T%ti(i)%e),sc,T%ti(i)%t,1)
-        enddo
-
-     type is (TiledDistributedTensor)
-        do i=1,T%nlti
-           call dscal(int(T%ti(i)%e),sc,T%ti(i)%t,1)
-        enddo
-
-     class default
-        call tensor_status_quit("ERROR(BasicTensor_scale): Type not yet implemented",lspdm_stdout)
-     end select
-
-     if( tensor_always_sync ) call tensor_mpi_barrier(tensor_work_comm)
-
-#endif
-  end subroutine BasicTensor_scale
-
 
   subroutine TiledDistributedTensor_flush_win(T,node,gtidx,local,only_owner)
      implicit none
@@ -7155,64 +6574,6 @@ module tensor_pdm_operations_module
 
   end subroutine  BasicTensor_identify
 #endif
-  !> \author Patrick Ettenhuber
-  !> \date September 2015
-  !> \brief freeing routine for the hierarchical tensor type rather than the monolithic type
-  subroutine  tensor_free_tf_p(T)
-    implicit none
-    !> the tensor to free
-    class(BasicTensor), pointer, intent(inout) :: T
-
-    if(.not.associated(T))then
-       call tensor_status_quit("ERROR(tensor_free_tf): tensor is not initialized",84)
-    endif
-        
-    if(call_slaves(T,ignore=.true.)) call pdm_tensor_sync(JOB_FREE_TENSOR_PDM,T)
-
-    ! This is a workaround for the pgi compiler, otherwise we would just call T%free()
-    call tensor_free_all(T)
-
-    deallocate(T)
-    T => null()
-
-  end subroutine tensor_free_tf_p
-
-  subroutine tensor_free_all(T)
-    implicit none
-    !> the tensor to free
-    class(BasicTensor), pointer, intent(inout) :: T
-
-    ! each type should be implemented individually
-    select type(T)
-    type is(DenseTensor1D)
-       call DenseTensor_free_all(T)
-    type is(DenseTensor2D)
-       call DenseTensor_free_all(T)
-    type is(DenseTensor3D)
-       call DenseTensor_free_all(T)
-    type is(DenseTensor4D)
-       call DenseTensor_free_all(T)
-    type is(DenseTensor5D)
-       call DenseTensor_free_all(T)
-    type is(DenseTensor6D)
-       call DenseTensor_free_all(T)
-    type is(DenseTensor7D)
-       call DenseTensor_free_all(T)
-    type is(DenseTensorND)
-       call DenseTensor_free_all(T)
-    type is(DenseReplicatedTensor)
-       call DenseTensor_free_all(T)
-    type is(TiledTensor)
-       call TiledTensor_free_all(T)
-    type is(TiledReplicatedTensor)
-       call TiledReplicatedTensor_free_all(T)
-    type is(TiledDistributedTensor)
-       call TiledDistributedTensor_free_all(T)
-    class default
-       call tensor_status_quit("ERROR(tensor_free_all): type not implemented",84)
-    end select
-  end subroutine tensor_free_all
-
   function call_slaves(T,ignore) result(cs)
      implicit none
      logical :: cs
@@ -7354,5 +6715,667 @@ module tensor_pdm_operations_module
      enddo
 #endif
   end subroutine fill_buffer_for_blas1_like
+
+#endif
+  subroutine cp_tileddata2fort(arr,fort,nelms,pdm,order)
+     implicit none
+     type(tensor),intent(in) :: arr
+     integer(kind=tensor_long_int), intent(in) :: nelms
+     real(tensor_dp),intent(inout) :: fort(nelms)
+     logical, intent(in) :: pdm
+     integer, intent(in), optional :: order(arr%mode)
+     integer :: i,j,k,minimode(arr%mode),o(arr%mode), mode
+     integer :: glbmodeidx(arr%mode),glbidx,nelintile,tdim(arr%mode),fullfortdim(arr%mode)
+     real(tensor_dp), pointer :: tmp(:)
+
+     tdim = arr%tdim
+     mode = arr%mode
+
+
+     if(nelms/=arr%nelms)call tensor_status_quit("ERROR(cp_tileddate2fort):array&
+        &dimensions are not the same",lspdm_stdout)
+     if(pdm)then
+        call tensor_alloc_mem(tmp,arr%tsize)
+     endif
+     do i=1,arr%mode
+        o(i)=i
+     enddo
+     if(present(order))o=order
+
+     do i = 1, arr%mode
+        fullfortdim(i) = arr%dims(o(i))
+     enddo
+
+     do i=1,arr%ntiles
+        !call get_midx(i,tmdidx,arr%ntpm,arr%mode)
+        call get_tile_dim(nelintile,arr,i)
+        if(pdm)then
+#ifdef VAR_MPI
+           call tensor_get_tile(arr,int(i,kind=tensor_standard_int),tmp,nelintile)
+#endif
+        else
+           tmp => arr%ti(i)%t
+        endif
+        call tile_in_fort(1.0E0_tensor_dp,tmp,i,tdim,0.0E0_tensor_dp,fort,fullfortdim,mode,o)
+     enddo
+
+     if(pdm)then
+        call tensor_free_mem(tmp)
+     else
+        nullify(tmp)
+     endif
+  end subroutine cp_tileddata2fort
+
+  subroutine TiledTensor_cp_data2fort(arr,fort,nelms,order)
+     implicit none
+     class(TiledTensor),intent(in) :: arr
+     integer(kind=tensor_long_int), intent(in) :: nelms
+     real(tensor_dp),intent(inout) :: fort(nelms)
+     integer, intent(in), optional :: order(arr%mode)
+     integer :: i,j,k,minimode(arr%mode),o(arr%mode), mode
+     integer :: glbmodeidx(arr%mode),glbidx,nelintile,tdim(arr%mode),fullfortdim(arr%mode)
+     real(tensor_dp), pointer :: tmp(:)
+
+     tdim = arr%tdim
+     mode = arr%mode
+
+
+     if(nelms/=arr%nelms)call tensor_status_quit("ERROR(cp_tileddate2fort):array&
+        &dimensions are not the same",lspdm_stdout)
+
+#ifdef VAR_MPI
+     select type(arr)
+     type is (TiledDistributedTensor)
+        call tensor_alloc_mem(tmp,arr%tsize)
+     end select
+#endif
+
+     do i=1,arr%mode
+        o(i)=i
+     enddo
+     if(present(order))o=order
+
+     do i = 1, arr%mode
+        fullfortdim(i) = arr%dims(o(i))
+     enddo
+
+     do i=1,arr%ntiles
+
+        nelintile = get_Tsize_c(i,int(arr%dims),int(arr%tdim),int(arr%mode))
+
+        select type(arr)
+#ifdef VAR_MPI
+        type is (TiledDistributedTensor)
+           call tensor_get_tile(arr,int(i,kind=tensor_standard_int),tmp,nelintile)
+#endif
+        class default
+           tmp => arr%ti(i)%t
+        end select
+
+        call tile_in_fort(1.0E0_tensor_dp,tmp,i,tdim,0.0E0_tensor_dp,fort,fullfortdim,mode,o)
+     enddo
+
+#ifdef VAR_MPI
+     select type(arr)
+     type is (TiledDistributedTensor)
+        call tensor_free_mem(tmp)
+     end select
+#endif
+     tmp => null()
+
+  end subroutine TiledTensor_cp_data2fort
+
+  !> \brief routine to get a free address in the persisten array
+  !> \autor Patrick Ettenhuber
+  function get_free_address(occ_addr) result(addr)
+     implicit none
+     !> retrurn value with the address
+     integer :: addr
+     !> logical which tells the routine to set the value of the found address to occupied
+     logical, intent(in) :: occ_addr
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_WORK )
+#endif
+
+     if(p_arr%arrays_in_use==n_arrays)then
+        call tensor_status_quit("ERROR(get_free_address):max number of arrays in p_arr allocated, change&
+           & the parameter n_arrays in lsutil/lspdm_tensor_operations.F90 and recompile",-1)
+     endif
+
+     do addr=1,p_arr%arrays_in_use+1
+        if(p_arr%free_addr_on_node(addr))then
+           if(occ_addr)p_arr%free_addr_on_node(addr) = .false.
+           return
+        endif
+     enddo
+
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_WORK )
+#endif
+  end function get_free_address
+
+  !> \author Patrick Ettenhuber
+  !> \date September 2012
+  !> \brief initialized a distributed tiled array
+  subroutine tensor_init_tiled(arr,dims,nmodes,at,it,pdm,bg,tdims,ps_d,force_offset)
+     implicit none
+     type(tensor),intent(inout) :: arr
+     integer,intent(in) :: nmodes,dims(nmodes)
+     character(4) :: at
+     integer(kind=tensor_standard_int) :: it
+     integer(kind=tensor_standard_int) :: pdm
+     logical, intent(in) :: bg
+     integer,optional :: tdims(nmodes)
+     logical, optional :: ps_d
+     integer,intent(in), optional :: force_offset
+     integer(kind=tensor_long_int) :: i,j
+     integer ::addr,pdmt,k,div
+     integer(kind=tensor_standard_int) :: dflt(nmodes)
+     integer :: cdims
+     integer, pointer :: lg_buf(:)
+     logical :: master,defdims, pseudo_dense
+     integer :: infobuf(2),fo
+     logical,parameter :: zeros_in_tiles=.false.
+     integer(kind=tensor_mpi_kind), parameter :: root = 0
+     integer(kind=tensor_mpi_kind) :: nnod
+     integer(kind=tensor_mpi_kind) :: me
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase(PHASE_WORK)
+#endif
+
+     call tensor_get_rank(me, master)
+     call tensor_get_size(nnod)
+
+     pseudo_dense = .false.
+     if(present(ps_d))pseudo_dense=ps_d
+
+     fo = -1
+     if(present(force_offset))then
+        fo = force_offset
+     endif
+
+     !allocate all tiled arrays in p_arr, get free
+     p_arr%curr_addr_on_node   = get_free_address(.true.)
+     addr                      = p_arr%curr_addr_on_node
+     p_arr%arrays_in_use       = p_arr%arrays_in_use + 1
+     p_arr%a(addr)%local_addr  = addr
+     p_arr%a(addr)%initialized = .true.
+     p_arr%a(addr)%bg_alloc    = bg
+#ifdef VAR_MPI
+     p_arr%a(addr)%nnod        = nnod
+     p_arr%a(addr)%comm        = tensor_work_comm
+#else
+     !set to invalid, since not used here
+     p_arr%a(addr)%nnod        = -1
+     p_arr%a(addr)%comm        = -1
+#endif
+
+     allocate( p_arr%a(addr)%access_type )
+     p_arr%a(addr)%access_type = pdm
+
+     !INITIALIZE TILE STRUCTURE, if master from basics, if slave most is already
+     !there
+     defdims = .false.
+     p_arr%a(addr)%zeros = zeros_in_tiles
+
+     !SET MODE
+     p_arr%a(addr)%mode = nmodes
+
+     !SET DIMS
+     call tensor_set_dims(p_arr%a(addr),dims,nmodes)
+
+     if(present(tdims))then
+        dflt=tdims
+     else
+        defdims=.true.
+        !insert a routine for estimation of ts according to mem here
+     endif
+
+     !check if invalid numbers occur and fall back to default if so
+     if(.not.defdims.and.present(tdims))then
+        do i=1,nmodes
+           if(dflt(i)<=0)then
+              call tensor_status_quit("ERROR(tensor_init_tiled): invalid tile request, one of the dimensions is <= 0",33)
+           endif
+        enddo
+     endif
+
+     !if needed, get default batch sizes, which are chosen such, that the best
+     !distribution in terms of transfer speed and even distribution occur 
+     !-> lots of consecutive !elements, big tiles, enough tiles
+     if(defdims)then
+        call tensor_default_batches(dims,nmodes,dflt,div)
+     endif
+     call tensor_set_tdims(p_arr%a(addr),dflt,int(p_arr%a(addr)%mode))
+     if (master) then 
+        p_arr%a(addr)%itype=it
+        p_arr%a(addr)%atype=at
+     end if    
+
+     !divide A into tiles, according to dimensions
+     !begin with counting the number of tiles needed in each mode
+     dflt=0
+     p_arr%a(addr)%nelms=1
+     call get_ntpm(p_arr%a(addr)%dims,p_arr%a(addr)%tdim,p_arr%a(addr)%mode,dflt)
+     do i=1,p_arr%a(addr)%mode
+        p_arr%a(addr)%nelms = p_arr%a(addr)%nelms * p_arr%a(addr)%dims(i)
+     enddo
+     call tensor_set_ntpm(p_arr%a(addr),dflt,int(p_arr%a(addr)%mode))
+     !count the total number of tiles for the array and allocate in structure
+     !calculate tilesize
+
+     p_arr%a(addr)%ntiles = 1
+     p_arr%a(addr)%tsize  = 1
+     do i=1,p_arr%a(addr)%mode
+        p_arr%a(addr)%ntiles = p_arr%a(addr)%ntiles * p_arr%a(addr)%ntpm(i)
+        p_arr%a(addr)%tsize  = p_arr%a(addr)%tsize  * min(p_arr%a(addr)%tdim(i),p_arr%a(addr)%dims(i))
+     enddo
+
+     !Adapt background buffer
+     if( gm_buf%init) call lspdm_reinit_global_buffer(2*long1*p_arr%a(addr)%tsize)
+
+     !In the initialization the addess has to be set, since pdm_tensor_sync
+     !depends on the  adresses, but setting them correctly is done later
+     call tensor_alloc_mem(lg_buf,2*nnod)
+     lg_buf = 0
+
+     !if master init only master has to get addresses
+     if(master .and. p_arr%a(addr)%access_type==AT_MASTER_ACCESS)then
+        call tensor_set_addr(p_arr%a(addr),lg_buf,nnod)
+#ifdef VAR_MPI
+        call pdm_tensor_sync(JOB_INIT_TENSOR_TILED,p_arr%a(addr))
+#endif
+     endif
+
+#ifdef VAR_MPI
+     call tensor_buffer(p_arr%a(addr)%itype,&
+        & init_size = tensor_int + tensor_standard_int + len(p_arr%a(addr)%atype)*tensor_char_size + tensor_log,&
+        & root = root, comm = tensor_work_comm)
+     call tensor_buffer( fo )
+     call tensor_buffer( p_arr%a(addr)%atype )
+     call tensor_buffer( p_arr%a(addr)%bg_alloc, finalize=.true. )
+#endif
+
+     !if AT_ALL_ACCESS only all have to know the addresses
+     if(p_arr%a(addr)%access_type==AT_ALL_ACCESS)call tensor_set_addr(p_arr%a(addr),lg_buf,nnod)
+
+     if(fo==-1)then
+        call get_distribution_info(p_arr%a(addr))
+     else
+        call get_distribution_info(p_arr%a(addr),force_offset = fo)
+     endif
+
+#ifdef VAR_MPI
+     lg_buf(me+1)=addr 
+     lg_buf(nnod+me+1)=p_arr%a(addr)%offset
+     call tensor_mpi_allreduce(lg_buf,2*nnod,tensor_work_comm)
+
+     call tensor_set_addr(p_arr%a(addr),lg_buf,nnod)
+
+     do i=1,nnod
+        if(lg_buf(nnod+i)/=p_arr%a(addr)%offset)then
+           print * ,me,"found",lg_buf(nnod+i),p_arr%a(addr)%offset,i,fo
+           call tensor_status_quit("ERROR(tensor_init_tiled):offset &
+              &is not the same on all nodes",lspdm_stdout)
+        endif
+     enddo
+#endif
+     call tensor_free_mem(lg_buf)
+
+     call tensor_init_lock_set(p_arr%a(addr))
+     call memory_allocate_tiles(p_arr%a(addr),p_arr%a(addr)%bg_alloc)
+
+     if(pseudo_dense .and. (master.or.p_arr%a(addr)%access_type==AT_ALL_ACCESS))then
+        call memory_allocate_tensor_dense(p_arr%a(addr),p_arr%a(addr)%bg_alloc)
+     endif
+
+     arr = p_arr%a(addr)
+
+     !if(lspdm_use_comm_proc)call tensor_free_mem(pc_buf)
+  end subroutine tensor_init_tiled
+
+  subroutine get_distribution_info(arr,force_offset)
+     implicit none
+     type(tensor),intent(inout) :: arr
+     integer, intent(in), optional :: force_offset
+     integer :: i,ntiles2dis
+     logical :: parent
+     integer(kind=tensor_mpi_kind) :: me,nnod,pc_me,pc_nnod,buf(2)
+#ifdef VAR_MPI
+     integer(kind=tensor_mpi_kind), parameter :: root = 0
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase(PHASE_WORK)
+#endif
+
+     call tensor_get_rank(me)
+     call tensor_get_size(nnod)
+
+     if(arr%access_type==AT_NO_PDM_ACCESS)then
+
+        arr%offset       = 0
+        p_arr%new_offset = 0
+        arr%nlti         = arr%ntiles
+
+     else
+
+        select case(arr%itype)
+        case(TT_TILED, TT_TILED_REPL)
+
+           arr%offset       = 0
+           p_arr%new_offset = 0
+           arr%nlti         = arr%ntiles
+
+        case(TT_TILED_DIST)
+
+           if(present(force_offset))then
+              arr%offset       = force_offset
+           else
+              arr%offset       = p_arr%new_offset
+              p_arr%new_offset = mod(p_arr%new_offset+arr%ntiles,nnod)
+           endif
+
+           arr%nlti         = arr%ntiles/nnod
+
+           if(mod(arr%ntiles,nnod)>mod(me+nnod-arr%offset,nnod))then
+              arr%nlti=arr%nlti+1
+           endif
+
+        case default
+           call tensor_status_quit("ERROR(get_distribution_info): unknown array%itype",-1)
+        end select
+
+     end if
+#endif
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_WORK )
+#endif
+  end subroutine get_distribution_info
+
+  subroutine BasicTensor_scale(T,sc)
+     implicit none
+     class(BasicTensor) :: T
+     real(tensor_dp)    :: sc
+#ifdef VAR_MPI
+     integer     :: i,ntiles
+     integer(kind=tensor_mpi_kind), parameter :: root = 0
+     integer(kind=tensor_mpi_kind) :: me
+#endif
+
+
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_COMM )
+#endif
+
+#ifdef VAR_MPI
+     if(call_slaves(T,ignore=.true.))then
+        call pdm_tensor_sync(JOB_TENSOR_SCALE,T)
+        call tensor_mpi_bcast(sc,root,tensor_work_comm)
+     endif
+#endif
+
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_WORK )
+#endif
+
+     select type(T)
+     class is (DenseTensor)
+        call dscal(int(T%nelms),sc,T%p,1)
+
+#ifdef VAR_MPI
+     type is (TiledReplicatedTensor)
+        do i=1,T%ntiles
+           call dscal(int(T%ti(i)%e),sc,T%ti(i)%t,1)
+        enddo
+
+     type is (TiledDistributedTensor)
+        do i=1,T%nlti
+           call dscal(int(T%ti(i)%e),sc,T%ti(i)%t,1)
+        enddo
+
+#endif
+     class default
+        call tensor_status_quit("ERROR(BasicTensor_scale): Type not yet implemented",lspdm_stdout)
+     end select
+
+#ifdef VAR_MPI
+     if( tensor_always_sync ) call tensor_mpi_barrier(tensor_work_comm)
+#endif
+
+  end subroutine BasicTensor_scale
+
+  subroutine cp_data2tiled_lowmem(arr,A,dims,mode)
+     implicit none
+     type(tensor),intent(inout) :: arr
+     real(tensor_dp),intent(in) :: A(*)
+     integer,intent(in) :: mode, dims(mode)
+     integer :: fib,lt,ce,j,step,mod_step,iter,nccblocks,st
+     integer(kind=tensor_mpi_kind) :: dest, assert,ierr, act_step
+     integer :: loc_ti,i,nelms,fe_in_block
+     integer, pointer :: elm_in_tile(:),in_tile_mode(:),orig_addr(:),remote_td(:)
+     integer(kind=tensor_long_int) :: widx, comp_ti, comp_el, dpos,didx,dwidx
+     logical :: pdm
+     integer(kind=tensor_mpi_kind), parameter :: root = 0
+     integer(kind=tensor_mpi_kind) :: nnod
+     integer(kind=tensor_mpi_kind) :: me
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase(PHASE_WORK)
+#endif
+
+     call tensor_get_rank(me)
+     call tensor_get_size(nnod)
+
+     pdm=(arr%itype==TT_TILED_DIST)
+
+     !TRY TO INCLUDE MPI_PUT FOR THAT OPERATION,SO MAYBE MASTER_SLAVE DEPENDENCE
+     !IN THIS ROUTINE IS GONE
+
+     !begin with sanity checks
+     if(arr%mode/=mode)then
+        print *,"ERROR(cp_data2tiled_lowmem):mode of array does not match mode of tiled_array"
+        stop 1
+     endif
+     do i=1,mode
+        if(arr%dims(i)/=dims(i))then
+           print *,"ERROR(cp_data2tiled_lowmem):dims in input do not match dims of tiled_array"
+           stop 1
+        endif
+     enddo
+     ! corresponding elements
+     call tensor_alloc_mem(elm_in_tile,arr%mode)
+     call tensor_alloc_mem(in_tile_mode,arr%mode)
+     call tensor_alloc_mem(orig_addr,arr%mode)
+     call tensor_alloc_mem(remote_td,arr%mode)
+
+     !find consecutive elements in both full and tiled matrix according to tile
+     !dimensions --> determines largest memory blocks that can be transferred in
+     !one go --> step
+     step=arr%tdim(1)
+     do i=1,arr%mode
+        if(arr%tdim(i)==arr%dims(i).and.i<arr%mode)then
+           step=step*arr%tdim(i+1)
+        else
+           exit
+        endif
+     enddo
+     !determine the truncated block size --> mod_step is first the number of
+     !elements in dimensions 1..i, this is used to determine the number of
+     !iterations needed with the determined step size, and the mod gives the
+     !remainder 
+     mod_step=1
+     do j=1,i
+        mod_step = mod_step * arr%dims(j)
+     enddo
+     ! determine how many blocks, including truncated blocks fit into the
+     ! (eventually comnbined) dimensions of the full matrix for if none
+     ! of the following modes are considered
+     iter = mod_step/step 
+     mod_step = mod(mod_step,step)
+     if(mod_step>0)iter=iter+1
+     if(mod_step==0)mod_step=step
+     ! determine how many consecutive blocks are in the full matrix, i.e.
+     ! multiplying iter=number of blocks in the (combined) dimension by the
+     ! number of elements in the non-consecutive modes of the array
+     nccblocks = iter
+     do j=i+1,arr%mode
+        nccblocks = nccblocks * arr%dims(j)
+     enddo
+     !print *,step,mod_step,iter,nccblocks,arr%nelms
+
+     fe_in_block=1
+     do i=1,nccblocks
+        if(mod(i,iter)>0) act_step=step
+        if(mod(i,iter)==0)act_step=mod_step
+        ! get the position for the tile of the first element in the block, the previous
+        ! treatment ensures that all the following act_step elements are
+        ! consecutive in the same tile
+        call get_midx(fe_in_block,orig_addr,arr%dims,arr%mode)
+
+        do j=1,arr%mode
+           in_tile_mode(j)=(orig_addr(j)-1)/arr%tdim(j) + 1
+        enddo
+        comp_ti=get_cidx(in_tile_mode,arr%ntpm,arr%mode)
+
+        !check where the current tile resides and jump the following steps if not
+        !master where the full matrix resides or the destination slave
+        !dest = mod(comp_ti-1+arr%offset,nnod) 
+        if(pdm)call get_residence_of_tile(arr,comp_ti,dest,dpos,didx,dwidx) 
+
+        !get the dimensions of the remote tile
+        call get_tile_dim(remote_td,arr,comp_ti)
+
+        !now get position of the first element of the batch in the current tile
+        do j=1,arr%mode
+           elm_in_tile(j) = mod(orig_addr(j)-1,arr%tdim(j)) + 1
+        enddo
+
+        !get the one index element number for the remote tile
+        comp_el=get_cidx(elm_in_tile,remote_td,arr%mode)
+
+        !copy data to the identified places
+        if(pdm)then
+           if( alloc_in_dummy ) then
+              widx = 1
+           else
+              widx = comp_ti
+           endif
+#ifdef VAR_MPI
+#ifdef TENSORS_IN_LSDALTON
+           call time_start_phase( PHASE_COMM )
+#endif
+           call tensor_mpi_win_lock(dest,arr%wi(comp_ti),'e')
+           call tensor_mpi_put(A(fe_in_block:fe_in_block+act_step-1),act_step,comp_el,dest,arr%wi(widx))
+           call tensor_mpi_win_unlock(dest,arr%wi(comp_ti))
+#ifdef TENSORS_IN_LSDALTON
+           call time_start_phase( PHASE_WORK )
+#endif
+#endif
+        else
+           call dcopy(act_step,A(fe_in_block),1,arr%ti(comp_ti)%t(comp_el),1)
+        endif
+        fe_in_block=fe_in_block + act_step
+     enddo
+     call tensor_free_mem(remote_td)
+     call tensor_free_mem(elm_in_tile)
+     call tensor_free_mem(in_tile_mode)
+     call tensor_free_mem(orig_addr)
+
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_WORK )
+#endif
+  end subroutine cp_data2tiled_lowmem
+
+  !> \brief calculate the default tile-dimensions for the tiled dirtributed
+  !array. default tile dimensions are currently a compromize between data
+  !distribution and communication cost, it is cheaper to communicate large
+  !chunks than many of them
+  !> \author Patrick Ettenhuber
+  !> \date march 2013
+  subroutine tensor_default_batches(dims,nmodes,tdim,div)
+     implicit none
+     !> mode of the array
+     integer :: nmodes
+     !> dimensions in the modes
+     integer :: dims(nmodes)
+     !> divisor the last dimension whic is slict
+     integer,intent(inout) :: div
+     !> tdim output 
+     integer(kind=tensor_standard_int) :: tdim(nmodes)
+     integer :: i,j
+     integer(kind=tensor_mpi_kind) :: nlocalnodes
+     integer :: cdims
+     integer(kind=tensor_mpi_kind), parameter :: root = 0
+     integer(kind=tensor_mpi_kind) :: me
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase(PHASE_WORK)
+#endif
+
+     call tensor_get_rank(me)
+     call tensor_get_size(nlocalnodes)
+
+     tdim = DEFAULT_TDIM
+
+  end subroutine tensor_default_batches
+
+  !> \author Patrick Ettenhuber
+  !> \date September 2015
+  !> \brief freeing routine for the hierarchical tensor type rather than the monolithic type
+  subroutine  tensor_free_tf_p(T)
+    implicit none
+    !> the tensor to free
+    class(BasicTensor), pointer, intent(inout) :: T
+
+    if(.not.associated(T))then
+       call tensor_status_quit("ERROR(tensor_free_tf): tensor is not initialized",84)
+    endif
+        
+#ifdef VAR_MPI
+    if(call_slaves(T,ignore=.true.)) call pdm_tensor_sync(JOB_FREE_TENSOR_PDM,T)
+#endif
+
+    ! This is a workaround for the pgi compiler, otherwise we would just call T%free()
+    call tensor_free_all(T)
+
+    deallocate(T)
+    T => null()
+
+  end subroutine tensor_free_tf_p
+
+  subroutine tensor_free_all(T)
+    implicit none
+    !> the tensor to free
+    class(BasicTensor), pointer, intent(inout) :: T
+
+    ! each type should be implemented individually
+    select type(T)
+    type is(DenseTensor1D)
+       call DenseTensor_free_all(T)
+    type is(DenseTensor2D)
+       call DenseTensor_free_all(T)
+    type is(DenseTensor3D)
+       call DenseTensor_free_all(T)
+    type is(DenseTensor4D)
+       call DenseTensor_free_all(T)
+    type is(DenseTensor5D)
+       call DenseTensor_free_all(T)
+    type is(DenseTensor6D)
+       call DenseTensor_free_all(T)
+    type is(DenseTensor7D)
+       call DenseTensor_free_all(T)
+    type is(DenseTensorND)
+       call DenseTensor_free_all(T)
+    type is(TiledTensor)
+       call TiledTensor_free_all(T)
+#ifdef VAR_MPI
+    type is(DenseReplicatedTensor)
+       call DenseTensor_free_all(T)
+    type is(TiledReplicatedTensor)
+       call TiledReplicatedTensor_free_all(T)
+    type is(TiledDistributedTensor)
+       call TiledDistributedTensor_free_all(T)
+#endif
+    class default
+       call tensor_status_quit("ERROR(tensor_free_all): type not implemented",84)
+    end select
+  end subroutine tensor_free_all
 
 end module tensor_pdm_operations_module
