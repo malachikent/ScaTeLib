@@ -324,10 +324,6 @@ module tensor_interface_module
                     & tensor_scale_old
   end interface tensor_scale
 
-  !interface tensor_contract
-  !  module procedure tensor_contract_pref
-  !end interface tensor_contract
-
   interface tensor_hmul
      module procedure tensor_hmul_normal,&
                     & tensor_hmul_class
@@ -346,7 +342,9 @@ module tensor_interface_module
 
   interface tensor_contract
      module procedure tensor_contract_normal,&
-                    & tensor_contract_class
+                    & tensor_contract_class, &
+                    & tensor_contract_symbolic, &
+                    & tensor_contract_symbolic_class
   end interface tensor_contract
 
   interface tensor_init
@@ -1499,6 +1497,428 @@ contains
 
   !> \brief simple general tensor conraction of the type C = alpha * A * B + beta * C
   !> \author Patrick Ettenhuber
+  subroutine tensor_contract_symbolic_class(C,contract_spec,A,B,alpha,beta,err,force_sync)
+     implicit none
+     type(tensor_new), intent(inout):: C                      ! left tensor argument
+     character*(*), intent(in)  :: contract_spec
+     type(tensor_new), intent(in)   :: A,B                    ! right argutment
+     integer, intent(out), optional :: err                ! error code
+     real(tensor_dp), intent(in), optional :: alpha,beta  ! prefactors
+     logical, intent(in), optional:: force_sync           ! call a barrier after the contracteion
+     !internal variables (PETT)
+     integer :: i,j, pos_eq, first, last
+     integer :: lleft_p,  lright_p
+     integer :: r1left_p, r1right_p
+     integer :: r2left_p, r2right_p
+     integer :: r3left_p, r3right_p
+     real(tensor_dp) :: pre1,pre2
+     integer :: left_arg_len
+     character, pointer :: left1_order(:), left2_order(:), right1_order(:), right2_order(:)
+     character(5), parameter:: alpha_s = 'alpha'
+     character(4), parameter:: beta_s  = 'beta'
+     integer :: argC_pl, argC_pr, alpha_p, beta_p, eq_p
+     integer :: k,l,m,n, offs, idxs, r,s, nfree, ncontr, strlen
+     integer :: nlpar, nrpar, neqs, npar, sublen
+     integer :: maxcharlen, maxcharlenA, maxcharlenB, maxcharlenC
+     integer :: lcontr_par(2), rcontr_par(2), lfree_par(2), rfree_par(2)
+     character, pointer :: spec(:), str(:), arg_idx(:,:)
+     character(len(contract_spec)) :: cspec, cstr, dstr, estr
+     character(len(contract_spec)) :: left_arg_label, right1_arg_label, right2_arg_label
+     integer, pointer :: left_par_pos(:), right_par_pos(:), idx(:)
+     logical :: stands_with, comm_s,  comm_sA, comm_sB, comm_sC, check_left, check_right
+     integer, pointer :: cmA(:), cmB(:), ordC(:)
+     integer :: nm2c
+
+     ! we assume that the order of tensors reference in the input string is C=1, A=2 and B=3
+
+     ! Remove blank characters from input string and adjust l to new length
+     l = 0; j = 0
+     do i =1, len(contract_spec); if( contract_spec(i:i) /= ' ' ) l = l + 1; enddo
+     call tensor_alloc_mem(spec,l); call tensor_alloc_mem(idx,l); call tensor_alloc_mem(str,l)
+     do i =1, len(contract_spec)
+        if( contract_spec(i:i) /= ' ' )then
+           j = j + 1
+           spec(j:j) = contract_spec(i:i)
+        endif
+     enddo
+
+     ! align spec and cspec and work with whatever is more convenient
+     write(cspec,*) spec
+     cspec = adjustl(cspec)
+     
+     pre1 = 1.0E0_tensor_dp
+
+     ! sanity check: the number of openened and closed parenthesis has to match,
+     ! and continue only using npar as the number of consistently closed
+     ! parenthesis
+     nlpar = count( spec == '(' ); nrpar = count( spec == ')' )
+     if( nlpar < 3 )then
+        call tensor_status_quit("ERROR(tensor_contract_symbolic): not enough index bearing arguments",4884)
+     endif
+     if( nlpar > 4 )then
+        call tensor_status_quit("ERROR(tensor_contract_symbolic): too many index bearing arguments",4884)
+     endif
+     if( nlpar /= nrpar)then
+        call tensor_status_quit("ERROR(tensor_contract_symbolic): unbalanced parenthesis",4884)
+     endif
+     npar = nlpar
+     call tensor_alloc_mem(left_par_pos,npar); call tensor_alloc_mem(right_par_pos,npar)
+
+     ! find the equal sign to split left from right arguments
+     neqs = count( spec == '=' )
+     if( neqs /= 1 )then
+        call tensor_status_quit("ERROR(tensor_contract_symbolic): exactly one equal sign allowed/necessary",4884)
+     endif
+     idx = index( spec, '=' ); do i = 1,l; if (idx(i)==1)then; eq_p = i; exit; endif; enddo
+
+     ! find the arguments in the input string
+     idx = index( spec, '(' ); j=0; do i = 1,l; if (idx(i)==1)then; j = j + 1; left_par_pos(j)  = i; endif; enddo
+     idx = index( spec, ')' ); j=0; do i = 1,l; if (idx(i)==1)then; j = j + 1; right_par_pos(j) = i; endif; enddo
+
+     ! define the index strings for all arguments, find out whether to use ","
+     ! comma separated or character indices for the lists and transform them
+     ! into the internal index format
+     maxcharlenA = 1; maxcharlenB = 1; maxcharlenC = 1
+     alpha_p     = 0; beta_p      = 0
+
+     ! check that no alpha or beta is specified for the left argument (excpet in
+     ! the parenthesis)
+     write(cstr,*) spec(1:left_par_pos(1)),spec(right_par_pos(1):eq_p)
+     if( index( trim(cstr), alpha_s ) /= 0 ) then
+        call tensor_status_quit("ERROR(tensor_contract_symbolic): alpha not allowd on the left side of =",4884)
+     endif
+     if( index( trim(cstr), beta_s ) /= 0 ) then
+        call tensor_status_quit("ERROR(tensor_contract_symbolic): beta not allowd on the left side of =",4884)
+     endif
+
+     lfree_par = 0; rfree_par = 0
+     ncontr = 0; nfree = 0
+     do i = 1, npar
+
+        maxcharlen = 1
+
+        if( left_par_pos(i)>=right_par_pos(i) ) then
+           call tensor_status_quit("ERROR(tensor_contract_symbolic): something went wrong finding the parenthesis",4884)
+        endif
+
+        ! If a comma is detected between the parenthesis we assume a comma
+        ! separated list for the  parenthesis
+        comm_s = any( spec(left_par_pos(i):right_par_pos(i)) == "," ) 
+        if( comm_s ) then
+           ! use a comma separated list 
+           sublen = right_par_pos(i)-left_par_pos(i)-1
+           idx(1:sublen) = index(spec(left_par_pos(i)+1:right_par_pos(i)-1),',')
+           k = 0; idxs = 1
+           do j = 1,sublen
+              if( idx(j) == 0 )then
+                 k = k + 1
+                 maxcharlen = max(maxcharlen,k)
+              else
+                 k = 0
+                 idxs = idxs + 1
+              endif
+           enddo
+        else
+           ! use the indices given as a string
+           idxs = right_par_pos(i)-left_par_pos(i)-1
+        endif
+
+        ! extract the string between two parenthesis to check for the presence
+        ! of alpha or beta
+        r = right_par_pos(i)
+        if( i < npar)then
+           s = left_par_pos(i+1)
+        else
+           s = l
+        endif
+        write(cstr,*) spec( r : s )
+
+        ! check alpha input sanity
+        j = index( trim(cstr), alpha_s )
+        if( j /= 0 )then
+           if( alpha_p /= 0)then
+              call tensor_status_quit("ERROR(tensor_contract_symbolic): prefactor alpha may only appear once",4884)
+           endif
+           alpha_p = r + j
+        endif
+
+        ! check beta input sanity
+        j = index( trim(cstr), beta_s )
+        if( j /= 0 )then
+           if( beta_p /= 0)then
+              call tensor_status_quit("ERROR(tensor_contract_symbolic): prefactor beta may only appear once",4884)
+           endif
+           beta_p = r + j
+        endif
+
+        ! Identify the parenthesis that specify the contraction
+        stands_with = .false.
+
+        if(i>1)then
+           check_left = .not. (any( spec(right_par_pos(i-1):left_par_pos(i))  == '=' ) )
+           check_left = check_left .and. .not. (any( spec(right_par_pos(i-1):left_par_pos(i))  == '+' ) )
+           check_left = check_left .and. .not. (any( spec(right_par_pos(i-1):left_par_pos(i))  == '-' ) )
+        else
+           check_left = .false.
+        endif
+        if(i<npar)then
+           check_right = .not. (any( spec(right_par_pos(i):left_par_pos(i+1))  == '=' ) )
+           check_right = check_right .and. .not. (any( spec(right_par_pos(i):left_par_pos(i+1))  == '+' ) )
+           check_right = check_right .and. .not. (any( spec(right_par_pos(i):left_par_pos(i+1))  == '-' ) )
+        else
+           check_right = .false.
+        endif
+        stands_with = check_left .or. check_right
+
+        if( stands_with ) then
+           ncontr = ncontr + 1
+           if( ncontr > 2 )then
+              call tensor_status_quit("ERROR(tensor_contract_symbolic): too many arguments for the contraction",4884)
+           endif
+           lcontr_par(ncontr) = left_par_pos(i)
+           rcontr_par(ncontr) = right_par_pos(i)
+           if( ncontr == 1) then
+              if( idxs /= A%get_mode() )then
+                 call tensor_status_quit("ERROR(tensor_contract_symbolic): the argument and the&
+                    & input tensor for A have different modes",488)
+              endif
+              maxcharlenA = maxcharlen
+              comm_sA     = comm_s
+           else
+              if( idxs /= B%get_mode() )then
+                 call tensor_status_quit("ERROR(tensor_contract_symbolic): the argument and the&
+                    & input tensor for B have different modes",488)
+              endif
+              maxcharlenB = maxcharlen
+              comm_sB     = comm_s
+           endif
+        else
+           nfree = nfree + 1
+           if( nfree > 2 )then
+              call tensor_status_quit("ERROR(tensor_contract_symbolic): only one additional tensor for addition from the right",488)
+           endif
+           if( nfree == 2 .and. maxcharlen /= maxcharlenC)then
+              call tensor_status_quit("ERROR(tensor_contract_symbolic): wrong input for the indices in C",488)
+           endif
+           lfree_par(nfree) = left_par_pos(i)
+           rfree_par(nfree) = right_par_pos(i)
+           if( idxs /= C%get_mode() )then
+              call tensor_status_quit("ERROR(tensor_contract_symbolic): the argument and the&
+                 & input tensor for C have different modes",488)
+           endif
+           maxcharlenC = maxcharlen
+           comm_sC     = comm_s
+        endif
+
+     enddo
+
+     if( (alpha_p /= 0 .and. .not. present(alpha)) .or. (alpha_p == 0 .and. present(alpha)))then
+        call tensor_status_quit("ERROR(tensor_contract_symbolic): inconsistent string/input for alpha",4884)
+     endif
+     if( (beta_p /= 0 .and. .not. present(beta)) .or. (beta_p == 0 .and. present(beta)))then
+        call tensor_status_quit("ERROR(tensor_contract_symbolic): inconsistent string/input for beta",4884)
+     endif
+
+     if(ncontr/=2)then
+        call tensor_status_quit("ERROR(tensor_contract_symbolic): something wrong with the contraction specification",4884)
+     endif
+
+     ! get the index strings
+     call tensor_alloc_mem(left1_order,  maxcharlenC*C%get_mode())
+     call get_internal_order(spec(lfree_par(1)+1:rfree_par(1)-1),left1_order, maxcharlenC, int(C%get_mode()))
+     ! check whether the orders of C coincide
+     if( nfree == 2 )then
+        call tensor_alloc_mem(left2_order,  maxcharlenC*C%get_mode())
+        call get_internal_order(spec(lfree_par(2)+1:rfree_par(2)-1),left2_order, maxcharlenC, int(C%get_mode()))
+        write(cstr,*)left1_order
+        write(dstr,*)left2_order
+        if( trim(cstr) /= trim(dstr) )then
+           call tensor_status_quit("ERROR(tensor_contract_symbolic): C has to have the same order left and right of =",4884)
+        endif
+        call tensor_free_mem(left2_order)
+     endif
+
+     ! define the left argument name
+     left_arg_len = left_par_pos(1) - 1
+
+     write(left_arg_label,*) spec(1:left_arg_len)
+     left_arg_label = adjustl(left_arg_label)
+
+     ! check if the label of C occurs once more in the string besides being left argument
+     argC_pl = index( cspec, trim(left_arg_label) )
+     argC_pr = index( cspec, trim(left_arg_label), back=.true. )
+
+     if( nfree==2 .and. argC_pr==argC_pl)then
+        call tensor_status_quit("ERROR(tensor_contract_symbolic): labels for C left and right do not match",4884)
+     endif
+
+     ! check how to update or overwrite the left argument
+     if( spec(eq_p-1) == "+" )then
+
+        if(  argC_pr > 1 )then
+           call tensor_status_quit("ERROR(tensor_contract_symbolic): update specification douplicated by&
+              & += and additional specification of C",4884)
+        endif
+
+        ! Update
+        pre2 = 1.0E0_tensor_dp
+
+     else
+
+        if(  argC_pr /= argC_pl)then
+
+           ! Scaled addition
+           pre2 = 1.0E0_tensor_dp
+
+           ! check if argument C is disconnnected from alpha or beta  by one of the critical characters
+           ! check alpha
+           if( alpha_p /= 0 )then
+              stands_with = .not. any( spec(min(argC_pr, alpha_p) : max(argC_pr, alpha_p))  == '=' ) 
+              stands_with = stands_with .and. .not. any( spec(min(argC_pr, alpha_p) : max(argC_pr, alpha_p))  == '+' )
+              stands_with = stands_with .and. .not. any( spec(min(argC_pr, alpha_p) : max(argC_pr, alpha_p))  == '-' ) 
+              if( stands_with) pre2 = pre2 * alpha
+           endif
+
+           ! check beta
+           if( beta_p /= 0 )then
+              stands_with = .not.  any( spec(min(argC_pr, beta_p) : max(argC_pr, beta_p)) == '=' )
+              stands_with = stands_with .and. .not.  any( spec(min(argC_pr, beta_p) : max(argC_pr, beta_p)) == '+' )
+              stands_with = stands_with .and. .not.  any( spec(min(argC_pr, beta_p) : max(argC_pr, beta_p)) == '-' )
+              if( stands_with) pre2 = pre2 * beta
+           endif
+
+        else
+
+           ! overwrite
+           pre2 = 0.0E0_tensor_dp
+
+        endif
+
+     endif
+     
+     maxcharlen = max(maxcharlenA,maxcharlenB,maxcharlenC)
+
+     ! get the right index strings
+     call tensor_alloc_mem(right1_order,maxcharlenA*A%get_mode())
+     call tensor_alloc_mem(right2_order,maxcharlenB*B%get_mode())
+
+     call get_internal_order(spec(lcontr_par(1)+1:rcontr_par(1)-1),right1_order, maxcharlenA, int(A%get_mode()))
+     call get_internal_order(spec(lcontr_par(2)+1:rcontr_par(2)-1),right2_order, maxcharlenB, int(B%get_mode()))
+
+     ! Find scaling factor for A*B
+     pre1 = 1.0E0_tensor_dp
+
+     ! check if argument A is disconnnected from alpha or beta  by one of the critical characters
+     ! check alpha
+     if( alpha_p /= 0 )then
+        stands_with = .not. any( spec(min(lcontr_par(1), alpha_p) : max(lcontr_par(1), alpha_p))  == '=' ) 
+        stands_with = stands_with .and. .not. any( spec(min(lcontr_par(1), alpha_p) : max(lcontr_par(1), alpha_p))  == '+' )
+        stands_with = stands_with .and. .not. any( spec(min(lcontr_par(1), alpha_p) : max(lcontr_par(1), alpha_p))  == '-' ) 
+        if( stands_with ) pre1 = pre1 * alpha
+     endif
+
+     ! check beta
+     if( beta_p /= 0 )then
+        stands_with = .not.  any( spec(min(lcontr_par(1), beta_p) : max(lcontr_par(1), beta_p)) == '=' )
+        stands_with = stands_with .and. .not.  any( spec(min(lcontr_par(1), beta_p) : max(lcontr_par(1), beta_p)) == '+' )
+        stands_with = stands_with .and. .not.  any( spec(min(lcontr_par(1), beta_p) : max(lcontr_par(1), beta_p)) == '-' )
+        if( stands_with) pre1 = pre1 * beta
+     endif
+
+     nm2c = 0
+     do j = 1, B%get_mode()
+
+        write( dstr, * ) right2_order(1+(j-1)*maxcharlenB:maxcharlenB+(j-1)*maxcharlenB)
+
+        do i = 1, A%get_mode()
+
+           write( cstr, * ) right1_order(1+(i-1)*maxcharlenA:maxcharlenA+(i-1)*maxcharlenA)
+
+           if( trim(cstr) == trim(dstr) ) nm2c = nm2c + 1
+        enddo
+     enddo
+
+     call tensor_alloc_mem(cmA,nm2c)
+     call tensor_alloc_mem(cmB,nm2c)
+     call tensor_alloc_mem(ordC,C%get_mode())
+     k = 0; m = 0; r = 1; s = 1
+
+     do j = 1, B%get_mode()
+
+        ! Convert the string from B
+        write( dstr, * ) right2_order(1+(j-1)*maxcharlenB:maxcharlenB+(j-1)*maxcharlenB)
+
+        do i = 1, A%get_mode()
+
+           ! convert the string from A
+           write( cstr, * ) right1_order(1+(i-1)*maxcharlenA:maxcharlenA+(i-1)*maxcharlenA)
+
+           if( cstr == dstr )then
+              m = m + 1
+              cmA(m) = i
+              cmB(m) = j
+           endif
+
+        enddo
+     enddo
+
+     k = 0
+     do i = 1, A%get_mode()
+        if( .not. any( cmA == i ) )then
+
+           write( cstr, * ) right1_order(1+(i-1)*maxcharlenA:maxcharlenA+(i-1)*maxcharlenA)
+
+           CloopA: do j = 1, C%get_mode()
+
+              write( estr, * ) left1_order(1+(j-1)*maxcharlenC:maxcharlenC+(j-1)*maxcharlenC)
+
+              if( trim(cstr) == trim(estr) )then
+                 k = k + 1
+                 ordC(j) = k
+                 exit CloopA
+              endif
+
+           enddo CloopA
+        endif
+     enddo
+     do i = 1, B%get_mode()
+        if( .not. any( cmB == i ) )then
+
+           write( cstr, * ) right2_order(1+(i-1)*maxcharlenB:maxcharlenB+(i-1)*maxcharlenB)
+
+           CloopB: do j = 1, C%get_mode()
+
+              write( estr, * ) left1_order(1+(j-1)*maxcharlenC:maxcharlenC+(j-1)*maxcharlenC)
+
+              if( trim(cstr) == trim(estr) )then
+                 k = k + 1
+                 ordC(j) = k
+                 exit CloopB
+              endif
+
+           enddo CloopB
+        endif
+     enddo
+
+     call tensor_contract_class(pre1,A,B,cmA,cmB,nm2c,pre2,C,ordC,force_sync=force_sync)
+
+     !! Free all
+     call tensor_free_mem(left1_order)
+     call tensor_free_mem(right1_order)
+     call tensor_free_mem(right2_order)
+     call tensor_free_mem(spec)
+     call tensor_free_mem(str)
+     call tensor_free_mem(idx)
+     call tensor_free_mem(left_par_pos)
+     call tensor_free_mem(right_par_pos)
+     call tensor_free_mem(cmA)
+     call tensor_free_mem(cmB)
+     call tensor_free_mem(ordC)
+
+  end subroutine tensor_contract_symbolic_class
+
+  !> \brief simple general tensor conraction of the type C = alpha * A * B + beta * C
+  !> \author Patrick Ettenhuber
   subroutine tensor_contract_symbolic(C,contract_spec,A,B,alpha,beta,err,force_sync)
      implicit none
      type(tensor), intent(inout):: C                      ! left tensor argument
@@ -1884,7 +2304,7 @@ contains
         endif
      enddo
      do i = 1, B%mode
-        if( .not. any( cmA == i ) )then
+        if( .not. any( cmB == i ) )then
 
            write( cstr, * ) right2_order(1+(i-1)*maxcharlenB:maxcharlenB+(i-1)*maxcharlenB)
 

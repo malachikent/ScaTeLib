@@ -658,7 +658,7 @@ module tensor_tester_module
         !pattern to match the left hand side
         order = [2,1,3]
         !call tensor_contract(1.0D0,al,bl,[2,3],[3,2],2,0.0D0,c,order)
-        call tensor_contract_symbolic(c,"foo(fim) = beta*foo(fim) + alpha * A(i,j,foo) * B(f,foo,j,m)",al,bl,alpha=1.0D0,beta=0.0D0)
+        call tensor_contract(c,"foo(fim) = beta*foo(fim) + alpha * A(i,j,foo) * B(f,foo,j,m)",al,bl,alpha=1.0D0,beta=0.0D0)
 
         print *,"LOCAL: get the norm of the result tensor", my_mem_counter
         call print_norm(c,"NORM(c):",print_=.true.)
@@ -983,7 +983,8 @@ module tensor_tester_module
     print *,"global copy of T2",T2%norm()
 
 
-    call tensor_contract_class(1.0E0_tensor_dp,T1,T2,[2,3],[3,1],2,0.0E0_tensor_dp,T3,force_sync=.true.)
+    !call tensor_contract(1.0E0_tensor_dp,T1,T2,[2,3],[3,1],2,0.0E0_tensor_dp,T3,force_sync=.true.)
+    call tensor_contract(T3,'T3(ij) = T1(ikl) * T2(ljk)',T1,T2,force_sync=.true.)
 
     call T3%print_tiles()
 
@@ -1003,7 +1004,7 @@ module tensor_tester_module
 
     call T2%free()
 
-    call tensor_contract_class(1.0E0_tensor_dp,T1,T4,[2,3],[3,1],2,0.0E0_tensor_dp,T3,force_sync=.true.)
+    call tensor_contract(1.0E0_tensor_dp,T1,T4,[2,3],[3,1],2,0.0E0_tensor_dp,T3,force_sync=.true.)
 
     check3 = T3%norm()
 
@@ -1013,7 +1014,7 @@ module tensor_tester_module
     call T5%ainit_tiled_distributed([d1,d1],2,tdim=[1,1])
     call mpi_barrier(MPI_COMM_WORLD, ierr)
 
-    call tensor_contract_class(1.0E0_tensor_dp,T4,T1,[3,1],[2,3],2,0.0E0_tensor_dp,T5,force_sync=.true.)
+    call tensor_contract(1.0E0_tensor_dp,T4,T1,[3,1],[2,3],2,0.0E0_tensor_dp,T5,force_sync=.true.)
 
     do j = 1, d1
        do i = 1,d1
