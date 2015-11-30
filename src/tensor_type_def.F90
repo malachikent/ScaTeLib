@@ -264,7 +264,7 @@ module tensor_type_def_module
 
 #else
      call tensor_alloc_mem(self%p,n,bg=bg)
-     self%c = c_loc(self%p)
+     self%c = c_loc(self%p(1))
 #endif
 
   end subroutine BasicTensor_init_all
