@@ -42,6 +42,8 @@ module tensor_parameters_module
    !MPI SIGNAL, GET SLAVES, MAKE SURE THE APPLICATION HAS NO OVERLAPPING SIGNAL
    integer,parameter :: TENSOR_SLAVES_TO_SLAVE_ROUTINE_STD =  -121
    integer ::           TENSOR_SLAVES_TO_SLAVE_ROUTINE     = TENSOR_SLAVES_TO_SLAVE_ROUTINE_STD
+   integer ::           TENSOR_SLAVES_TO_SLAVE_ROUTINE_T 
+   integer ::           TENSOR_SLAVES_TO_SLAVE_ROUTINE_V
    !MPI COMM TO USE IN TENSOR OPERATIONS, THIS IS UPDATED AT RUNTIME
    integer(kind=tensor_mpi_kind), parameter :: tensor_comm_null = -124
    integer(kind=tensor_mpi_kind), pointer   :: tensor_work_comm => null()

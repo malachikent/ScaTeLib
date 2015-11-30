@@ -1,10 +1,9 @@
 module tensor_mpi_interface_module
 
    use tensor_mpi_binding_module
-   !use tensor_mpi_binding_module
    use tensor_parameters_module
    use tensor_counters_module
-   use tensor_type_def_module
+   use tensor_tile_type_module
 
    !NOTE THAT ONLY MPI_IN_PLACE HAS BEEN IMPLEMENTED FOR THE MPI COLLECTIVES
    public :: tensor_mpi_bcast
@@ -116,7 +115,8 @@ module tensor_mpi_interface_module
 
    interface tensor_mpi_put
 #ifdef VAR_MPI
-      module procedure tensor_mpi_put_dp_s, &
+      module procedure tensor_mpi_put_dp, &
+                     & tensor_mpi_put_dp_s, &
                      & tensor_mpi_put_dp_l, &
                      & tensor_mpi_rput_dp_s, &
                      & tensor_mpi_rput_dp_l
@@ -127,7 +127,8 @@ module tensor_mpi_interface_module
 
    interface tensor_mpi_get
 #ifdef VAR_MPI
-      module procedure tensor_mpi_get_dp_s, &
+      module procedure tensor_mpi_get_dp, &
+                     & tensor_mpi_get_dp_s, &
                      & tensor_mpi_get_dp_l, &
                      & tensor_mpi_rget_dp_s, &
                      & tensor_mpi_rget_dp_l
@@ -949,7 +950,7 @@ module tensor_mpi_interface_module
     end subroutine tensor_mpi_sendrecv_tensor_long_int_l
     subroutine tensor_mpi_sendrecv_tensor_long_int_basic(buffer,n1,comm,sender,receiver,stats)
       implicit none
-      integer(kind=tensor_long_int)  :: n1
+      integer(kind=tensor_long_int), intent(in)  :: n1
       integer(kind=tensor_long_int), intent(inout) :: buffer(n1)
       type(tensor_mpi_stats_type),intent(inout)    :: stats
       include "mpi_sendrecv_vars.inc"
@@ -957,10 +958,18 @@ module tensor_mpi_interface_module
     end subroutine tensor_mpi_sendrecv_tensor_long_int_basic
 
     !DOUBLE PRECISION PUT/RPUT
+    subroutine tensor_mpi_put_dp(buffer,pos,dest,win,fl)
+       implicit none
+       real(tensor_dp), intent(in) :: buffer
+       include "mpi_one_sided_vars.inc"
+       type(tensor_mpi_stats_type) :: stats
+       stats = tensor_mpi_stats(tensor_mpi_idx_put,tensor_mpi_idx_tensor_dp)
+       include "mpi_put_sing.inc"
+    end subroutine tensor_mpi_put_dp
     subroutine tensor_mpi_put_dp_s(buffer,n1,pos,dest,win,fl)
        implicit none
-       integer(kind=tensor_standard_int)         :: n1
-       real(tensor_dp),intent(in)                :: buffer(n1)
+       integer(kind=tensor_standard_int), intent(in)         :: n1
+       real(tensor_dp), intent(in)                           :: buffer(n1)
        include "mpi_one_sided_vars.inc"
        n=n1
        call tensor_mpi_put_dp_basic(buffer,n,pos,dest,win, &
@@ -968,8 +977,8 @@ module tensor_mpi_interface_module
     end subroutine tensor_mpi_put_dp_s
     subroutine tensor_mpi_put_dp_l(buffer,n1,pos,dest,win,fl)
        implicit none
-       integer(kind=tensor_long_int)             :: n1
-       real(tensor_dp),intent(in)                :: buffer(n1)
+       integer(kind=tensor_long_int), intent(in)             :: n1
+       real(tensor_dp), intent(in)                           :: buffer(n1)
        include "mpi_one_sided_vars.inc"
        n=n1
        call tensor_mpi_put_dp_basic(buffer,n,pos,dest,win,&
@@ -977,8 +986,8 @@ module tensor_mpi_interface_module
     end subroutine tensor_mpi_put_dp_l
     subroutine tensor_mpi_put_dp_basic(buffer,n1,pos,dest,win,stats,fl)
        implicit none
-       integer(kind=tensor_long_int)             :: n1
-       real(tensor_dp),intent(in)                :: buffer(n1)
+       integer(kind=tensor_long_int), intent(in)             :: n1
+       real(tensor_dp), intent(in)                           :: buffer(n1)
        type(tensor_mpi_stats_type),intent(inout) :: stats
        include "mpi_one_sided_vars.inc"
        include "mpi_put_std.inc"
@@ -986,8 +995,8 @@ module tensor_mpi_interface_module
 
     subroutine tensor_mpi_rput_dp_s(buffer,n1,pos,dest,win,req,fl)
        implicit none
-       integer(kind=tensor_standard_int)            :: n1
-       real(tensor_dp),intent(in)                   :: buffer(n1)
+       integer(kind=tensor_standard_int), intent(in)            :: n1
+       real(tensor_dp), intent(in)                              :: buffer(n1)
        integer(kind=tensor_mpi_kind), intent(inout) :: req
        include "mpi_one_sided_vars.inc"
        n=n1
@@ -996,8 +1005,8 @@ module tensor_mpi_interface_module
     end subroutine tensor_mpi_rput_dp_s
     subroutine tensor_mpi_rput_dp_l(buffer,n1,pos,dest,win,req,fl)
        implicit none
-       integer(kind=tensor_long_int)                :: n1
-       real(tensor_dp),intent(in)                   :: buffer(n1)
+       integer(kind=tensor_long_int), intent(in)                :: n1
+       real(tensor_dp), intent(in)                              :: buffer(n1)
        integer(kind=tensor_mpi_kind), intent(inout) :: req
        include "mpi_one_sided_vars.inc"
        n=n1
@@ -1006,8 +1015,8 @@ module tensor_mpi_interface_module
     end subroutine tensor_mpi_rput_dp_l
     subroutine tensor_mpi_rput_dp_basic(buffer,n1,pos,dest,win,req,stats,fl)
        implicit none
-       integer(kind=tensor_long_int)                :: n1
-       real(tensor_dp),intent(in)                   :: buffer(n1)
+       integer(kind=tensor_long_int), intent(in)                :: n1
+       real(tensor_dp), intent(in)                              :: buffer(n1)
        integer(kind=tensor_mpi_kind), intent(inout) :: req
        type(tensor_mpi_stats_type),intent(inout)    :: stats
        include "mpi_one_sided_vars.inc"
@@ -1019,10 +1028,18 @@ module tensor_mpi_interface_module
     end subroutine tensor_mpi_rput_dp_basic
 
     !DOUBLE PRECISION GET/RGET
+    subroutine tensor_mpi_get_dp(buffer,pos,dest,win,fl)
+       implicit none
+       real(tensor_dp), intent(out) :: buffer
+       include "mpi_one_sided_vars.inc"
+       type(tensor_mpi_stats_type) :: stats
+       stats = tensor_mpi_stats(tensor_mpi_idx_get,tensor_mpi_idx_tensor_dp)
+       include "mpi_get_sing.inc"
+    end subroutine tensor_mpi_get_dp
     subroutine tensor_mpi_get_dp_s(buffer,n1,pos,dest,win,fl)
        implicit none
-       integer(kind=tensor_standard_int)         :: n1
-       real(tensor_dp),intent(in)                :: buffer(n1)
+       integer(kind=tensor_standard_int), intent(in) :: n1
+       real(tensor_dp), intent(out)                   :: buffer(n1)
        include "mpi_one_sided_vars.inc"
        n=n1
        call tensor_mpi_get_dp_basic(buffer,n,pos,dest,win, &
@@ -1030,8 +1047,8 @@ module tensor_mpi_interface_module
     end subroutine tensor_mpi_get_dp_s
     subroutine tensor_mpi_get_dp_l(buffer,n1,pos,dest,win,fl)
        implicit none
-       integer(kind=tensor_long_int)             :: n1
-       real(tensor_dp),intent(in)                :: buffer(n1)
+       integer(kind=tensor_long_int), intent(in) :: n1
+       real(tensor_dp), intent(out)               :: buffer(n1)
        include "mpi_one_sided_vars.inc"
        n=n1
        call tensor_mpi_get_dp_basic(buffer,n,pos,dest,win,&
@@ -1039,8 +1056,8 @@ module tensor_mpi_interface_module
     end subroutine tensor_mpi_get_dp_l
     subroutine tensor_mpi_get_dp_basic(buffer,n1,pos,dest,win,stats,fl)
        implicit none
-       integer(kind=tensor_long_int)             :: n1
-       real(tensor_dp),intent(in)                :: buffer(n1)
+       integer(kind=tensor_long_int), intent(in)             :: n1
+       real(tensor_dp), intent(out)                          :: buffer(n1)
        type(tensor_mpi_stats_type),intent(inout) :: stats
        include "mpi_one_sided_vars.inc"
        include "mpi_get_std.inc"
@@ -1048,8 +1065,8 @@ module tensor_mpi_interface_module
 
     subroutine tensor_mpi_rget_dp_s(buffer,n1,pos,dest,win,req,fl)
        implicit none
-       integer(kind=tensor_standard_int)            :: n1
-       real(tensor_dp),intent(in)                   :: buffer(n1)
+       integer(kind=tensor_standard_int), intent(in)            :: n1
+       real(tensor_dp), intent(out)                             :: buffer(n1)
        integer(kind=tensor_mpi_kind), intent(inout) :: req
        include "mpi_one_sided_vars.inc"
        n=n1
@@ -1058,8 +1075,8 @@ module tensor_mpi_interface_module
     end subroutine tensor_mpi_rget_dp_s
     subroutine tensor_mpi_rget_dp_l(buffer,n1,pos,dest,win,req,fl)
        implicit none
-       integer(kind=tensor_long_int)                :: n1
-       real(tensor_dp),intent(in)                   :: buffer(n1)
+       integer(kind=tensor_long_int), intent(in)                :: n1
+       real(tensor_dp), intent(out)                             :: buffer(n1)
        integer(kind=tensor_mpi_kind), intent(inout) :: req
        include "mpi_one_sided_vars.inc"
        n=n1
@@ -1068,8 +1085,8 @@ module tensor_mpi_interface_module
     end subroutine tensor_mpi_rget_dp_l
     subroutine tensor_mpi_rget_dp_basic(buffer,n1,pos,dest,win,req,stats,fl)
        implicit none
-       integer(kind=tensor_long_int)                :: n1
-       real(tensor_dp),intent(in)                   :: buffer(n1)
+       integer(kind=tensor_long_int), intent(in)                :: n1
+       real(tensor_dp), intent(out)                             :: buffer(n1)
        integer(kind=tensor_mpi_kind), intent(inout) :: req
        type(tensor_mpi_stats_type),intent(inout)    :: stats
        include "mpi_one_sided_vars.inc"
@@ -1083,8 +1100,8 @@ module tensor_mpi_interface_module
     !DOUBLE PRECISION PUT/RPUT
     subroutine tensor_mpi_acc_dp_s(buffer,n1,pos,dest,win,fl)
        implicit none
-       integer(kind=tensor_standard_int)         :: n1
-       real(tensor_dp),intent(in)                :: buffer(n1)
+       integer(kind=tensor_standard_int), intent(in) :: n1
+       real(tensor_dp), intent(in)                   :: buffer(n1)
        include "mpi_one_sided_vars.inc"
        n=n1
        call tensor_mpi_acc_dp_basic(buffer,n,pos,dest,win, &
@@ -1092,8 +1109,8 @@ module tensor_mpi_interface_module
     end subroutine tensor_mpi_acc_dp_s
     subroutine tensor_mpi_acc_dp_l(buffer,n1,pos,dest,win,fl)
        implicit none
-       integer(kind=tensor_long_int)             :: n1
-       real(tensor_dp),intent(in)                :: buffer(n1)
+       integer(kind=tensor_long_int), intent(in)             :: n1
+       real(tensor_dp), intent(in)                           :: buffer(n1)
        include "mpi_one_sided_vars.inc"
        n=n1
        call tensor_mpi_acc_dp_basic(buffer,n,pos,dest,win,&
@@ -1101,8 +1118,8 @@ module tensor_mpi_interface_module
     end subroutine tensor_mpi_acc_dp_l
     subroutine tensor_mpi_acc_dp_basic(buffer,n1,pos,dest,win,stats,fl)
        implicit none
-       integer(kind=tensor_long_int)             :: n1
-       real(tensor_dp),intent(in)                :: buffer(n1)
+       integer(kind=tensor_long_int), intent(in)             :: n1
+       real(tensor_dp), intent(in)                           :: buffer(n1)
        type(tensor_mpi_stats_type),intent(inout) :: stats
        include "mpi_one_sided_vars.inc"
        include "mpi_acc_std.inc"
@@ -1110,8 +1127,8 @@ module tensor_mpi_interface_module
 
     subroutine tensor_mpi_racc_dp_s(buffer,n1,pos,dest,win,req,fl)
        implicit none
-       integer(kind=tensor_standard_int)            :: n1
-       real(tensor_dp),intent(in)                   :: buffer(n1)
+       integer(kind=tensor_standard_int), intent(in)            :: n1
+       real(tensor_dp), intent(in)                              :: buffer(n1)
        integer(kind=tensor_mpi_kind), intent(inout) :: req
        include "mpi_one_sided_vars.inc"
        n=n1
@@ -1120,8 +1137,8 @@ module tensor_mpi_interface_module
     end subroutine tensor_mpi_racc_dp_s
     subroutine tensor_mpi_racc_dp_l(buffer,n1,pos,dest,win,req,fl)
        implicit none
-       integer(kind=tensor_long_int)                :: n1
-       real(tensor_dp),intent(in)                   :: buffer(n1)
+       integer(kind=tensor_long_int), intent(in)                :: n1
+       real(tensor_dp), intent(in)                              :: buffer(n1)
        integer(kind=tensor_mpi_kind), intent(inout) :: req
        include "mpi_one_sided_vars.inc"
        n=n1
@@ -1130,8 +1147,8 @@ module tensor_mpi_interface_module
     end subroutine tensor_mpi_racc_dp_l
     subroutine tensor_mpi_racc_dp_basic(buffer,n1,pos,dest,win,req,stats,fl)
        implicit none
-       integer(kind=tensor_long_int)                :: n1
-       real(tensor_dp),intent(in)                   :: buffer(n1)
+       integer(kind=tensor_long_int), intent(in)                :: n1
+       real(tensor_dp), intent(in)                              :: buffer(n1)
        integer(kind=tensor_mpi_kind), intent(inout) :: req
        type(tensor_mpi_stats_type),intent(inout)    :: stats
        include "mpi_one_sided_vars.inc"

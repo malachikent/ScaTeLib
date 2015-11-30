@@ -5,9 +5,11 @@ module tensor_mpi_operations_module
    use tensor_counters_module
    use tensor_mpi_binding_module
    use tensor_mpi_interface_module
-   use tensor_allocator, only: tensor_alloc_mem, tensor_free_mem
+   use tensor_allocator_module, only: tensor_alloc_mem, tensor_free_mem
 
+   public :: tensor_buffer_is_init
    public :: tensor_buffer
+   public :: tensor_buffer_finalize
    public :: tensor_get_rank
    public :: tensor_get_size
    private
@@ -57,9 +59,11 @@ module tensor_mpi_operations_module
 
    contains
 
-   subroutine tensor_get_rank(rank)
+   subroutine tensor_get_rank(rank, master)
       implicit none
-      integer(kind=tensor_mpi_kind) :: rank
+      integer(kind=tensor_mpi_kind)  :: rank
+      logical, optional, intent(out) :: master
+      integer(kind=tensor_mpi_kind), parameter :: root = 0
 #ifdef VAR_MPI
       if( tensor_work_comm /= tensor_comm_null)then
          call tensor_get_rank_for_comm(tensor_work_comm,rank)
@@ -69,6 +73,7 @@ module tensor_mpi_operations_module
 #else
       rank=0
 #endif
+      if(present(master)) master = ( rank == root )
    end subroutine tensor_get_rank
    subroutine tensor_get_size(size_)
       implicit none
@@ -91,6 +96,12 @@ module tensor_mpi_operations_module
    end subroutine tensor_buffer_dummy
 
 #ifdef VAR_MPI
+   function tensor_buffer_is_init() result(init)
+      implicit none
+      logical :: init
+      init = tensor_mpi_buffer%is_initialized
+   end function tensor_buffer_is_init
+
 
    subroutine tensor_initialize_mpi_buffer(this,sze,root,comm)
       implicit none
@@ -443,6 +454,64 @@ module tensor_mpi_operations_module
       include "tensor_buffer_body.inc"
    end subroutine tensor_buffer_char_s
 
+   subroutine tensor_buffer_finalize()
+      implicit none
+      !integer, intent(in), optional :: init_size
+      !logical, optional, intent(in) :: finalize
+
+!#ifdef USE_MPI_MOD_F08
+!      type(MPI_Comm),intent(in),optional :: comm
+!      integer(kind=tensor_mpi_kind),intent(in), optional :: root
+!#else
+      !integer(kind=tensor_mpi_kind),intent(in), optional :: comm
+      !integer(kind=tensor_mpi_kind),intent(in), optional :: root
+!#endif
+
+      integer(kind=tensor_long_int) :: isize, tsize
+      integer(kind=tensor_long_int) :: b,e,n
+      integer(kind=tensor_mpi_kind) :: r, c, rank
+      logical :: fin
+
+      !if(tensor_mpi_buffer%is_initialized)then
+      !   r = tensor_mpi_buffer%root
+      !   c = tensor_mpi_buffer%comm
+      !   if(present(root).or.present(comm))then
+      !      call tensor_status_quit("ERROR(tensor_buffer_add): void tensor buffer needs init OR free info",33)
+      !   endif
+      !else if(present(root).and.present(comm))then
+      !   if(present(finalize))then
+      !      call tensor_status_quit("ERROR(tensor_buffer_add): void tensor buffer needs init OR free info",33)
+      !   endif
+      !   r     = root
+      !   c     = comm
+      !   isize = tensor_mpi_buffer%std_size
+      !else
+      !   call tensor_status_quit("ERROR(tensor_buffer_add): root and comm need to/can be specified in the FIRST call, only",33)
+      !endif
+
+      !call tensor_get_rank_for_comm(c,rank)
+
+      fin = .true.
+      !if(present(finalize))then
+      !   fin = finalize
+      !else
+      !   if(.not. tensor_mpi_buffer%is_initialized)then
+      !      call tensor_status_quit("ERROR(tensor_buffer_add): void tensor buffer needs init OR free info",33)
+      !   endif
+      !endif
+      !if(present(init_size)) isize = init_size
+
+
+      !if(.not.tensor_mpi_buffer%is_initialized)then
+      !   call tensor_mpi_buffer%init_(isize,r,c)
+      !else if(present(init_size))then
+      !   call tensor_status_quit("ERROR(tensor_buffer_add): buffer is already initialized, the buffer size is unnecessary",33)
+      !endif
+
+      if(fin) then
+         call tensor_mpi_buffer%free_()
+      endif
+   end subroutine tensor_buffer_finalize
 !ENDIF VAR_MPI
 #endif
 

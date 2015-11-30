@@ -62,7 +62,7 @@
 ! * USE_MIC: enable Intel MIC accelerators (not yet implemented).
        module tensor_algebra_dil
 #undef DIL_DEBUG_ON
-        use lspdm_tensor_operations_module
+        use tensor_pdm_operations_module
         use, intrinsic:: ISO_C_BINDING
 #ifdef VAR_OMP
 #ifdef USE_OMP_MOD
@@ -2759,9 +2759,11 @@
           new_rw=dil_rank_window_new(rwc,tile_host,tile_win,i); if(i.ne.0) ierr=ierr+1
           if(DIL_DEBUG) write(CONS_OUT,'(3x,"#DEBUG(DIL): Lock+Get on ",i9,"(",l1,"): ",i7,"/",i11)',ADVANCE='NO')&
            &tile_num,new_rw,tile_host,tens_arr%wi(tile_win)
-          if((.not.win_lck).and.new_rw) call tensor_mpi_win_lock(int(tile_host,tensor_mpi_kind),tens_arr%wi(tile_win),'s')
-          call tensor_get_tile(tens_arr,int(tile_num,tensor_standard_int),buf%buf_ptr(buf_end+1_INTL:),tile_vol,&
-                              &lock_set=.true.,flush_it=.false.)
+          if((.not.win_lck).and.new_rw)then
+             call tensor_mpi_win_lock(int(tile_host,tensor_mpi_kind),tens_arr%wi(tile_win),'s')
+             tens_arr%lock_set(tile_win) = .true.
+          endif
+          call tensor_get_tile(tens_arr,int(tile_num,tensor_standard_int),buf%buf_ptr(buf_end+1_INTL:),tile_vol)
           if(DIL_DEBUG) write(CONS_OUT,'(" [Ok]:",16(1x,i6))') signa(1:tens_arr%mode)
           buf_end=buf_end+tile_vol
          elseif(k.gt.0) then
@@ -2801,6 +2803,7 @@
             call tensor_mpi_win_flush(tens_arr%wi(tile_win),int(tile_host,tensor_mpi_kind))
            else
             call tensor_mpi_win_unlock(int(tile_host,tensor_mpi_kind),tens_arr%wi(tile_win))
+            tens_arr%lock_set(tile_win) = .false.
            endif
           endif
           if(DIL_DEBUG) write(CONS_OUT,'(" [Ok]",16(1x,i6))') signa(1:tens_arr%mode)
@@ -2838,8 +2841,11 @@
           new_rw=dil_rank_window_new(rwc,tile_host,tile_win,i); if(i.ne.0) ierr=ierr+1
           if(DIL_DEBUG) write(CONS_OUT,'(3x,"#DEBUG(DIL): Lock+Accumulate on ",i9,"(",l1,"): ",i7,"/",i11)',ADVANCE='NO')&
           &tile_num,new_rw,tile_host,tens_arr%wi(tile_win)
-          if((.not.win_lck).and.new_rw) call tensor_mpi_win_lock(int(tile_host,tensor_mpi_kind),tens_arr%wi(tile_win),'s')
-          call tensor_acc_tile(tens_arr,tile_num,buf%buf_ptr(buf_end+1_INTL:),tile_vol,lock_set=.true.,flush_it=.false.)
+          if((.not.win_lck).and.new_rw)then
+            call tensor_mpi_win_lock(int(tile_host,tensor_mpi_kind),tens_arr%wi(tile_win),'s')
+            tens_arr%lock_set(tile_win) = .true.
+          endif
+          call tensor_acc_tile(tens_arr,tile_num,buf%buf_ptr(buf_end+1_INTL:),tile_vol)
           if(DIL_DEBUG) write(CONS_OUT,'(" [Ok]",16(1x,i6))') signa(1:tens_arr%mode)
           buf_end=buf_end+tile_vol
          elseif(k.gt.0) then
@@ -2888,7 +2894,8 @@
             if(win_lck) then
              call tensor_mpi_win_flush(tens_arr%wi(tile_win),int(tile_host,tensor_mpi_kind))
             else
-             call tensor_mpi_win_unlock(int(tile_host,tensor_mpi_kind),tens_arr%wi(tile_win))
+            call tensor_mpi_win_unlock(int(tile_host,tensor_mpi_kind),tens_arr%wi(tile_win))
+            tens_arr%lock_set(tile_win) = .false.
             endif
            else
             num_async=num_async+1
@@ -3006,9 +3013,11 @@
           new_rw=dil_rank_window_new(rwc,tile_host,tile_win,i); if(i.ne.0) ierr=ierr+1
 !          if(DIL_DEBUG) write(CONS_OUT,'(3x,"#DEBUG(DIL): Lock+Get on ",i9,"(",l1,"): ",i7,"/",i11)',ADVANCE='NO')&
 !           &tile_num,new_rw,tile_host,tens_arr%wi(tile_win)
-          if((.not.win_lck).and.new_rw) call tensor_mpi_win_lock(int(tile_host,tensor_mpi_kind),tens_arr%wi(tile_win),'s')
-          call tensor_get_tile(tens_arr,int(tile_num,tensor_standard_int),bufi(buf_end+1_INTL:buf_end+tile_vol),tile_vol,&
-                              &lock_set=.true.,flush_it=.false.)
+          if((.not.win_lck).and.new_rw)then
+            call tensor_mpi_win_lock(int(tile_host,tensor_mpi_kind),tens_arr%wi(tile_win),'s')
+            tens_arr%lock_set(tile_win) = .true.
+          endif
+          call tensor_get_tile(tens_arr,int(tile_num,tensor_standard_int),bufi(buf_end+1_INTL:buf_end+tile_vol),tile_vol)
 !          if(DIL_DEBUG) write(CONS_OUT,'(" [Ok]:",16(1x,i6))') signa(1:tens_arr%mode)
           buf_end=buf_end+tile_vol
          elseif(k.gt.0) then
@@ -3049,6 +3058,7 @@
             call tensor_mpi_win_flush(tens_arr%wi(tile_win),int(tile_host,tensor_mpi_kind))
            else
             call tensor_mpi_win_unlock(int(tile_host,tensor_mpi_kind),tens_arr%wi(tile_win))
+            tens_arr%lock_set(tile_win) = .false.
            endif
           endif
 !          if(DIL_DEBUG) write(CONS_OUT,'(" [Ok]",16(1x,i6))') signa(1:n)
@@ -3102,8 +3112,11 @@
           new_rw=dil_rank_window_new(rwc,tile_host,tile_win,i); if(i.ne.0) ierr=ierr+1
 !          if(DIL_DEBUG) write(CONS_OUT,'(3x,"#DEBUG(DIL): Lock+Accumulate on ",i9,"(",l1,"): ",i7,"/",i11)',ADVANCE='NO')&
 !           &tile_num,new_rw,tile_host,tens_arr%wi(tile_win)
-          if((.not.win_lck).and.new_rw) call tensor_mpi_win_lock(int(tile_host,tensor_mpi_kind),tens_arr%wi(tile_win),'s')
-          call tensor_acc_tile(tens_arr,tile_num,bufo(buf_end+1_INTL:buf_end+tile_vol),tile_vol,lock_set=.true.,flush_it=.false.)
+          if((.not.win_lck).and.new_rw)then
+            call tensor_mpi_win_lock(int(tile_host,tensor_mpi_kind),tens_arr%wi(tile_win),'s')
+            tens_arr%lock_set(tile_win) = .true.
+          endif
+          call tensor_acc_tile(tens_arr,tile_num,bufo(buf_end+1_INTL:buf_end+tile_vol),tile_vol)
 !          if(DIL_DEBUG) write(CONS_OUT,'(" [Ok]:",16(1x,i6))') signa(1:tens_arr%mode)
           buf_end=buf_end+tile_vol
          elseif(k.gt.0) then
@@ -3141,6 +3154,7 @@
             call tensor_mpi_win_flush(tens_arr%wi(tile_win),int(tile_host,tensor_mpi_kind))
            else
             call tensor_mpi_win_unlock(int(tile_host,tensor_mpi_kind),tens_arr%wi(tile_win))
+            tens_arr%lock_set(tile_win) = .false.
            endif
           endif
 !          if(DIL_DEBUG) write(CONS_OUT,'(" [Ok]",16(1x,i6))') signa(1:tens_arr%mode)
@@ -3185,8 +3199,11 @@
           new_rw=dil_rank_window_new(rwc,tile_host,tile_win,i); if(i.ne.0) ierr=ierr+1
           if(DIL_DEBUG) write(CONS_OUT,'(3x,"#DEBUG(DIL): Lock+Get on ",i9,"(",l1,"): ",i7,"/",i11)',ADVANCE='NO')&
            &tile_num,new_rw,tile_host,tens_arr%wi(tile_win)
-          if(.not.win_lck) call tensor_mpi_win_lock(int(tile_host,tensor_mpi_kind),tens_arr%wi(tile_win),'s')
-          call tensor_get_tile(tens_arr,int(tile_num,tensor_standard_int),bufi,tile_vol,lock_set=.true.,flush_it=.false.)
+          if(.not.win_lck)then
+            call tensor_mpi_win_lock(int(tile_host,tensor_mpi_kind),tens_arr%wi(tile_win),'s')
+            tens_arr%lock_set(tile_win) = .true.
+          endif
+          call tensor_get_tile(tens_arr,int(tile_num,tensor_standard_int),bufi,tile_vol)
           if(DIL_DEBUG) write(CONS_OUT,'(" [Ok]:",16(1x,i6))') signa(1:n)
           if(DIL_DEBUG) write(CONS_OUT,'(3x,"#DEBUG(DIL): Unlock(Get) on ",i9,"(",l1,"): ",i7,"/",i11)',ADVANCE='NO')&
            &tile_num,new_rw,tile_host,tens_arr%wi(tile_win)
@@ -3194,6 +3211,7 @@
            call tensor_mpi_win_flush(tens_arr%wi(tile_win),int(tile_host,tensor_mpi_kind))
           else
            call tensor_mpi_win_unlock(int(tile_host,tensor_mpi_kind),tens_arr%wi(tile_win))
+           tens_arr%lock_set(tile_win) = .false.
           endif
           if(DIL_DEBUG) write(CONS_OUT,'(" [Ok]",16(1x,i6))') signa(1:n)
           if(DIL_DEBUG) write(CONS_OUT,'(3x,"#DEBUG(DIL): Unpacking:",16(1x,i6))',ADVANCE='NO') signa(1:n)

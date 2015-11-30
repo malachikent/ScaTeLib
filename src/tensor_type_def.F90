@@ -1,29 +1,20 @@
 
 module tensor_type_def_module
-  use,intrinsic :: iso_c_binding, only:c_ptr,c_null_ptr
+  use,intrinsic :: iso_c_binding, only:c_ptr,c_loc,c_null_ptr
 
+  use get_idx_mod
+  use tensor_error_handler
+  use tensor_allocator_module
+  use tensor_tile_type_module
   use tensor_mpi_binding_module
   use tensor_parameters_module
+  use tensor_mpi_interface_module
+  use tensor_mpi_operations_module
 
-  !tile structure
-  ! -> always compare with the sizeof function
-  integer, parameter :: tensor_bytes_per_tile = 1344
-  type tile
-    type(c_ptr)           :: c    =  c_null_ptr
-#ifdef VAR_PTR_RESHAPE
-    real(tensor_dp),pointer, contiguous :: t(:) => null()         !data in tiles
-#else
-    real(tensor_dp),pointer             :: t(:) => null()         !data in tiles
-#endif
-    integer(kind=tensor_int), pointer   :: d(:) => null()  !actual dimension of the tiles
-    integer(kind=tensor_long_int)     :: e               !number of elements in current tile
-    integer(kind=tensor_standard_int) :: gt              !global ti nr.
-    integer(kind=tensor_mpi_kind)     :: wi              !window in pc group
-  end type tile
+  ! -> always compare with the sizeof function, note that this may change at runtime
+  integer :: tensor_bytes_per_tensor = 120
 
-  ! -> always compare with the sizeof function
-  integer, parameter :: tensor_bytes_per_tensor = 120
-  type tensor
+  type :: tensor
      !mode=number of modes of the array or order of the corresponding tensor,
      !nelms=number of elements in the array
      !atype= format or distribution in which the array is stored --> dense, distributed --> see parameters in tensor_operations.f90
@@ -50,6 +41,7 @@ module tensor_type_def_module
      real(tensor_dp), contiguous, pointer :: elm6(:,:,:,:,:,:)     => null()
      real(tensor_dp), contiguous, pointer :: elm7(:,:,:,:,:,:,:)   => null()
 #else
+     real(tensor_dp), pointer :: elm2(:)               => null()
      real(tensor_dp), pointer :: elm2(:,:)             => null()
      real(tensor_dp), pointer :: elm3(:,:,:)           => null()
      real(tensor_dp), pointer :: elm4(:,:,:,:)         => null()
@@ -74,20 +66,353 @@ module tensor_type_def_module
      integer(kind=tensor_standard_int) :: ntiles,tsize                         !batching of tiles in one mode, number of tiles, tilesize (ts^mode), amount of modes of the array
      integer(kind=tensor_standard_int) :: nlti                                 !number of local tiles
      integer(kind=tensor_standard_int) :: offset                               !use offset in nodes for the distribution of arrays
-     integer(kind=tensor_mpi_kind) :: nnod,comm              !number of nodes and communicator
-     integer(kind=tensor_standard_int),pointer :: access_type                  !type of access to the array
-     logical(kind=tensor_standard_log) :: zeros=.false.                        !use zeros in tiles --> it is at the moment not recommended to use .true. here
-     !logical :: allocd_w_c_p                        ! allocated with comm_threads or not?
-     logical(kind=tensor_standard_log) :: initialized = .false.                !check variable if array is initialized
-     logical :: bg_alloc
+     integer(kind=tensor_mpi_kind) :: nnod,comm                            !number of nodes and communicator
+     integer(kind=tensor_standard_int),pointer :: access_type              !type of access to the array
+     logical(kind=tensor_standard_log) :: zeros=.false.                    !use zeros in tiles --> it is at the moment not recommended to use .true. here
+     logical(kind=tensor_standard_log)         :: initialized   = .false.  !check variable if array is initialized
+     logical :: bg_alloc                                                   ! logical for background allocation
 
   end type tensor
 
 
+
+
+  ! Here the declaration of the hierarchy of types begins, this should replace
+  ! the upper monolithic tensor type, please note, that all elements of the types
+  ! are declared as pointers in order to be able to associate a front-end (user)
+  ! struct with a backend struct and if the user changes a value in the front
+  ! end, the backend should change accordingly
+
+
+
+  ! The BasicTensor type:
+  ! ---------------------
+  ! Basic Tensor type, this is just the definition of some chunk of memory
+  ! necessary for saving the tensor data. all other tensors will have more
+  ! structure
+  type :: BasicTensor
+     type(c_ptr)                               :: c             =  c_null_ptr ! cpointer for local chunk, maily as fail-check
+     real(tensor_dp), pointer                  :: p(:)          => null()     ! local chunk of memory
+     logical, pointer                          :: bg_alloc      => null()     ! logical for background allocation
+     contains
+     procedure :: BasicTensorInit => BasicTensor_init_all
+     !procedure :: free => BasicTensor_free_all
+  end type BasicTensor
+
+
+  ! The BasicWorkingTypeTensor:
+  ! ---------------------------
+  ! This tensor class will constitute the base class for the user interface tensors
+  type :: BasicWorkingTypeTensor
+     class(BasicTensor), pointer :: p => null()
+  end type BasicWorkingTypeTensor
+
+
+  ! The SweetTensor type:
+  ! ---------------------
+  ! Child to BasicTensor
+  ! The SweetTensor is the basic type for all tensors that may be identified by
+  ! a mode, a set of dimensions and a total number of elements corresponding to
+  ! the multiplied dimension for each mode
+  ! Procedures defined:
+  !  - get_elm is a function which should return a specified element
+  !  - set_elm is a subroutine which should set a specified element in the tensor
+  !  - free frees all of the structures in the SweetTensor and parent class(es)
+  type, abstract, extends(BasicTensor) :: SweetTensor
+     integer(kind=tensor_standard_int), pointer :: mode => null()     ! tensor mode (in other words the number of dimensions)
+     integer(kind=tensor_long_int), pointer     :: nelms => null()    ! number of elements in the tensor
+     integer(kind=tensor_int), pointer          :: dims(:) => null () ! Dimensions, this will be allocated as dims(mode)
+     contains
+     !This is going to be a function to get a specific element
+     procedure(SweetTensor_get_element), deferred :: get_elm 
+     procedure(SweetTensor_set_element), deferred :: set_elm  
+     !procedure(SweetTensor_set_data_i),  deferred :: set_data  
+     !procedure(SweetTensor_get_data_i),  deferred :: get_data  
+     procedure :: SweetTensorInit => SweetTensor_init_all
+     !procedure :: free            => SweetTensor_free_all
+  end type SweetTensor
+
+  abstract interface
+     function SweetTensor_get_element(self,idx) result(elm)
+        import SweetTensor, tensor_dp
+        implicit none
+        class(SweetTensor)  :: self
+        integer, intent(in) :: idx(self%mode)
+        real(tensor_dp)     :: elm
+     end function SweetTensor_get_element
+     subroutine SweetTensor_set_element(self,idx,elm)
+        import SweetTensor, tensor_dp
+        implicit none
+        class(SweetTensor)  :: self
+        integer, intent(in) :: idx(self%mode)
+        real(tensor_dp),intent(in) :: elm
+     end subroutine SweetTensor_set_element
+     subroutine SweetTensor_set_data_i(self,dat,order)
+        import SweetTensor, tensor_dp
+        implicit none
+        class(SweetTensor)  :: self
+        real(tensor_dp),intent(in)    :: dat(self%nelms)
+        integer, optional, intent(in) :: order(self%mode)
+     end subroutine SweetTensor_set_data_i
+     subroutine SweetTensor_get_data_i(self,dat,order)
+        import SweetTensor, tensor_dp
+        implicit none
+        class(SweetTensor)  :: self
+        real(tensor_dp),intent(inout) :: dat(self%nelms)
+        integer, optional, intent(in) :: order(self%mode)
+     end subroutine SweetTensor_get_data_i
+  end interface
+
+  ! The MultiTensor type:
+  ! ---------------------
+  ! Child to BasicTensor
+  ! The MultiTensor is an experimental type, which is an abstract type for a
+  ! collection of tensors of the same class.
+  type, extends(BasicTensor) :: MultiTensor
+     integer(kind=tensor_long_int), pointer :: ntensors => null()
+     class(BasicTensor), pointer            :: T(:)     => null()
+  end type MultiTensor
+
+
+
+  ! The tensor_mpi_info type should contain all the information that is
+  ! necessary to use a tensor in an MPI parallel environment
+#ifdef VAR_MPI
+  type :: tensor_mpi_info
+     integer(kind=tensor_mpi_kind), pointer     :: nnod => null()    ! number of nodes at alloc time
+     integer(kind=tensor_mpi_kind), pointer     :: comm => null()    ! communicator, that was used for the allocation
+     integer(kind=tensor_mpi_kind), pointer     :: w    => null()    ! a window pointing to %p from BasicTensor 
+     integer(kind=tensor_standard_int), pointer :: offset => null()  ! use offset in nodes for the distribution of arrays
+     integer(kind=tensor_standard_int), pointer :: access_type       ! type of access to the array
+     integer(kind=tensor_standard_int), pointer :: addr(:) => null() ! address of array in persistent array "p_arr" on each compute node
+     contains
+        procedure :: init_basic  => tensor_mpi_info_init_basic
+        procedure :: free        => tensor_mpi_info_free
+        procedure :: open_win    => tensor_mpi_info_open_window
+        procedure :: close_win   => tensor_mpi_info_close_window
+  end type tensor_mpi_info
+
+
+
+  ! The DistributedMultiTensor type:
+  ! --------------------------------
+  ! Child to MultiTensor
+  ! All of the tensors of a MultiTensor are distributed among all nodes of the
+  ! communicator
+  type, extends(MultiTensor) :: DistributedMultiTensor
+     type(tensor_mpi_info) :: mpi
+     integer(kind=tensor_long_int), pointer :: nLocalTensors => null()
+  end type DistributedMultiTensor
+
+#endif
+
+
+  !Persistent array type definition
+  !--------------------------------
+  !> \brief the persistent array is a collection of n=500 arrays on each node
+  !with some additional information. Here the storage fort tiled distributed and
+  !replicated arrays is allocated, if 500  is not enough, please change here
+  !> amount of arrays which are storable in the persistent array
+  integer, parameter :: n_arrays = 500
+  !> persistent array type-def
+  type persistent_array
+     !> collection of arrays
+     type(tensor),pointer :: a(:)
+     type(BasicWorkingTypeTensor),pointer :: b(:)
+     !> current address on node
+     integer :: curr_addr_on_node  = 1
+     !> counter for how many arrays were allocated in the persisten array
+     integer :: arrays_allocated   = 0
+     !> counter for how many arrays were deallocated
+     integer :: arrays_deallocated = 0
+     !> conter for the arrays currently in use
+     integer :: arrays_in_use      = 0
+     !> offset for the first tile allocation to get a better load distribution
+     integer :: new_offset         = 0
+     !> list of n logicals as indicator wheter an adress is free to allocate a
+     !new array
+     logical,pointer :: free_addr_on_node(:) => null()
+  end type persistent_array
+
+  !> definition of the persistent array 
+  type(persistent_array), save :: p_arr
+
   contains
 
-  subroutine tensor_type_def_dummy()
+
+  ! This routine is a dummy routine
+  subroutine tensor_type_def_dummy_routine()
      implicit none
-  end subroutine tensor_type_def_dummy
+  end subroutine tensor_type_def_dummy_routine
+
+  ! BasicTensor specific routines
+  subroutine BasicTensor_init_all(self,n,bg)
+     implicit none
+     integer(kind=tensor_long_int), intent(in) :: n
+     logical, optional, intent(in) :: bg
+     class(BasicTensor) :: self
+
+     allocate(self%bg_alloc)
+
+     ! set if another buffer space is used for the allocation
+     self%bg_alloc =.false.
+     if(present(bg))self%bg_alloc = bg
+
+#ifdef VAR_MPI
+
+     call tensor_alloc_mem( self%p,self%c,n,bg=bg)
+
+#else
+     call tensor_alloc_mem(self%p,n,bg=bg)
+     self%c = c_loc(self%p)
+#endif
+
+  end subroutine BasicTensor_init_all
+
+  subroutine BasicTensor_free_all(self)
+     implicit none
+     class(BasicTensor) :: self
+
+     deallocate(self%bg_alloc)
+
+     self%bg_alloc   => null()
+
+#ifdef VAR_MPI
+
+     call tensor_free_mem(self%p,self%c)
+
+#else
+
+     call tensor_free_mem(self%p)
+     self%c = c_null_ptr
+
+#endif
+
+  end subroutine BasicTensor_free_all
+
+  ! SweetTensor specific routines
+  subroutine SweetTensor_init_all(self,dims,mode,n,bg)
+     implicit none
+     integer, intent(in) :: mode
+     integer, intent(in) :: dims(mode)
+     integer(kind=tensor_long_int), intent(in) :: n
+     logical, optional, intent(in) :: bg
+     class(SweetTensor) :: self
+
+     call SweetTensor_assoc(self,dims,mode)
+
+     call BasicTensor_init_all(self,n,bg=bg)
+
+  end subroutine SweetTensor_init_all
+
+  subroutine SweetTensor_assoc(self,dims,mode)
+     implicit none
+     integer, intent(in) :: mode
+     integer, intent(in) :: dims(mode)
+     class(SweetTensor) :: self
+
+     allocate(self%mode)
+     allocate(self%nelms)
+
+     call tensor_alloc_mem(self%dims,mode)
+
+     self%mode  = mode
+     self%dims  = dims
+     self%nelms = product(dims)
+
+  end subroutine SweetTensor_assoc
+
+  subroutine SweetTensor_free_all(self)
+     implicit none
+     class(SweetTensor) :: self
+
+     call SweetTensor_deassoc(self)
+
+     call BasicTensor_free_all(self)
+
+  end subroutine SweetTensor_free_all
+  subroutine SweetTensor_deassoc(self)
+     implicit none
+     class(SweetTensor) :: self
+
+     deallocate(self%mode)
+     deallocate(self%nelms)
+
+     self%mode  => null()
+     self%nelms => null()
+
+     call tensor_free_mem(self%dims)
+
+  end subroutine SweetTensor_deassoc
+
+
+#ifdef VAR_MPI
+  subroutine tensor_mpi_info_init_basic(self,access_type,address)
+     implicit none
+     class(tensor_mpi_info) :: self
+     integer, intent(in)    :: access_type
+     integer, intent(in)    :: address
+     integer :: me
+     logical :: master
+
+     allocate(self%nnod)       
+     allocate(self%comm)       
+     allocate(self%w)          
+     allocate(self%offset)     
+     allocate(self%access_type)
+
+     self%access_type = access_type
+     self%offset      = 0
+
+     call tensor_get_size( self%nnod  )
+     call tensor_get_rank( me, master )
+
+     self%comm = tensor_work_comm
+     call tensor_alloc_mem( self%addr,self%nnod )
+
+     self%addr = 0
+     self%addr(me+1) = address
+
+     call tensor_mpi_allreduce(self%addr,self%nnod,self%comm)
+
+  end subroutine tensor_mpi_info_init_basic
+
+  subroutine tensor_mpi_info_open_window(self,p,n)
+     implicit none
+     class(tensor_mpi_info) :: self
+     real(tensor_dp), pointer, intent(inout) :: p(:)
+     integer(tensor_long_int), intent(in)    :: n
+
+     call tensor_mpi_win_create(p,self%w,n,tensor_work_comm) 
+
+  end subroutine tensor_mpi_info_open_window
+
+  subroutine tensor_mpi_info_close_window(self)
+     implicit none
+     class(tensor_mpi_info) :: self
+
+     call tensor_mpi_win_free(self%w)
+
+  end subroutine tensor_mpi_info_close_window
+
+  subroutine tensor_mpi_info_free(self)
+     implicit none
+     class(tensor_mpi_info) :: self
+     if(associated(self%nnod))       deallocate(self%nnod)
+     if(associated(self%comm))       deallocate(self%comm)
+     if(associated(self%w))          deallocate(self%w)
+     if(associated(self%offset))     deallocate(self%offset)
+     if(associated(self%access_type))deallocate(self%access_type)
+
+     self%nnod        => null()
+     self%comm        => null()
+     self%w           => null()
+     self%offset      => null()
+     self%access_type => null()
+
+     call tensor_free_mem(self%addr)
+  end subroutine tensor_mpi_info_free
+
+#endif
 
 end module tensor_type_def_module

@@ -7,7 +7,7 @@ module tensor_tester_module
   use tensor_parameters_module
   use tensor_basic_module, only: memory_allocate_tensor_dense
   use tensor_type_def_module, only : tile
-  use lspdm_basic_module, only: get_residence_of_tile
+  use tensor_pdm_basic_module, only: get_residence_of_tile
   use reorder_frontend_module
   use reorder_tester_module
 #ifdef VAR_MPI
@@ -33,6 +33,12 @@ module tensor_tester_module
   integer, parameter :: TESTJOB_EXAMPLE        = 2
   integer, parameter :: TESTJOB_REORDERINGS    = 3
   integer, parameter :: TESTJOB_NEWTYPES       = 4
+  integer, parameter :: TESTJOB_DDOT           = 5
+  integer, parameter :: TESTJOB_DDOT_MASTER    = 6
+  integer, parameter :: TESTJOB_ADD            = 7
+  integer, parameter :: TESTJOB_ADD_MASTER     = 8
+  integer, parameter :: TESTJOB_HMUL           = 9
+  integer, parameter :: TESTJOB_HMUL_MASTER    = 10
 
   integer, parameter :: MAINTENANCE_JOB_INIT   = 51
   integer, parameter :: MAINTENANCE_JOB_FREE   = 52
@@ -714,7 +720,6 @@ module tensor_tester_module
            call print_norm(c,"NORM(c)",print_=.true.)
            call print_norm(c,norm_test)
            success = success .and. (abs(norm_test-norm_ref)/norm_ref<1.0D-12)
-           print *,'succ',abs(norm_test-norm_ref)/norm_ref
 
            ! Free the result tensor
            call tensor_free(c)
@@ -830,13 +835,14 @@ module tensor_tester_module
     logical :: success
 
     integer, intent(in) :: fu_out
-    !type(tensor_new) :: T1
+    type(tensor_new) :: T1, T2, T3, T4, T5, T6
     integer, parameter :: mode = 3
     integer, parameter :: d1   = 24
     integer, parameter :: d2   = 5
     integer, parameter :: d3   = 3
     integer :: i,j,k
     real(tensor_dp)    :: c, reference1, reference2, check1, check2
+    real(tensor_dp)    :: reference3,check3
     integer(kind=tensor_mpi_kind) :: ierr,comm,rank,nnod
     integer(kind=tensor_mpi_kind), parameter :: root=0
 
@@ -844,85 +850,898 @@ module tensor_tester_module
     nnod = 1
     comm = tensor_comm_null
     success = .true.
-!#ifdef VAR_MPI
-!    comm = MPI_COMM_WORLD
-!    !here mpi_init should be called in a plain program, in this case it happens
-!    !outside this subroutine, instead we call the slaves by bcast
-!
-!    call mpi_comm_rank(comm,rank,ierr)
-!    call mpi_comm_size(comm,nnod,ierr)
-!    if( rank == 0 )then
-!       call mpi_bcast(TESTJOB_NEWTYPES,1_tensor_mpi_kind,MPI_INTEGER,root,MPI_COMM_WORLD,ierr)
-!    endif
-!#endif
-!
-!    !Test DenseTensor allocation and element setting
-!    call T1%init_dense([d1,d2,d3],mode)
-!    c = 0.0d0
-!    do k = 1, d3
-!       do j = 1, d2
-!          do i = 1,d1
-!             c = c + 1.0d0
-!             call T1%set_elm([i,j,k],c)
-!             if( i==2.and.j==2.and.k==1) reference1 = c
-!             if( i==1.and.j==2.and.k==3)then
-!                call T1%set_elm([i,j,k],-1.0d0*c)
-!                reference2 = -1.0d0*c
-!             endif
-!          enddo
-!       enddo
-!    enddo
-!    check1  = T1%get_elm([2,2,1])
-!    check2  = T1%get_elm([1,2,3])
-!    success = (abs(check1-reference1)<1.0d-12) .and. (abs(check2-reference2)<1.0d-12)
-!    print *,"DenseTensor: Have an element",check1,check2
-!    call T1%free()
-!
-!    !Test TiledTensor allocation and element setting
-!    call T1%init_tiled([d1,d2,d3],mode)
-!    call T1%set_elm([1,1,1],0.1E0_tensor_dp)
-!    c = 0.0d0
-!    do k = 1, d3
-!       do j = 1, d2
-!          do i = 1,d1
-!             c = c + 1.0d0
-!             call T1%set_elm([i,j,k],c)
-!             if( i==1.and.j==2.and.k==3)then
-!                call T1%set_elm([i,j,k],-1.0d0*c)
-!             endif
-!          enddo
-!       enddo
-!    enddo
-!    check1  = T1%get_elm([2,2,1])
-!    check2  = T1%get_elm([1,2,3])
-!    success = success .and. (abs(check1-reference1)<1.0d-12) .and. (abs(check2-reference2)<1.0d-12)
-!    print *,"TiledTensor: Have an element",check1,check2
-!    call T1%free()
-!
-!#ifdef VAR_MPI
-!    !Test TiledReplicatedTensor allocation and element setting
-!    !call T1%ainit_tiled_distributed([d1,d2,d3],mode)
-!    !call T1%set_elm([1,1,1],0.1E0_tensor_dp)
-!    !c = 0.0d0
-!    !do k = 1, d3
-!    !   do j = 1, d2
-!    !      do i = 1,d1
-!    !         c = c + 1.0d0
-!    !         call T1%set_elm([i,j,k],c)
-!    !         if( i==1.and.j==2.and.k==3)then
-!    !            call T1%set_elm([i,j,k],-1.0d0*c)
-!    !         endif
-!    !      enddo
-!    !   enddo
-!    !enddo
-!    !check1  = T1%get_elm([2,2,1])
-!    !check2  = T1%get_elm([1,2,3])
-!    !success = success .and. (abs(check1-reference1)<1.0d-12) .and. (abs(check2-reference2)<1.0d-12)
-!    !print *,"TiledTensor: Have an element",check1,check2
-!    !call T1%free()
-!#endif
+#ifdef VAR_MPI
+    comm = MPI_COMM_WORLD
+    !here mpi_init should be called in a plain program, in this case it happens
+    !outside this subroutine, instead we call the slaves by bcast
+
+    call mpi_comm_rank(comm,rank,ierr)
+    call mpi_comm_size(comm,nnod,ierr)
+#endif
+
+    !Test DenseTensor allocation and element setting
+    call T1%init_dense([d1,d2,d3],mode)
+    c = 0.0d0
+    do k = 1, d3
+       do j = 1, d2
+          do i = 1,d1
+             c = c + 1.0d0
+             call T1%set_elm([i,j,k],c)
+             if( i==2.and.j==2.and.k==1) reference1 = c
+             if( i==1.and.j==2.and.k==3)then
+                call T1%set_elm([i,j,k],-1.0d0*c)
+                reference2 = -1.0d0*c
+             endif
+          enddo
+       enddo
+    enddo
+    check1  = T1%get_elm([2,2,1])
+    check2  = T1%get_elm([1,2,3])
+    success = (abs(check1-reference1)<1.0d-12) .and. (abs(check2-reference2)<1.0d-12)
+    print *,"DenseTensor: Have an element",check1,check2,T1%norm()
+    call T1%free()
+
+    !Test TiledTensor allocation and element setting
+    call T1%init_tiled([d1,d2,d3],mode)
+    c = 0.0d0
+    do k = 1, d3
+       do j = 1, d2
+          do i = 1,d1
+             c = c + 1.0d0
+             call T1%set_elm([i,j,k],c)
+             if( i==1.and.j==2.and.k==3)then
+                call T1%set_elm([i,j,k],-1.0d0*c)
+             endif
+          enddo
+       enddo
+    enddo
+    check1  = T1%get_elm([2,2,1])
+    check2  = T1%get_elm([1,2,3])
+    success = success .and. (abs(check1-reference1)<1.0d-12) .and. (abs(check2-reference2)<1.0d-12)
+    print *,"TiledTensor: Have an element",check1,check2,T1%norm()
+    call T1%free()
+
+#ifdef VAR_MPI
+    !Test TiledReplicatedTensor allocation and element setting, master
+    if( rank == 0 )then
+       call T1%minit_tiled_distributed([d1,d2,d3],mode,tdim=[d1/2+1,d2/3+1,d3/4+1])
+       c = 0.0d0
+       do k = 1, d3
+          do j = 1, d2
+             do i = 1,d1
+                c = c + 1.0d0
+                call T1%set_elm([i,j,k],c)
+                if( i==1.and.j==2.and.k==3)then
+                   call T1%set_elm([i,j,k],-1.0d0*c)
+                endif
+             enddo
+          enddo
+       enddo
+       check1  = T1%get_elm([2,2,1])
+       check2  = T1%get_elm([1,2,3])
+       success = success .and. (abs(check1-reference1)<1.0d-12) .and. (abs(check2-reference2)<1.0d-12)
+       print *,rank,"TiledDistributedTensor: master Have an element",check1,check2
+       call mpi_bcast(TESTJOB_NEWTYPES,1_tensor_mpi_kind,MPI_INTEGER,root,MPI_COMM_WORLD,ierr)
+    endif
+
+    ! get slaves and wait for them to perform the same tests
+    call T1%switch_access()
+
+    call T1%print_tiles()
+
+    ! all at the same time
+    check1  = T1%get_elm([2,2,1])
+    check2  = T1%get_elm([1,2,3])
+    call mpi_barrier(MPI_COMM_WORLD, ierr)
+    success = success .and. (abs(check1-reference1)<1.0d-12) .and. (abs(check2-reference2)<1.0d-12)
+    print *,rank,"TiledDistributedTensor: all1 Have an element",check1,check2,T1%norm(),success
+    call T1%free()
+
+    call T1%ainit_tiled_distributed([d1,d2,d3],mode,tdim=[1,1,1])
+    call mpi_barrier(MPI_COMM_WORLD, ierr)
+    if( rank == 0 )then
+       c = 0.0d0
+       do k = 1, d3
+          do j = 1, d2
+             do i = 1,d1
+                c = c + 1.0d0
+                call T1%set_elm([i,j,k],c)
+                if( i==1.and.j==2.and.k==3)then
+                   call T1%set_elm([i,j,k],-1.0d0*c)
+                endif
+             enddo
+          enddo
+       enddo
+    endif
+    call mpi_barrier(MPI_COMM_WORLD, ierr)
+    check1  = T1%get_elm([2,2,1])
+    check2  = T1%get_elm([1,2,3])
+    call mpi_barrier(MPI_COMM_WORLD, ierr)
+    success = success .and. (abs(check1-reference1)<1.0d-12) .and. (abs(check2-reference2)<1.0d-12)
+    print *,rank,"TiledDistributedTensor: all2 Have an element",check1,check2,success
+
+
+    !Now try a tiled tiled multiplication
+    call T2%ainit_tiled_distributed([d3,d1,d2],mode,tdim=[1,1,1])
+    call mpi_barrier(MPI_COMM_WORLD, ierr)
+    if( rank == 0 )then
+       do k = 1, d3
+          do j = 1, d2
+             do i = 1,d1
+                call random_number(c)
+                call T2%set_elm([k,i,j],c)
+                if( i==1.and.j==2.and.k==3)then
+                   call T2%set_elm([k,i,j],-1.0d0*c)
+                endif
+             enddo
+          enddo
+       enddo
+    endif
+
+    call T3%ainit_tiled_distributed([d1,d1],2,tdim=[1,1])
+    call mpi_barrier(MPI_COMM_WORLD, ierr)
+    print *,"global copy of T2",T2%norm()
+
+
+    call tensor_contract_class(1.0E0_tensor_dp,T1,T2,[2,3],[3,1],2,0.0E0_tensor_dp,T3,force_sync=.true.)
+
+    call T3%print_tiles()
+
+    reference3 = T3%norm()
+
+    !Now try a tiled tiled multiplication
+    call T4%init_dense([d3,d1,d2],mode)
+    do k = 1, d3
+       do j = 1, d2
+          do i = 1,d1
+             call T4%set_elm([k,i,j],T2%get_elm([k,i,j]))
+          enddo
+       enddo
+    enddo
+
+    call mpi_barrier(MPI_COMM_WORLD, ierr)
+
+    call T2%free()
+
+    call tensor_contract_class(1.0E0_tensor_dp,T1,T4,[2,3],[3,1],2,0.0E0_tensor_dp,T3,force_sync=.true.)
+
+    check3 = T3%norm()
+
+    success = success .and. (abs(check3-reference3)/abs(reference3)<1.0d-12)
+    print *,rank,"TiledDistributedTensor: contract 1",reference3,check3, success
+
+    call T5%ainit_tiled_distributed([d1,d1],2,tdim=[1,1])
+    call mpi_barrier(MPI_COMM_WORLD, ierr)
+
+    call tensor_contract_class(1.0E0_tensor_dp,T4,T1,[3,1],[2,3],2,0.0E0_tensor_dp,T5,force_sync=.true.)
+
+    do j = 1, d1
+       do i = 1,d1
+          success = success .and. ( abs((T3%get_elm([i,j]) - T5%get_elm([j,i]))/T3%get_elm([i,j])) < 1.0d-12 )
+       enddo
+    enddo
+
+    check3 = T5%norm()
+
+    success = success .and. (abs(check3-reference3)/abs(reference3)<1.0d-12)
+    print *,rank,"TiledDistributedTensor: contract 2",reference3,check3, success
+
+    call T4%free()
+
+    call T1%switch_access()
+    call T3%switch_access()
+    call T5%switch_access()
+
+    if( rank == 0 )then
+       call T1%free()
+       call T3%free()
+       call T5%free()
+    endif
+
+#endif
 
   end function test_tensor_types
+
+  function test_tensor_ddot(fu_out) result(success)
+    implicit none
+    logical :: success
+
+    integer, intent(in) :: fu_out
+    type(tensor_new) :: T1, T2, T3, T4
+    integer, parameter :: mode = 4
+    !integer, parameter :: d1   = 58
+    !integer, parameter :: d2   = 77
+    !integer, parameter :: d3   = 90
+    !integer, parameter :: d4   = 110
+    integer, parameter :: d1   = 20
+    integer, parameter :: d2   = 19
+    integer, parameter :: d3   = 18
+    integer, parameter :: d4   = 17
+    integer :: i,j,k,l
+    real(tensor_dp)    :: c, d, reference1, check1, check2
+    integer(kind=tensor_mpi_kind) :: ierr,comm,rank,nnod
+    integer(kind=tensor_mpi_kind), parameter :: root=0
+    real(tensor_dp), pointer  :: buf(:)
+    real(tensor_dp), external :: ddot
+
+
+    rank = 0
+    nnod = 1
+    comm = tensor_comm_null
+    success = .true.
+#ifdef VAR_MPI
+    comm = MPI_COMM_WORLD
+    !here mpi_init should be called in a plain program, in this case it happens
+    !outside this subroutine, instead we call the slaves by bcast
+
+    call mpi_comm_rank(comm,rank,ierr)
+    call mpi_comm_size(comm,nnod,ierr)
+    if( rank == root ) call mpi_bcast(TESTJOB_DDOT,1_tensor_mpi_kind,MPI_INTEGER,root,MPI_COMM_WORLD,ierr)
+#endif
+
+    call T1%init_dense([d1,d2,d3,d4],mode)
+    call T2%init_dense([d3,d2,d4,d1],mode)
+
+    call T1%zero()
+    call T2%zero()
+    c = 0.0D0
+    d = 0.0D0
+    do l = 1, d4
+       do k = 1, d3
+          do j = 1, d2
+             do i = 1,d1
+                c = c + 0.0001D0
+                d = d - 0.0001D0 
+                call T1%set_elm([i,j,k,l],c)
+                call T2%set_elm([k,j,l,i],d)
+             enddo
+          enddo
+       enddo
+    enddo
+
+    allocate(buf(d1*d2*d3*d4))
+    call array_reorder_4d(1.0D0,T1%p%p,d1,d2,d3,d4,[3,2,4,1],0.0D0,buf)
+    reference1 = ddot(d1*d2*d3*d4,buf,1,T2%p%p,1)
+    print *,rank,"Reference:                  ",reference1
+    deallocate(buf)
+
+    check1 = tensor_ddot(T1,T2,order=[3,2,4,1])
+
+    success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
+    print *,rank,"DenseTensor: ddot           ",check1
+
+#ifdef VAR_MPI
+    call T3%ainit_tiled_distributed([d1,d2,d3,d4],mode,tdim=[5,6,7,8])
+    call T4%ainit_tiled_distributed([d3,d2,d4,d1],mode,tdim=[7,6,8,5])
+
+    call tensor_convert(T1%p%p,T3)
+    call tensor_convert(T2%p%p,T4)
+
+    call tensor_barrier(.false.)
+
+    do l = 1, d4
+       do k = 1, d3
+          do j = 1, d2
+             do i = 1,d1
+                if(abs(T1%get_elm([i,j,k,l]) - t3%get_elm([i,j,k,l]))/abs(T1%get_elm([i,j,k,l])) > 1.0d-12)then
+                   success = .false.
+                endif
+                if(abs(T2%get_elm([k,j,l,i]) - t4%get_elm([k,j,l,i]))/abs(T2%get_elm([k,j,l,i])) > 1.0d-12)then
+                   success = .false.
+                endif
+             enddo
+          enddo
+       enddo
+    enddo
+    call tensor_barrier(.false.)
+
+    check1 = tensor_ddot(T1,T4,order=[3,2,4,1])
+
+    success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
+    print *,rank,"Mixed 1: ddot               ",check1
+
+    check1 = tensor_ddot(T3,T2,order=[3,2,4,1])
+
+    success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
+    print *,rank,"Mixed 2: ddot               ",check1
+#endif
+
+    call T2%free()
+    call T1%free()
+
+#ifdef VAR_MPI
+    check1 = tensor_ddot(T3,T4,order=[3,2,4,1])
+
+    success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
+    print *,rank,"TiledDistributedTensor: ddot",check1
+
+    call T3%free()
+    call T4%free()
+#endif
+
+  end function test_tensor_ddot
+
+  function test_tensor_ddot_master(fu_out) result(success)
+    implicit none
+    logical :: success
+
+    integer, intent(in) :: fu_out
+    type(tensor_new) :: T1, T2, T3, T4
+    integer, parameter :: mode = 4
+    !integer, parameter :: d1   = 58
+    !integer, parameter :: d2   = 77
+    !integer, parameter :: d3   = 90
+    !integer, parameter :: d4   = 110
+    integer, parameter :: d1   = 20
+    integer, parameter :: d2   = 19
+    integer, parameter :: d3   = 18
+    integer, parameter :: d4   = 17
+    integer :: i,j,k,l
+    real(tensor_dp)    :: c, d, reference1, check1, check2
+    integer(kind=tensor_mpi_kind) :: ierr,comm,rank,nnod
+    integer(kind=tensor_mpi_kind), parameter :: root=0
+    real(tensor_dp), pointer  :: buf(:)
+    real(tensor_dp), external :: ddot
+
+
+    rank = 0
+    nnod = 1
+    comm = tensor_comm_null
+    success = .true.
+
+    call T1%init_dense([d1,d2,d3,d4],mode)
+    call T2%init_dense([d3,d2,d4,d1],mode)
+
+    call T1%zero()
+    call T2%zero()
+    c = 0.0D0
+    d = 0.0D0
+    do l = 1, d4
+       do k = 1, d3
+          do j = 1, d2
+             do i = 1,d1
+                c = c + 0.0001D0
+                d = d - 0.0001D0 
+                call T1%set_elm([i,j,k,l],c)
+                call T2%set_elm([k,j,l,i],d)
+             enddo
+          enddo
+       enddo
+    enddo
+
+    allocate(buf(d1*d2*d3*d4))
+    call array_reorder_4d(1.0D0,T1%p%p,d1,d2,d3,d4,[3,2,4,1],0.0D0,buf)
+    reference1 = ddot(d1*d2*d3*d4,buf,1,T2%p%p,1)
+    print *,rank,"Reference:                  ",reference1
+    deallocate(buf)
+
+    check1 = tensor_ddot(T1,T2,order=[3,2,4,1])
+
+    success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
+    print *,rank,"DenseTensor: ddot           ",check1
+
+#ifdef VAR_MPI
+    call T3%minit_tiled_distributed([d1,d2,d3,d4],mode,tdim=[5,6,7,8])
+    call T4%minit_tiled_distributed([d3,d2,d4,d1],mode,tdim=[7,6,8,5])
+
+    call T3%zero()
+    call T4%zero()
+
+    call tensor_convert(T1%p%p,T3)
+    call tensor_convert(T2%p%p,T4)
+
+    call tensor_barrier(.true.)
+
+    do l = 1, d4
+       do k = 1, d3
+          do j = 1, d2
+             do i = 1,d1
+                if(abs(T1%get_elm([i,j,k,l]) - t3%get_elm([i,j,k,l]))/abs(T1%get_elm([i,j,k,l])) > 1.0d-12)then
+                   success = .false.
+                endif
+                if(abs(T2%get_elm([k,j,l,i]) - t4%get_elm([k,j,l,i]))/abs(T2%get_elm([k,j,l,i])) > 1.0d-12)then
+                   success = .false.
+                endif
+             enddo
+          enddo
+       enddo
+    enddo
+    print *,"Conversion: ",success
+    call tensor_barrier(.true.)
+
+    check1 = tensor_ddot(T1,T4,order=[3,2,4,1])
+
+    success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
+    print *,rank,"Mixed 1: ddot               ",check1
+
+    check1 = tensor_ddot(T3,T2,order=[3,2,4,1])
+
+    success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
+    print *,rank,"Mixed 2: ddot               ",check1
+#endif
+
+    call T2%free()
+    call T1%free()
+
+#ifdef VAR_MPI
+    check1 = tensor_ddot(T3,T4,order=[3,2,4,1])
+
+    success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
+    print *,rank,"TiledDistributedTensor: ddot",check1
+
+    call T3%free()
+    call T4%free()
+#endif
+
+  end function test_tensor_ddot_master
+
+  function test_tensor_add(fu_out) result(success)
+    implicit none
+    logical :: success
+
+    integer, intent(in) :: fu_out
+    type(tensor_new) :: T1, T2, T3, T4
+    type(tensor_new) :: TT
+    integer, parameter :: mode = 4
+    !integer, parameter :: d1   = 58
+    !integer, parameter :: d2   = 77
+    !integer, parameter :: d3   = 90
+    !integer, parameter :: d4   = 110
+    integer, parameter :: d1   = 20
+    integer, parameter :: d2   = 19
+    integer, parameter :: d3   = 18
+    integer, parameter :: d4   = 17
+    integer :: i,j,k,l
+    real(tensor_dp)    :: c, d, reference1, check1, check2
+    integer(kind=tensor_mpi_kind) :: ierr,comm,rank,nnod
+    integer(kind=tensor_mpi_kind), parameter :: root=0
+    real(tensor_dp), pointer  :: buf(:)
+    real(tensor_dp) :: pre1, pre2, x
+
+
+    rank = 0
+    nnod = 1
+    comm = tensor_comm_null
+    success = .true.
+    call random_number(pre1)
+    call random_number(pre2)
+    call random_number(x)
+#ifdef VAR_MPI
+    comm = MPI_COMM_WORLD
+    !here mpi_init should be called in a plain program, in this case it happens
+    !outside this subroutine, instead we call the slaves by bcast
+
+    call mpi_comm_rank(comm,rank,ierr)
+    call mpi_comm_size(comm,nnod,ierr)
+    if( rank == root ) call mpi_bcast(TESTJOB_ADD,1_tensor_mpi_kind,MPI_INTEGER,root,comm,ierr)
+    call mpi_allreduce(pre1,MPI_IN_PLACE,1_tensor_mpi_kind,MPI_DOUBLE_PRECISION,MPI_SUM,comm,ierr)
+    call mpi_allreduce(pre2,MPI_IN_PLACE,1_tensor_mpi_kind,MPI_DOUBLE_PRECISION,MPI_SUM,comm,ierr)
+    call mpi_allreduce(x,MPI_IN_PLACE,1_tensor_mpi_kind,MPI_DOUBLE_PRECISION,MPI_SUM,comm,ierr)
+#endif
+
+    call T1%init_dense([d1,d2,d3,d4],mode)
+    call T2%init_dense([d3,d2,d4,d1],mode)
+
+    call T1%zero()
+    call T2%zero()
+    c = 0.0D0
+    d = 0.0D0
+    do l = 1, d4
+       do k = 1, d3
+          do j = 1, d2
+             do i = 1,d1
+                c = c + 0.0001D0
+                d = d - 0.0001D0 
+                call T1%set_elm([i,j,k,l],c)
+                call T2%set_elm([k,j,l,i],d)
+             enddo
+          enddo
+       enddo
+    enddo
+
+    allocate(buf(d1*d2*d3*d4))
+    !$omp workshare
+    buf = T2%p%p
+    !$omp end workshare
+    call array_reorder_4d(pre1,T1%p%p,d1,d2,d3,d4,[3,2,4,1],pre2,buf)
+
+    reference1 = 0.0D0
+    do i = 1, size(buf)
+       reference1 = reference1 + buf(i)**x
+    enddo
+    reference1 = reference1**(1/x)
+    print *,rank,"Reference:                  ",reference1
+    deallocate(buf)
+
+    call TT%init_dense([d1,d2,d3,d4],mode)
+    call tensor_convert(T1%p%p,TT)
+
+    call tensor_add(TT,pre2,T2,a=pre1,order=[3,2,4,1])
+    check1 = TT%norm(x=x)
+    call TT%free()
+
+    success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
+    print *,rank,"DenseTensor: add            ",check1
+
+#ifdef VAR_MPI
+    call T4%ainit_tiled_distributed([d3,d2,d4,d1],mode,tdim=[7,6,8,5])
+    call tensor_convert(T2%p%p,T4)
+    call tensor_barrier(.false.)
+
+    call TT%init_dense([d1,d2,d3,d4],mode)
+    call tensor_convert(T1%p%p,TT)
+
+    call tensor_add(TT,pre2,T4,a=pre1,order=[3,2,4,1])
+    check1 = TT%norm(x=x)
+    call TT%free()
+
+    success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
+    print *,rank,"Mixed 1: add                ",check1
+
+    call TT%ainit_tiled_distributed([d1,d2,d3,d4],mode,tdim=[5,6,7,8])
+    call tensor_convert(T1%p%p,TT)
+    call tensor_barrier(.false.)
+
+    call tensor_add(TT,pre2,T2,a=pre1,order=[3,2,4,1])
+    check1 = TT%norm(x=x)
+    call TT%free()
+
+    success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
+    print *,rank,"Mixed 2: add                ",check1
+
+    call TT%ainit_tiled_distributed([d1,d2,d3,d4],mode,tdim=[5,6,7,8])
+    call tensor_convert(T1%p%p,TT)
+    call tensor_barrier(.false.)
+
+    call tensor_add(TT,pre2,T4,a=pre1,order=[3,2,4,1])
+    check1 = TT%norm(x=x)
+    call TT%free()
+
+    success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
+    print *,rank,"TiledDistributedTensor: add ",check1
+
+    call T4%free()
+#endif
+
+    call T2%free()
+    call T1%free()
+
+  end function test_tensor_add
+
+  function test_tensor_add_master(fu_out) result(success)
+    implicit none
+    logical :: success
+
+    integer, intent(in) :: fu_out
+    type(tensor_new) :: T1, T2, T3, T4
+    type(tensor_new) :: TT
+    integer, parameter :: mode = 4
+    !integer, parameter :: d1   = 58
+    !integer, parameter :: d2   = 77
+    !integer, parameter :: d3   = 90
+    !integer, parameter :: d4   = 110
+    integer, parameter :: d1   = 20
+    integer, parameter :: d2   = 19
+    integer, parameter :: d3   = 18
+    integer, parameter :: d4   = 17
+    integer :: i,j,k,l
+    real(tensor_dp)    :: c, d, reference1, check1, check2
+    integer(kind=tensor_mpi_kind) :: ierr,comm,rank,nnod
+    integer(kind=tensor_mpi_kind), parameter :: root=0
+    real(tensor_dp), pointer  :: buf(:)
+    real(tensor_dp) :: pre1, pre2, x
+
+
+    rank = 0
+    nnod = 1
+    comm = tensor_comm_null
+    success = .true.
+    call random_number(pre1)
+    call random_number(pre2)
+    call random_number(x)
+
+    call T1%init_dense([d1,d2,d3,d4],mode)
+    call T2%init_dense([d3,d2,d4,d1],mode)
+
+    call T1%random()
+    call T2%random()
+
+    allocate(buf(d1*d2*d3*d4))
+    !$omp workshare
+    buf = T2%p%p
+    !$omp end workshare
+    call array_reorder_4d(pre1,T1%p%p,d1,d2,d3,d4,[3,2,4,1],pre2,buf)
+
+    reference1 = 0.0D0
+    do i = 1, size(buf)
+       reference1 = reference1 + buf(i)**x
+    enddo
+    reference1 = reference1**(1/x)
+    print *,rank,"Reference:                  ",reference1
+    deallocate(buf)
+
+    call TT%init_dense([d1,d2,d3,d4],mode)
+    call tensor_convert(T1%p%p,TT)
+
+    call tensor_add(TT,pre2,T2,a=pre1,order=[3,2,4,1])
+    check1 = TT%norm(x=x)
+    call TT%free()
+
+    success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
+    print *,rank,"DenseTensor: add            ",check1
+
+#ifdef VAR_MPI
+    call T4%minit_tiled_distributed([d3,d2,d4,d1],mode,tdim=[7,6,8,5])
+    call tensor_convert(T2%p%p,T4)
+    call tensor_barrier(.true.)
+
+    call TT%init_dense([d1,d2,d3,d4],mode)
+    call tensor_convert(T1%p%p,TT)
+
+    call tensor_add(TT,pre2,T4,a=pre1,order=[3,2,4,1])
+    check1 = TT%norm(x=x)
+    call TT%free()
+
+    success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
+    print *,rank,"Mixed 1: add                ",check1
+
+    call TT%minit_tiled_distributed([d1,d2,d3,d4],mode,tdim=[5,6,7,8])
+    call tensor_convert(T1%p%p,TT)
+    call tensor_barrier(.true.)
+
+    call tensor_add(TT,pre2,T2,a=pre1,order=[3,2,4,1])
+    check1 = TT%norm(x=x)
+    call TT%free()
+
+    success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
+    print *,rank,"Mixed 2: add                ",check1
+
+    call TT%minit_tiled_distributed([d1,d2,d3,d4],mode,tdim=[5,6,7,8])
+    call tensor_convert(T1%p%p,TT)
+    call tensor_barrier(.true.)
+
+    call tensor_add(TT,pre2,T4,a=pre1,order=[3,2,4,1])
+    check1 = TT%norm(x=x)
+    call TT%free()
+
+    success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
+    print *,rank,"TiledDistributedTensor: add ",check1
+
+    call T4%free()
+#endif
+
+    call T2%free()
+    call T1%free()
+
+  end function test_tensor_add_master
+
+  function test_tensor_hmul(fu_out) result(success)
+    implicit none
+    logical :: success
+
+    integer, intent(in) :: fu_out
+    type(tensor_new) :: T1, T2, T3, T4
+    type(tensor_new) :: TT
+    integer, parameter :: mode = 4
+    !integer, parameter :: d1   = 58
+    !integer, parameter :: d2   = 77
+    !integer, parameter :: d3   = 90
+    !integer, parameter :: d4   = 110
+    integer, parameter :: d1   = 20
+    integer, parameter :: d2   = 19
+    integer, parameter :: d3   = 18
+    integer, parameter :: d4   = 17
+    integer :: i,j,k,l
+    real(tensor_dp)    :: c, d, reference1, check1, check2
+    integer(kind=tensor_mpi_kind) :: ierr,comm,rank,nnod
+    integer(kind=tensor_mpi_kind), parameter :: root=0
+    real(tensor_dp), pointer  :: buf(:)
+    real(tensor_dp) :: pre1
+
+
+    rank = 0
+    nnod = 1
+    comm = tensor_comm_null
+    success = .true.
+    call random_number(pre1)
+#ifdef VAR_MPI
+    comm = MPI_COMM_WORLD
+    !here mpi_init should be called in a plain program, in this case it happens
+    !outside this subroutine, instead we call the slaves by bcast
+
+    call mpi_comm_rank(comm,rank,ierr)
+    call mpi_comm_size(comm,nnod,ierr)
+    if( rank == root ) call mpi_bcast(TESTJOB_HMUL,1_tensor_mpi_kind,MPI_INTEGER,root,comm,ierr)
+    call mpi_allreduce(pre1,MPI_IN_PLACE,1_tensor_mpi_kind,MPI_DOUBLE_PRECISION,MPI_SUM,comm,ierr)
+#endif
+
+    call T1%init_dense([d1,d2,d3,d4],mode)
+    call T2%init_dense([d3,d2,d4,d1],mode)
+
+    call T1%zero()
+    call T2%zero()
+    c = 0.0D0
+    d = 0.0D0
+    do l = 1, d4
+       do k = 1, d3
+          do j = 1, d2
+             do i = 1,d1
+                c = c + 0.0001D0
+                d = d - 0.0001D0 
+                call T1%set_elm([i,j,k,l],c)
+                call T2%set_elm([k,j,l,i],d)
+             enddo
+          enddo
+       enddo
+    enddo
+
+    allocate(buf(d1*d2*d3*d4))
+
+    call array_reorder_4d(1.0D0,T1%p%p,d1,d2,d3,d4,[3,2,4,1],0.0D0,buf)
+    reference1 = 0.0D0
+    do i = 1, size(buf)
+       reference1 = reference1 + (pre1*buf(i)*T2%p%p(i))**2
+    enddo
+    reference1 = sqrt(reference1)
+    print *,rank,"Reference:                  ",reference1
+    deallocate(buf)
+
+    call TT%init_dense([d1,d2,d3,d4],mode)
+    call tensor_convert(T1%p%p,TT)
+
+    call tensor_hmul(pre1,TT,T2,order=[3,2,4,1])
+    check1 = TT%norm()
+    call TT%free()
+
+    success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
+    print *,rank,"DenseTensor: hmul            ",check1
+
+#ifdef VAR_MPI
+    call T4%ainit_tiled_distributed([d3,d2,d4,d1],mode,tdim=[7,6,8,5])
+    call tensor_convert(T2%p%p,T4)
+    call tensor_barrier(.false.)
+
+    call TT%init_dense([d1,d2,d3,d4],mode)
+    call tensor_convert(T1%p%p,TT)
+
+    call tensor_hmul(pre1,TT,T2,order=[3,2,4,1])
+    check1 = TT%norm()
+    call TT%free()
+
+    success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
+    print *,rank,"Mixed 1: hmul                ",check1
+
+    call TT%ainit_tiled_distributed([d1,d2,d3,d4],mode,tdim=[5,6,7,8])
+    call tensor_convert(T1%p%p,TT)
+    call tensor_barrier(.false.)
+
+    call tensor_hmul(pre1,TT,T2,order=[3,2,4,1])
+    check1 = TT%norm()
+    call TT%free()
+
+    success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
+    print *,rank,"Mixed 2: hmul               ",check1
+
+    call TT%ainit_tiled_distributed([d1,d2,d3,d4],mode,tdim=[5,6,7,8])
+    call tensor_convert(T1%p%p,TT)
+    call tensor_barrier(.false.)
+
+    call tensor_hmul(pre1,TT,T2,order=[3,2,4,1])
+    check1 = TT%norm()
+    call TT%free()
+
+    success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
+    print *,rank,"TiledDistributedTensor: hmul",check1
+
+    call T4%free()
+#endif
+
+    call T2%free()
+    call T1%free()
+
+  end function test_tensor_hmul
+
+  function test_tensor_hmul_master(fu_out) result(success)
+    implicit none
+    logical :: success
+
+    integer, intent(in) :: fu_out
+    type(tensor_new) :: T1, T2, T3, T4
+    type(tensor_new) :: TT
+    integer, parameter :: mode = 4
+    !integer, parameter :: d1   = 58
+    !integer, parameter :: d2   = 77
+    !integer, parameter :: d3   = 90
+    !integer, parameter :: d4   = 110
+    integer, parameter :: d1   = 20
+    integer, parameter :: d2   = 19
+    integer, parameter :: d3   = 18
+    integer, parameter :: d4   = 17
+    integer :: i,j,k,l
+    real(tensor_dp)    :: c, d, reference1, check1, check2
+    integer(kind=tensor_mpi_kind) :: ierr,comm,rank,nnod
+    integer(kind=tensor_mpi_kind), parameter :: root=0
+    real(tensor_dp), pointer  :: buf(:)
+    real(tensor_dp) :: pre1
+
+
+    rank = 0
+    nnod = 1
+    comm = tensor_comm_null
+    success = .true.
+    call random_number(pre1)
+
+    call T1%init_dense([d1,d2,d3,d4],mode)
+    call T2%init_dense([d3,d2,d4,d1],mode)
+
+    call T1%random()
+    call T2%random()
+
+    allocate(buf(d1*d2*d3*d4))
+
+    call array_reorder_4d(1.0D0,T1%p%p,d1,d2,d3,d4,[3,2,4,1],0.0D0,buf)
+    reference1 = 0.0D0
+    do i = 1, size(buf)
+       reference1 = reference1 + (pre1*buf(i)*T2%p%p(i))**2
+    enddo
+    reference1 = sqrt(reference1)
+    print *,rank,"Reference:                  ",reference1
+    deallocate(buf)
+
+    call TT%init_dense([d1,d2,d3,d4],mode)
+    call tensor_convert(T1%p%p,TT)
+
+    call tensor_hmul(pre1,TT,T2,order=[3,2,4,1])
+    check1 = TT%norm()
+    call TT%free()
+
+    success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
+    print *,rank,"DenseTensor: hmul            ",check1
+
+#ifdef VAR_MPI
+    call T4%minit_tiled_distributed([d3,d2,d4,d1],mode,tdim=[7,6,8,5])
+    call tensor_convert(T2%p%p,T4)
+    call tensor_barrier(.true.)
+
+    call TT%init_dense([d1,d2,d3,d4],mode)
+    call tensor_convert(T1%p%p,TT)
+
+    call tensor_hmul(pre1,TT,T2,order=[3,2,4,1])
+    check1 = TT%norm()
+    call TT%free()
+
+    success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
+    print *,rank,"Mixed 1: hmul                ",check1
+
+    call TT%minit_tiled_distributed([d1,d2,d3,d4],mode,tdim=[5,6,7,8])
+    call tensor_convert(T1%p%p,TT)
+    call tensor_barrier(.true.)
+
+    call tensor_hmul(pre1,TT,T2,order=[3,2,4,1])
+    check1 = TT%norm()
+    call TT%free()
+
+    success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
+    print *,rank,"Mixed 2: hmul               ",check1
+
+    call TT%minit_tiled_distributed([d1,d2,d3,d4],mode,tdim=[5,6,7,8])
+    call tensor_convert(T1%p%p,TT)
+    call tensor_barrier(.true.)
+
+    call tensor_hmul(pre1,TT,T2,order=[3,2,4,1])
+    check1 = TT%norm()
+    call TT%free()
+
+    success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
+    print *,rank,"TiledDistributedTensor: hmul",check1
+
+    call T4%free()
+#endif
+
+    call T2%free()
+    call T1%free()
+
+  end function test_tensor_hmul_master
 
   function run_test_nr(nr,comm,opt_quit) result(success)
      implicit none
@@ -945,6 +1764,18 @@ module tensor_tester_module
         success = test_array_reorderings(6)
      case(TESTJOB_NEWTYPES)
         success = test_tensor_types(6)
+     case(TESTJOB_DDOT)
+        success = test_tensor_ddot(6)
+     case(TESTJOB_DDOT_MASTER)
+        success = test_tensor_ddot_master(6)
+     case(TESTJOB_ADD)
+        success = test_tensor_add(6)
+     case(TESTJOB_ADD_MASTER)
+        success = test_tensor_add_master(6)
+     case(TESTJOB_HMUL)
+        success = test_tensor_hmul(6)
+     case(TESTJOB_HMUL_MASTER)
+        success = test_tensor_hmul_master(6)
 
      case(MAINTENANCE_JOB_INIT)
         call test_init_tensor(comm)
@@ -953,10 +1784,10 @@ module tensor_tester_module
         call pdm_tensor_slave
         success = .true.
      case(MAINTENANCE_JOB_TENS)
-        !call pdm_tensor_slave_tens_class
+        call pdm_tensor_slave_tens_class
         success = .true.
      case(MAINTENANCE_JOB_VOID)
-        !call pdm_tensor_slave_tens_void
+        call pdm_tensor_slave_tens_void
         success = .true.
      case(MAINTENANCE_JOB_FREE)
         call test_free_tensor(comm)
@@ -994,8 +1825,6 @@ module tensor_tester_module
 
         call mpi_bcast(TESTJOB,1_tensor_mpi_kind,MPI_INTEGER,root,comm,ierr)
 
-        print *,"SLAVE RUNNING TEST",TESTJOB
-
         success = success .and. run_test_nr(TESTJOB,comm,opt_quit=quit)
 
      enddo
@@ -1020,14 +1849,16 @@ module tensor_tester_module
 #ifdef VAR_MPI
      call mpi_comm_rank(comm,rank,ierr)
      call mpi_comm_size(comm,nnod,ierr)
-     print *,rank,"initializing"
      if( rank == 0 .and. nnod>1)then
         call mpi_bcast(MAINTENANCE_JOB_INIT,1_tensor_mpi_kind,MPI_INTEGER,root,comm,ierr)
      endif
 
-     call tensor_initialize_interface(comm,pdm_slaves_signal=MAINTENANCE_JOB_SLAVE,mem_ctr=mem_use)
+     call tensor_initialize_interface(comm,&
+           &pdm_slaves_signal=MAINTENANCE_JOB_SLAVE,&
+           &st=MAINTENANCE_JOB_TENS,&
+           &sv=MAINTENANCE_JOB_VOID,&
+           &mem_ctr=mem_use)
 
-     print *,"tensors initialized"
      call mpi_barrier(comm,ierr)
 #else
      call tensor_initialize_interface(comm,mem_ctr=mem_use)
@@ -1049,7 +1880,6 @@ module tensor_tester_module
 
      call tensor_finalize_interface()
 #ifdef VAR_MPI
-     print *,"tensors initialized"
      call mpi_barrier(comm,ierr)
 #endif
   end subroutine test_free_tensor

@@ -3,7 +3,7 @@ module tensor_counters_module
 
    use tensor_mpi_binding_module
    use tensor_parameters_module
-   use tensor_type_def_module
+   use tensor_tile_type_module
    use tensor_error_handler
 
    !STANDARD MPI MESSAGE LENGTH SET TO ~10MB
@@ -133,77 +133,6 @@ module tensor_counters_module
    
   contains
 
-  subroutine tensor_init_counters()
-     implicit none
-     call tensor_init_specific_counter(counters,tensor_nmem_idx)
-     call tensor_init_specific_counter(counters_bg,tensor_nmem_idx)
-#ifdef VAR_MPI
-     call tensor_init_mpi_counter(tensor_mpi_stats,tensor_nmpi_idx,tensor_nmpi_dat)
-#endif
-  end subroutine tensor_init_counters
-
-  subroutine tensor_init_specific_counter(c,l)
-     implicit none
-     integer(kind=tensor_standard_int), intent(in) :: l
-     type(tensor_counter_type) :: c(l)
-     integer(kind=tensor_standard_int) :: i
-     type(tile)   :: ref_tile
-     type(tensor) :: ref_tensor
-#ifdef VAR_MPI
-     integer(kind=MPI_ADDRESS_KIND) :: sze,lb
-     integer(kind=tensor_mpi_kind)  :: ierr
-#endif
-     do i=1,l
-
-        !DEFINE THE SIZE OF ONE UNIT
-        select case(i)
-        !ATOMIC TYPES
-        case(tensor_mem_idx_tensor_dp)
-           c(i)%size_ = tensor_dp
-        case(tensor_mem_idx_tensor_dp_mpi)
-#ifdef VAR_MPI
-           call MPI_TYPE_GET_EXTENT(MPI_DOUBLE_PRECISION,lb,sze,ierr)
-           c(i)%size_ = sze
-#else
-           c(i)%size_ = 0
-#endif
-        case(tensor_mem_idx_tensor_standard_int)
-           c(i)%size_ = tensor_standard_int
-        case(tensor_mem_idx_tensor_long_int)
-           c(i)%size_ = tensor_long_int
-        case(tensor_mem_idx_tensor_standard_log)
-           c(i)%size_ = tensor_standard_log
-        case(tensor_mem_idx_tensor_long_log)
-           c(i)%size_ = tensor_long_log
-        case(tensor_mem_idx_character)
-           c(i)%size_ = tensor_char_size
-
-        !DERIVED TYPES
-        case(tensor_mem_idx_tile)
-#ifdef VAR_SIZEOF_DEFINED
-           c(i)%size_ = sizeof(ref_tile)
-#else
-           c(i)%size_ = tensor_bytes_per_tile
-#endif
-        case(tensor_mem_idx_tensor)
-#ifdef VAR_SIZEOF_DEFINED
-           c(i)%size_ = sizeof(ref_tensor)
-#else
-           c(i)%size_ = tensor_bytes_per_tensor
-#endif
-        case default 
-           call tensor_status_quit("ERROR(tensor_init_basix): wrong index in&
-           & setting up the memory counters. This is a coding error in&
-           & tensor_type_def_module",202)
-        end select
-
-        !SET COUNTERS TO 0
-        c(i)%curr_ = 0_tensor_long_int
-        c(i)%high_ = 0_tensor_long_int
-
-     enddo
-  end subroutine tensor_init_specific_counter
-
   
   subroutine tensor_free_counters()
      implicit none
@@ -252,8 +181,8 @@ module tensor_counters_module
      !DERIVED TYPES
      case(tensor_mem_idx_tile)
         write (*,'(a)',advance='no') " tile                "
-     case(tensor_mem_idx_tensor)
-        write (*,'(a)',advance='no') " tensor              "
+     !case(tensor_mem_idx_tensor)
+     !   write (*,'(a)',advance='no') " tensor              "
      case default 
         call tensor_status_quit("ERROR(tensor_init_basix): wrong index in&
         & setting up the memory counters. This is a coding error in&

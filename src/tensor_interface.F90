@@ -4,16 +4,21 @@
 
 module tensor_interface_module
 
-#ifdef TENSORS_IN_LSDALTON
-  use dec_workarounds_module
-#endif
-
-  ! Outside DEC directory
   use tensor_parameters_module
   use tensor_counters_module
+  use tensor_type_allocator_module
   use tensor_mpi_interface_module
   use reorder_frontend_module
-  use lspdm_tensor_operations_module
+  use tensor_DenseTensor_type_module
+  use tensor_pdm_operations_module
+  use tensor_pdm_special_cc_module
+  use tensor_blas1_like_module
+  use tensor_WorkingType_module
+#ifdef VAR_MPI
+  use tensor_acc_tile_module, only: tensor_acc_tile
+  use tensor_put_tile_module, only: tensor_put_tile
+  use tensor_get_tile_module, only: tensor_get_tile
+#endif
 #ifdef DIL_ACTIVE
   use tensor_algebra_dil   !`DIL: Tensor Algebra subroutines and definitions
 #endif
@@ -29,6 +34,25 @@ module tensor_interface_module
 
 
   public tensor                              ! The tensor type itself
+  public tensor_new                          ! The tensor type itself
+  public BasicTensor                         ! The basic tensor type
+  public SweetTensor                         ! The abstract sweet tensor type which categorizes all derived types with mode and dims(mode)
+  public DenseTensor                         ! The dense tensor type
+  public TiledTensor                         ! The dense tensor type
+  public DenseTensor1D                       ! 1D tensor
+  public DenseTensor2D                       ! 2D tensor
+  public DenseTensor3D                       ! 3D tensor
+  public DenseTensor4D                       ! 4D tensor
+  public DenseTensor5D                       ! 5D tensor
+  public DenseTensor6D                       ! 6D tensor
+  public DenseTensor7D                       ! 7D tensor
+  public DenseTensorND                       ! ND tensor
+#ifdef VAR_MPI
+  public TiledDistributedTensor              ! The tiled distributed tensor type
+  public DenseReplicatedTensor               ! The dense replicated tensor type
+#endif
+
+  public buffer_spec                         ! the buffer specification type
 
   !The different integer values for the implemented types of tensors 
   public TT_DENSE                            ! local dense
@@ -74,6 +98,11 @@ module tensor_interface_module
   public tensor_minit                        ! master directed initialization; sets the master directed flag AT_MASTER_ACCESS
   public tensor_ainit                        ! concerted initialization; sets the concerted flag AT_ALL_ACCESS
   public tensor_free                         ! free the tensor
+  public tensor_free_tf                      ! free the tensor
+  public tensor_free_all                     ! free all types of tensors
+  public tensor_init_dense
+  public tensor_init_tiled_type
+  public lspdm_get_combined_SingleDouble_amplitudes
 
   ! modify the behaviour of the tensor lib
   public tensor_set_mpi_msg_len              ! set the maximum message length of a call to MPI
@@ -88,6 +117,7 @@ module tensor_interface_module
   public tensor_print_tile_norm              ! prints the 2-norm of a tile of a tensor
   public tensor_add                          ! adds two tensors
   public tensor_contract                     ! general tensor contraction
+  public tensor_contract_class               ! general tensor contraction for the tensor class
   public tensor_contract_symbolic            ! symbolic tensor contraction interface
   public tensor_transform_basis              ! index transformation on each mode with a set of transformation matrices
   public tensor_ddot                         ! dot product between two tensors of the same mode
@@ -143,9 +173,14 @@ module tensor_interface_module
   public dil_buffer                          !tensor contraction buffer
 #endif
 
+  ! BasicTensor functions
+  public BasicTensor_switch_access           ! switch the access type for pdm tensor types
+  public BasicTensor_identify                ! identify the tensor on the slaces for pdm tensor types
+
   ! PDM interface to the tensor structure
   public pdm_tensor_sync                     ! synchronize the tensors in AT_MASTER_ACCESS mode
   public new_group_reset_persistent_array    ! reset persistent array where the tensors are stored
+#ifdef VAR_MPI
   public tensor_get_tile                     ! get a tile of a tensor
   public tensor_put_tile                     ! put a tile in a tensor
   public tensor_acc_tile                     ! accumulate a tile in a tensor
@@ -158,19 +193,20 @@ module tensor_interface_module
   public tensor_unlock_wins                  ! unlock all windows of a tensor
   public tensor_unlock_local_wins            ! unlock the local windows of a tensor
   public tensor_flush_win                    ! flush the window of a tile
-  public get_tensor_from_parr                ! identify a tensor in the persistent array
   public tensor_sync_replicated              ! synchronize the replicated portions of a tensor
+#endif
+  public get_tensor_from_parr                ! identify a tensor in the persistent array
   public tensor_mv_dense2tiled               ! move the local dense portion of a tensor to its tiled distributed portion
   public tensor_change_atype_to_d            ! change the tensor type to dense
   public tensor_cp_tiled2dense               ! cp the tiled distributed portion of a tensor into its local dense part
   public tensor_change_atype_to_rep          ! change the tensor type to replicated
+  public get_residence_of_tile               ! change the tensor type to replicated
 
   ! Special operations with tensors
   public tensor_extract_eos_indices          ! DEC specific: extract eos indices of a four mode tensor
   public tensor_extract_decnp_indices        ! DEC specific: extract decnp indices of a four mode tensor
   public get_fragment_cc_energy_parallel     ! DEC specific: calculate the coupled cluster energy of a fragment
   public get_cc_energy_parallel              ! CC specific: calculate the coupled cluster energy
-  public lspdm_get_combined_SingleDouble_amplitudes ! CC specific: combine t2 and t1^2
   public get_info_for_mpi_get_and_reorder_t1 !
   public get_rpa_energy_parallel             ! CC specific: calculate the rpa energy
   public get_sosex_cont_parallel             ! CC specific: calculate the sosex contribution to the rpa energy
@@ -219,14 +255,26 @@ module tensor_interface_module
   real(tensor_dp) :: tensor_time_init = 0
 
 
+
   !> convert arrays, the idea is for a general conversion only the interface
   !should be called
   interface tensor_convert
-     module procedure tensor_convert_fort2tensor_wrapper1,&
-        &tensor_convert_fort2tensor_wrapper2,tensor_convert_fort2tensor_wrapper3,&
-        &tensor_convert_fort2tensor_wrapper4,&
-        &tensor_convert_tensor2fort_wrapper1,tensor_convert_tensor2fort_wrapper2,&
-        &tensor_convert_tensor2fort_wrapper3,tensor_convert_tensor2fort_wrapper4
+     module procedure tensor_convert_fort2tensor_wrapper1, &
+                    & tensor_convert_fort2tensor_wrapper2, &
+                    & tensor_convert_fort2tensor_wrapper3, &
+                    & tensor_convert_fort2tensor_wrapper4, &
+                    & tensor_convert_tensor2fort_wrapper1, &
+                    & tensor_convert_tensor2fort_wrapper2, &
+                    & tensor_convert_tensor2fort_wrapper3, &
+                    & tensor_convert_tensor2fort_wrapper4, &
+                    & tensor_new_conv_fort2tensor_wrapper1, &
+                    & tensor_new_conv_fort2tensor_wrapper2, &
+                    & tensor_new_conv_fort2tensor_wrapper3, &
+                    & tensor_new_conv_fort2tensor_wrapper4, &
+                    & tensor_new_conv_tensor2fort_wrapper1, &
+                    & tensor_new_conv_tensor2fort_wrapper2, &
+                    & tensor_new_conv_tensor2fort_wrapper3, &
+                    & tensor_new_conv_tensor2fort_wrapper4
   end interface tensor_convert
   
   !> print norms of array, and fortran arrays
@@ -249,8 +297,15 @@ module tensor_interface_module
 
 
   interface tensor_add
-     module procedure tensor_add_normal, tensor_add_arr2fullfort,tensor_add_fullfort2arr
+     module procedure tensor_add_normal,&
+                    & tensor_add_class,&
+                    & tensor_add_arr2fullfort,&
+                    & tensor_add_fullfort2arr
   end interface tensor_add
+
+  interface tensor_zero
+     module procedure tensor_zero_old
+  end interface tensor_zero
 
   interface tensor_ainit
      module procedure tensor_ainit88,&
@@ -259,11 +314,51 @@ module tensor_interface_module
                      &tensor_ainit44
   end interface tensor_ainit
 
+  interface tensor_ddot
+     module procedure tensor_dot_new, &
+                    & tensor_ddot_old
+  end interface tensor_ddot
+
+  interface tensor_scale
+     module procedure tensor_scale_new, &
+                    & tensor_scale_old
+  end interface tensor_scale
+
   !interface tensor_contract
   !  module procedure tensor_contract_pref
   !end interface tensor_contract
 
+  interface tensor_hmul
+     module procedure tensor_hmul_normal,&
+                    & tensor_hmul_class
+  end interface tensor_hmul
 
+  interface tensor_dmul
+     module procedure tensor_dmul_normal,&
+                    & tensor_dmul_class
+  end interface tensor_dmul
+
+  interface tensor_cp_data
+     module procedure tensor_cp_data_normal,&
+                    & tensor_cp_data_class, &
+                    & SweetTensor_cp_data
+  end interface tensor_cp_data
+
+  interface tensor_contract
+     module procedure tensor_contract_normal,&
+                    & tensor_contract_class
+  end interface tensor_contract
+
+  interface tensor_init
+     module procedure tensor_init_normal,&
+                    & tensor_init_from_tensor, &
+                    & tensor_init_from_tensor_p
+  end interface tensor_init
+
+  interface tensor_reorder
+     module procedure tensor_reorder_old,&
+                    & tensor_reorder_new
+  end interface tensor_reorder
 contains
 
   !Author: Patrick Ettenhuber
@@ -276,12 +371,12 @@ contains
   !              tensor lib
   !       -pdm_slaves_signal: an integer identifyier which is sent to the slaves
   !              when they are supposed to call pdm_tensor_sync
-  subroutine tensor_initialize_interface(comm,mem_ctr,pdm_slaves_signal)
+  subroutine tensor_initialize_interface(comm,mem_ctr,pdm_slaves_signal,st,sv)
      implicit none
      integer(kind=tensor_mpi_kind) :: comm
      !use an external counter for memory counting
      integer(kind=tensor_long_int), target, optional :: mem_ctr
-     integer, intent(in), optional :: pdm_slaves_signal
+     integer, intent(in), optional :: pdm_slaves_signal, st,sv
 
      !Set the communicator
      call tensor_set_comm(comm)
@@ -290,7 +385,7 @@ contains
      if(present(mem_ctr)) call set_external_mem_ctr(mem_ctr)
 
      !Set the slaves signal to go to pdm_tensor_sync
-     if(present(pdm_slaves_signal)) call set_signal_for_slaves(pdm_slaves_signal)
+     if(present(pdm_slaves_signal)) call set_signal_for_slaves(pdm_slaves_signal,st=st,sv=sv)
 
      !Initalize all counters
      call tensor_init_counters()
@@ -466,44 +561,6 @@ contains
   end subroutine tensor_allocate_dense
 
 
-  !subroutine copy_array(tensor_in,tensor_out,bg)
-  !  implicit none
-  !  type(tensor), intent(in) :: tensor_in
-  !  type(tensor), intent(inout) :: tensor_out
-  !  logical, intent(in), optional :: bg
-  !  integer :: i
-  !  logical :: bg_int
-
-  !  bg_int = .false.
-  !  if(present(bg))bg_int = bg
-
-  !  tensor_out%mode = tensor_in%mode
-  !  tensor_out%nlti = tensor_in%nlti
-  !  tensor_out%tsize = tensor_in%tsize
-  !  tensor_out%itype = tensor_in%itype
-  !  tensor_out%nelms = tensor_in%nelms
-  !  tensor_out%ntiles = tensor_in%ntiles
-  !  tensor_out%access_type => tensor_in%access_type
-  !  if(associated(tensor_in%dims))call tensor_set_dims(tensor_out,tensor_in%dims)
-  !  if(associated(tensor_in%ntpm))call tensor_set_ntpm(tensor_out,tensor_in%ntpm,int(tensor_out%mode))
-  !  if(associated(tensor_in%tdim))call tensor_set_tdims(tensor_out,tensor_in%tdim,int(tensor_out%mode))
-  !  if(associated(tensor_in%addr_p_arr))call tensor_set_addr(tensor_out,int(tensor_in%addr_p_arr),&
-  !     &size(tensor_in%addr_p_arr,kind=tensor_mpi_kind))
-  !  !tensor_out%dims = tensor_in%dims
-  !  !tensor_out%tdim = tensor_in%tdim
-  !  !tensor_out%ntpm = tensor_in%ntpm
-  !  if(associated(tensor_in%elm1))then
-  !    call memory_allocate_tensor_dense(tensor_out,bg_int)
-  !    tensor_out%elm1=tensor_in%elm1
-  !  endif
-  !  if(associated(tensor_in%ti))then
-  !    call memory_allocate_tiles(tensor_out,bg_int)
-  !    do i=1,tensor_in%nlti
-  !      tensor_out%ti(i)%t=tensor_in%ti(i)%t
-  !    enddo
-  !  endif
-  !end subroutine copy_array
-
 
   !Author: Patrick Ettenhuber
   !Intent: add a scaled array to another array. The data may have different
@@ -514,7 +571,7 @@ contains
   !       -b: scaling factor for y
   !       -y: tensor to be scaled and added to x
   !       -a: optional scaling of x
-  !       -order: optional reorder argument from y to match x  (y -> x)
+  !       -order: optional reorder argument from x to match y  (x -> y)
   subroutine tensor_add_normal(x,b,y,a,order)
      implicit none
      !> array input, this is the result array with overwritten data
@@ -529,7 +586,7 @@ contains
      real(tensor_dp), intent(in), optional :: a
      real(tensor_dp),pointer :: buffer(:)
      real(tensor_dp) :: pre2
-     integer :: ti,i,nel,o(x%mode)
+     integer :: ti,i,nel,o(x%mode),ro(x%mode)
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
 #endif
@@ -545,10 +602,13 @@ contains
         else
            o(i) = i
         endif
-        if(x%dims(i) /= y%dims(o(i)))call tensor_status_quit("ERROR(tensor_add_normal): dims of arrays not &
+        if(x%dims(o(i)) /= y%dims(i))call tensor_status_quit("ERROR(tensor_add_normal): dims of arrays not &
            &compatible (with the given order)",-1)
      enddo
 
+     do i = 1, x%mode
+        ro(o(i)) = i
+     enddo
 
      select case(x%itype)
 
@@ -567,21 +627,15 @@ contains
               endif
               call daxpy(int(x%nelms),b,y%elm1,1,x%elm1,1)
            else
-              select case(x%mode)
-              case(2)
-                 call array_reorder_2d(b,y%elm1,y%dims(1),y%dims(2),o,pre2,x%elm1)
-              case(3)
-                 call array_reorder_3d(b,y%elm1,y%dims(1),y%dims(2),y%dims(3),o,pre2,x%elm1)
-              case(4)
-                 call array_reorder_4d(b,y%elm1,y%dims(1),y%dims(2),y%dims(3),y%dims(4),o,pre2,x%elm1)
-              case default
-                 call tensor_status_quit("ERROR(tensor_add_normal): mode not implemented",-1)
-              end select
+              call array_reorder(b,y%elm1,y%dims,ro,pre2,x%elm1)
            end if
 
+#ifdef VAR_MPI
            if(x%itype==TT_REPLICATED)call tensor_sync_replicated(x)
+#endif
 
         case(TT_TILED_DIST)
+#ifdef VAR_MPI
 
            call tensor_alloc_mem(buffer,y%tsize)
            !TODO:IMPLEMENT MULTIPLE BUFFERING AND MOVE TO lspdm_tensor_operations!!!!!!
@@ -596,7 +650,7 @@ contains
               call time_start_phase( PHASE_WORK )
 #endif
 
-              call tile_in_fort(b,buffer,ti,int(y%tdim),pre2,x%elm1,x%dims,int(x%mode),o)
+              call tile_in_fort(b,buffer,ti,int(y%tdim),pre2,x%elm1,x%dims,int(x%mode),ro)
            enddo
            call tensor_free_mem(buffer)
 
@@ -608,23 +662,27 @@ contains
            call time_start_phase( PHASE_WORK )
 #endif
 
+#endif 
+
         case default
            print *,x%itype,y%itype
            call tensor_status_quit("ERROR(tensor_add):not yet implemented y%itype 1",lspdm_stdout)
         end select
 
+#ifdef VAR_MPI
      case(TT_TILED_DIST)
 
         select case(y%itype)
         case(TT_TILED_DIST)
 
-           call tensor_add_par(pre2,x,b,y,o)
+           call tensor_add_par(pre2,x,b,y,ro)
 
         case default
            print *,x%itype,y%itype
            call tensor_status_quit("ERROR(tensor_add):not yet implemented y%itype 2",lspdm_stdout)
         end select
 
+#endif
      case default
            print *,x%itype,y%itype
            call tensor_status_quit("ERROR(tensor_add_normal):not yet implemented x%itype",lspdm_stdout)
@@ -634,6 +692,167 @@ contains
      call time_start_phase( PHASE_WORK )
 #endif
   end subroutine tensor_add_normal
+  !Author: Patrick Ettenhuber
+  !Intent: add a scaled array to another array. The data may have different
+  !        distributions in the two arrays to be added.
+  !        adding according to x = (a *) x + b * y where a is optional
+  !Input :
+  !       -x: result tensor
+  !       -b: scaling factor for y
+  !       -y: tensor to be scaled and added to x
+  !       -a: optional scaling of x
+  !       -order: optional reorder argument from x to match y  (x -> y)
+  subroutine tensor_add_class(x,b,y,a,order,buf)
+     implicit none
+     !> array input, this is the result array with overwritten data
+     type(tensor_new),intent(inout) :: x
+     !> array to add
+     type(tensor_new),intent(in)    :: y
+     !> scaling factor for array y
+     real(tensor_dp),intent(in) :: b
+     !> order the second array such that it fits the first
+     integer, intent(in), optional :: order(:)
+     !> optional argument to scale x on the fly
+     real(tensor_dp), intent(in), optional :: a
+     type(buffer_spec), optional :: buf
+     class(BasicTensor), pointer :: T1, T2
+
+     T1 => x%p
+     T2 => y%p
+
+     select type(T1)
+     class is (SweetTensor)
+        select type(T2)
+        class is (SweetTensor)
+
+           call SweetTensor_add(T1,b,T2,a=a,order=order,buf=buf)
+
+        end select
+     end select
+
+  end subroutine tensor_add_class
+
+  subroutine SweetTensor_add(x,b,y,a,order,buf)
+     implicit none
+     !> array input, this is the result array with overwritten data
+     class(SweetTensor), intent(inout) :: x
+     !> array to add
+     class(SweetTensor), intent(in)    :: y
+     !> scaling factor for array y
+     real(tensor_dp),intent(in) :: b
+     !> order the second array such that it fits the first
+     integer, intent(in), optional :: order(x%mode)
+     !> optional argument to scale x on the fly
+     real(tensor_dp), intent(in), optional :: a
+     type(buffer_spec), optional :: buf
+     real(tensor_dp),pointer :: buffer(:)
+     real(tensor_dp) :: pre1
+     integer :: ti,i,nel,o(x%mode), ro(x%mode)
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_WORK )
+#endif
+
+     pre1 = 1.0E0_tensor_dp
+     if(present(a))pre1 = a
+
+
+
+     if(x%mode/=y%mode)call tensor_status_quit("ERROR(SweetTensor_add): modes of arrays not compatible",-1)
+
+     do i=1,x%mode
+        if(present(order))then
+           o(i) = order(i)
+        else
+           o(i) = i
+        endif
+        if(x%dims(o(i)) /= y%dims(i))call tensor_status_quit("ERROR(SweetTensor_add): dims of arrays not &
+           &compatible (with the given order)",-1)
+     enddo
+     do i = 1, x%mode
+        ro(o(i)) = i
+     enddo
+
+
+     select type(x)
+
+     class is (DenseTensor)
+
+        select type(y)
+        class is (DenseTensor)
+
+           if( x%mode == 1 .or. .not.present(order))then
+              if(present(a))then
+                 if(a==0.0E0_tensor_dp)then
+                    !$omp workshare
+                    x%p = 0.0E0_tensor_dp
+                    !$omp end workshare
+                 else if(a/=1.0E0_tensor_dp)then
+                    call dscal(int(x%nelms),a,x%p,1)
+                 endif
+              endif
+              call daxpy(int(x%nelms),b,y%p,1,x%p,1)
+           else
+              call array_reorder(b,y%p,y%dims,ro,pre1,x%p)
+           end if
+
+#ifdef VAR_MPI
+
+        type is (TiledDistributedTensor)
+
+           call tensor_alloc_mem(buffer,y%tsize)
+           !TODO:IMPLEMENT MULTIPLE BUFFERING AND MOVE TO lspdm_tensor_operations!!!!!!
+           do ti=1,y%ntiles
+
+              nel = get_Tsize_c(int(ti),int(y%dims),int(y%tdim),int(y%mode))
+
+#ifdef TENSORS_IN_LSDALTON
+              call time_start_phase( PHASE_COMM )
+#endif
+              call tensor_get_tile(y,int(ti,kind=tensor_standard_int),buffer,nel)
+#ifdef TENSORS_IN_LSDALTON
+              call time_start_phase( PHASE_WORK )
+#endif
+
+              call tile_in_fort(b,buffer,ti,int(y%tdim),pre1,x%p,x%dims,int(x%mode),ro)
+           enddo
+           call tensor_free_mem(buffer)
+
+#endif
+
+        class default
+           call tensor_status_quit("ERROR(SweetTensor_add):not yet implemented y%itype 1",lspdm_stdout)
+        end select
+
+#ifdef VAR_MPI
+     type is (TiledDistributedTensor)
+
+        select type(y)
+        class is (SweetTensor)
+
+           call PDMTensor_add_par(pre1,x,b,y,o,buf=buf)
+
+        class default
+           call tensor_status_quit("ERROR(SweetTensor_add):not yet implemented y%itype 2",lspdm_stdout)
+        end select
+
+#endif
+
+     class default
+           call tensor_status_quit("ERROR(SweetTensor_add):not yet implemented x%itype",lspdm_stdout)
+     end select
+
+
+#ifdef VAR_MPI
+     select type(x)
+     type is (DenseReplicatedTensor)
+        call DenseReplicatedTensor_sync(x)
+     end select
+#endif
+
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_WORK )
+#endif
+  end subroutine SweetTensor_add
 
   !Author: Thomas Kjaergaard
   !Intent: a scaled diagonal matrix d times a matrix y is added to a scaled
@@ -646,7 +865,7 @@ contains
   !       -a: optional scaling of x
   !       -order: optional reorder argument from y to match x  (y -> x) (here
   !               only transposition)
-  subroutine tensor_dmul(x,b,d,y,a,order)
+  subroutine tensor_dmul_normal(x,b,d,y,a,order)
      implicit none
      !> array input, this is the result array with overwritten data
      type(tensor),intent(inout) :: x
@@ -668,9 +887,9 @@ contains
      pre2 = 1.0E0_tensor_dp
      if(present(a))pre2 = a
 
-     if(x%mode /= 2) call tensor_status_quit("ERROR(tensor_dmul): only implemented for mode 2 tensors",-1)
+     if(x%mode /= 2) call tensor_status_quit("ERROR(tensor_dmul_normal): only implemented for mode 2 tensors",-1)
 
-     if(x%mode/=y%mode)call tensor_status_quit("ERROR(tensor_dmul): modes of arrays not compatible",-1)
+     if(x%mode/=y%mode)call tensor_status_quit("ERROR(tensor_dmul_normal): modes of arrays not compatible",-1)
 
      do i=1,x%mode
         if(present(order))then
@@ -678,7 +897,7 @@ contains
         else
            o(i) = i
         endif
-        if(x%dims(i) /= y%dims(o(i)))call tensor_status_quit("ERROR(tensor_dmul): dims of arrays not &
+        if(x%dims(i) /= y%dims(o(i)))call tensor_status_quit("ERROR(tensor_dmul_normal): dims of arrays not &
            &compatible (with the given order)",-1)
      enddo
 
@@ -711,10 +930,12 @@ contains
                  call daxpy(n,b*d(i),y%elm1(n*(i-1)+1),1,x%elm1(i),m)
               enddo
            else
-              call tensor_status_quit("ERROR(tensor_dmul): wrong order",-1)
+              call tensor_status_quit("ERROR(tensor_dmul_normal): wrong order",-1)
            end if
 
+#ifdef VAR_MPI
            if(x%itype==TT_REPLICATED)call tensor_sync_replicated(x)
+#endif
 
         case default
            print *,x%itype,y%itype
@@ -724,9 +945,11 @@ contains
      case(TT_TILED_DIST)
 
         select case(y%itype)
+#ifdef VAR_MPI
         case(TT_TILED_DIST)
 
-           call tensor_dmul_par(pre2,x,b,d,y,o)
+           call tensor_dmul_normal_par(pre2,x,b,d,y,o)
+#endif
 
         case default
            print *,x%itype,y%itype
@@ -735,13 +958,153 @@ contains
 
      case default
            print *,x%itype,y%itype
-           call tensor_status_quit("ERROR(tensor_dmul):not yet implemented x%itype",lspdm_stdout)
+           call tensor_status_quit("ERROR(tensor_dmul_normal):not yet implemented x%itype",lspdm_stdout)
      end select
 
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
 #endif
-  end subroutine tensor_dmul
+  end subroutine tensor_dmul_normal
+
+  !Author: Patrick Ettenhuber (based on Thomas Kjaergaads implementation)
+  !Intent: a scaled diagonal matrix d times a matrix y is added to a scaled
+  !        matrix a*x according to x = (a *) x + b * d * y where a is optional
+  !Input :
+  !       -x: result tensor
+  !       -b: scaling factor for y
+  !       -d: diagonal matrix
+  !       -y: tensor to be scaled and added to x
+  !       -a: optional scaling of x
+  !       -order: optional reorder argument from y to match x  (y -> x) (here
+  !               only transposition)
+  subroutine tensor_dmul_class(x,b,d,y,a,order)
+     implicit none
+     !> array input, this is the result array with overwritten data
+     type(tensor_new),intent(inout) :: x
+     !> array to add
+     type(tensor_new),intent(in) :: y
+     !> scaling factor for array y
+     real(tensor_dp),intent(in) :: b,d(:)
+     !> order the second array such that it fits the first
+     integer, intent(in), optional :: order(:)
+     !> optional argument to scale x on the fly
+     real(tensor_dp), intent(in), optional :: a
+     class(BasicTensor), pointer :: T1, T2
+
+     T1 => x%p
+     T2 => y%p
+
+     select type(T1)
+     class is (SweetTensor)
+        select type(T2)
+        class is (SweetTensor)
+
+           call SweetTensor_dmul(T1,b,d,T2,a=a,order=order)
+
+        end select
+     end select
+
+  end subroutine tensor_dmul_class
+  subroutine SweetTensor_dmul(x,b,d,y,a,order)
+     implicit none
+     !> array input, this is the result array with overwritten data
+     class(SweetTensor),intent(inout) :: x
+     !> array to add
+     class(SweetTensor),intent(in) :: y
+     !> scaling factor for array y
+     real(tensor_dp),intent(in) :: b,d(:)
+     !> order the second array such that it fits the first
+     integer, intent(in), optional :: order(x%mode)
+     !> optional argument to scale x on the fly
+     real(tensor_dp), intent(in), optional :: a
+     real(tensor_dp),pointer :: buffer(:)
+     real(tensor_dp) :: pre2
+     integer :: ti,i,nel,o(x%mode),m,n
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_WORK )
+#endif
+
+     pre2 = 1.0E0_tensor_dp
+     if(present(a))pre2 = a
+
+     if(x%mode /= 2) call tensor_status_quit("ERROR(SweetTensor_dmul): only implemented for mode 2 tensors",-1)
+
+     if(x%mode/=y%mode)call tensor_status_quit("ERROR(SweetTensor_dmul): modes of arrays not compatible",-1)
+
+     do i=1,x%mode
+        if(present(order))then
+           o(i) = order(i)
+        else
+           o(i) = i
+        endif
+        if(x%dims(i) /= y%dims(o(i)))call tensor_status_quit("ERROR(SweetTensor_dmul): dims of arrays not &
+           &compatible (with the given order)",-1)
+     enddo
+
+
+     select type(x)
+
+     class is (DenseTensor)
+
+        select type(y)
+        class is (DenseTensor)
+
+           n = x%dims(1)
+           m = x%dims(2)
+
+           if(abs(pre2)<1.0E-15)then
+              x%p = 0.0E0_tensor_dp
+           else if(abs(pre2-1.0E0_tensor_dp)>1.0E-15)then
+              call dscal(x%nelms,pre2,x%p,1)
+           endif
+
+           if (o(1) == 1 .and. o(2) == 2) then
+
+              do i=1,n
+                 call daxpy(m,b*d(i),y%p(i),n,x%p(i),n)
+              enddo
+
+           else if (o(1)==2 .and. o(2)==1) then
+
+              do i=1,m
+                 call daxpy(n,b*d(i),y%p(n*(i-1)+1),1,x%p(i),m)
+              enddo
+           else
+              call tensor_status_quit("ERROR(SweetTensor_dmul): wrong order",-1)
+           end if
+
+
+        class default
+           call tensor_status_quit("ERROR(SweetTensor_dmul): not yet implemented type y",lspdm_stdout)
+        end select
+
+#ifdef VAR_MPI
+     type is (TiledDistributedTensor)
+
+        select type(y)
+        type is (TiledDistributedTensor)
+
+           call TiledDistributedTensor_dmul_par(pre2,x,b,d,y,o)
+
+        class default
+           call tensor_status_quit("ERROR(SweetTensor_dmul):not yet implemented y type 2",lspdm_stdout)
+        end select
+
+#endif
+     class default
+           call tensor_status_quit("ERROR(SweetTensor_dmul):not yet implemented x type",lspdm_stdout)
+     end select
+
+#ifdef VAR_MPI
+     select type(x)
+     type is (DenseReplicatedTensor)
+        call DenseReplicatedTensor_sync(x)
+     end select
+#endif
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_WORK )
+#endif
+  end subroutine SweetTensor_dmul
 
   !Author: Patrick Ettenhuber
   !Intent: Transform the basis of each mode of all input tensors
@@ -854,7 +1217,9 @@ contains
       case(TT_TILED)
         call tensor_status_quit("ERROR(tensor_add_fullfort2arr):not implemented",-1)
       case(TT_TILED_DIST)
+#ifdef VAR_MPI
         call tensor_scatter(b,fortarry,1.0E0_tensor_dp,arrx,arrx%nelms,oo=order,wrk=wrk,iwrk=iwrk)
+#endif
     end select
 
 #ifdef TENSORS_IN_LSDALTON
@@ -907,7 +1272,7 @@ contains
   !> \brief Hadamard product Cij = alpha*Aij*Bij+beta*Cij
   !> \author Thomas Kjaergaard
   !> \date 2015
-  subroutine tensor_hmul(alpha,A,B,beta,C)
+  subroutine tensor_hmul_normal(alpha,A,B,beta,C)
      implicit none
      !> array input, this is the result array with overwritten data
      type(tensor),intent(inout) :: C
@@ -934,7 +1299,9 @@ contains
 
            case(TT_TILED_DIST)
 
+#ifdef VAR_MPI
               call tensor_hmul_par(alpha,A,B,beta,C)
+#endif
            case default
               print *,A%itype,B%itype,C%itype
               call tensor_status_quit("ERROR(tensor_hmul_normal):not yet implemented B%itype",lspdm_stdout)
@@ -951,7 +1318,184 @@ contains
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
 #endif
-   end subroutine tensor_hmul
+   end subroutine tensor_hmul_normal
+
+  !Author: Patrick Ettenhuber
+  !Intent: add a scaled array to another array. The data may have different
+  !        distributions in the two arrays to be added.
+  !        adding according to A = alpha * A * B 
+  !Input :
+  !       -A: result tensor
+  !       -B: second tensor of the product
+  !       -alpha: scaling factor for the result
+  !       -order: optional reorder argument from A to match B  (A -> B)
+  subroutine tensor_hmul_class(alpha,A,B,order)
+     implicit none
+     real(tensor_dp),intent(in)     :: alpha
+     type(tensor_new),intent(inout) :: A
+     type(tensor_new),intent(in)    :: B
+     integer, intent(in), optional  :: order(:)
+     !Internal
+     class(BasicTensor), pointer :: T1, T2
+
+     T1 => A%p
+     T2 => B%p
+
+     select type(T1)
+     class is (SweetTensor)
+        select type(T2)
+        class is (SweetTensor)
+
+           call SweetTensor_hmul(alpha,T1,T2,order=order)
+
+        end select
+     end select
+   end subroutine tensor_hmul_class
+  subroutine SweetTensor_hmul(alpha,x,y,order)
+     implicit none
+     !> scaling factor 
+     real(tensor_dp),intent(in) :: alpha
+     !> array input, this is the result array with overwritten data
+     class(SweetTensor), intent(inout) :: x
+     !> array to add
+     class(SweetTensor), intent(in)    :: y
+     !> order the second array such that it fits the first
+     integer, intent(in), optional :: order(x%mode)
+     real(tensor_dp),pointer :: xp(:), yp(:)
+     real(tensor_dp) :: pre1
+     integer :: ti,i,nel,o(x%mode), ro(x%mode)
+     integer :: mx(x%mode), my(y%mode), m
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_WORK )
+#endif
+
+     pre1 = alpha
+
+     if(x%mode/=y%mode)call tensor_status_quit("ERROR(SweetTensor_hmul): modes of arrays not compatible",-1)
+
+     do i=1,x%mode
+        if(present(order))then
+           o(i) = order(i)
+        else
+           o(i) = i
+        endif
+        if(x%dims(o(i)) /= y%dims(i))call tensor_status_quit("ERROR(SweetTensor_hmul): dims of arrays not &
+           &compatible (with the given order)",-1)
+     enddo
+     do i = 1, x%mode
+        ro(o(i)) = i
+     enddo
+
+
+     select type(x)
+
+     class is (DenseTensor)
+
+        select type(y)
+        class is (SweetTensor)
+
+           print *,"WARNING(SweetTensor_hmul): needs to be implemented efficiently"
+
+           do i = 1, x%nelms
+              call get_midx(i,mx,x%dims,x%mode)
+              do m=1,x%mode
+                 my(m)=mx(o(m))
+              enddo
+
+              x%p(i) = pre1*x%p(i)*y%get_elm(my)
+           end do
+
+        class default
+           call tensor_status_quit("ERROR(SweetTensor_hmul):not yet implemented y%itype 1",lspdm_stdout)
+        end select
+
+#ifdef VAR_MPI
+     type is (TiledDistributedTensor)
+
+        select type(y)
+        class is (SweetTensor)
+
+           call PDMTensor_hmul_par(pre1,x,y,o)
+
+        class default
+           call tensor_status_quit("ERROR(SweetTensor_hmul):not yet implemented y%itype 2",lspdm_stdout)
+        end select
+
+#endif
+     class default
+           call tensor_status_quit("ERROR(SweetTensor_hmul):not yet implemented x%itype",lspdm_stdout)
+     end select
+
+
+#ifdef VAR_MPI
+     select type(x)
+     type is (DenseReplicatedTensor)
+        call DenseReplicatedTensor_sync(x)
+     end select
+#endif
+
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_WORK )
+#endif
+  end subroutine SweetTensor_hmul
+
+  !> \brief simple general tensor conraction of the type C = pre1 * A * B + pre2 * C
+  !> \author Patrick Ettenhuber, Dmitry I. Lyakh (MPI-3 DIL backend)
+  subroutine tensor_contract_class(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,order,mem,wrk,iwrk,force_sync)
+     implicit none
+     type(tensor_new), intent(in):: A,B                       ! left and right tensors
+     type(tensor_new), intent(inout):: C                      ! destination tensor
+     !Arguments specifying the contraction
+     real(tensor_dp), intent(in):: pre1,pre2                  ! prefactors
+     integer, intent(in):: nmodes2c                           ! number of contracted dims
+     integer, intent(in):: m2cA(nmodes2c), m2cB(nmodes2c)     ! contracted dims in left and right tensors
+     !Optional arguments
+     integer, intent(in), optional :: order(:)     ! order argument for the last tensor 
+     real(tensor_dp), intent(in), optional:: mem                ! memory to use for buffering if no external buffer provided
+     real(tensor_dp), intent(inout), optional:: wrk(:)          ! external buffer
+     integer(kind=tensor_long_int), intent(in), optional:: iwrk ! length of external buffer to use, has to be provided with wrk 
+     logical, intent(in), optional:: force_sync                 ! invoke a barrier after the contraction
+
+     call tensor_contract_class_p(pre1,A%p,B%p,m2cA,m2cB,nmodes2c,pre2,C%p,&
+           &order=order,mem=mem,wrk=wrk,iwrk=iwrk,force_sync=force_sync)
+
+  end subroutine tensor_contract_class
+
+  !> \brief simple general tensor conraction of the type C = pre1 * A * B + pre2 * C
+  !> \author Patrick Ettenhuber, Dmitry I. Lyakh (MPI-3 DIL backend)
+  subroutine tensor_contract_class_p(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,order,mem,wrk,iwrk,force_sync)
+     implicit none
+     class(BasicTensor), intent(in):: A,B                     ! left and right tensors
+     class(BasicTensor), intent(inout):: C                    ! destination tensor
+     !Arguments specifying the contraction
+     real(tensor_dp), intent(in):: pre1,pre2                  ! prefactors
+     integer, intent(in):: nmodes2c                           ! number of contracted dims
+     integer, intent(in):: m2cA(nmodes2c), m2cB(nmodes2c)     ! contracted dims in left and right tensors
+     !Optional arguments
+     integer, intent(in), optional :: order(:)     ! order argument for the last tensor 
+     real(tensor_dp), intent(in), optional:: mem                ! memory to use for buffering if no external buffer provided
+     real(tensor_dp), intent(inout), optional:: wrk(:)          ! external buffer
+     integer(kind=tensor_long_int), intent(in), optional:: iwrk ! length of external buffer to use, has to be provided with wrk 
+     logical, intent(in), optional:: force_sync                 ! invoke a barrier after the contraction
+     select type(A)
+     class is (SweetTensor)
+        select type(B)
+        class is (SweetTensor)
+           select type(C)
+           class is (SweetTensor)
+              call tensor_contract_class_sweet(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,&
+                    &order=order,mem=mem,wrk=wrk,iwrk=iwrk,force_sync=force_sync)
+           class default
+              call tensor_status_quit("ERROR(tensor_contract_class_p): C needs to be class SweetTensor",-1)
+           end select
+        class default
+           call tensor_status_quit("ERROR(tensor_contract_class_p): B needs to be class SweetTensor",-1)
+        end select
+     class default
+        call tensor_status_quit("ERROR(tensor_contract_class_p): A needs to be class SweetTensor",-1)
+     end select
+
+  end subroutine tensor_contract_class_p
 
   !> \brief simple general tensor conraction of the type C = alpha * A * B + beta * C
   !> \author Patrick Ettenhuber
@@ -972,11 +1516,8 @@ contains
      real(tensor_dp) :: pre1,pre2
      integer :: left_arg_len
      character, pointer :: left1_order(:), left2_order(:), right1_order(:), right2_order(:)
-     character(26), parameter:: abc_s='abcdefghijklmnopqrstuvwxyz '
-     character(26), parameter:: abc_c='ABCDEFGHIJKLMNOPQRSTUVWXYZ '
      character(5), parameter:: alpha_s = 'alpha'
      character(4), parameter:: beta_s  = 'beta'
-     character(3), parameter:: ops     = '=+-*'
      integer :: argC_pl, argC_pr, alpha_p, beta_p, eq_p
      integer :: k,l,m,n, offs, idxs, r,s, nfree, ncontr, strlen
      integer :: nlpar, nrpar, neqs, npar, sublen
@@ -1412,7 +1953,154 @@ contains
 
   !> \brief simple general tensor conraction of the type C = pre1 * A * B + pre2 * C
   !> \author Patrick Ettenhuber, Dmitry I. Lyakh (MPI-3 DIL backend)
-  subroutine tensor_contract(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,order,mem,wrk,iwrk,force_sync)
+  recursive subroutine tensor_contract_class_sweet(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,order,mem,wrk,iwrk,force_sync)
+     implicit none
+     class(SweetTensor), intent(in):: A,B                       !left and right tensors
+     class(SweetTensor), intent(inout):: C                      !destination tensor
+     !Arguments specifying the contraction
+     real(tensor_dp), intent(in):: pre1,pre2                   ! prefactors
+     integer, intent(in) :: nmodes2c                           ! number of contracted dims
+     integer, intent(in) :: m2cA(nmodes2c), m2cB(nmodes2c)     ! contracted dims in left and right tensors
+     !Optional arguments
+     integer, intent(in), optional :: order(C%mode)             ! order argument for the last tensor 
+     real(tensor_dp), intent(in), optional:: mem                ! memory to use for buffering if no external buffer provided
+     real(tensor_dp), intent(inout), optional:: wrk(:)          ! external buffer
+     integer(kind=tensor_long_int), intent(in), optional:: iwrk ! length of external buffer to use, has to be provided with wrk 
+     logical, intent(in), optional:: force_sync                 ! invoke a barrier after the contraction
+     integer:: i,j,k
+     logical:: contraction_mode
+     integer:: rorder(C%mode), o(C%mode), sw_order(C%mode)
+     character(26), parameter:: elett='abcdefghijklmnopqrstuvwxyz'
+     integer(4):: i0,i1,i2,tcm(128)
+
+     !Argument check:
+     if( (A%mode-nmodes2c) + (B%mode-nmodes2c) /= C%mode) then
+        call tensor_status_quit("ERROR(tensor_contract): invalid contraction pattern",-1)
+     endif
+     
+     if(present(order))then
+        o = order
+     else
+        do i = 1,C%mode
+           o(i) = i
+        enddo
+     endif
+
+     do i = 1,C%mode
+        rorder(o(i)) = i
+     enddo
+
+     do i = 1,nmodes2c
+        if(A%dims(m2cA(i))/=B%dims(m2cB(i))) then
+           call tensor_status_quit("ERROR(tensor_contract): Contracted modes in A and B incompatible",-1)
+        endif
+     enddo
+
+     i0 = 0
+     i1 = 0
+     k = 1
+     do i = 1, A%mode
+        i0 = i0 + 1
+        contraction_mode=.false.
+        do j=1,nmodes2c
+           !           contraction_mode = contraction_mode.or.(m2cA(j) == i)
+           if(m2cA(j) == i) then
+              contraction_mode = .true.
+              i2=j
+              exit
+           endif
+        enddo
+        if(.not.contraction_mode) then
+           i1 = i1 + 1
+           tcm(i0) = i1
+           if(A%dims(i) /= C%dims(rorder(k))) then
+              call tensor_status_quit("ERROR(tensor_contract): Uncontracted modes in A and C incompatible",-1)
+           endif
+           k=k+1
+        else
+           tcm(i0) = -i2
+        endif
+     enddo
+     do i = 1, B%mode
+        i0 = i0 + 1
+        contraction_mode=.false.
+        do j=1,nmodes2c
+           !           contraction_mode = contraction_mode.or.(m2cB(j) == i)
+           if(m2cB(j) == i) then
+              contraction_mode = .true.
+              i2=j
+              exit
+           endif
+        enddo
+        if(.not.contraction_mode) then
+           i1 = i1 + 1
+           tcm(i0) = i1
+           if(B%dims(i) /= C%dims(rorder(k))) then
+              call tensor_status_quit("ERROR(tensor_contract): Uncontracted modes in B and C incompatible",-1)
+           endif
+           k=k+1
+        else
+           tcm(i0) = -i2
+        endif
+     enddo
+
+     if(k-1/=C%mode) then
+        call tensor_status_quit("ERROR(tensor_contract): this should have resulted in a seg fault earlier",-1)
+     endif
+
+#ifdef VAR_MPI
+     select type(A)
+     class is (DenseTensor)
+     type is(TiledDistributedTensor)
+     class default
+        call tensor_status_quit("ERROR(tensor_contract): Not implemented for type of A",-1)
+     end select
+     select type(B)
+     class is (DenseTensor)
+     type is(TiledDistributedTensor)
+     class default
+        call tensor_status_quit("ERROR(tensor_contract): Not implemented for type of B",-1)
+     end select
+     select type(C)
+     class is (DenseTensor)
+     type is(TiledDistributedTensor)
+     class default
+        call tensor_status_quit("ERROR(tensor_contract): Not implemented for type of C",-1)
+     end select
+      
+     select type(C)
+     type is(TiledDistributedTensor)
+        select type(A)
+        class is (DenseTensor)
+           select type(B)
+           class is (DenseTensor)
+              !call tensor_contract_dense_simple(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,o,&
+              !   &mem=mem,wrk=wrk,iwrk=iwrk)
+              print *,"needs to be implemented"
+           type is(TiledDistributedTensor)
+              do i=1,A%mode-nmodes2c
+                 sw_order(nmodes2c+i-1) = o(i)
+              enddo
+              do i=1,B%mode-nmodes2c
+                 sw_order(i) = o(nmodes2c+i-1)
+              enddo
+              call tensor_contract_class_sweet(pre1,B,A,m2cB,m2cA,nmodes2c,pre2,C,&
+                    &order=sw_order,mem=mem,wrk=wrk,iwrk=iwrk,force_sync=force_sync)
+           end select
+        type is(TiledDistributedTensor)
+           call lspdm_tensor_contract_class(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,o,&
+              & mem=mem,wrk=wrk,iwrk=iwrk,force_sync=force_sync)
+        end select
+     class default
+        call tensor_status_quit("ERROR(tensor_contract): Not implemented for type of C",-1)
+     end select
+#endif
+
+  end subroutine tensor_contract_class_sweet
+
+  !> \brief simple general tensor conraction of the type C = pre1 * A * B + pre2 * C
+  !> \author Patrick Ettenhuber, Dmitry I. Lyakh (MPI-3 DIL backend)
+  subroutine tensor_contract_normal(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,order,mem,wrk,iwrk,force_sync)
      implicit none
      real(tensor_dp), intent(in):: pre1,pre2                  !prefactors
      type(tensor), intent(in):: A,B                       !left and right tensors
@@ -1524,7 +2212,9 @@ contains
            case(TT_DENSE,TT_REPLICATED)
               call tensor_contract_dense_simple(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,order,&
                  &mem=mem,wrk=wrk,iwrk=iwrk)
+#ifdef VAR_MPI
               if(C%itype==TT_REPLICATED)call tensor_sync_replicated(C)
+#endif
            case default
               call tensor_status_quit("ERROR(tensor_contract_simple): C%itype not implemented",-1)
            end select
@@ -1538,18 +2228,22 @@ contains
         case(TT_DENSE,TT_REPLICATED)
 
            select case(C%itype)
+#ifdef VAR_MPI
            case(TT_TILED_DIST)
               call lspdm_tensor_contract_simple(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,order,&
                  & mem=mem,wrk=wrk,iwrk=iwrk,force_sync=force_sync)
+#endif
            case default
               call tensor_status_quit("error(tensor_contract_simple): c%itype not implemented",-1)
            end select
 
         case(TT_TILED_DIST)
            select case(C%itype)
+#ifdef VAR_MPI
            case(TT_TILED_DIST)
               call lspdm_tensor_contract_simple(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,order,&
                  & mem=mem,wrk=wrk,iwrk=iwrk,force_sync=force_sync)
+#endif
            case default
               call tensor_status_quit("error(tensor_contract_simple): c%itype not implemented",-1)
            end select
@@ -1607,7 +2301,7 @@ contains
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
 #endif
-  end subroutine tensor_contract
+  end subroutine tensor_contract_normal
 
   subroutine tensor_contract_dense_simple(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,order,mem,wrk,iwrk)
      implicit none
@@ -1835,7 +2529,172 @@ contains
   !> \brief array dotprduct, the arrays may have different distributions
   !> \author Patrick Ettenhuber
   !> \date some time at the end 2012
-  function tensor_ddot(arr1,arr2,opt_par) result(res)
+  function tensor_dot_new(T1,T2,opt_par,order) result(res)
+    implicit none
+    !> the two arrays to calculate the dotproduct from
+    type(tensor_new), intent(in)  :: T1, T2
+    !> optional integer specifying on which node the result should be stored
+    integer, optional, intent(in) :: opt_par
+    !> optional, T1 -[order]-> T2
+    integer, optional, intent(in) :: order(:)
+    real(tensor_dp) :: res
+    class(BasicTensor), pointer   :: A, B
+
+    A => T1%p
+    B => T2%p
+    
+    select type(A)
+    class is (SweetTensor)
+       select type(B)
+       class is (SweetTensor)
+          res = SweetTensor_dot( A, B, opt_par=opt_par, order = order)
+       end select
+    end select
+
+  end function tensor_dot_new
+
+  function SweetTensor_dot(T1,T2,opt_par,order) result(res)
+    implicit none
+    !> the two arrays to calculate the dotproduct from
+    class(SweetTensor), intent(in) :: T1
+    class(SweetTensor), intent(in) :: T2
+    !> optional integer specifying on which node the result should be stored
+    integer, optional, intent(in)  :: opt_par
+    !> optional, T1 -[order]-> T2
+    integer, optional, intent(in)  :: order(T1%mode)
+    real(tensor_dp) :: res
+    real(tensor_dp), pointer :: w(:)
+    integer :: dest, i
+    integer :: o(T1%mode), ro(T1%mode)
+    logical :: simple
+    integer(kind=tensor_long_int) :: itest
+    real(tensor_dp), external :: ddot
+
+    if(present(order))then
+       o = order
+    else
+       do i =1, T1%mode
+          o(i) = i
+       enddo
+    endif
+
+    if(T1%mode/=T2%mode)then
+       call tensor_status_quit("ERROR(SweetTensor_ddot):operation not defined for arrays with&
+          & different mode",lspdm_stdout)
+    endif
+    
+
+    if(T1%nelms/=T2%nelms)then
+       call tensor_status_quit("ERROR(BasicTensor_ddot):operation not defined for arrays with&
+          & different nelms",lspdm_stdout)
+    endif
+
+
+    do i =1, T1%mode
+       if(T1%dims(o(i)) /= T2%dims(i)) call tensor_status_quit("ERROR(BasicTensor_ddot): wrong order",lspdm_stdout)
+    enddo
+
+
+    ! Calculate the dot product
+    select type(T1)
+    class is (DenseTensor)
+
+       select type(T2)
+       class is (DenseTensor)
+
+          simple = .true.
+          do i =1,T1%mode
+             if(o(i) /= i) simple = .false.
+          end do
+
+          if( simple )then
+
+             res = ddot(int(T1%nelms),T1%p,1,T2%p,1)
+
+          else
+
+             !TODO: Lower the memory requirements 
+
+             itest = T1%nelms
+
+             if(gm_buf%init)then
+                call lspdm_reinit_global_buffer(itest)
+                w => gm_buf%buf
+             else
+                call tensor_alloc_mem(w,itest)
+             endif
+
+             call array_reorder(1.0E0_tensor_dp,T1%p,T1%dims,order,0.0E0_tensor_dp,w)
+
+             res = ddot(int(T1%nelms),w,1,T2%p,1)
+                
+             if(.not.gm_buf%init)then
+                call tensor_free_mem(w)
+             endif
+
+          endif
+
+#ifdef VAR_MPI
+       type is(TiledDistributedTensor)
+
+          dest = -1
+          if(T2%mpi%access_type==AT_MASTER_ACCESS)dest=0
+          if(present(opt_par))dest=opt_par
+
+          do i =1, T1%mode
+             ro(o(i)) = i
+          enddo
+
+       
+          res = PDMTensor_dot_par( T2, T1, dest, ro )
+#endif
+
+       class default
+
+          call tensor_status_quit("ERROR(BasicTensor_ddot):operation not yet implemented",lspdm_stdout)
+
+       end select
+
+#ifdef VAR_MPI
+    type is(TiledDistributedTensor)
+
+       select type(T2)
+       class is (DenseTensor)
+
+          dest = -1
+          if(T1%mpi%access_type==AT_MASTER_ACCESS)dest=0
+          if(present(opt_par))dest=opt_par
+
+          res = PDMTensor_dot_par( T1, T2, dest, o)
+
+       type is(TiledDistributedTensor)
+
+          dest = -1
+          if(T1%mpi%access_type==AT_MASTER_ACCESS)dest=0
+          if(present(opt_par))dest=opt_par
+
+          res = PDMTensor_dot_par( T1,T2,dest, o)
+
+       class default
+
+          call tensor_status_quit("ERROR(BasicTensor_ddot):operation not yet implemented",lspdm_stdout)
+
+       end select
+
+#endif
+    class default
+
+        call tensor_status_quit("ERROR(BasicTensor_ddot):operation not yet implemented",lspdm_stdout)
+
+    end select
+
+  end function SweetTensor_dot
+
+
+  !> \brief array dotprduct, the arrays may have different distributions
+  !> \author Patrick Ettenhuber
+  !> \date some time at the end 2012
+  function tensor_ddot_old(arr1,arr2,opt_par) result(res)
     implicit none
     !> the two arrays to calculate the dotproduct from
     type(tensor),intent(in) :: arr1,arr2
@@ -1846,7 +2705,7 @@ contains
     real(tensor_dp), external :: ddot
     
     if(arr1%nelms/=arr2%nelms)then
-      call tensor_status_quit("ERROR(tensor_ddot):operation not defined for arrays with&
+      call tensor_status_quit("ERROR(tensor_ddot_old):operation not defined for arrays with&
       & different nelms",lspdm_stdout)
     endif
 
@@ -1861,24 +2720,26 @@ contains
       case(TT_DENSE)
         res=ddot(int(arr1%nelms),arr1%elm1,1,arr2%elm1,1)
       case default
-        call tensor_status_quit("ERROR(tensor_ddot):operation not yet&
+        call tensor_status_quit("ERROR(tensor_ddot_old):operation not yet&
         & implemented",lspdm_stdout)
       end select
             
     case(TT_TILED_DIST)
       select case(arr2%itype)
+#ifdef VAR_MPI
       case(TT_TILED_DIST)
         res=tensor_ddot_par(arr1,arr2,dest)
+#endif
       case default
-        call tensor_status_quit("ERROR(tensor_ddot):operation not yet&
+        call tensor_status_quit("ERROR(tensor_ddot_old):operation not yet&
         & implemented",lspdm_stdout)
       end select
     case default
-      call tensor_status_quit("ERROR(tensor_ddot):operation not yet&
+      call tensor_status_quit("ERROR(tensor_ddot_old):operation not yet&
       & implemented",lspdm_stdout)
     end select
 
-  end function tensor_ddot
+  end function tensor_ddot_old
 
   !> \brief Extract EOS indices from array for both occupied and virtual partitioning schemes:
   !> 1. tensor_occEOS: The occupied orbitals not assigned to the central atom are removed while
@@ -2366,7 +3227,7 @@ contains
 
   !> \brief Reorder indices with additional memory allocation
   !> \author Patrick Ettenhuber
-  subroutine tensor_reorder(arr,order)
+  subroutine tensor_reorder_old(arr,order)
 
      implicit none
      type(tensor), intent(inout) :: arr
@@ -2400,30 +3261,13 @@ contains
         call deassoc_ptr_arr(arr)
 
         call tensor_alloc_mem( new_data,nelms,bg=bg )
-
-        select case(arr%mode)
-        case(2)
-           call array_reorder_2d(1.0E0_tensor_dp,arr%elm1,arr%dims(1),arr%dims(2),&
-              & order,0.0E0_tensor_dp,new_data)
-        case(3)
-           call array_reorder_3d(1.0E0_tensor_dp,arr%elm1,arr%dims(1),arr%dims(2),&
-              &arr%dims(3),order,0.0E0_tensor_dp,new_data)
-        case(4)
-           call array_reorder_4d(1.0E0_tensor_dp,arr%elm1,arr%dims(1),arr%dims(2),&
-              &arr%dims(3),arr%dims(4),order,0.0E0_tensor_dp,new_data)
-        case default
-           call tensor_status_quit("ERROR(tensor_reorder) no default for arbitrary modes",-1)
-        end select
+        call array_reorder(1.0E0_tensor_dp,arr%elm1,arr%dims,order,0.0E0_tensor_dp,new_data)
 
         arr%dims=new_dims
 
-!#ifdef VAR_WORKAROUND_CRAY_MEM_ISSUE_LARGE_ASSIGN
-!        call assign_in_subblocks(arr%elm1,'=',new_data,nelms)
-!#else
-        !$OMP WORKSHARE
+        !$omp workshare
         arr%elm1 = new_data
-        !$OMP END WORKSHARE
-!#endif
+        !$omp end workshare
 
         call tensor_free_mem(new_data,bg=bg)
 
@@ -2434,7 +3278,84 @@ contains
      endif
 
 
-  end subroutine tensor_reorder
+  end subroutine tensor_reorder_old
+
+  subroutine tensor_reorder_new(arr,order)
+
+     implicit none
+     type(tensor_new), intent(inout) :: arr
+     integer,  intent(in) :: order(:)
+     class(BasicTensor), pointer :: T
+
+
+     T => arr%p
+
+
+     select type(T)
+     class is (SweetTensor)
+        call tensor_reorder_new_p(T,order)
+     end select
+
+  end subroutine tensor_reorder_new
+  subroutine tensor_reorder_new_p(arr,order)
+
+     implicit none
+     class(SweetTensor), intent(inout) :: arr
+     integer, dimension(arr%mode), intent(in) :: order
+     integer, dimension(arr%mode) :: new_dims,order1,order2
+     real(tensor_dp), pointer :: new_data(:)
+     integer :: a,b,c,d
+     integer :: dim1,dim2,dim3,dim4
+     integer :: i,j
+     integer :: aa,bb,cc,dd
+     integer :: order_type,m,n
+     real(tensor_dp) :: tcpu1,twall1,tcpu2,twall2
+     integer(kind=tensor_long_int) :: nelms
+     logical :: bg
+
+
+     print*,"!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!"
+     print*,"THIS FUNCTION IS DEPRECATED AND SHOULD NOT BE USED ANYMORE: tensor_reorder"
+
+
+     nelms = arr%nelms
+     do i=1,arr%mode
+        new_dims(i) = arr%dims(order(i))
+     end do
+     bg=(tensor_bg_init().and.nelms<=tensor_bg_free())
+
+     select type(arr)
+     class is (DenseTensor)
+
+        ! Allocate space for reordered data
+
+        call tensor_alloc_mem( new_data,nelms,bg=bg )
+        call array_reorder(1.0E0_tensor_dp,arr%p,arr%dims,order,0.0E0_tensor_dp,new_data)
+
+        arr%dims=new_dims
+
+        !$omp workshare
+        arr%p = new_data
+        !$omp end workshare
+
+        call tensor_free_mem(new_data,bg=bg)
+
+
+
+     class default
+        call tensor_status_quit("ERROR(tensor_reorder) only implemented for dense arrs yet",-1)
+     end select
+     select type(arr)
+     type is (DenseTensor2D)
+        arr%elm(1:arr%dims(1),1:arr%dims(2)) => arr%p
+     type is (DenseTensor3D)
+        arr%elm(1:arr%dims(1),1:arr%dims(2),1:arr%dims(3)) => arr%p
+     type is (DenseTensor4D)
+        arr%elm(1:arr%dims(1),1:arr%dims(2),1:arr%dims(3),1:arr%dims(4)) => arr%p
+     end select
+
+
+  end subroutine tensor_reorder_new_p
 
 
   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -2723,7 +3644,7 @@ contains
   !> \author Patrick Ettenhuber
   !> \date September 2012
   !> \brief MAIN ARRAY INITIALIZATION ROUTINE
-  subroutine  tensor_init(arr,dims,nmodes,tensor_type,pdm,tdims,fo,bg)
+  subroutine  tensor_init_normal(arr,dims,nmodes,tensor_type,pdm,tdims,fo,bg)
     implicit none
     !> output array
     type(tensor),intent(inout) :: arr
@@ -2776,10 +3697,12 @@ contains
       case(TT_DENSE)
         call tensor_init_standard(arr,dims,nmodes,pdmtype,bg_int)
         arr%atype = 'LDAR'
+#ifdef VAR_MPI
       case(TT_REPLICATED)
         call tensor_init_replicated(arr,dims,nmodes,pdmtype,bg_int)
         arr%atype = 'REAR'
         CreatedPDMArrays = CreatedPDMArrays+1
+#endif
       case(TT_TILED)
         call tensor_init_tiled(arr,dims,nmodes,'TIAR',it,pdmtype,bg_int,tdims=tdims,force_offset=fo)
       case(TT_TILED_DIST)
@@ -2794,7 +3717,60 @@ contains
     call time_start_phase(PHASE_WORK, ttot = time_init )
     tensor_time_init = tensor_time_init + time_init
 #endif
-  end subroutine tensor_init
+  end subroutine tensor_init_normal
+
+  !> \author Patrick Ettenhuber
+  !> \date September 2015
+  !> \brief initialization for dense tensors
+  subroutine  tensor_init_from_tensor(self,template,bg)
+    implicit none
+    !> output  tensor
+    class(tensor_new) :: self
+    class(tensor_new), intent(in) :: template
+    !> nmodes=order of the array, dims=dimensions in each mode
+    logical, intent(in), optional :: bg 
+
+    call tensor_init_from_tensor_p(self,template%p,bg=bg)
+
+  end subroutine  tensor_init_from_tensor
+  subroutine  tensor_init_from_tensor_p(self,template,bg)
+    implicit none
+    !> output  tensor
+    class(tensor_new) :: self
+    class(BasicTensor), pointer, intent(in) :: template
+    !> nmodes=order of the array, dims=dimensions in each mode
+    logical, intent(in), optional :: bg 
+    class(BasicTensor), pointer :: S
+
+
+    select type(template)
+    class is (DenseTensor)
+       call tensor_init_dense(self%p,template%dims,template%mode,bg=bg)
+    type is (TiledTensor)
+       call tensor_init_tiled_type_p(self%p,template%dims,template%mode,bg=bg)
+#ifdef VAR_MPI
+    type is (TiledDistributedTensor)
+       if(template%mpi%access_type == AT_ALL_ACCESS )then
+          call tensor_ainit_tiled_distributed_type_p(self%p,template%dims,template%mode,AT_ALL_ACCESS,tdim=template%tdim,bg=bg)
+       else
+          call tensor_minit_tiled_distributed_type_p(self%p,template%dims,template%mode,tdim=template%tdim,bg=bg)
+       endif
+#endif
+    class default
+       call tensor_status_quit("ERROR(tensor_init_from_tensor_p): template type not implemented",38848)
+    end select
+
+    S => self%p
+
+    select type(template)
+    class is (SweetTensor)
+    select type(S)
+    class is (SweetTensor)
+       call SweetTensor_cp_data(template,S)
+    end select
+    end select
+
+  end subroutine  tensor_init_from_tensor_p
 
 
   !> \author Patrick Ettenhuber
@@ -2934,7 +3910,9 @@ contains
     case('LDAR')
       call tensor_free_standard(arr)
     case('TDAR','REAR','TDPD','REPD','RTAR')
+#ifdef VAR_MPI
       call tensor_free_pdm(arr)
+#endif
       DestroyedPDMArrays = DestroyedPDMArrays + 1
     case('TIAR')
         call tensor_status_quit("ERROR(tensor_free): local tiled not maintained",-1)
@@ -3020,6 +3998,7 @@ contains
     integer,intent(in),optional:: order(arr%mode)
     logical, intent(in),optional :: bg
     logical :: pdm, bg_int
+#ifdef VAR_MPI
     pdm=.false.
     bg_int = .false.
     if(present(bg)) bg_int = bg
@@ -3036,6 +4015,7 @@ contains
       if(present(order))call cp_tileddata2fort(arr,arr%elm1,arr%nelms,pdm,order)
       if(change)arr%itype=TT_DENSE
     endif
+#endif
   end subroutine tensor_cp_tiled2dense
 
   !> \brief copy the dense part of an array to its tiled distributed part and
@@ -3147,8 +4127,6 @@ contains
     integer(kind=8),intent(in),optional,target:: iwrk
     call tensor_convert_fort2arr(fortarr,arr,arr%nelms,order=order,wrk=wrk,iwrk=iwrk)
   end subroutine tensor_convert_fort2tensor_wrapper4
-
-
   !> \brief put data of a fortan array into an arbitrary array
   !> \author Patrick Ettenhuber
   !> \date late 2012
@@ -3190,11 +4168,7 @@ contains
     select case(arr%itype)
     case(TT_DENSE,TT_REPLICATED)
        if(simpleord)then
-!#ifdef VAR_WORKAROUND_CRAY_MEM_ISSUE_LARGE_ASSIGN
-!          call assign_in_subblocks(arr%elm1,'=',fortarr,nelms)
-!#else
           call dcopy(int(nelms),fortarr,1,arr%elm1,1)
-!#endif
        else
           select case(arr%mode)
           case(2)
@@ -3211,7 +4185,9 @@ contains
           end select
        endif
 
+#ifdef VAR_MPI
        if(arr%itype==TT_REPLICATED)call tensor_sync_replicated(arr)
+#endif
 
     case(TT_TILED)
 
@@ -3228,13 +4204,206 @@ contains
              call tile_from_fort(1.0E0_tensor_dp,fortarr,fullfortdims,mo,0.0E0_tensor_dp,t,gt,td,o)
           enddo
        else
+#ifdef VAR_MPI
           call tensor_scatter(1.0E0_tensor_dp,fortarr,0.0E0_tensor_dp,arr,nelms,oo=o,wrk=wrk,iwrk=iwrk)
+#endif
        endif
 
     case default
        call tensor_status_quit("ERROR(tensor_convert_fort2arr) the array type is not implemented",-1)
     end select
  end subroutine tensor_convert_fort2arr
+
+  !\brief all the following wrappers are necessary to use the conversion routine
+  !in an interface for different shapes of the fortran Tay  
+  subroutine tensor_new_conv_tensor2fort_wrapper1(T,fort,order,buf)
+    implicit none
+    type(tensor_new), intent(inout) :: T
+    real(tensor_dp), intent(inout) :: fort(:)
+    integer, intent(in), optional :: order(:)
+    type(buffer_spec), intent(inout), optional :: buf
+    class(BasicTensor), pointer :: p
+    p=>T%p
+    select type(p)
+    class is (SweetTensor)
+       call tensor_new_conv_tensor2fort(p,fort,p%nelms,order=order,buf=buf)
+    end select
+  end subroutine tensor_new_conv_tensor2fort_wrapper1
+  subroutine tensor_new_conv_tensor2fort_wrapper2(T,fort,order,buf)
+    implicit none
+    type(tensor_new), intent(inout) :: T
+    real(tensor_dp), intent(inout) :: fort(:,:)
+    integer, intent(in), optional :: order(:)
+    type(buffer_spec), intent(inout), optional :: buf
+    class(BasicTensor), pointer :: p
+    p=>T%p
+    select type(p)
+    class is (SweetTensor)
+       call tensor_new_conv_tensor2fort(p,fort,p%nelms,order=order,buf=buf)
+    end select
+  end subroutine tensor_new_conv_tensor2fort_wrapper2
+  subroutine tensor_new_conv_tensor2fort_wrapper3(T,fort,order,buf)
+    implicit none
+    type(tensor_new), intent(inout) :: T
+    real(tensor_dp), intent(inout) :: fort(:,:,:)
+    integer, intent(in), optional :: order(:)
+    type(buffer_spec), intent(inout), optional :: buf
+    class(BasicTensor), pointer :: p
+    p=>T%p
+    select type(p)
+    class is (SweetTensor)
+       call tensor_new_conv_tensor2fort(p,fort,p%nelms,order=order,buf=buf)
+    end select
+  end subroutine tensor_new_conv_tensor2fort_wrapper3
+  subroutine tensor_new_conv_tensor2fort_wrapper4(T,fort,order,buf)
+    implicit none
+    type(tensor_new), intent(inout) :: T
+    real(tensor_dp), intent(inout) :: fort(:,:,:,:)
+    integer, intent(in), optional :: order(:)
+    type(buffer_spec), intent(inout), optional :: buf
+    class(BasicTensor), pointer :: p
+    p=>T%p
+    select type(p)
+    class is (SweetTensor)
+       call tensor_new_conv_tensor2fort(p,fort,p%nelms,order=order,buf=buf)
+    end select
+  end subroutine tensor_new_conv_tensor2fort_wrapper4
+
+  !\brief all the following wrappers are necessary to use the conversion routine
+  !in an interface for different shapes of the fortran Tay  
+  subroutine tensor_new_conv_fort2tensor_wrapper1(fortA,T,order,buf)
+    implicit none
+    type(tensor_new), intent(inout) :: T
+    real(tensor_dp), intent(in) :: fortA(*)
+    integer, intent(in),optional :: order(:)
+    type(buffer_spec), intent(inout), optional :: buf
+    class(BasicTensor), pointer :: p
+    p=>T%p
+    select type(p)
+    class is (SweetTensor)
+       call tensor_new_conv_fort2T(fortA,p,p%nelms,order=order,buf=buf)
+    end select
+  end subroutine tensor_new_conv_fort2tensor_wrapper1
+  subroutine tensor_new_conv_fort2tensor_wrapper2(fortA,T,order,buf)
+    implicit none
+    real(tensor_dp), intent(in) :: fortA(:,:)
+    type(tensor_new), intent(inout) :: T
+    type(buffer_spec), intent(inout), optional :: buf
+    integer, intent(in),optional :: order(:)
+    class(BasicTensor), pointer :: p
+    p=>T%p
+    select type(p)
+    class is (SweetTensor)
+       call tensor_new_conv_fort2T(fortA,p,p%nelms,order=order,buf=buf)
+    end select
+  end subroutine tensor_new_conv_fort2tensor_wrapper2
+  subroutine tensor_new_conv_fort2tensor_wrapper3(fortA,T,order,buf)
+    implicit none
+    real(tensor_dp), intent(in) :: fortA(:,:,:)
+    type(tensor_new), intent(inout) :: T
+    integer, intent(in),optional :: order(:)
+    type(buffer_spec), intent(inout), optional :: buf
+    class(BasicTensor), pointer :: p
+    p=>T%p
+    select type(p)
+    class is (SweetTensor)
+       call tensor_new_conv_fort2T(fortA,p,p%nelms,order=order,buf=buf)
+    end select
+  end subroutine tensor_new_conv_fort2tensor_wrapper3
+  subroutine tensor_new_conv_fort2tensor_wrapper4(fortA,T,order,buf)
+    implicit none
+    real(tensor_dp), intent(in) :: fortA(:,:,:,:)
+    type(tensor_new), intent(inout) :: T
+    integer, intent(in),optional :: order(:)
+    type(buffer_spec), intent(inout), optional :: buf
+    class(BasicTensor), pointer :: p
+    p=>T%p
+    select type(p)
+    class is (SweetTensor)
+       call tensor_new_conv_fort2T(fortA,p,p%nelms,order=order,buf=buf)
+    end select
+  end subroutine tensor_new_conv_fort2tensor_wrapper4
+
+  !> \brief put data of a fortan array into an arbitrary array
+  !> \author Patrick Ettenhuber
+  !> \date late 2012
+  subroutine tensor_new_conv_fort2T(fortA,T,nelms,order,buf)
+    implicit none
+    !> number of elements to copy from the fortan Tay to the Tay
+    integer(kind=8), intent(in) :: nelms
+    !> the fortran Tay with the data
+    real(tensor_dp), intent(in) :: fortA(nelms)
+    !> the Tensor which should contain the data after the operation
+    class(SweetTensor), intent(inout) :: T
+    !> if the Tay should have a different ordering than the fortran Tay,
+    ! this can be specified with order
+    integer, intent(in),optional :: order(T%mode)
+    type(buffer_spec), intent(inout), optional :: buf
+    real(tensor_dp) :: tilemem,MemFree
+    integer :: i,o(T%mode),fullfortdims(T%mode), gt, td(T%mode), mo
+    real(tensor_dp), pointer :: tt(:)
+    logical :: simpleord
+
+    simpleord = .true.
+
+    do  i=1,T%mode
+       o(i)=i
+    enddo
+    if(present(order))o=order
+    do  i=1,T%mode
+       fullfortdims(o(i))=T%dims(i)
+    enddo
+
+    do  i=1,T%mode
+       simpleord = simpleord.and.(o(i)==i)
+    enddo
+
+    if(nelms/=T%nelms)call tensor_status_quit("ERROR(tensor_new_conv_fort2T): dimensions are not the same",-1)
+
+    select type(T)
+    class is (DenseTensor)
+       if(simpleord)then
+          call dcopy(int(nelms),fortA,1,T%p,1)
+       else
+          call array_reorder(1.0E0_tensor_dp,fortA,fullfortdims,o,0.0E0_tensor_dp,T%p)
+       endif
+
+
+    type is (TiledTensor)
+
+       !call cp_data2tiled_lowmem(T,fortA,T%dims,int(T%mode))
+       call tensor_status_quit("ERROR(tensor_new_conv_fort2T): type not implemented",-1)
+
+#ifdef VAR_MPI
+    type is(TiledDistributedTensor)
+
+       if(T%mpi%access_type==AT_ALL_ACCESS)then
+          do i=1,T%nlti
+             tt => T%ti(i)%t
+             gt = int(T%ti(i)%gt)
+             td = int(T%tdim)
+             mo = int(T%mode)
+             call tile_from_fort(1.0E0_tensor_dp,fortA,fullfortdims,mo,0.0E0_tensor_dp,tt,gt,td,o)
+          enddo
+       else
+          !call tensor_scatter(1.0E0_tensor_dp,fortA,0.0E0_tensor_dp,T,nelms,order=o,buf=buf)
+          call TiledDistributedTensor_scatter(1.0E0_tensor_dp,fortA,0.0E0_tensor_dp,T,nelms,order=o,buf=buf)
+       endif
+
+#endif
+    class default
+       call tensor_status_quit("ERROR(tensor_new_conv_fort2T) the Tay type is not implemented",-1)
+    end select
+
+
+#ifdef VAR_MPI
+    select type(T)
+    type is (DenseReplicatedTensor)
+       call DenseReplicatedTensor_sync(T)
+    end select
+#endif
+
+ end subroutine tensor_new_conv_fort2T
 
  !> \brief change the init type for a fortan array
  !> \author Patrick Ettenhuber
@@ -3245,15 +4414,88 @@ contains
     type(tensor),intent(inout) :: arr
     !> type to change it to
     integer,intent(in) :: totype
+#ifdef VAR_MPI
     if(arr%itype==TT_TILED_DIST.or.arr%itype==TT_REPLICATED.or. &
        & totype==TT_TILED_DIST.or.totype==TT_REPLICATED)then
        call change_access_type_td(arr,totype)
     else
        call tensor_status_quit("ERROR(change_access_type): what you want to do is not implemented",-1)
     endif
+#endif
   end subroutine change_access_type
 
   
+  !> \brief put data of an arbitrary array into a basic fortan type array
+  !> \author Patrick Ettenhuber
+  !> \date October 2015
+  subroutine tensor_new_conv_tensor2fort(T,fort,nelms,order,buf)
+    implicit none
+    !> array with the data at the beginning
+    class(SweetTensor), intent(inout) :: T
+    !> number of elements to convert, must be the same as elements in the array
+    integer(kind=8), intent(in) :: nelms
+    !> fortan array to contain the data in the end
+    real(tensor_dp), intent(inout) :: fort(nelms)
+    !> if the fortan array has a different order than the array this specifies
+    !the reordering
+    integer, intent(in), optional :: order(T%mode)
+     type(buffer_spec), intent(inout), optional :: buf
+    real(tensor_dp) :: tilemem,MemFree
+    integer :: i,o(T%mode),fullfortdims(T%mode)
+    logical :: simpleord
+
+    simpleord = .true.
+
+    do  i=1,T%mode
+      o(i)=i
+    enddo
+    if(present(order))o=order
+    do  i=1,T%mode
+      fullfortdims(o(i))=T%dims(i)
+    enddo
+
+    do  i=1,T%mode
+      simpleord = simpleord.and.(o(i)==i)
+    enddo
+
+
+    if(nelms/=T%nelms)call tensor_status_quit("ERROR(tensor_new_convert_tensor2fort):array&
+       &dimensions are not the same",lspdm_stdout)
+
+
+    select type(T)
+
+    class is (DenseTensor)
+
+       if(simpleord)then
+          call dcopy(int(nelms),T%p,1,fort,1)
+       else
+
+          select case(T%mode)
+          case(2)
+             call array_reorder_2d(1.0E0_tensor_dp,T%p,T%dims(1),T%dims(2),&
+                &o,0.0E0_tensor_dp,fort)
+          case(3)
+             call array_reorder_3d(1.0E0_tensor_dp,T%p,T%dims(1),T%dims(2),&
+                &T%dims(3),o,0.0E0_tensor_dp,fort)
+          case(4)
+             call array_reorder_4d(1.0E0_tensor_dp,T%p,T%dims(1),T%dims(2),&
+                &T%dims(3),T%dims(4),o,0.0E0_tensor_dp,fort)
+          case default
+             call tensor_status_quit("ERROR(tensor_convert_fort2T): mode not implemented",-1)
+          end select
+
+       endif
+
+    type is (TiledTensor)
+       call TiledTensor_cp_data2fort(T,fort,nelms,order=order)
+#ifdef VAR_MPI
+    type is (TiledDistributedTensor) 
+       !call tensor_gather(1.0E0_tensor_dp,T,0.0E0_tensor_dp,fort,nelms,order=order,buf=buf)
+       call TiledDistributedTensor_gather(1.0E0_tensor_dp,T,0.0E0_tensor_dp,fort,nelms,order=order,buf=buf)
+#endif
+    end select
+  end subroutine tensor_new_conv_tensor2fort
   !> \brief put data of an arbitrary array into a basic fortan type array
   !> \author Patrick Ettenhuber
   !> \date late 2012
@@ -3320,7 +4562,9 @@ contains
     case(TT_TILED)
        call cp_tileddata2fort(arr,fort,nelms,.false.,order=order)
     case(TT_TILED_DIST)
+#ifdef VAR_MPI
        call tensor_gather(1.0E0_tensor_dp,arr,0.0E0_tensor_dp,fort,nelms,oo=order,wrk=wrk,iwrk=iwrk)
+#endif
     end select
   end subroutine tensor_convert_tensor2fort
 
@@ -3330,7 +4574,7 @@ contains
   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   !!!!!   ARRAY UTILITIES !!!!!!!!! !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-  subroutine tensor_cp_data(from_arr,to_arr,order,wrk,iwrk)
+  subroutine tensor_cp_data_normal(from_arr,to_arr,order,wrk,iwrk)
     implicit none
     type(tensor),intent(inout) :: from_arr
     type(tensor),intent(inout) :: to_arr
@@ -3341,7 +4585,7 @@ contains
     real(tensor_dp) :: tilemem,MemFree
     integer :: o(from_arr%mode)
     if(from_arr%nelms/=to_arr%nelms)then
-      call tensor_status_quit("ERROR(tensor_cp_data):arrays need the same number of& 
+      call tensor_status_quit("ERROR(tensor_cp_data_normal):arrays need the same number of& 
       & elements",lspdm_stdout)
     endif
 
@@ -3359,10 +4603,13 @@ contains
        case(TT_DENSE,TT_REPLICATED)
 
           call tensor_convert(from_arr, to_arr%elm1, order = o)
+#ifdef VAR_MPI
           if(to_arr%itype == TT_REPLICATED)call tensor_sync_replicated(to_arr)
+#endif
 
        case(TT_TILED_DIST)
 
+#ifdef VAR_MPI
           if(to_arr%access_type==AT_ALL_ACCESS)then
              do i=1,to_arr%nlti
                 call tile_from_fort(1.0E0_tensor_dp,from_arr%elm1,from_arr%dims,int(to_arr%mode),&
@@ -3371,9 +4618,10 @@ contains
           else
              call tensor_scatter(1.0E0_tensor_dp,from_arr%elm1,0.0E0_tensor_dp,to_arr,from_arr%nelms,oo=o,wrk=wrk,iwrk=iwrk)
           endif
+#endif
 
        case default
-          call tensor_status_quit("ERROR(tensor_cp_data):operation not yet implemented",lspdm_stdout)
+          call tensor_status_quit("ERROR(tensor_cp_data_normal):operation not yet implemented",lspdm_stdout)
        end select
 
 
@@ -3385,49 +4633,172 @@ contains
 
           call cp_tileddata2fort(from_arr,to_arr%elm1,from_arr%nelms,.true.,order = o)
 
+#ifdef VAR_MPI
        case(TT_TILED_DIST)
 
           call tensor_cp_tiled(from_arr,to_arr,o)
+#endif
 
        case default
 
-          call tensor_status_quit("ERROR(tensor_cp_data):operation not yet  implemented",lspdm_stdout)
+          call tensor_status_quit("ERROR(tensor_cp_data_normal):operation not yet  implemented",lspdm_stdout)
 
        end select
 
 
     case default
-        call tensor_status_quit("ERROR(tensor_cp_data):operation not yet  implemented",lspdm_stdout)
+        call tensor_status_quit("ERROR(tensor_cp_data_normal):operation not yet  implemented",lspdm_stdout)
     end select
 
-  end subroutine tensor_cp_data
+  end subroutine tensor_cp_data_normal
+  subroutine tensor_cp_data_class(f_T,t_T,order,buf)
+    implicit none
+    type(tensor_new),intent(inout) :: f_T
+    type(tensor_new),intent(inout) :: t_T
+    integer, intent(in),optional :: order(:)
+    type(buffer_spec), intent(inout), optional :: buf
+    class(BasicTensor), pointer :: T1, T2
 
-  subroutine tensor_zero(zeroed)
+     T1 => f_T%p
+     T2 => t_T%p
+
+     select type(T1)
+     class is (SweetTensor)
+        select type(T2)
+        class is (SweetTensor)
+
+           call SweetTensor_cp_data(T1,T2,order=order,buf=buf)
+
+        end select
+     end select
+
+  end subroutine tensor_cp_data_class
+  subroutine SweetTensor_cp_data(f_T,t_T,order,buf)
+    implicit none
+    class(SweetTensor),intent(inout) :: f_T
+    class(SweetTensor),intent(inout) :: t_T
+    integer, intent(in),optional :: order(t_T%mode)
+     type(buffer_spec), intent(inout), optional :: buf
+    integer :: i
+    real(tensor_dp) :: tilemem,MemFree
+    integer :: o(f_T%mode),ro(f_T%mode)
+    if(f_T%nelms/=t_T%nelms)then
+      call tensor_status_quit("ERROR(SweetTensor_cp_data):arrays need the same number of& 
+      & elements",lspdm_stdout)
+    endif
+
+    if(present(order))then
+       o = order
+    else
+       do i=1,f_T%mode
+          o(i) = i
+       enddo
+    endif
+    do i = 1, f_T%mode
+       ro(o(i)) = i
+    enddo
+    
+    select type(f_T)
+    class is (DenseTensor)
+
+       select type(t_T)
+
+       class is (DenseTensor)
+
+          call array_reorder(0.0E0_tensor_dp,f_T%p,t_T%dims,o,0.0E0_tensor_dp,t_T%p)
+
+#ifdef VAR_MPI
+       type is (TiledDistributedTensor)
+
+          if(t_T%mpi%access_type==AT_ALL_ACCESS)then
+
+             do i=1,t_T%nlti
+                call tile_from_fort(1.0E0_tensor_dp,f_T%p,f_T%dims,int(t_T%mode),&
+                   &0.0E0_tensor_dp,t_T%ti(i)%t,int(t_T%ti(i)%gt),int(t_T%tdim),o)
+             enddo
+
+          else
+
+             !call tensor_scatter(1.0E0_tensor_dp,f_T%p,0.0E0_tensor_dp,t_T,f_T%nelms,order=order,buf=buf)
+             call TiledDistributedTensor_scatter(1.0E0_tensor_dp,f_T%p,0.0E0_tensor_dp,t_T,f_T%nelms,order=order,buf=buf)
+
+          endif
+
+#endif
+       class default
+          call tensor_status_quit("ERROR(SweetTensor_cp_data):operation not yet implemented",lspdm_stdout)
+       end select
+
+
+#ifdef VAR_MPI
+
+    type is (TiledDistributedTensor)
+
+       select type(t_T)
+       class is (DenseTensor)
+
+          !call cp_tileddata2fort(f_T,t_T%elm1,f_T%nelms,.true.,order = o)
+          call TiledDistributedTensor_gather(1.0E0_tensor_dp,f_T,0.0E0_tensor_dp,t_T%p,t_T%nelms,order=order,buf=buf)
+
+       type is (TiledDistributedTensor)
+
+             call PDMTensor_cp(t_T,f_T,ro)
+
+       class default
+
+          call tensor_status_quit("ERROR(SweetTensor_cp_data):operation not yet  implemented",lspdm_stdout)
+
+       end select
+
+
+#endif
+    class default
+       call tensor_status_quit("ERROR(SweetTensor_cp_data):operation not yet  implemented",lspdm_stdout)
+    end select
+
+#ifdef VAR_MPI
+    select type(t_T)
+    type is (DenseReplicatedTensor)
+       call DenseReplicatedTensor_sync(t_T)
+    end select
+#endif
+  end subroutine SweetTensor_cp_data
+
+  subroutine tensor_zero_old(zeroed)
      implicit none
      type(tensor) :: zeroed
      integer :: i
 
+      
      select case(zeroed%itype)
      case(TT_DENSE)
         zeroed%elm1=0.0E0_tensor_dp
      case(TT_REPLICATED)
         zeroed%elm1=0.0E0_tensor_dp
+#ifdef VAR_MPI
         call tensor_sync_replicated(zeroed)
+#endif
      case(TT_TILED)
         if (zeroed%atype=='RTAR') then
+#ifdef VAR_MPI
            call tensor_zero_tiled_dist(zeroed)
+#endif
         else
            do i=1,zeroed%ntiles
               zeroed%ti(i)%t=0.0E0_tensor_dp
            enddo
         end if
      case(TT_TILED_DIST,TT_TILED_REPL)
+#ifdef VAR_MPI
         call tensor_zero_tiled_dist(zeroed)
+#endif
      case default
         call tensor_status_quit("ERROR(tensor_zero):not yet implemented",-1)
      end select
 
-  end subroutine tensor_zero
+  end subroutine tensor_zero_old
+
+
 
   subroutine tensor_random(zeroed)
      implicit none
@@ -3441,24 +4812,30 @@ contains
      case(TT_REPLICATED)
         call random_seed()
         call random_number(zeroed%elm1)
+#ifdef VAR_MPI
         call tensor_sync_replicated(zeroed)
+#endif
      case(TT_TILED)
         if (zeroed%atype=='RTAR') then
+#ifdef VAR_MPI
            call tensor_rand_tiled_dist(zeroed)
+#endif
         else
            call random_seed()
            do i=1,zeroed%ntiles
               call random_number(zeroed%ti(i)%t)
-              
            enddo
         end if
      case(TT_TILED_DIST,TT_TILED_REPL)
+#ifdef VAR_MPI
         call tensor_rand_tiled_dist(zeroed)
+#endif
      case default
         call tensor_status_quit("ERROR(tensor_rand):not yet implemented",-1)
      end select
 
   end subroutine tensor_random
+
 
   subroutine tensor_print_tile_norm(arr,globtinr,nrm,returnsquared)
     implicit none
@@ -3487,8 +4864,10 @@ contains
           norm=norm + arr%ti(globtinr)%t(j) * arr%ti(globtinr)%t(j)
         enddo
         on = 1
+#ifdef VAR_MPI
       case(TT_TILED_DIST)
         call tensor_tiled_pdm_print_ti_nrm(arr,globtinr,on,norm)
+#endif
     end select
     if(.not.squareback)norm=sqrt(norm)
     if(present(nrm))nrm=norm
@@ -3515,7 +4894,9 @@ contains
           norm=norm+arr%elm1(i)*arr%elm1(i)
         enddo
       case(TT_REPLICATED)
+#ifdef VAR_MPI
         norm = tensor_print_norm_repl(arr)
+#endif
       case(TT_TILED)
         do i=1,arr%nlti
           do j=1,arr%ti(i)%e
@@ -3529,7 +4910,9 @@ contains
           enddo
         enddo
       case(TT_TILED_DIST)
+#ifdef VAR_MPI
         norm=tensor_tiled_pdm_get_nrm2(arr)
+#endif
     end select
     if(.not.squareback)norm = sqrt(norm)
     if(.not.squareback.and..not.present(nrm))print *,"NORM:",norm
@@ -3560,7 +4943,9 @@ contains
           norm=norm+arr%elm1(i)*arr%elm1(i)
        enddo
     case(TT_REPLICATED)
+#ifdef VAR_MPI
        norm = tensor_print_norm_repl(arr)
+#endif
     case(TT_TILED)
        do i=1,arr%nlti
           do j=1,arr%ti(i)%e
@@ -3568,7 +4953,9 @@ contains
           enddo
        enddo
     case(TT_TILED_DIST,TT_TILED_REPL)
+#ifdef VAR_MPI
        norm=tensor_tiled_pdm_get_nrm2(arr)
+#endif
     end select
 
     if(.not.squareback)norm = sqrt(norm)
@@ -3607,6 +4994,7 @@ contains
       red_info = 0
       narr     = 0
     endif
+#ifdef VAR_MPI
     if(alln)then
       if(present(allaccess).and.red)call print_mem_per_node(output,allaccess,red_info,narr)
       if(.not.present(allaccess).and.red)call print_mem_per_node(output,.false.,red_info,narr)
@@ -3615,6 +5003,7 @@ contains
     else
       call tensor_print_memory_currents(output)
     endif
+#endif
 
     if(red)then
        !set test status
@@ -3780,8 +5169,15 @@ contains
   end subroutine print_norm_fort_customprint
 
 
+  subroutine tensor_scale_new(T,sc)
+    implicit none
+    type(tensor_new) :: T
+    real(tensor_dp)  :: sc
+    
+    call BasicTensor_scale(T%p,sc)
+  end subroutine tensor_scale_new
 
-  subroutine tensor_scale(arr,sc)
+  subroutine tensor_scale_old(arr,sc)
     implicit none
     type(tensor) :: arr
     real(tensor_dp) :: sc
@@ -3791,13 +5187,18 @@ contains
       call dscal(int(arr%nelms),sc,arr%elm1,1)
     case(TT_REPLICATED)
       call dscal(int(arr%nelms),sc,arr%elm1,1)
+#ifdef VAR_MPI
       call tensor_sync_replicated(arr)
+#endif
     case(TT_TILED_DIST)
+#ifdef VAR_MPI
       call tensor_scale_td(arr,sc)
+#endif
     case default
       call tensor_status_quit("ERROR(tensor_scale):not yet implemented",lspdm_stdout)
     end select
-  end subroutine tensor_scale
+  end subroutine tensor_scale_old
+
   subroutine get_symm_tensor_segmenting_simple(nnodes,a,b,a_seg,b_seg,mem_p_tile,seg_scheme)
      implicit none
      integer, intent(in)  :: a,b,nnodes,seg_scheme
@@ -3976,6 +5377,36 @@ contains
      !endif
 
   end subroutine get_symm_tensor_segmenting_simple
+
+
+  !subroutine  tensor_set_data(self,dat,order)
+  !   implicit none
+  !   !> the tensor to free
+  !   class(tensor_new) :: self
+  !   real(tensor_dp), intent(in) :: idx(size(self%p%p))
+  !   integer, optional, intent(in) :: order(:)
+  !   class(BasicTensor), pointer :: T
+  !   T => self%p
+  !   select type(T)
+  !   class is (SweetTensor)
+  !      call SweetTensor_set_data(T,dat,order=order)
+  !   end select
+  !end subroutine tensor_set_data
+  !subroutine  SweetTensor_set_data(self,dat,order)
+  !   implicit none
+  !   !> the tensor to free
+  !   class(SweetTensor) :: self
+  !   real(tensor_dp), intent(in)   :: dat(self%nelms)
+  !   integer, optional, intent(in) :: order(self%mode)
+
+  !   select type(self)
+  !   class is (SweetTensor)
+  !      call self%set_data(idx,elm, order=order)
+  !   class default
+  !      call tensor_status_quit("ERROR(SweetTensor_set_data): wrong tensor class",4884)
+  !   end select
+
+  !end subroutine SweetTensor_set_data
 
 end module tensor_interface_module
 

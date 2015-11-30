@@ -31,8 +31,6 @@ program tensor_main
 
       call get_command_argument(narg, arg)
       
-      print *,"foo what"
-
       if (len_trim(arg) /= 0)then
 
          read( arg ,'(i2)') job

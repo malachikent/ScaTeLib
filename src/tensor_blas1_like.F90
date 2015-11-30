@@ -1,0 +1,133 @@
+module tensor_blas1_like_module
+use,intrinsic :: iso_c_binding,only:c_f_pointer,c_loc
+
+use get_idx_mod
+use tensor_parameters_module
+use tensor_counters_module
+use tensor_mpi_binding_module
+use tensor_bg_buf_module
+use tensor_buffer_handling_module
+use tensor_mpi_interface_module
+use tensor_mpi_operations_module
+use tensor_type_allocator_module
+
+use tensor_basic_module
+use tensor_pdm_basic_module
+use tensor_pdm_jobs_module
+
+use tensor_DenseTensor_type_module
+use tensor_TiledTensor_type_module
+use tensor_pdm_operations_module
+
+contains
+
+#ifdef VAR_MPI
+  !> \brief calculate the dot product of two parallel distributed arrays. the
+  !arrays must have the same tiling parameters, otherwise it is not implemented
+  !> \author Patrick Ettenhuber
+  !> \date October 2015
+  function PDMTensor_dot_par(A,B,dest,o,buf) result(res)
+     implicit none
+     class(TiledDistributedTensor), intent(in) :: A
+     class(SweetTensor), intent(in)            :: B
+     integer, intent(in)                       :: dest
+     integer, intent(in)                       :: o(B%mode)
+     type(buffer_spec), intent(in), optional   :: buf
+     !internal variables
+     real(tensor_dp) :: pre1, pre2
+     integer, parameter :: JOB        = JOB_TENSOR_DDOT 
+     integer, parameter :: JOB_BDENSE = JOB_TENSOR_DDOT_BDENSE
+     !external BLAS
+     real(tensor_dp), external     :: ddot
+     include "tensor_blas1_pre.inc"
+
+        res = res + ddot(nelmsTA,wA,1,wB,1)
+
+     include "tensor_blas1_post.inc"
+
+
+     call tensor_mpi_allreduce(res,tensor_work_comm)
+
+  end function PDMTensor_dot_par
+
+  !> \brief add two tensors together
+  !> \author Patrick Ettenhuber
+  !> \date October 2015
+  subroutine PDMTensor_add_par(pre1,A,pre2,B,o,buf)
+     implicit none
+     class(TiledDistributedTensor), intent(inout) :: A
+     class(SweetTensor), intent(in)               :: B
+     integer, intent(in)                          :: o(B%mode)
+     type(buffer_spec), intent(in), optional      :: buf
+     real(tensor_dp) :: pre1, pre2
+     !internal variables
+     integer, parameter :: JOB        = JOB_ADD_PAR
+     integer, parameter :: JOB_BDENSE = JOB_ADD_PAR_BDENSE
+     include "tensor_blas1_pre.inc"
+
+        if( pre1 /= 1.0E0_tensor_dp) call dscal(nelmsTA,pre1,wA,1)
+        call daxpy(nelmsTA,pre2,wB,1,wA,1)
+
+     include "tensor_blas1_post.inc"
+
+     call tensor_mpi_barrier(tensor_work_comm)
+
+  end subroutine PDMTensor_add_par
+
+  !> \brief calculate the hadamard product of two tensors
+  !> \author Patrick Ettenhuber
+  !> \date October 2015
+  subroutine PDMTensor_hmul_par(pre1,A,B,o,buf)
+     implicit none
+     class(TiledDistributedTensor), intent(inout) :: A
+     class(SweetTensor), intent(in)               :: B
+     integer, intent(in)                          :: o(B%mode)
+     type(buffer_spec), intent(in), optional      :: buf
+     real(tensor_dp) :: pre1, pre2
+     !internal variables
+     integer, parameter :: JOB        = JOB_HMUL_PAR
+     integer, parameter :: JOB_BDENSE = JOB_HMUL_PAR_BDENSE
+     include "tensor_blas1_pre.inc"
+
+        !$omp parallel do default(none) private(i) shared(nelmsTA,wA,wB,pre1)
+        do i = 1,nelmsTA
+           wA(i) = pre1*wA(i)*wB(i)
+        enddo
+        !$omp end parallel do
+
+     include "tensor_blas1_post.inc"
+
+     call tensor_mpi_barrier(tensor_work_comm)
+
+  end subroutine PDMTensor_hmul_par
+
+  !> \brief cp data
+  !> \author Patrick Ettenhuber
+  !> \date October 2015
+  subroutine PDMTensor_cp(A,B,o,buf)
+     implicit none
+     class(TiledDistributedTensor), intent(inout) :: A
+     class(SweetTensor), intent(in)               :: B
+     integer, intent(in)                          :: o(B%mode)
+     type(buffer_spec), intent(in), optional      :: buf
+     real(tensor_dp) :: pre1, pre2
+     !internal variables
+     integer, parameter :: JOB        = JOB_CP_ARR
+     integer, parameter :: JOB_BDENSE = JOB_CP_ARR_BDENSE
+     include "tensor_blas1_pre.inc"
+
+        !$omp workshare
+        wA = wB
+        !$omp end workshare
+
+     include "tensor_blas1_post.inc"
+
+     call tensor_mpi_barrier(tensor_work_comm)
+
+  end subroutine PDMTensor_cp
+#else
+  subroutine tensor_blas1_like_module_dummy()
+     implicit none
+  end subroutine tensor_blas1_like_module_dummy
+#endif
+end module tensor_blas1_like_module
