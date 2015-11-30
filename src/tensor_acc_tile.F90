@@ -19,6 +19,7 @@ module tensor_acc_tile_module
   use tensor_DenseTensor_type_module
   use tensor_TiledTensor_type_module
 
+#ifdef VAR_MPI
   interface tensor_acc_tile
      module procedure tensor_acct44_t,&
                      &tensor_acct48_t,&
@@ -35,9 +36,11 @@ module tensor_acc_tile_module
   real(tensor_dp), save :: time_pdm_acc          = 0.0E0_tensor_dp
   integer(kind=tensor_long_int), save :: bytes_transferred_acc = 0
   integer(kind=tensor_long_int), save :: nmsg_acc = 0
+#endif
 
   contains
 
+#ifdef VAR_MPI
 
   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   !!!!!!!                 ACCUMULATE TILES
@@ -295,5 +298,10 @@ module tensor_acc_tile_module
 #endif
 #endif
   end subroutine TiledDistributedTensor_accumulate_tile_combidx
+#else
+   subroutine tensor_acc_tile_dummy_non_mpi()
+      implicit none
+   end subroutine tensor_acc_tile_dummy_non_mpi
+#endif
 
 end module tensor_acc_tile_module

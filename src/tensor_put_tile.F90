@@ -19,6 +19,7 @@ module tensor_put_tile_module
   use tensor_DenseTensor_type_module
   use tensor_TiledTensor_type_module
 
+#ifdef VAR_MPI
   interface tensor_put_tile
      module procedure tensor_putt44_t,&
                      &tensor_putt48_t,&
@@ -35,9 +36,11 @@ module tensor_put_tile_module
   real(tensor_dp), save :: time_pdm_put          = 0.0E0_tensor_dp
   integer(kind=tensor_long_int), save :: bytes_transferred_put = 0
   integer(kind=tensor_long_int), save :: nmsg_put = 0
+#endif
 
   contains
 
+#ifdef VAR_MPI
   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   !!!!!!!                   PUT TILES
   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -291,4 +294,10 @@ module tensor_put_tile_module
 #endif
 #endif
   end subroutine TiledDistributedTensor_puttile_combidx
+#else
+   subroutine tensor_put_tile_dummy_non_mpi()
+      implicit none
+   end subroutine tensor_put_tile_dummy_non_mpi
+#endif
+
 end module tensor_put_tile_module

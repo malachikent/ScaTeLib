@@ -227,7 +227,6 @@ set(COMMON_SOURCES
     ${PROJECT_SOURCE_DIR}/src/tensor_get_tile.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_put_tile.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_acc_tile.F90
-    ${PROJECT_SOURCE_DIR}/src/tensor_algebra_dil.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_bg_buf.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_buffer_handling.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_tile_type.F90
@@ -246,6 +245,10 @@ set(COMMON_SOURCES
     ${PROJECT_SOURCE_DIR}/src/tensor_DenseTensor_type.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_TiledTensor_type.F90
     )
+
+if(ENABLE_MPI)
+   set(COMMON_SOURCES ${COMMON_SOURCES} ${PROJECT_SOURCE_DIR}/src/tensor_algebra_dil.F90)
+endif()
 
 set(EXE_SOURCES
     ${PROJECT_BINARY_DIR}/manual_reordering/reorder_tester.F90

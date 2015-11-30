@@ -40,6 +40,7 @@ module tensor_TiledTensor_type_module
   end type TiledTensor
 
 
+#ifdef VAR_MPI
   ! The TiledReplicatedTensor type:
   ! -------------------------------
   ! Child to TiledTensor
@@ -69,6 +70,7 @@ module tensor_TiledTensor_type_module
      procedure :: TiledDistributedTensorInit => TiledDistributedTensor_init_all
      procedure :: free => TiledDistributedTensor_free_all
   end type TiledDistributedTensor
+#endif
 
   contains
 
@@ -236,6 +238,7 @@ module tensor_TiledTensor_type_module
         type is (TiledTensor)
            n = self%tsize*self%ntiles
 
+#ifdef VAR_MPI
         type is (TiledReplicatedTensor)
            n = self%tsize*self%ntiles
 
@@ -258,12 +261,14 @@ module tensor_TiledTensor_type_module
            endif
 
            n = self%tsize*self%nlti
+#endif
         class default
            call tensor_status_quit("ERROR(TiledTensor_init_all): unknown tiled tensor type",3334)
         end select
 
         call SweetTensor_init_all(self,dims,mode,n,bg=bg)
 
+#ifdef VAR_MPI
         select type(self)
         type is (TiledReplicatedTensor)
            call self%mpi%open_win(self%p,n)
@@ -282,6 +287,7 @@ module tensor_TiledTensor_type_module
            self%Wi       = self%mpi%w
            self%lock_set = .false.
         end select
+#endif
 
         call TiledTensor_init_tiles(self)
         
@@ -293,6 +299,7 @@ module tensor_TiledTensor_type_module
 
         call TiledTensor_free_tiles(self)
 
+#ifdef VAR_MPI
         select type(self)
         type is (TiledReplicatedTensor)
            call self%mpi%close_win()
@@ -305,6 +312,7 @@ module tensor_TiledTensor_type_module
            call tensor_free_mem(self%Wi,self%nWins)
            call tensor_free_mem(self%lock_set,self%nWins)
         end select
+#endif
 
         call tensor_free_mem(self%tdim)
         call tensor_free_mem(self%ntpm)
@@ -339,9 +347,11 @@ module tensor_TiledTensor_type_module
         call tensor_alloc_mem(idx,self%mode)
 
         select type(self)
+#ifdef VAR_MPI
         type is(TiledDistributedTensor)
            nlti = self%nlti
            os   = self%mpi%offset
+#endif
         class default
            nlti = self%ntiles
            os   = 0
@@ -361,9 +371,11 @@ module tensor_TiledTensor_type_module
                  &int(self%tsize,kind=tensor_long_int),i,res,pos,from,widx)
 
            select type(self)
+#ifdef VAR_MPI
            type is(TiledDistributedTensor)
               doit    = (res==me)
               loc_idx = ((i-1)/nnod) + 1
+#endif
            class default
               doit    = .true.
               loc_idx = i 
@@ -433,8 +445,10 @@ module tensor_TiledTensor_type_module
         integer :: i,nlti
 
         select type(self)
+#ifdef VAR_MPI
         type is(TiledDistributedTensor)
            nlti = self%nlti
+#endif
         class default
            nlti = self%ntiles
         end select
@@ -466,6 +480,7 @@ module tensor_TiledTensor_type_module
      end subroutine TiledTensor_free_tiles
 
 
+#ifdef VAR_MPI
      subroutine TiledDistributedTensor_init_all(self,dims,mode,access_type,address,tdim,bg,fo)
         implicit none
         integer, intent(in) :: mode
@@ -524,7 +539,9 @@ module tensor_TiledTensor_type_module
         deallocate(self%mpi)
         self%mpi=> null()
 
+
      end subroutine TiledDistributedTensor_free_all
+#endif
 
      subroutine TiledTensor_print_local_tiles(self)
         implicit none
@@ -535,8 +552,10 @@ module tensor_TiledTensor_type_module
         call tensor_get_rank( me )
 
         select type(self)
+#ifdef VAR_MPI
         type is(TiledDistributedTensor)
            nlti = self%nlti
+#endif
         class default
            nlti = self%ntiles
         end select

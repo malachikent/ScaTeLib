@@ -14,9 +14,11 @@ module tensor_interface_module
   use tensor_pdm_special_cc_module
   use tensor_blas1_like_module
   use tensor_WorkingType_module
+#ifdef VAR_MPI
   use tensor_acc_tile_module, only: tensor_acc_tile
   use tensor_put_tile_module, only: tensor_put_tile
   use tensor_get_tile_module, only: tensor_get_tile
+#endif
 #ifdef DIL_ACTIVE
   use tensor_algebra_dil   !`DIL: Tensor Algebra subroutines and definitions
 #endif
@@ -36,9 +38,7 @@ module tensor_interface_module
   public BasicTensor                         ! The basic tensor type
   public SweetTensor                         ! The abstract sweet tensor type which categorizes all derived types with mode and dims(mode)
   public DenseTensor                         ! The dense tensor type
-  public DenseReplicatedTensor               ! The dense replicated tensor type
   public TiledTensor                         ! The dense tensor type
-  public TiledDistributedTensor              ! The tiled distributed tensor type
   public DenseTensor1D                       ! 1D tensor
   public DenseTensor2D                       ! 2D tensor
   public DenseTensor3D                       ! 3D tensor
@@ -47,6 +47,10 @@ module tensor_interface_module
   public DenseTensor6D                       ! 6D tensor
   public DenseTensor7D                       ! 7D tensor
   public DenseTensorND                       ! ND tensor
+#ifdef VAR_MPI
+  public TiledDistributedTensor              ! The tiled distributed tensor type
+  public DenseReplicatedTensor               ! The dense replicated tensor type
+#endif
 
   public buffer_spec                         ! the buffer specification type
 
@@ -782,6 +786,7 @@ contains
               call array_reorder(b,y%p,y%dims,ro,pre1,x%p)
            end if
 
+#ifdef VAR_MPI
 
         type is (TiledDistributedTensor)
 
@@ -803,10 +808,13 @@ contains
            enddo
            call tensor_free_mem(buffer)
 
+#endif
+
         class default
            call tensor_status_quit("ERROR(SweetTensor_add):not yet implemented y%itype 1",lspdm_stdout)
         end select
 
+#ifdef VAR_MPI
      type is (TiledDistributedTensor)
 
         select type(y)
@@ -818,15 +826,19 @@ contains
            call tensor_status_quit("ERROR(SweetTensor_add):not yet implemented y%itype 2",lspdm_stdout)
         end select
 
+#endif
+
      class default
            call tensor_status_quit("ERROR(SweetTensor_add):not yet implemented x%itype",lspdm_stdout)
      end select
 
 
+#ifdef VAR_MPI
      select type(x)
      type is (DenseReplicatedTensor)
         call DenseReplicatedTensor_sync(x)
      end select
+#endif
 
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
@@ -1053,6 +1065,7 @@ contains
            call tensor_status_quit("ERROR(SweetTensor_dmul): not yet implemented type y",lspdm_stdout)
         end select
 
+#ifdef VAR_MPI
      type is (TiledDistributedTensor)
 
         select type(y)
@@ -1064,14 +1077,17 @@ contains
            call tensor_status_quit("ERROR(SweetTensor_dmul):not yet implemented y type 2",lspdm_stdout)
         end select
 
+#endif
      class default
            call tensor_status_quit("ERROR(SweetTensor_dmul):not yet implemented x type",lspdm_stdout)
      end select
 
+#ifdef VAR_MPI
      select type(x)
      type is (DenseReplicatedTensor)
         call DenseReplicatedTensor_sync(x)
      end select
+#endif
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
 #endif
@@ -1188,7 +1204,9 @@ contains
       case(TT_TILED)
         call tensor_status_quit("ERROR(tensor_add_fullfort2arr):not implemented",-1)
       case(TT_TILED_DIST)
+#ifdef VAR_MPI
         call tensor_scatter(b,fortarry,1.0E0_tensor_dp,arrx,arrx%nelms,oo=order,wrk=wrk,iwrk=iwrk)
+#endif
     end select
 
 #ifdef TENSORS_IN_LSDALTON
@@ -1376,6 +1394,7 @@ contains
            call tensor_status_quit("ERROR(SweetTensor_hmul):not yet implemented y%itype 1",lspdm_stdout)
         end select
 
+#ifdef VAR_MPI
      type is (TiledDistributedTensor)
 
         select type(y)
@@ -1387,15 +1406,18 @@ contains
            call tensor_status_quit("ERROR(SweetTensor_hmul):not yet implemented y%itype 2",lspdm_stdout)
         end select
 
+#endif
      class default
            call tensor_status_quit("ERROR(SweetTensor_hmul):not yet implemented x%itype",lspdm_stdout)
      end select
 
 
+#ifdef VAR_MPI
      select type(x)
      type is (DenseReplicatedTensor)
         call DenseReplicatedTensor_sync(x)
      end select
+#endif
 
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
@@ -2011,6 +2033,7 @@ contains
         call tensor_status_quit("ERROR(tensor_contract): this should have resulted in a seg fault earlier",-1)
      endif
 
+#ifdef VAR_MPI
      select type(A)
      class is (DenseTensor)
      type is(TiledDistributedTensor)
@@ -2056,6 +2079,7 @@ contains
      class default
         call tensor_status_quit("ERROR(tensor_contract): Not implemented for type of C",-1)
      end select
+#endif
 
   end subroutine tensor_contract_class_sweet
 
@@ -2187,18 +2211,22 @@ contains
         case(TT_DENSE,TT_REPLICATED)
 
            select case(C%itype)
+#ifdef VAR_MPI
            case(TT_TILED_DIST)
               call lspdm_tensor_contract_simple(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,order,&
                  & mem=mem,wrk=wrk,iwrk=iwrk,force_sync=force_sync)
+#endif
            case default
               call tensor_status_quit("error(tensor_contract_simple): c%itype not implemented",-1)
            end select
 
         case(TT_TILED_DIST)
            select case(C%itype)
+#ifdef VAR_MPI
            case(TT_TILED_DIST)
               call lspdm_tensor_contract_simple(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,order,&
                  & mem=mem,wrk=wrk,iwrk=iwrk,force_sync=force_sync)
+#endif
            case default
               call tensor_status_quit("error(tensor_contract_simple): c%itype not implemented",-1)
            end select
@@ -2589,6 +2617,7 @@ contains
 
           endif
 
+#ifdef VAR_MPI
        type is(TiledDistributedTensor)
 
           dest = -1
@@ -2601,6 +2630,7 @@ contains
 
        
           res = PDMTensor_dot_par( T2, T1, dest, ro )
+#endif
 
        class default
 
@@ -2608,6 +2638,7 @@ contains
 
        end select
 
+#ifdef VAR_MPI
     type is(TiledDistributedTensor)
 
        select type(T2)
@@ -2633,6 +2664,7 @@ contains
 
        end select
 
+#endif
     class default
 
         call tensor_status_quit("ERROR(BasicTensor_ddot):operation not yet implemented",lspdm_stdout)
@@ -2677,8 +2709,10 @@ contains
             
     case(TT_TILED_DIST)
       select case(arr2%itype)
+#ifdef VAR_MPI
       case(TT_TILED_DIST)
         res=tensor_ddot_par(arr1,arr2,dest)
+#endif
       case default
         call tensor_status_quit("ERROR(tensor_ddot_old):operation not yet&
         & implemented",lspdm_stdout)
@@ -3695,12 +3729,14 @@ contains
        call tensor_init_dense(self%p,template%dims,template%mode,bg=bg)
     type is (TiledTensor)
        call tensor_init_tiled_type_p(self%p,template%dims,template%mode,bg=bg)
+#ifdef VAR_MPI
     type is (TiledDistributedTensor)
        if(template%mpi%access_type == AT_ALL_ACCESS )then
           call tensor_ainit_tiled_distributed_type_p(self%p,template%dims,template%mode,AT_ALL_ACCESS,tdim=template%tdim,bg=bg)
        else
           call tensor_minit_tiled_distributed_type_p(self%p,template%dims,template%mode,tdim=template%tdim,bg=bg)
        endif
+#endif
     class default
        call tensor_status_quit("ERROR(tensor_init_from_tensor_p): template type not implemented",38848)
     end select
@@ -3941,6 +3977,7 @@ contains
     integer,intent(in),optional:: order(arr%mode)
     logical, intent(in),optional :: bg
     logical :: pdm, bg_int
+#ifdef VAR_MPI
     pdm=.false.
     bg_int = .false.
     if(present(bg)) bg_int = bg
@@ -3957,6 +3994,7 @@ contains
       if(present(order))call cp_tileddata2fort(arr,arr%elm1,arr%nelms,pdm,order)
       if(change)arr%itype=TT_DENSE
     endif
+#endif
   end subroutine tensor_cp_tiled2dense
 
   !> \brief copy the dense part of an array to its tiled distributed part and
@@ -4143,7 +4181,9 @@ contains
              call tile_from_fort(1.0E0_tensor_dp,fortarr,fullfortdims,mo,0.0E0_tensor_dp,t,gt,td,o)
           enddo
        else
+#ifdef VAR_MPI
           call tensor_scatter(1.0E0_tensor_dp,fortarr,0.0E0_tensor_dp,arr,nelms,oo=o,wrk=wrk,iwrk=iwrk)
+#endif
        endif
 
     case default
@@ -4311,6 +4351,7 @@ contains
        !call cp_data2tiled_lowmem(T,fortA,T%dims,int(T%mode))
        call tensor_status_quit("ERROR(tensor_new_conv_fort2T): type not implemented",-1)
 
+#ifdef VAR_MPI
     type is(TiledDistributedTensor)
 
        if(T%mpi%access_type==AT_ALL_ACCESS)then
@@ -4326,15 +4367,18 @@ contains
           call TiledDistributedTensor_scatter(1.0E0_tensor_dp,fortA,0.0E0_tensor_dp,T,nelms,order=o,buf=buf)
        endif
 
+#endif
     class default
        call tensor_status_quit("ERROR(tensor_new_conv_fort2T) the Tay type is not implemented",-1)
     end select
 
 
+#ifdef VAR_MPI
     select type(T)
     type is (DenseReplicatedTensor)
        call DenseReplicatedTensor_sync(T)
     end select
+#endif
 
  end subroutine tensor_new_conv_fort2T
 
@@ -4420,9 +4464,11 @@ contains
 
     type is (TiledTensor)
        call TiledTensor_cp_data2fort(T,fort,nelms,order=order)
+#ifdef VAR_MPI
     type is (TiledDistributedTensor) 
        !call tensor_gather(1.0E0_tensor_dp,T,0.0E0_tensor_dp,fort,nelms,order=order,buf=buf)
        call TiledDistributedTensor_gather(1.0E0_tensor_dp,T,0.0E0_tensor_dp,fort,nelms,order=order,buf=buf)
+#endif
     end select
   end subroutine tensor_new_conv_tensor2fort
   !> \brief put data of an arbitrary array into a basic fortan type array
@@ -4491,7 +4537,9 @@ contains
     case(TT_TILED)
        call cp_tileddata2fort(arr,fort,nelms,.false.,order=order)
     case(TT_TILED_DIST)
+#ifdef VAR_MPI
        call tensor_gather(1.0E0_tensor_dp,arr,0.0E0_tensor_dp,fort,nelms,oo=order,wrk=wrk,iwrk=iwrk)
+#endif
     end select
   end subroutine tensor_convert_tensor2fort
 
@@ -4534,6 +4582,7 @@ contains
 
        case(TT_TILED_DIST)
 
+#ifdef VAR_MPI
           if(to_arr%access_type==AT_ALL_ACCESS)then
              do i=1,to_arr%nlti
                 call tile_from_fort(1.0E0_tensor_dp,from_arr%elm1,from_arr%dims,int(to_arr%mode),&
@@ -4542,6 +4591,7 @@ contains
           else
              call tensor_scatter(1.0E0_tensor_dp,from_arr%elm1,0.0E0_tensor_dp,to_arr,from_arr%nelms,oo=o,wrk=wrk,iwrk=iwrk)
           endif
+#endif
 
        case default
           call tensor_status_quit("ERROR(tensor_cp_data_normal):operation not yet implemented",lspdm_stdout)
@@ -4628,6 +4678,7 @@ contains
 
           call array_reorder(0.0E0_tensor_dp,f_T%p,t_T%dims,o,0.0E0_tensor_dp,t_T%p)
 
+#ifdef VAR_MPI
        type is (TiledDistributedTensor)
 
           if(t_T%mpi%access_type==AT_ALL_ACCESS)then
@@ -4644,11 +4695,13 @@ contains
 
           endif
 
+#endif
        class default
           call tensor_status_quit("ERROR(SweetTensor_cp_data):operation not yet implemented",lspdm_stdout)
        end select
 
 
+#ifdef VAR_MPI
 
     type is (TiledDistributedTensor)
 
@@ -4669,14 +4722,17 @@ contains
        end select
 
 
+#endif
     class default
        call tensor_status_quit("ERROR(SweetTensor_cp_data):operation not yet  implemented",lspdm_stdout)
     end select
 
+#ifdef VAR_MPI
     select type(t_T)
     type is (DenseReplicatedTensor)
        call DenseReplicatedTensor_sync(t_T)
     end select
+#endif
   end subroutine SweetTensor_cp_data
 
   subroutine tensor_zero_old(zeroed)
@@ -4795,7 +4851,9 @@ contains
           norm=norm+arr%elm1(i)*arr%elm1(i)
         enddo
       case(TT_REPLICATED)
+#ifdef VAR_MPI
         norm = tensor_print_norm_repl(arr)
+#endif
       case(TT_TILED)
         do i=1,arr%nlti
           do j=1,arr%ti(i)%e
@@ -4809,7 +4867,9 @@ contains
           enddo
         enddo
       case(TT_TILED_DIST)
+#ifdef VAR_MPI
         norm=tensor_tiled_pdm_get_nrm2(arr)
+#endif
     end select
     if(.not.squareback)norm = sqrt(norm)
     if(.not.squareback.and..not.present(nrm))print *,"NORM:",norm
@@ -4840,7 +4900,9 @@ contains
           norm=norm+arr%elm1(i)*arr%elm1(i)
        enddo
     case(TT_REPLICATED)
+#ifdef VAR_MPI
        norm = tensor_print_norm_repl(arr)
+#endif
     case(TT_TILED)
        do i=1,arr%nlti
           do j=1,arr%ti(i)%e
@@ -4848,7 +4910,9 @@ contains
           enddo
        enddo
     case(TT_TILED_DIST,TT_TILED_REPL)
+#ifdef VAR_MPI
        norm=tensor_tiled_pdm_get_nrm2(arr)
+#endif
     end select
 
     if(.not.squareback)norm = sqrt(norm)
