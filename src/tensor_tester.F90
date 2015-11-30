@@ -1341,9 +1341,9 @@ module tensor_tester_module
     enddo
 
     allocate(buf(d1*d2*d3*d4))
-    !$omp workshare
+    !omp workshare
     buf = T2%p%p
-    !$omp end workshare
+    !omp end workshare
     call array_reorder_4d(pre1,T1%p%p,d1,d2,d3,d4,[3,2,4,1],pre2,buf)
 
     reference1 = 0.0D0
@@ -1448,9 +1448,9 @@ module tensor_tester_module
     call T2%random()
 
     allocate(buf(d1*d2*d3*d4))
-    !$omp workshare
+    !omp workshare
     buf = T2%p%p
-    !$omp end workshare
+    !omp end workshare
     call array_reorder_4d(pre1,T1%p%p,d1,d2,d3,d4,[3,2,4,1],pre2,buf)
 
     reference1 = 0.0D0
