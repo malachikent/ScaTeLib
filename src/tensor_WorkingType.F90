@@ -631,7 +631,9 @@ contains
     !> output  tensor
     class(tensor_new) :: self
 
+#ifdef VAR_MPI
     call BasicTensor_switch_access(self%p)
+#endif
 
   end subroutine tensor_switch_access_type
   !> \author Patrick Ettenhuber
@@ -642,7 +644,9 @@ contains
     !> output  tensor
     class(tensor_new) :: self
 
+#ifdef VAR_MPI
     call BasicTensor_identify(self%p)
+#endif
 
   end subroutine tensor_identify
 

@@ -180,6 +180,7 @@ module tensor_interface_module
   ! PDM interface to the tensor structure
   public pdm_tensor_sync                     ! synchronize the tensors in AT_MASTER_ACCESS mode
   public new_group_reset_persistent_array    ! reset persistent array where the tensors are stored
+#ifdef VAR_MPI
   public tensor_get_tile                     ! get a tile of a tensor
   public tensor_put_tile                     ! put a tile in a tensor
   public tensor_acc_tile                     ! accumulate a tile in a tensor
@@ -192,8 +193,9 @@ module tensor_interface_module
   public tensor_unlock_wins                  ! unlock all windows of a tensor
   public tensor_unlock_local_wins            ! unlock the local windows of a tensor
   public tensor_flush_win                    ! flush the window of a tile
-  public get_tensor_from_parr                ! identify a tensor in the persistent array
   public tensor_sync_replicated              ! synchronize the replicated portions of a tensor
+#endif
+  public get_tensor_from_parr                ! identify a tensor in the persistent array
   public tensor_mv_dense2tiled               ! move the local dense portion of a tensor to its tiled distributed portion
   public tensor_change_atype_to_d            ! change the tensor type to dense
   public tensor_cp_tiled2dense               ! cp the tiled distributed portion of a tensor into its local dense part
@@ -628,9 +630,12 @@ contains
               call array_reorder(b,y%elm1,y%dims,ro,pre2,x%elm1)
            end if
 
+#ifdef VAR_MPI
            if(x%itype==TT_REPLICATED)call tensor_sync_replicated(x)
+#endif
 
         case(TT_TILED_DIST)
+#ifdef VAR_MPI
 
            call tensor_alloc_mem(buffer,y%tsize)
            !TODO:IMPLEMENT MULTIPLE BUFFERING AND MOVE TO lspdm_tensor_operations!!!!!!
@@ -657,11 +662,14 @@ contains
            call time_start_phase( PHASE_WORK )
 #endif
 
+#endif 
+
         case default
            print *,x%itype,y%itype
            call tensor_status_quit("ERROR(tensor_add):not yet implemented y%itype 1",lspdm_stdout)
         end select
 
+#ifdef VAR_MPI
      case(TT_TILED_DIST)
 
         select case(y%itype)
@@ -674,6 +682,7 @@ contains
            call tensor_status_quit("ERROR(tensor_add):not yet implemented y%itype 2",lspdm_stdout)
         end select
 
+#endif
      case default
            print *,x%itype,y%itype
            call tensor_status_quit("ERROR(tensor_add_normal):not yet implemented x%itype",lspdm_stdout)
@@ -924,7 +933,9 @@ contains
               call tensor_status_quit("ERROR(tensor_dmul_normal): wrong order",-1)
            end if
 
+#ifdef VAR_MPI
            if(x%itype==TT_REPLICATED)call tensor_sync_replicated(x)
+#endif
 
         case default
            print *,x%itype,y%itype
@@ -934,9 +945,11 @@ contains
      case(TT_TILED_DIST)
 
         select case(y%itype)
+#ifdef VAR_MPI
         case(TT_TILED_DIST)
 
            call tensor_dmul_normal_par(pre2,x,b,d,y,o)
+#endif
 
         case default
            print *,x%itype,y%itype
@@ -1286,7 +1299,9 @@ contains
 
            case(TT_TILED_DIST)
 
+#ifdef VAR_MPI
               call tensor_hmul_par(alpha,A,B,beta,C)
+#endif
            case default
               print *,A%itype,B%itype,C%itype
               call tensor_status_quit("ERROR(tensor_hmul_normal):not yet implemented B%itype",lspdm_stdout)
@@ -2197,7 +2212,9 @@ contains
            case(TT_DENSE,TT_REPLICATED)
               call tensor_contract_dense_simple(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,order,&
                  &mem=mem,wrk=wrk,iwrk=iwrk)
+#ifdef VAR_MPI
               if(C%itype==TT_REPLICATED)call tensor_sync_replicated(C)
+#endif
            case default
               call tensor_status_quit("ERROR(tensor_contract_simple): C%itype not implemented",-1)
            end select
@@ -3680,10 +3697,12 @@ contains
       case(TT_DENSE)
         call tensor_init_standard(arr,dims,nmodes,pdmtype,bg_int)
         arr%atype = 'LDAR'
+#ifdef VAR_MPI
       case(TT_REPLICATED)
         call tensor_init_replicated(arr,dims,nmodes,pdmtype,bg_int)
         arr%atype = 'REAR'
         CreatedPDMArrays = CreatedPDMArrays+1
+#endif
       case(TT_TILED)
         call tensor_init_tiled(arr,dims,nmodes,'TIAR',it,pdmtype,bg_int,tdims=tdims,force_offset=fo)
       case(TT_TILED_DIST)
@@ -3891,7 +3910,9 @@ contains
     case('LDAR')
       call tensor_free_standard(arr)
     case('TDAR','REAR','TDPD','REPD','RTAR')
+#ifdef VAR_MPI
       call tensor_free_pdm(arr)
+#endif
       DestroyedPDMArrays = DestroyedPDMArrays + 1
     case('TIAR')
         call tensor_status_quit("ERROR(tensor_free): local tiled not maintained",-1)
@@ -4164,7 +4185,9 @@ contains
           end select
        endif
 
+#ifdef VAR_MPI
        if(arr%itype==TT_REPLICATED)call tensor_sync_replicated(arr)
+#endif
 
     case(TT_TILED)
 
@@ -4391,12 +4414,14 @@ contains
     type(tensor),intent(inout) :: arr
     !> type to change it to
     integer,intent(in) :: totype
+#ifdef VAR_MPI
     if(arr%itype==TT_TILED_DIST.or.arr%itype==TT_REPLICATED.or. &
        & totype==TT_TILED_DIST.or.totype==TT_REPLICATED)then
        call change_access_type_td(arr,totype)
     else
        call tensor_status_quit("ERROR(change_access_type): what you want to do is not implemented",-1)
     endif
+#endif
   end subroutine change_access_type
 
   
@@ -4578,7 +4603,9 @@ contains
        case(TT_DENSE,TT_REPLICATED)
 
           call tensor_convert(from_arr, to_arr%elm1, order = o)
+#ifdef VAR_MPI
           if(to_arr%itype == TT_REPLICATED)call tensor_sync_replicated(to_arr)
+#endif
 
        case(TT_TILED_DIST)
 
@@ -4606,9 +4633,11 @@ contains
 
           call cp_tileddata2fort(from_arr,to_arr%elm1,from_arr%nelms,.true.,order = o)
 
+#ifdef VAR_MPI
        case(TT_TILED_DIST)
 
           call tensor_cp_tiled(from_arr,to_arr,o)
+#endif
 
        case default
 
@@ -4746,17 +4775,23 @@ contains
         zeroed%elm1=0.0E0_tensor_dp
      case(TT_REPLICATED)
         zeroed%elm1=0.0E0_tensor_dp
+#ifdef VAR_MPI
         call tensor_sync_replicated(zeroed)
+#endif
      case(TT_TILED)
         if (zeroed%atype=='RTAR') then
+#ifdef VAR_MPI
            call tensor_zero_tiled_dist(zeroed)
+#endif
         else
            do i=1,zeroed%ntiles
               zeroed%ti(i)%t=0.0E0_tensor_dp
            enddo
         end if
      case(TT_TILED_DIST,TT_TILED_REPL)
+#ifdef VAR_MPI
         call tensor_zero_tiled_dist(zeroed)
+#endif
      case default
         call tensor_status_quit("ERROR(tensor_zero):not yet implemented",-1)
      end select
@@ -4777,10 +4812,14 @@ contains
      case(TT_REPLICATED)
         call random_seed()
         call random_number(zeroed%elm1)
+#ifdef VAR_MPI
         call tensor_sync_replicated(zeroed)
+#endif
      case(TT_TILED)
         if (zeroed%atype=='RTAR') then
+#ifdef VAR_MPI
            call tensor_rand_tiled_dist(zeroed)
+#endif
         else
            call random_seed()
            do i=1,zeroed%ntiles
@@ -4788,7 +4827,9 @@ contains
            enddo
         end if
      case(TT_TILED_DIST,TT_TILED_REPL)
+#ifdef VAR_MPI
         call tensor_rand_tiled_dist(zeroed)
+#endif
      case default
         call tensor_status_quit("ERROR(tensor_rand):not yet implemented",-1)
      end select
@@ -4823,8 +4864,10 @@ contains
           norm=norm + arr%ti(globtinr)%t(j) * arr%ti(globtinr)%t(j)
         enddo
         on = 1
+#ifdef VAR_MPI
       case(TT_TILED_DIST)
         call tensor_tiled_pdm_print_ti_nrm(arr,globtinr,on,norm)
+#endif
     end select
     if(.not.squareback)norm=sqrt(norm)
     if(present(nrm))nrm=norm
@@ -4951,6 +4994,7 @@ contains
       red_info = 0
       narr     = 0
     endif
+#ifdef VAR_MPI
     if(alln)then
       if(present(allaccess).and.red)call print_mem_per_node(output,allaccess,red_info,narr)
       if(.not.present(allaccess).and.red)call print_mem_per_node(output,.false.,red_info,narr)
@@ -4959,6 +5003,7 @@ contains
     else
       call tensor_print_memory_currents(output)
     endif
+#endif
 
     if(red)then
        !set test status
@@ -5142,9 +5187,13 @@ contains
       call dscal(int(arr%nelms),sc,arr%elm1,1)
     case(TT_REPLICATED)
       call dscal(int(arr%nelms),sc,arr%elm1,1)
+#ifdef VAR_MPI
       call tensor_sync_replicated(arr)
+#endif
     case(TT_TILED_DIST)
+#ifdef VAR_MPI
       call tensor_scale_td(arr,sc)
+#endif
     case default
       call tensor_status_quit("ERROR(tensor_scale):not yet implemented",lspdm_stdout)
     end select
