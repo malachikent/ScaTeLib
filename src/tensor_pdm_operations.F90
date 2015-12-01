@@ -62,6 +62,14 @@ module tensor_pdm_operations_module
   !   module procedure tensor_gather_old, TiledDistributedTensor_gather
   !end interface tensor_gather
 
+  interface tensor_lock_local_wins
+     module procedure tensor_lock_local_wins_type, tensor_lock_local_wins_class
+  end interface tensor_lock_local_wins
+
+  interface tensor_unlock_local_wins
+     module procedure tensor_unlock_local_wins_type, tensor_unlock_local_wins_class
+  end interface tensor_unlock_local_wins
+
 #ifdef COMPILER_UNDERSTANDS_FORTRAN_2003
   abstract interface
      subroutine put_acc_tile_t(arr,globtilenr,fort,nelms,flush_it,req)
@@ -5185,7 +5193,7 @@ module tensor_pdm_operations_module
 #endif
   end subroutine tensor_lock_wins_type
 
-  subroutine tensor_lock_local_wins(arr,locktype,assert)
+  subroutine tensor_lock_local_wins_type(arr,locktype,assert)
      implicit none
      type(tensor) :: arr
      character, intent(in) :: locktype
@@ -5217,8 +5225,44 @@ module tensor_pdm_operations_module
      call time_start_phase( PHASE_WORK )
 #endif
 #endif
-  end subroutine tensor_lock_local_wins
-  subroutine tensor_unlock_local_wins(arr)
+  end subroutine tensor_lock_local_wins_type
+  subroutine tensor_lock_local_wins_class(T,locktype,assert)
+     implicit none
+     class(BasicTensor) :: T
+     character, intent(in) :: locktype
+     integer(kind=tensor_mpi_kind), optional,intent(in) :: assert
+     integer(kind=tensor_mpi_kind) :: node
+     integer :: i,gt
+#ifdef VAR_MPI
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase(PHASE_WORK)
+#endif
+
+     call tensor_get_rank(node)
+
+     select type(T)
+     type is (TiledDistributedTensor)
+        if( alloc_in_dummy )then
+
+           call tensor_mpi_win_lock(node,T%wi(1),locktype,ass=assert)
+           T%lock_set(1) = .true.
+
+        else
+
+           do i=1,T%nlti
+              gt = T%ti(i)%gt
+              call tensor_lock_win(T,gt,locktype,assert=assert)
+           enddo
+
+        endif
+     end select
+
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_WORK )
+#endif
+#endif
+  end subroutine tensor_lock_local_wins_class
+  subroutine tensor_unlock_local_wins_type(arr)
      implicit none
      type(tensor) :: arr
      integer(kind=tensor_mpi_kind) :: node
@@ -5247,7 +5291,40 @@ module tensor_pdm_operations_module
      call time_start_phase( PHASE_WORK )
 #endif
 #endif
-  end subroutine tensor_unlock_local_wins
+  end subroutine tensor_unlock_local_wins_type
+  subroutine tensor_unlock_local_wins_class(T)
+     implicit none
+     class(BasicTensor) :: T
+     integer(kind=tensor_mpi_kind) :: node
+     integer :: i,gt
+#ifdef VAR_MPI
+     call tensor_get_rank(node)
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_COMM )
+#endif
+
+     select type(T)
+     type is (TiledDistributedTensor)
+        if( alloc_in_dummy )then
+
+           call tensor_mpi_win_unlock(node,T%wi(1))
+           T%lock_set(1) = .false.
+
+        else
+
+           do i=1,T%nlti
+              gt = T%ti(i)%gt
+              call tensor_unlock_win(T,gt)
+           enddo
+
+        endif
+     end select
+
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_WORK )
+#endif
+#endif
+  end subroutine tensor_unlock_local_wins_class
 
   !\> \brief unlock all windows of a tensor 
   !\> \author Patrick Ettenhuber

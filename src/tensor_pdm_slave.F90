@@ -326,23 +326,23 @@ subroutine pdm_tensor_slave()
       call tensor_free_mem(intarr1)
       call tensor_free(AUX)
 
-   CASE(JOB_GET_COMBINEDT1T2_1)
+!   CASE(JOB_GET_COMBINEDT1T2_1)
+!
+!      call lspdm_get_combined_SingleDouble_amplitudes(A,B,C)
 
-      call lspdm_get_combined_SingleDouble_amplitudes(A,B,C)
-
-   CASE(JOB_GET_COMBINEDT1T2_2)
-
-      call tensor_alloc_mem(intarr1,2)
-
-      call tensor_buffer(intarr1,2,root=master,comm=comm)
-      call tensor_init(AUX,intarr1,2)
-      call tensor_buffer(AUX%elm1,AUX%nelms,finalize=.true.)
-
-      call tensor_free_mem(intarr1)
-
-      call lspdm_get_combined_SingleDouble_amplitudes(AUX,A,B)
-
-      call tensor_free(AUX)
+!   CASE(JOB_GET_COMBINEDT1T2_2)
+!
+!      call tensor_alloc_mem(intarr1,2)
+!
+!      call tensor_buffer(intarr1,2,root=master,comm=comm)
+!      call tensor_init(AUX,intarr1,2)
+!      call tensor_buffer(AUX%elm1,AUX%nelms,finalize=.true.)
+!
+!      call tensor_free_mem(intarr1)
+!
+!      call lspdm_get_combined_SingleDouble_amplitudes(AUX,A,B)
+!
+!      call tensor_free(AUX)
    CASE(JOB_GET_MP2_ST_GUESS)
       call tensor_mpi_bcast(INT1,master,comm)
       call tensor_mpi_bcast(LOG1,master,comm)
@@ -669,6 +669,64 @@ subroutine pdm_tensor_slave_tens_class()
    !   call tensor_free_mem(intarr2)
    !   call tensor_free_mem(intarr3)
    !   call tensor_free_mem(intarr4)
+
+   CASE(JOB_TENSOR_EXTRACT_VEOS)
+      A=>TensorArray(1)%p
+
+      call tensor_buffer(INT1,root=root,comm=comm)
+      call tensor_alloc_mem(intarr1,INT1)
+      call tensor_buffer(intarr1,INT1)
+      call tensor_buffer(LOG1)
+      call tensor_buffer(INT2)
+      call tensor_alloc_mem(intarr2,INT2)
+      call tensor_buffer(intarr2,INT2,finalize=.true.)
+
+      call tensor_init_dense(B,intarr2,INT2)
+
+      call tensor_free_mem(intarr2)
+
+      select type(B)
+      class is (DenseTensor)
+         select type(A)
+         type is (TiledDistributedTensor)
+            call TiledDistributedTensor_extract_eos_virt(B,A,INT1,intarr1,LOG1)
+         end select
+      end select
+
+      call tensor_free_mem(intarr1)
+      call tensor_free_all(B)
+
+      A => null()
+      B => null()
+
+   CASE(JOB_TENSOR_EXTRACT_OEOS)
+      A=>TensorArray(1)%p
+
+      call tensor_buffer(INT1,root=root,comm=comm)
+      call tensor_alloc_mem(intarr1,INT1)
+      call tensor_buffer(intarr1,INT1)
+      call tensor_buffer(LOG1)
+      call tensor_buffer(INT2)
+      call tensor_alloc_mem(intarr2,INT2)
+      call tensor_buffer(intarr2,INT2,finalize=.true.)
+
+      call tensor_init_dense(B,intarr2,INT2)
+
+      call tensor_free_mem(intarr2)
+
+      select type(B)
+      class is (DenseTensor)
+         select type(A)
+         type is (TiledDistributedTensor)
+            call TiledDistributedTensor_extract_eos_occ(B,A,INT1,intarr1,LOG1)
+         end select
+      end select
+
+      call tensor_free_mem(intarr1)
+      call tensor_free_all(B)
+
+      A => null()
+      B => null()
 
    case default
         call tensor_status_quit("ERROR(pdm_tensor_slave_tens_class): Unknown job",37)
