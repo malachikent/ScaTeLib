@@ -882,7 +882,7 @@ contains
     integer, intent(in), optional :: tdim(mode)
     logical, intent(in), optional :: bg 
 
-    call tensor_ainit_tiled_replicated_type_p(self%p,dims,mode,AT_ALL_ACCESS,tdim=tdim,bg=bg)
+    call tensor_ainit_tiled_replicated_type_p(self%p,dims,mode,int(AT_ALL_ACCESS),tdim=tdim,bg=bg)
 
   end subroutine  tensor_ainit_tiled_replicated_type
   !> \author Patrick Ettenhuber
@@ -916,7 +916,7 @@ contains
     logical, intent(in), optional :: bg 
     integer, intent(in), optional :: fo
 
-    call tensor_ainit_tiled_distributed_type_p(self%p,dims,mode,AT_ALL_ACCESS,tdim=tdim,bg=bg,fo=fo)
+    call tensor_ainit_tiled_distributed_type_p(self%p,dims,mode,int(AT_ALL_ACCESS),tdim=tdim,bg=bg,fo=fo)
 
   end subroutine  tensor_ainit_tiled_distributed_type
   !> \author Patrick Ettenhuber

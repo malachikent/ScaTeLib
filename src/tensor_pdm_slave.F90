@@ -728,7 +728,7 @@ subroutine pdm_tensor_slave_tens_void()
       call tensor_barrier(.false.)
    case(JOB_INIT_TENSOR_TILED)
 
-      call tensor_buffer(INT1,root=0,comm=tensor_work_comm)
+      call tensor_buffer(INT1,root=0_tensor_mpi_kind,comm=tensor_work_comm)
       call tensor_alloc_mem(intarr1,INT1)
       call tensor_buffer(intarr1,INT1)
       call tensor_buffer(LOG1)
@@ -737,17 +737,17 @@ subroutine pdm_tensor_slave_tens_void()
       if(LOG2)then
          call tensor_alloc_mem(intarr2,INT1)
          call tensor_buffer(intarr2, INT1, finalize=.true.)
-         call tensor_ainit_tiled_distributed_type_p(T,intarr1,INT1,at=AT_MASTER_ACCESS,tdim=intarr2,bg=LOG1, fo=INT2)
+         call tensor_ainit_tiled_distributed_type_p(T,intarr1,INT1,at=int(AT_MASTER_ACCESS),tdim=intarr2,bg=LOG1, fo=INT2)
          call tensor_free_mem(intarr2)
       else
          call tensor_buffer_finalize()
-         call tensor_ainit_tiled_distributed_type_p(T,intarr1,INT1,at=AT_MASTER_ACCESS,bg=LOG1,fo=INT2)
+         call tensor_ainit_tiled_distributed_type_p(T,intarr1,INT1,at=int(AT_MASTER_ACCESS),bg=LOG1,fo=INT2)
       endif
       call tensor_free_mem(intarr1)
 
    case(JOB_INIT_TENSOR_TILED_REPL)
 
-      call tensor_buffer(INT1,root=0,comm=tensor_work_comm)
+      call tensor_buffer(INT1,root=0_tensor_mpi_kind,comm=tensor_work_comm)
       call tensor_alloc_mem(intarr1,INT1)
       call tensor_buffer(intarr1,INT1)
       call tensor_buffer(LOG1)
@@ -755,11 +755,11 @@ subroutine pdm_tensor_slave_tens_void()
       if(LOG2)then
          call tensor_alloc_mem(intarr2,INT1)
          call tensor_buffer(intarr2, INT1, finalize=.true.)
-         call tensor_ainit_tiled_replicated_type_p(T,intarr1,INT1,at=AT_MASTER_ACCESS,tdim=intarr2,bg=LOG1 )
+         call tensor_ainit_tiled_replicated_type_p(T,intarr1,INT1,at=int(AT_MASTER_ACCESS),tdim=intarr2,bg=LOG1 )
          call tensor_free_mem(intarr2)
       else
          call tensor_buffer_finalize()
-         call tensor_ainit_tiled_replicated_type_p(T,intarr1,INT1,at=AT_MASTER_ACCESS,bg=LOG1)
+         call tensor_ainit_tiled_replicated_type_p(T,intarr1,INT1,at=int(AT_MASTER_ACCESS),bg=LOG1)
       endif
       call tensor_free_mem(intarr1)
 

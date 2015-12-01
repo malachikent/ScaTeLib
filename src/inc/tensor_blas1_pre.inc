@@ -183,7 +183,7 @@
 
            cmidA   = get_cidx(mA,A%ntpm,A%mode)
 
-           call tile_from_fort(1.0E0_tensor_dp,B%p,B%dims,int(B%mode),0.0E0_tensor_dp,wB,cmidA,A%tdim,ro)
+           call tile_from_fort(1.0E0_tensor_dp,B%p,B%dims,int(B%mode),0.0E0_tensor_dp,wB,cmidA,int(A%tdim),ro)
 
         type is (TiledDistributedTensor)
 

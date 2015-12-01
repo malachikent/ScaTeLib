@@ -351,7 +351,7 @@ module tensor_type_def_module
      class(tensor_mpi_info) :: self
      integer, intent(in)    :: access_type
      integer, intent(in)    :: address
-     integer :: me
+     integer(kind=tensor_mpi_kind) :: me
      logical :: master
 
      allocate(self%nnod)       

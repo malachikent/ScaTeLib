@@ -6163,7 +6163,7 @@ module tensor_pdm_operations_module
 
      call pdm_tensor_sync_jobonly(JOB_INIT_TENSOR_TILED)
 
-     call tensor_buffer(mode,root=0,comm=tensor_work_comm)
+     call tensor_buffer(mode,root=0_tensor_mpi_kind,comm=tensor_work_comm)
      call tensor_buffer(dims,mode)
      call tensor_buffer(bg_int)
      call tensor_buffer(tdim_present, finalize=.not.tdim_present)
@@ -6171,7 +6171,7 @@ module tensor_pdm_operations_module
         call tensor_buffer(tdim, mode, finalize=.true.)
      endif
      
-     call tensor_ainit_tiled_replicated_type_p(T,dims,mode,at=AT_MASTER_ACCESS,tdim=tdim,bg=bg_int)
+     call tensor_ainit_tiled_replicated_type_p(T,dims,mode,at=int(AT_MASTER_ACCESS),tdim=tdim,bg=bg_int)
 
   end subroutine tensor_minit_tiled_replicated_type_p
 
@@ -6187,7 +6187,8 @@ module tensor_pdm_operations_module
      integer, intent(in), optional :: tdim(mode)
      logical, intent(in), optional :: bg 
      integer :: access_type
-     integer :: me, addr
+     integer :: addr
+     integer(kind=tensor_mpi_kind) :: me
      logical :: master
 
      call tensor_get_rank(me, master)
@@ -6196,7 +6197,7 @@ module tensor_pdm_operations_module
      if(present(at)) access_type = at
 
      if(associated(T))then
-        call tensor_status_quit("ERROR(tensor_ainit_tiled_replicated_type): tensor is already initialized",83,rank=me)
+        call tensor_status_quit("ERROR(tensor_ainit_tiled_replicated_type): tensor is already initialized",83,rank=int(me))
      endif
 
      !Find a free position in the persisitent array.
@@ -6256,7 +6257,7 @@ module tensor_pdm_operations_module
 
      call pdm_tensor_sync_jobonly(JOB_INIT_TENSOR_TILED)
 
-     call tensor_buffer(mode,root=0,comm=tensor_work_comm)
+     call tensor_buffer(mode,root=0_tensor_mpi_kind,comm=tensor_work_comm)
      call tensor_buffer(dims,mode)
      call tensor_buffer(bg_int)
      call tensor_buffer(fo_int)
@@ -6265,7 +6266,7 @@ module tensor_pdm_operations_module
         call tensor_buffer(tdim, mode, finalize=.true.)
      endif
      
-     call tensor_ainit_tiled_distributed_type_p(T,dims,mode,at=AT_MASTER_ACCESS,tdim=tdim,bg=bg_int,fo=fo_int)
+     call tensor_ainit_tiled_distributed_type_p(T,dims,mode,at=int(AT_MASTER_ACCESS),tdim=tdim,bg=bg_int,fo=fo_int)
 
   end subroutine tensor_minit_tiled_distributed_type_p
 
@@ -6282,7 +6283,8 @@ module tensor_pdm_operations_module
      logical, intent(in), optional :: bg 
      integer, intent(in), optional :: fo
      integer :: access_type
-     integer :: me, addr, fo_int
+     integer :: addr, fo_int
+     integer(kind=tensor_mpi_kind) :: me
      logical :: master
 
      fo_int = -1
@@ -6294,7 +6296,7 @@ module tensor_pdm_operations_module
      if(present(at)) access_type = at
 
      if(associated(T))then
-        call tensor_status_quit("ERROR(tensor_ainit_tiled_distributed_type): tensor is already initialized",83,rank=me)
+        call tensor_status_quit("ERROR(tensor_ainit_tiled_distributed_type): tensor is already initialized",83,rank=int(me))
      endif
 
      !Find a free position in the persisitent array.

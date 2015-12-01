@@ -4171,9 +4171,10 @@ contains
 #ifdef VAR_MPI
     type is (TiledDistributedTensor)
        if(template%mpi%access_type == AT_ALL_ACCESS )then
-          call tensor_ainit_tiled_distributed_type_p(self%p,template%dims,template%mode,AT_ALL_ACCESS,tdim=template%tdim,bg=bg)
+          call tensor_ainit_tiled_distributed_type_p(self%p,template%dims,int(template%mode),&
+                &int(AT_ALL_ACCESS),tdim=int(template%tdim),bg=bg)
        else
-          call tensor_minit_tiled_distributed_type_p(self%p,template%dims,template%mode,tdim=template%tdim,bg=bg)
+          call tensor_minit_tiled_distributed_type_p(self%p,template%dims,int(template%mode),tdim=int(template%tdim),bg=bg)
        endif
 #endif
     class default
