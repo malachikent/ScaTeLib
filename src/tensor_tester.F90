@@ -29,24 +29,24 @@ module tensor_tester_module
 #endif
 
   !LIST OF TEST JOBS
-  integer, parameter :: TESTJOB_OVERALL_STRUCT = 1
-  integer, parameter :: TESTJOB_EXAMPLE        = 2
-  integer, parameter :: TESTJOB_REORDERINGS    = 3
-  integer, parameter :: TESTJOB_NEWTYPES       = 4
-  integer, parameter :: TESTJOB_DDOT           = 5
-  integer, parameter :: TESTJOB_DDOT_MASTER    = 6
-  integer, parameter :: TESTJOB_ADD            = 7
-  integer, parameter :: TESTJOB_ADD_MASTER     = 8
-  integer, parameter :: TESTJOB_HMUL           = 9
-  integer, parameter :: TESTJOB_HMUL_MASTER    = 10
+  integer(kind=8), parameter :: TESTJOB_OVERALL_STRUCT = 1
+  integer(kind=8), parameter :: TESTJOB_EXAMPLE        = 2
+  integer(kind=8), parameter :: TESTJOB_REORDERINGS    = 3
+  integer(kind=8), parameter :: TESTJOB_NEWTYPES       = 4
+  integer(kind=8), parameter :: TESTJOB_DDOT           = 5
+  integer(kind=8), parameter :: TESTJOB_DDOT_MASTER    = 6
+  integer(kind=8), parameter :: TESTJOB_ADD            = 7
+  integer(kind=8), parameter :: TESTJOB_ADD_MASTER     = 8
+  integer(kind=8), parameter :: TESTJOB_HMUL           = 9
+  integer(kind=8), parameter :: TESTJOB_HMUL_MASTER    = 10
 
-  integer, parameter :: MAINTENANCE_JOB_INIT   = 51
-  integer, parameter :: MAINTENANCE_JOB_FREE   = 52
-  integer, parameter :: MAINTENANCE_JOB_SLAVE  = 53
-  integer, parameter :: MAINTENANCE_JOB_TENS   = 54
-  integer, parameter :: MAINTENANCE_JOB_VOID   = 55
+  integer(kind=8), parameter :: MAINTENANCE_JOB_INIT   = 51
+  integer(kind=8), parameter :: MAINTENANCE_JOB_FREE   = 52
+  integer(kind=8), parameter :: MAINTENANCE_JOB_SLAVE  = 53
+  integer(kind=8), parameter :: MAINTENANCE_JOB_TENS   = 54
+  integer(kind=8), parameter :: MAINTENANCE_JOB_VOID   = 55
 
-  integer, parameter :: TESTJOB_QUIT           = 125
+  integer(kind=8), parameter :: TESTJOB_QUIT           = 125
 
   integer(kind=tensor_long_int) :: mem_use
 
@@ -146,8 +146,8 @@ module tensor_tester_module
       call tensor_convert(dummy1,test1,[1,2,3,4])
       call print_norm(test1,normher)
       write(output,'("NORM OF PDM ARRAY  : ",f20.15)')normher
-      if(abs(normher-ref)>1.0E-12_tensor_dp)teststatus=" FAILED"
-      success = success .and. (abs(normher-ref)<1.0E-12_tensor_dp)
+      if(abs(normher-ref)/abs(ref)>1.0E-12_tensor_dp)teststatus=" FAILED"
+      success = success .and. (abs(normher-ref)/abs(ref)<1.0E-12_tensor_dp)
       write (output,'("CNVRT: NORM, TEST STATUS:",f19.10," : ",A7)')normher,teststatus
       print *,"ALLOCATING A FULL MATRIX AND PUT IT TO DISTRIBUTED MEMORY: ",normher,teststatus
 
@@ -181,8 +181,8 @@ module tensor_tester_module
       if(nnod>1) call print_norm(tileget,int(j,kind=8),normher)
       write(output,'("NORM OF FORT AFTER GET  : ",f20.15)')normher
       if(nnod>1)then
-        if(abs(normher-ref)>1.0E-12_tensor_dp)teststatus=" FAILED"
-        success = success .and. (abs(normher-ref)<1.0E-12_tensor_dp)
+        if(abs(normher-ref)/abs(ref)>1.0E-12_tensor_dp)teststatus=" FAILED"
+        success = success .and. (abs(normher-ref)/abs(ref)<1.0E-12_tensor_dp)
       else
         print *,"GET A TILE OF A PDM ARRAY has been skipped"
       endif
@@ -214,8 +214,8 @@ module tensor_tester_module
       if(nnod>1) call tensor_print_tile_norm(test1,ti,normher)
       write(output,'("NORM OF TILE AFTER PUT  : ",f20.15)')normher
       if(nnod>1)then 
-        if(abs(normher-ref)>1.0E-12_tensor_dp)teststatus=" FAILED"
-        success = success .and. (abs(normher-ref)<1.0E-12_tensor_dp)
+        if(abs(normher-ref)/abs(ref)>1.0E-12_tensor_dp)teststatus=" FAILED"
+        success = success .and. (abs(normher-ref)/abs(ref)<1.0E-12_tensor_dp)
       else
         print *,"PUT A TILE OF A PDM ARRAY has been skipped"
       endif
@@ -256,8 +256,8 @@ module tensor_tester_module
       write(output,'("NORM REMOTE ACCUMULATION: ",f20.15)')normher
       !use the tile with three in it, print its norm put and compare norms
       if(nnod>1)then 
-        if(abs(normher-ref)>1.0E-12_tensor_dp)teststatus=" FAILED"
-        success = success .and. (abs(normher-ref)<1.0E-12_tensor_dp)
+        if(abs(normher-ref)/abs(ref)>1.0E-12_tensor_dp)teststatus=" FAILED"
+        success = success .and. (abs(normher-ref)/abs(ref)<1.0E-12_tensor_dp)
       else
         print *,"ACCUMULATE A TILE OF A PDM ARRAY has been skipped"
       endif
@@ -281,12 +281,12 @@ module tensor_tester_module
       call tensor_convert(test1,dummy2)
       call print_norm(dummy2,int(no*nv*na*nb,kind=8),normher)
       write(output,'("NORM OF CONTRACTED ARRAY: ",f20.15)')normher
-      if(abs(normher-ref)>1.0E-12_tensor_dp)teststatus=" FAILED"
-      success = success .and. (abs(normher-ref)<1.0E-12_tensor_dp)
+      if(abs(normher-ref)/abs(ref)>1.0E-12_tensor_dp)teststatus=" FAILED"
+      success = success .and. (abs(normher-ref)/abs(ref)<1.0E-12_tensor_dp)
       write (output,'("CTR: NORM, TEST STATUS:  ",f20.15," : ",A7)')normher,teststatus
       teststatus="SUCCESS"
       do i=1,no*nv*na*nb
-        if(abs(dummy1(i)-dummy2(i))>1.0E-12)then
+        if(abs(dummy1(i)-dummy2(i))/abs(dummy2(i))>1.0E-12)then
           print *,"element",i,dummy1(i),dummy2(i)
           teststatus=" FAILED"
           success = .false.
@@ -410,8 +410,8 @@ module tensor_tester_module
         teststatus="SUCCESS"
         call tensor_mpi_sendrecv(normher,tensor_work_comm,recver,root)
         write(output,'("NORM PARALLEL 2LGN: ",f20.15)')normher
-        if(abs(normher-ref)>1.0E-12_tensor_dp)teststatus=" FAILED"
-        success = success .and. (abs(normher-ref)<1.0E-12_tensor_dp)
+        if(abs(normher-ref)/abs(ref)>1.0E-12_tensor_dp)teststatus=" FAILED"
+        success = success .and. (abs(normher-ref)/abs(ref)<1.0E-12_tensor_dp)
         write (output,'("PUT-GET: NORM, TEST STATUS: ",f19.10," : ",A7)')normher,teststatus
 
         call tensor_mpi_sendrecv(ref,tensor_work_comm,recver,root)
@@ -429,8 +429,8 @@ module tensor_tester_module
        teststatus="SUCCESS"
        write(output,'("NORM PARALLEL WORK: ",f20.15)')normher
        if(nnod>2)then
-         if(abs(normher-ref)>1.0E-12_tensor_dp)teststatus=" FAILED"
-         success = success .and. (abs(normher-ref)<1.0E-12_tensor_dp)
+         if(abs(normher-ref)/abs(ref)>1.0E-12_tensor_dp)teststatus=" FAILED"
+         success = success .and. (abs(normher-ref)/abs(ref)<1.0E-12_tensor_dp)
        else
          print *,"AS TEST WAS SKIPPED WE DO NOT CHECK FOR THE RESULT"
        endif
@@ -492,7 +492,7 @@ module tensor_tester_module
     endif
     call print_norm(test2%elm1,test2%nelms,normher)
     do i=1,test1%nelms
-      if(abs(test1%elm1(i)-test2%elm1(i))>1.0E-12)then
+      if(abs(test1%elm1(i)-test2%elm1(i))/abs(test2%elm1(i))>1.0E-12)then
         teststatus=" FAILED"
         success = .false.
       endif
@@ -505,8 +505,8 @@ module tensor_tester_module
     call tensor_free(test2)
     if(master)then
        write(output,'("PDM REORDERINGS: ",f20.15)')normher
-       if(abs(normher-ref)>1.0E-12_tensor_dp)teststatus=" FAILED"
-       success = success .and. (abs(normher-ref)<1.0E-12_tensor_dp)
+       if(abs(normher-ref)/abs(ref)>1.0E-12_tensor_dp)teststatus=" FAILED"
+       success = success .and. (abs(normher-ref)/abs(ref)<1.0E-12_tensor_dp)
        write (output,'("PDMR    : NORM, TEST STATUS: ",f19.10," : ",A7)')ref,teststatus
     endif
     if(master) write (output,*)""
@@ -558,13 +558,13 @@ module tensor_tester_module
     call print_norm(buf2,test3%nelms,normher)
     if(master)then
        write(output,'("PDM CONTRACTION: ",f20.15)') normher
-       if(abs(normher-ref)>1.0E-10_tensor_dp) teststatus=" FAILED"
-       success = success .and. (abs(normher-ref)<1.0E-10_tensor_dp)
+       if(abs(normher-ref)/abs(ref)>1.0E-12_tensor_dp) teststatus=" FAILED"
+       success = success .and. (abs(normher-ref)/abs(ref)<1.0E-12_tensor_dp)
        write (output,'("PDCONTR : NORM, TEST STATUS: ",f19.10," : ",A7)') ref,teststatus
     endif
     if(master)then
        do i=1,test3%nelms
-          if(abs(buf2(i)-buf3(i))>1.0E-10_tensor_dp)then
+          if(abs(buf2(i)-buf3(i))/abs(buf3(i))>1.0E-10_tensor_dp)then
              teststatus=" FAILED"
              success = .false.
              if(me==0)print *,i,buf2(i),buf3(i)
@@ -580,6 +580,8 @@ module tensor_tester_module
     call tensor_free(test2)
     call tensor_free(test3)
 
+
+    print *,"done"
 #endif
 
   end function test_tensor_struct 
@@ -598,9 +600,9 @@ module tensor_tester_module
      integer(kind=tensor_mpi_kind) :: ierr,comm,rank,nnod
      logical :: stay
      integer :: job
-     integer, parameter :: GOTO_TENSOR_SLAVE  = 601
-     integer, parameter :: SLAVE_BARRIER      = 737
-     integer, parameter :: EXIT_SLAVE_ROUTINE = 35
+     integer(kind=8), parameter :: GOTO_TENSOR_SLAVE  = 601
+     integer(kind=8), parameter :: SLAVE_BARRIER      = 737
+     integer(kind=8), parameter :: EXIT_SLAVE_ROUTINE = 35
      integer, pointer :: addr(:)
      integer(kind=tensor_mpi_kind), parameter :: root = 0
      real(tensor_dp) :: norm_ref, norm_test
@@ -618,7 +620,7 @@ module tensor_tester_module
      call mpi_comm_size(comm,nnod,ierr)
      
      if( rank == 0 )then
-        call mpi_bcast(TESTJOB_EXAMPLE,1_tensor_mpi_kind,MPI_INTEGER,root,MPI_COMM_WORLD,ierr)
+        call mpi_bcast(TESTJOB_EXAMPLE,1_tensor_mpi_kind,MPI_INTEGER8,root,MPI_COMM_WORLD,ierr)
      endif
 
      call mpi_barrier(comm,ierr)
@@ -819,10 +821,10 @@ module tensor_tester_module
 
      subroutine job_to_slave(job)
         implicit none
-        integer :: job
+        integer(kind=8) :: job
         integer(kind=tensor_mpi_kind) :: ierr
         integer(kind=tensor_mpi_kind), parameter :: root = 0
-        call mpi_bcast( job, 1_tensor_mpi_kind, MPI_INTEGER, root , MPI_COMM_WORLD, ierr )
+        call mpi_bcast( job, 1_tensor_mpi_kind, MPI_INTEGER8, root , MPI_COMM_WORLD, ierr )
      end subroutine job_to_slave
 
 #endif
@@ -921,7 +923,7 @@ module tensor_tester_module
        check2  = T1%get_elm([1,2,3])
        success = success .and. (abs(check1-reference1)<1.0d-12) .and. (abs(check2-reference2)<1.0d-12)
        print *,rank,"TiledDistributedTensor: master Have an element",check1,check2
-       call mpi_bcast(TESTJOB_NEWTYPES,1_tensor_mpi_kind,MPI_INTEGER,root,MPI_COMM_WORLD,ierr)
+       call mpi_bcast(TESTJOB_NEWTYPES,1_tensor_mpi_kind,MPI_INTEGER8,root,MPI_COMM_WORLD,ierr)
     endif
 
     ! get slaves and wait for them to perform the same tests
@@ -1077,7 +1079,7 @@ module tensor_tester_module
 
     call mpi_comm_rank(comm,rank,ierr)
     call mpi_comm_size(comm,nnod,ierr)
-    if( rank == root ) call mpi_bcast(TESTJOB_DDOT,1_tensor_mpi_kind,MPI_INTEGER,root,MPI_COMM_WORLD,ierr)
+    if( rank == root ) call mpi_bcast(TESTJOB_DDOT,1_tensor_mpi_kind,MPI_INTEGER8,root,MPI_COMM_WORLD,ierr)
 #endif
 
     call T1%init_dense([d1,d2,d3,d4],mode)
@@ -1314,7 +1316,7 @@ module tensor_tester_module
 
     call mpi_comm_rank(comm,rank,ierr)
     call mpi_comm_size(comm,nnod,ierr)
-    if( rank == root ) call mpi_bcast(TESTJOB_ADD,1_tensor_mpi_kind,MPI_INTEGER,root,comm,ierr)
+    if( rank == root ) call mpi_bcast(TESTJOB_ADD,1_tensor_mpi_kind,MPI_INTEGER8,root,comm,ierr)
     call mpi_allreduce(pre1,MPI_IN_PLACE,1_tensor_mpi_kind,MPI_DOUBLE_PRECISION,MPI_SUM,comm,ierr)
     call mpi_allreduce(pre2,MPI_IN_PLACE,1_tensor_mpi_kind,MPI_DOUBLE_PRECISION,MPI_SUM,comm,ierr)
     call mpi_allreduce(x,MPI_IN_PLACE,1_tensor_mpi_kind,MPI_DOUBLE_PRECISION,MPI_SUM,comm,ierr)
@@ -1552,7 +1554,7 @@ module tensor_tester_module
 
     call mpi_comm_rank(comm,rank,ierr)
     call mpi_comm_size(comm,nnod,ierr)
-    if( rank == root ) call mpi_bcast(TESTJOB_HMUL,1_tensor_mpi_kind,MPI_INTEGER,root,comm,ierr)
+    if( rank == root ) call mpi_bcast(TESTJOB_HMUL,1_tensor_mpi_kind,MPI_INTEGER8,root,comm,ierr)
     call mpi_allreduce(pre1,MPI_IN_PLACE,1_tensor_mpi_kind,MPI_DOUBLE_PRECISION,MPI_SUM,comm,ierr)
 #endif
 
@@ -1746,7 +1748,7 @@ module tensor_tester_module
 
   function run_test_nr(nr,comm,opt_quit) result(success)
      implicit none
-     integer :: nr
+     integer(kind=8) :: nr
      integer(kind=tensor_mpi_kind), intent(in)  :: comm
      logical, intent(inout), optional :: opt_quit
      integer(kind=tensor_mpi_kind) :: rank,nnod
@@ -1824,7 +1826,7 @@ module tensor_tester_module
      success = .true.
      do while( .not. quit)
 
-        call mpi_bcast(TESTJOB,1_tensor_mpi_kind,MPI_INTEGER,root,comm,ierr)
+        call mpi_bcast(TESTJOB,1_tensor_mpi_kind,MPI_INTEGER8,root,comm,ierr)
 
         success = success .and. run_test_nr(TESTJOB,comm,opt_quit=quit)
 
@@ -1851,7 +1853,7 @@ module tensor_tester_module
      call mpi_comm_rank(comm,rank,ierr)
      call mpi_comm_size(comm,nnod,ierr)
      if( rank == 0 .and. nnod>1)then
-        call mpi_bcast(MAINTENANCE_JOB_INIT,1_tensor_mpi_kind,MPI_INTEGER,root,comm,ierr)
+        call mpi_bcast(MAINTENANCE_JOB_INIT,1_tensor_mpi_kind,MPI_INTEGER8,root,comm,ierr)
      endif
 
      call tensor_initialize_interface(comm,&
@@ -1875,7 +1877,7 @@ module tensor_tester_module
      call mpi_comm_rank(comm,rank,ierr)
      call mpi_comm_size(comm,nnod,ierr)
      if( rank == 0 .and. nnod>1)then
-        call mpi_bcast(MAINTENANCE_JOB_FREE,1_tensor_mpi_kind,MPI_INTEGER,root,comm,ierr)
+        call mpi_bcast(MAINTENANCE_JOB_FREE,1_tensor_mpi_kind,MPI_INTEGER8,root,comm,ierr)
      endif
 #endif
 

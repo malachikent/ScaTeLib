@@ -39,7 +39,7 @@ program tensor_main
 
          if(job /= TESTJOB_EXAMPLE) call test_init_tensor(comm)
 
-         success = run_test_nr(job,comm)
+         success = run_test_nr(int(job,kind=8),comm)
 
          if(job /= TESTJOB_EXAMPLE) call test_free_tensor(comm)
             
@@ -52,7 +52,7 @@ program tensor_main
       endif
 
 #ifdef VAR_MPI
-      call mpi_bcast(TESTJOB_QUIT,1_tensor_mpi_kind,MPI_INTEGER,root,MPI_COMM_WORLD,ierr)
+      call mpi_bcast(TESTJOB_QUIT,1_tensor_mpi_kind,MPI_INTEGER8,root,MPI_COMM_WORLD,ierr)
       call mpi_reduce(MPI_IN_PLACE,success,1_tensor_mpi_kind,MPI_LOGICAL,MPI_LAND,root,&
          & MPI_COMM_WORLD,ierr)
 #endif
