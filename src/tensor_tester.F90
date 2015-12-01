@@ -29,26 +29,32 @@ module tensor_tester_module
 #endif
 
   !LIST OF TEST JOBS
-  integer(kind=8), parameter :: TESTJOB_OVERALL_STRUCT = 1
-  integer(kind=8), parameter :: TESTJOB_EXAMPLE        = 2
-  integer(kind=8), parameter :: TESTJOB_REORDERINGS    = 3
-  integer(kind=8), parameter :: TESTJOB_NEWTYPES       = 4
-  integer(kind=8), parameter :: TESTJOB_DDOT           = 5
-  integer(kind=8), parameter :: TESTJOB_DDOT_MASTER    = 6
-  integer(kind=8), parameter :: TESTJOB_ADD            = 7
-  integer(kind=8), parameter :: TESTJOB_ADD_MASTER     = 8
-  integer(kind=8), parameter :: TESTJOB_HMUL           = 9
-  integer(kind=8), parameter :: TESTJOB_HMUL_MASTER    = 10
+  integer, parameter :: TESTJOB_OVERALL_STRUCT = 1
+  integer, parameter :: TESTJOB_EXAMPLE        = 2
+  integer, parameter :: TESTJOB_REORDERINGS    = 3
+  integer, parameter :: TESTJOB_NEWTYPES       = 4
+  integer, parameter :: TESTJOB_DDOT           = 5
+  integer, parameter :: TESTJOB_DDOT_MASTER    = 6
+  integer, parameter :: TESTJOB_ADD            = 7
+  integer, parameter :: TESTJOB_ADD_MASTER     = 8
+  integer, parameter :: TESTJOB_HMUL           = 9
+  integer, parameter :: TESTJOB_HMUL_MASTER    = 10
 
-  integer(kind=8), parameter :: MAINTENANCE_JOB_INIT   = 51
-  integer(kind=8), parameter :: MAINTENANCE_JOB_FREE   = 52
-  integer(kind=8), parameter :: MAINTENANCE_JOB_SLAVE  = 53
-  integer(kind=8), parameter :: MAINTENANCE_JOB_TENS   = 54
-  integer(kind=8), parameter :: MAINTENANCE_JOB_VOID   = 55
+  integer, parameter :: MAINTENANCE_JOB_INIT   = 51
+  integer, parameter :: MAINTENANCE_JOB_FREE   = 52
+  integer, parameter :: MAINTENANCE_JOB_SLAVE  = 53
+  integer, parameter :: MAINTENANCE_JOB_TENS   = 54
+  integer, parameter :: MAINTENANCE_JOB_VOID   = 55
 
-  integer(kind=8), parameter :: TESTJOB_QUIT           = 125
+  integer, parameter :: TESTJOB_QUIT           = 125
 
   integer(kind=tensor_long_int) :: mem_use
+
+#ifdef VAR_INT64
+  integer(kind=tensor_mpi_kind), parameter :: TMPII = MPI_INTEGER8
+#else
+  integer(kind=tensor_mpi_kind), parameter :: TMPII = MPI_INTEGER
+#endif
 
   contains
   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -149,7 +155,8 @@ module tensor_tester_module
       if(abs(normher-ref)/abs(ref)>1.0E-12_tensor_dp)teststatus=" FAILED"
       success = success .and. (abs(normher-ref)/abs(ref)<1.0E-12_tensor_dp)
       write (output,'("CNVRT: NORM, TEST STATUS:",f19.10," : ",A7)')normher,teststatus
-      print *,"ALLOCATING A FULL MATRIX AND PUT IT TO DISTRIBUTED MEMORY: ",normher,teststatus
+      print *,"ALLOCATING A FULL MATRIX AND PUT IT TO DISTRIBUTED MEMORY: ",normher,abs(normher-ref)/abs(ref),&
+            &abs(normher-ref),abs(ref),teststatus
 
 
       !GET A TILE OF A PDM ARRAY
@@ -600,10 +607,10 @@ module tensor_tester_module
      integer(kind=tensor_mpi_kind) :: ierr,comm,rank,nnod
      logical :: stay
      integer :: job
-     integer(kind=8), parameter :: GOTO_TENSOR_SLAVE  = 601
-     integer(kind=8), parameter :: SLAVE_BARRIER      = 737
-     integer(kind=8), parameter :: EXIT_SLAVE_ROUTINE = 35
-     integer, pointer :: addr(:)
+     integer, parameter :: GOTO_TENSOR_SLAVE  = 601
+     integer, parameter :: SLAVE_BARRIER      = 737
+     integer, parameter :: EXIT_SLAVE_ROUTINE = 35
+     integer(kind=4), pointer :: addr(:)
      integer(kind=tensor_mpi_kind), parameter :: root = 0
      real(tensor_dp) :: norm_ref, norm_test
 
@@ -620,7 +627,7 @@ module tensor_tester_module
      call mpi_comm_size(comm,nnod,ierr)
      
      if( rank == 0 )then
-        call mpi_bcast(TESTJOB_EXAMPLE,1_tensor_mpi_kind,MPI_INTEGER8,root,MPI_COMM_WORLD,ierr)
+        call mpi_bcast(TESTJOB_EXAMPLE,1_tensor_mpi_kind,TMPII,root,MPI_COMM_WORLD,ierr)
      endif
 
      call mpi_barrier(comm,ierr)
@@ -753,9 +760,9 @@ module tensor_tester_module
               addr = 0
               !This is how the tensors may me identified on the slaves
               call mpi_bcast( addr, nnod, MPI_INTEGER, root , comm, ierr )
-              a = get_tensor_from_parr(addr(rank+1))
+              a = get_tensor_from_parr(int(addr(rank+1)))
               call mpi_bcast( addr, nnod, MPI_INTEGER, root , comm, ierr )
-              b = get_tensor_from_parr(addr(rank+1))
+              b = get_tensor_from_parr(int(addr(rank+1)))
            case default
               print *,"This is a wrong exit"
               stay =.false.
@@ -821,10 +828,10 @@ module tensor_tester_module
 
      subroutine job_to_slave(job)
         implicit none
-        integer(kind=8) :: job
+        integer :: job
         integer(kind=tensor_mpi_kind) :: ierr
         integer(kind=tensor_mpi_kind), parameter :: root = 0
-        call mpi_bcast( job, 1_tensor_mpi_kind, MPI_INTEGER8, root , MPI_COMM_WORLD, ierr )
+        call mpi_bcast( job, 1_tensor_mpi_kind, TMPII, root , MPI_COMM_WORLD, ierr )
      end subroutine job_to_slave
 
 #endif
@@ -923,7 +930,7 @@ module tensor_tester_module
        check2  = T1%get_elm([1,2,3])
        success = success .and. (abs(check1-reference1)<1.0d-12) .and. (abs(check2-reference2)<1.0d-12)
        print *,rank,"TiledDistributedTensor: master Have an element",check1,check2
-       call mpi_bcast(TESTJOB_NEWTYPES,1_tensor_mpi_kind,MPI_INTEGER8,root,MPI_COMM_WORLD,ierr)
+       call mpi_bcast(TESTJOB_NEWTYPES,1_tensor_mpi_kind,TMPII,root,MPI_COMM_WORLD,ierr)
     endif
 
     ! get slaves and wait for them to perform the same tests
@@ -1079,7 +1086,7 @@ module tensor_tester_module
 
     call mpi_comm_rank(comm,rank,ierr)
     call mpi_comm_size(comm,nnod,ierr)
-    if( rank == root ) call mpi_bcast(TESTJOB_DDOT,1_tensor_mpi_kind,MPI_INTEGER8,root,MPI_COMM_WORLD,ierr)
+    if( rank == root ) call mpi_bcast(TESTJOB_DDOT,1_tensor_mpi_kind,TMPII,root,MPI_COMM_WORLD,ierr)
 #endif
 
     call T1%init_dense([d1,d2,d3,d4],mode)
@@ -1316,7 +1323,7 @@ module tensor_tester_module
 
     call mpi_comm_rank(comm,rank,ierr)
     call mpi_comm_size(comm,nnod,ierr)
-    if( rank == root ) call mpi_bcast(TESTJOB_ADD,1_tensor_mpi_kind,MPI_INTEGER8,root,comm,ierr)
+    if( rank == root ) call mpi_bcast(TESTJOB_ADD,1_tensor_mpi_kind,TMPII,root,comm,ierr)
     call mpi_allreduce(pre1,MPI_IN_PLACE,1_tensor_mpi_kind,MPI_DOUBLE_PRECISION,MPI_SUM,comm,ierr)
     call mpi_allreduce(pre2,MPI_IN_PLACE,1_tensor_mpi_kind,MPI_DOUBLE_PRECISION,MPI_SUM,comm,ierr)
     call mpi_allreduce(x,MPI_IN_PLACE,1_tensor_mpi_kind,MPI_DOUBLE_PRECISION,MPI_SUM,comm,ierr)
@@ -1554,7 +1561,7 @@ module tensor_tester_module
 
     call mpi_comm_rank(comm,rank,ierr)
     call mpi_comm_size(comm,nnod,ierr)
-    if( rank == root ) call mpi_bcast(TESTJOB_HMUL,1_tensor_mpi_kind,MPI_INTEGER8,root,comm,ierr)
+    if( rank == root ) call mpi_bcast(TESTJOB_HMUL,1_tensor_mpi_kind,TMPII,root,comm,ierr)
     call mpi_allreduce(pre1,MPI_IN_PLACE,1_tensor_mpi_kind,MPI_DOUBLE_PRECISION,MPI_SUM,comm,ierr)
 #endif
 
@@ -1748,7 +1755,7 @@ module tensor_tester_module
 
   function run_test_nr(nr,comm,opt_quit) result(success)
      implicit none
-     integer(kind=8) :: nr
+     integer :: nr
      integer(kind=tensor_mpi_kind), intent(in)  :: comm
      logical, intent(inout), optional :: opt_quit
      integer(kind=tensor_mpi_kind) :: rank,nnod
@@ -1826,7 +1833,7 @@ module tensor_tester_module
      success = .true.
      do while( .not. quit)
 
-        call mpi_bcast(TESTJOB,1_tensor_mpi_kind,MPI_INTEGER8,root,comm,ierr)
+        call mpi_bcast(TESTJOB,1_tensor_mpi_kind,TMPII,root,comm,ierr)
 
         success = success .and. run_test_nr(TESTJOB,comm,opt_quit=quit)
 
@@ -1853,7 +1860,7 @@ module tensor_tester_module
      call mpi_comm_rank(comm,rank,ierr)
      call mpi_comm_size(comm,nnod,ierr)
      if( rank == 0 .and. nnod>1)then
-        call mpi_bcast(MAINTENANCE_JOB_INIT,1_tensor_mpi_kind,MPI_INTEGER8,root,comm,ierr)
+        call mpi_bcast(MAINTENANCE_JOB_INIT,1_tensor_mpi_kind,TMPII,root,comm,ierr)
      endif
 
      call tensor_initialize_interface(comm,&
@@ -1877,7 +1884,7 @@ module tensor_tester_module
      call mpi_comm_rank(comm,rank,ierr)
      call mpi_comm_size(comm,nnod,ierr)
      if( rank == 0 .and. nnod>1)then
-        call mpi_bcast(MAINTENANCE_JOB_FREE,1_tensor_mpi_kind,MPI_INTEGER8,root,comm,ierr)
+        call mpi_bcast(MAINTENANCE_JOB_FREE,1_tensor_mpi_kind,TMPII,root,comm,ierr)
      endif
 #endif
 
