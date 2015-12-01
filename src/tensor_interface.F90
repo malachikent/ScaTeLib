@@ -4165,9 +4165,9 @@ contains
 
     select type(template)
     class is (DenseTensor)
-       call tensor_init_dense(self%p,template%dims,template%mode,bg=bg)
+       call tensor_init_dense(self%p,int(template%dims),int(template%mode),bg=bg)
     type is (TiledTensor)
-       call tensor_init_tiled_type_p(self%p,template%dims,template%mode,bg=bg)
+       call tensor_init_tiled_type_p(self%p,int(template%dims),int(template%mode),bg=bg)
 #ifdef VAR_MPI
     type is (TiledDistributedTensor)
        if(template%mpi%access_type == AT_ALL_ACCESS )then

@@ -2373,7 +2373,7 @@ module tensor_pdm_operations_module
            endif
         enddo
 
-        call get_ntpm(B%dims,fBtdim,B%mode,ntpmB)
+        ntpmB  = get_ntpm(int(B%dims),int(fBtdim),int(B%mode))
         tsizeB = product(fBtdim)
 
      type is (TiledDistributedTensor)
@@ -2876,7 +2876,7 @@ module tensor_pdm_operations_module
      enddo
 
      tsizeB = 1
-     call get_ntpm(B%dims,fBtdim,B%mode,ntpmB)
+     ntpmB  = get_ntpm(int(B%dims),int(fBtdim),int(B%mode))
      do i=1,B%mode
         tsizeB = tsizeB * fBtdim(i)
      enddo
@@ -6879,7 +6879,7 @@ module tensor_pdm_operations_module
      !begin with counting the number of tiles needed in each mode
      dflt=0
      p_arr%a(addr)%nelms=1
-     call get_ntpm(p_arr%a(addr)%dims,p_arr%a(addr)%tdim,p_arr%a(addr)%mode,dflt)
+     dflt = get_ntpm(int(p_arr%a(addr)%dims),int(p_arr%a(addr)%tdim),int(p_arr%a(addr)%mode))
      do i=1,p_arr%a(addr)%mode
         p_arr%a(addr)%nelms = p_arr%a(addr)%nelms * p_arr%a(addr)%dims(i)
      enddo

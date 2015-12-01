@@ -1232,7 +1232,7 @@ contains
            call tensor_status_quit("error(tensor_new_acctile_combidx_c): tdim required for a dense tensor",349)
         endif
         do i = 1, tensor_get_mode(t); o(i) = i; enddo
-        call tile_in_fort(1.0e0_tensor_dp,fort,cidx,tdim,1.0e0_tensor_dp,Tp%p,Tp%dims,Tp%mode,o=o)
+        call tile_in_fort(1.0e0_tensor_dp,fort,cidx,tdim,1.0e0_tensor_dp,Tp%p,int(Tp%dims),int(Tp%mode),o=o)
      end select
   end subroutine tensor_new_acctile_combidx_c
   subroutine tensor_new_gettile_combidx_c(T,cidx,fort,flush_it,req,tdim)
@@ -1264,7 +1264,7 @@ contains
            call tensor_status_quit("error(tensor_new_gettile_combidx_c): tdim required for a dense tensor",349)
         endif
         do i = 1, tensor_get_mode(t); o(i) = i; enddo
-        call tile_from_fort(1.0E0_tensor_dp,Tp%p,Tp%dims,Tp%mode,0.0E0_tensor_dp,fort,cidx,tdim,o=o)
+        call tile_from_fort(1.0E0_tensor_dp,Tp%p,int(Tp%dims),int(Tp%mode),0.0E0_tensor_dp,fort,cidx,tdim,o=o)
      end select
   end subroutine tensor_new_gettile_combidx_c
   subroutine tensor_new_puttile_combidx_c(T,cidx,fort,flush_it,req,tdim)
@@ -1296,7 +1296,7 @@ contains
            call tensor_status_quit("error(tensor_new_puttile_combidx_c): tdim required for a dense tensor",349)
         endif
         do i = 1, tensor_get_mode(t); o(i) = i; enddo
-        call tile_in_fort(1.0E0_tensor_dp,fort,cidx,tdim,0.0E0_tensor_dp,Tp%p,Tp%dims,Tp%mode,o=o)
+        call tile_in_fort(1.0E0_tensor_dp,fort,cidx,tdim,0.0E0_tensor_dp,Tp%p,int(Tp%dims),int(Tp%mode),o=o)
      end select
   end subroutine tensor_new_puttile_combidx_c
 end module tensor_WorkingType_module

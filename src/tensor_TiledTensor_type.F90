@@ -230,8 +230,10 @@ module tensor_TiledTensor_type_module
         self%tsize = product(self%tdim)
 
         call tensor_alloc_mem(self%ntpm,mode)
+        self%ntpm = get_ntpm(dims,int(self%tdim),mode)
+
         allocate(self%ntiles)
-        call get_ntpm(dims,self%tdim,mode,self%ntpm,self%ntiles)
+        self%ntiles = product(self%ntpm)
 
         select type(self)
 

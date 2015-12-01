@@ -34,12 +34,6 @@ module get_idx_mod
                     &get_comp_idx444
   end interface get_cidx
 
-  interface get_ntpm
-     module procedure tensor_get_ntpm8888,&
-                     &tensor_get_ntpm8488,&
-                     &tensor_get_ntpm4444
-  end interface get_ntpm
-
   interface get_Tsize_m
      module procedure get_Tsize_mm, get_Tsize_mc
   end interface get_Tsize_m
@@ -224,33 +218,18 @@ module get_idx_mod
   !> \brief calculate the number of tiles per mode
   !> \author Patrick Ettenhuber
   !> \date march 2013
-  subroutine tensor_get_ntpm8888(dims,tdim,mode,ntpm,ntiles)
+  function get_ntpm(dims,tdim,mode)result(ntpm)
      implicit none
-     integer(kind=tensor_long_int), intent(in)  :: mode
-     integer(kind=tensor_long_int), intent(out) :: ntpm(mode)
-     integer(kind=tensor_int),      intent(in)  :: dims(mode)
-     integer(kind=tensor_long_int), intent(in)  :: tdim(mode)
-     integer(kind=tensor_long_int), optional, intent(out) :: ntiles
-     include "get_ntpm.inc"
-  end subroutine tensor_get_ntpm8888
-  subroutine tensor_get_ntpm8488(dims,tdim,mode,ntpm,ntiles)
-     implicit none
-     integer(kind=tensor_long_int), intent(in)  :: mode
-     integer(kind=tensor_long_int), intent(out) :: ntpm(mode)
-     integer(kind=tensor_int),      intent(in)  :: dims(mode)
-     integer(kind=tensor_standard_int), intent(in)  :: tdim(mode)
-     integer(kind=tensor_long_int), optional, intent(out) :: ntiles
-     include "get_ntpm.inc"
-  end subroutine tensor_get_ntpm8488
-  subroutine tensor_get_ntpm4444(dims,tdim,mode,ntpm,ntiles)
-     implicit none
-     integer(kind=tensor_standard_int), intent(in)  :: mode
-     integer(kind=tensor_standard_int), intent(out) :: ntpm(mode)
-     integer(kind=tensor_int),          intent(in)  :: dims(mode)
-     integer(kind=tensor_standard_int), intent(in)  :: tdim(mode)
-     integer(kind=tensor_standard_int), optional, intent(out) :: ntiles
-     include "get_ntpm.inc"
-  end subroutine tensor_get_ntpm4444
+     integer :: ntpm(mode)
+     integer, intent(in)  :: mode
+     integer, intent(in)  :: dims(mode)
+     integer, intent(in)  :: tdim(mode)
+     integer :: j
+     do j=1,mode
+        ntpm(j)=dims(j)/tdim(j)
+        if(mod(dims(j),tdim(j))>0)ntpm(j)=ntpm(j)+1
+     enddo
+  end function get_ntpm
 
   subroutine get_residence_of_tile_basic(nnod,offset,tsize,globaltilenumber,rank,pos,idx,widx)
      implicit none
@@ -300,15 +279,8 @@ module get_idx_mod
      integer, intent(in)  :: mode
      integer, intent(in)  :: tileidx,dims(mode),tdim(mode)
      integer :: j,tidx_mode(mode),ntpm(mode)
-     integer(kind=tensor_int) :: dims_long(mode)
-     integer(kind=tensor_standard_int) :: tdim_std(mode),ntpm_std(mode)
-     integer(kind=tensor_standard_int) :: mode_std
      !Get the number of tiles in each of the modes
-     dims_long = dims
-     tdim_std  = tdim
-     mode_std  = mode
-     call get_ntpm(dims_long,tdim_std,mode_std,ntpm_std)
-     ntpm = ntpm_std
+     ntpm = get_ntpm(dims,tdim,mode)
      !get the indices of the tile in the modes
      call get_midx(tileidx,tidx_mode,ntpm,mode)
      !get the size per mode
