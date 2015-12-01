@@ -41,7 +41,6 @@ module tensor_type_def_module
      real(tensor_dp), contiguous, pointer :: elm6(:,:,:,:,:,:)     => null()
      real(tensor_dp), contiguous, pointer :: elm7(:,:,:,:,:,:,:)   => null()
 #else
-     real(tensor_dp), pointer :: elm2(:)               => null()
      real(tensor_dp), pointer :: elm2(:,:)             => null()
      real(tensor_dp), pointer :: elm3(:,:,:)           => null()
      real(tensor_dp), pointer :: elm4(:,:,:,:)         => null()
