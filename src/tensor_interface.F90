@@ -2539,10 +2539,10 @@ contains
               print *,"needs to be implemented"
            type is(TiledDistributedTensor)
               do i=1,A%mode-nmodes2c
-                 sw_order(nmodes2c+i-1) = o(i)
+                 sw_order((B%mode-nmodes2c)+i) = o(i)
               enddo
               do i=1,B%mode-nmodes2c
-                 sw_order(i) = o(nmodes2c+i-1)
+                 sw_order(i) = o((A%mode-nmodes2c)+i)
               enddo
               call tensor_contract_class_sweet(pre1,B,A,m2cB,m2cA,nmodes2c,pre2,C,&
                     &order=sw_order,mem=mem,wrk=wrk,iwrk=iwrk,force_sync=force_sync)
@@ -2683,12 +2683,11 @@ contains
            select case(C%itype)
            case(TT_TILED_DIST)
               do i=1,A%mode-nmodes2c
-                 sw_order(nmodes2c+i-1) = order(i)
+                 sw_order((B%mode-nmodes2c)+i) = order(i)
               enddo
               do i=1,B%mode-nmodes2c
-                 sw_order(i) = order(nmodes2c+i-1)
+                 sw_order(i) = order((A%mode-nmodes2c)+i)
               enddo
-
               call lspdm_tensor_contract_simple(pre1,B,A,m2cB,m2cA,nmodes2c,pre2,C,sw_order,&
                  & mem=mem,wrk=wrk,iwrk=iwrk,force_sync=force_sync)
            case default

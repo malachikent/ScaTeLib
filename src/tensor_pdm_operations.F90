@@ -2939,7 +2939,6 @@ module tensor_pdm_operations_module
      endif
   enddo
 
-
 #ifdef TENSORS_IN_LSDALTON
   call time_start_phase( PHASE_COMM )
 #endif
@@ -2986,7 +2985,6 @@ module tensor_pdm_operations_module
 #ifdef TENSORS_IN_LSDALTON
   call time_start_phase( PHASE_WORK )
 #endif
-
 
   !TODO: Optimize number of buffers for A and B
   nbuffsA = 2
@@ -3118,6 +3116,7 @@ module tensor_pdm_operations_module
   buf_logA = .false.
   call fill_buffer_for_tensor_contract_simple(0,nbuffsA,buf_logA,buf_posA,nfA,A,buffA,&
      &A,B,m2cA,m2cB,nmodes2c,C,order,.true.)
+
   if(.not.B_dense)then
      buf_posB = -1
      buf_logB = .false.
@@ -3644,8 +3643,18 @@ module tensor_pdm_operations_module
 #ifdef VAR_MPI
      ! find the identity of T
      TisA   = ( A%addr_p_arr(me+1) == T%addr_p_arr(me+1) )
-     TisB   = ( B%addr_p_arr(me+1) == T%addr_p_arr(me+1) )
      BDense = (B%itype == TT_DENSE) .or. (B%itype == TT_REPLICATED)
+
+
+     if( Bdense )then
+        BDense = .true.
+        Bntpm  = 0 
+        TisB   = .false.
+     else
+        BDense = .false.
+        Bntpm  = B%ntpm
+        TisB   = ( B%addr_p_arr(me+1) == T%addr_p_arr(me+1) )
+     endif
 
      if( TisA .eqv. TisB )then
         call tensor_status_quit("ERROR(fill_buffer_for_tensor_contract_simple): both cannot be T, one has to be T",-1)
@@ -3653,14 +3662,6 @@ module tensor_pdm_operations_module
 
      if( TisB .and. BDense )then
         call tensor_status_quit("ERROR(fill_buffer_for_tensor_contract_simple): T must not be B if B is dense",-1)
-     endif
-
-     if( Bdense )then
-        BDense = .true.
-        Bntpm  = 0 
-     else
-        BDense = .false.
-        Bntpm  = B%ntpm
      endif
 
      do i = 1, C%mode

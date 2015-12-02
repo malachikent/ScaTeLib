@@ -694,6 +694,19 @@ module tensor_tester_module
            call tensor_convert(al%elm1,a)
            call tensor_convert(bl%elm1,b)
 
+           ! contraction with b dense
+           call tensor_contract(c,"C(fim) = beta*C(fim) + alpha * A(ijk) * B(fkjm)",a,bl,alpha=1.0D0,beta=0.0D0,force_sync=.true.)
+           call print_norm(c,"NORM(c)",print_=.true.)
+           call print_norm(c,norm_test)
+           success = success .and. (abs(norm_test-norm_ref)/norm_ref<1.0D-12)
+
+           ! contraction with a dense
+           !call tensor_contract(c,"C(fim) = beta*C(fim) + alpha * A(ijk) * B(fkjm)",al,b,alpha=1.0D0,beta=0.0D0,force_sync=.true.)
+           call tensor_contract(1.0D0,al,b,[2,3],[3,2],2,0.0D0,c,order,force_sync=.true.)
+           call print_norm(c,"NORM(c)",print_=.true.)
+           call print_norm(c,norm_test)
+           success = success .and. (abs(norm_test-norm_ref)/norm_ref<1.0D-12)
+
         endif
 #endif
 
