@@ -122,6 +122,8 @@ contains
      class default
         addr = -1
      end select
+#else
+     addr = -1
 #endif
   end subroutine tensor_get_address
 
