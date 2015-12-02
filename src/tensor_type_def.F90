@@ -83,7 +83,6 @@ module tensor_type_def_module
   ! end, the backend should change accordingly
 
 
-
   ! The BasicTensor type:
   ! ---------------------
   ! Basic Tensor type, this is just the definition of some chunk of memory
@@ -105,6 +104,9 @@ module tensor_type_def_module
   type :: BasicWorkingTypeTensor
      class(BasicTensor), pointer :: p => null()
   end type BasicWorkingTypeTensor
+
+
+#ifdef VAR_TENSOR_CLASS
 
 
   ! The SweetTensor type:
@@ -204,7 +206,7 @@ module tensor_type_def_module
   end type DistributedMultiTensor
 
 #endif
-
+#endif
 
   !Persistent array type definition
   !--------------------------------
@@ -217,7 +219,9 @@ module tensor_type_def_module
   type persistent_array
      !> collection of arrays
      type(tensor),pointer :: a(:)
+#ifdef VAR_TENSOR_CLASS
      type(BasicWorkingTypeTensor),pointer :: b(:)
+#endif
      !> current address on node
      integer :: curr_addr_on_node  = 1
      !> counter for how many arrays were allocated in the persisten array
@@ -267,6 +271,9 @@ module tensor_type_def_module
 #endif
 
   end subroutine BasicTensor_init_all
+
+
+#ifdef VAR_TENSOR_CLASS
 
   subroutine BasicTensor_free_all(self)
      implicit none
@@ -412,6 +419,7 @@ module tensor_type_def_module
      call tensor_free_mem(self%addr)
   end subroutine tensor_mpi_info_free
 
+#endif
 #endif
 
 end module tensor_type_def_module

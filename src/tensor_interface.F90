@@ -9,11 +9,13 @@ module tensor_interface_module
   use tensor_type_allocator_module
   use tensor_mpi_interface_module
   use reorder_frontend_module
-  use tensor_DenseTensor_type_module
   use tensor_pdm_operations_module
   use tensor_pdm_special_cc_module
-  use tensor_blas1_like_module
   use tensor_WorkingType_module
+#ifdef VAR_TENSOR_CLASS
+  use tensor_blas1_like_module
+  use tensor_DenseTensor_type_module
+#endif
 #ifdef VAR_MPI
   use tensor_acc_tile_module, only: tensor_acc_tile
   use tensor_put_tile_module, only: tensor_put_tile
@@ -34,6 +36,7 @@ module tensor_interface_module
 
 
   public tensor                              ! The tensor type itself
+#ifdef VAR_TENSOR_CLASS
   public tensor_new                          ! The tensor type itself
   public BasicTensor                         ! The basic tensor type
   public SweetTensor                         ! The abstract sweet tensor type which categorizes all derived types with mode and dims(mode)
@@ -50,6 +53,7 @@ module tensor_interface_module
 #ifdef VAR_MPI
   public TiledDistributedTensor              ! The tiled distributed tensor type
   public DenseReplicatedTensor               ! The dense replicated tensor type
+#endif
 #endif
 
   public buffer_spec                         ! the buffer specification type
@@ -173,9 +177,11 @@ module tensor_interface_module
   public dil_buffer                          !tensor contraction buffer
 #endif
 
+#ifdef VAR_TENSOR_CLASS
   ! BasicTensor functions
   public BasicTensor_switch_access           ! switch the access type for pdm tensor types
   public BasicTensor_identify                ! identify the tensor on the slaces for pdm tensor types
+#endif
 
   ! PDM interface to the tensor structure
   public pdm_tensor_sync                     ! synchronize the tensors in AT_MASTER_ACCESS mode
@@ -298,9 +304,11 @@ module tensor_interface_module
 
   interface tensor_add
      module procedure tensor_add_normal,&
-                    & tensor_add_class,&
                     & tensor_add_arr2fullfort,&
                     & tensor_add_fullfort2arr
+#ifdef VAR_TENSOR_CLASS
+     module procedure tensor_add_class
+#endif
   end interface tensor_add
 
   interface tensor_zero
@@ -315,47 +323,63 @@ module tensor_interface_module
   end interface tensor_ainit
 
   interface tensor_ddot
-     module procedure tensor_dot_new, &
-                    & tensor_ddot_old
+     module procedure tensor_ddot_old
+#ifdef VAR_TENSOR_CLASS
+     module procedure tensor_dot_new
+#endif
   end interface tensor_ddot
 
   interface tensor_scale
-     module procedure tensor_scale_new, &
-                    & tensor_scale_old
+     module procedure tensor_scale_old
+#ifdef VAR_TENSOR_CLASS
+     module procedure tensor_scale_new
+#endif
   end interface tensor_scale
 
   interface tensor_hmul
-     module procedure tensor_hmul_normal,&
-                    & tensor_hmul_class
+     module procedure tensor_hmul_normal
+#ifdef VAR_TENSOR_CLASS
+     module procedure tensor_hmul_class
+#endif
   end interface tensor_hmul
 
   interface tensor_dmul
-     module procedure tensor_dmul_normal,&
-                    & tensor_dmul_class
+     module procedure tensor_dmul_normal
+#ifdef VAR_TENSOR_CLASS
+     module procedure tensor_dmul_class
+#endif
   end interface tensor_dmul
 
   interface tensor_cp_data
-     module procedure tensor_cp_data_normal,&
-                    & tensor_cp_data_class, &
-                    & SweetTensor_cp_data
+     module procedure tensor_cp_data_normal
+#ifdef VAR_TENSOR_CLASS
+     module procedure SweetTensor_cp_data,&
+                    & tensor_cp_data_class
+#endif
   end interface tensor_cp_data
 
   interface tensor_contract
      module procedure tensor_contract_normal,&
-                    & tensor_contract_class, &
-                    & tensor_contract_symbolic, &
+                    & tensor_contract_symbolic
+#ifdef VAR_TENSOR_CLASS
+     module procedure tensor_contract_class, &
                     & tensor_contract_symbolic_class
+#endif
   end interface tensor_contract
 
   interface tensor_init
-     module procedure tensor_init_normal,&
-                    & tensor_init_from_tensor, &
+     module procedure tensor_init_normal
+#ifdef VAR_TENSOR_CLASS
+     module procedure tensor_init_from_tensor, &
                     & tensor_init_from_tensor_p
+#endif
   end interface tensor_init
 
   interface tensor_reorder
-     module procedure tensor_reorder_old,&
-                    & tensor_reorder_new
+     module procedure tensor_reorder_old
+#ifdef VAR_TENSOR_CLASS
+     module procedure tensor_reorder_new
+#endif
   end interface tensor_reorder
 contains
 
@@ -713,6 +737,7 @@ contains
      !> optional argument to scale x on the fly
      real(tensor_dp), intent(in), optional :: a
      type(buffer_spec), optional :: buf
+#ifdef VAR_TENSOR_CLASS
      class(BasicTensor), pointer :: T1, T2
 
      T1 => x%p
@@ -727,9 +752,11 @@ contains
 
         end select
      end select
+#endif
 
   end subroutine tensor_add_class
 
+#ifdef VAR_TENSOR_CLASS
   subroutine SweetTensor_add(x,b,y,a,order,buf)
      implicit none
      !> array input, this is the result array with overwritten data
@@ -851,6 +878,7 @@ contains
      call time_start_phase( PHASE_WORK )
 #endif
   end subroutine SweetTensor_add
+#endif
 
   !Author: Thomas Kjaergaard
   !Intent: a scaled diagonal matrix d times a matrix y is added to a scaled
@@ -987,6 +1015,7 @@ contains
      integer, intent(in), optional :: order(:)
      !> optional argument to scale x on the fly
      real(tensor_dp), intent(in), optional :: a
+#ifdef VAR_TENSOR_CLASS
      class(BasicTensor), pointer :: T1, T2
 
      T1 => x%p
@@ -1001,8 +1030,11 @@ contains
 
         end select
      end select
+#endif
 
   end subroutine tensor_dmul_class
+
+#ifdef VAR_TENSOR_CLASS
   subroutine SweetTensor_dmul(x,b,d,y,a,order)
      implicit none
      !> array input, this is the result array with overwritten data
@@ -1103,6 +1135,7 @@ contains
      call time_start_phase( PHASE_WORK )
 #endif
   end subroutine SweetTensor_dmul
+#endif
 
   !Author: Patrick Ettenhuber
   !Intent: Transform the basis of each mode of all input tensors
@@ -1334,6 +1367,7 @@ contains
      type(tensor_new),intent(in)    :: B
      integer, intent(in), optional  :: order(:)
      !Internal
+#ifdef VAR_TENSOR_CLASS
      class(BasicTensor), pointer :: T1, T2
 
      T1 => A%p
@@ -1348,7 +1382,9 @@ contains
 
         end select
      end select
+#endif
    end subroutine tensor_hmul_class
+#ifdef VAR_TENSOR_CLASS
   subroutine SweetTensor_hmul(alpha,x,y,order)
      implicit none
      !> scaling factor 
@@ -1436,6 +1472,7 @@ contains
      call time_start_phase( PHASE_WORK )
 #endif
   end subroutine SweetTensor_hmul
+#endif
 
   !> \brief simple general tensor conraction of the type C = pre1 * A * B + pre2 * C
   !> \author Patrick Ettenhuber, Dmitry I. Lyakh (MPI-3 DIL backend)
@@ -1454,11 +1491,14 @@ contains
      integer(kind=tensor_long_int), intent(in), optional:: iwrk ! length of external buffer to use, has to be provided with wrk 
      logical, intent(in), optional:: force_sync                 ! invoke a barrier after the contraction
 
+#ifdef VAR_TENSOR_CLASS
      call tensor_contract_class_p(pre1,A%p,B%p,m2cA,m2cB,nmodes2c,pre2,C%p,&
            &order=order,mem=mem,wrk=wrk,iwrk=iwrk,force_sync=force_sync)
+#endif
 
   end subroutine tensor_contract_class
 
+#ifdef VAR_TENSOR_CLASS
   !> \brief simple general tensor conraction of the type C = pre1 * A * B + pre2 * C
   !> \author Patrick Ettenhuber, Dmitry I. Lyakh (MPI-3 DIL backend)
   subroutine tensor_contract_class_p(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,order,mem,wrk,iwrk,force_sync)
@@ -1916,6 +1956,7 @@ contains
      call tensor_free_mem(ordC)
 
   end subroutine tensor_contract_symbolic_class
+#endif
 
   !> \brief simple general tensor conraction of the type C = alpha * A * B + beta * C
   !> \author Patrick Ettenhuber
@@ -2371,6 +2412,7 @@ contains
      endif
   end subroutine get_internal_order
 
+#ifdef VAR_TENSOR_CLASS
   !> \brief simple general tensor conraction of the type C = pre1 * A * B + pre2 * C
   !> \author Patrick Ettenhuber, Dmitry I. Lyakh (MPI-3 DIL backend)
   recursive subroutine tensor_contract_class_sweet(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,order,mem,wrk,iwrk,force_sync)
@@ -2517,6 +2559,7 @@ contains
 #endif
 
   end subroutine tensor_contract_class_sweet
+#endif
 
   !> \brief simple general tensor conraction of the type C = pre1 * A * B + pre2 * C
   !> \author Patrick Ettenhuber, Dmitry I. Lyakh (MPI-3 DIL backend)
@@ -2958,6 +3001,7 @@ contains
     !> optional, T1 -[order]-> T2
     integer, optional, intent(in) :: order(:)
     real(tensor_dp) :: res
+#ifdef VAR_TENSOR_CLASS
     class(BasicTensor), pointer   :: A, B
 
     A => T1%p
@@ -2970,9 +3014,13 @@ contains
           res = SweetTensor_dot( A, B, opt_par=opt_par, order = order)
        end select
     end select
+#else
+    res = 0.0E0_tensor_dp
+#endif
 
   end function tensor_dot_new
 
+#ifdef VAR_TENSOR_CLASS
   function SweetTensor_dot(T1,T2,opt_par,order) result(res)
     implicit none
     !> the two arrays to calculate the dotproduct from
@@ -3109,6 +3157,7 @@ contains
     end select
 
   end function SweetTensor_dot
+#endif
 
 
   !> \brief array dotprduct, the arrays may have different distributions
@@ -3705,6 +3754,7 @@ contains
      implicit none
      type(tensor_new), intent(inout) :: arr
      integer,  intent(in) :: order(:)
+#ifdef VAR_TENSOR_CLASS
      class(BasicTensor), pointer :: T
 
 
@@ -3715,8 +3765,10 @@ contains
      class is (SweetTensor)
         call tensor_reorder_new_p(T,order)
      end select
+#endif
 
   end subroutine tensor_reorder_new
+#ifdef VAR_TENSOR_CLASS
   subroutine tensor_reorder_new_p(arr,order)
 
      implicit none
@@ -3776,6 +3828,7 @@ contains
 
 
   end subroutine tensor_reorder_new_p
+#endif
 
 
   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -4150,9 +4203,12 @@ contains
     !> nmodes=order of the array, dims=dimensions in each mode
     logical, intent(in), optional :: bg 
 
+#ifdef VAR_TENSOR_CLASS
     call tensor_init_from_tensor_p(self,template%p,bg=bg)
+#endif
 
   end subroutine  tensor_init_from_tensor
+#ifdef VAR_TENSOR_CLASS
   subroutine  tensor_init_from_tensor_p(self,template,bg)
     implicit none
     !> output  tensor
@@ -4192,6 +4248,7 @@ contains
     end select
 
   end subroutine  tensor_init_from_tensor_p
+#endif
 
 
   !> \author Patrick Ettenhuber
@@ -4643,12 +4700,14 @@ contains
     real(tensor_dp), intent(inout) :: fort(:)
     integer, intent(in), optional :: order(:)
     type(buffer_spec), intent(inout), optional :: buf
+#ifdef VAR_TENSOR_CLASS
     class(BasicTensor), pointer :: p
     p=>T%p
     select type(p)
     class is (SweetTensor)
        call tensor_new_conv_tensor2fort(p,fort,p%nelms,order=order,buf=buf)
     end select
+#endif
   end subroutine tensor_new_conv_tensor2fort_wrapper1
   subroutine tensor_new_conv_tensor2fort_wrapper2(T,fort,order,buf)
     implicit none
@@ -4656,12 +4715,14 @@ contains
     real(tensor_dp), intent(inout) :: fort(:,:)
     integer, intent(in), optional :: order(:)
     type(buffer_spec), intent(inout), optional :: buf
+#ifdef VAR_TENSOR_CLASS
     class(BasicTensor), pointer :: p
     p=>T%p
     select type(p)
     class is (SweetTensor)
        call tensor_new_conv_tensor2fort(p,fort,p%nelms,order=order,buf=buf)
     end select
+#endif
   end subroutine tensor_new_conv_tensor2fort_wrapper2
   subroutine tensor_new_conv_tensor2fort_wrapper3(T,fort,order,buf)
     implicit none
@@ -4669,12 +4730,14 @@ contains
     real(tensor_dp), intent(inout) :: fort(:,:,:)
     integer, intent(in), optional :: order(:)
     type(buffer_spec), intent(inout), optional :: buf
+#ifdef VAR_TENSOR_CLASS
     class(BasicTensor), pointer :: p
     p=>T%p
     select type(p)
     class is (SweetTensor)
        call tensor_new_conv_tensor2fort(p,fort,p%nelms,order=order,buf=buf)
     end select
+#endif
   end subroutine tensor_new_conv_tensor2fort_wrapper3
   subroutine tensor_new_conv_tensor2fort_wrapper4(T,fort,order,buf)
     implicit none
@@ -4682,12 +4745,14 @@ contains
     real(tensor_dp), intent(inout) :: fort(:,:,:,:)
     integer, intent(in), optional :: order(:)
     type(buffer_spec), intent(inout), optional :: buf
+#ifdef VAR_TENSOR_CLASS
     class(BasicTensor), pointer :: p
     p=>T%p
     select type(p)
     class is (SweetTensor)
        call tensor_new_conv_tensor2fort(p,fort,p%nelms,order=order,buf=buf)
     end select
+#endif
   end subroutine tensor_new_conv_tensor2fort_wrapper4
 
   !\brief all the following wrappers are necessary to use the conversion routine
@@ -4698,12 +4763,14 @@ contains
     real(tensor_dp), intent(in) :: fortA(*)
     integer, intent(in),optional :: order(:)
     type(buffer_spec), intent(inout), optional :: buf
+#ifdef VAR_TENSOR_CLASS
     class(BasicTensor), pointer :: p
     p=>T%p
     select type(p)
     class is (SweetTensor)
        call tensor_new_conv_fort2T(fortA,p,p%nelms,order=order,buf=buf)
     end select
+#endif
   end subroutine tensor_new_conv_fort2tensor_wrapper1
   subroutine tensor_new_conv_fort2tensor_wrapper2(fortA,T,order,buf)
     implicit none
@@ -4711,12 +4778,14 @@ contains
     type(tensor_new), intent(inout) :: T
     type(buffer_spec), intent(inout), optional :: buf
     integer, intent(in),optional :: order(:)
+#ifdef VAR_TENSOR_CLASS
     class(BasicTensor), pointer :: p
     p=>T%p
     select type(p)
     class is (SweetTensor)
        call tensor_new_conv_fort2T(fortA,p,p%nelms,order=order,buf=buf)
     end select
+#endif
   end subroutine tensor_new_conv_fort2tensor_wrapper2
   subroutine tensor_new_conv_fort2tensor_wrapper3(fortA,T,order,buf)
     implicit none
@@ -4724,12 +4793,14 @@ contains
     type(tensor_new), intent(inout) :: T
     integer, intent(in),optional :: order(:)
     type(buffer_spec), intent(inout), optional :: buf
+#ifdef VAR_TENSOR_CLASS
     class(BasicTensor), pointer :: p
     p=>T%p
     select type(p)
     class is (SweetTensor)
        call tensor_new_conv_fort2T(fortA,p,p%nelms,order=order,buf=buf)
     end select
+#endif
   end subroutine tensor_new_conv_fort2tensor_wrapper3
   subroutine tensor_new_conv_fort2tensor_wrapper4(fortA,T,order,buf)
     implicit none
@@ -4737,14 +4808,17 @@ contains
     type(tensor_new), intent(inout) :: T
     integer, intent(in),optional :: order(:)
     type(buffer_spec), intent(inout), optional :: buf
+#ifdef VAR_TENSOR_CLASS
     class(BasicTensor), pointer :: p
     p=>T%p
     select type(p)
     class is (SweetTensor)
        call tensor_new_conv_fort2T(fortA,p,p%nelms,order=order,buf=buf)
     end select
+#endif
   end subroutine tensor_new_conv_fort2tensor_wrapper4
 
+#ifdef VAR_TENSOR_CLASS
   !> \brief put data of a fortan array into an arbitrary array
   !> \author Patrick Ettenhuber
   !> \date late 2012
@@ -4825,6 +4899,7 @@ contains
 #endif
 
  end subroutine tensor_new_conv_fort2T
+#endif
 
  !> \brief change the init type for a fortan array
  !> \author Patrick Ettenhuber
@@ -4846,6 +4921,7 @@ contains
   end subroutine change_access_type
 
   
+#ifdef VAR_TENSOR_CLASS
   !> \brief put data of an arbitrary array into a basic fortan type array
   !> \author Patrick Ettenhuber
   !> \date October 2015
@@ -4917,6 +4993,8 @@ contains
 #endif
     end select
   end subroutine tensor_new_conv_tensor2fort
+#endif
+
   !> \brief put data of an arbitrary array into a basic fortan type array
   !> \author Patrick Ettenhuber
   !> \date late 2012
@@ -5078,6 +5156,7 @@ contains
     type(tensor_new),intent(inout) :: t_T
     integer, intent(in),optional :: order(:)
     type(buffer_spec), intent(inout), optional :: buf
+#ifdef VAR_TENSOR_CLASS
     class(BasicTensor), pointer :: T1, T2
 
      T1 => f_T%p
@@ -5092,8 +5171,10 @@ contains
 
         end select
      end select
+#endif
 
   end subroutine tensor_cp_data_class
+#ifdef VAR_TENSOR_CLASS
   subroutine SweetTensor_cp_data(f_T,t_T,order,buf)
     implicit none
     class(SweetTensor),intent(inout) :: f_T
@@ -5184,6 +5265,7 @@ contains
     end select
 #endif
   end subroutine SweetTensor_cp_data
+#endif
 
   subroutine tensor_zero_old(zeroed)
      implicit none
@@ -5595,7 +5677,9 @@ contains
     type(tensor_new) :: T
     real(tensor_dp)  :: sc
     
+#ifdef VAR_TENSOR_CLASS
     call BasicTensor_scale(T%p,sc)
+#endif
   end subroutine tensor_scale_new
 
   subroutine tensor_scale_old(arr,sc)

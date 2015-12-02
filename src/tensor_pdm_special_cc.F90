@@ -15,9 +15,6 @@ module tensor_pdm_special_cc_module
   use tensor_pdm_basic_module
   use tensor_pdm_jobs_module
 
-  use tensor_DenseTensor_type_module
-  use tensor_TiledTensor_type_module
-
   use tensor_get_tile_module
   use tensor_put_tile_module
   use tensor_acc_tile_module

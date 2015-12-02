@@ -21,8 +21,10 @@ module tensor_pdm_operations_module
   use tensor_pdm_basic_module
   use tensor_pdm_jobs_module
 
+#ifdef VAR_TENSOR_CLASS
   use tensor_DenseTensor_type_module
   use tensor_TiledTensor_type_module
+#endif
 
   use tensor_get_tile_module
   use tensor_put_tile_module
@@ -33,25 +35,39 @@ module tensor_pdm_operations_module
 #ifdef VAR_MPI
   interface tensor_lock_win
      module procedure tensor_lock_win8, &
-                    & tensor_lock_win4, &
-                    & tensor_class_lock_win8, &
+                    & tensor_lock_win4
+#ifdef VAR_TENSOR_CLASS
+     module procedure tensor_class_lock_win8, u
                     & tensor_class_lock_win4
+#endif
   end interface tensor_lock_win
 
   interface tensor_lock_wins
-     module procedure tensor_lock_wins_type, tensor_lock_wins_class
+     module procedure tensor_lock_wins_type
+#ifdef VAR_TENSOR_CLASS
+     module procedure tensor_lock_wins_class
+#endif
   end interface tensor_lock_wins
 
   interface tensor_unlock_wins
-     module procedure tensor_unlock_wins_type, tensor_unlock_wins_class
+     module procedure tensor_unlock_wins_type
+#ifdef VAR_TENSOR_CLASS
+     module procedure tensor_unlock_wins_class
+#endif
   end interface tensor_unlock_wins
 
   interface tensor_flush_win
-     module procedure tensor_flush_win_type, TiledDistributedTensor_flush_win
+     module procedure tensor_flush_win_type
+#ifdef VAR_TENSOR_CLASS
+     module procedure TiledDistributedTensor_flush_win
+#endif
   end interface tensor_flush_win
 
   interface tensor_unlock_win
-     module procedure tensor_unlock_win_type, tensor_unlock_win_class
+     module procedure tensor_unlock_win_type
+#ifdef VAR_TENSOR_CLASS
+     module procedure tensor_unlock_win_class
+#endif
   end interface tensor_unlock_win
 
   !interface tensor_scatter
@@ -74,6 +90,7 @@ module tensor_pdm_operations_module
         logical, optional, intent(in) :: flush_it
         integer(kind=tensor_mpi_kind),intent(inout), optional :: req
      end subroutine put_acc_tile_t
+#ifdef VAR_TENSOR_CLASS
      subroutine put_acc_tile_c(arr,globtilenr,fort,nelms,flush_it,req)
         import TiledDistributedTensor,tensor_long_int, tensor_dp, tensor_mpi_kind
         implicit none
@@ -84,6 +101,7 @@ module tensor_pdm_operations_module
         logical, optional, intent(in) :: flush_it
         integer(kind=tensor_mpi_kind),intent(inout), optional :: req
      end subroutine put_acc_tile_c
+#endif
   end interface
 #endif
 
@@ -98,17 +116,21 @@ module tensor_pdm_operations_module
      procedure :: free       => tensor_async_buffer_free
      procedure :: check_l    => tensor_async_buffer_check_no_l
      procedure :: find       => tensor_async_buf_find_tile_pos_in_buf
+#ifdef VAR_TENSOR_CLASS
      procedure :: tile_here  => tensor_async_buf_make_sure_tile_is_here
+#endif
   end type tensor_async_buffer
 
   interface pdm_tensor_sync
      module procedure pdm_tensor_sync_old,&
-                    & pdm_tensor_sync_new, &
-                    & pdm_tensor_sync_jobonly, &
+                    & pdm_tensor_sync_jobonly
+#ifdef VAR_TENSOR_CLASS
+     module procedure pdm_tensor_sync_new, &
                     & pdm_tensor_sync_wrapper1, &
                     & pdm_tensor_sync_wrapper2, &
                     & pdm_tensor_sync_wrapper3, &
                     & pdm_tensor_sync_wrapper4
+#endif
   end interface pdm_tensor_sync
 #endif
 
@@ -122,7 +144,9 @@ module tensor_pdm_operations_module
      integer :: i
 
      call tensor_alloc_mem_type(p_arr%a,n_arrays)
+#ifdef VAR_TENSOR_CLASS
      allocate(p_arr%b(n_arrays))
+#endif
      call tensor_alloc_mem(p_arr%free_addr_on_node,n_arrays)
 
 
@@ -150,7 +174,9 @@ module tensor_pdm_operations_module
         end do
 
         call tensor_free_mem_type(p_arr%a)
+#ifdef VAR_TENSOR_CLASS
         deallocate(p_arr%b)
+#endif
 
      endif
 
@@ -275,6 +301,8 @@ module tensor_pdm_operations_module
   end subroutine set_signal_for_slaves
 
 #ifdef VAR_MPI
+
+#ifdef VAR_TENSOR_CLASS
   subroutine pdm_tensor_sync_wrapper1(job,T)
      implicit none
      integer                                 :: job
@@ -453,6 +481,8 @@ module tensor_pdm_operations_module
 #endif
 #endif
   end subroutine pdm_tensor_sync_new
+
+#endif
 
   !> \brief send only job
   !> \author Patrick Ettenhuber
@@ -741,6 +771,8 @@ module tensor_pdm_operations_module
      type(tensor) :: arr
      arr=p_arr%a(addr)
   end function get_tensor_from_parr
+
+#ifdef VAR_TENSOR_CLASS
   function get_tensor_from_parr_new(addr) result(T)
      implicit none
      !> the address of the array to extract
@@ -749,6 +781,7 @@ module tensor_pdm_operations_module
      class(BasicTensor), pointer :: T
      T => p_arr%b(addr)%p
   end function get_tensor_from_parr_new
+#endif
 
 
   !> \brief calculate the dot product of two parallel distributed arrays. the
@@ -1376,6 +1409,7 @@ module tensor_pdm_operations_module
 #endif
   end subroutine tensor_dmul_normal_par
 
+#ifdef VAR_TENSOR_CLASS
   !> x = a * x + b diag(d)* y[order]
   !> \brief tensor dmul for pdm tensors
   !> \author Patrick Ettenhuber
@@ -1627,6 +1661,7 @@ module tensor_pdm_operations_module
 #endif
 #endif
   end subroutine TiledDistributedTensor_dmul_par
+#endif
 
   !> \brief Hadamard product Cij = alpha*Aij*Bij+beta*Cij for TT_TILED_DIST arrays
   !> \author Thomas Kjærgaard and Patrick Ettenhuber
@@ -1896,6 +1931,7 @@ module tensor_pdm_operations_module
 #endif
   end subroutine tensor_cp_tiled
 
+#ifdef VAR_TENSOR_CLASS
   !> \brief zeroing routine for tiled distributed arrays
   !> \author Patrick Ettenhuber
   !> \date late 2012
@@ -1965,6 +2001,7 @@ module tensor_pdm_operations_module
      if( tensor_always_sync ) call tensor_mpi_barrier(tensor_work_comm)
 #endif
   end subroutine PDMTiledTensor_random
+#endif
 
   !> \brief zeroing routine for tiled distributed arrays
   !> \author Patrick Ettenhuber
@@ -2180,6 +2217,7 @@ module tensor_pdm_operations_module
 #endif
   end function tensor_print_norm_repl
 
+#ifdef VAR_TENSOR_CLASS
   !> \brief synchronize a replicated array from a source
   !> \author Patrick Ettenhuber
   !> \date October 2015
@@ -2216,6 +2254,7 @@ module tensor_pdm_operations_module
      call tensor_mpi_bcast(arr%p,arr%nelms,source,tensor_work_comm)
 #endif    
   end subroutine DenseReplicatedTensor_sync
+#endif
 
   !> \brief synchronize a replicated array from a source
   !> \author Patrick Ettenhuber
@@ -2266,6 +2305,7 @@ module tensor_pdm_operations_module
 
 
 
+#ifdef VAR_TENSOR_CLASS
   subroutine lspdm_tensor_contract_class(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,o,mem,wrk,iwrk,force_sync)
      implicit none
      real(tensor_dp), intent(in)    :: pre1,pre2
@@ -2769,6 +2809,7 @@ module tensor_pdm_operations_module
      call tensor_status_quit("ERROR(lspdm_tensor_contract_class): cannot be called without MPI",-1)
 #endif
   end subroutine lspdm_tensor_contract_class
+#endif
 
   subroutine lspdm_tensor_contract_simple(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,order,mem,wrk,iwrk,force_sync)
      implicit none
@@ -3327,6 +3368,7 @@ module tensor_pdm_operations_module
 
   end subroutine lspdm_tensor_contract_simple
 
+#ifdef VAR_TENSOR_CLASS
   subroutine make_sure_tile_is_here_class(T,cmidT,nfT,intT,ibufT,nbuffs)
      implicit none
      type(TiledDistributedTensor), intent(in) :: T
@@ -3385,6 +3427,7 @@ module tensor_pdm_operations_module
 #endif
 
   end subroutine make_sure_tile_is_here_class
+#endif
   subroutine make_sure_tile_is_here(T,cmidT,nfT,intT,ibufT,nbuffs)
      implicit none
      type(tensor), intent(in) :: T
@@ -3430,6 +3473,7 @@ module tensor_pdm_operations_module
 
   end subroutine make_sure_tile_is_here
 
+#ifdef VAR_TENSOR_CLASS
   subroutine fill_buffer_for_tensor_contract_class(current,nbuffs,loglist,intlist,&
         &nf,T,buf,A,B,m2cA,m2cB,nm2c,C,order,load_it)
      implicit none
@@ -3603,6 +3647,8 @@ module tensor_pdm_operations_module
 #endif
 
   end subroutine fill_buffer_for_tensor_contract_class
+#endif
+
   subroutine fill_buffer_for_tensor_contract_simple(current,nbuffs,loglist,intlist,&
         &nf,T,buf,A,B,m2cA,m2cB,nm2c,C,order,load_it)
      implicit none
@@ -4032,6 +4078,7 @@ module tensor_pdm_operations_module
 #endif
   end subroutine tensor_scatter
 
+#ifdef VAR_TENSOR_CLASS
   ! arr = pre1 * fort + pre2 * arr
   subroutine TiledDistributedTensor_scatter(pre1,fort,pre2,T,nelms,order,buf)
      implicit none
@@ -4399,6 +4446,7 @@ module tensor_pdm_operations_module
      call tensor_status_quit('ERROR(tensor_gather):this routine is MPI only',-1)
 #endif
   end subroutine TiledDistributedTensor_gather
+#endif
 
   ! fort = pre1 * arr + pre2 *fort
   subroutine tensor_gather(pre1,arr,pre2,fort,nelms,oo,wrk,iwrk)
@@ -4934,6 +4982,7 @@ module tensor_pdm_operations_module
 #endif
 #endif
   end subroutine tensor_lock_win4
+#ifdef VAR_TENSOR_CLASS
   subroutine tensor_class_lock_win8(T,ti_idx,locktype,assert)
      implicit none
      class(BasicTensor) :: T
@@ -5000,6 +5049,7 @@ module tensor_pdm_operations_module
 #endif
 #endif
   end subroutine tensor_class_lock_win4
+#endif
 
   subroutine tensor_lock_win_on_all_nodes(arr,ti_idx,locktype,assert)
      implicit none
@@ -5023,6 +5073,7 @@ module tensor_pdm_operations_module
 #endif
   end subroutine tensor_lock_win_on_all_nodes
 
+#ifdef VAR_TENSOR_CLASS
   subroutine tensor_unlock_win_class(T,ti_idx)
      implicit none
      class(BasicTensor) :: T
@@ -5059,6 +5110,8 @@ module tensor_pdm_operations_module
 #endif
 #endif
   end subroutine tensor_unlock_win_class
+#endif
+
   subroutine tensor_unlock_win_type(arr,ti_idx)
      implicit none
      type(tensor) :: arr
@@ -5081,6 +5134,7 @@ module tensor_pdm_operations_module
 #endif
   end subroutine tensor_unlock_win_type
 
+#ifdef VAR_TENSOR_CLASS
   subroutine tensor_lock_wins_class(T,locktype,assert,all_nodes,check)
      implicit none
      class(BasicTensor) :: T
@@ -5132,6 +5186,7 @@ module tensor_pdm_operations_module
 
 #endif
   end subroutine tensor_lock_wins_class
+#endif
 
   subroutine tensor_lock_wins_type(arr,locktype,assert,all_nodes,check)
      implicit none
@@ -5249,6 +5304,7 @@ module tensor_pdm_operations_module
 #endif
   end subroutine tensor_unlock_local_wins
 
+#ifdef VAR_TENSOR_CLASS
   !\> \brief unlock all windows of a tensor 
   !\> \author Patrick Ettenhuber
   !\> \date July 2013
@@ -5318,6 +5374,8 @@ module tensor_pdm_operations_module
      end select
 #endif
   end subroutine tensor_unlock_wins_class
+#endif
+
   !\> \brief unlock all windows of a tensor 
   !\> \author Patrick Ettenhuber
   !\> \date July 2013
@@ -5589,6 +5647,8 @@ module tensor_pdm_operations_module
      nrm = 0.0E0_tensor_dp
 #endif
   end function tensor_tiled_pdm_get_nrm2
+
+#ifdef VAR_TENSOR_CLASS
   function tensor_TiledDistributed_norm(T,x) result(nrm)
      implicit none
      type(TiledDistributedTensor), intent(in) :: T
@@ -5635,6 +5695,7 @@ module tensor_pdm_operations_module
      nrm = 0.0E0_tensor_dp
 #endif
   end function tensor_TiledDistributed_norm
+#endif
 
   subroutine change_access_type_td(arr,totype)
      implicit none
@@ -5671,6 +5732,7 @@ module tensor_pdm_operations_module
   end subroutine change_access_type_td
 
 
+#ifdef VAR_TENSOR_CLASS
   subroutine TiledDistributedTensor_scale(T,sc)
      implicit none
      type(TiledDistributedTensor) :: T
@@ -5698,6 +5760,7 @@ module tensor_pdm_operations_module
 
 #endif
   end subroutine TiledDistributedTensor_scale
+#endif
 
   subroutine tensor_scale_td(arr,sc)
      implicit none
@@ -5730,6 +5793,7 @@ module tensor_pdm_operations_module
 #endif
   end subroutine tensor_scale_td
 
+#ifdef VAR_TENSOR_CLASS
   subroutine TiledDistributedTensor_flush_win(T,node,gtidx,local,only_owner)
      implicit none
      type(TiledDistributedTensor) :: T
@@ -5832,6 +5896,7 @@ module tensor_pdm_operations_module
      !ENDIF VAR_MPI
 #endif
   end subroutine TiledDistributedTensor_flush_win
+#endif
   subroutine tensor_flush_win_type(T,node,gtidx,local,only_owner)
      implicit none
      type(tensor) :: T
@@ -6018,6 +6083,9 @@ module tensor_pdm_operations_module
      enddo
 
   end subroutine tensor_async_buf_find_tile_pos_in_buf
+
+#ifdef VAR_TENSOR_CLASS
+
   subroutine tensor_async_buf_make_sure_tile_is_here(buf,T,cmidT)
      implicit none
      class(tensor_async_buffer) :: buf
@@ -6079,6 +6147,7 @@ module tensor_pdm_operations_module
 #endif
 
   end subroutine tensor_async_buf_make_sure_tile_is_here
+#endif
 
   subroutine find_free_pos_in_buf(buf,nbuffs,pos,found)
      implicit none
@@ -6143,6 +6212,7 @@ module tensor_pdm_operations_module
 
 #ifdef VAR_MPI
 
+#ifdef VAR_TENSOR_CLASS
   !> \author Patrick Ettenhuber
   !> \date September 2015
   !> \brief initialization for tiled replicated tensors
@@ -6498,7 +6568,6 @@ module tensor_pdm_operations_module
 
 
   end subroutine  BasicTensor_identify
-#endif
   function call_slaves(T,ignore) result(cs)
      implicit none
      logical :: cs
@@ -6529,6 +6598,8 @@ module tensor_pdm_operations_module
      endif
 
   end function call_slaves
+#endif
+#endif
 
   subroutine tensor_async_buffer_initialize(buf,n)
      implicit none
@@ -6564,6 +6635,7 @@ module tensor_pdm_operations_module
 
   end subroutine tensor_async_buffer_free
 
+#ifdef VAR_TENSOR_CLASS
   subroutine fill_buffer_for_blas1_like(buf,current,A,B,bbuf,order,load_it)
      implicit none
      class(tensor_async_buffer)     :: buf
@@ -6640,6 +6712,7 @@ module tensor_pdm_operations_module
      enddo
 #endif
   end subroutine fill_buffer_for_blas1_like
+#endif
 
 #endif
   subroutine cp_tileddata2fort(arr,fort,nelms,pdm,order)
@@ -6691,6 +6764,7 @@ module tensor_pdm_operations_module
      endif
   end subroutine cp_tileddata2fort
 
+#ifdef VAR_TENSOR_CLASS
   subroutine TiledTensor_cp_data2fort(arr,fort,nelms,order)
      implicit none
      class(TiledTensor),intent(in) :: arr
@@ -6749,6 +6823,7 @@ module tensor_pdm_operations_module
      tmp => null()
 
   end subroutine TiledTensor_cp_data2fort
+#endif
 
   !> \brief routine to get a free address in the persisten array
   !> \autor Patrick Ettenhuber
@@ -7016,6 +7091,7 @@ module tensor_pdm_operations_module
 #endif
   end subroutine get_distribution_info
 
+#ifdef VAR_TENSOR_CLASS
   subroutine BasicTensor_scale(T,sc)
      implicit none
      class(BasicTensor) :: T
@@ -7067,6 +7143,7 @@ module tensor_pdm_operations_module
 #endif
 
   end subroutine BasicTensor_scale
+#endif
 
   subroutine cp_data2tiled_lowmem(arr,A,dims,mode)
      implicit none
@@ -7241,6 +7318,7 @@ module tensor_pdm_operations_module
 
   end subroutine tensor_default_batches
 
+#ifdef VAR_TENSOR_CLASS
   !> \author Patrick Ettenhuber
   !> \date September 2015
   !> \brief freeing routine for the hierarchical tensor type rather than the monolithic type
@@ -7302,5 +7380,6 @@ module tensor_pdm_operations_module
        call tensor_status_quit("ERROR(tensor_free_all): type not implemented",84)
     end select
   end subroutine tensor_free_all
+#endif
 
 end module tensor_pdm_operations_module
