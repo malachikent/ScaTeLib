@@ -1,3 +1,5 @@
+ci-mnt:
+   script: "bash ./testing/run.bash GitlabCI mnt"
 ci-mpi:
    script: "bash ./testing/run.bash GitlabCI mpi"
 ci-omp:

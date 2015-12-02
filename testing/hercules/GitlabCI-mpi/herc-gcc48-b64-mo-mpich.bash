@@ -7,7 +7,7 @@ wrk=$1
 #
 if [ ! -d $bname ]   
 then
-   ./setup --fc=mpif90 --omp --mpi --type=debug --cmake-options="-DBUILDNAME=$bname" $bname
+   ./setup --fc=mpif90 --omp --mpi --type=debug --cmake-options="-DENABLE_TENSOR_CLASS=ON -DBUILDNAME=$bname" $bname
 fi
 #
 cd $bname

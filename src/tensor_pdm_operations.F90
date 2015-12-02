@@ -37,7 +37,7 @@ module tensor_pdm_operations_module
      module procedure tensor_lock_win8, &
                     & tensor_lock_win4
 #ifdef VAR_TENSOR_CLASS
-     module procedure tensor_class_lock_win8, u
+     module procedure tensor_class_lock_win8, &
                     & tensor_class_lock_win4
 #endif
   end interface tensor_lock_win
