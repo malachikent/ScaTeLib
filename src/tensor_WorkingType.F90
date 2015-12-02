@@ -229,7 +229,9 @@ contains
      class(tensor_new) :: self
      integer, intent(in) :: idx(:)
      real(tensor_dp), intent(in) :: elm
+#ifdef VAR_TENSOR_CLASS
      call tensor_set_element_basic(self%p,idx,elm)
+#endif
   end subroutine tensor_set_element
   !> \author Patrick Ettenhuber
   !> \date September 2015
