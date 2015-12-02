@@ -121,8 +121,6 @@ module tensor_interface_module
   public tensor_print_tile_norm              ! prints the 2-norm of a tile of a tensor
   public tensor_add                          ! adds two tensors
   public tensor_contract                     ! general tensor contraction
-  public tensor_contract_class               ! general tensor contraction for the tensor class
-  public tensor_contract_symbolic            ! symbolic tensor contraction interface
   public tensor_transform_basis              ! index transformation on each mode with a set of transformation matrices
   public tensor_ddot                         ! dot product between two tensors of the same mode
   public tensor_reorder                      ! reorder a tensor (THIS IS DEPRECATED AND SHOULD NOT BE USED)
@@ -2578,7 +2576,7 @@ contains
      !internal variables (PETT)
      integer:: i,j,k
      logical:: contraction_mode
-     integer:: rorder(C%mode)
+     integer:: rorder(C%mode), o(C%mode), sw_order(C%mode)
 #ifdef DIL_ACTIVE
      !internal variables (DIL)
      character(256):: tcs
@@ -2681,6 +2679,21 @@ contains
            case default
               call tensor_status_quit("ERROR(tensor_contract_simple): C%itype not implemented",-1)
            end select
+        case(TT_TILED_DIST)
+           select case(C%itype)
+           case(TT_TILED_DIST)
+              do i=1,A%mode-nmodes2c
+                 sw_order(nmodes2c+i-1) = order(i)
+              enddo
+              do i=1,B%mode-nmodes2c
+                 sw_order(i) = order(nmodes2c+i-1)
+              enddo
+
+              call lspdm_tensor_contract_simple(pre1,B,A,m2cB,m2cA,nmodes2c,pre2,C,sw_order,&
+                 & mem=mem,wrk=wrk,iwrk=iwrk,force_sync=force_sync)
+           case default
+              call tensor_status_quit("ERROR(tensor_contract_simple): C%itype not implemented",-1)
+           end select
         case default
            call tensor_status_quit("ERROR(tensor_contract_simple): B%itype not implemented",-1)
         end select
@@ -2693,6 +2706,7 @@ contains
            select case(C%itype)
 #ifdef VAR_MPI
            case(TT_TILED_DIST)
+
               call lspdm_tensor_contract_simple(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,order,&
                  & mem=mem,wrk=wrk,iwrk=iwrk,force_sync=force_sync)
 #endif
