@@ -2832,7 +2832,7 @@ module tensor_pdm_operations_module
      integer :: mA(A%mode), mB(B%mode), tdimA(A%mode), tdimB(B%mode), ordA(A%mode), ordB(B%mode)
      integer :: cmidA, cmidB
      integer(kind=tensor_standard_int) :: fBtdim(B%mode), ntpmB(B%mode)
-     integer :: tdim_ord(B%mode)
+     integer :: tdim_ord(B%mode), dims_ord(B%mode), ntpm_ord(B%mode), mB_ord(B%mode)
      integer :: tdimC(C%mode),tdim_product(C%mode)
      integer :: nelmsTA, nelmsTB
      integer :: i,j,k,l, sq, cci, max_mode_ci(nmodes2c),cm,current_mode(nmodes2c)
@@ -2906,21 +2906,16 @@ module tensor_pdm_operations_module
      !Set uncontracted modes
      k = A%mode - nmodes2c + 1
      do i = 1, B%mode
-        contraction_mode=.false.
-        do j=1,nmodes2c
-           contraction_mode = contraction_mode.or.(m2cB(j) == i)
-        enddo
+        contraction_mode= any(m2cB == i)
+
         if(.not.contraction_mode)then
            fBtdim(i) = C%tdim(ro(k))
            k = k + 1
         endif
      enddo
 
-     tsizeB = 1
      ntpmB  = get_ntpm(int(B%dims),int(fBtdim),int(B%mode))
-     do i=1,B%mode
-        tsizeB = tsizeB * fBtdim(i)
-     enddo
+     tsizeB = product(fBtdim)
 
   else
 
@@ -3130,6 +3125,35 @@ module tensor_pdm_operations_module
         &A,B,m2cA,m2cB,nmodes2c,C,order,.true.)
   endif
 
+  !set the order arguments
+  k = 1
+  do i = 1, A%mode
+     if(.not.any( m2cA == i ))then
+        ordA(k) = i
+        k=k+1
+     endif
+  enddo
+  do i = 1,nmodes2c
+     ordA(k-1+i) = m2cA(i)
+     ordB(i)     = m2cB(i)
+  end do
+  l = 1
+  do i = 1, B%mode
+     if(.not.any( m2cB == i ))then
+        ordB(nmodes2c+l) = i
+        l=l+1
+     endif
+  enddo
+
+  if(B_dense)then
+     dims_ord = B%dims
+
+     do i = 1, B%mode
+        tdim_ord(i) = fBtdim(ordB(i))
+        ntpm_ord(i) = ntpmB(ordB(i))
+     enddo
+  endif
+
   !loop over local tiles of C and contract corresponding 
   LocalTiles: do locC = 1, C%nlti
      !get the global combined and global mode indices of the current C tile
@@ -3146,13 +3170,8 @@ module tensor_pdm_operations_module
      !get the uncontracted mode indices of the A and B arrays
      k = 1
      do i = 1, A%mode
-        contraction_mode=.false.
-        do j=1,nmodes2c
-           contraction_mode = contraction_mode.or.(m2cA(j) == i)
-        enddo
-        if(.not.contraction_mode)then
+        if(.not.any( m2cA == i ))then
            mA(i)   = gm(ro(k))
-           ordA(k) = i
            m_gemm  = m_gemm * C%ti(locC)%d(ro(k))
            k=k+1
         endif
@@ -3162,37 +3181,18 @@ module tensor_pdm_operations_module
         call tensor_status_quit("ERROR(lspdm_tensor_contract_simple): something wrong in ordering",-1)
      endif
 
-     do i = 1,nmodes2c
-        ordA(k-1+i) = m2cA(i)
-        ordB(i)     = m2cB(i)
-     end do
 
      l = 1
      do i = 1, B%mode
-        contraction_mode=.false.
-        do j=1,nmodes2c
-           contraction_mode = contraction_mode.or.(m2cB(j) == i)
-        enddo
-        if(.not.contraction_mode)then
+        if(.not.any( m2cB == i ))then
            mB(i)            = gm(ro(k))
-           ordB(nmodes2c+l) = i
            n_gemm           = n_gemm * C%ti(locC)%d(ro(k))
            k=k+1
            l=l+1
         endif
      enddo
 
-     if(B_dense)then
-        do i = 1, B%mode
-           tdim_ord(i)   = fBtdim(ordB(i))
-        enddo
-     endif
-
      !zero local wC and accumulate all contributions therein
-#ifdef VAR_LSDEBUG
-     wA = 0.0E0_tensor_dp
-     wB = 0.0E0_tensor_dp
-#endif
      wC = 0.0E0_tensor_dp
 
      !loop over all tiles in the contraction modes via a combined contraction index
@@ -3208,36 +3208,28 @@ module tensor_pdm_operations_module
         enddo
 
         !get number of elements in tiles for A and B
-        call get_tile_dim(tdimA,A,mA)
-        nelmsTA = 1
-        do i = 1, A%mode
-           nelmsTA = nelmsTA * tdimA(i)
-        end do
+        tdimA   = get_Tsize_m(mA,int(A%dims),int(A%tdim),int(A%mode))
+        nelmsTA = product(tdimA)
+        cmidA = get_cidx(mA,A%ntpm,A%mode)
 
-        if(.not.B_dense)then
-           call get_tile_dim(tdimB,B,mB)
-           nelmsTB = 1
+        if(B_dense)then
            do i = 1, B%mode
-              nelmsTB = nelmsTB * tdimB(i)
-           end do
+              mB_ord(i) = mB(ordB(i))
+           enddo
+           cmidB   = get_cidx(mB_ord,ntpm_ord, B%mode)
+        else
+           tdimB   = get_Tsize_m(mB,int(B%dims),int(B%tdim),int(B%mode))
+           nelmsTB = product(tdimB)
+           cmidB   = get_cidx(mB,ntpmB, B%mode)
         endif
 
-        !get the tiles into the local buffer, insert multiple buffering here
-        cmidA = get_cidx(mA,A%ntpm,A%mode)
-        cmidB = get_cidx(mB,ntpmB, B%mode)
 
 
         !get buffer positions for A and B bufs
         call find_tile_pos_in_buf(int(cmidA,kind=tensor_standard_int),buf_posA,nbuffsA,ibufA,found)
         if( .not. found) call tensor_status_quit("ERROR(lspdm_tensor_contract_simple): A tile must be present",-1)  
 
-#ifdef TENSORS_IN_LSDALTON
-        call time_start_phase( PHASE_COMM )
-#endif
         call make_sure_tile_is_here(A,cmidA,nfA,buf_posA,ibufA,nbuffs)
-#ifdef TENSORS_IN_LSDALTON
-        call time_start_phase( PHASE_WORK )
-#endif
 
         ! sort for the contraction such that in gemm the arguments are always 'n' and 'n', 
         ! always sort such, that the contraction modes are in the order of m2CA, something smarter could be done here!!
@@ -3248,48 +3240,26 @@ module tensor_pdm_operations_module
            k_gemm = k_gemm * tdimA(m2cA(i))
         end do
 
-        select case(A%mode)
-        case(2)
-           call array_reorder_2d(1.0E0_tensor_dp,buffA(:,ibufA),tdimA(1),tdimA(2),ordA,0.0E0_tensor_dp,wA)
-        case(3)
-           call array_reorder_3d(1.0E0_tensor_dp,buffA(:,ibufA),tdimA(1),tdimA(2),tdimA(3),ordA,0.0E0_tensor_dp,wA)
-        case(4)
-           call array_reorder_4d(1.0E0_tensor_dp,buffA(:,ibufA),tdimA(1),tdimA(2),tdimA(3),tdimA(4),ordA,0.0E0_tensor_dp,wA)
-        case default
-           call tensor_status_quit("ERROR(lspdm_tensor_contract_simple): sorting A not implemented",-1)
-        end select
+        call array_reorder(1.0E0_tensor_dp,buffA(:,ibufA),tdimA,ordA,0.0E0_tensor_dp,wA)
 
         buf_logA(ibufA) = .false.
         call fill_buffer_for_tensor_contract_simple(sq,nbuffsA,buf_logA,buf_posA,nfA,A,buffA,&
            &A,B,m2cA,m2cB,nmodes2c,C,order,.true.)
 
         if(B_dense)then
-           call tile_from_fort(1.0E0_tensor_dp,B%elm1,B%dims,int(B%mode),0.0E0_tensor_dp,wB,cmidB,tdim_ord,ordB)
+
+              call tile_from_fort(1.0E0_tensor_dp,B%elm1,dims_ord,int(B%mode),0.0E0_tensor_dp,wB,cmidB,tdim_ord,ordB)
+              tdimB = tdim_ord
+
         else
 
            call find_tile_pos_in_buf(int(cmidB,kind=tensor_standard_int),buf_posB,nbuffsB,ibufB,found)
 
            if( .not. found) call tensor_status_quit("ERROR(lspdm_tensor_contract_simple): B tile must be present",-1)  
 
-#ifdef TENSORS_IN_LSDALTON
-           call time_start_phase( PHASE_COMM )
-#endif
            call make_sure_tile_is_here(B,cmidB,nfB,buf_posB,ibufB,nbuffs)
-#ifdef TENSORS_IN_LSDALTON
-           call time_start_phase( PHASE_WORK )
-#endif
 
-           select case(B%mode)
-           case(2)
-              call array_reorder_2d(1.0E0_tensor_dp,buffB(:,ibufB),tdimB(1),tdimB(2),ordB,0.0E0_tensor_dp,wB)
-           case(3)
-              call array_reorder_3d(1.0E0_tensor_dp,buffB(:,ibufB),tdimB(1),tdimB(2),tdimB(3),ordB,0.0E0_tensor_dp,wB)
-           case(4)
-              call array_reorder_4d(1.0E0_tensor_dp,buffB(:,ibufB),tdimB(1),tdimB(2),tdimB(3),tdimB(4),ordB,&
-                 &0.0E0_tensor_dp,wB)
-           case default
-              call tensor_status_quit("ERROR(lspdm_tensor_contract_simple): sorting B not implemented",-1)
-           end select
+           call array_reorder(1.0E0_tensor_dp,buffB(:,ibufB),tdimB,ordB,0.0E0_tensor_dp,wB)
 
            buf_logB(ibufB) = .false.
            call fill_buffer_for_tensor_contract_simple(sq,nbuffsB,buf_logB,buf_posB,nfB,B,buffB,&
@@ -3303,7 +3273,7 @@ module tensor_pdm_operations_module
 
      end do
 
-     call get_tile_dim(tdimC,C,gm)
+     tdimC = get_Tsize_m(gm,int(C%dims),int(C%tdim),int(C%mode))
 
      do i=1,C%mode
         tdim_product(i) = tdimC(ro(i))
@@ -3312,16 +3282,7 @@ module tensor_pdm_operations_module
      t => C%ti(locC)%t
 
      !ADD THE FINALIZED TILE TO THE LOCAL TILE IN THE CORRECT ORDER
-     select case (C%mode)
-     case(2)
-        call array_reorder_2d(pre1,wC,tdim_product(1),tdim_product(2),order,pre2,t)
-     case(3)
-        call array_reorder_3d(pre1,wC,tdim_product(1),tdim_product(2),tdim_product(3),order,pre2,t)
-     case(4)
-        call array_reorder_4d(pre1,wC,tdim_product(1),tdim_product(2),tdim_product(3),tdim_product(4),order,pre2,t)
-     case default
-        call tensor_status_quit("ERROR(lspdm_tensor_contract_simple): sorting C not implemented",-1)
-     end select
+        call array_reorder(pre1,wC,tdim_product,order,pre2,t)
 
   enddo LocalTiles
 
@@ -3665,7 +3626,7 @@ module tensor_pdm_operations_module
      integer :: next, nn, cc, gc, cci, tt(two), mm(two), ro(C%mode), gm(C%mode)
      integer :: maxCI(nm2c), cm(nm2c)
      integer :: mA(A%mode)
-     integer :: mB(B%mode)
+     integer :: mB(B%mode), Bntpm(B%mode)
      integer :: mT(max(A%mode,B%mode))
      integer :: i,j,k, cmidA, cmidB, cmidT, ibufT, nelmsT
      logical :: contM, TisA, TisB, get_new, found, break_condition, BDense
@@ -3692,6 +3653,14 @@ module tensor_pdm_operations_module
 
      if( TisB .and. BDense )then
         call tensor_status_quit("ERROR(fill_buffer_for_tensor_contract_simple): T must not be B if B is dense",-1)
+     endif
+
+     if( Bdense )then
+        BDense = .true.
+        Bntpm  = 0 
+     else
+        BDense = .false.
+        Bntpm  = B%ntpm
      endif
 
      do i = 1, C%mode
@@ -3761,7 +3730,7 @@ module tensor_pdm_operations_module
         cmidA = get_cidx(mA,A%ntpm,A%mode)
 
         if(.not. BDense) then
-           cmidB = get_cidx(mB,B%ntpm,B%mode)
+           cmidB = get_cidx(mB,Bntpm,B%mode)
         endif
 
 
@@ -3777,7 +3746,7 @@ module tensor_pdm_operations_module
 
            if( found )then
 
-              call get_tile_dim(nelmsT,T,cmidT)
+              nelmsT = get_Tsize_c(cmidT,int(T%dims),int(T%tdim),int(T%mode))
 
 #ifdef TENSORS_IN_LSDALTON
               call time_start_phase( PHASE_COMM )
