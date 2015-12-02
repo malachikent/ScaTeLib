@@ -841,6 +841,7 @@ module tensor_tester_module
 
   end function tensor_example_contraction
 
+#ifdef VAR_TENSOR_CLASS
   function test_tensor_types(fu_out) result(success)
     implicit none
     logical :: success
@@ -1420,7 +1421,6 @@ module tensor_tester_module
 
   end function test_tensor_add
 
-#ifdef VAR_TENSOR_CLASS
   function test_tensor_add_master(fu_out) result(success)
     implicit none
     logical :: success
@@ -1799,9 +1799,11 @@ module tensor_tester_module
      case(MAINTENANCE_JOB_SLAVE)
         call pdm_tensor_slave
         success = .true.
+#ifdef VAR_TENSOR_CLASS
      case(MAINTENANCE_JOB_TENS)
         call pdm_tensor_slave_tens_class
         success = .true.
+#endif
      case(MAINTENANCE_JOB_VOID)
         call pdm_tensor_slave_tens_void
         success = .true.
