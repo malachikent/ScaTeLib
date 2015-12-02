@@ -32,6 +32,7 @@ module tensor_tester_module
   integer, parameter :: TESTJOB_OVERALL_STRUCT = 1
   integer, parameter :: TESTJOB_EXAMPLE        = 2
   integer, parameter :: TESTJOB_REORDERINGS    = 3
+#ifdef VAR_TENSOR_CLASS
   integer, parameter :: TESTJOB_NEWTYPES       = 4
   integer, parameter :: TESTJOB_DDOT           = 5
   integer, parameter :: TESTJOB_DDOT_MASTER    = 6
@@ -39,6 +40,7 @@ module tensor_tester_module
   integer, parameter :: TESTJOB_ADD_MASTER     = 8
   integer, parameter :: TESTJOB_HMUL           = 9
   integer, parameter :: TESTJOB_HMUL_MASTER    = 10
+#endif
 
   integer, parameter :: MAINTENANCE_JOB_INIT   = 51
   integer, parameter :: MAINTENANCE_JOB_FREE   = 52
@@ -1418,6 +1420,7 @@ module tensor_tester_module
 
   end function test_tensor_add
 
+#ifdef VAR_TENSOR_CLASS
   function test_tensor_add_master(fu_out) result(success)
     implicit none
     logical :: success
@@ -1752,6 +1755,7 @@ module tensor_tester_module
     call T1%free()
 
   end function test_tensor_hmul_master
+#endif
 
   function run_test_nr(nr,comm,opt_quit) result(success)
      implicit none
@@ -1772,6 +1776,7 @@ module tensor_tester_module
         success = tensor_example_contraction()
      case(TESTJOB_REORDERINGS)
         success = test_array_reorderings(6)
+#ifdef VAR_TENSOR_CLASS
      case(TESTJOB_NEWTYPES)
         success = test_tensor_types(6)
      case(TESTJOB_DDOT)
@@ -1786,6 +1791,7 @@ module tensor_tester_module
         success = test_tensor_hmul(6)
      case(TESTJOB_HMUL_MASTER)
         success = test_tensor_hmul_master(6)
+#endif
 
      case(MAINTENANCE_JOB_INIT)
         call test_init_tensor(comm)
