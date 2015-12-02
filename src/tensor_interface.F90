@@ -2694,7 +2694,6 @@ contains
 #ifdef VAR_MPI
            case(TT_TILED_DIST)
 
-              print *,"m2cA",m2cA,"m2cB",m2cB,"order",order
               call lspdm_tensor_contract_simple(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,order,&
                  & mem=mem,wrk=wrk,iwrk=iwrk,force_sync=force_sync)
 #endif
