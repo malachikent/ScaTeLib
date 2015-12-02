@@ -21,9 +21,7 @@ module tensor_interface_module
   use tensor_put_tile_module, only: tensor_put_tile
   use tensor_get_tile_module, only: tensor_get_tile
 #endif
-#ifdef DIL_ACTIVE
   use tensor_algebra_dil   !`DIL: Tensor Algebra subroutines and definitions
-#endif
 
 
   !This defines the public interface to the tensors
@@ -71,7 +69,6 @@ module tensor_interface_module
 
   public TENSOR_SLAVES_TO_SLAVE_ROUTINE_STD  ! public signal to direct slaves to the tensor specific slave routine
 
-#ifdef DIL_ACTIVE
   public MAX_TENSOR_RANK                     ! max allowed tensor rank for DIL tensor algebra
   public DIL_TC_EACH                         ! parameter for <tensor_contract>: Each MPI process performs its own tensor contraction
   public DIL_TC_ALL                          ! parameter for <tensor_contract>: All MPI processes work on the same tensor contraction
@@ -82,7 +79,6 @@ module tensor_interface_module
   public DIL_ALLOC_EXT                       ! external buffer will be used in <tensor_algebra_dil>
   public DIL_CONS_OUT                        ! output file handle for DIL messages
   public DIL_DEBUG                           ! DIL debugging switch
-#endif
 
   !MPI dependend public variables of the tensor library
   public alloc_in_dummy                      ! cryptic identifyier if the lib has been compiled using MPI3
@@ -134,7 +130,6 @@ module tensor_interface_module
   public tensor_dmul                         ! if the tensors are matrices, multiply a matrix with a diagonal matrix
   public tensor_print_norm_nrm               ! specific norm printing routine for a tensor
   public tensor_barrier                      ! a barrier that is carried out in both modes AT_MASTER_ACCESS and AT_ALL_ACCESS
-#ifdef DIL_ACTIVE
   public dil_tens_contr_t                    ! tensor contraction specification
   public subtens_t                           ! subtensor (tensor slice) specification
   public dil_subtensor_set                   ! subtensor (tensor slice) initialization
@@ -173,7 +168,6 @@ module tensor_interface_module
   public int2str                             ! converts integers to strings
   public dil_buf_size                        !tensor contraction buffer volume
   public dil_buffer                          !tensor contraction buffer
-#endif
 
 #ifdef VAR_TENSOR_CLASS
   ! BasicTensor functions
@@ -222,9 +216,7 @@ module tensor_interface_module
   public tensor_long_int                     ! long integer
   public tensor_dp                           ! double precision
   public tensor_mpi_kind                     ! special mpi kind integer -> equals the default integer of the mpi library
-#ifdef DIL_ACTIVE
   public INTD,INTL                           ! integer sizes for DIL tensor algebra (default, long)
-#endif
 
   ! Only for testing and debugging
   public tensor_print_mem_info               ! print the current allocation status
@@ -1983,8 +1975,8 @@ contains
      integer :: maxcharlen, maxcharlenA, maxcharlenB, maxcharlenC
      integer :: lcontr_par(2), rcontr_par(2), lfree_par(2), rfree_par(2)
      character, pointer :: spec(:), str(:), arg_idx(:,:)
-     character(len(contract_spec)) :: cspec, cstr, dstr, estr
-     character(len(contract_spec)) :: left_arg_label, right1_arg_label, right2_arg_label
+     character(len(contract_spec)+1) :: cspec, cstr, dstr, estr
+     character(len(contract_spec)+1) :: left_arg_label, right1_arg_label, right2_arg_label
      integer, pointer :: left_par_pos(:), right_par_pos(:), idx(:)
      logical :: stands_with, comm_s,  comm_sA, comm_sB, comm_sC, check_left, check_right
      integer, pointer :: cmA(:), cmB(:), ordC(:)
@@ -2004,7 +1996,7 @@ contains
      enddo
 
      ! align spec and cspec and work with whatever is more convenient
-     write(cspec,*) spec
+     write(cspec,*) spec(1:j)
      cspec = adjustl(cspec)
      
      pre1 = 1.0E0_tensor_dp
@@ -2577,7 +2569,6 @@ contains
      integer:: i,j,k
      logical:: contraction_mode
      integer:: rorder(C%mode), o(C%mode), sw_order(C%mode)
-#ifdef DIL_ACTIVE
      !internal variables (DIL)
      character(256):: tcs
      type(dil_tens_contr_t):: tch
@@ -2586,9 +2577,6 @@ contains
      integer(INTD):: tens_rank,tens_dims(MAX_TENSOR_RANK),tens_bases(MAX_TENSOR_RANK)
      integer(INTD):: ddims(MAX_TENSOR_RANK),ldims(MAX_TENSOR_RANK),rdims(MAX_TENSOR_RANK)
      integer(INTD):: dbase(MAX_TENSOR_RANK),lbase(MAX_TENSOR_RANK),rbase(MAX_TENSOR_RANK)
-#else
-     integer(4):: i0,i1,i2,tcm(128)
-#endif
      character(26), parameter:: elett='abcdefghijklmnopqrstuvwxyz'
 
 #ifdef TENSORS_IN_LSDALTON
@@ -2706,6 +2694,7 @@ contains
 #ifdef VAR_MPI
            case(TT_TILED_DIST)
 
+              print *,"m2cA",m2cA,"m2cB",m2cB,"order",order
               call lspdm_tensor_contract_simple(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,order,&
                  & mem=mem,wrk=wrk,iwrk=iwrk,force_sync=force_sync)
 #endif
@@ -2732,7 +2721,6 @@ contains
       end select
 
      else !`DIL backend (Fortran-2008 & MPI-3)
-#ifdef DIL_ACTIVE
         !Get the symbolic tensor contraction pattern:
         tcs(1:2)='D('; tcl=2; i1=C%mode
         do i0=1,i1; tcs(tcl+1:tcl+2)=elett(i0:i0)//','; tcl=tcl+2; enddo
@@ -2769,9 +2757,6 @@ contains
 
         !Perform the tensor contraction:
 
-#else
-        call tensor_status_quit('ERROR(tensor_contract_simple): DIL backend requires Fortran-2008 and MPI-3 at least!',-1)
-#endif
      endif
 
 #ifdef TENSORS_IN_LSDALTON
