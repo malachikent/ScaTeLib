@@ -650,7 +650,7 @@ module tensor_type_def_module
     is_type = (self%itype==TT_REPLICATED)
   end function tensor_is_DenseReplicated
 
-  subroutine tensor_switch_access_type(self)
+  subroutine tensor_switch_access(self)
     implicit none
     !> output  tensor
     type(tensor) :: self
@@ -692,7 +692,7 @@ module tensor_type_def_module
 
     else
 
-       if(self%initialized)then
+       if(.not.self%initialized)then
 
           !On slave switch from master to all access
           if( tensor_buffer_is_init() ) then
@@ -702,6 +702,9 @@ module tensor_type_def_module
           endif
 
           self = p_arr%a(addr(me+1))
+
+          if(.not. associated(self%access_type) call&
+             & tensor_status_quit("ERROR(tensor_switch_access): access type not associtated on slave",3939)
 
           self%access_type = AT_ALL_ACCESS
 
@@ -717,7 +720,7 @@ module tensor_type_def_module
     call tensor_free_mem(addr)
 #endif
 
-  end subroutine tensor_switch_access_type
+  end subroutine tensor_switch_access
 
 
   pure function  tensor_local_tile_gt(self,lt_idx) result(gt)
