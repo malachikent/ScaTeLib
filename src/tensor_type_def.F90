@@ -76,10 +76,13 @@ module tensor_type_def_module
 
      procedure :: get_nelms               => tensor_get_nelms
      procedure :: get_mode                => tensor_get_mode
+     procedure :: get_nlti                => tensor_get_nlti
      procedure :: get_dims                => tensor_get_dims
      procedure :: get_tdim                => tensor_get_tdim
      procedure :: get_ntpm                => tensor_get_ntpm
-     procedure :: get_nlti                => tensor_get_nlti
+     procedure :: get_dims_idx            => tensor_get_dims_idx
+     procedure :: get_tdim_idx            => tensor_get_tdim_idx
+     procedure :: get_ntpm_idx            => tensor_get_ntpm_idx
 !     procedure :: get_elm                 => tensor_get_element
 !     procedure :: set_elm                 => tensor_set_element
 !     !procedure :: set_data                => tensor_set_data
@@ -495,6 +498,17 @@ module tensor_type_def_module
      integer :: mode
      mode = self%mode
   end function tensor_get_mode
+  pure function  tensor_get_nlti(self) result(nlti)
+     implicit none
+     class(tensor), intent(in) :: self
+     integer                   :: nlti
+     select case(self%itype)
+     case(TT_TILED,TT_TILED_DIST)
+        nlti = self%nlti
+     case default
+        nlti = 1
+     end select
+  end function tensor_get_nlti
   pure function  tensor_get_dims(self) result(dims)
      implicit none
      !> the tensor to free
@@ -514,7 +528,6 @@ module tensor_type_def_module
         tdim = -1
      end select
   end function tensor_get_tdim
-
   pure function  tensor_get_ntpm(self) result(ntpm)
      implicit none
      class(tensor), intent(in) :: self
@@ -526,17 +539,39 @@ module tensor_type_def_module
         ntpm = -1
      end select
   end function tensor_get_ntpm
-  pure function  tensor_get_nlti(self) result(nlti)
+  pure function  tensor_get_dims_idx(self,idx) result(dims)
      implicit none
+     !> the tensor to free
      class(tensor), intent(in) :: self
-     integer                   :: nlti
+     integer, intent(in)       :: idx
+     integer                   :: dims
+     dims = self%dims(idx)
+  end function tensor_get_dims_idx
+  pure function  tensor_get_tdim_idx(self,idx) result(tdim)
+     implicit none
+     !> the tensor to free
+     class(tensor), intent(in) :: self
+     integer, intent(in)       :: idx
+     integer                   :: tdim
      select case(self%itype)
      case(TT_TILED,TT_TILED_DIST)
-        nlti = self%nlti
+        tdim = self%tdim(idx)
      case default
-        nlti = 1
+        tdim = -1
      end select
-  end function tensor_get_nlti
+  end function tensor_get_tdim_idx
+  pure function  tensor_get_ntpm_idx(self,idx) result(ntpm)
+     implicit none
+     class(tensor), intent(in) :: self
+     integer, intent(in)       :: idx
+     integer                   :: ntpm
+     select case(self%itype)
+     case(TT_TILED,TT_TILED_DIST)
+        ntpm = self%ntpm(idx)
+     case default
+        ntpm = -1
+     end select
+  end function tensor_get_ntpm_idx
 
   subroutine tensor_assoc(self,fort,dims)
     implicit none
