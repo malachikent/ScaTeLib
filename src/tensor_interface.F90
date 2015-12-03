@@ -20,8 +20,8 @@ module tensor_interface_module
   use tensor_acc_tile_module, only: tensor_acc_tile
   use tensor_put_tile_module, only: tensor_put_tile
   use tensor_get_tile_module, only: tensor_get_tile
-#endif
   use tensor_algebra_dil   !`DIL: Tensor Algebra subroutines and definitions
+#endif
 
 
   !This defines the public interface to the tensors
@@ -69,6 +69,7 @@ module tensor_interface_module
 
   public TENSOR_SLAVES_TO_SLAVE_ROUTINE_STD  ! public signal to direct slaves to the tensor specific slave routine
 
+#ifdef VAR_MPI
   public MAX_TENSOR_RANK                     ! max allowed tensor rank for DIL tensor algebra
   public DIL_TC_EACH                         ! parameter for <tensor_contract>: Each MPI process performs its own tensor contraction
   public DIL_TC_ALL                          ! parameter for <tensor_contract>: All MPI processes work on the same tensor contraction
@@ -79,6 +80,7 @@ module tensor_interface_module
   public DIL_ALLOC_EXT                       ! external buffer will be used in <tensor_algebra_dil>
   public DIL_CONS_OUT                        ! output file handle for DIL messages
   public DIL_DEBUG                           ! DIL debugging switch
+#endif
 
   !MPI dependend public variables of the tensor library
   public alloc_in_dummy                      ! cryptic identifyier if the lib has been compiled using MPI3
@@ -130,6 +132,7 @@ module tensor_interface_module
   public tensor_dmul                         ! if the tensors are matrices, multiply a matrix with a diagonal matrix
   public tensor_print_norm_nrm               ! specific norm printing routine for a tensor
   public tensor_barrier                      ! a barrier that is carried out in both modes AT_MASTER_ACCESS and AT_ALL_ACCESS
+#ifdef VAR_MPI
   public dil_tens_contr_t                    ! tensor contraction specification
   public subtens_t                           ! subtensor (tensor slice) specification
   public dil_subtensor_set                   ! subtensor (tensor slice) initialization
@@ -168,6 +171,7 @@ module tensor_interface_module
   public int2str                             ! converts integers to strings
   public dil_buf_size                        !tensor contraction buffer volume
   public dil_buffer                          !tensor contraction buffer
+#endif
 
 #ifdef VAR_TENSOR_CLASS
   ! BasicTensor functions
@@ -216,7 +220,9 @@ module tensor_interface_module
   public tensor_long_int                     ! long integer
   public tensor_dp                           ! double precision
   public tensor_mpi_kind                     ! special mpi kind integer -> equals the default integer of the mpi library
+#ifdef VAR_MPI
   public INTD,INTL                           ! integer sizes for DIL tensor algebra (default, long)
+#endif
 
   ! Only for testing and debugging
   public tensor_print_mem_info               ! print the current allocation status
@@ -2571,12 +2577,14 @@ contains
      integer:: rorder(C%mode), o(C%mode), sw_order(C%mode)
      !internal variables (DIL)
      character(256):: tcs
+#ifdef VAR_MPI
      type(dil_tens_contr_t):: tch
      integer(INTL):: dil_mem
      integer(INTD):: i0,i1,i2,i3,tcl,errc,tcm(MAX_TENSOR_RANK*2)
      integer(INTD):: tens_rank,tens_dims(MAX_TENSOR_RANK),tens_bases(MAX_TENSOR_RANK)
      integer(INTD):: ddims(MAX_TENSOR_RANK),ldims(MAX_TENSOR_RANK),rdims(MAX_TENSOR_RANK)
      integer(INTD):: dbase(MAX_TENSOR_RANK),lbase(MAX_TENSOR_RANK),rbase(MAX_TENSOR_RANK)
+#endif
      character(26), parameter:: elett='abcdefghijklmnopqrstuvwxyz'
 
 #ifdef TENSORS_IN_LSDALTON
@@ -2598,57 +2606,6 @@ contains
         endif
      enddo
 
-     i0 = 0
-     i1 = 0
-     k = 1
-     do i = 1, A%mode
-        i0 = i0 + 1
-        contraction_mode=.false.
-        do j=1,nmodes2c
-!           contraction_mode = contraction_mode.or.(m2cA(j) == i)
-           if(m2cA(j) == i) then
-            contraction_mode = .true.
-            i2=j
-            exit
-           endif
-        enddo
-        if(.not.contraction_mode) then
-           i1 = i1 + 1
-           tcm(i0) = i1
-           if(A%dims(i) /= C%dims(rorder(k))) then
-              call tensor_status_quit("ERROR(tensor_contract): Uncontracted modes in A and C incompatible",-1)
-           endif
-           k=k+1
-        else
-           tcm(i0) = -i2
-        endif
-     enddo
-     do i = 1, B%mode
-        i0 = i0 + 1
-        contraction_mode=.false.
-        do j=1,nmodes2c
-!           contraction_mode = contraction_mode.or.(m2cB(j) == i)
-           if(m2cB(j) == i) then
-            contraction_mode = .true.
-            i2=j
-            exit
-           endif
-        enddo
-        if(.not.contraction_mode) then
-           i1 = i1 + 1
-           tcm(i0) = i1
-           if(B%dims(i) /= C%dims(rorder(k))) then
-              call tensor_status_quit("ERROR(tensor_contract): Uncontracted modes in B and C incompatible",-1)
-           endif
-           k=k+1
-        else
-           tcm(i0) = -i2
-        endif
-     enddo
-
-     if(k-1/=C%mode) then
-        call tensor_status_quit("ERROR(tensor_contract): this should have resulted in a seg fault earlier",-1)
-     endif
 
 !Execute tensor contraction:
      if(.not.tensor_contract_dil_backend) then !PETT backend
@@ -2676,8 +2633,10 @@ contains
               do i=1,B%mode-nmodes2c
                  sw_order(i) = order((A%mode-nmodes2c)+i)
               enddo
+#ifdef VAR_MPI
               call lspdm_tensor_contract_simple(pre1,B,A,m2cB,m2cA,nmodes2c,pre2,C,sw_order,&
-                 & mem=mem,wrk=wrk,iwrk=iwrk,force_sync=force_sync)
+                 & mem=mem,wk=wrk,iwrk=iwrk,force_sync=force_sync)
+#endif
            case default
               call tensor_status_quit("ERROR(tensor_contract_simple): C%itype not implemented",-1)
            end select
@@ -2720,6 +2679,58 @@ contains
       end select
 
      else !`DIL backend (Fortran-2008 & MPI-3)
+#ifdef VAR_MPI
+        i0 = 0
+        i1 = 0
+        k = 1
+        do i = 1, A%mode
+           i0 = i0 + 1
+           contraction_mode=.false.
+           do j=1,nmodes2c
+              !           contraction_mode = contraction_mode.or.(m2cA(j) == i)
+              if(m2cA(j) == i) then
+                 contraction_mode = .true.
+                 i2=j
+                 exit
+              endif
+           enddo
+           if(.not.contraction_mode) then
+              i1 = i1 + 1
+              tcm(i0) = i1
+              if(A%dims(i) /= C%dims(rorder(k))) then
+                 call tensor_status_quit("ERROR(tensor_contract): Uncontracted modes in A and C incompatible",-1)
+              endif
+              k=k+1
+           else
+              tcm(i0) = -i2
+           endif
+        enddo
+        do i = 1, B%mode
+           i0 = i0 + 1
+           contraction_mode=.false.
+           do j=1,nmodes2c
+              !           contraction_mode = contraction_mode.or.(m2cB(j) == i)
+              if(m2cB(j) == i) then
+                 contraction_mode = .true.
+                 i2=j
+                 exit
+              endif
+           enddo
+           if(.not.contraction_mode) then
+              i1 = i1 + 1
+              tcm(i0) = i1
+              if(B%dims(i) /= C%dims(rorder(k))) then
+                 call tensor_status_quit("ERROR(tensor_contract): Uncontracted modes in B and C incompatible",-1)
+              endif
+              k=k+1
+           else
+              tcm(i0) = -i2
+           endif
+        enddo
+
+        if(k-1/=C%mode) then
+           call tensor_status_quit("ERROR(tensor_contract): this should have resulted in a seg fault earlier",-1)
+        endif
         !Get the symbolic tensor contraction pattern:
         tcs(1:2)='D('; tcl=2; i1=C%mode
         do i0=1,i1; tcs(tcl+1:tcl+2)=elett(i0:i0)//','; tcl=tcl+2; enddo
@@ -2755,6 +2766,7 @@ contains
         !Set the formal tensor contraction specification:
 
         !Perform the tensor contraction:
+#endif
 
      endif
 
