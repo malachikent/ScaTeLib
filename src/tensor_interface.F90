@@ -171,6 +171,7 @@ module tensor_interface_module
   public int2str                             ! converts integers to strings
   public dil_buf_size                        !tensor contraction buffer volume
   public dil_buffer                          !tensor contraction buffer
+  public tensor_switch_access
 #endif
 
 #ifdef VAR_TENSOR_CLASS

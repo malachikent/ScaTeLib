@@ -122,6 +122,7 @@ module tensor_type_def_module
 !     procedure :: tile_loc                => tensor_new_get_residence_of_tile
      procedure :: local_tile_gt           => tensor_local_tile_gt
      procedure :: local_tile_dims         => tensor_local_tile_dims
+     procedure :: local_tile_dims_idx     => tensor_local_tile_dims_idx
 !     procedure :: local_tile_ptr          => tensor_local_tile_ptr
 !     procedure :: tile_lock_win           => tensor_tile_lock_win
 !     procedure :: tile_unlock_win         => tensor_tile_unlock_win
@@ -744,6 +745,18 @@ module tensor_type_def_module
         dims =1
      endif
   end function tensor_local_tile_dims
+  pure function  tensor_local_tile_dims_idx(self,lt_idx,idx) result(dims)
+     implicit none
+     !> the tensor to free
+     class(tensor), intent(in) :: self
+     integer,intent(in) :: lt_idx,idx
+     integer :: dims
+     if(self%is_TiledDistributed())then
+        dims = self%ti(lt_idx)%d(idx)
+     else
+        dims =1
+     endif
+  end function tensor_local_tile_dims_idx
   subroutine tensor_free_aux(arr)
      implicit none
      type(tensor),intent(inout) :: arr
