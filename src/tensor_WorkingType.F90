@@ -20,6 +20,9 @@ type, extends(BasicWorkingTypeTensor) :: tensor_new
    procedure :: get_dims                => tensor_get_dims
    procedure :: get_tdim                => tensor_get_tdim
    procedure :: get_ntpm                => tensor_new_get_ntpm
+   procedure :: get_dims_idx            => tensor_get_dims_idx
+   procedure :: get_tdim_idx            => tensor_get_tdim_idx
+   procedure :: get_ntpm_idx            => tensor_new_get_ntpm_idx
    procedure :: get_nlti                => tensor_new_get_nlti
    procedure :: get_elm                 => tensor_get_element
    procedure :: set_elm                 => tensor_set_element
@@ -63,6 +66,7 @@ type, extends(BasicWorkingTypeTensor) :: tensor_new
    procedure :: tile_loc                => tensor_new_get_residence_of_tile
    procedure :: local_tile_gt           => tensor_local_tile_gt
    procedure :: local_tile_dims         => tensor_local_tile_dims
+   procedure :: local_tile_dims_idx     => tensor_local_tile_dims_idx
    procedure :: local_tile_ptr          => tensor_local_tile_ptr
    procedure :: tile_lock_win           => tensor_tile_lock_win
    procedure :: tile_unlock_win         => tensor_tile_unlock_win
@@ -124,6 +128,25 @@ contains
         dims = self%dims
      end select
   end function BasicTensor_get_dims
+  pure function  tensor_get_dims_idx(self,idx) result(dims)
+     implicit none
+     !> the tensor to free
+     class(tensor_new), intent(in) :: self
+     integer, intent(in)           :: idx
+     integer                       :: dims
+     dims = BasicTensor_get_dims_idx(self%p,idx)
+  end function tensor_get_dims_idx
+  pure function  BasicTensor_get_dims_idx(self,idx) result(dims)
+     implicit none
+     !> the tensor to free
+     class(BasicTensor), intent(in) :: self
+     integer, intent(in)            :: idx
+     integer                        :: dims
+     select type(self)
+     class is (SweetTensor)
+        dims = self%dims(idx)
+     end select
+  end function BasicTensor_get_dims_idx
 
   subroutine tensor_get_address(self,addr)
      implicit none
@@ -165,6 +188,29 @@ contains
         tdim = -1
      end select
   end function BasicTensor_get_tdim
+  pure function  tensor_get_tdim_idx(self,idx) result(tdim)
+     implicit none
+     !> the tensor to free
+     class(tensor_new), intent(in) :: self
+     integer, intent(in)           :: idx
+     integer                       :: tdim
+     tdim = BasicTensor_get_tdim_idx(self%p,idx)
+  end function tensor_get_tdim_idx
+  pure function  BasicTensor_get_tdim_idx(self,idx) result(tdim)
+     implicit none
+     !> the tensor to free
+     class(BasicTensor), intent(in) :: self
+     integer, intent(in)            :: idx
+     integer                        :: tdim
+     select type(self)
+     class is (TiledTensor)
+        tdim = self%tdim(idx)
+     class is (DenseTensor)
+        tdim = self%dims(idx)
+     class default
+        tdim = -1
+     end select
+  end function BasicTensor_get_tdim_idx
   pure function  tensor_new_get_ntpm(self) result(ntpm)
      implicit none
      !> the tensor to free
@@ -187,6 +233,29 @@ contains
         ntpm = -1
      end select
   end function BasicTensor_get_ntpm
+  pure function  tensor_new_get_ntpm_idx(self,idx) result(ntpm)
+     implicit none
+     !> the tensor to free
+     class(tensor_new), intent(in) :: self
+     integer, intent(in)           :: idx
+     integer                       :: ntpm
+     ntpm = BasicTensor_get_ntpm_idx(self%p,idx)
+  end function tensor_new_get_ntpm_idx
+  pure function  BasicTensor_get_ntpm_idx(self,idx) result(ntpm)
+     implicit none
+     !> the tensor to free
+     class(BasicTensor), intent(in) :: self
+     integer, intent(in)            :: idx
+     integer                        :: ntpm
+     select type(self)
+     class is (TiledTensor)
+        ntpm = self%ntpm(idx)
+     class is (DenseTensor)
+        ntpm = 1
+     class default
+        ntpm = -1
+     end select
+  end function BasicTensor_get_ntpm_idx
   pure function  tensor_new_get_nlti(self) result(nlti)
      implicit none
      !> the tensor to free
@@ -259,16 +328,43 @@ contains
      select type(self)
 #ifdef VAR_MPI 
      type is (TiledDistributedTensor)
-        dims = self%ti(lt_idx)%gt
+        dims = self%ti(lt_idx)%d
 #endif
      class is (TiledTensor)
-        dims = self%tdim
+        dims = self%ti(lt_idx)%d
      class is (DenseTensor)
         dims = self%dims
      class default
         dims = -1
      end select
   end function BasicTensor_local_tile_dims
+  pure function  tensor_local_tile_dims_idx(self,lt_idx,idx) result(dims)
+     implicit none
+     !> the tensor to free
+     class(tensor_new), intent(in) :: self
+     integer,intent(in) :: lt_idx,idx
+     integer :: dims
+     dims = BasicTensor_local_tile_dims_idx(self%p,lt_idx,idx)
+  end function tensor_local_tile_dims_idx
+  pure function  BasicTensor_local_tile_dims_idx(self,lt_idx,idx) result(dims)
+     implicit none
+     !> the tensor to free
+     class(BasicTensor), intent(in) :: self
+     integer,intent(in) :: lt_idx,idx
+     integer :: dims
+     select type(self)
+#ifdef VAR_MPI 
+     type is (TiledDistributedTensor)
+        dims = self%ti(lt_idx)%d(idx)
+#endif
+     class is (TiledTensor)
+        dims = self%ti(lt_idx)%d(idx)
+     class is (DenseTensor)
+        dims = self%dims(idx)
+     class default
+        dims = -1
+     end select
+  end function BasicTensor_local_tile_dims_idx
   pure function  tensor_local_tile_ptr(self,lt_idx) result(ptr)
      implicit none
      !> the tensor to free
