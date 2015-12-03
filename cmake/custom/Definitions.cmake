@@ -37,15 +37,6 @@ if(ENABLE_OPENMP)
    add_definitions(-DVAR_OMP)
 endif()
 
-
-#enable dil backend
-if(COMPILER_UNDERSTANDS_FORTRAN03 AND PTR_RESHAPE_WORKS AND ENABLE_MPI3_FEATURES)
-   add_definitions(-DDIL_ACTIVE)
-   add_definitions(-DDIL_DEBUG_ON)
-   set(ENABLE_DIL_BACKEND ON)
-endif()
-
-
 #Set the definitions for the automatically generated source files
 if(ENABLE_GPU)
    add_definitions(-DVAR_OPENACC)
@@ -54,4 +45,7 @@ endif()
 if(ENABLE_REAL_SP)
    add_definitions(-DVAR_REAL_SP)
    set(reorder_definitions "--real_sp ${reorder_definitions}")
+endif()
+if(ENABLE_TENSOR_CLASS)
+   add_definitions(-DVAR_TENSOR_CLASS)
 endif()

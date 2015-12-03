@@ -9,17 +9,17 @@ module tensor_interface_module
   use tensor_type_allocator_module
   use tensor_mpi_interface_module
   use reorder_frontend_module
-  use tensor_DenseTensor_type_module
   use tensor_pdm_operations_module
   use tensor_pdm_special_cc_module
-  use tensor_blas1_like_module
   use tensor_WorkingType_module
+#ifdef VAR_TENSOR_CLASS
+  use tensor_blas1_like_module
+  use tensor_DenseTensor_type_module
+#endif
 #ifdef VAR_MPI
   use tensor_acc_tile_module, only: tensor_acc_tile
   use tensor_put_tile_module, only: tensor_put_tile
   use tensor_get_tile_module, only: tensor_get_tile
-#endif
-#ifdef DIL_ACTIVE
   use tensor_algebra_dil   !`DIL: Tensor Algebra subroutines and definitions
 #endif
 
@@ -34,6 +34,7 @@ module tensor_interface_module
 
 
   public tensor                              ! The tensor type itself
+#ifdef VAR_TENSOR_CLASS
   public tensor_new                          ! The tensor type itself
   public BasicTensor                         ! The basic tensor type
   public SweetTensor                         ! The abstract sweet tensor type which categorizes all derived types with mode and dims(mode)
@@ -51,6 +52,7 @@ module tensor_interface_module
   public TiledDistributedTensor              ! The tiled distributed tensor type
   public DenseReplicatedTensor               ! The dense replicated tensor type
 #endif
+#endif
 
   public buffer_spec                         ! the buffer specification type
 
@@ -67,7 +69,7 @@ module tensor_interface_module
 
   public TENSOR_SLAVES_TO_SLAVE_ROUTINE_STD  ! public signal to direct slaves to the tensor specific slave routine
 
-#ifdef DIL_ACTIVE
+#ifdef VAR_MPI
   public MAX_TENSOR_RANK                     ! max allowed tensor rank for DIL tensor algebra
   public DIL_TC_EACH                         ! parameter for <tensor_contract>: Each MPI process performs its own tensor contraction
   public DIL_TC_ALL                          ! parameter for <tensor_contract>: All MPI processes work on the same tensor contraction
@@ -117,8 +119,6 @@ module tensor_interface_module
   public tensor_print_tile_norm              ! prints the 2-norm of a tile of a tensor
   public tensor_add                          ! adds two tensors
   public tensor_contract                     ! general tensor contraction
-  public tensor_contract_class               ! general tensor contraction for the tensor class
-  public tensor_contract_symbolic            ! symbolic tensor contraction interface
   public tensor_transform_basis              ! index transformation on each mode with a set of transformation matrices
   public tensor_ddot                         ! dot product between two tensors of the same mode
   public tensor_reorder                      ! reorder a tensor (THIS IS DEPRECATED AND SHOULD NOT BE USED)
@@ -132,7 +132,7 @@ module tensor_interface_module
   public tensor_dmul                         ! if the tensors are matrices, multiply a matrix with a diagonal matrix
   public tensor_print_norm_nrm               ! specific norm printing routine for a tensor
   public tensor_barrier                      ! a barrier that is carried out in both modes AT_MASTER_ACCESS and AT_ALL_ACCESS
-#ifdef DIL_ACTIVE
+#ifdef VAR_MPI
   public dil_tens_contr_t                    ! tensor contraction specification
   public subtens_t                           ! subtensor (tensor slice) specification
   public dil_subtensor_set                   ! subtensor (tensor slice) initialization
@@ -171,11 +171,14 @@ module tensor_interface_module
   public int2str                             ! converts integers to strings
   public dil_buf_size                        !tensor contraction buffer volume
   public dil_buffer                          !tensor contraction buffer
+  public tensor_switch_access
 #endif
 
+#ifdef VAR_TENSOR_CLASS
   ! BasicTensor functions
   public BasicTensor_switch_access           ! switch the access type for pdm tensor types
   public BasicTensor_identify                ! identify the tensor on the slaces for pdm tensor types
+#endif
 
   ! PDM interface to the tensor structure
   public pdm_tensor_sync                     ! synchronize the tensors in AT_MASTER_ACCESS mode
@@ -218,7 +221,7 @@ module tensor_interface_module
   public tensor_long_int                     ! long integer
   public tensor_dp                           ! double precision
   public tensor_mpi_kind                     ! special mpi kind integer -> equals the default integer of the mpi library
-#ifdef DIL_ACTIVE
+#ifdef VAR_MPI
   public INTD,INTL                           ! integer sizes for DIL tensor algebra (default, long)
 #endif
 
@@ -298,9 +301,11 @@ module tensor_interface_module
 
   interface tensor_add
      module procedure tensor_add_normal,&
-                    & tensor_add_class,&
                     & tensor_add_arr2fullfort,&
                     & tensor_add_fullfort2arr
+#ifdef VAR_TENSOR_CLASS
+     module procedure tensor_add_class
+#endif
   end interface tensor_add
 
   interface tensor_zero
@@ -315,47 +320,63 @@ module tensor_interface_module
   end interface tensor_ainit
 
   interface tensor_ddot
-     module procedure tensor_dot_new, &
-                    & tensor_ddot_old
+     module procedure tensor_ddot_old
+#ifdef VAR_TENSOR_CLASS
+     module procedure tensor_dot_new
+#endif
   end interface tensor_ddot
 
   interface tensor_scale
-     module procedure tensor_scale_new, &
-                    & tensor_scale_old
+     module procedure tensor_scale_old
+#ifdef VAR_TENSOR_CLASS
+     module procedure tensor_scale_new
+#endif
   end interface tensor_scale
 
   interface tensor_hmul
-     module procedure tensor_hmul_normal,&
-                    & tensor_hmul_class
+     module procedure tensor_hmul_normal
+#ifdef VAR_TENSOR_CLASS
+     module procedure tensor_hmul_class
+#endif
   end interface tensor_hmul
 
   interface tensor_dmul
-     module procedure tensor_dmul_normal,&
-                    & tensor_dmul_class
+     module procedure tensor_dmul_normal
+#ifdef VAR_TENSOR_CLASS
+     module procedure tensor_dmul_class
+#endif
   end interface tensor_dmul
 
   interface tensor_cp_data
-     module procedure tensor_cp_data_normal,&
-                    & tensor_cp_data_class, &
-                    & SweetTensor_cp_data
+     module procedure tensor_cp_data_normal
+#ifdef VAR_TENSOR_CLASS
+     module procedure SweetTensor_cp_data,&
+                    & tensor_cp_data_class
+#endif
   end interface tensor_cp_data
 
   interface tensor_contract
      module procedure tensor_contract_normal,&
-                    & tensor_contract_class, &
-                    & tensor_contract_symbolic, &
+                    & tensor_contract_symbolic
+#ifdef VAR_TENSOR_CLASS
+     module procedure tensor_contract_class, &
                     & tensor_contract_symbolic_class
+#endif
   end interface tensor_contract
 
   interface tensor_init
-     module procedure tensor_init_normal,&
-                    & tensor_init_from_tensor, &
+     module procedure tensor_init_normal
+#ifdef VAR_TENSOR_CLASS
+     module procedure tensor_init_from_tensor, &
                     & tensor_init_from_tensor_p
+#endif
   end interface tensor_init
 
   interface tensor_reorder
-     module procedure tensor_reorder_old,&
-                    & tensor_reorder_new
+     module procedure tensor_reorder_old
+#ifdef VAR_TENSOR_CLASS
+     module procedure tensor_reorder_new
+#endif
   end interface tensor_reorder
 contains
 
@@ -713,6 +734,7 @@ contains
      !> optional argument to scale x on the fly
      real(tensor_dp), intent(in), optional :: a
      type(buffer_spec), optional :: buf
+#ifdef VAR_TENSOR_CLASS
      class(BasicTensor), pointer :: T1, T2
 
      T1 => x%p
@@ -727,9 +749,11 @@ contains
 
         end select
      end select
+#endif
 
   end subroutine tensor_add_class
 
+#ifdef VAR_TENSOR_CLASS
   subroutine SweetTensor_add(x,b,y,a,order,buf)
      implicit none
      !> array input, this is the result array with overwritten data
@@ -851,6 +875,7 @@ contains
      call time_start_phase( PHASE_WORK )
 #endif
   end subroutine SweetTensor_add
+#endif
 
   !Author: Thomas Kjaergaard
   !Intent: a scaled diagonal matrix d times a matrix y is added to a scaled
@@ -987,6 +1012,7 @@ contains
      integer, intent(in), optional :: order(:)
      !> optional argument to scale x on the fly
      real(tensor_dp), intent(in), optional :: a
+#ifdef VAR_TENSOR_CLASS
      class(BasicTensor), pointer :: T1, T2
 
      T1 => x%p
@@ -1001,8 +1027,11 @@ contains
 
         end select
      end select
+#endif
 
   end subroutine tensor_dmul_class
+
+#ifdef VAR_TENSOR_CLASS
   subroutine SweetTensor_dmul(x,b,d,y,a,order)
      implicit none
      !> array input, this is the result array with overwritten data
@@ -1103,6 +1132,7 @@ contains
      call time_start_phase( PHASE_WORK )
 #endif
   end subroutine SweetTensor_dmul
+#endif
 
   !Author: Patrick Ettenhuber
   !Intent: Transform the basis of each mode of all input tensors
@@ -1334,6 +1364,7 @@ contains
      type(tensor_new),intent(in)    :: B
      integer, intent(in), optional  :: order(:)
      !Internal
+#ifdef VAR_TENSOR_CLASS
      class(BasicTensor), pointer :: T1, T2
 
      T1 => A%p
@@ -1348,7 +1379,9 @@ contains
 
         end select
      end select
+#endif
    end subroutine tensor_hmul_class
+#ifdef VAR_TENSOR_CLASS
   subroutine SweetTensor_hmul(alpha,x,y,order)
      implicit none
      !> scaling factor 
@@ -1436,6 +1469,7 @@ contains
      call time_start_phase( PHASE_WORK )
 #endif
   end subroutine SweetTensor_hmul
+#endif
 
   !> \brief simple general tensor conraction of the type C = pre1 * A * B + pre2 * C
   !> \author Patrick Ettenhuber, Dmitry I. Lyakh (MPI-3 DIL backend)
@@ -1454,11 +1488,14 @@ contains
      integer(kind=tensor_long_int), intent(in), optional:: iwrk ! length of external buffer to use, has to be provided with wrk 
      logical, intent(in), optional:: force_sync                 ! invoke a barrier after the contraction
 
+#ifdef VAR_TENSOR_CLASS
      call tensor_contract_class_p(pre1,A%p,B%p,m2cA,m2cB,nmodes2c,pre2,C%p,&
            &order=order,mem=mem,wrk=wrk,iwrk=iwrk,force_sync=force_sync)
+#endif
 
   end subroutine tensor_contract_class
 
+#ifdef VAR_TENSOR_CLASS
   !> \brief simple general tensor conraction of the type C = pre1 * A * B + pre2 * C
   !> \author Patrick Ettenhuber, Dmitry I. Lyakh (MPI-3 DIL backend)
   subroutine tensor_contract_class_p(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,order,mem,wrk,iwrk,force_sync)
@@ -1916,6 +1953,7 @@ contains
      call tensor_free_mem(ordC)
 
   end subroutine tensor_contract_symbolic_class
+#endif
 
   !> \brief simple general tensor conraction of the type C = alpha * A * B + beta * C
   !> \author Patrick Ettenhuber
@@ -1944,8 +1982,8 @@ contains
      integer :: maxcharlen, maxcharlenA, maxcharlenB, maxcharlenC
      integer :: lcontr_par(2), rcontr_par(2), lfree_par(2), rfree_par(2)
      character, pointer :: spec(:), str(:), arg_idx(:,:)
-     character(len(contract_spec)) :: cspec, cstr, dstr, estr
-     character(len(contract_spec)) :: left_arg_label, right1_arg_label, right2_arg_label
+     character(len(contract_spec)+1) :: cspec, cstr, dstr, estr
+     character(len(contract_spec)+1) :: left_arg_label, right1_arg_label, right2_arg_label
      integer, pointer :: left_par_pos(:), right_par_pos(:), idx(:)
      logical :: stands_with, comm_s,  comm_sA, comm_sB, comm_sC, check_left, check_right
      integer, pointer :: cmA(:), cmB(:), ordC(:)
@@ -1965,7 +2003,7 @@ contains
      enddo
 
      ! align spec and cspec and work with whatever is more convenient
-     write(cspec,*) spec
+     write(cspec,*) spec(1:j)
      cspec = adjustl(cspec)
      
      pre1 = 1.0E0_tensor_dp
@@ -2371,6 +2409,7 @@ contains
      endif
   end subroutine get_internal_order
 
+#ifdef VAR_TENSOR_CLASS
   !> \brief simple general tensor conraction of the type C = pre1 * A * B + pre2 * C
   !> \author Patrick Ettenhuber, Dmitry I. Lyakh (MPI-3 DIL backend)
   recursive subroutine tensor_contract_class_sweet(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,order,mem,wrk,iwrk,force_sync)
@@ -2416,57 +2455,6 @@ contains
         endif
      enddo
 
-     i0 = 0
-     i1 = 0
-     k = 1
-     do i = 1, A%mode
-        i0 = i0 + 1
-        contraction_mode=.false.
-        do j=1,nmodes2c
-           !           contraction_mode = contraction_mode.or.(m2cA(j) == i)
-           if(m2cA(j) == i) then
-              contraction_mode = .true.
-              i2=j
-              exit
-           endif
-        enddo
-        if(.not.contraction_mode) then
-           i1 = i1 + 1
-           tcm(i0) = i1
-           if(A%dims(i) /= C%dims(rorder(k))) then
-              call tensor_status_quit("ERROR(tensor_contract): Uncontracted modes in A and C incompatible",-1)
-           endif
-           k=k+1
-        else
-           tcm(i0) = -i2
-        endif
-     enddo
-     do i = 1, B%mode
-        i0 = i0 + 1
-        contraction_mode=.false.
-        do j=1,nmodes2c
-           !           contraction_mode = contraction_mode.or.(m2cB(j) == i)
-           if(m2cB(j) == i) then
-              contraction_mode = .true.
-              i2=j
-              exit
-           endif
-        enddo
-        if(.not.contraction_mode) then
-           i1 = i1 + 1
-           tcm(i0) = i1
-           if(B%dims(i) /= C%dims(rorder(k))) then
-              call tensor_status_quit("ERROR(tensor_contract): Uncontracted modes in B and C incompatible",-1)
-           endif
-           k=k+1
-        else
-           tcm(i0) = -i2
-        endif
-     enddo
-
-     if(k-1/=C%mode) then
-        call tensor_status_quit("ERROR(tensor_contract): this should have resulted in a seg fault earlier",-1)
-     endif
 
 #ifdef VAR_MPI
      select type(A)
@@ -2499,10 +2487,10 @@ contains
               print *,"needs to be implemented"
            type is(TiledDistributedTensor)
               do i=1,A%mode-nmodes2c
-                 sw_order(nmodes2c+i-1) = o(i)
+                 sw_order((B%mode-nmodes2c)+i) = o(i)
               enddo
               do i=1,B%mode-nmodes2c
-                 sw_order(i) = o(nmodes2c+i-1)
+                 sw_order(i) = o((A%mode-nmodes2c)+i)
               enddo
               call tensor_contract_class_sweet(pre1,B,A,m2cB,m2cA,nmodes2c,pre2,C,&
                     &order=sw_order,mem=mem,wrk=wrk,iwrk=iwrk,force_sync=force_sync)
@@ -2514,9 +2502,62 @@ contains
      class default
         call tensor_status_quit("ERROR(tensor_contract): Not implemented for type of C",-1)
      end select
+
+     !i0 = 0
+     !i1 = 0
+     !k = 1
+     !do i = 1, A%mode
+     !   i0 = i0 + 1
+     !   contraction_mode=.false.
+     !   do j=1,nmodes2c
+     !      !           contraction_mode = contraction_mode.or.(m2cA(j) == i)
+     !      if(m2cA(j) == i) then
+     !         contraction_mode = .true.
+     !         i2=j
+     !         exit
+     !      endif
+     !   enddo
+     !   if(.not.contraction_mode) then
+     !      i1 = i1 + 1
+     !      tcm(i0) = i1
+     !      if(A%dims(i) /= C%dims(rorder(k))) then
+     !         call tensor_status_quit("ERROR(tensor_contract): Uncontracted modes in A and C incompatible",-1)
+     !      endif
+     !      k=k+1
+     !   else
+     !      tcm(i0) = -i2
+     !   endif
+     !enddo
+     !do i = 1, B%mode
+     !   i0 = i0 + 1
+     !   contraction_mode=.false.
+     !   do j=1,nmodes2c
+     !      !           contraction_mode = contraction_mode.or.(m2cB(j) == i)
+     !      if(m2cB(j) == i) then
+     !         contraction_mode = .true.
+     !         i2=j
+     !         exit
+     !      endif
+     !   enddo
+     !   if(.not.contraction_mode) then
+     !      i1 = i1 + 1
+     !      tcm(i0) = i1
+     !      if(B%dims(i) /= C%dims(rorder(k))) then
+     !         call tensor_status_quit("ERROR(tensor_contract): Uncontracted modes in B and C incompatible",-1)
+     !      endif
+     !      k=k+1
+     !   else
+     !      tcm(i0) = -i2
+     !   endif
+     !enddo
+
+     !if(k-1/=C%mode) then
+     !   call tensor_status_quit("ERROR(tensor_contract): this should have resulted in a seg fault earlier",-1)
+     !endif
 #endif
 
   end subroutine tensor_contract_class_sweet
+#endif
 
   !> \brief simple general tensor conraction of the type C = pre1 * A * B + pre2 * C
   !> \author Patrick Ettenhuber, Dmitry I. Lyakh (MPI-3 DIL backend)
@@ -2535,18 +2576,16 @@ contains
      !internal variables (PETT)
      integer:: i,j,k
      logical:: contraction_mode
-     integer:: rorder(C%mode)
-#ifdef DIL_ACTIVE
+     integer:: rorder(C%mode), o(C%mode), sw_order(C%mode)
      !internal variables (DIL)
      character(256):: tcs
+#ifdef VAR_MPI
      type(dil_tens_contr_t):: tch
      integer(INTL):: dil_mem
      integer(INTD):: i0,i1,i2,i3,tcl,errc,tcm(MAX_TENSOR_RANK*2)
      integer(INTD):: tens_rank,tens_dims(MAX_TENSOR_RANK),tens_bases(MAX_TENSOR_RANK)
      integer(INTD):: ddims(MAX_TENSOR_RANK),ldims(MAX_TENSOR_RANK),rdims(MAX_TENSOR_RANK)
      integer(INTD):: dbase(MAX_TENSOR_RANK),lbase(MAX_TENSOR_RANK),rbase(MAX_TENSOR_RANK)
-#else
-     integer(4):: i0,i1,i2,tcm(128)
 #endif
      character(26), parameter:: elett='abcdefghijklmnopqrstuvwxyz'
 
@@ -2569,57 +2608,6 @@ contains
         endif
      enddo
 
-     i0 = 0
-     i1 = 0
-     k = 1
-     do i = 1, A%mode
-        i0 = i0 + 1
-        contraction_mode=.false.
-        do j=1,nmodes2c
-!           contraction_mode = contraction_mode.or.(m2cA(j) == i)
-           if(m2cA(j) == i) then
-            contraction_mode = .true.
-            i2=j
-            exit
-           endif
-        enddo
-        if(.not.contraction_mode) then
-           i1 = i1 + 1
-           tcm(i0) = i1
-           if(A%dims(i) /= C%dims(rorder(k))) then
-              call tensor_status_quit("ERROR(tensor_contract): Uncontracted modes in A and C incompatible",-1)
-           endif
-           k=k+1
-        else
-           tcm(i0) = -i2
-        endif
-     enddo
-     do i = 1, B%mode
-        i0 = i0 + 1
-        contraction_mode=.false.
-        do j=1,nmodes2c
-!           contraction_mode = contraction_mode.or.(m2cB(j) == i)
-           if(m2cB(j) == i) then
-            contraction_mode = .true.
-            i2=j
-            exit
-           endif
-        enddo
-        if(.not.contraction_mode) then
-           i1 = i1 + 1
-           tcm(i0) = i1
-           if(B%dims(i) /= C%dims(rorder(k))) then
-              call tensor_status_quit("ERROR(tensor_contract): Uncontracted modes in B and C incompatible",-1)
-           endif
-           k=k+1
-        else
-           tcm(i0) = -i2
-        endif
-     enddo
-
-     if(k-1/=C%mode) then
-        call tensor_status_quit("ERROR(tensor_contract): this should have resulted in a seg fault earlier",-1)
-     endif
 
 !Execute tensor contraction:
      if(.not.tensor_contract_dil_backend) then !PETT backend
@@ -2638,6 +2626,22 @@ contains
            case default
               call tensor_status_quit("ERROR(tensor_contract_simple): C%itype not implemented",-1)
            end select
+        case(TT_TILED_DIST)
+           select case(C%itype)
+           case(TT_TILED_DIST)
+              do i=1,A%mode-nmodes2c
+                 sw_order((B%mode-nmodes2c)+i) = order(i)
+              enddo
+              do i=1,B%mode-nmodes2c
+                 sw_order(i) = order((A%mode-nmodes2c)+i)
+              enddo
+#ifdef VAR_MPI
+              call lspdm_tensor_contract_simple(pre1,B,A,m2cB,m2cA,nmodes2c,pre2,C,sw_order,&
+                 & mem=mem,wrk=wrk,iwrk=iwrk,force_sync=force_sync)
+#endif
+           case default
+              call tensor_status_quit("ERROR(tensor_contract_simple): C%itype not implemented",-1)
+           end select
         case default
            call tensor_status_quit("ERROR(tensor_contract_simple): B%itype not implemented",-1)
         end select
@@ -2650,6 +2654,7 @@ contains
            select case(C%itype)
 #ifdef VAR_MPI
            case(TT_TILED_DIST)
+
               call lspdm_tensor_contract_simple(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,order,&
                  & mem=mem,wrk=wrk,iwrk=iwrk,force_sync=force_sync)
 #endif
@@ -2676,7 +2681,58 @@ contains
       end select
 
      else !`DIL backend (Fortran-2008 & MPI-3)
-#ifdef DIL_ACTIVE
+#ifdef VAR_MPI
+        i0 = 0
+        i1 = 0
+        k = 1
+        do i = 1, A%mode
+           i0 = i0 + 1
+           contraction_mode=.false.
+           do j=1,nmodes2c
+              !           contraction_mode = contraction_mode.or.(m2cA(j) == i)
+              if(m2cA(j) == i) then
+                 contraction_mode = .true.
+                 i2=j
+                 exit
+              endif
+           enddo
+           if(.not.contraction_mode) then
+              i1 = i1 + 1
+              tcm(i0) = i1
+              if(A%dims(i) /= C%dims(rorder(k))) then
+                 call tensor_status_quit("ERROR(tensor_contract): Uncontracted modes in A and C incompatible",-1)
+              endif
+              k=k+1
+           else
+              tcm(i0) = -i2
+           endif
+        enddo
+        do i = 1, B%mode
+           i0 = i0 + 1
+           contraction_mode=.false.
+           do j=1,nmodes2c
+              !           contraction_mode = contraction_mode.or.(m2cB(j) == i)
+              if(m2cB(j) == i) then
+                 contraction_mode = .true.
+                 i2=j
+                 exit
+              endif
+           enddo
+           if(.not.contraction_mode) then
+              i1 = i1 + 1
+              tcm(i0) = i1
+              if(B%dims(i) /= C%dims(rorder(k))) then
+                 call tensor_status_quit("ERROR(tensor_contract): Uncontracted modes in B and C incompatible",-1)
+              endif
+              k=k+1
+           else
+              tcm(i0) = -i2
+           endif
+        enddo
+
+        if(k-1/=C%mode) then
+           call tensor_status_quit("ERROR(tensor_contract): this should have resulted in a seg fault earlier",-1)
+        endif
         !Get the symbolic tensor contraction pattern:
         tcs(1:2)='D('; tcl=2; i1=C%mode
         do i0=1,i1; tcs(tcl+1:tcl+2)=elett(i0:i0)//','; tcl=tcl+2; enddo
@@ -2712,10 +2768,8 @@ contains
         !Set the formal tensor contraction specification:
 
         !Perform the tensor contraction:
-
-#else
-        call tensor_status_quit('ERROR(tensor_contract_simple): DIL backend requires Fortran-2008 and MPI-3 at least!',-1)
 #endif
+
      endif
 
 #ifdef TENSORS_IN_LSDALTON
@@ -2958,6 +3012,7 @@ contains
     !> optional, T1 -[order]-> T2
     integer, optional, intent(in) :: order(:)
     real(tensor_dp) :: res
+#ifdef VAR_TENSOR_CLASS
     class(BasicTensor), pointer   :: A, B
 
     A => T1%p
@@ -2970,9 +3025,13 @@ contains
           res = SweetTensor_dot( A, B, opt_par=opt_par, order = order)
        end select
     end select
+#else
+    res = 0.0E0_tensor_dp
+#endif
 
   end function tensor_dot_new
 
+#ifdef VAR_TENSOR_CLASS
   function SweetTensor_dot(T1,T2,opt_par,order) result(res)
     implicit none
     !> the two arrays to calculate the dotproduct from
@@ -3109,6 +3168,7 @@ contains
     end select
 
   end function SweetTensor_dot
+#endif
 
 
   !> \brief array dotprduct, the arrays may have different distributions
@@ -3222,6 +3282,7 @@ contains
      implicit none
      type(tensor_new), intent(inout) :: arr
      integer,  intent(in) :: order(:)
+#ifdef VAR_TENSOR_CLASS
      class(BasicTensor), pointer :: T
 
 
@@ -3232,8 +3293,10 @@ contains
      class is (SweetTensor)
         call tensor_reorder_new_p(T,order)
      end select
+#endif
 
   end subroutine tensor_reorder_new
+#ifdef VAR_TENSOR_CLASS
   subroutine tensor_reorder_new_p(arr,order)
 
      implicit none
@@ -3293,6 +3356,7 @@ contains
 
 
   end subroutine tensor_reorder_new_p
+#endif
 
 
   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -3667,9 +3731,12 @@ contains
     !> nmodes=order of the array, dims=dimensions in each mode
     logical, intent(in), optional :: bg 
 
+#ifdef VAR_TENSOR_CLASS
     call tensor_init_from_tensor_p(self,template%p,bg=bg)
+#endif
 
   end subroutine  tensor_init_from_tensor
+#ifdef VAR_TENSOR_CLASS
   subroutine  tensor_init_from_tensor_p(self,template,bg)
     implicit none
     !> output  tensor
@@ -3709,6 +3776,7 @@ contains
     end select
 
   end subroutine  tensor_init_from_tensor_p
+#endif
 
 
   !> \author Patrick Ettenhuber
@@ -4160,12 +4228,14 @@ contains
     real(tensor_dp), intent(inout) :: fort(:)
     integer, intent(in), optional :: order(:)
     type(buffer_spec), intent(inout), optional :: buf
+#ifdef VAR_TENSOR_CLASS
     class(BasicTensor), pointer :: p
     p=>T%p
     select type(p)
     class is (SweetTensor)
        call tensor_new_conv_tensor2fort(p,fort,p%nelms,order=order,buf=buf)
     end select
+#endif
   end subroutine tensor_new_conv_tensor2fort_wrapper1
   subroutine tensor_new_conv_tensor2fort_wrapper2(T,fort,order,buf)
     implicit none
@@ -4173,12 +4243,14 @@ contains
     real(tensor_dp), intent(inout) :: fort(:,:)
     integer, intent(in), optional :: order(:)
     type(buffer_spec), intent(inout), optional :: buf
+#ifdef VAR_TENSOR_CLASS
     class(BasicTensor), pointer :: p
     p=>T%p
     select type(p)
     class is (SweetTensor)
        call tensor_new_conv_tensor2fort(p,fort,p%nelms,order=order,buf=buf)
     end select
+#endif
   end subroutine tensor_new_conv_tensor2fort_wrapper2
   subroutine tensor_new_conv_tensor2fort_wrapper3(T,fort,order,buf)
     implicit none
@@ -4186,12 +4258,14 @@ contains
     real(tensor_dp), intent(inout) :: fort(:,:,:)
     integer, intent(in), optional :: order(:)
     type(buffer_spec), intent(inout), optional :: buf
+#ifdef VAR_TENSOR_CLASS
     class(BasicTensor), pointer :: p
     p=>T%p
     select type(p)
     class is (SweetTensor)
        call tensor_new_conv_tensor2fort(p,fort,p%nelms,order=order,buf=buf)
     end select
+#endif
   end subroutine tensor_new_conv_tensor2fort_wrapper3
   subroutine tensor_new_conv_tensor2fort_wrapper4(T,fort,order,buf)
     implicit none
@@ -4199,12 +4273,14 @@ contains
     real(tensor_dp), intent(inout) :: fort(:,:,:,:)
     integer, intent(in), optional :: order(:)
     type(buffer_spec), intent(inout), optional :: buf
+#ifdef VAR_TENSOR_CLASS
     class(BasicTensor), pointer :: p
     p=>T%p
     select type(p)
     class is (SweetTensor)
        call tensor_new_conv_tensor2fort(p,fort,p%nelms,order=order,buf=buf)
     end select
+#endif
   end subroutine tensor_new_conv_tensor2fort_wrapper4
 
   !\brief all the following wrappers are necessary to use the conversion routine
@@ -4215,12 +4291,14 @@ contains
     real(tensor_dp), intent(in) :: fortA(*)
     integer, intent(in),optional :: order(:)
     type(buffer_spec), intent(inout), optional :: buf
+#ifdef VAR_TENSOR_CLASS
     class(BasicTensor), pointer :: p
     p=>T%p
     select type(p)
     class is (SweetTensor)
        call tensor_new_conv_fort2T(fortA,p,p%nelms,order=order,buf=buf)
     end select
+#endif
   end subroutine tensor_new_conv_fort2tensor_wrapper1
   subroutine tensor_new_conv_fort2tensor_wrapper2(fortA,T,order,buf)
     implicit none
@@ -4228,12 +4306,14 @@ contains
     type(tensor_new), intent(inout) :: T
     type(buffer_spec), intent(inout), optional :: buf
     integer, intent(in),optional :: order(:)
+#ifdef VAR_TENSOR_CLASS
     class(BasicTensor), pointer :: p
     p=>T%p
     select type(p)
     class is (SweetTensor)
        call tensor_new_conv_fort2T(fortA,p,p%nelms,order=order,buf=buf)
     end select
+#endif
   end subroutine tensor_new_conv_fort2tensor_wrapper2
   subroutine tensor_new_conv_fort2tensor_wrapper3(fortA,T,order,buf)
     implicit none
@@ -4241,12 +4321,14 @@ contains
     type(tensor_new), intent(inout) :: T
     integer, intent(in),optional :: order(:)
     type(buffer_spec), intent(inout), optional :: buf
+#ifdef VAR_TENSOR_CLASS
     class(BasicTensor), pointer :: p
     p=>T%p
     select type(p)
     class is (SweetTensor)
        call tensor_new_conv_fort2T(fortA,p,p%nelms,order=order,buf=buf)
     end select
+#endif
   end subroutine tensor_new_conv_fort2tensor_wrapper3
   subroutine tensor_new_conv_fort2tensor_wrapper4(fortA,T,order,buf)
     implicit none
@@ -4254,14 +4336,17 @@ contains
     type(tensor_new), intent(inout) :: T
     integer, intent(in),optional :: order(:)
     type(buffer_spec), intent(inout), optional :: buf
+#ifdef VAR_TENSOR_CLASS
     class(BasicTensor), pointer :: p
     p=>T%p
     select type(p)
     class is (SweetTensor)
        call tensor_new_conv_fort2T(fortA,p,p%nelms,order=order,buf=buf)
     end select
+#endif
   end subroutine tensor_new_conv_fort2tensor_wrapper4
 
+#ifdef VAR_TENSOR_CLASS
   !> \brief put data of a fortan array into an arbitrary array
   !> \author Patrick Ettenhuber
   !> \date late 2012
@@ -4342,6 +4427,7 @@ contains
 #endif
 
  end subroutine tensor_new_conv_fort2T
+#endif
 
  !> \brief change the init type for a fortan array
  !> \author Patrick Ettenhuber
@@ -4363,6 +4449,7 @@ contains
   end subroutine change_access_type
 
   
+#ifdef VAR_TENSOR_CLASS
   !> \brief put data of an arbitrary array into a basic fortan type array
   !> \author Patrick Ettenhuber
   !> \date October 2015
@@ -4434,6 +4521,8 @@ contains
 #endif
     end select
   end subroutine tensor_new_conv_tensor2fort
+#endif
+
   !> \brief put data of an arbitrary array into a basic fortan type array
   !> \author Patrick Ettenhuber
   !> \date late 2012
@@ -4595,6 +4684,7 @@ contains
     type(tensor_new),intent(inout) :: t_T
     integer, intent(in),optional :: order(:)
     type(buffer_spec), intent(inout), optional :: buf
+#ifdef VAR_TENSOR_CLASS
     class(BasicTensor), pointer :: T1, T2
 
      T1 => f_T%p
@@ -4609,8 +4699,10 @@ contains
 
         end select
      end select
+#endif
 
   end subroutine tensor_cp_data_class
+#ifdef VAR_TENSOR_CLASS
   subroutine SweetTensor_cp_data(f_T,t_T,order,buf)
     implicit none
     class(SweetTensor),intent(inout) :: f_T
@@ -4701,6 +4793,7 @@ contains
     end select
 #endif
   end subroutine SweetTensor_cp_data
+#endif
 
   subroutine tensor_zero_old(zeroed)
      implicit none
@@ -5112,7 +5205,9 @@ contains
     type(tensor_new) :: T
     real(tensor_dp)  :: sc
     
+#ifdef VAR_TENSOR_CLASS
     call BasicTensor_scale(T%p,sc)
+#endif
   end subroutine tensor_scale_new
 
   subroutine tensor_scale_old(arr,sc)

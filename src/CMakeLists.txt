@@ -1,3 +1,5 @@
+option(ENABLE_TENSOR_CLASS "Enable building and testing of the new tesor class struct" OFF)
+
 #This is a workaround for a CMake bug
 if(NOT CMAKE_Fortran_COMPILER_ID MATCHES GNU)
    string(REPLACE "-rdynamic" ""  CMAKE_SHARED_LIBRARY_LINK_Fortran_FLAGS "${CMAKE_SHARED_LIBRARY_LINK_Fortran_FLAGS}")

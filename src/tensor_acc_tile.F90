@@ -16,8 +16,10 @@ module tensor_acc_tile_module
   use tensor_pdm_basic_module
   use tensor_pdm_jobs_module
 
+#ifdef VAR_TENSOR_CLASS
   use tensor_DenseTensor_type_module
   use tensor_TiledTensor_type_module
+#endif
 
 #ifdef VAR_MPI
   interface tensor_acc_tile
@@ -26,11 +28,13 @@ module tensor_acc_tile_module
                      &tensor_acct84_t,&
                      &tensor_acct88_t,&
                      &tensor_acctile_modeidx_t
+#ifdef VAR_TENSOR_CLASS
      module procedure tensor_acct44_c,&
                      &tensor_acct48_c,&
                      &tensor_acct84_c,&
                      &tensor_acct88_c,&
                      &tensor_acctile_modeidx_c
+#endif
   end interface tensor_acc_tile
 
   real(tensor_dp), save :: time_pdm_acc          = 0.0E0_tensor_dp
@@ -120,6 +124,55 @@ module tensor_acc_tile_module
      n  = nelms
      call tensor_accumulate_tile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
   end subroutine tensor_acct88_t
+  subroutine tensor_accumulate_tile_combidx(arr,gt,fort,nelms,flush_it,req)
+     implicit none
+     type(tensor),intent(in) :: arr
+     integer(kind=tensor_long_int),intent(in) :: gt
+     integer(kind=tensor_long_int),intent(in) :: nelms
+     !> input the fortan array which should be transferred to the tile
+     real(tensor_dp),intent(inout) :: fort(nelms)
+     logical, optional, intent(in) :: flush_it
+     integer(kind=tensor_mpi_kind),intent(inout), optional :: req
+     integer(kind=tensor_mpi_kind) :: dest
+     logical :: ls
+     integer(kind=tensor_standard_int) :: dpos
+#ifdef VAR_MPI
+     integer(kind=tensor_long_int) :: p,pos,widx
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_COMM )
+#endif
+
+     call get_residence_of_tile( arr, gt, dest, dpos, p, widx)
+
+     ls = arr%lock_set(widx)
+
+     time_pdm_acc = time_pdm_acc - mpi_wtime()
+
+     if(.not.ls)call tensor_mpi_win_lock(dest,arr%wi(widx),'s')
+
+     if(present(req))then
+        call tensor_mpi_acc(fort,nelms,p,dest,arr%wi(widx),req, fl = flush_it)
+     else
+        call tensor_mpi_acc(fort,nelms,p,dest,arr%wi(widx), fl = flush_it)
+     endif
+
+     if(present(flush_it))then
+        if(flush_it) call tensor_mpi_win_flush(arr%wi(widx), rank=dest, local=.false.)
+     endif
+
+     if(.not.ls)call tensor_mpi_win_unlock(dest, arr%wi(widx))
+
+     time_pdm_acc = time_pdm_acc + mpi_wtime()
+     bytes_transferred_acc = bytes_transferred_acc + nelms * tensor_dp
+     nmsg_acc     = nmsg_acc + 1
+
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_WORK )
+#endif
+#endif
+  end subroutine tensor_accumulate_tile_combidx
+
+#ifdef VAR_TENSOR_CLASS
   subroutine tensor_acctile_modeidx_c(T,modidx,fort,nelms,flush_it,req)
      implicit none
      !> input array for which a tile should be accumulated
@@ -192,53 +245,6 @@ module tensor_acc_tile_module
      n  = nelms
      call TiledDistributedTensor_accumulate_tile_combidx(T,gt,fort,n,flush_it=flush_it,req=req)
   end subroutine tensor_acct88_c
-  subroutine tensor_accumulate_tile_combidx(arr,gt,fort,nelms,flush_it,req)
-     implicit none
-     type(tensor),intent(in) :: arr
-     integer(kind=tensor_long_int),intent(in) :: gt
-     integer(kind=tensor_long_int),intent(in) :: nelms
-     !> input the fortan array which should be transferred to the tile
-     real(tensor_dp),intent(inout) :: fort(nelms)
-     logical, optional, intent(in) :: flush_it
-     integer(kind=tensor_mpi_kind),intent(inout), optional :: req
-     integer(kind=tensor_mpi_kind) :: dest
-     logical :: ls
-     integer(kind=tensor_standard_int) :: dpos
-#ifdef VAR_MPI
-     integer(kind=tensor_long_int) :: p,pos,widx
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_COMM )
-#endif
-
-     call get_residence_of_tile( arr, gt, dest, dpos, p, widx)
-
-     ls = arr%lock_set(widx)
-
-     time_pdm_acc = time_pdm_acc - mpi_wtime()
-
-     if(.not.ls)call tensor_mpi_win_lock(dest,arr%wi(widx),'s')
-
-     if(present(req))then
-        call tensor_mpi_acc(fort,nelms,p,dest,arr%wi(widx),req, fl = flush_it)
-     else
-        call tensor_mpi_acc(fort,nelms,p,dest,arr%wi(widx), fl = flush_it)
-     endif
-
-     if(present(flush_it))then
-        if(flush_it) call tensor_mpi_win_flush(arr%wi(widx), rank=dest, local=.false.)
-     endif
-
-     if(.not.ls)call tensor_mpi_win_unlock(dest, arr%wi(widx))
-
-     time_pdm_acc = time_pdm_acc + mpi_wtime()
-     bytes_transferred_acc = bytes_transferred_acc + nelms * tensor_dp
-     nmsg_acc     = nmsg_acc + 1
-
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_WORK )
-#endif
-#endif
-  end subroutine tensor_accumulate_tile_combidx
   subroutine TiledDistributedTensor_accumulate_tile_combidx(T,gt,fort,nelms,flush_it,req)
      implicit none
      type(TiledDistributedTensor), intent(in) :: T
@@ -298,6 +304,8 @@ module tensor_acc_tile_module
 #endif
 #endif
   end subroutine TiledDistributedTensor_accumulate_tile_combidx
+#endif
+
 #else
    subroutine tensor_acc_tile_dummy_non_mpi()
       implicit none

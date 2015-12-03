@@ -223,7 +223,6 @@ set(COMMON_SOURCES
     ${PROJECT_SOURCE_DIR}/src/tensor_pdm_jobs.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_pdm_operations.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_pdm_special_cc.F90
-    ${PROJECT_SOURCE_DIR}/src/tensor_blas1_like.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_get_tile.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_put_tile.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_acc_tile.F90
@@ -231,7 +230,6 @@ set(COMMON_SOURCES
     ${PROJECT_SOURCE_DIR}/src/tensor_buffer_handling.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_tile_type.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_allocator.F90
-    ${PROJECT_SOURCE_DIR}/src/tensor_WorkingType.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_type_allocator.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_basic.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_error_handler.F90
@@ -242,9 +240,16 @@ set(COMMON_SOURCES
     ${PROJECT_SOURCE_DIR}/src/tensor_parameters.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_counters.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_type_def.F90
-    ${PROJECT_SOURCE_DIR}/src/tensor_DenseTensor_type.F90
-    ${PROJECT_SOURCE_DIR}/src/tensor_TiledTensor_type.F90
+    ${PROJECT_SOURCE_DIR}/src/tensor_WorkingType.F90
     )
+
+if(ENABLE_TENSOR_CLASS)
+   set(COMMON_SOURCES ${COMMON_SOURCES} 
+      ${PROJECT_SOURCE_DIR}/src/tensor_DenseTensor_type.F90
+      ${PROJECT_SOURCE_DIR}/src/tensor_TiledTensor_type.F90
+      ${PROJECT_SOURCE_DIR}/src/tensor_blas1_like.F90
+      )
+endif()
 
 if(ENABLE_MPI)
    set(COMMON_SOURCES ${COMMON_SOURCES} ${PROJECT_SOURCE_DIR}/src/tensor_algebra_dil.F90)

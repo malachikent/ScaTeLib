@@ -52,7 +52,11 @@ program tensor_main
       endif
 
 #ifdef VAR_MPI
+#ifdef VAR_INT64
+      call mpi_bcast(TESTJOB_QUIT,1_tensor_mpi_kind,MPI_INTEGER8,root,MPI_COMM_WORLD,ierr)
+#else
       call mpi_bcast(TESTJOB_QUIT,1_tensor_mpi_kind,MPI_INTEGER,root,MPI_COMM_WORLD,ierr)
+#endif
       call mpi_reduce(MPI_IN_PLACE,success,1_tensor_mpi_kind,MPI_LOGICAL,MPI_LAND,root,&
          & MPI_COMM_WORLD,ierr)
 #endif

@@ -369,6 +369,7 @@ subroutine pdm_tensor_slave()
 #endif
 end subroutine pdm_tensor_slave
 
+#ifdef VAR_TENSOR_CLASS
 subroutine pdm_tensor_slave_tens_class()
 
    use tensor_parameters_module
@@ -735,6 +736,7 @@ subroutine pdm_tensor_slave_tens_class()
    if( associated(A) ) deallocate(A)
 #endif
 end subroutine pdm_tensor_slave_tens_class
+#endif
 
 subroutine pdm_tensor_slave_tens_void()
 
@@ -784,6 +786,7 @@ subroutine pdm_tensor_slave_tens_void()
       call slave_r()
    case(JOB_BARRIER)
       call tensor_barrier(.false.)
+#ifdef VAR_TENSOR_CLASS
    case(JOB_INIT_TENSOR_TILED)
 
       call tensor_buffer(INT1,root=0_tensor_mpi_kind,comm=tensor_work_comm)
@@ -821,6 +824,7 @@ subroutine pdm_tensor_slave_tens_void()
       endif
       call tensor_free_mem(intarr1)
 
+#endif
    CASE(JOB_PRINT_MEM_INFO1)
       call print_mem_per_node(lspdm_stdout,.false.)
    CASE(JOB_PRINT_MEM_INFO2)

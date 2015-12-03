@@ -16,8 +16,10 @@ module tensor_get_tile_module
   use tensor_pdm_basic_module
   use tensor_pdm_jobs_module
 
+#ifdef VAR_TENSOR_CLASS
   use tensor_DenseTensor_type_module
   use tensor_TiledTensor_type_module
+#endif
 
 #ifdef VAR_MPI
   interface tensor_get_tile
@@ -26,11 +28,13 @@ module tensor_get_tile_module
                      &tensor_gett84_t,&
                      &tensor_gett88_t,&
                      &tensor_gettile_modeidx_t
+#ifdef VAR_TENSOR_CLASS
      module procedure tensor_gett44_c,&
                      &tensor_gett48_c,&
                      &tensor_gett84_c,&
                      &tensor_gett88_c,&
                      &tensor_gettile_modeidx_c
+#endif
    end interface tensor_get_tile
 
   real(tensor_dp), save :: time_pdm_get          = 0.0E0_tensor_dp
@@ -101,6 +105,59 @@ module tensor_get_tile_module
          call tensor_gettile_combidx(arr,int(globtilenr,kind=tensor_long_int),&
                &fort,int(nelms,kind=tensor_long_int),flush_it=flush_it,req=req)
    end subroutine tensor_gett44_t
+
+
+   subroutine tensor_gettile_combidx(arr,globtilenr,fort,nelms,flush_it,req)
+         implicit none
+         type(tensor),intent(in) :: arr
+         integer(kind=tensor_long_int),intent(in) :: globtilenr
+         integer(kind=tensor_long_int),intent(in) :: nelms
+         real(tensor_dp),intent(inout) :: fort(nelms)
+         logical, optional, intent(in) :: flush_it
+         integer(kind=tensor_mpi_kind),intent(inout),optional :: req
+         integer(kind=tensor_mpi_kind) :: source,r
+         integer(kind=tensor_standard_int) :: gt
+         logical :: ls
+#ifdef VAR_MPI
+         integer(kind=tensor_long_int) :: p, dpos, widx
+#ifdef TENSORS_IN_LSDALTON
+         call time_start_phase( PHASE_COMM )
+#endif
+
+         gt = globtilenr
+
+         call get_residence_of_tile(arr,gt,source,dpos,p,widx)
+
+         ls = arr%lock_set(widx)
+
+         time_pdm_get = time_pdm_get - mpi_wtime()
+
+         if(.not.ls)call tensor_mpi_win_lock(source,arr%wi(widx),'s')
+
+         if(present(req))then
+            call tensor_mpi_get(fort,nelms,p,source,arr%wi(widx),req, fl = flush_it)
+         else
+            call tensor_mpi_get(fort,nelms,p,source,arr%wi(widx), fl = flush_it)
+         endif
+
+         if(present(flush_it))then
+            if(flush_it) call tensor_mpi_win_flush(arr%wi(widx), rank=source, local=.false.)
+         endif
+
+         if(.not.ls)call tensor_mpi_win_unlock(source,arr%wi(widx))
+
+         time_pdm_get = time_pdm_get + mpi_wtime()
+         bytes_transferred_get = bytes_transferred_get + nelms * tensor_dp
+         nmsg_get = nmsg_get + 1
+
+#ifdef TENSORS_IN_LSDALTON
+         call time_start_phase( PHASE_WORK )
+#endif
+#endif
+   end subroutine tensor_gettile_combidx
+
+
+#ifdef VAR_TENSOR_CLASS
    subroutine tensor_gettile_modeidx_c(T,modidx,fort,nelms,flush_it,req)
          implicit none
          type(TiledDistributedTensor),intent(in) ::T
@@ -157,55 +214,6 @@ module tensor_get_tile_module
          call TiledDistributedTensor_gettile_combidx(T,int(globtilenr,kind=tensor_long_int),&
                &fort,int(nelms,kind=tensor_long_int),flush_it=flush_it,req=req)
    end subroutine tensor_gett44_c
-
-   subroutine tensor_gettile_combidx(arr,globtilenr,fort,nelms,flush_it,req)
-         implicit none
-         type(tensor),intent(in) :: arr
-         integer(kind=tensor_long_int),intent(in) :: globtilenr
-         integer(kind=tensor_long_int),intent(in) :: nelms
-         real(tensor_dp),intent(inout) :: fort(nelms)
-         logical, optional, intent(in) :: flush_it
-         integer(kind=tensor_mpi_kind),intent(inout),optional :: req
-         integer(kind=tensor_mpi_kind) :: source,r
-         integer(kind=tensor_standard_int) :: gt
-         logical :: ls
-#ifdef VAR_MPI
-         integer(kind=tensor_long_int) :: p, dpos, widx
-#ifdef TENSORS_IN_LSDALTON
-         call time_start_phase( PHASE_COMM )
-#endif
-
-         gt = globtilenr
-
-         call get_residence_of_tile(arr,gt,source,dpos,p,widx)
-
-         ls = arr%lock_set(widx)
-
-         time_pdm_get = time_pdm_get - mpi_wtime()
-
-         if(.not.ls)call tensor_mpi_win_lock(source,arr%wi(widx),'s')
-
-         if(present(req))then
-            call tensor_mpi_get(fort,nelms,p,source,arr%wi(widx),req, fl = flush_it)
-         else
-            call tensor_mpi_get(fort,nelms,p,source,arr%wi(widx), fl = flush_it)
-         endif
-
-         if(present(flush_it))then
-            if(flush_it) call tensor_mpi_win_flush(arr%wi(widx), rank=source, local=.false.)
-         endif
-
-         if(.not.ls)call tensor_mpi_win_unlock(source,arr%wi(widx))
-
-         time_pdm_get = time_pdm_get + mpi_wtime()
-         bytes_transferred_get = bytes_transferred_get + nelms * tensor_dp
-         nmsg_get = nmsg_get + 1
-
-#ifdef TENSORS_IN_LSDALTON
-         call time_start_phase( PHASE_WORK )
-#endif
-#endif
-   end subroutine tensor_gettile_combidx
    subroutine TiledDistributedTensor_gettile_combidx(T,globtilenr,fort,nelms,flush_it,req)
          implicit none
          class(TiledDistributedTensor),intent(in) :: T
@@ -265,7 +273,9 @@ module tensor_get_tile_module
 #endif
 #endif
    end subroutine TiledDistributedTensor_gettile_combidx
+#endif
 
+   !NO MPI
 #else
    subroutine tensor_get_tile_dummy_non_mpi()
       implicit none
