@@ -5,6 +5,7 @@
 !> \date April 2013
 module tensor_pdm_basic_module
 
+  use get_idx_mod
   use tensor_parameters_module
   use tensor_counters_module
   use tensor_allocator_module
@@ -65,12 +66,6 @@ module tensor_pdm_basic_module
                     & get_residence_of_tile88884, &
                     & get_residence_of_tile88888
   end interface get_residence_of_tile
-
-  interface tensor_get_ntpm
-     module procedure tensor_get_ntpm8888,&
-                     &tensor_get_ntpm8488,&
-                     &tensor_get_ntpm4444
-  end interface tensor_get_ntpm
 
 
   contains
@@ -169,34 +164,6 @@ module tensor_pdm_basic_module
      nels = get_Tsize_m(int(tidx),int(arr%dims),int(arr%tdim),int(arr%mode))
   end subroutine get_tileinfo_nelspermode_fromarr4
 
-
-  subroutine tensor_get_ntpm8888(dims,tdim,mode,ntpm,ntiles)
-     implicit none
-     integer(kind=tensor_long_int), intent(in)  :: mode
-     integer(kind=tensor_long_int), intent(out) :: ntpm(mode)
-     integer(kind=tensor_int),     intent(in)  :: dims(mode)
-     integer(kind=tensor_long_int), intent(in)  :: tdim(mode)
-     integer(kind=tensor_long_int), optional, intent(out) :: ntiles
-     include "get_ntpm.inc"
-  end subroutine tensor_get_ntpm8888
-  subroutine tensor_get_ntpm8488(dims,tdim,mode,ntpm,ntiles)
-     implicit none
-     integer(kind=tensor_long_int), intent(in)  :: mode
-     integer(kind=tensor_long_int), intent(out) :: ntpm(mode)
-     integer(kind=tensor_int),     intent(in)  :: dims(mode)
-     integer(kind=tensor_standard_int), intent(in)  :: tdim(mode)
-     integer(kind=tensor_long_int), optional, intent(out) :: ntiles
-     include "get_ntpm.inc"
-  end subroutine tensor_get_ntpm8488
-  subroutine tensor_get_ntpm4444(dims,tdim,mode,ntpm,ntiles)
-     implicit none
-     integer(kind=tensor_standard_int), intent(in)  :: mode
-     integer(kind=tensor_standard_int), intent(out) :: ntpm(mode)
-     integer(kind=tensor_int),     intent(in)  :: dims(mode)
-     integer(kind=tensor_standard_int), intent(in)  :: tdim(mode)
-     integer(kind=tensor_standard_int), optional, intent(out) :: ntiles
-     include "get_ntpm.inc"
-  end subroutine tensor_get_ntpm4444
 
   subroutine memory_deallocate_window(arr)
      implicit none

@@ -15,9 +15,6 @@ module tensor_pdm_special_cc_module
   use tensor_pdm_basic_module
   use tensor_pdm_jobs_module
 
-  use tensor_DenseTensor_type_module
-  use tensor_TiledTensor_type_module
-
   use tensor_get_tile_module
   use tensor_put_tile_module
   use tensor_acc_tile_module
@@ -217,6 +214,7 @@ module tensor_pdm_special_cc_module
      integer(kind=tensor_mpi_kind), pointer :: reqC(:),reqE(:)
      integer(kind=tensor_mpi_kind), parameter :: root = 0
      integer(kind=tensor_mpi_kind) :: me, nnod
+     integer :: tdim(4)
 #ifdef VAR_MPI
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
@@ -472,22 +470,23 @@ module tensor_pdm_special_cc_module
            ebuf = cbuf
         endif
 
-#if defined(VAR_PTR_RESHAPE) && !defined(VAR_PGF90)
+        tdim = t2%ti(lt)%d
+#ifdef VAR_PTR_RESHAPE
      gmo_ctile(1:gmo_ctdim(1),1:gmo_ctdim(2),1:gmo_ctdim(3),1:gmo_ctdim(4)) => gmo_tile_buf(1:,cbuf)
      gmo_etile(1:gmo_etdim(1),1:gmo_etdim(2),1:gmo_etdim(3),1:gmo_etdim(4)) => gmo_tile_buf(1:,ebuf)
-     t2tile(1:t2%ti(lt)%d(1),1:t2%ti(lt)%d(2),1:t2%ti(lt)%d(3),1:t2%ti(lt)%d(4)) => t2%ti(lt)%t
+     t2tile(1:tdim(1),1:tdim(2),1:tdim(3),1:tdim(4)) => t2%ti(lt)%t
 #elif defined(COMPILER_UNDERSTANDS_FORTRAN_2003)
      call c_f_pointer(c_loc(gmo_tile_buf(1,cbuf)),gmo_ctile,gmo_ctdim)
      call c_f_pointer(c_loc(gmo_tile_buf(1,ebuf)),gmo_etile,gmo_etdim)
-     call c_f_pointer(c_loc(t2%ti(lt)%t(1)),t2tile,t2%ti(lt)%d)
+     call c_f_pointer(c_loc(t2%ti(lt)%t(1)),t2tile,tdim)
 #else
      call tensor_status_quit("ERROR, YOUR COMPILER IS NOT F2003 COMPATIBLE",-1)
 #endif
 
-     da = t2%ti(lt)%d(1)
-     db = t2%ti(lt)%d(2)
-     di = t2%ti(lt)%d(3)
-     dj = t2%ti(lt)%d(4)
+     da = tdim(1)
+     db = tdim(2)
+     di = tdim(3)
+     dj = tdim(4)
      !count over local indices
      !$OMP  PARALLEL DO DEFAULT(NONE) SHARED(o,t2tile,gmo_ctile,gmo_etile,&
      !$OMP  da,db,di,dj) PRIVATE(i,j,a,b) REDUCTION(+:E1,E2) COLLAPSE(3)
