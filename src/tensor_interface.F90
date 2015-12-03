@@ -2454,57 +2454,6 @@ contains
         endif
      enddo
 
-     i0 = 0
-     i1 = 0
-     k = 1
-     do i = 1, A%mode
-        i0 = i0 + 1
-        contraction_mode=.false.
-        do j=1,nmodes2c
-           !           contraction_mode = contraction_mode.or.(m2cA(j) == i)
-           if(m2cA(j) == i) then
-              contraction_mode = .true.
-              i2=j
-              exit
-           endif
-        enddo
-        if(.not.contraction_mode) then
-           i1 = i1 + 1
-           tcm(i0) = i1
-           if(A%dims(i) /= C%dims(rorder(k))) then
-              call tensor_status_quit("ERROR(tensor_contract): Uncontracted modes in A and C incompatible",-1)
-           endif
-           k=k+1
-        else
-           tcm(i0) = -i2
-        endif
-     enddo
-     do i = 1, B%mode
-        i0 = i0 + 1
-        contraction_mode=.false.
-        do j=1,nmodes2c
-           !           contraction_mode = contraction_mode.or.(m2cB(j) == i)
-           if(m2cB(j) == i) then
-              contraction_mode = .true.
-              i2=j
-              exit
-           endif
-        enddo
-        if(.not.contraction_mode) then
-           i1 = i1 + 1
-           tcm(i0) = i1
-           if(B%dims(i) /= C%dims(rorder(k))) then
-              call tensor_status_quit("ERROR(tensor_contract): Uncontracted modes in B and C incompatible",-1)
-           endif
-           k=k+1
-        else
-           tcm(i0) = -i2
-        endif
-     enddo
-
-     if(k-1/=C%mode) then
-        call tensor_status_quit("ERROR(tensor_contract): this should have resulted in a seg fault earlier",-1)
-     endif
 
 #ifdef VAR_MPI
      select type(A)
@@ -2552,6 +2501,58 @@ contains
      class default
         call tensor_status_quit("ERROR(tensor_contract): Not implemented for type of C",-1)
      end select
+
+     !i0 = 0
+     !i1 = 0
+     !k = 1
+     !do i = 1, A%mode
+     !   i0 = i0 + 1
+     !   contraction_mode=.false.
+     !   do j=1,nmodes2c
+     !      !           contraction_mode = contraction_mode.or.(m2cA(j) == i)
+     !      if(m2cA(j) == i) then
+     !         contraction_mode = .true.
+     !         i2=j
+     !         exit
+     !      endif
+     !   enddo
+     !   if(.not.contraction_mode) then
+     !      i1 = i1 + 1
+     !      tcm(i0) = i1
+     !      if(A%dims(i) /= C%dims(rorder(k))) then
+     !         call tensor_status_quit("ERROR(tensor_contract): Uncontracted modes in A and C incompatible",-1)
+     !      endif
+     !      k=k+1
+     !   else
+     !      tcm(i0) = -i2
+     !   endif
+     !enddo
+     !do i = 1, B%mode
+     !   i0 = i0 + 1
+     !   contraction_mode=.false.
+     !   do j=1,nmodes2c
+     !      !           contraction_mode = contraction_mode.or.(m2cB(j) == i)
+     !      if(m2cB(j) == i) then
+     !         contraction_mode = .true.
+     !         i2=j
+     !         exit
+     !      endif
+     !   enddo
+     !   if(.not.contraction_mode) then
+     !      i1 = i1 + 1
+     !      tcm(i0) = i1
+     !      if(B%dims(i) /= C%dims(rorder(k))) then
+     !         call tensor_status_quit("ERROR(tensor_contract): Uncontracted modes in B and C incompatible",-1)
+     !      endif
+     !      k=k+1
+     !   else
+     !      tcm(i0) = -i2
+     !   endif
+     !enddo
+
+     !if(k-1/=C%mode) then
+     !   call tensor_status_quit("ERROR(tensor_contract): this should have resulted in a seg fault earlier",-1)
+     !endif
 #endif
 
   end subroutine tensor_contract_class_sweet

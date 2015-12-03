@@ -165,39 +165,6 @@ module tensor_pdm_basic_module
   end subroutine get_tileinfo_nelspermode_fromarr4
 
 
-  subroutine memory_deallocate_window(arr)
-     implicit none
-     type(tensor),intent(inout) :: arr
-     integer(kind=tensor_long_int) :: vector_size
-     real(tensor_dp) :: tcpu1,twall1,tcpu2,twall2
-     integer :: i,ierr
-
-
-     !call memory_deallocate_array(arr)
-     if(associated(arr%wi)) then
-
-#ifdef VAR_MPI
-        do i=1,arr%nwins
-           call tensor_mpi_win_free(arr%wi(i))
-        enddo
-#else
-        print *,"THIS MESSAGE SHOULD NEVER APPEAR,WHY ARE MPI_WINs ALLOCD?"
-#endif
-
-        vector_size = int(arr%nwins*tensor_mpi_kind,kind=tensor_long_int)
-        call tensor_free_mem(arr%wi)
-        !$OMP CRITICAL
-        tensor_counter_aux_f_mem     = tensor_counter_aux_f_mem     + vector_size
-        tensor_counter_memory_in_use = tensor_counter_memory_in_use - vector_size
-        !$OMP END CRITICAL
-
-        arr%nwins = 0
-
-     endif
-
-
-  end subroutine memory_deallocate_window
-
   subroutine memory_allocate_window(arr,nwins)
      implicit none
      type(tensor),intent(inout) :: arr
@@ -441,38 +408,8 @@ module tensor_pdm_basic_module
 
   end subroutine memory_allocate_dummy
 
-  subroutine memory_deallocate_dummy(arr)
-     implicit none
-     type(tensor) :: arr
-     integer(kind=tensor_long_int) :: vector_size,dim1
-     real(tensor_dp) :: tcpu1,twall1,tcpu2,twall2
-     logical :: bg
 
 
-     if(associated(arr%dummy)) then
-
-        vector_size = int(size(arr%dummy)*tensor_dp,kind=tensor_long_int)
-
-        bg = arr%bg_alloc
-        call tensor_free_mem(arr%dummy,arr%dummyc,bg=bg)
-
-        !$OMP CRITICAL
-        tensor_counter_aux_f_mem     = tensor_counter_aux_f_mem     + vector_size
-        tensor_counter_memory_in_use = tensor_counter_memory_in_use - vector_size
-        !$OMP END CRITICAL
-     end if
-
-
-
-  end subroutine memory_deallocate_dummy
-
-
-  subroutine tensor_pdm_free_special_aux(arr)
-     implicit none
-     type(tensor), intent(inout) :: arr
-     call memory_deallocate_window(arr)
-     call memory_deallocate_dummy(arr)
-  end subroutine tensor_pdm_free_special_aux
 
 
 
