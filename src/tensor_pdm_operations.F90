@@ -2974,8 +2974,8 @@ module tensor_pdm_operations_module
         call tensor_buffer(pre1)
         call tensor_buffer(pre2)
         call tensor_buffer(sync)
-        call tensor_buffer(B%mode)
-        call tensor_buffer(B%dims,B%mode)
+        call tensor_buffer(int(B%mode))
+        call tensor_buffer(int(B%dims),B%mode)
         call tensor_buffer(B%elm1,B%nelms, finalize=.true.)
 #ifdef TENSORS_IN_LSDALTON
         call time_start_phase(PHASE_WORK)
