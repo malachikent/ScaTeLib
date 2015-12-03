@@ -2635,7 +2635,7 @@ contains
               enddo
 #ifdef VAR_MPI
               call lspdm_tensor_contract_simple(pre1,B,A,m2cB,m2cA,nmodes2c,pre2,C,sw_order,&
-                 & mem=mem,wk=wrk,iwrk=iwrk,force_sync=force_sync)
+                 & mem=mem,wrk=wrk,iwrk=iwrk,force_sync=force_sync)
 #endif
            case default
               call tensor_status_quit("ERROR(tensor_contract_simple): C%itype not implemented",-1)
