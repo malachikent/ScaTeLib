@@ -52,10 +52,12 @@ module tensor_tester_module
 
   integer(kind=tensor_long_int) :: mem_use
 
+#ifdef VAR_MPI
 #ifdef VAR_INT64
   integer(kind=tensor_mpi_kind), parameter :: TMPII = MPI_INTEGER8
 #else
   integer(kind=tensor_mpi_kind), parameter :: TMPII = MPI_INTEGER
+#endif
 #endif
 
   contains
