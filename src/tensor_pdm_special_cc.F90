@@ -575,6 +575,7 @@ module tensor_pdm_special_cc_module
      type(tensor_new), intent(inout),optional :: t1
      type(buffer_spec), intent(inout), optional :: buf
      real(tensor_dp) :: Ec
+#if defined(VAR_TENSOR_CLASS) && defined(VAR_MPI)
      class(BasicTensor), pointer :: g,O,T
 
      g => gmo%p
@@ -603,10 +604,12 @@ module tensor_pdm_special_cc_module
            endif
         end select
      end select
+#endif
 
 
   end function get_cc_energy_parallel_tensor_new
 
+#if defined(VAR_TENSOR_CLASS) && defined(VAR_MPI)
   !> \author Patrick Ettenhuber
   !> \date December 2012, modified several times afterwards
   !> \brief calculate aos cc energy in parallel (PDM)
@@ -907,7 +910,7 @@ module tensor_pdm_special_cc_module
            ebuf = cbuf
         endif
 
-#if defined(VAR_PTR_RESHAPE) && !defined(VAR_PGF90)
+#if defined(VAR_PTR_RESHAPE)
      gmo_ctile(1:gmo_ctdim(1),1:gmo_ctdim(2),1:gmo_ctdim(3),1:gmo_ctdim(4)) => gmo_tile_buf(1:,cbuf)
      gmo_etile(1:gmo_etdim(1),1:gmo_etdim(2),1:gmo_etdim(3),1:gmo_etdim(4)) => gmo_tile_buf(1:,ebuf)
      t2tile(1:t2%ti(lt)%d(1),1:t2%ti(lt)%d(2),1:t2%ti(lt)%d(3),1:t2%ti(lt)%d(4)) => t2%ti(lt)%t
@@ -995,6 +998,7 @@ module tensor_pdm_special_cc_module
   Ec = 0.0E0_tensor_dp
 #endif
   end function PDMget_cc_energy_parallel
+#endif
 
   subroutine lspdm_extract_eos_indices_virt(Arr,tensor_full,nEOS,EOS_idx)
      implicit none
@@ -1255,6 +1259,7 @@ module tensor_pdm_special_cc_module
 
   end subroutine lspdm_extract_eos_indices_occ
 
+#if defined(VAR_TENSOR_CLASS) && defined(VAR_MPI)
   subroutine TiledDistributedTensor_extract_eos_virt(Arr,tensor_full,nEOS,EOS_idx,decnp)
      implicit none
      !> Array where EOS indices where are extracted
@@ -1624,6 +1629,7 @@ module tensor_pdm_special_cc_module
 #endif
 
   end subroutine TiledDistributedTensor_extract_eos_occ
+#endif
 
   subroutine lspdm_extract_decnp_indices_virt(Arr,tensor_full,nEOS,EOS_idx)
      implicit none
@@ -2677,6 +2683,7 @@ module tensor_pdm_special_cc_module
     ! decnp indices?
     logical, intent(in), optional :: decnp
 
+#ifdef VAR_TENSOR_CLASS
     class(BasicTensor), pointer :: T,V,O
     integer :: no, nv
     integer :: dims(4)
@@ -2735,8 +2742,10 @@ module tensor_pdm_special_cc_module
 
        endif
     end select
+#endif
 
   end subroutine tensor_extract_eos_indices_tensor_new
+#ifdef VAR_TENSOR_CLASS
   subroutine SweetTensor_extract_eos_virt(Arr,tensor_full,nEOS,EOS_idx,decnp)
 
      implicit none
@@ -2847,6 +2856,7 @@ module tensor_pdm_special_cc_module
         h1 => null()
         h2 => null()
 
+#ifdef VAR_MPI
      type is ( TiledDistributedTensor )
 
         !$omp workshare
@@ -2854,6 +2864,7 @@ module tensor_pdm_special_cc_module
         !$omp end workshare
 
         call TiledDistributedTensor_extract_eos_virt(Arr,tensor_full,nEOS,EOS_idx,decnp)
+#endif
 
      class default
         call tensor_status_quit("ERROR(SweetTensor_extract_eos_virt): NO PDM version implemented yet",-1)
@@ -2975,6 +2986,7 @@ module tensor_pdm_special_cc_module
         h1 => null()
         h2 => null()
 
+#ifdef VAR_MPI
      type is ( TiledDistributedTensor )
 
         !$omp workshare
@@ -2982,6 +2994,7 @@ module tensor_pdm_special_cc_module
         !$omp end workshare
 
         call TiledDistributedTensor_extract_eos_occ(Arr,tensor_full,nEOS,EOS_idx,decnp)
+#endif
 
      class default
         call tensor_status_quit("ERROR(SweetTensor_extract_eos_occ): NO PDM version implemented yet",-1)
@@ -2989,6 +3002,7 @@ module tensor_pdm_special_cc_module
 
 
   end subroutine SweetTensor_extract_eos_occ
+#endif
 
 
   !> Purpose: Extract energy indices for DECNP calculation, based on Patrick routine

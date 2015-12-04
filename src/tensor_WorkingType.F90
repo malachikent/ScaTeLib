@@ -23,9 +23,9 @@ type, extends(BasicWorkingTypeTensor) :: tensor_new
    procedure :: get_dims                => tensor_new_get_dims
    procedure :: get_tdim                => tensor_new_get_tdim
    procedure :: get_ntpm                => tensor_new_get_ntpm
-   procedure :: get_dims_idx            => tensor_get_dims_idx
-   procedure :: get_tdim_idx            => tensor_get_tdim_idx
-   procedure :: get_ntpm_idx            => tensor_new_get_ntpm_idx
+!   procedure :: get_dims_idx            => tensor_get_dims_idx
+!   procedure :: get_tdim_idx            => tensor_get_tdim_idx
+!   procedure :: get_ntpm_idx            => tensor_new_get_ntpm_idx
    procedure :: get_nlti                => tensor_new_get_nlti
    procedure :: get_elm                 => tensor_new_get_element
    procedure :: set_elm                 => tensor_new_set_element
@@ -49,7 +49,7 @@ type, extends(BasicWorkingTypeTensor) :: tensor_new
    procedure :: tile_get                => tensor_new_gettile_combidx_c
    procedure :: sync_replicated         => tensor_new_sync_replicated
 #ifdef VAR_MPI
-   procedure :: get_mpi_offset          => tensor_get_mpi_offset
+!   procedure :: get_mpi_offset          => tensor_get_mpi_offset
    procedure :: ainit_tiled_replicated  => tensor_ainit_tiled_replicated_type
    procedure :: minit_tiled_replicated  => tensor_minit_tiled_replicated_type
    procedure :: ainit_tiled_distributed => tensor_ainit_tiled_distributed_type
