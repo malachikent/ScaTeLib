@@ -5506,7 +5506,7 @@ contains
      nvirt    = tensor_full%dims(1)   ! Total number of virtual orbitals
      new_dims = [nEOS,nocc,nEOS,nocc] ! nEOS=Number of virtual EOS orbitals
 
-     !call tensor_init_dense(Arr,[nEOS,nocc,nEOS,nocc],4)
+     call tensor_init_dense(Arr,[nEOS,nocc,nEOS,nocc],4)
 
      ! Sanity checks
      ! *************
@@ -5604,7 +5604,7 @@ contains
      nvirt    = tensor_full%dims(1)  ! Total number of virtual orbitals
      new_dims = [nvirt,nEOS,nvirt,nEOS] ! nEOS=Number of occupied EOS orbitals
 
-     !call tensor_init_dense(Arr,[nvirt,nEOS,nvirt,nEOS],4)
+     call tensor_init_dense(Arr,[nvirt,nEOS,nvirt,nEOS],4)
 
      ! Sanity checks
      ! *************
