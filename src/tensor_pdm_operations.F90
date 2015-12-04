@@ -5258,7 +5258,7 @@ module tensor_pdm_operations_module
      integer(kind=tensor_mpi_kind), optional,intent(in) :: assert
      integer(kind=tensor_mpi_kind) :: node
      integer :: i,gt
-#ifdef VAR_MPI
+#if defined(VAR_MPI) && defined(VAR_TENSOR_CLASS)
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase(PHASE_WORK)
 #endif
@@ -5322,7 +5322,7 @@ module tensor_pdm_operations_module
      class(BasicTensor) :: T
      integer(kind=tensor_mpi_kind) :: node
      integer :: i,gt
-#ifdef VAR_MPI
+#if defined(VAR_MPI) && defined(VAR_TENSOR_CLASS)
      call tensor_get_rank(node)
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_COMM )
