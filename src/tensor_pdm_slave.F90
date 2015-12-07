@@ -13,8 +13,9 @@ subroutine pdm_tensor_slave()
    !this is a special case since this slave routine is associated with the tensor
    !structure it is allwed to use lspdm_tensor_operaions, otherwise this is not
    !allowed
-   use tensor_pdm_operations_module
-   use tensor_pdm_special_cc_module
+   use tensor_pdm_operations_simple_module
+   use tensor_pdm_operations_advanced_module
+   use tensor_pdm_operations_cc_module
    use tensor_interface_module
    use tensor_pdm_jobs_module
 
@@ -384,8 +385,9 @@ subroutine pdm_tensor_slave_tens_class()
    !this is a special case since this slave routine is associated with the tensor
    !structure it is allwed to use lspdm_tensor_operaions, otherwise this is not
    !allowed
-   use tensor_pdm_operations_module
-   use tensor_pdm_special_cc_module
+   use tensor_pdm_operations_simple_module
+   use tensor_pdm_operations_advanced_module
+   use tensor_pdm_operations_cc_module
    use tensor_pdm_jobs_module
    use tensor_interface_module
    use tensor_blas1_like_module
@@ -752,8 +754,9 @@ subroutine pdm_tensor_slave_tens_void()
    !this is a special case since this slave routine is associated with the tensor
    !structure it is allwed to use lspdm_tensor_operaions, otherwise this is not
    !allowed
-   use tensor_pdm_operations_module
-   use tensor_pdm_special_cc_module
+   use tensor_pdm_operations_simple_module
+   use tensor_pdm_operations_advanced_module
+   use tensor_pdm_operations_cc_module
    use tensor_pdm_jobs_module
    use tensor_interface_module
 

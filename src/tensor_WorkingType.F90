@@ -5,7 +5,7 @@ use tensor_counters_module
 use tensor_type_allocator_module
 use tensor_mpi_interface_module
 use reorder_frontend_module
-use tensor_pdm_operations_module
+use tensor_pdm_operations_simple_module
 
 #ifdef VAR_TENSOR_CLASS
 use tensor_blas1_like_module
@@ -76,6 +76,9 @@ type, extends(BasicWorkingTypeTensor) :: tensor_new
 #endif
    procedure :: free => tensor_free_tf
 end type tensor_new
+
+public tensor_new
+private
 
 contains
 

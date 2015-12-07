@@ -62,7 +62,7 @@
 ! * USE_MIC: enable Intel MIC accelerators (not yet implemented).
        module tensor_algebra_dil
 #undef DIL_DEBUG_ON
-        use tensor_pdm_operations_module
+        use tensor_pdm_operations_advanced_module
         use, intrinsic:: ISO_C_BINDING
 #ifdef VAR_OMP
 #ifdef USE_OMP_MOD

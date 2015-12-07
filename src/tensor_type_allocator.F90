@@ -12,6 +12,10 @@ module tensor_type_allocator_module
    public :: tensor_free_mem_type
    public :: tensor_init_counters
 
+   !This is a workaround for an interal compiler error with ifort
+   public :: tensor_free_tensor_1d
+   public :: tensor_allocate_tensor_1d
+
    private
 
    interface tensor_alloc_mem_type

@@ -9,8 +9,9 @@ module tensor_interface_module
   use tensor_type_allocator_module
   use tensor_mpi_interface_module
   use reorder_frontend_module
-  use tensor_pdm_operations_module
-  use tensor_pdm_special_cc_module
+  use tensor_pdm_operations_simple_module
+  use tensor_pdm_operations_advanced_module
+  use tensor_pdm_operations_cc_module
   use tensor_WorkingType_module
 #ifdef VAR_TENSOR_CLASS
   use tensor_blas1_like_module
@@ -34,6 +35,7 @@ module tensor_interface_module
 
 
   public tensor                              ! The tensor type itself
+  public tile                              ! The tile type
 #ifdef VAR_TENSOR_CLASS
   public tensor_new                          ! The tensor type itself
   public BasicTensor                         ! The basic tensor type
@@ -230,7 +232,7 @@ module tensor_interface_module
 
   ! Auxiliary functions on the user level
   public get_symm_tensor_segmenting_simple   ! segmenting suggestion for tensors
-  public tensor_get_ntpm                     ! calculte the number of tiles per mode of a tensor 
+  !public tensor_get_ntpm                     ! calculte the number of tiles per mode of a tensor 
   public get_tile_dim                        ! calculate the dimensions of a specific tile
   public tensor_set_global_segment_length    ! set the maximum length for a segment of a dimension in a tile
   public check_if_new_instance_needed        ! buffering maintenance: check if a new tile is required
@@ -1994,6 +1996,8 @@ contains
      integer, pointer :: cmA(:), cmB(:), ordC(:)
      integer :: nm2c
 
+     if(present(err)) err = 0
+
      ! we assume that the order of tensors reference in the input string is C=1, A=2 and B=3
 
      ! Remove blank characters from input string and adjust l to new length
@@ -2198,7 +2202,11 @@ contains
         write(cstr,*)left1_order
         write(dstr,*)left2_order
         if( trim(cstr) /= trim(dstr) )then
-           call tensor_status_quit("ERROR(tensor_contract_symbolic): C has to have the same order left and right of =",4884)
+           if(present(err))then
+              err = 4484
+           else
+              call tensor_status_quit("ERROR(tensor_contract_symbolic): C has to have the same order left and right of =",4884)
+           endif
         endif
         call tensor_free_mem(left2_order)
      endif

@@ -221,8 +221,9 @@ set(COMMON_SOURCES
     ${PROJECT_SOURCE_DIR}/src/tensor_pdm_basic.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_pdm_slave.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_pdm_jobs.F90
-    ${PROJECT_SOURCE_DIR}/src/tensor_pdm_operations.F90
-    ${PROJECT_SOURCE_DIR}/src/tensor_pdm_special_cc.F90
+    ${PROJECT_SOURCE_DIR}/src/tensor_pdm_operations_simple.F90
+    ${PROJECT_SOURCE_DIR}/src/tensor_pdm_operations_advanced.F90
+    ${PROJECT_SOURCE_DIR}/src/tensor_pdm_operations_cc.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_get_tile.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_put_tile.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_acc_tile.F90

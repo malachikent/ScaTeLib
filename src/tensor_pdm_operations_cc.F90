@@ -1,4 +1,4 @@
-module tensor_pdm_special_cc_module
+module tensor_pdm_operations_cc_module
   use,intrinsic :: iso_c_binding,only:c_f_pointer,c_loc
 
   use get_idx_mod
@@ -20,8 +20,9 @@ module tensor_pdm_special_cc_module
   use tensor_acc_tile_module
 
   
-  use tensor_pdm_operations_module
+  use tensor_pdm_operations_simple_module
   use tensor_WorkingType_module
+  use tensor_pdm_operations_advanced_module
 
   interface get_cc_energy_parallel
      module procedure get_cc_energy_parallel_tensor, get_cc_energy_parallel_tensor_new
@@ -2835,4 +2836,4 @@ module tensor_pdm_special_cc_module
 
      endif
   end subroutine get_starting_guess
-end module tensor_pdm_special_cc_module
+end module tensor_pdm_operations_cc_module

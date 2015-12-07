@@ -17,7 +17,7 @@ use tensor_pdm_jobs_module
 
 use tensor_DenseTensor_type_module
 use tensor_TiledTensor_type_module
-use tensor_pdm_operations_module
+use tensor_pdm_operations_simple_module
 
 contains
 
