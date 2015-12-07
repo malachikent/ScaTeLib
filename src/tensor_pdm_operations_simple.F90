@@ -98,7 +98,7 @@ module tensor_pdm_operations_simple_module
      procedure :: free       => tensor_async_buffer_free
      procedure :: check_l    => tensor_async_buffer_check_no_l
      procedure :: find       => tensor_async_buf_find_tile_pos_in_buf
-#ifdef VAR_TENSOR_CLASS
+#if defined(VAR_TENSOR_CLASS) && defined(VAR_MPI)
      procedure :: tile_here  => tensor_async_buf_make_sure_tile_is_here
 #endif
   end type tensor_async_buffer
@@ -1109,6 +1109,7 @@ module tensor_pdm_operations_simple_module
   end subroutine pdm_tensor_sync_new
 
 
+#ifdef VAR_MPI
   !> x = a * x + b diag(d)* y[order]
   !> \brief tensor dmul for pdm tensors
   !> \author Patrick Ettenhuber
@@ -1128,7 +1129,6 @@ module tensor_pdm_operations_simple_module
      integer :: i,lt,nbuffs,ibuf,ibuf_idx,cmidy,buffer_lt, d_len,m,n,mt,nt,of
      integer :: xmidx(x%mode), ymidx(y%mode), ytdim(y%mode), ynels
      integer(kind=tensor_mpi_kind),pointer :: req(:)
-#ifdef VAR_MPI
      integer(kind=tensor_mpi_kind), parameter :: root = 0
      integer(kind=tensor_mpi_kind) :: me, nnod
 #ifdef TENSORS_IN_LSDALTON
@@ -1358,8 +1358,8 @@ module tensor_pdm_operations_simple_module
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
 #endif
-#endif
   end subroutine TiledDistributedTensor_dmul_par
+#endif
 
   !> \brief zeroing routine for tiled distributed arrays
   !> \author Patrick Ettenhuber
@@ -1431,6 +1431,7 @@ module tensor_pdm_operations_simple_module
 #endif
   end subroutine PDMTiledTensor_random
 
+#ifdef VAR_MPI
   !> \brief synchronize a replicated array from a source
   !> \author Patrick Ettenhuber
   !> \date October 2015
@@ -1442,7 +1443,6 @@ module tensor_pdm_operations_simple_module
      !synchronized to all nodes
      integer,optional, intent(in) :: fromnode
      integer(kind=tensor_mpi_kind) :: source
-#ifdef VAR_MPI
      integer(kind=tensor_mpi_kind), parameter :: root = 0
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase(PHASE_WORK)
@@ -1465,8 +1465,8 @@ module tensor_pdm_operations_simple_module
 
      !do the synchronization
      call tensor_mpi_bcast(arr%p,arr%nelms,source,tensor_work_comm)
-#endif    
   end subroutine DenseReplicatedTensor_sync
+
   subroutine lspdm_tensor_contract_class(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,o,mem,wrk,iwrk,force_sync)
      implicit none
      real(tensor_dp), intent(in)    :: pre1,pre2
@@ -1531,7 +1531,6 @@ module tensor_pdm_operations_simple_module
         ntens_to_get_from = 2
      endif
 
-#ifdef VAR_MPI
      test_all_master_access = (A%mpi%access_type == AT_MASTER_ACCESS).and.&
         &(C%mpi%access_type == AT_MASTER_ACCESS)
      test_all_all_access = (A%mpi%access_type == AT_ALL_ACCESS).and.&
@@ -1966,10 +1965,9 @@ module tensor_pdm_operations_simple_module
 
      !critical barrier if synchronization is not achieved by other measures
      if( sync .or. tensor_always_sync ) call tensor_mpi_barrier(tensor_work_comm)
-#else
-     call tensor_status_quit("ERROR(lspdm_tensor_contract_class): cannot be called without MPI",-1)
-#endif
+
   end subroutine lspdm_tensor_contract_class
+
   subroutine make_sure_tile_is_here_class(T,cmidT,nfT,intT,ibufT,nbuffs)
      implicit none
      type(TiledDistributedTensor), intent(in) :: T
@@ -1978,7 +1976,6 @@ module tensor_pdm_operations_simple_module
      integer :: i, flushed_node, another_node, ne2, dpos, didx, dwidx
      integer(kind=tensor_long_int) :: nnod8, offs8, tsze8, gt8, node8, pos8, idx8, widx8
 
-#ifdef VAR_MPI
      if( alloc_in_dummy )then
 
         !call tensor_mpi_wait(reqA(ibufA))
@@ -2025,7 +2022,6 @@ module tensor_pdm_operations_simple_module
         if(T%lock_set(cmidT))call tensor_unlock_win(T,cmidT)
 
      endif
-#endif
 
   end subroutine make_sure_tile_is_here_class
   subroutine fill_buffer_for_tensor_contract_class(current,nbuffs,loglist,intlist,&
@@ -2061,7 +2057,6 @@ module tensor_pdm_operations_simple_module
      call tensor_get_rank(me)
      call tensor_get_size(nnod)
 
-#ifdef VAR_MPI
      ! find the identity of T
      TisA   = ( A%mpi%addr(me+1) == T%mpi%addr(me+1) )
 
@@ -2198,7 +2193,6 @@ module tensor_pdm_operations_simple_module
         break_condition = ( (count(loglist) < nbuffs) .and. ( next <= maxcntr ) )
 
      enddo
-#endif
 
   end subroutine fill_buffer_for_tensor_contract_class
   ! arr = pre1 * fort + pre2 * arr
@@ -2223,7 +2217,6 @@ module tensor_pdm_operations_simple_module
      integer(kind=tensor_mpi_kind),pointer   :: req(:)
      integer(kind=tensor_long_int) :: itest,iti, nelintile
      logical :: lock_was_not_set
-#ifdef VAR_MPI
 #ifdef COMPILER_UNDERSTANDS_FORTRAN_2003
      integer(kind=tensor_mpi_kind), parameter :: root = 0
      integer(kind=tensor_mpi_kind) :: nnod
@@ -2374,9 +2367,6 @@ module tensor_pdm_operations_simple_module
 #else
      call tensor_status_quit("ERROR(tensor_scatter):this routine is FORTRAN 2003 only",-1)
 #endif
-#else
-     call tensor_status_quit("ERROR(tensor_scatter):this routine is MPI only",-1)
-#endif
   end subroutine TiledDistributedTensor_scatter
 
   subroutine TiledDistributedTensor_gather(pre1,T,pre2,fort,nelms,order,buf)
@@ -2396,7 +2386,6 @@ module tensor_pdm_operations_simple_module
      integer               :: elms_sent,last_flush_i,j,bidx, itest
      logical               :: internal_alloc,lock_outside,so,consecutive,ff,ls,lock_was_not_set
      integer               :: maxintmp,b,e,minstart
-#ifdef VAR_MPI
      integer(kind=tensor_mpi_kind),pointer :: req(:)
      real(tensor_dp)   :: nrm
      type(buffer_spec) :: buf_
@@ -2564,241 +2553,13 @@ module tensor_pdm_operations_simple_module
         enddo
      endif
      call buf_%unset()
-#else
-     call tensor_status_quit('ERROR(tensor_gather):this routine is MPI only',-1)
-#endif
+
   end subroutine TiledDistributedTensor_gather
-
-  subroutine tensor_class_lock_win8(T,ti_idx,locktype,assert)
-     implicit none
-     class(BasicTensor) :: T
-     integer(kind=tensor_long_int),intent(in) :: ti_idx
-     character, intent(in) :: locktype
-     integer(kind=tensor_mpi_kind), optional,intent(in) :: assert
-     integer(kind=tensor_mpi_kind) ::node
-     integer(kind=tensor_long_int) :: nnod8, offs8, tsze8, gt8, node8, pos8, idx8, widx8
-#ifdef VAR_MPI
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_COMM )
-#endif
-     select type(T)
-     type is(TiledDistributedTensor)
-
-        nnod8 = T%mpi%nnod
-        offs8 = T%mpi%offset
-        tsze8 = T%tsize
-        gt8   = ti_idx
-
-        call get_residence_of_tile_basic(nnod8,offs8,tsze8,gt8,node8,pos8,idx8,widx8)
-        node = node8
-
-        call tensor_mpi_win_lock(node,T%Wi(widx8),locktype,ass=assert)
-
-        T%lock_set(widx8)=.true.
-     end select
-
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_WORK )
-#endif
-#endif
-  end subroutine tensor_class_lock_win8
-  subroutine tensor_class_lock_win4(T,ti_idx,locktype,assert)
-     implicit none
-     class(BasicTensor) :: T
-     integer(kind=tensor_standard_int),intent(in) :: ti_idx
-     character, intent(in) :: locktype
-     integer(kind=tensor_mpi_kind), optional,intent(in) :: assert
-     integer(kind=tensor_mpi_kind) ::node
-     integer(kind=tensor_long_int) :: nnod8, offs8, tsze8, gt8, node8, pos8, idx8, widx8
-#ifdef VAR_MPI
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_COMM )
-#endif
-     select type(T)
-     type is(TiledDistributedTensor)
-
-        nnod8 = T%mpi%nnod
-        offs8 = T%mpi%offset
-        tsze8 = T%tsize
-        gt8   = ti_idx
-
-        call get_residence_of_tile_basic(nnod8,offs8,tsze8,gt8,node8,pos8,idx8,widx8)
-        node = node8
-
-        call tensor_mpi_win_lock(node,T%Wi(widx8),locktype,ass=assert)
-
-        T%lock_set(widx8)=.true.
-     end select
-
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_WORK )
-#endif
-#endif
-  end subroutine tensor_class_lock_win4
-
-  subroutine tensor_unlock_win_class(T,ti_idx)
-     implicit none
-     class(BasicTensor) :: T
-     integer,intent(in) :: ti_idx
-     integer(kind=tensor_mpi_kind) :: node
-     integer(kind=tensor_long_int) :: wi_idx,dpos,didx,dwidx, gt8, nnod8,offs8,tsze8, node8
-#ifdef VAR_MPI
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_COMM )
-#endif
-
-
-     select type(T)
-     type is (TiledDistributedTensor)
-        nnod8 = T%mpi%nnod
-        offs8 = T%mpi%offset
-        tsze8 = T%tsize
-        gt8   = ti_idx
-
-        call get_residence_of_tile_basic(nnod8,offs8,tsze8,gt8,node8,dpos,didx,wi_idx)
-
-        node    = node8
-
-        call tensor_mpi_win_unlock(node,T%wi(wi_idx))
-
-        T%lock_set(wi_idx) = .false.
-
-     class default
-        call tensor_status_quit("ERROR(lspdm_tensor_ulock_win_class): Type not implemented",-1)  
-     end select
-
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_WORK )
-#endif
-#endif
-  end subroutine tensor_unlock_win_class
-  subroutine BasicTensor_lock_wins_class(T,locktype,assert,all_nodes,check)
-     implicit none
-     class(BasicTensor) :: T
-     character, intent(in) :: locktype
-     integer(kind=tensor_mpi_kind), optional,intent(in) :: assert
-     logical, optional,intent(in) :: all_nodes, check
-     integer(kind=tensor_mpi_kind) :: node
-     integer :: i
-     logical :: an,ch
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_COMM )
-#endif
-#ifdef VAR_MPI
-     !Per default this routine only locks the window on the specific nodes where
-     !the tiles reside
-     an = .false.
-     if(present(all_nodes))an = all_nodes
-     ch = .false.
-     if(present(check)) ch = check
-
-     select type(T)
-     type is (TiledDistributedTensor)
-        if(an)then
-
-           if(locktype == 'e') print *,"WARNING(BasicTensor_lock_wins): you called a &
-              & lock_win on all windows on all nodees with an exclusive lock, &
-              &that should not be done"
-
-           do i=1,T%nWins
-              call tensor_mpi_win_lock_all(T%Wi(i),ass=assert)
-           enddo
-
-        else
-           if(ch)then
-              do i=1,T%nWins
-                 if( .not.T%lock_set(i) )call BasicTensor_lock_win(T,i,locktype,assert=assert)
-              enddo
-           else
-              do i=1,T%nWins
-                 if( T%lock_set(i) ) call tensor_status_quit("ERROR(BasicTensor_lock_wins): no lock should be set here",-1)
-                 call BasicTensor_lock_win(T,i,locktype,assert=assert)
-              enddo
-           endif
-
-        endif
-
-        T%lock_set = .true.
-     end select
-
-#endif
-  end subroutine BasicTensor_lock_wins_class
-
-  !\> \brief unlock all windows of a tensor 
-  !\> \author Patrick Ettenhuber
-  !\> \date July 2013
-  subroutine BasicTensor_unlock_wins_class(T,check,all_nodes)
-     implicit none
-     class(BasicTensor) :: T
-     logical, intent(in),optional:: check
-     logical, optional,intent(in) :: all_nodes
-     integer(kind=tensor_mpi_kind) :: node, nnod
-     integer :: dpos,didx,dwidx
-     integer(kind=tensor_long_int) :: nnod8, offs8, tsze8, gt8, i, node8, pos8, idx8, widx8
-     logical :: ch,an
-
-#ifdef VAR_MPI
-     ch = .false.
-     if(present(check))     ch = check
-     an = .false.
-     if(present(all_nodes)) an = all_nodes
-
-     if(ch.and.an)call tensor_status_quit("ERROR(BasicTensor_unlock_wins): input error, an all &
-        &node unlock can only be requested without check, since an MPI_UNLOCK_ALL &
-        &needs a preceding MPI_LOCK_ALL",-1)
-
-
-     select type(T)
-     type is(TiledDistributedTensor)
-
-        nnod8 = T%mpi%nnod
-        offs8 = T%mpi%offset
-        tsze8 = T%tsize
-
-        if(an)then
-           !UNLOCK ALL WINDOWS ON ALL NODES
-           do i=1,T%nWins
-              call tensor_mpi_win_unlock_all(T%Wi(i))
-           enddo
-
-           T%lock_set =.false.
-
-        else
-
-           if(ch)then
-
-              !UNLOCK ALL WINDOWS THAT ARE MARKED AS LOCKED
-              do i=1,T%nWins
-                 if(T%lock_set(i))then
-                    call get_residence_of_tile_basic(nnod8,offs8,tsze8,i,node8,pos8,idx8,widx8)
-                    node = node8
-                    call tensor_mpi_win_unlock(node,T%Wi(i))
-                    T%lock_set(i)=.false.
-                 endif
-              enddo
-
-           else
-
-              !UNLOCK ALL WINDOWS 
-              do i=1,T%nWins
-                 call get_residence_of_tile_basic(nnod8,offs8,tsze8,i,node8,pos8,idx8,widx8)
-                 node = node8
-                 call tensor_mpi_win_unlock(node,T%Wi(i))
-                 T%lock_set(i)=.false.
-              enddo
-
-           endif
-        endif
-
-     end select
-#endif
-  end subroutine BasicTensor_unlock_wins_class
 
   subroutine TiledDistributedTensor_scale(T,sc)
      implicit none
      type(TiledDistributedTensor) :: T
      real(tensor_dp) :: sc
-#ifdef VAR_MPI
      integer     :: i
      integer(kind=tensor_mpi_kind), parameter :: root = 0
 
@@ -2819,7 +2580,6 @@ module tensor_pdm_operations_simple_module
 
      if( tensor_always_sync ) call tensor_mpi_barrier(tensor_work_comm)
 
-#endif
   end subroutine TiledDistributedTensor_scale
 
   subroutine TiledDistributedTensor_flush_win(T,node,gtidx,local,only_owner)
@@ -2844,7 +2604,6 @@ module tensor_pdm_operations_simple_module
      oo = .false.
      if(present(only_owner)) oo = only_owner
 
-#ifdef VAR_MPI
 #ifdef VAR_HAVE_MPI3
      if( oo )then
 
@@ -2921,107 +2680,7 @@ module tensor_pdm_operations_simple_module
      !ENDIF VAR_HAVE_MPI3
 #endif 
 
-     !ENDIF VAR_MPI
-#endif
   end subroutine TiledDistributedTensor_flush_win
-
-  subroutine tensor_async_buf_make_sure_tile_is_here(buf,T,cmidT)
-     implicit none
-     class(tensor_async_buffer) :: buf
-     type(TiledDistributedTensor), intent(in) :: T
-     integer, intent(in)      :: cmidT
-     integer :: i, flushed_node, another_node,  dpos, didx, dwidx, ibufB
-     integer(kind=tensor_long_int) :: nnod8, offs8, tsze8, gt8, node8, pos8, idx8, widx8
-     logical :: found
-     integer :: ibufT
-
-#ifdef VAR_MPI
-     call buf%find(cmidT,ibufT,found)
-
-     if( alloc_in_dummy )then
-
-        !call tensor_mpi_wait(reqA(ibufA))
-        if( buf%f(ibufT) )then
-           nnod8 = T%mpi%nnod
-           offs8 = T%mpi%offset
-           tsze8 = T%tsize
-           gt8   = buf%i(ibufT)
-
-           call BasicTensor_flush_win(T, gtidx=cmidT, only_owner=.true., local = .true.)
-
-           call get_residence_of_tile_basic(nnod8,offs8,tsze8,gt8,node8,pos8,idx8,widx8)
-           flushed_node = node8
-           dpos         = pos8
-           didx         = idx8
-           dwidx        = widx8
-
-           do i = 1, buf%n
-
-              if( buf%f(i) )then
-
-                 gt8   = buf%i(i)
-                 call get_residence_of_tile_basic(nnod8,offs8,tsze8,gt8,node8,pos8,idx8,widx8)
-                 another_node = node8
-                 dpos         = pos8
-                 didx         = idx8
-                 dwidx        = widx8
-
-                 if(another_node == flushed_node)then
-
-                    buf%f(i) = .false.
-
-                 endif
-
-              endif
-           enddo
-
-        endif
-
-     else
-
-        if(T%lock_set(cmidT))call tensor_unlock_win(T,cmidT)
-
-     endif
-
-#endif
-
-  end subroutine tensor_async_buf_make_sure_tile_is_here
-
-
-#ifdef VAR_MPI
-
-  !> \author Patrick Ettenhuber
-  !> \date September 2015
-  !> \brief initialization for tiled replicated tensors
-  subroutine tensor_minit_tiled_replicated_type_p(T,dims,mode,tdim,bg)
-     implicit none
-     !> output  tensor
-     class(BasicTensor), pointer :: T
-     !> nmodes=order of the array, dims=dimensions in each mode
-     integer, intent(in) :: mode
-     integer, intent(in) :: dims(mode)
-     integer, intent(in), optional :: tdim(mode)
-     logical, intent(in), optional :: bg 
-     logical :: bg_int, tdim_present
-     integer :: tdim_int(mode)
-     bg_int = .false.
-     if(present(bg))bg_int = bg
-     tdim_present = present(tdim)
-
-     call pdm_tensor_sync_jobonly(JOB_INIT_TENSOR_TILED)
-
-     call tensor_buffer(mode,root=0_tensor_mpi_kind,comm=tensor_work_comm)
-     call tensor_buffer(dims,mode)
-     call tensor_buffer(bg_int)
-     call tensor_buffer(tdim_present, finalize=.not.tdim_present)
-     if(tdim_present)then
-        call tensor_buffer(tdim, mode, finalize=.true.)
-     endif
-     
-     call tensor_ainit_tiled_replicated_type_p(T,dims,mode,at=int(AT_MASTER_ACCESS),tdim=tdim,bg=bg_int)
-
-  end subroutine tensor_minit_tiled_replicated_type_p
-
   subroutine tensor_ainit_tiled_replicated_type_p(T,dims,mode,at,tdim,bg)
      implicit none
      !> output  tensor
@@ -3375,7 +3034,314 @@ module tensor_pdm_operations_simple_module
      endif
 
   end function call_slaves
+
+  !> \author Patrick Ettenhuber
+  !> \date September 2015
+  !> \brief initialization for tiled replicated tensors
+  subroutine tensor_minit_tiled_replicated_type_p(T,dims,mode,tdim,bg)
+     implicit none
+     !> output  tensor
+     class(BasicTensor), pointer :: T
+     !> nmodes=order of the array, dims=dimensions in each mode
+     integer, intent(in) :: mode
+     integer, intent(in) :: dims(mode)
+     integer, intent(in), optional :: tdim(mode)
+     logical, intent(in), optional :: bg 
+     logical :: bg_int, tdim_present
+     integer :: tdim_int(mode)
+     bg_int = .false.
+     if(present(bg))bg_int = bg
+     tdim_present = present(tdim)
+
+     call pdm_tensor_sync_jobonly(JOB_INIT_TENSOR_TILED)
+
+     call tensor_buffer(mode,root=0_tensor_mpi_kind,comm=tensor_work_comm)
+     call tensor_buffer(dims,mode)
+     call tensor_buffer(bg_int)
+     call tensor_buffer(tdim_present, finalize=.not.tdim_present)
+     if(tdim_present)then
+        call tensor_buffer(tdim, mode, finalize=.true.)
+     endif
+     
+     call tensor_ainit_tiled_replicated_type_p(T,dims,mode,at=int(AT_MASTER_ACCESS),tdim=tdim,bg=bg_int)
+
+  end subroutine tensor_minit_tiled_replicated_type_p
+
+  subroutine tensor_class_lock_win8(T,ti_idx,locktype,assert)
+     implicit none
+     class(BasicTensor) :: T
+     integer(kind=tensor_long_int),intent(in) :: ti_idx
+     character, intent(in) :: locktype
+     integer(kind=tensor_mpi_kind), optional,intent(in) :: assert
+     integer(kind=tensor_mpi_kind) ::node
+     integer(kind=tensor_long_int) :: nnod8, offs8, tsze8, gt8, node8, pos8, idx8, widx8
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_COMM )
 #endif
+     select type(T)
+     type is(TiledDistributedTensor)
+
+        nnod8 = T%mpi%nnod
+        offs8 = T%mpi%offset
+        tsze8 = T%tsize
+        gt8   = ti_idx
+
+        call get_residence_of_tile_basic(nnod8,offs8,tsze8,gt8,node8,pos8,idx8,widx8)
+        node = node8
+
+        call tensor_mpi_win_lock(node,T%Wi(widx8),locktype,ass=assert)
+
+        T%lock_set(widx8)=.true.
+     end select
+
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_WORK )
+#endif
+  end subroutine tensor_class_lock_win8
+  subroutine tensor_class_lock_win4(T,ti_idx,locktype,assert)
+     implicit none
+     class(BasicTensor) :: T
+     integer(kind=tensor_standard_int),intent(in) :: ti_idx
+     character, intent(in) :: locktype
+     integer(kind=tensor_mpi_kind), optional,intent(in) :: assert
+     integer(kind=tensor_mpi_kind) ::node
+     integer(kind=tensor_long_int) :: nnod8, offs8, tsze8, gt8, node8, pos8, idx8, widx8
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_COMM )
+#endif
+     select type(T)
+     type is(TiledDistributedTensor)
+
+        nnod8 = T%mpi%nnod
+        offs8 = T%mpi%offset
+        tsze8 = T%tsize
+        gt8   = ti_idx
+
+        call get_residence_of_tile_basic(nnod8,offs8,tsze8,gt8,node8,pos8,idx8,widx8)
+        node = node8
+
+        call tensor_mpi_win_lock(node,T%Wi(widx8),locktype,ass=assert)
+
+        T%lock_set(widx8)=.true.
+     end select
+
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_WORK )
+#endif
+  end subroutine tensor_class_lock_win4
+
+  subroutine tensor_unlock_win_class(T,ti_idx)
+     implicit none
+     class(BasicTensor) :: T
+     integer,intent(in) :: ti_idx
+     integer(kind=tensor_mpi_kind) :: node
+     integer(kind=tensor_long_int) :: wi_idx,dpos,didx,dwidx, gt8, nnod8,offs8,tsze8, node8
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_COMM )
+#endif
+
+
+     select type(T)
+     type is (TiledDistributedTensor)
+        nnod8 = T%mpi%nnod
+        offs8 = T%mpi%offset
+        tsze8 = T%tsize
+        gt8   = ti_idx
+
+        call get_residence_of_tile_basic(nnod8,offs8,tsze8,gt8,node8,dpos,didx,wi_idx)
+
+        node    = node8
+
+        call tensor_mpi_win_unlock(node,T%wi(wi_idx))
+
+        T%lock_set(wi_idx) = .false.
+
+     class default
+        call tensor_status_quit("ERROR(lspdm_tensor_ulock_win_class): Type not implemented",-1)  
+     end select
+
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_WORK )
+#endif
+  end subroutine tensor_unlock_win_class
+  subroutine BasicTensor_lock_wins_class(T,locktype,assert,all_nodes,check)
+     implicit none
+     class(BasicTensor) :: T
+     character, intent(in) :: locktype
+     integer(kind=tensor_mpi_kind), optional,intent(in) :: assert
+     logical, optional,intent(in) :: all_nodes, check
+     integer(kind=tensor_mpi_kind) :: node
+     integer :: i
+     logical :: an,ch
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_COMM )
+#endif
+     !Per default this routine only locks the window on the specific nodes where
+     !the tiles reside
+     an = .false.
+     if(present(all_nodes))an = all_nodes
+     ch = .false.
+     if(present(check)) ch = check
+
+     select type(T)
+     type is (TiledDistributedTensor)
+        if(an)then
+
+           if(locktype == 'e') print *,"WARNING(BasicTensor_lock_wins): you called a &
+              & lock_win on all windows on all nodees with an exclusive lock, &
+              &that should not be done"
+
+           do i=1,T%nWins
+              call tensor_mpi_win_lock_all(T%Wi(i),ass=assert)
+           enddo
+
+        else
+           if(ch)then
+              do i=1,T%nWins
+                 if( .not.T%lock_set(i) )call BasicTensor_lock_win(T,i,locktype,assert=assert)
+              enddo
+           else
+              do i=1,T%nWins
+                 if( T%lock_set(i) ) call tensor_status_quit("ERROR(BasicTensor_lock_wins): no lock should be set here",-1)
+                 call BasicTensor_lock_win(T,i,locktype,assert=assert)
+              enddo
+           endif
+
+        endif
+
+        T%lock_set = .true.
+     end select
+
+  end subroutine BasicTensor_lock_wins_class
+
+  !\> \brief unlock all windows of a tensor 
+  !\> \author Patrick Ettenhuber
+  !\> \date July 2013
+  subroutine BasicTensor_unlock_wins_class(T,check,all_nodes)
+     implicit none
+     class(BasicTensor) :: T
+     logical, intent(in),optional:: check
+     logical, optional,intent(in) :: all_nodes
+     integer(kind=tensor_mpi_kind) :: node, nnod
+     integer :: dpos,didx,dwidx
+     integer(kind=tensor_long_int) :: nnod8, offs8, tsze8, gt8, i, node8, pos8, idx8, widx8
+     logical :: ch,an
+
+     ch = .false.
+     if(present(check))     ch = check
+     an = .false.
+     if(present(all_nodes)) an = all_nodes
+
+     if(ch.and.an)call tensor_status_quit("ERROR(BasicTensor_unlock_wins): input error, an all &
+        &node unlock can only be requested without check, since an MPI_UNLOCK_ALL &
+        &needs a preceding MPI_LOCK_ALL",-1)
+
+
+     select type(T)
+     type is(TiledDistributedTensor)
+
+        nnod8 = T%mpi%nnod
+        offs8 = T%mpi%offset
+        tsze8 = T%tsize
+
+        if(an)then
+           !UNLOCK ALL WINDOWS ON ALL NODES
+           do i=1,T%nWins
+              call tensor_mpi_win_unlock_all(T%Wi(i))
+           enddo
+
+           T%lock_set =.false.
+
+        else
+
+           if(ch)then
+
+              !UNLOCK ALL WINDOWS THAT ARE MARKED AS LOCKED
+              do i=1,T%nWins
+                 if(T%lock_set(i))then
+                    call get_residence_of_tile_basic(nnod8,offs8,tsze8,i,node8,pos8,idx8,widx8)
+                    node = node8
+                    call tensor_mpi_win_unlock(node,T%Wi(i))
+                    T%lock_set(i)=.false.
+                 endif
+              enddo
+
+           else
+
+              !UNLOCK ALL WINDOWS 
+              do i=1,T%nWins
+                 call get_residence_of_tile_basic(nnod8,offs8,tsze8,i,node8,pos8,idx8,widx8)
+                 node = node8
+                 call tensor_mpi_win_unlock(node,T%Wi(i))
+                 T%lock_set(i)=.false.
+              enddo
+
+           endif
+        endif
+
+     end select
+  end subroutine BasicTensor_unlock_wins_class
+
+  subroutine tensor_async_buf_make_sure_tile_is_here(buf,T,cmidT)
+     implicit none
+     class(tensor_async_buffer) :: buf
+     type(TiledDistributedTensor), intent(in) :: T
+     integer, intent(in)      :: cmidT
+     integer :: i, flushed_node, another_node,  dpos, didx, dwidx, ibufB
+     integer(kind=tensor_long_int) :: nnod8, offs8, tsze8, gt8, node8, pos8, idx8, widx8
+     logical :: found
+     integer :: ibufT
+
+     call buf%find(cmidT,ibufT,found)
+
+     if( alloc_in_dummy )then
+
+        !call tensor_mpi_wait(reqA(ibufA))
+        if( buf%f(ibufT) )then
+           nnod8 = T%mpi%nnod
+           offs8 = T%mpi%offset
+           tsze8 = T%tsize
+           gt8   = buf%i(ibufT)
+
+           call BasicTensor_flush_win(T, gtidx=cmidT, only_owner=.true., local = .true.)
+
+           call get_residence_of_tile_basic(nnod8,offs8,tsze8,gt8,node8,pos8,idx8,widx8)
+           flushed_node = node8
+           dpos         = pos8
+           didx         = idx8
+           dwidx        = widx8
+
+           do i = 1, buf%n
+
+              if( buf%f(i) )then
+
+                 gt8   = buf%i(i)
+                 call get_residence_of_tile_basic(nnod8,offs8,tsze8,gt8,node8,pos8,idx8,widx8)
+                 another_node = node8
+                 dpos         = pos8
+                 didx         = idx8
+                 dwidx        = widx8
+
+                 if(another_node == flushed_node)then
+
+                    buf%f(i) = .false.
+
+                 endif
+
+              endif
+           enddo
+
+        endif
+
+     else
+
+        if(T%lock_set(cmidT))call tensor_unlock_win(T,cmidT)
+
+     endif
+
+
+  end subroutine tensor_async_buf_make_sure_tile_is_here
+
 
   subroutine fill_buffer_for_blas1_like(buf,current,A,B,bbuf,order,load_it)
      implicit none
@@ -3395,8 +3361,6 @@ module tensor_pdm_operations_simple_module
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase(PHASE_WORK)
 #endif
-
-#ifdef VAR_MPI
 
      maxcntr         = A%nlti
      break_condition = ( count(buf%l) < buf%n ) .and. (current < maxcntr)
@@ -3451,8 +3415,119 @@ module tensor_pdm_operations_simple_module
         break_condition = ( (count(buf%l) < buf%n) .and. ( next <= maxcntr ) )
 
      enddo
-#endif
   end subroutine fill_buffer_for_blas1_like
+  function tensor_TiledDistributed_norm(T,x) result(nrm)
+     implicit none
+     type(TiledDistributedTensor), intent(in) :: T
+     real(tensor_dp), intent(in) :: x
+     real(tensor_dp) :: nrm, send_x
+     real(tensor_dp), pointer :: tile(:) 
+     integer :: i,j,nl,nlti
+     integer(kind=tensor_mpi_kind), parameter :: root = 0
+     integer(kind=tensor_mpi_kind) :: nnod
+     integer(kind=tensor_mpi_kind) :: me
+     call tensor_get_rank(me)
+     call tensor_get_size(nnod)
+     if(me==root.and.T%mpi%access_type==AT_MASTER_ACCESS) then
+        call pdm_tensor_sync(JOB_GET_NRM2_TILED,T)
+        send_x = x
+        call tensor_buffer(send_x,root=root,comm=tensor_work_comm)
+        call tensor_buffer_finalize()
+     endif
+
+     nrm=0.0E0_tensor_dp
+
+     nlti = T%nlti
+
+     !$omp parallel do default(NONE) reduction(+:nrm) private(i,j,nl,tile) shared(T,nlti,x)
+     do i=1,nlti
+
+        nl   = T%ti(i)%e
+        tile => T%ti(i)%t
+
+        do j=1, nl
+           nrm = nrm + tile(j)**x
+        enddo
+
+     enddo
+     !$omp end parallel do
+
+     if(T%mpi%access_type==AT_MASTER_ACCESS) call tensor_mpi_reduce(nrm,root,tensor_work_comm)
+     if(T%mpi%access_type==AT_ALL_ACCESS   ) call tensor_mpi_allreduce(nrm,tensor_work_comm)
+
+     nrm = nrm**(1.0_tensor_dp/x)
+
+  end function tensor_TiledDistributed_norm
+
+  subroutine BasicTensor_lock_local_wins_class(T,locktype,assert)
+     implicit none
+     class(BasicTensor) :: T
+     character, intent(in) :: locktype
+     integer(kind=tensor_mpi_kind), optional,intent(in) :: assert
+     integer(kind=tensor_mpi_kind) :: node
+     integer :: i,gt
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase(PHASE_WORK)
+#endif
+
+     call tensor_get_rank(node)
+
+     select type(T)
+     type is (TiledDistributedTensor)
+        if( alloc_in_dummy )then
+
+           call tensor_mpi_win_lock(node,T%wi(1),locktype,ass=assert)
+           T%lock_set(1) = .true.
+
+        else
+
+           do i=1,T%nlti
+              gt = T%ti(i)%gt
+              call BasicTensor_lock_win(T,gt,locktype,assert=assert)
+           enddo
+
+        endif
+     end select
+
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_WORK )
+#endif
+  end subroutine BasicTensor_lock_local_wins_class
+  subroutine BasicTensor_unlock_local_wins_class(T)
+     implicit none
+     class(BasicTensor) :: T
+     integer(kind=tensor_mpi_kind) :: node
+     integer :: i,gt
+     call tensor_get_rank(node)
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_COMM )
+#endif
+
+     select type(T)
+     type is (TiledDistributedTensor)
+        if( alloc_in_dummy )then
+
+           call tensor_mpi_win_unlock(node,T%wi(1))
+           T%lock_set(1) = .false.
+
+        else
+
+           do i=1,T%nlti
+              gt = T%ti(i)%gt
+              call tensor_unlock_win(T,gt)
+           enddo
+
+        endif
+     end select
+
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_WORK )
+#endif
+  end subroutine BasicTensor_unlock_local_wins_class
+
+!ENDIF VAR_MPI
+#endif    
+
 
   subroutine TiledTensor_cp_data2fort(arr,fort,nelms,order)
      implicit none
@@ -3627,122 +3702,7 @@ module tensor_pdm_operations_simple_module
     end select
   end subroutine tensor_free_all
 
-  function tensor_TiledDistributed_norm(T,x) result(nrm)
-     implicit none
-     type(TiledDistributedTensor), intent(in) :: T
-     real(tensor_dp), intent(in) :: x
-     real(tensor_dp) :: nrm, send_x
-     real(tensor_dp), pointer :: tile(:) 
-     integer :: i,j,nl,nlti
-     integer(kind=tensor_mpi_kind), parameter :: root = 0
-     integer(kind=tensor_mpi_kind) :: nnod
-     integer(kind=tensor_mpi_kind) :: me
-     call tensor_get_rank(me)
-     call tensor_get_size(nnod)
-#ifdef VAR_MPI
-     if(me==root.and.T%mpi%access_type==AT_MASTER_ACCESS) then
-        call pdm_tensor_sync(JOB_GET_NRM2_TILED,T)
-        send_x = x
-        call tensor_buffer(send_x,root=root,comm=tensor_work_comm)
-        call tensor_buffer_finalize()
-     endif
-
-     nrm=0.0E0_tensor_dp
-
-     nlti = T%nlti
-
-     !$omp parallel do default(NONE) reduction(+:nrm) private(i,j,nl,tile) shared(T,nlti,x)
-     do i=1,nlti
-
-        nl   = T%ti(i)%e
-        tile => T%ti(i)%t
-
-        do j=1, nl
-           nrm = nrm + tile(j)**x
-        enddo
-
-     enddo
-     !$omp end parallel do
-
-     if(T%mpi%access_type==AT_MASTER_ACCESS) call tensor_mpi_reduce(nrm,root,tensor_work_comm)
-     if(T%mpi%access_type==AT_ALL_ACCESS   ) call tensor_mpi_allreduce(nrm,tensor_work_comm)
-
-     nrm = nrm**(1.0_tensor_dp/x)
-
-#else
-     nrm = 0.0E0_tensor_dp
-#endif
-  end function tensor_TiledDistributed_norm
 #endif
 
-  subroutine BasicTensor_lock_local_wins_class(T,locktype,assert)
-     implicit none
-     class(BasicTensor) :: T
-     character, intent(in) :: locktype
-     integer(kind=tensor_mpi_kind), optional,intent(in) :: assert
-     integer(kind=tensor_mpi_kind) :: node
-     integer :: i,gt
-#if defined(VAR_MPI) && defined(VAR_TENSOR_CLASS)
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase(PHASE_WORK)
-#endif
-
-     call tensor_get_rank(node)
-
-     select type(T)
-     type is (TiledDistributedTensor)
-        if( alloc_in_dummy )then
-
-           call tensor_mpi_win_lock(node,T%wi(1),locktype,ass=assert)
-           T%lock_set(1) = .true.
-
-        else
-
-           do i=1,T%nlti
-              gt = T%ti(i)%gt
-              call BasicTensor_lock_win(T,gt,locktype,assert=assert)
-           enddo
-
-        endif
-     end select
-
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_WORK )
-#endif
-#endif
-  end subroutine BasicTensor_lock_local_wins_class
-  subroutine BasicTensor_unlock_local_wins_class(T)
-     implicit none
-     class(BasicTensor) :: T
-     integer(kind=tensor_mpi_kind) :: node
-     integer :: i,gt
-#if defined(VAR_MPI) && defined(VAR_TENSOR_CLASS)
-     call tensor_get_rank(node)
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_COMM )
-#endif
-
-     select type(T)
-     type is (TiledDistributedTensor)
-        if( alloc_in_dummy )then
-
-           call tensor_mpi_win_unlock(node,T%wi(1))
-           T%lock_set(1) = .false.
-
-        else
-
-           do i=1,T%nlti
-              gt = T%ti(i)%gt
-              call tensor_unlock_win(T,gt)
-           enddo
-
-        endif
-     end select
-
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_WORK )
-#endif
-#endif
-  end subroutine BasicTensor_unlock_local_wins_class
 
 end module tensor_pdm_operations_simple_module
