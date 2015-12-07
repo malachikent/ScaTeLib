@@ -12,37 +12,8 @@ module tensor_basic_module
   interface tensor_set_tdims
      module procedure tensor_set_tdims4,tensor_set_tdims8
   end interface tensor_set_tdims
-  interface tensor_set_dims
-     module procedure tensor_set_dims88,tensor_set_dims44
-  end interface tensor_set_dims
-
 
   contains
-
-    !> \brief to accurately account for mem on each node
-    ! count mem allocated in each of the arrays many pointers
-    !> \author Patrick Ettenhuber
-    subroutine tensor_set_dims88(arr,dims,mode)
-      implicit none
-      type(tensor),intent(inout) :: arr
-      integer(kind=tensor_long_int),intent(in) :: dims(*)
-      integer(kind=tensor_long_int), optional :: mode
-      include "tensor_set_dims.inc"
-    end subroutine tensor_set_dims88
-    !subroutine tensor_set_dims84(arr,dims,mode)
-    !  implicit none
-    !  type(tensor),intent(inout) :: arr
-    !  integer(kind=tensor_long_int),intent(in) :: dims(*)
-    !  integer(kind=tensor_standard_int), optional :: mode
-    !  include "tensor_set_dims.inc"
-    !end subroutine tensor_set_dims84
-    subroutine tensor_set_dims44(arr,dims,mode)
-      implicit none
-      type(tensor),intent(inout) :: arr
-      integer(kind=tensor_standard_int),intent(in) :: dims(*)
-      integer(kind=tensor_standard_int), optional :: mode
-      include "tensor_set_dims.inc"
-    end subroutine tensor_set_dims44
 
     !> \brief to accurately account for mem on each node
     ! count mem allocated in each of the arrays many pointers
@@ -215,8 +186,6 @@ module tensor_basic_module
 
 
 
-
-
   !> \brief deallocate tiles and keep track of memory
   !> \author Patrick Ettenhuber
   !> \date September 2012
@@ -270,78 +239,8 @@ module tensor_basic_module
 
     end subroutine memory_deallocate_tile
 
-
-
-
-
-    !> \brief the following collection of routines is a workaround the internal
-    !fortran routines to be able to associate a one dimensional array with a
-    !multidimensional pointer
-    !> \author Patrick Ettenhuber
-    !> \date September 2012
-    subroutine assoc_ptr_arr(arr)
-       implicit none
-       type(tensor)::arr
-       select case(arr%mode)
-       case(2)
-#ifdef VAR_PTR_RESHAPE
-          arr%elm2(1:arr%dims(1),1:arr%dims(2)) => arr%elm1
-#else
-          call c_f_pointer(c_loc(arr%elm1(1)),arr%elm2,arr%dims)
-#endif
-       case(3)
-#ifdef VAR_PTR_RESHAPE
-          arr%elm3(1:arr%dims(1),1:arr%dims(2),1:arr%dims(3)) => arr%elm1
-#else
-          call c_f_pointer(c_loc(arr%elm1(1)),arr%elm3,arr%dims)
-#endif
-       case(4)
-#ifdef VAR_PTR_RESHAPE
-          arr%elm4(1:arr%dims(1),1:arr%dims(2),1:arr%dims(3),1:arr%dims(4)) => arr%elm1
-#else
-          call c_f_pointer(c_loc(arr%elm1(1)),arr%elm4,arr%dims)
-#endif
-       case(5)
-#ifdef VAR_PTR_RESHAPE
-          arr%elm5(1:arr%dims(1),1:arr%dims(2),1:arr%dims(3),1:arr%dims(4),1:arr%dims(5)) => arr%elm1
-#else
-          call c_f_pointer(c_loc(arr%elm1(1)),arr%elm5,arr%dims)
-#endif
-       case(6)
-#ifdef VAR_PTR_RESHAPE
-          arr%elm6(1:arr%dims(1),1:arr%dims(2),1:arr%dims(3),1:arr%dims(4),1:arr%dims(5),1:arr%dims(6)) => arr%elm1
-#else
-          call c_f_pointer(c_loc(arr%elm1(1)),arr%elm6,arr%dims)
-#endif
-       case(7)
-#ifdef VAR_PTR_RESHAPE
-          arr%elm7(1:arr%dims(1),1:arr%dims(2),1:arr%dims(3),1:arr%dims(4),1:arr%dims(5),1:arr%dims(6),1:arr%dims(7)) => arr%elm1
-#else
-          call c_f_pointer(c_loc(arr%elm1(1)),arr%elm7,arr%dims)
-#endif
-       case default
-          return
-       end select
-    end subroutine assoc_ptr_arr
-    
-    !\brief deassociate all pointers again
-    !\author Patrick Ettenhuber
-    !\date September 2012
-    subroutine deassoc_ptr_arr(arr)
-      implicit none
-      type(tensor)::arr
-      arr%elm2 => null()
-      arr%elm3 => null()
-      arr%elm4 => null()
-      arr%elm5 => null()
-      arr%elm6 => null()
-      arr%elm7 => null()
-    end subroutine deassoc_ptr_arr
-
-
-
   !> \brief Print statistics of array4 objects
-  !> \author Marcin Ziolkowski
+  !> \author Patrick Ettenhuber
   !> \param output File unit for output 
     subroutine print_memory_statistics(output)
 
@@ -400,58 +299,8 @@ module tensor_basic_module
 
   end subroutine tensor_print_memory_currents
 
-
-
-  subroutine tensor_free_aux(arr)
-     implicit none
-     type(tensor),intent(inout) :: arr
-     integer(kind=tensor_long_int) :: vector_size
-     if (associated(arr%dims))then
-        !$OMP CRITICAL
-        vector_size = int(size(arr%dims)*tensor_int,kind=tensor_long_int)
-        tensor_counter_aux_f_mem     = tensor_counter_aux_f_mem     + vector_size
-        tensor_counter_memory_in_use = tensor_counter_memory_in_use - vector_size
-        !$OMP END CRITICAL
-        call tensor_free_mem(arr%dims)
-     endif
-     if (associated(arr%tdim))then
-        !$OMP CRITICAL
-        vector_size = int(size(arr%tdim)*tensor_standard_int,kind=tensor_long_int)
-        tensor_counter_aux_f_mem     = tensor_counter_aux_f_mem     + vector_size
-        tensor_counter_memory_in_use = tensor_counter_memory_in_use - vector_size
-        !$OMP END CRITICAL
-        call tensor_free_mem(arr%tdim)
-     endif
-     if (associated(arr%ntpm))then
-        !$OMP CRITICAL
-        vector_size = int(size(arr%ntpm)*tensor_standard_int,kind=tensor_long_int)
-        tensor_counter_aux_f_mem     = tensor_counter_aux_f_mem     + vector_size
-        tensor_counter_memory_in_use = tensor_counter_memory_in_use - vector_size
-        !$OMP END CRITICAL
-        call tensor_free_mem(arr%ntpm)
-     endif
-     if (associated(arr%addr_p_arr))then
-        !$OMP CRITICAL
-        vector_size = int(size(arr%addr_p_arr)*tensor_standard_int,kind=tensor_long_int)
-        tensor_counter_aux_f_mem     = tensor_counter_aux_f_mem     + vector_size
-        tensor_counter_memory_in_use = tensor_counter_memory_in_use - vector_size
-        !$OMP END CRITICAL
-        call tensor_free_mem(arr%addr_p_arr)
-     endif
-     if (associated(arr%lock_set))then
-        !$OMP CRITICAL
-        vector_size = int(size(arr%lock_set)*tensor_standard_log,kind=tensor_long_int)
-        tensor_counter_aux_f_mem     = tensor_counter_aux_f_mem     + vector_size
-        tensor_counter_memory_in_use = tensor_counter_memory_in_use - vector_size
-        !$OMP END CRITICAL
-        call tensor_free_mem(arr%lock_set)
-     endif
-     if(tensor_counter_aux_f_mem > tensor_counter_aux_a_mem) &
-        &print *,"WARNING(tensor_free_aux)more memory deallocated than allocated"
-     call tensor_pdm_free_special_aux(arr)
-  end subroutine tensor_free_aux
   
-  !> \author Patrick Ettenhuber adpted from Marcin Ziolkowski
+  !> \author Patrick Ettenhuber 
   !> \date September 2012
   !> \brief free the array structure
   subroutine tensor_free_basic(arr)

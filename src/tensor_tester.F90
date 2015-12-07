@@ -698,14 +698,14 @@ module tensor_tester_module
 
            ! contraction with b dense
            call tensor_contract(c,"C(fim) = beta*C(fim) + alpha * A(ijk) * B(fkjm)",a,bl,alpha=1.0D0,beta=0.0D0,force_sync=.true.)
-           call print_norm(c,"NORM(c)",print_=.true.)
+           call print_norm(c,"NORM(c td1)",print_=.true.)
            call print_norm(c,norm_test)
            success = success .and. (abs(norm_test-norm_ref)/norm_ref<1.0D-12)
 
            ! contraction with a dense
            !call tensor_contract(c,"C(fim) = beta*C(fim) + alpha * A(ijk) * B(fkjm)",al,b,alpha=1.0D0,beta=0.0D0,force_sync=.true.)
            call tensor_contract(1.0D0,al,b,[2,3],[3,2],2,0.0D0,c,order,force_sync=.true.)
-           call print_norm(c,"NORM(c)",print_=.true.)
+           call print_norm(c,"NORM(c td1)",print_=.true.)
            call print_norm(c,norm_test)
            success = success .and. (abs(norm_test-norm_ref)/norm_ref<1.0D-12)
 
@@ -743,7 +743,7 @@ module tensor_tester_module
            call mpi_barrier( comm, ierr )
 
            !To compare with the local tensor contraction we may print the norm again
-           call print_norm(c,"NORM(c)",print_=.true.)
+           call print_norm(c,"NORM(c td3)",print_=.true.)
            call print_norm(c,norm_test)
            success = success .and. (abs(norm_test-norm_ref)/norm_ref<1.0D-12)
 
@@ -753,8 +753,8 @@ module tensor_tester_module
            !Tell the slaves to exit the slave routine, thereby identify the arrays
            !a and b on the slaves
            call job_to_slave( EXIT_SLAVE_ROUTINE )
-           call mpi_bcast( a%addr_p_arr, nnod, MPI_INTEGER, root , comm, ierr )
-           call mpi_bcast( b%addr_p_arr, nnod, MPI_INTEGER, root , comm, ierr )
+           !call mpi_bcast( a%addr_p_arr, nnod, MPI_INTEGER, root , comm, ierr )
+           !call mpi_bcast( b%addr_p_arr, nnod, MPI_INTEGER, root , comm, ierr )
         endif
 #endif
 
@@ -775,11 +775,6 @@ module tensor_tester_module
            case(EXIT_SLAVE_ROUTINE)
               stay =.false.
               addr = 0
-              !This is how the tensors may me identified on the slaves
-              call mpi_bcast( addr, nnod, MPI_INTEGER, root , comm, ierr )
-              a = get_tensor_from_parr(int(addr(rank+1)))
-              call mpi_bcast( addr, nnod, MPI_INTEGER, root , comm, ierr )
-              b = get_tensor_from_parr(int(addr(rank+1)))
            case default
               print *,"This is a wrong exit"
               stay =.false.
@@ -797,11 +792,9 @@ module tensor_tester_module
 
 #ifdef VAR_MPI
      if( nnod > 1 )then
-        !When moving from a master-slave based phase to a part of the code where the
-        !nodes have the same priority the acces type needs to be switched in the
-        !following way:
-        a%access_type = AT_ALL_ACCESS
-        b%access_type = AT_ALL_ACCESS
+        !This is how the tensors may me identified on the slaves
+        call tensor_switch_access(a)
+        call tensor_switch_access(b)
 
         !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
         !THIS IS THE MPI DEPENDENT OPERATION FOR THE SAME CONTRACTION, WHEN THE SLAVES AND THE MASTER CALL IT AT THE SAME TIME!
@@ -818,7 +811,7 @@ module tensor_tester_module
         order = [2,1,3]
         call tensor_contract(1.0D0,a,b,[2,3],[3,2],2,0.0D0,c,order,force_sync=.true.)
 
-        call print_norm(c,"NORM(c)",print_=(rank==0))
+        call print_norm(c,"NORM(c td4)",print_=(rank==0))
         call print_norm(c,norm_test)
         if( rank == 0 )then
            success = success .and. (abs(norm_test-norm_ref)/norm_ref<1.0D-12)

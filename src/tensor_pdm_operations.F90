@@ -78,6 +78,14 @@ module tensor_pdm_operations_module
   !   module procedure tensor_gather_old, TiledDistributedTensor_gather
   !end interface tensor_gather
 
+  interface tensor_lock_local_wins
+     module procedure tensor_lock_local_wins_type, tensor_lock_local_wins_class
+  end interface tensor_lock_local_wins
+
+  interface tensor_unlock_local_wins
+     module procedure tensor_unlock_local_wins_type, tensor_unlock_local_wins_class
+  end interface tensor_unlock_local_wins
+
 #ifdef COMPILER_UNDERSTANDS_FORTRAN_2003
   abstract interface
      subroutine put_acc_tile_t(arr,globtilenr,fort,nelms,flush_it,req)
@@ -2974,8 +2982,8 @@ module tensor_pdm_operations_module
         call tensor_buffer(pre1)
         call tensor_buffer(pre2)
         call tensor_buffer(sync)
-        call tensor_buffer(B%mode)
-        call tensor_buffer(B%dims,B%mode)
+        call tensor_buffer(int(B%mode))
+        call tensor_buffer(int(B%dims),B%mode)
         call tensor_buffer(B%elm1,B%nelms, finalize=.true.)
 #ifdef TENSORS_IN_LSDALTON
         call time_start_phase(PHASE_WORK)
@@ -5210,7 +5218,7 @@ module tensor_pdm_operations_module
 #endif
   end subroutine tensor_lock_wins_type
 
-  subroutine tensor_lock_local_wins(arr,locktype,assert)
+  subroutine tensor_lock_local_wins_type(arr,locktype,assert)
      implicit none
      type(tensor) :: arr
      character, intent(in) :: locktype
@@ -5242,8 +5250,44 @@ module tensor_pdm_operations_module
      call time_start_phase( PHASE_WORK )
 #endif
 #endif
-  end subroutine tensor_lock_local_wins
-  subroutine tensor_unlock_local_wins(arr)
+  end subroutine tensor_lock_local_wins_type
+  subroutine tensor_lock_local_wins_class(T,locktype,assert)
+     implicit none
+     class(BasicTensor) :: T
+     character, intent(in) :: locktype
+     integer(kind=tensor_mpi_kind), optional,intent(in) :: assert
+     integer(kind=tensor_mpi_kind) :: node
+     integer :: i,gt
+#if defined(VAR_MPI) && defined(VAR_TENSOR_CLASS)
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase(PHASE_WORK)
+#endif
+
+     call tensor_get_rank(node)
+
+     select type(T)
+     type is (TiledDistributedTensor)
+        if( alloc_in_dummy )then
+
+           call tensor_mpi_win_lock(node,T%wi(1),locktype,ass=assert)
+           T%lock_set(1) = .true.
+
+        else
+
+           do i=1,T%nlti
+              gt = T%ti(i)%gt
+              call tensor_lock_win(T,gt,locktype,assert=assert)
+           enddo
+
+        endif
+     end select
+
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_WORK )
+#endif
+#endif
+  end subroutine tensor_lock_local_wins_class
+  subroutine tensor_unlock_local_wins_type(arr)
      implicit none
      type(tensor) :: arr
      integer(kind=tensor_mpi_kind) :: node
@@ -5272,7 +5316,40 @@ module tensor_pdm_operations_module
      call time_start_phase( PHASE_WORK )
 #endif
 #endif
-  end subroutine tensor_unlock_local_wins
+  end subroutine tensor_unlock_local_wins_type
+  subroutine tensor_unlock_local_wins_class(T)
+     implicit none
+     class(BasicTensor) :: T
+     integer(kind=tensor_mpi_kind) :: node
+     integer :: i,gt
+#if defined(VAR_MPI) && defined(VAR_TENSOR_CLASS)
+     call tensor_get_rank(node)
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_COMM )
+#endif
+
+     select type(T)
+     type is (TiledDistributedTensor)
+        if( alloc_in_dummy )then
+
+           call tensor_mpi_win_unlock(node,T%wi(1))
+           T%lock_set(1) = .false.
+
+        else
+
+           do i=1,T%nlti
+              gt = T%ti(i)%gt
+              call tensor_unlock_win(T,gt)
+           enddo
+
+        endif
+     end select
+
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_WORK )
+#endif
+#endif
+  end subroutine tensor_unlock_local_wins_class
 
 #ifdef VAR_TENSOR_CLASS
   !\> \brief unlock all windows of a tensor 
@@ -7352,4 +7429,117 @@ module tensor_pdm_operations_module
   end subroutine tensor_free_all
 #endif
 
+  subroutine lspdm_get_combined_SingleDouble_amplitudes(t1,t2,u)
+     implicit none
+     !> Singles amplitudes t1(a,i)
+     type(tensor),intent(in) :: t1
+     !> Doubles amplitudes t2(a,i,b,j)
+     type(tensor),intent(in) :: t2
+     !> Combined single+double amplitudes
+     type(tensor),intent(inout) :: u
+     integer :: i,j,a,b,nocc,nvirt,da,db,di,dj,gtnr,lt,nelt
+     integer :: o(4)
+     real(tensor_dp), pointer :: tt(:,:,:,:), ut(:,:,:,:)
+     real(tensor_dp), pointer :: ttile(:)
+     integer(kind=tensor_mpi_kind), parameter :: root = 0
+     integer(kind=tensor_mpi_kind) :: me, nnod
+
+     call tensor_get_rank(me)
+
+#ifdef VAR_MPI
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_COMM )
+#endif
+     if( t2%access_type == AT_MASTER_ACCESS .and. me == root)then
+        if(t1%itype == TT_REPLICATED.or.t1%itype==TT_TILED_DIST)then
+           call pdm_tensor_sync(JOB_GET_COMBINEDT1T2_1,t1,t2,u)
+        else if(t1%itype == TT_DENSE)then
+           call pdm_tensor_sync(JOB_GET_COMBINEDT1T2_2,t2,u)
+           call tensor_buffer(t1%dims,2,root=root,comm=tensor_work_comm)
+           call tensor_buffer(t1%elm1,t1%nelms,finalize=.true.)
+        else
+           call tensor_status_quit("ERROR(lspdm_get_combined_SingleDouble_amplitudes):no valid t1%itype",-1)
+        endif
+     endif
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_WORK )
+#endif
+
+     select case(t1%itype)
+     case(TT_DENSE,TT_REPLICATED)
+
+        call tensor_alloc_mem(ttile,u%tsize)
+
+        do lt = 1, u%nlti
+
+           gtnr = u%ti(lt)%gt
+
+           nelt = u%ti(lt)%e
+
+           call get_midx(gtnr,o,u%ntpm,u%mode)
+
+           !This is just a copy since we enforced u to have the same
+           !distribution as t, but for the sake of generality we use the MPI_GET
+           !to perform the copy. For now, prefetching is not necessary
+#ifdef TENSORS_IN_LSDALTON
+           call time_start_phase( PHASE_COMM )
+#endif
+           call tensor_get_tile(t2,int(gtnr,kind=tensor_standard_int),ttile,nelt)
+#ifdef TENSORS_IN_LSDALTON
+           call time_start_phase( PHASE_WORK )
+#endif
+
+           !Facilitate access
+#ifdef VAR_PTR_RESHAPE
+           ut(1:u%ti(lt)%d(1),1:u%ti(lt)%d(2),1:u%ti(lt)%d(3),1:u%ti(lt)%d(4)) => u%ti(lt)%t
+           tt(1:u%ti(lt)%d(1),1:u%ti(lt)%d(2),1:u%ti(lt)%d(3),1:u%ti(lt)%d(4)) => ttile
+#elif defined(COMPILER_UNDERSTANDS_FORTRAN_2003)
+           call c_f_pointer( c_loc(u%ti(lt)%t(1)), ut, u%ti(lt)%d )
+           call c_f_pointer( c_loc(ttile(1)),      tt, u%ti(lt)%d )
+#else
+           call tensor_status_quit("ERROR, YOUR COMPILER IS NOT F2003 COMPATIBLE",-1)
+#endif
+
+           !get offset for tile counting
+           do j=1,u%mode
+              o(j)=(o(j)-1)*u%tdim(j)
+           enddo
+
+           da = u%ti(lt)%d(1)
+           di = u%ti(lt)%d(2)
+           db = u%ti(lt)%d(3)
+           dj = u%ti(lt)%d(4)
+
+           do j=1,dj
+              do b=1,db
+                 do i=1,di
+                    do a=1,da
+                       ut(a,i,b,j) = tt(a,i,b,j) + t1%elm2(o(1)+a,o(2)+i) * t1%elm2(o(3)+b,o(4)+j)
+                    end do
+                 end do
+              end do
+           end do
+
+
+           ut => null()
+           tt => null()
+        enddo
+
+        call tensor_free_mem(ttile)
+
+     case default
+        call tensor_status_quit("ERROR(lspdm_get_combined_SingleDouble_amplitudes): not yet&
+           & implemented for tiled t1, but it should be simple :)",-1)
+     end select
+
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_IDLE )
+#endif
+     call tensor_mpi_barrier(tensor_work_comm)
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_WORK )
+#endif
+#endif
+
+  end subroutine lspdm_get_combined_SingleDouble_amplitudes
 end module tensor_pdm_operations_module
