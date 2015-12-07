@@ -3626,6 +3626,53 @@ module tensor_pdm_operations_simple_module
        call tensor_status_quit("ERROR(tensor_free_all): type not implemented",84)
     end select
   end subroutine tensor_free_all
+
+  function tensor_TiledDistributed_norm(T,x) result(nrm)
+     implicit none
+     type(TiledDistributedTensor), intent(in) :: T
+     real(tensor_dp), intent(in) :: x
+     real(tensor_dp) :: nrm, send_x
+     real(tensor_dp), pointer :: tile(:) 
+     integer :: i,j,nl,nlti
+     integer(kind=tensor_mpi_kind), parameter :: root = 0
+     integer(kind=tensor_mpi_kind) :: nnod
+     integer(kind=tensor_mpi_kind) :: me
+     call tensor_get_rank(me)
+     call tensor_get_size(nnod)
+#ifdef VAR_MPI
+     if(me==root.and.T%mpi%access_type==AT_MASTER_ACCESS) then
+        call pdm_tensor_sync(JOB_GET_NRM2_TILED,T)
+        send_x = x
+        call tensor_buffer(send_x,root=root,comm=tensor_work_comm)
+        call tensor_buffer_finalize()
+     endif
+
+     nrm=0.0E0_tensor_dp
+
+     nlti = T%nlti
+
+     !$omp parallel do default(NONE) reduction(+:nrm) private(i,j,nl,tile) shared(T,nlti,x)
+     do i=1,nlti
+
+        nl   = T%ti(i)%e
+        tile => T%ti(i)%t
+
+        do j=1, nl
+           nrm = nrm + tile(j)**x
+        enddo
+
+     enddo
+     !$omp end parallel do
+
+     if(T%mpi%access_type==AT_MASTER_ACCESS) call tensor_mpi_reduce(nrm,root,tensor_work_comm)
+     if(T%mpi%access_type==AT_ALL_ACCESS   ) call tensor_mpi_allreduce(nrm,tensor_work_comm)
+
+     nrm = nrm**(1.0_tensor_dp/x)
+
+#else
+     nrm = 0.0E0_tensor_dp
+#endif
+  end function tensor_TiledDistributed_norm
 #endif
 
   subroutine BasicTensor_lock_local_wins_class(T,locktype,assert)

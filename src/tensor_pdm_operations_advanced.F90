@@ -2594,138 +2594,6 @@ module tensor_pdm_operations_advanced_module
   end subroutine tensor_gather_2cme
 
 
-
-  subroutine print_mem_per_node(output,allaccs,infoonmaster,narr_allocd)
-     implicit none
-     integer, intent(in) :: output
-     logical,intent(in)  :: allaccs
-     integer(kind=tensor_long_int), parameter :: nmeminfo = 9
-     integer(kind=tensor_long_int),optional  :: infoonmaster(:)
-     integer(kind=tensor_long_int),optional  :: narr_allocd(:)
-     integer(kind=tensor_long_int) :: get_mem(nmeminfo)
-     integer(kind=tensor_mpi_kind) :: i
-     integer :: allallocd
-     logical :: master
-     real(tensor_dp) :: mb_acc,mb_put,mb_get,total(9),speed_acc,speed_get,speed_put
-#ifdef VAR_MPI
-     integer(kind=tensor_mpi_kind), parameter :: root = 0
-     integer(kind=tensor_mpi_kind) :: nnod
-     integer(kind=tensor_mpi_kind) :: me
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase(PHASE_WORK)
-#endif
-
-     call tensor_get_rank(me)
-     call tensor_get_size(nnod)
-
-     master = (me==root)
-
-     if(present(infoonmaster))then
-        if(size(infoonmaster) < nmeminfo*nnod)then
-           call tensor_status_quit("ERROR(print_mem_per_node): infoonmaster too small",83)
-        endif
-     endif
-     if(present(narr_allocd))then
-        if(size(narr_allocd) < nnod)then
-           call tensor_status_quit("ERROR(print_mem_per_node): narr_allocd too small",83)
-        endif
-     endif
-     !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-     !NODE SPECIFIC ONE-SIDED INFO!!!!!!!
-     !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-     mb_acc = (bytes_transferred_acc*1.0E0_tensor_dp)/(1024.0**2)
-     mb_put = (bytes_transferred_put*1.0E0_tensor_dp)/(1024.0**2) 
-     mb_get = (bytes_transferred_get*1.0E0_tensor_dp)/(1024.0**2)
-     speed_acc=0.0E0_tensor_dp
-     speed_put=0.0E0_tensor_dp
-     speed_get=0.0E0_tensor_dp
-     if(time_pdm_acc/=0.0E0_tensor_dp)speed_acc=mb_acc/time_pdm_acc
-     if(time_pdm_put/=0.0E0_tensor_dp)speed_put=mb_put/time_pdm_put
-     if(time_pdm_get/=0.0E0_tensor_dp)speed_get=mb_get/time_pdm_get
-
-     if(.not.present(infoonmaster))then
-        if(master.and..not.allaccs)then
-           call pdm_tensor_sync(JOB_PRINT_MEM_INFO1)
-        endif
-        do i=1,nnod
-           if(me+1==i)then
-              write(*,'("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!")')
-              write(*,'("Printing memory information for rank",I3)') me
-              write(*,'("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!")')
-              call tensor_print_memory_currents(output)
-              write(*,'("")')
-              write(*,'(" Printing one-sided transfer information for rank",I3)') me
-              write(*,'(" ***************************************************")')
-              write(*,'(I6," acc: ",f15.4," MB in ",f15.4," s, bandwidth ",f15.4," MB/s")') &
-                 &nmsg_acc,mb_acc,time_pdm_acc,speed_acc
-              write(*,'(I6," put: ",f15.4," MB in ",f15.4," s, bandwidth ",f15.4," MB/s")') &
-                 &nmsg_put,mb_put,time_pdm_put,speed_put
-              write(*,'(I6," get: ",f15.4," MB in ",f15.4," s, bandwidth ",f15.4," MB/s")') &
-                 &nmsg_get,mb_get,time_pdm_get,speed_get
-              write(*,'(" currently",I4," arrays allocated")')p_arr%arrays_in_use
-              write(*,'("")')
-           endif
-           call tensor_mpi_barrier(tensor_work_comm)
-        enddo
-     else
-        if(master.and..not.allaccs)then
-           call pdm_tensor_sync(JOB_PRINT_MEM_INFO2)
-        endif
-
-        call tensor_print_memory_currents(output,get_mem)
-
-        infoonmaster(me*nmeminfo+1:me*nmeminfo+nmeminfo)=get_mem(1:nmeminfo)
-
-        if(present(narr_allocd))then
-           narr_allocd(me+1) = p_arr%arrays_in_use
-           call tensor_mpi_allreduce(narr_allocd,nnod,tensor_work_comm)
-        endif
-        call tensor_mpi_allreduce(infoonmaster,nmeminfo*nnod,tensor_work_comm)
-
-     endif
-
-
-     !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-     !TOTAL ONE-SIDED INFO!!!!!!!!!!!!!!!
-     !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-
-     total(1) = mb_acc
-     total(2) = mb_put
-     total(3) = mb_get
-     total(4) = time_pdm_acc
-     total(5) = time_pdm_put
-     total(6) = time_pdm_get
-     total(7) = nmsg_acc*1.0E0_tensor_dp
-     total(8) = nmsg_put*1.0E0_tensor_dp
-     total(9) = nmsg_get*1.0E0_tensor_dp
-     call tensor_mpi_reduce(total,9,root,tensor_work_comm)
-     if(master)then
-        speed_acc=0.0E0_tensor_dp
-        speed_put=0.0E0_tensor_dp
-        speed_get=0.0E0_tensor_dp
-        if(total(4)/=0.0E0_tensor_dp)speed_acc=total(1)/total(4)
-        if(total(5)/=0.0E0_tensor_dp)speed_put=total(2)/total(5)
-        if(total(6)/=0.0E0_tensor_dp)speed_get=total(3)/total(6)
-        if(.not.present(infoonmaster))then
-           write(*,'("")')
-           write(*,'("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!")')
-           write(*,'("Printing one-sided transfer information summary")')
-           write(*,'("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!")')
-           write(*,'(I9," Total acc: ",f15.4," MB in ",f15.4," s, bandwidth ",f15.8," MB/s")') &
-              &int(total(7)),total(1),total(4),speed_acc
-           write(*,'(I9," Total put: ",f15.4," MB in ",f15.4," s, bandwidth ",f15.8," MB/s")') &
-              &int(total(8)),total(2),total(5),speed_put
-           write(*,'(I9," Total get: ",f15.4," MB in ",f15.4," s, bandwidth ",f15.8," MB/s")') &
-              &int(total(9)),total(3),total(6),speed_get
-        endif
-     endif
-#endif
-  end subroutine print_mem_per_node
-
-
-
-
-
   !\> \brief lock all windows of a tensor from the current node with the
   !specified lock and assertion
   !\> \author Patrick Ettenhuber
@@ -2871,6 +2739,16 @@ module tensor_pdm_operations_advanced_module
      call time_start_phase( PHASE_WORK )
 #endif
   end subroutine tensor_lock_wins_type
+  subroutine tensor_lock_wins_class(arr,locktype,assert,all_nodes,check)
+     implicit none
+     type(tensor_new) :: arr
+     character, intent(in) :: locktype
+     integer(kind=tensor_mpi_kind), optional,intent(in) :: assert
+     logical, optional,intent(in) :: all_nodes, check
+#ifdef VAR_TENSOR_CLASS
+     call BasicTensor_lock_wins(arr%p,locktype,assert=assert,all_nodes=all_nodes,check=check)
+#endif
+  end subroutine tensor_lock_wins_class
 
   subroutine tensor_lock_local_wins_type(arr,locktype,assert)
      implicit none
@@ -2905,6 +2783,17 @@ module tensor_pdm_operations_advanced_module
 #endif
 #endif
   end subroutine tensor_lock_local_wins_type
+  subroutine tensor_lock_local_wins_class(arr,locktype,assert)
+     implicit none
+     type(tensor_new) :: arr
+     character, intent(in) :: locktype
+     integer(kind=tensor_mpi_kind), optional,intent(in) :: assert
+     integer(kind=tensor_mpi_kind) :: node
+     integer :: i,gt
+#ifdef VAR_TENSOR_CLASS
+     call BasicTensor_lock_local_wins(arr%p,locktype,assert=assert)
+#endif
+  end subroutine tensor_lock_local_wins_class
   subroutine tensor_unlock_local_wins_type(arr)
      implicit none
      type(tensor) :: arr
@@ -2935,6 +2824,13 @@ module tensor_pdm_operations_advanced_module
 #endif
 #endif
   end subroutine tensor_unlock_local_wins_type
+  subroutine tensor_unlock_local_wins_class(arr)
+     implicit none
+     type(tensor_new) :: arr
+#ifdef VAR_TENSOR_CLASS
+     call BasicTensor_unlock_local_wins(arr%p)
+#endif
+  end subroutine tensor_unlock_local_wins_class
 
   !\> \brief unlock all windows of a tensor 
   !\> \author Patrick Ettenhuber
@@ -2997,32 +2893,18 @@ module tensor_pdm_operations_advanced_module
 
 #endif
   end subroutine tensor_unlock_wins_type
-
-
-  subroutine pn(a,n,norm)
+  !\> \brief unlock all windows of a tensor 
+  !\> \author Patrick Ettenhuber
+  !\> \date July 2013
+  subroutine tensor_unlock_wins_class(arr,check,all_nodes)
      implicit none
-     integer,intent(in) :: n
-     real(tensor_dp), intent(in) :: a(n)
-     real(tensor_dp), intent(out), optional :: norm
-     integer :: i
-     real(tensor_dp) :: nrm
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_WORK )
+     type(tensor_new) :: arr
+     logical, intent(in),optional:: check
+     logical, optional,intent(in) :: all_nodes
+#ifdef VAR_TENSOR_CLASS
+     call BasicTensor_unlock_wins(arr%p,check=check,all_nodes=all_nodes)
 #endif
-     nrm = 0.0E0_tensor_dp
-     do i=1,n
-        nrm=nrm+a(i)*a(i)
-     enddo
-     nrm = sqrt(nrm)
-     if(present(norm)) then
-        norm = nrm
-     else
-        print *,"NORM:",nrm
-     endif
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_WORK )
-#endif
-  end subroutine
+  end subroutine tensor_unlock_wins_class
 
   subroutine tensor_deallocate_dense(arr, change)
      implicit none
@@ -3422,87 +3304,6 @@ module tensor_pdm_operations_advanced_module
      endif
 #endif
   end subroutine assoc_ptr_to_buf
-
-  subroutine find_tile_pos_in_buf(tilenr,buf,nbuffs,pos,found)
-     implicit none
-     integer(kind=tensor_standard_int), intent(in)  :: tilenr
-     integer, intent(in)  :: nbuffs
-     integer, intent(in)  :: buf(nbuffs)
-     logical, intent(out) :: found
-     integer, intent(out) :: pos
-     integer :: i
-
-     found = .false.
-     do i=1,nbuffs
-        if(buf(i)==tilenr)then
-           pos   = i
-           found = .true.
-           exit
-        endif
-     enddo
-
-  end subroutine find_tile_pos_in_buf
-
-  subroutine find_free_pos_in_buf(buf,nbuffs,pos,found)
-     implicit none
-     integer, intent(in)  :: nbuffs
-     logical, intent(in)  :: buf(nbuffs)
-     logical, intent(out) :: found
-     integer, intent(out) :: pos
-     integer :: i
-
-     found = .false.
-     do i=1,nbuffs
-        if(.not.buf(i))then
-           pos   = i
-           found = .true.
-           exit
-        endif
-     enddo
-
-  end subroutine find_free_pos_in_buf
-
-  subroutine check_if_new_instance_needed(tilenr,buf,nbuffs,NewN,pos,set_needed)
-     implicit none
-     integer, intent(in)  :: tilenr
-     integer, intent(in)  :: nbuffs
-     integer, intent(in)  :: buf(nbuffs)
-     logical, intent(out) :: NewN
-     integer, intent(out), optional :: pos
-     logical, intent(inout), optional :: set_needed(nbuffs)
-     logical :: found
-     integer :: pos_int
-     integer(kind=tensor_standard_int) :: tnr
-     tnr = tilenr
-
-     call find_tile_pos_in_buf(tnr,buf,nbuffs,pos_int,found) 
-
-     NewN = ( .not. found )
-
-     if(present(pos)) pos = pos_int
-
-     if(present(set_needed))then
-        if( found ) set_needed(pos_int) = .true.
-     endif
-
-  end subroutine check_if_new_instance_needed
-
-  subroutine tensor_barrier(call_slaves)
-     implicit none
-     logical, intent(in) :: call_slaves
-     integer(kind=tensor_mpi_kind), parameter :: root = 0
-     integer(kind=tensor_mpi_kind) :: nnod
-     integer(kind=tensor_mpi_kind) :: me
-#ifdef VAR_MPI
-     call tensor_get_rank(me)
-     call tensor_get_size(nnod)
-     if(me==root.and.call_slaves) then
-        call pdm_tensor_sync(JOB_BARRIER)
-     endif
-
-     call tensor_mpi_barrier(tensor_work_comm)
-#endif
-  end subroutine tensor_barrier
 
 #endif
 

@@ -78,6 +78,9 @@ type, extends(BasicWorkingTypeTensor) :: tensor_new
 end type tensor_new
 
 public tensor_new
+public tensor_init_tiled_type_p
+public tensor_init_dense
+
 private
 
 contains

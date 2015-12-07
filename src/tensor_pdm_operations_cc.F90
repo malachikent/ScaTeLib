@@ -708,7 +708,7 @@ module tensor_pdm_operations_cc_module
      Ec=0.0E0_tensor_dp
 
      if( alloc_in_dummy )then
-        call tensor_lock_wins(gmo,'s',all_nodes = .true.)
+        call BasicTensor_lock_wins(gmo,'s',all_nodes = .true.)
         call tensor_alloc_mem(reqC,nbuffs_c)
         call tensor_alloc_mem(reqE,nbuffs_e)
      endif
@@ -966,7 +966,7 @@ module tensor_pdm_operations_cc_module
   enddo
 
   if( alloc_in_dummy )then
-     call tensor_unlock_wins(gmo,all_nodes = .true.)
+     call BasicTensor_unlock_wins(gmo,all_nodes = .true.)
      call tensor_free_mem(reqC)
      call tensor_free_mem(reqE)
   endif
