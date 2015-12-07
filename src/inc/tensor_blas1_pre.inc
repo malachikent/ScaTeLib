@@ -142,7 +142,7 @@
         select type (B)
         type is (TiledDistributedTensor)
            locB = B%lock_set(1)
-           if(.not.locB)call tensor_lock_wins(B,'s',all_nodes=.true.)
+           if(.not.locB)call BasicTensor_lock_wins(B,'s',all_nodes=.true.)
         end select
 
      endif

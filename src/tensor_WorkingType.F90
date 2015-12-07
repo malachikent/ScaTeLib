@@ -1222,7 +1222,7 @@ contains
      integer(kind=tensor_mpi_kind), optional,intent(in) :: assert
      logical, optional,intent(in) :: all_nodes, check
 #ifdef VAR_TENSOR_CLASS
-     call tensor_lock_wins_class(T%p,locktype,assert=assert,all_nodes=all_nodes,check=check)
+     call BasicTensor_lock_wins_class(T%p,locktype,assert=assert,all_nodes=all_nodes,check=check)
 #endif
   end subroutine tensor_new_lock_wins
   subroutine tensor_new_unlock_wins(T,check,all_nodes)
@@ -1231,7 +1231,7 @@ contains
      logical, intent(in),optional:: check
      logical, optional,intent(in) :: all_nodes
 #ifdef VAR_TENSOR_CLASS
-     call tensor_unlock_wins_class(T%p,check=check,all_nodes=all_nodes)
+     call BasicTensor_unlock_wins_class(T%p,check=check,all_nodes=all_nodes)
 #endif
   end subroutine tensor_new_unlock_wins
 
@@ -1240,12 +1240,12 @@ contains
      class(tensor_new) :: T
      character, intent(in) :: locktype
      integer(kind=tensor_mpi_kind), optional,intent(in) :: assert
-     call tensor_lock_local_wins_class(T%p,locktype,assert=assert)
+     call BasicTensor_lock_local_wins_class(T%p,locktype,assert=assert)
   end subroutine tensor_new_lock_local_wins
   subroutine tensor_new_unlock_local_wins(T)
      implicit none
      class(tensor_new) :: T
-     call tensor_unlock_local_wins_class(T%p)
+     call BasicTensor_unlock_local_wins_class(T%p)
   end subroutine tensor_new_unlock_local_wins
 
   ! get the position of a tile based on its column major ordered index
@@ -1348,7 +1348,7 @@ contains
      character, intent(in) :: locktype
      integer(kind=tensor_mpi_kind), optional,intent(in) :: assert
 #ifdef VAR_TENSOR_CLASS
-     call tensor_lock_win(T%p,ti_idx,locktype,assert=assert)
+     call BasicTensor_lock_win(T%p,ti_idx,locktype,assert=assert)
 #endif
   end subroutine tensor_tile_lock_win
   subroutine tensor_tile_unlock_win(T,ti_idx)
@@ -1356,7 +1356,7 @@ contains
      class(tensor_new) :: T
      integer, intent(in)   :: ti_idx
 #ifdef VAR_TENSOR_CLASS
-     call tensor_unlock_win(T%p,ti_idx)
+     call BasicTensor_unlock_win(T%p,ti_idx)
 #endif
   end subroutine tensor_tile_unlock_win
 #endif

@@ -11,7 +11,7 @@
      if( alloc_in_dummy )then
 
         if(.not.B_dense)then
-           if(.not.locB)call tensor_unlock_wins(B,all_nodes=.true.)
+           if(.not.locB)call BasicTensor_unlock_wins(B,all_nodes=.true.)
         endif
 
      endif

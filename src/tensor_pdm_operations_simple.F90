@@ -40,11 +40,11 @@ module tensor_pdm_operations_simple_module
 
 
   interface BasicTensor_lock_wins
-     module procedure tensor_lock_wins_class
+     module procedure BasicTensor_lock_wins_class
   end interface BasicTensor_lock_wins
 
   interface BasicTensor_unlock_wins
-     module procedure tensor_unlock_wins_class
+     module procedure BasicTensor_unlock_wins_class
   end interface BasicTensor_unlock_wins
 
   interface BasicTensor_flush_win
@@ -64,11 +64,11 @@ module tensor_pdm_operations_simple_module
   !end interface tensor_gather
 
   interface BasicTensor_lock_local_wins
-     module procedure tensor_lock_local_wins_type, tensor_lock_local_wins_class
+     module procedure BasicTensor_lock_local_wins_class
   end interface BasicTensor_lock_local_wins
 
   interface BasicTensor_unlock_local_wins
-     module procedure tensor_unlock_local_wins_type, tensor_unlock_local_wins_class
+     module procedure BasicTensor_unlock_local_wins_class
   end interface BasicTensor_unlock_local_wins
 
 #if defined(COMPILER_UNDERSTANDS_FORTRAN_2003)
@@ -1200,7 +1200,7 @@ module tensor_pdm_operations_simple_module
 
      if( alloc_in_dummy )then
         call tensor_alloc_mem(req,nbuffs)
-        call tensor_lock_wins(y,'s',all_nodes=.true.)
+        call BasicTensor_lock_wins(y,'s',all_nodes=.true.)
      endif
 
 
@@ -1231,7 +1231,7 @@ module tensor_pdm_operations_simple_module
            call tensor_get_tile(y,ymidx,buffer(ibuf_idx:),ynels,req=req(ibuf+1))
 
         else
-           call tensor_lock_win(y,cmidy,'s')
+           call BasicTensor_lock_win(y,cmidy,'s')
            call tensor_get_tile(y,ymidx,buffer(ibuf_idx:),ynels)
         endif
 #ifdef TENSORS_IN_LSDALTON
@@ -1274,7 +1274,7 @@ module tensor_pdm_operations_simple_module
 
            else
 
-              call tensor_lock_win(y,cmidy,'s')
+              call BasicTensor_lock_win(y,cmidy,'s')
               call tensor_get_tile(y,ymidx,buffer(ibuf_idx:),ynels)
 
            endif
@@ -1343,7 +1343,7 @@ module tensor_pdm_operations_simple_module
 
      if( alloc_in_dummy )then
         call tensor_free_mem(req)
-        call tensor_unlock_wins(y,all_nodes=.true.)
+        call BasicTensor_unlock_wins(y,all_nodes=.true.)
      endif
 
      if(.not.gm_buf%init)then
@@ -1732,13 +1732,13 @@ module tensor_pdm_operations_simple_module
 
         call tensor_alloc_mem(reqA,nbuffsA)
         locA = A%lock_set(1)
-        if(.not.locA)call tensor_lock_wins(A,'s',all_nodes=.true.)
+        if(.not.locA)call BasicTensor_lock_wins(A,'s',all_nodes=.true.)
 
         select type (B)
         type is (TiledDistributedTensor)
            call tensor_alloc_mem(reqB,nbuffsB)
            locB = B%lock_set(1)
-           if(.not.locB)call tensor_lock_wins(B,'s',all_nodes=.true.)
+           if(.not.locB)call BasicTensor_lock_wins(B,'s',all_nodes=.true.)
         end select
 
      endif
@@ -1955,11 +1955,11 @@ module tensor_pdm_operations_simple_module
      if( alloc_in_dummy )then
 
         call tensor_free_mem(reqA)
-        if(.not.locA)call tensor_unlock_wins(A,all_nodes=.true.)
+        if(.not.locA)call BasicTensor_unlock_wins(A,all_nodes=.true.)
 
         if(.not.B_dense)then
            call tensor_free_mem(reqB)
-           if(.not.locB)call tensor_unlock_wins(B,all_nodes=.true.)
+           if(.not.locB)call BasicTensor_unlock_wins(B,all_nodes=.true.)
         endif
 
      endif
@@ -1988,7 +1988,7 @@ module tensor_pdm_operations_simple_module
            tsze8 = T%tsize
            gt8   = intT(ibufT)
 
-           call tensor_flush_win(T, gtidx=cmidT, only_owner=.true., local = .true.)
+           call BasicTensor_flush_win(T, gtidx=cmidT, only_owner=.true., local = .true.)
 
            call get_residence_of_tile_basic(nnod8,offs8,tsze8,gt8,node8,pos8,idx8,widx8)
            flushed_node = node8
@@ -2178,7 +2178,7 @@ module tensor_pdm_operations_simple_module
                  call tensor_get_tile(T,cmidT,buf(:,ibufT),nelmsT)
 
               else
-                 call tensor_lock_win(T,cmidT,'s')
+                 call BasicTensor_lock_win(T,cmidT,'s')
                  call tensor_get_tile(T,cmidT,buf(:,ibufT),nelmsT)
               endif
 
@@ -2285,7 +2285,7 @@ module tensor_pdm_operations_simple_module
      call tensor_alloc_mem(req,maxintmp)
 
      lock_was_not_set = .not.T%lock_set(1)
-     if( alloc_in_dummy .and. lock_was_not_set)call tensor_lock_wins(T,'s', all_nodes = .true. )
+     if( alloc_in_dummy .and. lock_was_not_set)call BasicTensor_lock_wins(T,'s', all_nodes = .true. )
      elms_sent    = 0
      last_flush_i = 0
 
@@ -2356,7 +2356,7 @@ module tensor_pdm_operations_simple_module
            call tensor_mpi_wait(req(bidx))
         enddo
         call tensor_mpi_win_flush(T%wi(1), local = .true.)
-        if(T%lock_set(1).and.lock_was_not_set) call tensor_unlock_wins(T, all_nodes = .true.)
+        if(T%lock_set(1).and.lock_was_not_set) call BasicTensor_unlock_wins(T, all_nodes = .true.)
      else
         do i=minstart, T%ntiles
            if(T%lock_set(i))call tensor_unlock_win(T,i)
@@ -2450,7 +2450,7 @@ module tensor_pdm_operations_simple_module
      last_flush_i = 0
 
      lock_was_not_set = .not.T%lock_set(1)
-     if( lock_was_not_set .or. .not. alloc_in_dummy )call tensor_lock_wins(T,'s', all_nodes = alloc_in_dummy,check =.true. )
+     if( lock_was_not_set .or. .not. alloc_in_dummy )call BasicTensor_lock_wins(T,'s', all_nodes = alloc_in_dummy,check =.true. )
 
 
      if(so.and.pre1==1.0E0_tensor_dp.and.pre2==0.0E0_tensor_dp.and.consecutive)then
@@ -2557,7 +2557,7 @@ module tensor_pdm_operations_simple_module
         endif
         call tensor_free_mem(req)
      endif
-     if( alloc_in_dummy .and. lock_was_not_set )call tensor_unlock_wins(T, all_nodes = .true. )
+     if( alloc_in_dummy .and. lock_was_not_set )call BasicTensor_unlock_wins(T, all_nodes = .true. )
      if( .not. alloc_in_dummy )then
         do i = 1, T%nwins
            if(T%lock_set(i))call tensor_status_quit("ERROR(tensor_gather) a window is not freed",-1)
@@ -2672,7 +2672,7 @@ module tensor_pdm_operations_simple_module
 #endif
 #endif
   end subroutine tensor_unlock_win_class
-  subroutine tensor_lock_wins_class(T,locktype,assert,all_nodes,check)
+  subroutine BasicTensor_lock_wins_class(T,locktype,assert,all_nodes,check)
      implicit none
      class(BasicTensor) :: T
      character, intent(in) :: locktype
@@ -2696,7 +2696,7 @@ module tensor_pdm_operations_simple_module
      type is (TiledDistributedTensor)
         if(an)then
 
-           if(locktype == 'e') print *,"WARNING(tensor_lock_wins): you called a &
+           if(locktype == 'e') print *,"WARNING(BasicTensor_lock_wins): you called a &
               & lock_win on all windows on all nodees with an exclusive lock, &
               &that should not be done"
 
@@ -2707,12 +2707,12 @@ module tensor_pdm_operations_simple_module
         else
            if(ch)then
               do i=1,T%nWins
-                 if( .not.T%lock_set(i) )call tensor_lock_win(T,i,locktype,assert=assert)
+                 if( .not.T%lock_set(i) )call BasicTensor_lock_win(T,i,locktype,assert=assert)
               enddo
            else
               do i=1,T%nWins
-                 if( T%lock_set(i) ) call tensor_status_quit("ERROR(tensor_lock_wins): no lock should be set here",-1)
-                 call tensor_lock_win(T,i,locktype,assert=assert)
+                 if( T%lock_set(i) ) call tensor_status_quit("ERROR(BasicTensor_lock_wins): no lock should be set here",-1)
+                 call BasicTensor_lock_win(T,i,locktype,assert=assert)
               enddo
            endif
 
@@ -2722,12 +2722,12 @@ module tensor_pdm_operations_simple_module
      end select
 
 #endif
-  end subroutine tensor_lock_wins_class
+  end subroutine BasicTensor_lock_wins_class
 
   !\> \brief unlock all windows of a tensor 
   !\> \author Patrick Ettenhuber
   !\> \date July 2013
-  subroutine tensor_unlock_wins_class(T,check,all_nodes)
+  subroutine BasicTensor_unlock_wins_class(T,check,all_nodes)
      implicit none
      class(BasicTensor) :: T
      logical, intent(in),optional:: check
@@ -2743,7 +2743,7 @@ module tensor_pdm_operations_simple_module
      an = .false.
      if(present(all_nodes)) an = all_nodes
 
-     if(ch.and.an)call tensor_status_quit("ERROR(tensor_unlock_wins): input error, an all &
+     if(ch.and.an)call tensor_status_quit("ERROR(BasicTensor_unlock_wins): input error, an all &
         &node unlock can only be requested without check, since an MPI_UNLOCK_ALL &
         &needs a preceding MPI_LOCK_ALL",-1)
 
@@ -2792,7 +2792,7 @@ module tensor_pdm_operations_simple_module
 
      end select
 #endif
-  end subroutine tensor_unlock_wins_class
+  end subroutine BasicTensor_unlock_wins_class
 
   subroutine TiledDistributedTensor_scale(T,sc)
      implicit none
@@ -2893,7 +2893,7 @@ module tensor_pdm_operations_simple_module
      endif
 #else
 
-     print *,"WARNING(tensor_flush_win): it is not recommended to use this &
+     print *,"WARNING(BasicTensor_flush_win): it is not recommended to use this &
         &without mpi 3, if you have mpi 3 make sure you comile with VAR_HAVE_MPI3"
 
      if( all_tiles )then
@@ -2901,7 +2901,7 @@ module tensor_pdm_operations_simple_module
         do widx = 1,T%nwins
 
            if(T%lock_set(widx))call tensor_unlock_win(T,widx)
-           call tensor_lock_win(T,widx,'s')
+           call BasicTensor_lock_win(T,widx,'s')
 
         enddo
 
@@ -2914,7 +2914,7 @@ module tensor_pdm_operations_simple_module
         endif
 
         if(T%lock_set(widx))call tensor_unlock_win(T,widx)
-        call tensor_lock_win(T,widx,'s')
+        call BasicTensor_lock_win(T,widx,'s')
 
      endif
 
@@ -2947,7 +2947,7 @@ module tensor_pdm_operations_simple_module
            tsze8 = T%tsize
            gt8   = buf%i(ibufT)
 
-           call tensor_flush_win(T, gtidx=cmidT, only_owner=.true., local = .true.)
+           call BasicTensor_flush_win(T, gtidx=cmidT, only_owner=.true., local = .true.)
 
            call get_residence_of_tile_basic(nnod8,offs8,tsze8,gt8,node8,pos8,idx8,widx8)
            flushed_node = node8
@@ -3628,7 +3628,7 @@ module tensor_pdm_operations_simple_module
   end subroutine tensor_free_all
 #endif
 
-  subroutine tensor_lock_local_wins_class(T,locktype,assert)
+  subroutine BasicTensor_lock_local_wins_class(T,locktype,assert)
      implicit none
      class(BasicTensor) :: T
      character, intent(in) :: locktype
@@ -3653,7 +3653,7 @@ module tensor_pdm_operations_simple_module
 
            do i=1,T%nlti
               gt = T%ti(i)%gt
-              call tensor_lock_win(T,gt,locktype,assert=assert)
+              call BasicTensor_lock_win(T,gt,locktype,assert=assert)
            enddo
 
         endif
@@ -3663,8 +3663,8 @@ module tensor_pdm_operations_simple_module
      call time_start_phase( PHASE_WORK )
 #endif
 #endif
-  end subroutine tensor_lock_local_wins_class
-  subroutine tensor_unlock_local_wins_class(T)
+  end subroutine BasicTensor_lock_local_wins_class
+  subroutine BasicTensor_unlock_local_wins_class(T)
      implicit none
      class(BasicTensor) :: T
      integer(kind=tensor_mpi_kind) :: node
@@ -3696,6 +3696,6 @@ module tensor_pdm_operations_simple_module
      call time_start_phase( PHASE_WORK )
 #endif
 #endif
-  end subroutine tensor_unlock_local_wins_class
+  end subroutine BasicTensor_unlock_local_wins_class
 
 end module tensor_pdm_operations_simple_module
