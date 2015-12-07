@@ -1243,12 +1243,16 @@ contains
      class(tensor_new) :: T
      character, intent(in) :: locktype
      integer(kind=tensor_mpi_kind), optional,intent(in) :: assert
+#ifdef VAR_TENSOR_CLASS
      call BasicTensor_lock_local_wins_class(T%p,locktype,assert=assert)
+#endif
   end subroutine tensor_new_lock_local_wins
   subroutine tensor_new_unlock_local_wins(T)
      implicit none
      class(tensor_new) :: T
+#ifdef VAR_TENSOR_CLASS
      call BasicTensor_unlock_local_wins_class(T%p)
+#endif
   end subroutine tensor_new_unlock_local_wins
 
   ! get the position of a tile based on its column major ordered index

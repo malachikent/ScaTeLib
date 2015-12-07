@@ -1,4 +1,4 @@
-option(ENABLE_TENSOR_CLASS "Enable building and testing of the new tesor class struct" OFF)
+option(ENABLE_TENSOR_CLASS "Enable building and testing of the new tesor class struct" ON)
 
 #This is a workaround for a CMake bug
 if(NOT CMAKE_Fortran_COMPILER_ID MATCHES GNU)
