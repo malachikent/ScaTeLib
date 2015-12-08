@@ -1,5 +1,6 @@
 !@file: this file contains the interfaces necessary for putting the tiles
 module tensor_put_tile_module
+use tensor_type_def_module
   use,intrinsic :: iso_c_binding,only:c_f_pointer,c_loc
 
   use get_idx_mod

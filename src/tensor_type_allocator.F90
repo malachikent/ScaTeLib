@@ -7,6 +7,7 @@ module tensor_type_allocator_module
    use tensor_mpi_binding_module
    use tensor_tile_type_module
    use tensor_type_def_module
+   use tensor_allocator_module
 
    public :: tensor_alloc_mem_type
    public :: tensor_free_mem_type

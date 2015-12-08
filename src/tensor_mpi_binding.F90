@@ -1,6 +1,5 @@
 
 module tensor_mpi_binding_module
-
 #ifdef VAR_MPI
 
 #ifdef USE_MPI_MOD_F08

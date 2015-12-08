@@ -1,9 +1,9 @@
 !> @file
 !> basic tensor functionality
 module tensor_basic_module
-use tensor_error_handler
-  use,intrinsic :: iso_c_binding, only:c_loc,c_f_pointer
+  use,intrinsic :: iso_c_binding, only:c_loc,c_f_pointer,c_null_ptr
 
+  use tensor_error_handler
   use tensor_parameters_module
   use tensor_counters_module
   use tensor_allocator_module

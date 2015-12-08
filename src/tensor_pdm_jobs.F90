@@ -1,5 +1,6 @@
 
 module tensor_pdm_jobs_module
+use tensor_type_def_module
 use tensor_counters_module
   ! job parameters for pdm jobs
   integer,parameter :: JOB_GENERIC_C                   =  1

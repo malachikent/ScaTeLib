@@ -4,7 +4,8 @@
 !> \author Patrick Ettenhuber
 !> \date April 2013
 module tensor_pdm_basic_module
-use tensor_error_handler
+  use tensor_error_handler
+  use tensor_tile_type_module
 
   use get_idx_mod
   use tensor_parameters_module

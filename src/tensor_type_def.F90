@@ -294,6 +294,38 @@ module tensor_type_def_module
      logical,pointer :: free_addr_on_node(:) => null()
   end type persistent_array
 
+  public :: tensor_bytes_per_tensor
+  public :: tensor
+  public :: basictensor
+  public :: BasicWorkingTypeTensor
+  public :: sweettensor
+  public :: tensor_mpi_info
+  public :: n_arrays
+  public :: persistent_array
+  public :: p_arr
+  public :: tensor_set_dims
+  public :: SweetTensor_init_all
+  public :: SweetTensor_assoc
+  public :: SweetTensor_free_all
+  public :: SweetTensor_deassoc
+  public :: tensor_get_nelms
+  public :: tensor_get_mode
+  public :: tensor_get_nlti
+  public :: tensor_get_dims
+  public :: tensor_get_tdim
+  public :: tensor_get_ntpm
+  public :: tensor_get_dims_idx
+  public :: tensor_get_tdim_idx
+  public :: tensor_assoc
+  public :: tensor_deassoc
+  public :: tensor_switch_access
+  public :: tensor_local_tile_gt
+  public :: tensor_local_tile_dims
+  public :: tensor_free_aux
+  public :: assoc_ptr_arr
+  public :: deassoc_ptr_arr
+  private
+
   !> definition of the persistent array 
   type(persistent_array), save :: p_arr
 
