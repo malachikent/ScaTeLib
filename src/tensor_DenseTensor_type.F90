@@ -136,7 +136,6 @@ module tensor_DenseTensor_type_module
 #endif
 
 
-
   contains
 
   ! DenseTensor specific routines

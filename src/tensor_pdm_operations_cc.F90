@@ -12,6 +12,7 @@ module tensor_pdm_operations_cc_module
   use tensor_type_allocator_module
 #ifdef VAR_TENSOR_CLASS
   use tensor_tiledtensor_type_module
+  use tensor_densetensor_type_module
 #endif
   use tensor_type_def_module
   use tensor_error_handler
