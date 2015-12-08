@@ -38,6 +38,22 @@ module tensor_pdm_operations_cc_module
   !   module procedure tensor_extract_eos_indices_tensor,tensor_extract_eos_indices_tensor_new
   !end interface tensor_extract_eos_indices
 
+  public :: lspdm_extract_eos_indices_virt
+  public :: lspdm_extract_eos_indices_occ
+  public :: lspdm_extract_decnp_indices_virt
+  public :: lspdm_extract_decnp_indices_occ
+  public :: precondition_doubles_parallel
+  public :: get_cc_energy_parallel
+  public :: get_fragment_cc_energy_parallel
+  public :: get_rpa_energy_parallel
+  public :: get_sosex_cont_parallel
+  public :: lspdm_get_combined_SingleDouble_amplitudes
+  public :: lspdm_get_starting_guess
+  public :: TiledDistributedTensor_extract_eos_occ
+  public :: TiledDistributedTensor_extract_eos_virt
+
+  private
+
   contains
 
   !> \author Patrick Ettenhuber
