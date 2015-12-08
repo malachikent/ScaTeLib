@@ -5,11 +5,11 @@
 !> \author Patrick Ettenhuber
 !> \date April 2013
 module tensor_pdm_operations_simple_module
-use tensor_type_def_module
-use tensor_error_handler
   use,intrinsic :: iso_c_binding,only:c_f_pointer,c_loc
 
   use get_idx_mod
+  use tensor_type_def_module
+  use tensor_error_handler
   use tensor_parameters_module
   use tensor_counters_module
   use tensor_mpi_binding_module

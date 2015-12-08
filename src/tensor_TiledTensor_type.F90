@@ -27,7 +27,6 @@ use tensor_counters_module
 
      integer(kind=tensor_standard_int), pointer :: tsize => null()  ! tilesize (ts^mode), amount of modes of the array
      integer(kind=tensor_standard_int), pointer :: ntiles => null() ! number of tiles, 
-
      contains
      procedure :: get_elm => TiledTensor_get_element
      procedure :: set_elm => TiledTensor_set_element 
@@ -72,6 +71,11 @@ use tensor_counters_module
      procedure :: free => TiledDistributedTensor_free_all
   end type TiledDistributedTensor
 #endif
+
+  !public :: TiledTensor
+  !public :: TiledDistributedTensor
+  !public :: TieldReplicatedTensor
+  !private
 
   contains
 

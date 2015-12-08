@@ -3,8 +3,18 @@
 ! Patrick Ettenhuber
 
 module tensor_tester_module
-use tensor_type_def_module
-use tensor_error_handler
+#ifdef VAR_MPI
+#ifdef USE_MPI_MOD_F08
+  use mpi_f08
+#elif defined(USE_MPI_MOD_F90)
+ use mpi
+#else
+  include 'mpif.h'
+#endif
+#endif
+
+   use tensor_type_def_module
+   use tensor_error_handler
 
   use tensor_basic_module, only: memory_allocate_tensor_dense
   use tensor_pdm_basic_module, only: get_residence_of_tile
@@ -17,15 +27,6 @@ use tensor_error_handler
   use tensor_mpi_operations_module, only: tensor_get_rank, tensor_get_size
   use tensor_interface_module
 
-#ifdef VAR_MPI
-#ifdef USE_MPI_MOD_F08
-  use mpi_f08
-#elif defined(USE_MPI_MOD_F90)
- use mpi
-#else
-  include 'mpif.h'
-#endif
-#endif
 
   !LIST OF TEST JOBS
   integer, parameter :: TESTJOB_OVERALL_STRUCT = 1

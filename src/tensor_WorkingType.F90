@@ -1,4 +1,5 @@
 module tensor_WorkingType_module
+use tensor_tiledtensor_type_module
 use tensor_type_def_module
 use tensor_error_handler
 

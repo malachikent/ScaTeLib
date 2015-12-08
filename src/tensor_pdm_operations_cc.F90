@@ -1,7 +1,5 @@
 module tensor_pdm_operations_cc_module
-use tensor_type_def_module
-use tensor_error_handler
-  use,intrinsic :: iso_c_binding,only:c_f_pointer,c_loc
+  use,intrinsic :: iso_c_binding,only:c_f_pointer,c_loc,c_ptr
 
   use get_idx_mod
   use tensor_parameters_module
@@ -12,6 +10,11 @@ use tensor_error_handler
   use tensor_mpi_interface_module
   use tensor_mpi_operations_module
   use tensor_type_allocator_module
+#ifdef VAR_TENSOR_CLASS
+  use tensor_tiledtensor_type_module
+#endif
+  use tensor_type_def_module
+  use tensor_error_handler
 
   use tensor_basic_module
   use tensor_pdm_basic_module
