@@ -4,8 +4,6 @@
 !> \author Patrick Ettenhuber
 !> \date April 2013
 module tensor_pdm_basic_module
-  use tensor_error_handler
-  use tensor_tile_type_module
 
   use get_idx_mod
   use tensor_parameters_module
@@ -17,6 +15,8 @@ module tensor_pdm_basic_module
 #ifdef VAR_MPI
   use tensor_mpi_interface_module
 #endif
+  use tensor_error_handler
+  use tensor_tile_type_module
   use reorder_frontend_module
 
   interface get_tile_dim
@@ -69,6 +69,12 @@ module tensor_pdm_basic_module
                     & get_residence_of_tile88888
   end interface get_residence_of_tile
 
+
+  public :: get_tile_dim
+  public :: get_residence_of_tile
+  public :: tensor_set_comm
+  public :: memory_allocate_tiles
+  private
 
   contains
 

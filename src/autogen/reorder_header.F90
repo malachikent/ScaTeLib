@@ -499,7 +499,6 @@
   !> \author Janus Juul Eriksen, adapted scheme from Patrick Ettenhuber and Marcin Ziolkowski
   subroutine array_reorder_4d_acc(pre1,array_in,d1,d2,d3,d4,order,pre2,array_out,async_idx,async_wait)
 
-    use openacc
     implicit none
 
     integer,intent(in) ::        d1,d2,d3,d4
@@ -690,7 +689,6 @@
   !> \author Janus Juul Eriksen, adapted scheme from Patrick Ettenhuber and Marcin Ziolkowski
   subroutine array_reorder_4d_sp_acc(pre1,array_in,d1,d2,d3,d4,order,pre2,array_out,async_idx,async_wait)
 
-    use openacc
     implicit none
 
     integer,intent(in) ::        d1,d2,d3,d4
@@ -1058,7 +1056,6 @@
   !> \author Janus Juul Eriksen, adapted scheme from Patrick Ettenhuber and Marcin Ziolkowski
   subroutine array_reorder_3d_acc(pre1,array_in,d1,d2,d3,order,pre2,array_out,async_idx,async_wait)
 
-    use openacc
     implicit none
 
     integer,intent(in) ::        d1,d2,d3
@@ -1148,7 +1145,6 @@
   !> \author Janus Juul Eriksen, adapted scheme from Patrick Ettenhuber and Marcin Ziolkowski
   subroutine array_reorder_3d_sp_acc(pre1,array_in,d1,d2,d3,order,pre2,array_out,async_idx,async_wait)
 
-    use openacc
     implicit none
 
     integer,intent(in) ::        d1,d2,d3

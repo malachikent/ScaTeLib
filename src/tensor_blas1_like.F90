@@ -1,5 +1,4 @@
 module tensor_blas1_like_module
-use tensor_type_def_module
 use,intrinsic :: iso_c_binding,only:c_f_pointer,c_loc
 
 use get_idx_mod
@@ -11,6 +10,7 @@ use tensor_buffer_handling_module
 use tensor_mpi_interface_module
 use tensor_mpi_operations_module
 use tensor_type_allocator_module
+use tensor_type_def_module
 
 use tensor_basic_module
 use tensor_pdm_basic_module
@@ -20,6 +20,11 @@ use tensor_DenseTensor_type_module
 use tensor_TiledTensor_type_module
 use tensor_pdm_operations_simple_module
 
+public :: PDMTensor_add_par
+public :: PDMTensor_dot_par
+public :: PDMTensor_hmul_par
+public :: PDMTensor_cp
+private
 contains
 
 #ifdef VAR_MPI

@@ -5,9 +5,6 @@
 !> \author Patrick Ettenhuber
 !> \date April 2013
 module tensor_pdm_operations_advanced_module
-use tensor_tiledtensor_type_module
-use tensor_type_def_module
-use tensor_error_handler
   use,intrinsic :: iso_c_binding,only:c_f_pointer,c_loc
 
   use get_idx_mod
@@ -19,6 +16,7 @@ use tensor_error_handler
   use tensor_mpi_interface_module
   use tensor_mpi_operations_module
   use tensor_type_allocator_module
+  use reorder_frontend_module
 
   use tensor_basic_module
   use tensor_pdm_basic_module
@@ -29,6 +27,9 @@ use tensor_error_handler
   use tensor_acc_tile_module
 
   use tensor_pdm_operations_simple_module
+  use tensor_tiledtensor_type_module
+  use tensor_type_def_module
+  use tensor_error_handler
 
   use tensor_WorkingType_module
 

@@ -7,6 +7,7 @@ module tensor_basic_module
   use tensor_parameters_module
   use tensor_counters_module
   use tensor_allocator_module
+  use tensor_tile_type_module
   use tensor_pdm_basic_module
   use tensor_type_def_module
 
