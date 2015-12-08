@@ -80,12 +80,14 @@ type, extends(BasicWorkingTypeTensor) :: tensor_new
    procedure :: free => tensor_free_tf
 end type tensor_new
 
-public tensor_new
-public tensor_init_tiled_type_p
-public tensor_init_dense
 
+
+public :: tensor_new
+public :: tensor_init_dense_type
+public :: tensor_identify
+public :: tensor_init_dense
+public :: tensor_init_tiled_type_p
 private
-
 contains
 
   pure function  tensor_new_get_nelms(self) result(nelms)

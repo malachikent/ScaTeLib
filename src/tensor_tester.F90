@@ -3,6 +3,10 @@
 ! Patrick Ettenhuber
 
 module tensor_tester_module
+use tensor_get_tile_module
+use tensor_put_tile_module
+use tensor_acc_tile_module
+use tensor_workingtype_module
 #ifdef VAR_MPI
 #ifdef USE_MPI_MOD_F08
   use mpi_f08

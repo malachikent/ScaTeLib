@@ -43,6 +43,10 @@ use tensor_type_def_module
   integer(kind=tensor_long_int), save :: nmsg_acc = 0
 #endif
 
+  public :: tensor_acc_tile
+  public :: bytes_transferred_acc,time_pdm_acc,nmsg_acc
+  public :: tensor_acct88_c, tensor_acct88_t
+  private
   contains
 
 #ifdef VAR_MPI
