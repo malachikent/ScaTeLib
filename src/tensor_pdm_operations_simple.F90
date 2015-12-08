@@ -55,7 +55,7 @@ module tensor_pdm_operations_simple_module
   end interface BasicTensor_flush_win
 
   interface BasicTensor_unlock_win
-     module procedure tensor_unlock_win_class
+     module procedure BasicTensor_unlock_win_class
   end interface BasicTensor_unlock_win
 
   !interface tensor_scatter
@@ -1309,7 +1309,7 @@ module tensor_pdm_operations_simple_module
         if(alloc_in_dummy )then
            call tensor_mpi_wait(req(ibuf+1))
         else
-           call tensor_unlock_win(y,cmidy)
+           call BasicTensor_unlock_win(y,cmidy)
         endif
 #ifdef TENSORS_IN_LSDALTON
         call time_start_phase( PHASE_WORK )
@@ -2022,7 +2022,7 @@ module tensor_pdm_operations_simple_module
 
      else
 
-        if(T%lock_set(cmidT))call tensor_unlock_win(T,cmidT)
+        if(T%lock_set(cmidT))call BasicTensor_unlock_win(T,cmidT)
 
      endif
 
@@ -2296,7 +2296,7 @@ module tensor_pdm_operations_simple_module
               call tensor_mpi_wait(req(bidx))
 
            else
-              if(T%lock_set(i-maxintmp)) call tensor_unlock_win(T,i-maxintmp)
+              if(T%lock_set(i-maxintmp)) call BasicTensor_unlock_win(T,i-maxintmp)
            endif
         endif
 
@@ -2355,7 +2355,7 @@ module tensor_pdm_operations_simple_module
         if(T%lock_set(1).and.lock_was_not_set) call BasicTensor_unlock_wins(T, all_nodes = .true.)
      else
         do i=minstart, T%ntiles
-           if(T%lock_set(i))call tensor_unlock_win(T,i)
+           if(T%lock_set(i))call BasicTensor_unlock_win(T,i)
         enddo
      endif
 
@@ -2500,7 +2500,7 @@ module tensor_pdm_operations_simple_module
                  call tensor_mpi_wait(req(bidx))
               else
                  if(.not.T%lock_set(i-maxintmp)) call tensor_status_quit("ERROR(tensor_gather): lock has to be set here 1!",-1)
-                 call tensor_unlock_win(T,i-maxintmp)
+                 call BasicTensor_unlock_win(T,i-maxintmp)
               endif
               !call pn(tmp(b:e),nelintile,norm=nrm)
               !write(*,'("have tile",I9," :",g9.3)')i-maxintmp,nrm
@@ -2534,7 +2534,7 @@ module tensor_pdm_operations_simple_module
               call tensor_mpi_wait(req(bidx))
            else
               if(.not.T%lock_set(i)) call tensor_status_quit("ERROR(tensor_gather): lock has to be set here 2!",-1)
-              call tensor_unlock_win(T,i)
+              call BasicTensor_unlock_win(T,i)
            endif
 
            !call pn(tmp(b:e),nelintile,norm=nrm)
@@ -2662,7 +2662,7 @@ module tensor_pdm_operations_simple_module
 
         do widx = 1,T%nwins
 
-           if(T%lock_set(widx))call tensor_unlock_win(T,widx)
+           if(T%lock_set(widx))call BasicTensor_unlock_win(T,widx)
            call BasicTensor_lock_win(T,widx,'s')
 
         enddo
@@ -2675,7 +2675,7 @@ module tensor_pdm_operations_simple_module
            widx = gt
         endif
 
-        if(T%lock_set(widx))call tensor_unlock_win(T,widx)
+        if(T%lock_set(widx))call BasicTensor_unlock_win(T,widx)
         call BasicTensor_lock_win(T,widx,'s')
 
      endif
@@ -3133,7 +3133,7 @@ module tensor_pdm_operations_simple_module
 #endif
   end subroutine tensor_class_lock_win4
 
-  subroutine tensor_unlock_win_class(T,ti_idx)
+  subroutine BasicTensor_unlock_win_class(T,ti_idx)
      implicit none
      class(BasicTensor) :: T
      integer,intent(in) :: ti_idx
@@ -3166,7 +3166,7 @@ module tensor_pdm_operations_simple_module
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
 #endif
-  end subroutine tensor_unlock_win_class
+  end subroutine BasicTensor_unlock_win_class
   subroutine BasicTensor_lock_wins_class(T,locktype,assert,all_nodes,check)
      implicit none
      class(BasicTensor) :: T
@@ -3338,7 +3338,7 @@ module tensor_pdm_operations_simple_module
 
      else
 
-        if(T%lock_set(cmidT))call tensor_unlock_win(T,cmidT)
+        if(T%lock_set(cmidT))call BasicTensor_unlock_win(T,cmidT)
 
      endif
 
@@ -3517,7 +3517,7 @@ module tensor_pdm_operations_simple_module
 
            do i=1,T%nlti
               gt = T%ti(i)%gt
-              call tensor_unlock_win(T,gt)
+              call BasicTensor_unlock_win(T,gt)
            enddo
 
         endif

@@ -3,6 +3,7 @@
 ! Patrick Ettenhuber
 
 module tensor_tester_module
+use tensor_pdm_operations_advanced_module
 use tensor_get_tile_module
 use tensor_put_tile_module
 use tensor_acc_tile_module
