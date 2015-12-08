@@ -3,6 +3,7 @@
 ! Patrick Ettenhuber
 
 module tensor_tester_module
+use tensor_error_handler
 
   use tensor_basic_module, only: memory_allocate_tensor_dense
   use tensor_pdm_basic_module, only: get_residence_of_tile

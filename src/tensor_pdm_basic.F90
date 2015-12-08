@@ -4,6 +4,7 @@
 !> \author Patrick Ettenhuber
 !> \date April 2013
 module tensor_pdm_basic_module
+use tensor_error_handler
 
   use get_idx_mod
   use tensor_parameters_module

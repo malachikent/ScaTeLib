@@ -1,4 +1,5 @@
 module tensor_pdm_operations_cc_module
+use tensor_error_handler
   use,intrinsic :: iso_c_binding,only:c_f_pointer,c_loc
 
   use get_idx_mod

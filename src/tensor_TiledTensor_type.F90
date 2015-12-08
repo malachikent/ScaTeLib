@@ -1,4 +1,5 @@
 module tensor_TiledTensor_type_module
+use tensor_counters_module
   use,intrinsic :: iso_c_binding, only:c_ptr,c_loc,c_null_ptr
 
   use get_idx_mod

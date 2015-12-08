@@ -1,4 +1,5 @@
 module tensor_mpi_interface_module
+use tensor_error_handler
 
    use tensor_mpi_binding_module
    use tensor_parameters_module

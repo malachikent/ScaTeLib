@@ -131,6 +131,61 @@ module tensor_counters_module
    procedure(abstract_slave_routine), pointer      :: slave_r => null()
    procedure(abstract_slave_routine_comm), pointer :: slave_c => null()
    
+   public :: tensor_mpi_msg_len
+   public :: lspdm_use_comm_proc
+   public :: tensor_debug_mode
+   public :: tensor_always_sync
+   public :: tensor_contract_dil_backend
+   public :: tensor_segment_length_set
+   public :: tensor_segment_length
+   public :: tensor_counter_max_hp_mem
+   public :: tensor_counter_max_bg_mem
+   public :: tensor_counter_dense_a_mem
+   public :: tensor_counter_dense_f_mem
+   public :: tensor_counter_tiled_a_mem
+   public :: tensor_counter_tiled_f_mem
+   public :: tensor_counter_aux_a_mem
+   public :: tensor_counter_aux_f_mem
+   public :: tensor_counter_memory_in_use
+   public :: tensor_counter_memory_in_use_heap
+   public :: tensor_counter_ext_mem
+   public :: tensor_counter_type
+   public :: tensor_mem_idx_tensor_dp
+   public :: tensor_mem_idx_tensor_dp_mpi
+   public :: tensor_mem_idx_tensor_standard_int
+   public :: tensor_mem_idx_tensor_long_int
+   public :: tensor_mem_idx_tensor_standard_log
+   public :: tensor_mem_idx_tensor_long_log
+   public :: tensor_mem_idx_character
+   public :: tensor_mem_idx_tile
+   public :: tensor_mem_idx_tensor
+   public :: tensor_nmem_idx
+   public :: tensor_mpi_stats_type
+   public :: tensor_mpi_idx_tensor_dp
+   public :: tensor_mpi_idx_tensor_log
+   public :: tensor_mpi_idx_tensor_long_int
+   public :: tensor_mpi_idx_tensor_standard_int
+   public :: tensor_mpi_idx_char
+   public :: tensor_mpi_idx_bcast
+   public :: tensor_mpi_idx_reduce
+   public :: tensor_mpi_idx_allreduce
+   public :: tensor_mpi_idx_sendrecv
+   public :: tensor_mpi_idx_put
+   public :: tensor_mpi_idx_get
+   public :: tensor_mpi_idx_acc
+   public :: tensor_nmpi_dat
+   public :: tensor_nmpi_idx
+   public :: tensor_free_counters
+   public :: set_external_mem_ctr
+   public :: unset_external_mem_ctr
+   public :: tensor_init_mpi_counter
+   public :: tensor_set_slave_c
+   public :: counters
+   public :: counters_bg
+   public :: tensor_mpi_stats
+   public :: slave_r
+   public :: slave_c
+   private
   contains
 
   

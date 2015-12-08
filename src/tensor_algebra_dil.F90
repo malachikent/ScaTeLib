@@ -61,6 +61,7 @@
 ! * DIL_DEBUG_ON: enable log files and collection of debugging information;
 ! * USE_MIC: enable Intel MIC accelerators (not yet implemented).
        module tensor_algebra_dil
+use tensor_error_handler
 #undef DIL_DEBUG_ON
         use tensor_pdm_operations_advanced_module
         use, intrinsic:: ISO_C_BINDING
