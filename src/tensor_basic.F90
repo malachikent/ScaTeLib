@@ -14,6 +14,18 @@ module tensor_basic_module
      module procedure tensor_set_tdims4,tensor_set_tdims8
   end interface tensor_set_tdims
 
+  public :: tensor_set_tdims
+  public :: memory_allocate_tensor_dense
+  public :: memory_deallocate_tensor_dense
+  public :: tensor_reset_value_defaults
+  public :: tensor_free_basic
+  public :: tensor_init_lock_set
+  public :: tensor_nullify_pointers
+  public :: tensor_print_memory_currents
+  public :: tensor_set_addr
+  public :: tensor_set_ntpm
+  private
+
   contains
 
     !> \brief to accurately account for mem on each node
