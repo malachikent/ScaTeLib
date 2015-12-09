@@ -3,12 +3,10 @@
 !> \author Patrick Ettenhuber
 
 module tensor_interface_module
-use tensor_pdm_jobs_module
-use tensor_pdm_basic_module
-use tensor_basic_module
-use tensor_tiledtensor_type_module
-use tensor_type_def_module
-use tensor_error_handler
+  use tensor_pdm_basic_module
+  use tensor_basic_module
+  use tensor_type_def_module
+  use tensor_error_handler
 
   use tensor_parameters_module
   use tensor_counters_module
@@ -22,6 +20,7 @@ use tensor_error_handler
 #ifdef VAR_TENSOR_CLASS
   use tensor_blas1_like_module
   use tensor_DenseTensor_type_module
+  use tensor_TiledTensor_type_module
 #endif
 #ifdef VAR_MPI
   use tensor_acc_tile_module, only: tensor_acc_tile
