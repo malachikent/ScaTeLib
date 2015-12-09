@@ -1,6 +1,5 @@
 module tensor_WorkingType_module
 use tensor_pdm_basic_module
-use tensor_tiledtensor_type_module
 use tensor_type_def_module
 use tensor_error_handler
 
@@ -14,6 +13,7 @@ use tensor_pdm_operations_simple_module
 #ifdef VAR_TENSOR_CLASS
 use tensor_blas1_like_module
 use tensor_DenseTensor_type_module
+use tensor_TiledTensor_type_module
 #endif
 
 use tensor_get_tile_module
