@@ -3,6 +3,7 @@
 !> \author Patrick Ettenhuber
 
 module tensor_interface_module
+  use tensor_pdm_jobs_module
   use tensor_pdm_basic_module
   use tensor_basic_module
   use tensor_type_def_module

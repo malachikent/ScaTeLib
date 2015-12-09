@@ -35,6 +35,42 @@ module tensor_pdm_operations_advanced_module
 
   use tensor_WorkingType_module
 
+  public :: tensor_lock_win
+  public :: tensor_lock_wins
+  public :: tensor_unlock_wins
+  public :: tensor_flush_win
+  public :: tensor_unlock_win
+  public :: tensor_lock_local_wins
+  public :: tensor_unlock_local_wins
+  public :: put_acc_tile_t
+  public :: tensor_ddot_par
+  public :: tensor_add_par
+  public :: tensor_dmul_normal_par
+  public :: tensor_hmul_par
+  public :: hmulsub
+  public :: tensor_cp_tiled
+  public :: tensor_zero_tiled_dist
+  public :: tensor_rand_tiled_dist
+  public :: tensor_init_replicated
+  public :: tensor_print_norm_repl
+  public :: tensor_sync_replicated
+  public :: lspdm_tensor_contract_simple
+  public :: make_sure_tile_is_here
+  public :: fill_buffer_for_tensor_contract_simple
+  public :: tensor_scatter
+  public :: tensor_gather
+  public :: tensor_deallocate_dense
+  public :: tensor_free_pdm
+  public :: tensor_tiled_pdm_print_ti_nrm
+  public :: tensor_tiled_pdm_get_nrm2
+  public :: change_access_type_td
+  public :: tensor_scale_td
+  public :: cp_tileddata2fort
+  public :: tensor_init_tiled
+  public :: get_distribution_info
+  public :: cp_data2tiled_lowmem
+  private
+
   !INTERFACES
   !**********
 #ifdef VAR_MPI
@@ -107,41 +143,6 @@ module tensor_pdm_operations_advanced_module
 #endif
 
 #endif
-  public :: tensor_lock_win
-  public :: tensor_lock_wins
-  public :: tensor_unlock_wins
-  public :: tensor_flush_win
-  public :: tensor_unlock_win
-  public :: tensor_lock_local_wins
-  public :: tensor_unlock_local_wins
-  public :: put_acc_tile_t
-  public :: tensor_ddot_par
-  public :: tensor_add_par
-  public :: tensor_dmul_normal_par
-  public :: tensor_hmul_par
-  public :: hmulsub
-  public :: tensor_cp_tiled
-  public :: tensor_zero_tiled_dist
-  public :: tensor_rand_tiled_dist
-  public :: tensor_init_replicated
-  public :: tensor_print_norm_repl
-  public :: tensor_sync_replicated
-  public :: lspdm_tensor_contract_simple
-  public :: make_sure_tile_is_here
-  public :: fill_buffer_for_tensor_contract_simple
-  public :: tensor_scatter
-  public :: tensor_gather
-  public :: tensor_deallocate_dense
-  public :: tensor_free_pdm
-  public :: tensor_tiled_pdm_print_ti_nrm
-  public :: tensor_tiled_pdm_get_nrm2
-  public :: change_access_type_td
-  public :: tensor_scale_td
-  public :: cp_tileddata2fort
-  public :: tensor_init_tiled
-  public :: get_distribution_info
-  public :: cp_data2tiled_lowmem
-  private
   contains
 
 #ifdef VAR_MPI

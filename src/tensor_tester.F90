@@ -20,6 +20,7 @@ use tensor_workingtype_module
 
    use tensor_type_def_module
    use tensor_error_handler
+   use tensor_tile_type_module, only: tile
 
   use tensor_basic_module, only: memory_allocate_tensor_dense
   use tensor_pdm_basic_module, only: get_residence_of_tile
@@ -1838,11 +1839,11 @@ use tensor_workingtype_module
 
   end function run_test_nr
 
-#ifdef VAR_MPI
 
   subroutine tensor_tester_slave(comm)
      implicit none
      integer(kind=tensor_mpi_kind), intent(in) :: comm
+#ifdef VAR_MPI
      integer(kind=tensor_mpi_kind), parameter  :: root = 0
      integer(kind=tensor_mpi_kind) :: ierr, rank
      integer :: TESTJOB
@@ -1869,8 +1870,8 @@ use tensor_workingtype_module
      call mpi_reduce(success,non,1_tensor_mpi_kind,MPI_LOGICAL,MPI_LAND,root,&
          &MPI_COMM_WORLD,ierr)
 
-  end subroutine tensor_tester_slave
 #endif
+  end subroutine tensor_tester_slave
 
   subroutine test_init_tensor(comm)
      implicit none

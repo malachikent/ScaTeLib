@@ -1,7 +1,16 @@
 program tensor_main
-   use reorder_tester_module
-   use tensor_tester_module
-   use tensor_interface_module
+   use tensor_tester_module, only:run_test_nr,tensor_mpi_kind,&
+      &tensor_comm_null, TESTJOB_EXAMPLE, TESTJOB_QUIT, tensor_tester_slave, &
+      &test_init_tensor, test_free_tensor, tensor_set_slave_c
+#ifdef VAR_MPI
+#ifdef USE_MPI_MOD_F08
+  use mpi_f08
+#elif defined(USE_MPI_MOD_F90)
+  use mpi
+#else
+  include 'mpif.h'
+#endif
+#endif
 
    implicit none
    integer :: job, narg

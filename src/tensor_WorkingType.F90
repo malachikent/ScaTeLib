@@ -82,7 +82,6 @@ type, extends(BasicWorkingTypeTensor) :: tensor_new
 end type tensor_new
 
 
-
 public :: tensor_new
 public :: tensor_init_dense_type
 public :: tensor_identify

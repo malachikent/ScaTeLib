@@ -1,10 +1,10 @@
 
 module tensor_counters_module
 
+   use tensor_error_handler
    use tensor_mpi_binding_module
    use tensor_parameters_module
    use tensor_tile_type_module
-   use tensor_error_handler
 
    !STANDARD MPI MESSAGE LENGTH SET TO ~10MB
    integer(kind=tensor_standard_int) :: TENSOR_MPI_MSG_LEN = 10000000
