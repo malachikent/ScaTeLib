@@ -5791,7 +5791,7 @@ contains
      ! ************************************************
 
      ! Initiate ArrOcc with new dimensions (nvirt,nocc,nvirt,nocc_EOS)
-     !call tensor_init(ArrOcc,new_dims,4)
+     call tensor_init(ArrOcc,new_dims,4)
 
      select case( tensor_full%itype )
      case( TT_DENSE, TT_REPLICATED )
@@ -5857,7 +5857,7 @@ contains
 
      ! Initiate ArrVir with new dimensions (nvirt_EOS,nocc,nvirt_EOS,nocc) on the
      ! local node, as the tensor will be small enough to store locally
-     !call tensor_init(ArrVir,new_dims,4)
+     call tensor_init(ArrVir,new_dims,4)
 
      select case ( tensor_full%itype )
      case( TT_DENSE, TT_REPLICATED )
