@@ -2718,13 +2718,13 @@ module tensor_pdm_operations_simple_module
      ! allocate and init the tensor
      allocate(p_arr%b(addr)%p, source = Temp)
      !This call is a workaround for an incomprehensible compiler bug, in principle there should not be a call!!
-     call tensor_ainit_tiled_replicated_type_pp(p_arr%b(addr)%p,dims,mode,at,addr,tdim=tdim,bg=bg)
+     call init_base(p_arr%b(addr)%p,dims,mode,at,addr,tdim=tdim,bg=bg)
 
      if(access_type == AT_ALL_ACCESS)                 T => p_arr%b(addr)%p
      if(access_type == AT_MASTER_ACCESS .and. master) T => p_arr%b(addr)%p
 
      contains
-        subroutine tensor_ainit_tiled_replicated_type_pp(T,dims,mode,at,addr,tdim,bg,fo)
+        subroutine init_base(T,dims,mode,at,addr,tdim,bg,fo)
            implicit none
            !> output  tensor
            class(BasicTensor), pointer :: T
@@ -2741,7 +2741,7 @@ module tensor_pdm_operations_simple_module
            class default
               call tensor_status_quit("ERROR(tensor_ainit_tiled_replicated_type): wrong class",83)
            end select
-        end subroutine tensor_ainit_tiled_replicated_type_pp
+        end subroutine init_base
   end subroutine tensor_ainit_tiled_replicated_type_p
 
   !> \author Patrick Ettenhuber
@@ -2818,16 +2818,16 @@ module tensor_pdm_operations_simple_module
      allocate(p_arr%b(addr)%p, source = Temp)
      !This call is a workaround for an incomprehensible compiler bug, in principle there should not be a call!!
      if(fo_int<0)then
-        call tensor_ainit_tiled_distributed_type_pp(p_arr%b(addr)%p,dims,mode,at,addr,tdim=tdim,bg=bg)
+        call init_base(p_arr%b(addr)%p,dims,mode,at,addr,tdim=tdim,bg=bg)
      else
-        call tensor_ainit_tiled_distributed_type_pp(p_arr%b(addr)%p,dims,mode,at,addr,tdim=tdim,bg=bg,fo=fo_int)
+        call init_base(p_arr%b(addr)%p,dims,mode,at,addr,tdim=tdim,bg=bg,fo=fo_int)
      endif
 
      if(access_type == AT_ALL_ACCESS)                 T => p_arr%b(addr)%p
      if(access_type == AT_MASTER_ACCESS .and. master) T => p_arr%b(addr)%p
 
      contains
-        subroutine tensor_ainit_tiled_distributed_type_pp(T,dims,mode,at,addr,tdim,bg,fo)
+        subroutine init_base(T,dims,mode,at,addr,tdim,bg,fo)
            implicit none
            !> output  tensor
            class(BasicTensor), pointer :: T
@@ -2844,7 +2844,7 @@ module tensor_pdm_operations_simple_module
            class default
               call tensor_status_quit("ERROR(tensor_ainit_tiled_distributed_type): wrong class",83)
            end select
-        end subroutine tensor_ainit_tiled_distributed_type_pp
+        end subroutine init_base
   end subroutine tensor_ainit_tiled_distributed_type_p
 
   subroutine  BasicTensor_switch_access(self)
