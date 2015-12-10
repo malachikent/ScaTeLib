@@ -64,6 +64,9 @@ module tensor_interface_module
 #endif
 
   public buffer_spec                         ! the buffer specification type
+  public get_ntpm
+  public get_cidx
+  public get_midx
 
   !The different integer values for the implemented types of tensors 
   public TT_DENSE                            ! local dense
