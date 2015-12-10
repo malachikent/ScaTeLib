@@ -3,24 +3,23 @@
 ! Patrick Ettenhuber
 
 module tensor_tester_module
-use tensor_pdm_operations_advanced_module
-use tensor_get_tile_module
-use tensor_put_tile_module
-use tensor_acc_tile_module
-use tensor_workingtype_module
 #ifdef VAR_MPI
 #ifdef USE_MPI_MOD_F08
   use mpi_f08
 #elif defined(USE_MPI_MOD_F90)
- use mpi
+  use mpi
 #else
   include 'mpif.h'
 #endif
 #endif
 
-   use tensor_type_def_module
-   use tensor_error_handler
-   use tensor_tile_type_module, only: tile
+  use tensor_type_def_module
+  use tensor_error_handler
+  use tensor_pdm_operations_advanced_module
+  use tensor_get_tile_module
+  use tensor_put_tile_module
+  use tensor_acc_tile_module
+  use tensor_workingtype_module
 
   use tensor_basic_module, only: memory_allocate_tensor_dense
   use tensor_pdm_basic_module, only: get_residence_of_tile
@@ -93,7 +92,7 @@ use tensor_workingtype_module
     character(len=7) :: teststatus
     character(tensor_MSG_LEN) :: msg
     integer,pointer :: ord(:)
-    type(tile) :: test
+    !type(tile) :: test
     type(tensor) :: tens
     integer(kind=tensor_mpi_kind), parameter :: root = 0
 

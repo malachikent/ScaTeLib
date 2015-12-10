@@ -17,6 +17,7 @@ module tensor_pdm_operations_simple_module
   use tensor_buffer_handling_module
   use tensor_mpi_interface_module
   use tensor_mpi_operations_module
+  use tensor_allocator_module
   use tensor_type_allocator_module
   use reorder_frontend_module
 

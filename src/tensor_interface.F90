@@ -42,7 +42,7 @@ module tensor_interface_module
 
 
   public tensor                              ! The tensor type itself
-  public tile                              ! The tile type
+  public tile                                ! The tile type
 #ifdef VAR_TENSOR_CLASS
   public tensor_new                          ! The tensor type itself
   public BasicTensor                         ! The basic tensor type

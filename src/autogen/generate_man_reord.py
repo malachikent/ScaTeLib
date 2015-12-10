@@ -838,6 +838,7 @@ def write_testing_framework(installdir,minr,maxr):
   header="\
 module reorder_tester_module\n\
   use tensor_parameters_module\n\
+  use tensor_allocator_module\n\
   use reorder_frontend_module\n\
   contains\n\
   function test_array_reorderings(LUPRI) result(success)\n    implicit none\n\n\
