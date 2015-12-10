@@ -3,6 +3,7 @@
 !> \author Patrick Ettenhuber
 
 module tensor_interface_module
+  use tensor_allocator_module
   use tensor_pdm_jobs_module
   use tensor_pdm_basic_module
   use tensor_basic_module
@@ -225,6 +226,7 @@ module tensor_interface_module
   public precondition_doubles_parallel       ! CC specific: preconditioning of doubles
 
   ! Atomic datatypes used in the tensor lib
+  public tensor_int                 ! standard integer defined in the tensor library
   public tensor_standard_int                 ! standard integer defined in the tensor library
   public tensor_long_int                     ! long integer
   public tensor_dp                           ! double precision

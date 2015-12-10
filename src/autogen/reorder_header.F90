@@ -18,6 +18,7 @@
   end interface array_reorder
 
 #ifdef VAR_OPENACC
+  public :: array_reorder_acc
   interface array_reorder_acc
 #ifdef VAR_REAL_SP
     module procedure array_reorder_3d_acc,array_reorder_4d_acc,&
