@@ -48,6 +48,7 @@ module tensor_pdm_operations_cc_module
   public :: get_rpa_energy_parallel
   public :: get_sosex_cont_parallel
   public :: lspdm_get_combined_SingleDouble_amplitudes
+  public :: get_starting_guess
   public :: lspdm_get_starting_guess
   public :: TiledDistributedTensor_extract_eos_occ
   public :: TiledDistributedTensor_extract_eos_virt

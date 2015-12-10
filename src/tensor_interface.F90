@@ -254,6 +254,9 @@ module tensor_interface_module
   public lspdm_free_global_buffer            ! free the global bg buffer
   public tensor_set_slave_c                  ! set the generic slave routine
 
+  !TODO: Modify lsdalton to remove this
+  public memory_deallocate_tensor_dense
+
   private
 
 

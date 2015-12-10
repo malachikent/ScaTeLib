@@ -70,6 +70,7 @@ module tensor_pdm_operations_advanced_module
   public :: tensor_init_tiled
   public :: get_distribution_info
   public :: cp_data2tiled_lowmem
+  public :: assoc_ptr_to_buf
   private
 
   !INTERFACES
