@@ -1,3 +1,16 @@
+if(CMAKE_Fortran_COMPILER_ID MATCHES Fujitsu)
+   add_definitions(-DVAR_FUJI)
+   set(CMAKE_Fortran_FLAGS_RELEASE "-O3 ")
+   set(CMAKE_Fortran_FLAGS_DEBUG "-O0 -g ")
+
+   if(ENABLE_64BIT_INTEGERS)
+      set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -CcdII8")
+   endif()
+    if(ENABLE_OMP) 
+      set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -KOMP")
+    endif()
+endif()
+
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${PROJECT_SOURCE_DIR}/cmake/custom/mpi ${PROJECT_SOURCE_DIR}/cmake/custom/fortran_standard)
 
 if(${CMAKE_SYSTEM_NAME} STREQUAL "Darwin")

@@ -7,6 +7,9 @@ module tensor_allocator_module
    use tensor_bg_buf_module
    use tensor_mpi_binding_module
    use tensor_tile_type_module
+#ifdef VAR_FUJI
+   use tensor_workarounds_module
+#endif
 
    !Routines for the allocation and deallocation within the tensor module
    public :: tensor_alloc_mem
@@ -387,7 +390,11 @@ module tensor_allocator_module
       include "mpi_alloc_input.inc"
 
 #ifdef VAR_MPI
+#ifdef VAR_FUJI
+      include "mpi_allocation_fuji.inc"
+#else
       include "mpi_allocation.inc"
+#endif
 #else
       if(present(stat)) stat=223
       call tensor_status_quit("ERROR(tensor_free_tensor_dp_basic_mpi): called without mpi",223)

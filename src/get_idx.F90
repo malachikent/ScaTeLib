@@ -278,7 +278,7 @@ module get_idx_mod
      integer :: sze(mode)
      integer, intent(in)  :: mode
      integer, intent(in)  :: tileidx,dims(mode),tdim(mode)
-     integer :: j,tidx_mode(mode),ntpm(mode)
+     integer :: tidx_mode(mode),ntpm(mode)
      !Get the number of tiles in each of the modes
      ntpm = get_ntpm(dims,tdim,mode)
      !get the indices of the tile in the modes

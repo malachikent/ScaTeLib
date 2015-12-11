@@ -61,6 +61,7 @@
 ! * DIL_DEBUG_ON: enable log files and collection of debugging information;
 ! * USE_MIC: enable Intel MIC accelerators (not yet implemented).
        module tensor_algebra_dil
+        use, intrinsic :: iso_c_binding
         use get_idx_mod
         use tensor_pdm_jobs_module
         use tensor_pdm_basic_module
@@ -73,7 +74,6 @@
 #undef DIL_DEBUG_ON
         use tensor_pdm_operations_simple_module
         use tensor_pdm_operations_advanced_module
-        use, intrinsic:: ISO_C_BINDING
 #ifdef VAR_OMP
 #ifdef USE_OMP_MOD
         use omp_lib
@@ -182,10 +182,14 @@
          integer(INTD), private:: rank                                    !tensor rank (number of dimensions)
          integer(INTD), private:: dims(1:MAX_TENSOR_RANK)                 !tensor dimension extents: dims(1:rank)
          integer(INTD), private:: base(1:MAX_TENSOR_RANK)                 !offsets specifying a subtensor (similar to cspec%bases)
+#ifdef VAR_PTR_RESHAPE
 #ifdef VAR_PGF90
          real(tensor_dp), pointer, contiguous:: elems(:)=>NULL()          !tensor elements (1:*)
 #else
          real(tensor_dp), pointer, contiguous, private:: elems(:)=>NULL() !tensor elements (1:*)
+#endif
+#else
+         real(tensor_dp), pointer:: elems(:)=>NULL()          !tensor elements (1:*)
 #endif
         end type tens_loc_t
  !Tensor argument:
@@ -205,10 +209,14 @@
          real(tensor_dp), private:: beta           !scaling factor for the destination tensor (always implicit)
          integer(INTD), private:: num_async        !number of asynchronous outstanding MPI uploads left after the contraction
          type(rank_win_t), private:: list_async(1:MAX_TILES_PER_PART) !asynchronous outstanding MPI uploads left after the contraction
+#ifdef VAR_PTR_RESHAPE
 #ifdef VAR_PGF90
          real(tensor_dp), pointer,          contiguous:: buffer(:)=>NULL() !work buffer
 #else
          real(tensor_dp), pointer, private, contiguous:: buffer(:)=>NULL() !work buffer
+#endif
+#else
+         real(tensor_dp), pointer :: buffer(:)=>NULL() !work buffer
 #endif
          integer(INTD), private:: alloc_type=DIL_ALLOC_NOT !allocation type for the work buffer
         end type dil_tens_contr_t
@@ -242,10 +250,14 @@
  !Argument buffer:
         type, private:: arg_buf_t
          integer(INTL), private:: buf_vol=0_INTL                   !buffer volume (number of elements)
+#ifdef VAR_PTR_RESHAPE
 #ifdef VAR_PGF90
          real(tensor_dp), pointer, contiguous:: buf_ptr(:)=>NULL() !buffer pointer
 #else
          real(tensor_dp), pointer, contiguous, private:: buf_ptr(:)=>NULL() !buffer pointer
+#endif
+#else
+         real(tensor_dp), pointer :: buf_ptr(:)=>NULL() !buffer pointer
 #endif
         end type arg_buf_t
  !Device buffers:
@@ -256,7 +268,11 @@
 !DATA:
  !Global data:
         integer(INTL), public:: dil_buf_size=268435456               !default tensor contraction buffer volume
+#ifdef VAR_PTR_RESHAPE
         real(tensor_dp), pointer, contiguous, public:: dil_buffer(:) !tensor contraction buffer
+#else
+        real(tensor_dp), pointer, public:: dil_buffer(:) !tensor contraction buffer
+#endif
 
 !INTERFACES:
  !CPU pointer memory allocation:
@@ -728,7 +744,11 @@
         type(dil_tens_contr_t), intent(inout):: tcontr                          !inout: full tensor contraction specification
         integer(INTL), intent(in):: mem_lim                                     !in: size of the buffer in bytes
         integer(INTD), intent(inout):: ierr                                     !out: error code (0:success)
+#ifdef VAR_PTR_RESHAPE
         real(tensor_dp), intent(in), target, contiguous, optional:: ext_buf(1:) !in: external buffer space
+#else
+        real(tensor_dp), intent(in), target, optional:: ext_buf(1:) !in: external buffer space
+#endif
         integer(INTD), intent(in), optional:: alloc_type                        !in: allocation type
         integer(INTL):: nelems,sreal
         real(tensor_dp):: val
@@ -777,7 +797,7 @@
         integer(INTD), intent(in), optional:: rbase(1:*) !in: subtensor base offsets for the right tensor argument
         real(tensor_dp), intent(in), optional:: alpha    !in: alpha prefactor
         logical, intent(in), optional:: dest_zero        !in: destination zero flag
-        integer(INTD):: i,j,k,l,m,n,nd,nl,nr
+        integer(INTD):: j,k,l,nd,nl,nr
         integer(INTD):: dprm(1:MAX_TENSOR_RANK),lprm(1:MAX_TENSOR_RANK),rprm(1:MAX_TENSOR_RANK)
         integer(INTD):: ddim(1:MAX_TENSOR_RANK),ldim(1:MAX_TENSOR_RANK),rdim(1:MAX_TENSOR_RANK)
         integer(INTD):: dbas(1:MAX_TENSOR_RANK),lbas(1:MAX_TENSOR_RANK),rbas(1:MAX_TENSOR_RANK)
@@ -1370,7 +1390,11 @@
         subroutine cpu_ptr_alloc_r(arr,nelems,ierr,base,attr) !SERIAL
 !This subroutine allocates memory for a 1d pointer array (default real).
         implicit none
+#ifdef VAR_PTR_RESHAPE
         real(tensor_dp), pointer, contiguous, intent(inout):: arr(:) !out: 1d array
+#else
+        real(tensor_dp), pointer, intent(inout):: arr(:) !out: 1d array
+#endif
         integer(INTL), intent(in):: nelems                           !in: number of elements to allocate
         integer(INTD), intent(inout):: ierr                          !out: error code (0:success)
         integer(INTL), intent(in), optional:: base                   !in: index numeration start offset (default is 1)
@@ -1379,10 +1403,18 @@
         integer(INTD):: flags
         integer(C_SIZE_T):: csize
         type(C_PTR):: caddr
+#ifdef VAR_PTR_RESHAPE
         real(tensor_dp), pointer, contiguous:: fptr(:)
+#else
+        real(tensor_dp), pointer :: fptr(:)
+#endif
         real(tensor_dp):: val
         integer(MPI_ADDRESS_KIND):: mpi_size
         integer(tensor_mpi_kind):: mpi_err
+#ifdef VAR_FUJI
+        integer(kind=MPI_ADDRESS_KIND):: caddr_int
+        integer(kind=C_INTPTR_T)      :: caddr_cint
+#endif
 
         ierr=0
         if(nelems.gt.0_INTL) then
@@ -1413,7 +1445,13 @@
           val=0E0_tensor_dp
           if(nelems*sizeof(val).le.huge(mpi_size)) then
            mpi_size=int(nelems*sizeof(val),MPI_ADDRESS_KIND); caddr=C_NULL_PTR
+#ifdef VAR_FUJI
+           call MPI_ALLOC_MEM(mpi_size,MPI_INFO_NULL,caddr_int,mpi_err)
+           caddr_cint = caddr_int
+           call int_to_cptr(caddr_cint,caddr)
+#else
            call MPI_ALLOC_MEM(mpi_size,MPI_INFO_NULL,caddr,mpi_err)
+#endif
            if(mpi_err.eq.0) then
             call c_f_pointer(caddr,fptr,[nelems]); arr(bs:)=>fptr; nullify(fptr)
            else
@@ -1439,7 +1477,11 @@
         subroutine cpu_ptr_free_r(arr,ierr,attr) !SERIAL
 !This subroutine deallocates memory assigned to a 1d pointer array (default real).
         implicit none
+#ifdef VAR_PTR_RESHAPE
         real(tensor_dp), pointer, contiguous, intent(inout):: arr(:) !inout: 1d array
+#else
+        real(tensor_dp), pointer, intent(inout):: arr(:) !inout: 1d array
+#endif
         integer(INTD), intent(inout):: ierr                          !out: error code (0:success)
         integer(INTD), intent(in), optional:: attr                   !in: attributes (pinned, etc.)
         type(C_PTR):: caddr
@@ -1544,7 +1586,11 @@
         integer(INTD), parameter:: max_in_mem=1024
         integer(INTD):: i,j,k,l,m,n,k1,k2,k3,k4,kf
         integer(INTD), target:: prms(1:max_in_mem)
+#ifdef VAR_PTR_RESHAPE
         integer(INTD), pointer, contiguous:: prm(:)
+#else
+        integer(INTD), pointer :: prm(:)
+#endif
 
         if(ni.gt.1) then
          if(ni.le.max_in_mem) then; prm=>prms; else; allocate(prm(1:ni)); endif
@@ -1597,7 +1643,11 @@
         integer(INTL), parameter:: max_in_mem=1024
         integer(INTL):: i,j,k,l,m,n,k1,k2,k3,k4,kf
         integer(INTL), target:: prms(1:max_in_mem)
+#ifdef VAR_PTR_RESHAPE
         integer(INTL), pointer, contiguous:: prm(:)
+#else
+        integer(INTL), pointer :: prm(:)
+#endif
 
         if(ni.gt.1) then
          if(ni.le.max_in_mem) then; prm=>prms; else; allocate(prm(1:ni)); endif
@@ -1716,8 +1766,13 @@
         integer(INTD) isp(0:index_base-1),ibp(0:index_base-1),m1,m2,np,kp,index_split,index_part
         integer(INTD), allocatable, target:: ivb(:,:),ifv(:)
         integer(INTD), allocatable, target:: vb(:)
+#ifdef VAR_PTR_RESHAPE
         integer(INTD), pointer, contiguous:: iv1(:,:),iv2(:,:)
         integer(INTD), pointer, contiguous:: v1(:),v2(:)
+#else
+        integer(INTD), pointer:: iv1(:,:),iv2(:,:)
+        integer(INTD), pointer:: v1(:),v2(:)
+#endif
         logical final_copy
 
         index_part(i,j)=mod(i/(index_base**(j-1)),index_base)
@@ -3183,8 +3238,13 @@
         real(tensor_dp), intent(inout):: bufo(1:*)           !out: local buffer that will contain the dense tensor slice
         integer(INTD), intent(inout):: ierr                  !out: error code (0:success)
         logical, intent(in), optional:: locked               !in: if .TRUE., MPI windows are assumed already locked
+#ifdef VAR_PTR_RESHAPE
         real(tensor_dp), intent(in), target, contiguous, optional:: bufe(1:) !in: external temporary buffer of a single-tile size
         real(tensor_dp), pointer, contiguous:: bufi(:)       !single-tile buffer
+#else
+        real(tensor_dp), intent(in), target, optional:: bufe(:) !in: external temporary buffer of a single-tile size
+        real(tensor_dp), pointer :: bufi(:)       !single-tile buffer
+#endif
         integer(INTD):: i,k,n,tile_host,signa(1:MAX_TENSOR_RANK),tile_dims(1:MAX_TENSOR_RANK)
         integer(INTL):: tile_vol
         integer:: tile_num,tile_win,dpos,didx
@@ -4107,7 +4167,11 @@
         real(tensor_dp), intent(in):: alpha                       !in: tensor contraction prefactor (GEMM alpha)
         real(tensor_dp), intent(in):: beta                        !in: GEMM beta
         integer(INTL), intent(in):: mem_lim                       !in: local memory limit (bytes): buffer space
+#ifdef VAR_PTR_RESHAPE
         real(tensor_dp), intent(inout), target, contiguous:: hbuf(1:) !inout: existing external buffer (to avoid mem allocations)
+#else
+        real(tensor_dp), intent(inout), target :: hbuf(1:) !inout: existing external buffer (to avoid mem allocations)
+#endif
         integer(INTD), intent(inout):: ierr                       !out: error code (0:success)
         logical, intent(in), optional:: locked                    !in: if .true., MPI wins for tens-args are assumed locked
         integer(INTD), intent(out), optional:: nasync             !out: number of outstanding async MPI uploads
@@ -5529,7 +5593,11 @@
         integer(INTL), intent(in), optional:: print_first !in: print only the first <print_first> elements
         logical, intent(in), optional:: sort              !in: if .true., the array will be printed in a sorted order
         logical, intent(in), optional:: by_modulus        !in: if .true., the array will be sorted by modulus
+#ifdef VAR_PTR_RESHAPE
         real(tensor_dp), pointer, contiguous:: sar(:)
+#else
+        real(tensor_dp), pointer :: sar(:)
+#endif
         integer(INTL):: i,arr_size,pfe
         integer(INTD):: fh,errc
         logical:: alloc
@@ -5940,10 +6008,14 @@
         integer(INTD), allocatable:: tkey(:,:),tnum(:)
         integer(tensor_mpi_kind):: errc
         type(subtens_t):: subt
-        real(tensor_dp), pointer, contiguous:: slice(:),tile(:)
+#ifdef VAR_PTR_RESHAPE
+        real(tensor_dp), pointer, contiguous:: slice(:),tle(:)
+#else
+        real(tensor_dp), pointer :: slice(:),tle(:)
+#endif
         real(tensor_dp):: dsgn,asgn
 
-        ierr=0; nullify(slice); nullify(tile)
+        ierr=0; nullify(slice); nullify(tle)
         impir=my_mpi_rank(tensor_work_comm)
 !        if(DIL_DEBUG) write(CONS_OUT,'("#DEBUG(DIL::dil_distr_tens_insert_sym2): Entered process ",i7,":")') impir !debug
         if(stens%mode.lt.1.or.dtens%mode.ne.stens%mode+1) then; call proc_clean(1_INTD); return; endif
@@ -5995,7 +6067,7 @@
         enddo
         call cpu_ptr_alloc(slice,max_slice_vol,ierr)
         if(ierr.ne.0) then; call proc_clean(9_INTD); return; endif
-        call cpu_ptr_alloc(tile,int(stens%tsize,INTL),ierr)
+        call cpu_ptr_alloc(tle,int(stens%tsize,INTL),ierr)
         if(ierr.ne.0) then; call proc_clean(10_INTD); return; endif
 !        if(DIL_DEBUG) write(CONS_OUT,'("#DEBUG(DIL::dil_distr_tens_insert_sym2)[",i4,"]: max_slice/tile_size = ",i11,1x,i11)')&
 !         &impir,max_slice_vol,stens%tsize !debug
@@ -6026,9 +6098,9 @@
 !          endif !debug end
   !Fetch/prepare the slice:
           if(present(locked)) then
-           call dil_tens_fetch(stens,subt,slice,ierr,locked,bufe=tile); if(ierr.ne.0) exit tloop
+           call dil_tens_fetch(stens,subt,slice,ierr,locked,bufe=tle); if(ierr.ne.0) exit tloop
           else
-           call dil_tens_fetch(stens,subt,slice,ierr,bufe=tile); if(ierr.ne.0) exit tloop
+           call dil_tens_fetch(stens,subt,slice,ierr,bufe=tle); if(ierr.ne.0) exit tloop
           endif
          elseif(m.lt.0) then !invalid order of external multi-indices (not sorted)
           ierr=1; exit tloop
@@ -6102,7 +6174,7 @@
          integer(INTD), intent(in):: jerr !error code
          integer(INTD):: je
          ierr=jerr
-         if(associated(tile)) call cpu_ptr_free(tile,je)
+         if(associated(tle)) call cpu_ptr_free(tle,je)
          if(associated(slice)) call cpu_ptr_free(slice,je)
          if(allocated(tnum)) deallocate(tnum)
          if(allocated(tkey)) deallocate(tkey)
@@ -6125,11 +6197,15 @@
         integer(INTD), allocatable:: tkey(:,:),tnum(:)
         integer:: mlndx(MAX_TENSOR_RANK)
         integer(tensor_mpi_kind):: errc
-        real(tensor_dp), pointer, contiguous:: slice(:),tile(:)
+#ifdef VAR_PTR_RESHAPE
+        real(tensor_dp), pointer, contiguous:: slice(:),tle(:)
+#else
+        real(tensor_dp), pointer :: slice(:),tle(:)
+#endif
         type(subtens_t):: subt
         logical:: invrs
 
-        ierr=0; nullify(slice); nullify(tile) !work buffers
+        ierr=0; nullify(slice); nullify(tle) !work buffers
         impir=my_mpi_rank(tensor_work_comm)
 !        if(DIL_DEBUG) write(CONS_OUT,'("#DEBUG(DIL::dil_update_abij_with_abc): Entered process ",i7,":")') impir !debug
         if(dtens%mode.ne.4.or.stens%mode.ne.3) then; call proc_clean(1_INTD); return; endif
@@ -6165,7 +6241,7 @@
 !Allocate temporary buffers:
         max_slice_vol=stens%tdim(1)*stens%tdim(2)*stens%dims(3) !the 3rd slice dimension is full [i<=j]
         call cpu_ptr_alloc(slice,max_slice_vol,ierr); if(ierr.ne.0) then; call proc_clean(7_INTD); return; endif
-        call cpu_ptr_alloc(tile,int(stens%tsize,INTL),ierr); if(ierr.ne.0) then; call proc_clean(8_INTD); return; endif
+        call cpu_ptr_alloc(tle,int(stens%tsize,INTL),ierr); if(ierr.ne.0) then; call proc_clean(8_INTD); return; endif
 !        if(DIL_DEBUG) write(CONS_OUT,'("#DEBUG(DIL::dil_update_abij_with_abc)[",i4,"]: max_slice/tile_size = ",i11,1x,i11)')&
 !         &impir,max_slice_vol,stens%tsize !debug
 !Process local tiles:
@@ -6193,9 +6269,9 @@
 !          endif !debug end
   !Fetch/prepare the slice:
           if(present(locked)) then
-           call dil_tens_fetch(stens,subt,slice,ierr,locked,bufe=tile); if(ierr.ne.0) exit tloop
+           call dil_tens_fetch(stens,subt,slice,ierr,locked,bufe=tle); if(ierr.ne.0) exit tloop
           else
-           call dil_tens_fetch(stens,subt,slice,ierr,bufe=tile); if(ierr.ne.0) exit tloop
+           call dil_tens_fetch(stens,subt,slice,ierr,bufe=tle); if(ierr.ne.0) exit tloop
           endif
          elseif(m.lt.0) then !invalid order of (a,b) pairs (not sorted)
           ierr=1; exit tloop
@@ -6264,7 +6340,7 @@
          integer(INTD), intent(in):: jerr !error code
          integer(INTD):: je
          ierr=jerr
-         if(associated(tile)) call cpu_ptr_free(tile,je)
+         if(associated(tle)) call cpu_ptr_free(tle,je)
          if(associated(slice)) call cpu_ptr_free(slice,je)
          if(allocated(tnum)) deallocate(tnum)
          if(allocated(tkey)) deallocate(tkey)

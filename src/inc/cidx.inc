@@ -1,4 +1,4 @@
-integer :: a,b,i,j,cdim,cd(modes-2)
+integer :: a,i,j,cdim,cd(modes-2)
 select case(modes)
 case(2)
   a=inds(1)+(inds(2)-1)*dims(1)
