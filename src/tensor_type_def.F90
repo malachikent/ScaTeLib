@@ -316,11 +316,18 @@ module tensor_type_def_module
   public :: tensor_get_ntpm
   public :: tensor_get_dims_idx
   public :: tensor_get_tdim_idx
+  public :: tensor_get_ntpm_idx
   public :: tensor_assoc
   public :: tensor_deassoc
+  public :: tensor_get_address
+  public :: tensor_is_TiledDistributed
+  public :: tensor_is_TiledReplicated
+  public :: tensor_is_Dense
+  public :: tensor_is_DenseReplicated
   public :: tensor_switch_access
   public :: tensor_local_tile_gt
   public :: tensor_local_tile_dims
+  public :: tensor_local_tile_dims_idx
   public :: tensor_free_aux
   public :: assoc_ptr_arr
   public :: deassoc_ptr_arr
