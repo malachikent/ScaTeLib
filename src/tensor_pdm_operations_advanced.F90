@@ -334,7 +334,9 @@ module tensor_pdm_operations_advanced_module
      endif
 
      if( alloc_in_dummy )then
+#ifdef USE_REQUEST_MPI3_ROUTINES
         call tensor_alloc_mem(req,nbuffs)
+#endif
         call tensor_lock_wins(y,'s',all_nodes=.true.)
      endif
 
@@ -366,14 +368,14 @@ module tensor_pdm_operations_advanced_module
 #ifdef TENSORS_IN_LSDALTON
         call time_start_phase( PHASE_COMM )
 #endif
-        if(alloc_in_dummy )then
-
-           call tensor_get_tile(y,ymidx,buffer(ibuf_idx:fbuf_idx),ynels,req=req(ibuf+1))
-
-        else
+#ifdef USE_REQUEST_MPI3_ROUTINES
+        call tensor_get_tile(y,ymidx,buffer(ibuf_idx:fbuf_idx),ynels,req=req(ibuf+1))
+#else
+        if(.not.alloc_in_dummy )then
            call tensor_lock_win(y,cmidy,'s')
-           call tensor_get_tile(y,ymidx,buffer(ibuf_idx:fbuf_idx),ynels)
         endif
+        call tensor_get_tile(y,ymidx,buffer(ibuf_idx:fbuf_idx),ynels,flush_it=.false.)
+#endif
 #ifdef TENSORS_IN_LSDALTON
         call time_start_phase( PHASE_WORK )
 #endif
@@ -413,16 +415,14 @@ module tensor_pdm_operations_advanced_module
            call time_start_phase( PHASE_COMM )
 #endif
 
-           if(alloc_in_dummy )then
-
-              call tensor_get_tile(y,ymidx,buffer(ibuf_idx:fbuf_idx),ynels,req=req(ibuf+1))
-
-           else
-
-              call tensor_lock_win(y,cmidy,'s')
-              call tensor_get_tile(y,ymidx,buffer(ibuf_idx:fbuf_idx),ynels)
-
-           endif
+#ifdef USE_REQUEST_MPI3_ROUTINES
+        call tensor_get_tile(y,ymidx,buffer(ibuf_idx:fbuf_idx),ynels,req=req(ibuf+1))
+#else
+        if(.not.alloc_in_dummy )then
+           call tensor_lock_win(y,cmidy,'s')
+        endif
+        call tensor_get_tile(y,ymidx,buffer(ibuf_idx:fbuf_idx),ynels,flush_it=.false.)
+#endif
 
 #ifdef TENSORS_IN_LSDALTON
            call time_start_phase( PHASE_WORK )
@@ -453,11 +453,15 @@ module tensor_pdm_operations_advanced_module
 #ifdef TENSORS_IN_LSDALTON
         call time_start_phase( PHASE_COMM )
 #endif
+#ifdef USE_REQUEST_MPI3_ROUTINES
+        call tensor_mpi_wait(req(ibuf+1))
+#else
         if(alloc_in_dummy )then
-           call tensor_mpi_wait(req(ibuf+1))
+           call tensor_flush_win(y,gtidx=cmidy,local=.true.,only_owner=.true.)
         else
            call tensor_unlock_win(y,cmidy)
         endif
+#endif
 #ifdef TENSORS_IN_LSDALTON
         call time_start_phase( PHASE_WORK )
 #endif
@@ -466,7 +470,9 @@ module tensor_pdm_operations_advanced_module
      enddo
 
      if( alloc_in_dummy )then
+#ifdef USE_REQUEST_MPI3_ROUTINES
         call tensor_free_mem(req)
+#endif
         call tensor_unlock_wins(y,all_nodes=.true.)
      endif
 
@@ -578,7 +584,9 @@ module tensor_pdm_operations_advanced_module
      endif
 
      if( alloc_in_dummy )then
+#ifdef USE_REQUEST_MPI3_ROUTINES
         call tensor_alloc_mem(req,nbuffs)
+#endif
         call tensor_lock_wins(y,'s',all_nodes=.true.)
      endif
 
@@ -609,14 +617,14 @@ module tensor_pdm_operations_advanced_module
 #ifdef tensors_in_lsdalton
         call time_start_phase( phase_comm )
 #endif
-        if(alloc_in_dummy )then
-
-           call tensor_get_tile(y,ymidx,buffer(ibuf_idx:),ynels,req=req(ibuf+1))
-
-        else
+#ifdef USE_REQUEST_MPI3_ROUTINES
+        call tensor_get_tile(y,ymidx,buffer(ibuf_idx:),ynels,req=req(ibuf+1))
+#else
+        if(.not.alloc_in_dummy )then
            call tensor_lock_win(y,cmidy,'s')
-           call tensor_get_tile(y,ymidx,buffer(ibuf_idx:),ynels)
         endif
+        call tensor_get_tile(y,ymidx,buffer(ibuf_idx:),ynels,flush_it=.false.)
+#endif
 #ifdef tensors_in_lsdalton
         call time_start_phase( phase_work )
 #endif
@@ -650,22 +658,18 @@ module tensor_pdm_operations_advanced_module
 
            cmidy = get_cidx(ymidx,y%ntpm,y%mode)
 
-#ifdef tensors_in_lsdalton
+#ifdef TENSORS_IN_LSDALTON
            call time_start_phase( phase_comm )
 #endif
-
-           if(alloc_in_dummy )then
-
-              call tensor_get_tile(y,ymidx,buffer(ibuf_idx:),ynels,req=req(ibuf+1))
-
-           else
-
-              call tensor_lock_win(y,cmidy,'s')
-              call tensor_get_tile(y,ymidx,buffer(ibuf_idx:),ynels)
-
-           endif
-
-#ifdef tensors_in_lsdalton
+#ifdef USE_REQUEST_MPI3_ROUTINES
+        call tensor_get_tile(y,ymidx,buffer(ibuf_idx:),ynels,req=req(ibuf+1))
+#else
+        if(.not.alloc_in_dummy )then
+           call tensor_lock_win(y,cmidy,'s')
+        endif
+        call tensor_get_tile(y,ymidx,buffer(ibuf_idx:),ynels,flush_it=.false.)
+#endif
+#ifdef TENSORS_IN_LSDALTON
            call time_start_phase( phase_work )
 #endif
         endif
@@ -693,11 +697,15 @@ module tensor_pdm_operations_advanced_module
 #ifdef tensors_in_lsdalton
         call time_start_phase( phase_comm )
 #endif
+#ifdef USE_REQUEST_MPI3_ROUTINES
+        call tensor_mpi_wait(req(ibuf+1))
+#else
         if(alloc_in_dummy )then
-           call tensor_mpi_wait(req(ibuf+1))
+           call tensor_flush_win(y,gtidx=cmidy,local=.true.,only_owner=.true.)
         else
            call tensor_unlock_win(y,cmidy)
         endif
+#endif
 #ifdef tensors_in_lsdalton
         call time_start_phase( phase_work )
 #endif
@@ -732,7 +740,9 @@ module tensor_pdm_operations_advanced_module
      enddo
 
      if( alloc_in_dummy )then
+#ifdef USE_REQUEST_MPI3_ROUTINES
         call tensor_free_mem(req)
+#endif
         call tensor_unlock_wins(y,all_nodes=.true.)
      endif
 
@@ -895,7 +905,9 @@ module tensor_pdm_operations_advanced_module
      !allocate buffer for the tiles
      call tensor_alloc_mem(buffer,to_ar%tsize,nbuffs)
      if( alloc_in_dummy )then
+#ifdef USE_REQUEST_MPI3_ROUTINES
         call tensor_alloc_mem(req,nbuffs)
+#endif
         call tensor_lock_wins(from,'s',all_nodes=.true.)
      endif
 
@@ -921,14 +933,14 @@ module tensor_pdm_operations_advanced_module
 
         cmidy = get_cidx(ymidx,from%ntpm,from%mode)
 
-        if( alloc_in_dummy )then
-
-           call tensor_get_tile(from,ymidx,buffer(:,ibuf),ynels,req=req(ibuf))
-
-        else
+#ifdef USE_REQUEST_MPI3_ROUTINES
+        call tensor_get_tile(from,ymidx,buffer(:,ibuf),ynels,req=req(ibuf))
+#else
+        if( .not.alloc_in_dummy )then
            call tensor_lock_win(from,cmidy,'s')
-           call tensor_get_tile(from,ymidx,buffer(:,ibuf),ynels)
         endif
+        call tensor_get_tile(from,ymidx,buffer(:,ibuf),ynels,flush_it=.false.)
+#endif
      enddo
 
      !lsoop over local tiles of array to_ar
@@ -958,14 +970,14 @@ module tensor_pdm_operations_advanced_module
 
            cmidy = get_cidx(ymidx,from%ntpm,from%mode)
 
-           if( alloc_in_dummy )then
-
-              call tensor_get_tile(from,ymidx,buffer(:,ibuf),ynels,req=req(ibuf))
-
-           else
+#ifdef USE_REQUEST_MPI3_ROUTINES
+           call tensor_get_tile(from,ymidx,buffer(:,ibuf),ynels,req=req(ibuf))
+#else
+           if( .not.alloc_in_dummy )then
               call tensor_lock_win(from,cmidy,'s')
-              call tensor_get_tile(from,ymidx,buffer(:,ibuf),ynels)
            endif
+           call tensor_get_tile(from,ymidx,buffer(:,ibuf),ynels,flush_it=.false.)
+#endif
         endif
 
         call get_midx(to_ar%ti(lt)%gt,xmidx,to_ar%ntpm,to_ar%mode)
@@ -987,30 +999,30 @@ module tensor_pdm_operations_advanced_module
 
         cmidy = get_cidx(ymidx,from%ntpm,from%mode)
 
+#ifdef USE_REQUEST_MPI3_ROUTINES
+        call tensor_mpi_wait(req(ibuf))
+#else
         if( alloc_in_dummy )then
-           call tensor_mpi_wait(req(ibuf))
+           call tensor_flush_win(from,gtidx=cmidy,local=.true.,only_owner=.true.)
         else
            call tensor_unlock_win(from,cmidy)
         endif
+#endif
 
         select case(to_ar%mode)
         case(1)
            call dcopy(to_ar%ti(lt)%e,buffer(:,ibuf),1,to_ar%ti(lt)%t,1)
-        case(2)
-           call array_reorder_2d(prey,buffer(:,ibuf),ytdim(1),ytdim(2),order,prex,to_ar%ti(lt)%t)
-        case(3)
-           call array_reorder_3d(prey,buffer(:,ibuf),ytdim(1),ytdim(2),ytdim(3),order,prex,to_ar%ti(lt)%t)
-        case(4)
-           call array_reorder_4d(prey,buffer(:,ibuf),ytdim(1),ytdim(2),ytdim(3),ytdim(4),order,prex,to_ar%ti(lt)%t)
         case default
-           call tensor_status_quit("ERROR(tensor_cp_tiled): mode>4 not yet implemented",-1)
+           call array_reorder(prey,buffer(:,ibuf),ytdim,order,prex,to_ar%ti(lt)%t)
         end select
      enddo
 
      call tensor_free_mem(buffer)
 
      if( alloc_in_dummy )then
+#ifdef USE_REQUEST_MPI3_ROUTINES
         call tensor_free_mem(req)
+#endif
         call tensor_unlock_wins(from,all_nodes=.true.)
      endif
 
@@ -2115,7 +2127,7 @@ module tensor_pdm_operations_advanced_module
      integer               :: i,ltidx,o(arr%mode)
      integer               :: fullfortdim(arr%mode)
      real(tensor_dp), pointer  :: tmp(:)
-     integer               :: tmps, elms_sent,last_flush_i,j
+     integer               :: tmps, j
      logical               :: internal_alloc,lock_outside,ls
      integer               :: maxintmp,b,e,minstart,bidx
      integer(kind=tensor_mpi_kind),pointer   :: req(:)
@@ -2199,12 +2211,12 @@ module tensor_pdm_operations_advanced_module
 
      maxintmp = tmps / arr%tsize
 
+#ifdef USE_REQUEST_MPI3_ROUTINES
      call tensor_alloc_mem(req,maxintmp)
+#endif
 
      lock_was_not_set = .not.arr%lock_set(1)
-     if( alloc_in_dummy .and. lock_was_not_set)call tensor_lock_wins(arr,'s', all_nodes = .true. )
-     elms_sent    = 0
-     last_flush_i = 0
+     if( lock_was_not_set ) call tensor_lock_wins(arr,'s', all_nodes = .true. )
 
      do i=1,arr%ntiles
 
@@ -2212,14 +2224,16 @@ module tensor_pdm_operations_advanced_module
         bidx = mod(i-1,maxintmp)+1
 
         if( i>maxintmp )then
+           call get_tile_dim(nelintile,arr,i-maxintmp)
+#ifdef USE_REQUEST_MPI3_ROUTINES
+           call tensor_mpi_wait(req(bidx))
+#else
            if(alloc_in_dummy)then
-              call get_tile_dim(nelintile,arr,i-maxintmp)
-
-              call tensor_mpi_wait(req(bidx))
-
+              call tensor_flush_win(arr,gtidx=i-maxintmp,local=.true.,only_owner=.true.)
            else
               if(arr%lock_set(i-maxintmp)) call tensor_unlock_win(arr,i-maxintmp)
            endif
+#endif
         endif
 
         call get_tile_dim(nelintile,arr,i)
@@ -2228,23 +2242,25 @@ module tensor_pdm_operations_advanced_module
         b = 1 +( bidx - 1 ) * arr%tsize
         e = b + nelintile - 1
 
-        if( alloc_in_dummy )then
+#ifdef USE_REQUEST_MPI3_ROUTINES
+        ls = arr%lock_set(1)
+#else
+        if(alloc_in_dummy)then
            ls = arr%lock_set(1)
         else
            ls = arr%lock_set(i)
         endif
+#endif
 
         call tile_from_fort(pre1,fort,fullfortdim,mode,0.0E0_tensor_dp,tmp(b:e),i,tdim,o)
 
         iti = i
 
-        if( alloc_in_dummy )then
-           call put_acc(arr,iti,tmp(b:e),nelintile,req=req(bidx))
-        else
-           call put_acc(arr,iti,tmp(b:e),nelintile)
-        endif
-
-        elms_sent = elms_sent + nelintile
+#ifdef USE_REQUEST_MPI3_ROUTINES
+        call put_acc(arr,iti,tmp(b:e),nelintile,req=req(bidx))
+#else
+        call put_acc(arr,iti,tmp(b:e),nelintile)
+#endif
 
      enddo
 
@@ -2254,27 +2270,38 @@ module tensor_pdm_operations_advanced_module
         minstart = 1
      endif
 
+#ifdef USE_REQUEST_MPI3_ROUTINES
+     do i=minstart, arr%ntiles
+        call get_tile_dim(nelintile,arr,i)
+        bidx = mod(i-1,maxintmp)+1
+        call tensor_mpi_wait(req(bidx))
+     enddo
+     if(arr%lock_set(1).and.lock_was_not_set)then
+        call tensor_unlock_wins(arr, all_nodes = .true.)
+     endif
+#else
      if( alloc_in_dummy )then
-        do i=minstart, arr%ntiles
-           call get_tile_dim(nelintile,arr,i)
-           bidx = mod(i-1,maxintmp)+1
-           call tensor_mpi_wait(req(bidx))
-        enddo
-        if(arr%lock_set(1).and.lock_was_not_set)call tensor_unlock_wins(arr, all_nodes = .true.)
+        if(arr%lock_set(1).and.lock_was_not_set)then
+           call tensor_unlock_wins(arr, all_nodes = .true.)
+        endif
      else
         do i=minstart, arr%ntiles
            if(arr%lock_set(i))call tensor_unlock_win(arr,i)
         enddo
      endif
+#endif
 
      if(internal_alloc)then
-        if(.not.lock_was_not_set.and.alloc_in_dummy)call tensor_mpi_win_flush(arr%wi(1), local = .true.)
+        if( .not.lock_was_not_set .and. alloc_in_dummy )call tensor_mpi_win_flush(arr%wi(1), local = .true.)
         call tensor_free_mem(tmp)
      else
         tmp  => null()
      endif
 
+#ifdef USE_REQUEST_MPI3_ROUTINES
      call tensor_free_mem(req)
+#endif
+
 #else
      call tensor_status_quit("ERROR(tensor_scatter):this routine is FORTRAN 2003 only",-1)
 #endif
@@ -2303,7 +2330,10 @@ module tensor_pdm_operations_advanced_module
      integer               :: maxintmp,b,e,minstart
 #ifdef VAR_MPI
      integer(kind=tensor_mpi_kind),pointer :: req(:)
+     integer(kind=tensor_mpi_kind) :: me
      real(tensor_dp)   :: nrm
+ 
+     call tensor_get_rank(me)
 
      tdim = arr%tdim
      mode = arr%mode
@@ -2363,8 +2393,6 @@ module tensor_pdm_operations_advanced_module
         if( arr%dims(i) /= arr%tdim(i) .and. arr%tdim(i) /= 1 .and. ff) consecutive = .false.
      enddo
 
-     elms_sent    = 0
-     last_flush_i = 0
 
      lock_was_not_set = .not.arr%lock_set(1)
      if( lock_was_not_set .or. .not. alloc_in_dummy )call tensor_lock_wins(arr,'s', all_nodes = alloc_in_dummy,check =.true. )
@@ -2402,8 +2430,9 @@ module tensor_pdm_operations_advanced_module
 
         maxintmp = tmps / arr%tsize
 
+#ifdef USE_REQUEST_MPI3_ROUTINES
         call tensor_alloc_mem(req,maxintmp)
-
+#endif
         do i=1,arr%ntiles
 
            !set the buffer index
@@ -2416,17 +2445,20 @@ module tensor_pdm_operations_advanced_module
            !b = 1 + mod(i - 1, maxintmp) * arr%tsize
            e = b + arr%tsize - 1
 
-
            if(i>maxintmp)then
 
               call get_tile_dim(nelintile,arr,i-maxintmp)
 
+#ifdef USE_REQUEST_MPI3_ROUTINES
+              call tensor_mpi_wait(req(bidx))
+#else
               if( alloc_in_dummy ) then
-                 call tensor_mpi_wait(req(bidx))
+                 call tensor_flush_win(arr,gtidx=i-maxintmp)
               else
                  if(.not.arr%lock_set(i-maxintmp)) call tensor_status_quit("ERROR(tensor_gather): lock has to be set here 1!",-1)
                  call tensor_unlock_win(arr,i-maxintmp)
               endif
+#endif
               !call pn(tmp(b:e),nelintile,norm=nrm)
               !write(*,'("have tile",I9," :",g9.3)')i-maxintmp,nrm
               call tile_in_fort(pre1,tmp(b:e),i-maxintmp,tdim,pre2,fort,fullfortdim,mode,o)
@@ -2434,13 +2466,12 @@ module tensor_pdm_operations_advanced_module
 
            call get_tile_dim(nelintile,arr,i)
 
-           if( alloc_in_dummy) then
-              call tensor_get_tile(arr,int(i,kind=tensor_standard_int),tmp(b:e),nelintile,req = req(bidx))
-           else
-              call tensor_get_tile(arr,int(i,kind=tensor_standard_int),tmp(b:e),nelintile)
-           endif
+#ifdef USE_REQUEST_MPI3_ROUTINES
+           call tensor_get_tile(arr,int(i,kind=tensor_standard_int),tmp(b:e),nelintile,req = req(bidx))
+#else
+           call tensor_get_tile(arr,int(i,kind=tensor_standard_int),tmp(b:e),nelintile)
+#endif
 
-           elms_sent = elms_sent + nelintile
 
         enddo
 
@@ -2455,24 +2486,27 @@ module tensor_pdm_operations_advanced_module
 
            call get_tile_dim(nelintile,arr,i)
 
+#ifdef USE_REQUEST_MPI3_ROUTINES
+           call tensor_mpi_wait(req(bidx))
+#else
            if( alloc_in_dummy )then
-              call tensor_mpi_wait(req(bidx))
+              call tensor_flush_win(arr,gtidx=i)
            else
               if(.not.arr%lock_set(i)) call tensor_status_quit("ERROR(tensor_gather): lock has to be set here 2!",-1)
               call tensor_unlock_win(arr,i)
            endif
-
+#endif
            !call pn(tmp(b:e),nelintile,norm=nrm)
            call tile_in_fort(pre1,tmp(b:e),i,tdim,pre2,fort,fullfortdim,mode,o)
-
         enddo
-
         if(internal_alloc)then
            call tensor_free_mem(tmp)
         else
            tmp  => null()
         endif
+#ifdef USE_REQUEST_MPI3_ROUTINES
         call tensor_free_mem(req)
+#endif
      endif
      if( alloc_in_dummy .and. lock_was_not_set )call tensor_unlock_wins(arr, all_nodes = .true. )
      if( .not. alloc_in_dummy )then
@@ -3342,11 +3376,11 @@ module tensor_pdm_operations_advanced_module
 
         call get_tile_dim(ts,arr,tnr)
 
-        if( alloc_in_dummy )then
-           call tensor_get_tile(arr,tnr,bg_buf(:,pos),ts,req=req(pos))
-        else
-           call tensor_get_tile(arr,tnr,bg_buf(:,pos),ts,flush_it=.true.)
-        endif
+#ifdef USE_REQUEST_MPI3_ROUTINES
+        call tensor_get_tile(arr,tnr,bg_buf(:,pos),ts,req=req(pos))
+#else
+        call tensor_get_tile(arr,tnr,bg_buf(:,pos),ts,flush_it=(.not.alloc_in_dummy))
+#endif
 
         buf_pos(pos) = tnr
         buf_log(pos) = .true.
