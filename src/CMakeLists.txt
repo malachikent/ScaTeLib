@@ -1,4 +1,5 @@
-option(ENABLE_TENSOR_CLASS "Enable building and testing of the new tesor class struct" ON)
+option(ENABLE_TENSOR_CLASS        "Enable building and testing of the new tesor class struct" ON)
+option(ENABLE_REQUEST_BASED_MPI3  "Use request based one-sided MPI routines of the MPI3 standard" OFF)
 
 #This is a workaround for a CMake bug
 if(NOT CMAKE_Fortran_COMPILER_ID MATCHES GNU)
