@@ -295,8 +295,10 @@ module tensor_pdm_operations_cc_module
 
      if( alloc_in_dummy )then
         call tensor_lock_wins(gmo,'s',all_nodes = .true.)
+#ifdef USE_REQUEST_MPI3_ROUTINES
         call tensor_alloc_mem(reqC,nbuffs_c)
         call tensor_alloc_mem(reqE,nbuffs_e)
+#endif
      endif
 
      !Preload nbuffs_c tiles
@@ -333,16 +335,14 @@ module tensor_pdm_operations_cc_module
 #ifdef TENSORS_IN_LSDALTON
         call time_start_phase( PHASE_COMM )
 #endif
-        if( alloc_in_dummy )then
-
-           call tensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts,req=reqC(cbuf))
-
-        else
-
+#ifdef USE_REQUEST_MPI3_ROUTINES
+        call tensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts,req=reqC(cbuf))
+#else
+        if( .not. alloc_in_dummy )then
            call tensor_lock_win(gmo,gmo_ccidx,'s',assert = mode)
-           call tensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts)
-
         endif
+        call tensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts)
+#endif
 #ifdef TENSORS_IN_LSDALTON
         call time_start_phase( PHASE_WORK )
 #endif
@@ -353,15 +353,14 @@ module tensor_pdm_operations_cc_module
 #ifdef TENSORS_IN_LSDALTON
            call time_start_phase( PHASE_COMM )
 #endif
-           if( alloc_in_dummy )then
-
-              call tensor_get_tile(gmo,gmo_ecidx,gmo_tile_buf(:,ebuf),gmo_ts,req=reqE(cbuf))
-
-           else
+#ifdef USE_REQUEST_MPI3_ROUTINES
+           call tensor_get_tile(gmo,gmo_ecidx,gmo_tile_buf(:,ebuf),gmo_ts,req=reqE(cbuf))
+#else
+           if( .not. alloc_in_dummy )then
               call tensor_lock_win(gmo,gmo_ecidx,'s',assert = mode)
-              call tensor_get_tile(gmo,gmo_ecidx,gmo_tile_buf(:,ebuf),gmo_ts)
-
            endif
+           call tensor_get_tile(gmo,gmo_ecidx,gmo_tile_buf(:,ebuf),gmo_ts)
+#endif
 #ifdef TENSORS_IN_LSDALTON
            call time_start_phase( PHASE_WORK )
 #endif
@@ -411,14 +410,14 @@ module tensor_pdm_operations_cc_module
 #ifdef TENSORS_IN_LSDALTON
            call time_start_phase( PHASE_COMM )
 #endif
-           if( alloc_in_dummy )then
-
-              call tensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts,req=reqC(cbuf))
-
-           else
+#ifdef USE_REQUEST_MPI3_ROUTINES
+           call tensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts,req=reqC(cbuf))
+#else
+           if( .not. alloc_in_dummy )then
               call tensor_lock_win(gmo,gmo_ccidx,'s',assert = mode)
-              call tensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts)
            endif
+           call tensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts)
+#endif
 #ifdef TENSORS_IN_LSDALTON
            call time_start_phase( PHASE_WORK )
 #endif
@@ -429,14 +428,14 @@ module tensor_pdm_operations_cc_module
 #ifdef TENSORS_IN_LSDALTON
               call time_start_phase( PHASE_COMM )
 #endif
-              if( alloc_in_dummy )then
-
-                 call tensor_get_tile(gmo,gmo_ecidx,gmo_tile_buf(:,ebuf),gmo_ts,req=reqE(cbuf))
-
-              else
+#ifdef USE_REQUEST_MPI3_ROUTINES
+              call tensor_get_tile(gmo,gmo_ecidx,gmo_tile_buf(:,ebuf),gmo_ts,req=reqE(cbuf))
+#else
+              if( .not. alloc_in_dummy )then
                  call tensor_lock_win(gmo,gmo_ecidx,'s',assert = mode)
-                 call tensor_get_tile(gmo,gmo_ecidx,gmo_tile_buf(:,ebuf),gmo_ts)
               endif
+              call tensor_get_tile(gmo,gmo_ecidx,gmo_tile_buf(:,ebuf),gmo_ts)
+#endif
 #ifdef TENSORS_IN_LSDALTON
               call time_start_phase( PHASE_WORK )
 #endif
@@ -477,11 +476,15 @@ module tensor_pdm_operations_cc_module
 #ifdef TENSORS_IN_LSDALTON
         call time_start_phase( PHASE_COMM )
 #endif
+#ifdef USE_REQUEST_MPI3_ROUTINES
+        call tensor_mpi_wait(reqC(cbuf))
+#else
         if( alloc_in_dummy )then
-           call tensor_mpi_wait(reqC(cbuf))
+           call tensor_flush_win(gmo, gtidx = int(gmo_ccidx), local = .false., only_owner=.true.)
         else
            call tensor_unlock_win(gmo,int(gmo_ccidx))
         endif
+#endif
 #ifdef TENSORS_IN_LSDALTON
         call time_start_phase( PHASE_WORK )
 #endif
@@ -491,11 +494,15 @@ module tensor_pdm_operations_cc_module
 #ifdef TENSORS_IN_LSDALTON
            call time_start_phase( PHASE_COMM )
 #endif
+#ifdef USE_REQUEST_MPI3_ROUTINES
+           call tensor_mpi_wait(reqE(cbuf))
+#else
            if( alloc_in_dummy )then
-              call tensor_mpi_wait(reqE(cbuf))
+              call tensor_flush_win(gmo, gtidx = int(gmo_ecidx), local = .false., only_owner=.true.)
            else
               call tensor_unlock_win(gmo,int(gmo_ecidx))
            endif
+#endif
 #ifdef TENSORS_IN_LSDALTON
            call time_start_phase( PHASE_WORK )
 #endif
@@ -559,8 +566,10 @@ module tensor_pdm_operations_cc_module
 
   if( alloc_in_dummy )then
      call tensor_unlock_wins(gmo,all_nodes = .true.)
+#ifdef USE_REQUEST_MPI3_ROUTINES
      call tensor_free_mem(reqC)
      call tensor_free_mem(reqE)
+#endif
   endif
 
 #ifdef TENSORS_IN_LSDALTON
@@ -732,8 +741,10 @@ module tensor_pdm_operations_cc_module
 
      if( alloc_in_dummy )then
         call BasicTensor_lock_wins(gmo,'s',all_nodes = .true.)
+#ifdef USE_REQUEST_MPI3_ROUTINES
         call tensor_alloc_mem(reqC,nbuffs_c)
         call tensor_alloc_mem(reqE,nbuffs_e)
+#endif
      endif
 
      !Preload nbuffs_c tiles
@@ -768,16 +779,14 @@ module tensor_pdm_operations_cc_module
 #ifdef TENSORS_IN_LSDALTON
         call time_start_phase( PHASE_COMM )
 #endif
-        if( alloc_in_dummy )then
-
-           call tensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts,req=reqC(cbuf))
-
-        else
-
+#ifdef USE_REQUEST_MPI3_ROUTINES
+        call tensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts,req=reqC(cbuf))
+#else
+        if( .not. alloc_in_dummy )then
            call tensor_lock_win(gmo,gmo_ccidx,'s',assert = mode)
-           call tensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts)
-
         endif
+        call tensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts)
+#endif
 #ifdef TENSORS_IN_LSDALTON
         call time_start_phase( PHASE_WORK )
 #endif
@@ -788,15 +797,14 @@ module tensor_pdm_operations_cc_module
 #ifdef TENSORS_IN_LSDALTON
            call time_start_phase( PHASE_COMM )
 #endif
-           if( alloc_in_dummy )then
-
-              call tensor_get_tile(gmo,gmo_ecidx,gmo_tile_buf(:,ebuf),gmo_ts,req=reqE(cbuf))
-
-           else
+#ifdef USE_REQUEST_MPI3_ROUTINES
+           call tensor_get_tile(gmo,gmo_ecidx,gmo_tile_buf(:,ebuf),gmo_ts,req=reqE(cbuf))
+#else
+           if( .not. alloc_in_dummy )then
               call tensor_lock_win(gmo,gmo_ecidx,'s',assert = mode)
-              call tensor_get_tile(gmo,gmo_ecidx,gmo_tile_buf(:,ebuf),gmo_ts)
-
            endif
+           call tensor_get_tile(gmo,gmo_ecidx,gmo_tile_buf(:,ebuf),gmo_ts)
+#endif
 #ifdef TENSORS_IN_LSDALTON
            call time_start_phase( PHASE_WORK )
 #endif
@@ -844,14 +852,14 @@ module tensor_pdm_operations_cc_module
 #ifdef TENSORS_IN_LSDALTON
            call time_start_phase( PHASE_COMM )
 #endif
-           if( alloc_in_dummy )then
-
-              call tensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts,req=reqC(cbuf))
-
-           else
+#ifdef USE_REQUEST_MPI3_ROUTINES
+           call tensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts,req=reqC(cbuf))
+#else
+           if( .not. alloc_in_dummy )then
               call tensor_lock_win(gmo,gmo_ccidx,'s',assert = mode)
-              call tensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts)
            endif
+           call tensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts)
+#endif
 #ifdef TENSORS_IN_LSDALTON
            call time_start_phase( PHASE_WORK )
 #endif
@@ -862,14 +870,14 @@ module tensor_pdm_operations_cc_module
 #ifdef TENSORS_IN_LSDALTON
               call time_start_phase( PHASE_COMM )
 #endif
-              if( alloc_in_dummy )then
-
-                 call tensor_get_tile(gmo,gmo_ecidx,gmo_tile_buf(:,ebuf),gmo_ts,req=reqE(cbuf))
-
-              else
+#ifdef USE_REQUEST_MPI3_ROUTINES
+              call tensor_get_tile(gmo,gmo_ecidx,gmo_tile_buf(:,ebuf),gmo_ts,req=reqE(cbuf))
+#else
+              if( .not. alloc_in_dummy )then
                  call tensor_lock_win(gmo,gmo_ecidx,'s',assert = mode)
-                 call tensor_get_tile(gmo,gmo_ecidx,gmo_tile_buf(:,ebuf),gmo_ts)
               endif
+              call tensor_get_tile(gmo,gmo_ecidx,gmo_tile_buf(:,ebuf),gmo_ts)
+#endif
 #ifdef TENSORS_IN_LSDALTON
               call time_start_phase( PHASE_WORK )
 #endif
@@ -908,11 +916,15 @@ module tensor_pdm_operations_cc_module
 #ifdef TENSORS_IN_LSDALTON
         call time_start_phase( PHASE_COMM )
 #endif
+#ifdef USE_REQUEST_MPI3_ROUTINES
+        call tensor_mpi_wait(reqC(cbuf))
+#else
         if( alloc_in_dummy )then
-           call tensor_mpi_wait(reqC(cbuf))
+           call tensor_flush_win(gmo, gtidx = gmo_ccidx, local = .false., only_owner=.true.)
         else
-           call BasicTensor_unlock_win(gmo,int(gmo_ccidx))
+           call tensor_unlock_win(gmo,int(gmo_ccidx))
         endif
+#endif
 #ifdef TENSORS_IN_LSDALTON
         call time_start_phase( PHASE_WORK )
 #endif
@@ -922,11 +934,15 @@ module tensor_pdm_operations_cc_module
 #ifdef TENSORS_IN_LSDALTON
            call time_start_phase( PHASE_COMM )
 #endif
+#ifdef USE_REQUEST_MPI3_ROUTINES
+           call tensor_mpi_wait(reqE(cbuf))
+#else
            if( alloc_in_dummy )then
-              call tensor_mpi_wait(reqE(cbuf))
+              call tensor_flush_win(gmo, gtidx = gmo_ecidx, local = .false., only_owner=.true.)
            else
-              call BasicTensor_unlock_win(gmo,int(gmo_ecidx))
+              call tensor_unlock_win(gmo,int(gmo_ecidx))
            endif
+#endif
 #ifdef TENSORS_IN_LSDALTON
            call time_start_phase( PHASE_WORK )
 #endif
@@ -990,8 +1006,10 @@ module tensor_pdm_operations_cc_module
 
   if( alloc_in_dummy )then
      call BasicTensor_unlock_wins(gmo,all_nodes = .true.)
+#ifdef USE_REQUEST_MPI3_ROUTINES
      call tensor_free_mem(reqC)
      call tensor_free_mem(reqE)
+#endif
   endif
 
 #ifdef TENSORS_IN_LSDALTON
@@ -2343,9 +2361,13 @@ module tensor_pdm_operations_cc_module
      !> output is the preconditioned doubles residual
      type(tensor), intent(inout) :: prec
      integer :: lt,a, b, i, j, dims(4)
-     real(tensor_dp),pointer :: om(:,:,:,:),pp(:,:),qq(:,:),p(:,:,:,:)
-     real(tensor_dp) :: nrm
-     integer :: t(4),da,db,di,dj
+#ifdef VAR_PTR_RESHAPE
+     real(tensor_dp),pointer, contiguous :: om(:,:,:,:),pp(:,:),qq(:,:),p(:,:,:,:),pgi3(:),d(:),pgi1(:),pgi2(:),pgi4(:)
+#else
+     real(tensor_dp),pointer :: om(:,:,:,:),pp(:,:),qq(:,:),p(:,:,:,:),pgi3(:),d(:),pgi1(:),pgi2(:),pgi4(:)
+#endif
+     real(tensor_dp) :: nrm,nrm_before
+     integer :: t(4),da,db,di,dj,no,nv,tilenel,gt
      integer(kind=tensor_mpi_kind), parameter :: root = 0
      integer(kind=tensor_mpi_kind) :: me, nnod
 #ifdef TENSORS_IN_LSDALTON
@@ -2354,15 +2376,28 @@ module tensor_pdm_operations_cc_module
 
      call tensor_get_rank(me)
 
+     no = ppfock%dims(1)
+     nv = qqfock%dims(1)
+
+#ifdef VAR_PTR_RESHAPE
+     pgi1           => ppfock%elm1
+     pp(1:no,1:no)  => pgi1
+     pgi2           => qqfock%elm1
+     qq(1:no,1:no)  => pgi2
+#else
+     call c_f_pointer(c_loc(ppfock%elm1(1)),pp,ppfock%dims)
+     call c_f_pointer(c_loc(qqfock%elm1(1)),qq,qqfock%dims)
+#endif
+
 #ifdef VAR_MPI
 
      !CHECK if the distributions are the same, if it becomes necessary, that they
      !are not, then this routine has to be rewritten
      if(omega2%tdim(1)/=prec%tdim(1).or.omega2%tdim(2)/=prec%tdim(2).or.&
         &omega2%tdim(3)/=prec%tdim(3).or.omega2%tdim(4)/=prec%tdim(4))then
-     call tensor_status_quit("ERROR(precondition_doubles_parallel):omega2 and prec have&
-        &different distributions", lspdm_stdout)
-  endif
+        call tensor_status_quit("ERROR(precondition_doubles_parallel):omega2 and prec have&
+         &different distributions", lspdm_stdout)
+     endif
   !Get the slaves to this routine
   if(me==root)then
 #ifdef TENSORS_IN_LSDALTON
@@ -2387,20 +2422,45 @@ module tensor_pdm_operations_cc_module
      call time_start_phase(PHASE_COMM)
 #endif
 
-     call tensor_get_tile(omega2,prec%ti(lt)%gt,prec%ti(lt)%t,prec%ti(lt)%e)
+     !workaround for intel OMP error 
+     pgi3     => prec%ti(lt)%t
+     tilenel  = prec%ti(lt)%e
+     gt       = prec%ti(lt)%gt
+
+     da = prec%ti(lt)%d(1)
+     db = prec%ti(lt)%d(2)
+     di = prec%ti(lt)%d(3)
+     dj = prec%ti(lt)%d(4)
+
+
+
+     if( prec%offset == omega2%offset )then
+        pgi4 => omega2%ti(lt)%t
+#ifdef VAR_PTR_RESHAPE
+        om(1:da,1:db,1:di,1:dj) => pgi4
+#else
+        call c_f_pointer(c_loc(pgi4(1)),om,[da,db,di,dj])
+#endif
+     else
+        call tensor_get_tile(omega2,gt,pgi3,tilenel)
+#ifdef VAR_PTR_RESHAPE
+        om(1:da,1:db,1:di,1:dj) => pgi3
+#else
+        call c_f_pointer(c_loc(pgi3(1)),om,[da,db,di,dj])
+#endif
+     endif
 
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase(PHASE_WORK)
 #endif
 
-
 #ifdef VAR_PTR_RESHAPE
-     om(1:prec%ti(lt)%d(1),1:prec%ti(lt)%d(2),1:prec%ti(lt)%d(3),1:prec%ti(lt)%d(4)) => prec%ti(lt)%t
-#elif defined(COMPILER_UNDERSTANDS_FORTRAN_2003)
-     call c_f_pointer(c_loc(prec%ti(lt)%t(1)),om,prec%ti(lt)%d)
+     p(1:da,1:db,1:di,1:dj) => pgi3
 #else
-     call tensor_status_quit("ERROR, YOUR COMPILER IS NOT F2003 COMPATIBLE",-1)
+     call c_f_pointer(c_loc(prec%ti(lt)%t(1)),p,[da,db,di,dj])
 #endif
+
+
 
      !get offset for global indices
      call get_midx(prec%ti(lt)%gt,dims,prec%ntpm,prec%mode)
@@ -2408,30 +2468,26 @@ module tensor_pdm_operations_cc_module
         dims(j)=(dims(j)-1)*prec%tdim(j)
      enddo
 
-     !workaround for intel OMP error
-     da = prec%ti(lt)%d(1)
-     db = prec%ti(lt)%d(2)
-     di = prec%ti(lt)%d(3)
-     dj = prec%ti(lt)%d(4)
+     call pn(om,da*db*di*dj,nrm_before)
 
      !count over local indices
-     !$OMP  PARALLEL DO DEFAULT(NONE)  SHARED(om,dims,&
-     !$OMP  ppfock,qqfock,da,db,di,dj) PRIVATE(i,j,a,b) COLLAPSE(3)
+     !$OMP  PARALLEL DO DEFAULT(NONE)  SHARED(om,p,dims,pp,qq,da,db,di,dj) PRIVATE(i,j,a,b) COLLAPSE(3)
      do j=1,dj
         do i=1,di
            do b=1,db
               do a=1,da
-
-                 om(a,b,i,j) = om(a,b,i,j) / &
-                    ( ppfock%elm2(i+dims(3),i+dims(3)) - qqfock%elm2(a+dims(1),a+dims(1)) + &
-                    ppfock%elm2(j+dims(4),j+dims(4)) - qqfock%elm2(b+dims(2),b+dims(2)) )
-
+                 p(a,b,i,j) = om(a,b,i,j) / &
+                    & ( pp(i+dims(3),i+dims(3)) - qq(a+dims(1),a+dims(1)) + pp(j+dims(4),j+dims(4)) - qq(b+dims(2),b+dims(2)) )
               enddo 
            enddo
         enddo
      enddo
      !$OMP END PARALLEL DO
-     nullify(om)
+
+     call pn(p,da*db*di*dj,nrm)
+     print *,me,"hast",prec%ti(lt)%gt,nrm_before,nrm
+
+     om => null()
   enddo
 
   !crucial barrier, wait for all slaves to finish their jobs
