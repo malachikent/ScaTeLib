@@ -168,6 +168,9 @@ module tensor_pdm_operations_advanced_module
      logical :: distribution_ok
      integer(kind=tensor_mpi_kind), parameter :: root = 0
      integer(kind=tensor_mpi_kind) :: me, nnod
+     real(tensor_dp), pointer :: source1(:), source2(:)
+     integer :: gt
+     integer(kind=tensor_long_int) :: nel
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase(PHASE_WORK)
 #endif
@@ -215,23 +218,35 @@ module tensor_pdm_operations_advanced_module
 
         !allocate buffer for the tiles
         !TODO: introduce prefetching make preftching dependent on wrk and iwrk on input
-        call tensor_alloc_mem(buffer,arr1%tsize)
-        buffer=0.0E0_tensor_dp
+        if( arr1%offset /= arr2%offset)then
+           call tensor_alloc_mem(buffer,arr1%tsize)
+           buffer=0.0E0_tensor_dp
+        endif
 
         !loop over local tiles of array2  and get the corresponding tiles of
         !array1
         do lt=1,arr2%nlti
+           source2 => arr2%ti(lt)%t
+           nel     =  arr2%ti(lt)%e
+           gt      =  arr2%ti(lt)%gt
 #ifdef TENSORS_IN_LSDALTON
            call time_start_phase( PHASE_COMM )
 #endif
-           call tensor_get_tile(arr1,arr2%ti(lt)%gt,buffer,arr2%ti(lt)%e)
+           if( arr1%offset /= arr2%offset)then
+              call tensor_get_tile(arr1,gt,buffer,nel)
+              source1 => buffer
+           else
+              source1 => arr1%ti(lt)%t
+           endif
 #ifdef TENSORS_IN_LSDALTON
            call time_start_phase( PHASE_WORK )
 #endif
-           res = res + ddot(arr2%ti(lt)%e,arr2%ti(lt)%t,1,buffer,1)
+           res = res + ddot(nel,source1,1,source2,1)
         enddo
 
-        call tensor_free_mem(buffer)
+        if( arr1%offset /= arr2%offset)then
+           call tensor_free_mem(buffer)
+        endif
 
      else
 
@@ -275,11 +290,12 @@ module tensor_pdm_operations_advanced_module
      real(tensor_dp),intent(in) :: a,b
      !> order y to adapt to dims of b
      integer, intent(in) :: order(x%mode)
-     real(tensor_dp),pointer :: buffer(:)
+     real(tensor_dp),pointer :: buffer(:), drain(:)
      real(tensor_dp) :: prex, prey
-     integer :: i,lt,nbuffs,ibuf,ibuf_idx,fbuf_idx,cmidy,buffer_lt
+     integer :: i,lt,nbuffs,ibuf,ibuf_idx,fbuf_idx,cmidy,buffer_lt,gt
      integer :: xmidx(x%mode), ymidx(y%mode), ytdim(y%mode), ynels
      integer(kind=tensor_mpi_kind),pointer :: req(:)
+     integer(kind=tensor_long_int) :: ne
 #ifdef VAR_MPI
      integer(kind=tensor_mpi_kind), parameter :: root = 0
      integer(kind=tensor_mpi_kind) :: me, nnod
@@ -344,7 +360,9 @@ module tensor_pdm_operations_advanced_module
      !fill buffer
      do lt=1,min(nbuffs-1,x%nlti)
 
-        call get_midx(x%ti(lt)%gt,xmidx,x%ntpm,x%mode)
+        gt = x%ti(lt)%gt
+        ne = x%ti(lt)%e
+        call get_midx(gt,xmidx,x%ntpm,x%mode)
 
         do i=1,x%mode
            ymidx(order(i)) = xmidx(i)
@@ -352,12 +370,9 @@ module tensor_pdm_operations_advanced_module
 
         call get_tile_dim(ytdim,y,ymidx)
 
-        ynels = 1
-        do i=1,y%mode
-           ynels = ynels * ytdim(i)
-        enddo
+        ynels = product(ytdim)
 
-        if(ynels /= x%ti(lt)%e)call tensor_status_quit("ERROR(tensor_add_par): #elements in tiles mismatch",-1)
+        if(ynels /= ne)call tensor_status_quit("ERROR(tensor_add_par): #elements in tiles mismatch",-1)
 
         ibuf = mod(lt-1,nbuffs)
         ibuf_idx = ibuf*x%tsize + 1
@@ -386,10 +401,13 @@ module tensor_pdm_operations_advanced_module
      !lsoop over local tiles of array x
      do lt=1,x%nlti
 
+
         !buffer last element
         buffer_lt = lt + nbuffs - 1
         if(buffer_lt <= x%nlti)then
-           call get_midx(x%ti(buffer_lt)%gt,xmidx,x%ntpm,x%mode)
+           gt = x%ti(buffer_lt)%gt
+           ne = x%ti(buffer_lt)%e
+           call get_midx(gt,xmidx,x%ntpm,x%mode)
 
            do i=1,x%mode
               ymidx(order(i)) = xmidx(i)
@@ -397,12 +415,9 @@ module tensor_pdm_operations_advanced_module
 
            call get_tile_dim(ytdim,y,ymidx)
 
-           ynels = 1
-           do i=1,y%mode
-              ynels = ynels * ytdim(i)
-           enddo
+           ynels = product(ytdim)
 
-           if(ynels /= x%ti(buffer_lt)%e)call tensor_status_quit("ERROR(tensor_add_par): #elements in tiles mismatch",-1)
+           if(ynels /= ne)call tensor_status_quit("ERROR(tensor_add_par): #elements in tiles mismatch",-1)
 
            ibuf = mod(buffer_lt-1,nbuffs)
            ibuf_idx = ibuf*x%tsize + 1
@@ -429,7 +444,9 @@ module tensor_pdm_operations_advanced_module
 #endif
         endif
 
-        call get_midx(x%ti(lt)%gt,xmidx,x%ntpm,x%mode)
+        gt = x%ti(lt)%gt
+        ne = x%ti(lt)%e
+        call get_midx(gt,xmidx,x%ntpm,x%mode)
 
         do i=1,x%mode
            ymidx(order(i)) = xmidx(i)
@@ -437,12 +454,9 @@ module tensor_pdm_operations_advanced_module
 
         call get_tile_dim(ytdim,y,ymidx)
 
-        ynels = 1
-        do i=1,y%mode
-           ynels = ynels * ytdim(i)
-        enddo
+        ynels = product(ytdim)
 
-        if(ynels /= x%ti(lt)%e)call tensor_status_quit("ERROR(tensor_add_par): #elements in tiles mismatch",-1)
+        if(ynels /= ne)call tensor_status_quit("ERROR(tensor_add_par): #elements in tiles mismatch",-1)
 
         ibuf = mod(lt-1,nbuffs)
         ibuf_idx = ibuf*x%tsize + 1
@@ -465,7 +479,8 @@ module tensor_pdm_operations_advanced_module
 #ifdef TENSORS_IN_LSDALTON
         call time_start_phase( PHASE_WORK )
 #endif
-        call array_reorder(prey,buffer(ibuf_idx:fbuf_idx),ytdim,order,prex,x%ti(lt)%t)
+        drain => x%ti(lt)%t
+        call array_reorder(prey,buffer(ibuf_idx:fbuf_idx),ytdim,order,prex,drain)
 
      enddo
 
@@ -507,11 +522,12 @@ module tensor_pdm_operations_advanced_module
      real(tensor_dp),intent(in) :: a,b,d(:)
      !> order y to adapt to dims of b
      integer, intent(in) :: order(x%mode)
-     real(tensor_dp),pointer :: buffer(:)
+     real(tensor_dp),pointer :: buffer(:), drain(:)
      real(tensor_dp) :: prex, prey
-     integer :: i,lt,nbuffs,ibuf,ibuf_idx,cmidy,buffer_lt, d_len,m,n,mt,nt,of
+     integer :: i,lt,nbuffs,ibuf,ibuf_idx,cmidy,buffer_lt, d_len,m,n,mt,nt,of,gt
      integer :: xmidx(x%mode), ymidx(y%mode), ytdim(y%mode), ynels
      integer(kind=tensor_mpi_kind),pointer :: req(:)
+     integer(kind=tensor_long_int) :: ne
 #ifdef var_mpi
      integer(kind=tensor_mpi_kind), parameter :: root = 0
      integer(kind=tensor_mpi_kind) :: me, nnod
@@ -594,7 +610,9 @@ module tensor_pdm_operations_advanced_module
      !fill buffer
      do lt=1,min(nbuffs-1,x%nlti)
 
-        call get_midx(x%ti(lt)%gt,xmidx,x%ntpm,x%mode)
+        gt = x%ti(lt)%gt
+        ne = x%ti(lt)%e
+        call get_midx(gt,xmidx,x%ntpm,x%mode)
 
         do i=1,x%mode
            ymidx(order(i)) = xmidx(i)
@@ -607,7 +625,7 @@ module tensor_pdm_operations_advanced_module
            ynels = ynels * ytdim(i)
         enddo
 
-        if(ynels /= x%ti(lt)%e)call tensor_status_quit("error(tensor_dmul_normal_par): #elements in tiles mismatch",-1)
+        if(ynels /= ne)call tensor_status_quit("error(tensor_dmul_normal_par): #elements in tiles mismatch",-1)
 
         ibuf = mod(lt-1,nbuffs)
         ibuf_idx = ibuf*x%tsize + 1
@@ -638,7 +656,9 @@ module tensor_pdm_operations_advanced_module
         !buffer last element
         buffer_lt = lt + nbuffs - 1
         if(buffer_lt <= x%nlti)then
-           call get_midx(x%ti(buffer_lt)%gt,xmidx,x%ntpm,x%mode)
+           gt = x%ti(buffer_lt)%gt
+           ne = x%ti(buffer_lt)%e
+           call get_midx(gt,xmidx,x%ntpm,x%mode)
 
            do i=1,x%mode
               ymidx(order(i)) = xmidx(i)
@@ -646,12 +666,9 @@ module tensor_pdm_operations_advanced_module
 
            call get_tile_dim(ytdim,y,ymidx)
 
-           ynels = 1
-           do i=1,y%mode
-              ynels = ynels * ytdim(i)
-           enddo
+           ynels = product(ytdim)
 
-           if(ynels /= x%ti(buffer_lt)%e)call tensor_status_quit("error(tensor_dmul_normal_par): #elements in tiles mismatch",-1)
+           if(ynels /= ne)call tensor_status_quit("error(tensor_dmul_normal_par): #elements in tiles mismatch",-1)
 
            ibuf = mod(buffer_lt-1,nbuffs)
            ibuf_idx = ibuf*x%tsize + 1
@@ -674,7 +691,9 @@ module tensor_pdm_operations_advanced_module
 #endif
         endif
 
-        call get_midx(x%ti(lt)%gt,xmidx,x%ntpm,x%mode)
+        gt = x%ti(lt)%gt
+        ne = x%ti(lt)%e
+        call get_mdx(gt,xmidx,x%ntpm,x%mode)
 
         do i=1,x%mode
            ymidx(order(i)) = xmidx(i)
@@ -682,12 +701,9 @@ module tensor_pdm_operations_advanced_module
 
         call get_tile_dim(ytdim,y,ymidx)
 
-        ynels = 1
-        do i=1,y%mode
-           ynels = ynels * ytdim(i)
-        enddo
+        ynels = product(ytdim)
 
-        if(ynels /= x%ti(lt)%e)call tensor_status_quit("error(tensor_dmul_normal_par): #elements in tiles mismatch",-1)
+        if(ynels /= ne)call tensor_status_quit("error(tensor_dmul_normal_par): #elements in tiles mismatch",-1)
 
         ibuf = mod(lt-1,nbuffs)
         ibuf_idx = ibuf*x%tsize + 1
@@ -710,10 +726,12 @@ module tensor_pdm_operations_advanced_module
         call time_start_phase( phase_work )
 #endif
 
+        drain => x%ti(lt)%t
+
         if(abs(prex)<1.0e-15)then
-           x%ti(lt)%t = 0.0e0_tensor_dp
+           drain = 0.0e0_tensor_dp
         else if(abs(prex-1.0e0_tensor_dp)>1.0e-15)then
-           call dscal(x%ti(lt)%e,prex,x%ti(lt)%t,1)
+           call dscal(nee,prex,drain,1)
         endif
 
         nt = x%ti(lt)%d(1)
@@ -724,13 +742,13 @@ module tensor_pdm_operations_advanced_module
         if (order(1) == 1 .and. order(2) == 2) then
 
            do i=1,nt
-              call daxpy(mt,prey*d(of+i),buffer(ibuf_idx+i-1),nt,x%ti(lt)%t(i),nt)
+              call daxpy(mt,prey*d(of+i),buffer(ibuf_idx+i-1),nt,drain(i),nt)
            enddo
 
         else if (order(1)==2 .and. order(2)==1) then
 
            do i=1,mt
-              call daxpy(nt,prey*d(of+i),buffer(ibuf_idx+nt*(i-1)),1,x%ti(lt)%t(i),mt)
+              call daxpy(nt,prey*d(of+i),buffer(ibuf_idx+nt*(i-1)),1,drain(i),mt)
            enddo 
 
         else                                                                                                                        
@@ -774,6 +792,7 @@ module tensor_pdm_operations_advanced_module
      !> scaling factor for array A and B
      real(tensor_dp),intent(in) :: alpha
      integer :: i,lt
+     real(tensor_dp), pointer :: at(:),bt(:),ct(:)
 #ifdef VAR_MPI
      integer(kind=tensor_mpi_kind), parameter :: root = 0
      integer(kind=tensor_mpi_kind) :: me, nnod
@@ -817,7 +836,10 @@ module tensor_pdm_operations_advanced_module
 
      !lsoop over local tiles of array C
      do lt=1,C%nlti
-        call HMULSUB(C%ti(lt)%e,alpha,A%ti(lt)%t,B%ti(lt)%t,beta,C%ti(lt)%t)
+        at=>A%ti(lt)%t
+        bt=>B%ti(lt)%t
+        ct=>C%ti(lt)%t
+        call HMULSUB(C%ti(lt)%e,alpha,at,bt,beta,ct)
      enddo
 
      !   if( tensor_always_sync )then
@@ -857,22 +879,38 @@ module tensor_pdm_operations_advanced_module
      type(tensor), intent(inout) :: to_ar
      integer, intent(in) :: order(to_ar%mode)
 #ifdef VAR_PTR_RESHAPE
-     real(tensor_dp), pointer, contiguous :: buffer(:,:)
+     real(tensor_dp), pointer, contiguous :: buffer(:,:), drain(:), source(:)
 #else
-     real(tensor_dp), pointer :: buffer(:,:)
+     real(tensor_dp), pointer :: buffer(:,:), drain(:), source(:)
 #endif
      real(tensor_dp), parameter :: prex = 0.0E0_tensor_dp
      real(tensor_dp), parameter :: prey = 1.0E0_tensor_dp
-     integer :: i,lt,nbuffs,ibuf,cmidy,buffer_lt
+     integer :: i,lt,nbuffs,ibuf,cmidy,buffer_lt,gt
      integer :: xmidx(from%mode), ymidx(to_ar%mode), ytdim(to_ar%mode), ynels
 #ifdef VAR_MPI
+     integer(kind=tensor_long_int) :: ne
      integer(kind=tensor_mpi_kind), pointer :: req(:)
      integer :: order_comm(to_ar%mode)
      integer(kind=tensor_mpi_kind), parameter :: root = 0
      integer(kind=tensor_mpi_kind) :: me, nnod
+     logical :: simple
+     real(tensor_dp) :: nrm1,nrm2,nrm3
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase(PHASE_WORK)
 #endif
+
+     !do lt=1,from%nlti
+     !   ne     = from%ti(lt)%e
+     !   source => from%dummy(1+(lt-1)*from%tsize:ne+(lt-1)*from%tsize)
+     !   call pn(source,int(ne),nrm1)
+     !   print *,me,lt,"cp tiled: from:",nrm1,ne
+     !enddo
+     !do lt=1,to_ar%nlti
+     !   ne     = to_ar%ti(lt)%e
+     !   source => to_ar%dummy(1+(lt-1)*to_ar%tsize:ne+(lt-1)*to_ar%tsize)
+     !   call pn(source,int(ne),nrm1)
+     !   print *,me,lt,"cp tiled: to_ar:",nrm1,ne
+     !enddo
 
      call tensor_get_rank(me)
 
@@ -885,6 +923,10 @@ module tensor_pdm_operations_advanced_module
      endif
 
      order_comm = order
+     simple     = .true.
+     do i =1,from%mode
+        simple = simple .and. (order(i) == i)
+     enddo
 
      !get the slaves
      if(from%access_type==AT_MASTER_ACCESS.and.me==root)then
@@ -897,10 +939,16 @@ module tensor_pdm_operations_advanced_module
         call time_start_phase(PHASE_WORK)
 #endif
      endif
+     call tensor_mpi_barrier(tensor_work_comm)
 
      ! now set to two and that ought to be enough, but should work with any
      ! number >0
-     nbuffs = 2
+     if( simple )then
+        nbuffs = 1
+     else
+        nbuffs = 2
+     endif
+
 
      !allocate buffer for the tiles
      call tensor_alloc_mem(buffer,to_ar%tsize,nbuffs)
@@ -914,7 +962,10 @@ module tensor_pdm_operations_advanced_module
      !fill buffer
      do lt=1,min(nbuffs-1,to_ar%nlti)
 
-        call get_midx(to_ar%ti(lt)%gt,xmidx,to_ar%ntpm,to_ar%mode)
+        gt = to_ar%ti(lt)%gt
+        ne = to_ar%ti(lt)%e
+
+        call get_midx(gt,xmidx,to_ar%ntpm,to_ar%mode)
 
         do i=1,to_ar%mode
            ymidx(order(i)) = xmidx(i)
@@ -922,25 +973,34 @@ module tensor_pdm_operations_advanced_module
 
         call get_tile_dim(ytdim,from,ymidx)
 
-        ynels = 1
-        do i=1,from%mode
-           ynels = ynels * ytdim(i)
-        enddo
+        ynels = product(ytdim)
 
-        if(ynels /= to_ar%ti(lt)%e)call tensor_status_quit("ERROR(tensor_cp_tiled): #elements in tiles mismatch",-1)
+        if(ynels /= ne)call tensor_status_quit("ERROR(tensor_cp_tiled): #elements in tiles mismatch",-1)
 
         ibuf = mod(lt-1,nbuffs)+1
 
         cmidy = get_cidx(ymidx,from%ntpm,from%mode)
 
+   
+        if( from%offset == to_ar%offset .and. simple )then
+           source => from%ti(lt)%t
+           drain  => to_ar%ti(lt)%t
+           call dcopy(ne,source,1,drain,1)
+        else
+           if( simple )then
+              source => to_ar%ti(lt)%t
+           else
+              source => buffer(:,ibuf)
+           endif
 #ifdef USE_REQUEST_MPI3_ROUTINES
-        call tensor_get_tile(from,ymidx,buffer(:,ibuf),ynels,req=req(ibuf))
+           call tensor_get_tile(from,ymidx,source,ynels,req=req(ibuf))
 #else
-        if( .not.alloc_in_dummy )then
-           call tensor_lock_win(from,cmidy,'s')
-        endif
-        call tensor_get_tile(from,ymidx,buffer(:,ibuf),ynels,flush_it=.false.)
+           if( .not.alloc_in_dummy )then
+              call tensor_lock_win(from,cmidy,'s')
+           endif
+           call tensor_get_tile(from,ymidx,source,ynels,flush_it=.false.)
 #endif
+        endif
      enddo
 
      !lsoop over local tiles of array to_ar
@@ -950,7 +1010,10 @@ module tensor_pdm_operations_advanced_module
         buffer_lt = lt + nbuffs - 1
         if(buffer_lt <= to_ar%nlti)then
 
-           call get_midx(to_ar%ti(buffer_lt)%gt,xmidx,to_ar%ntpm,to_ar%mode)
+           gt = to_ar%ti(buffer_lt)%gt
+           ne = to_ar%ti(buffer_lt)%e
+
+           call get_midx(gt,xmidx,to_ar%ntpm,to_ar%mode)
 
            do i=1,to_ar%mode
               ymidx(order(i)) = xmidx(i)
@@ -958,29 +1021,39 @@ module tensor_pdm_operations_advanced_module
 
            call get_tile_dim(ytdim,from,ymidx)
 
-           ynels = 1
-           do i=1,from%mode
-              ynels = ynels * ytdim(i)
-           enddo
+           ynels = product(ytdim)
 
-           if(ynels /= to_ar%ti(buffer_lt)%e)call tensor_status_quit("ERROR(tensor_cp_tiled): #elements in tiles mismatch",-1)
+           if(ynels /= ne)call tensor_status_quit("ERROR(tensor_cp_tiled): #elements in tiles mismatch",-1)
 
            ibuf = mod(buffer_lt-1,nbuffs)+1
 
-
            cmidy = get_cidx(ymidx,from%ntpm,from%mode)
 
+           if( from%offset == to_ar%offset .and. simple )then
+              if( gt /= cmidy) call tensor_status_quit("ERROR(tensor_cp_tiled): gt mismatch",-1)
+              source => from%ti(buffer_lt)%t
+              drain  => to_ar%ti(buffer_lt)%t
+              call dcopy(int(ne),source,1,drain,1)
+           else
+              if( simple )then
+                 source => to_ar%ti(buffer_lt)%t
+              else
+                 source => buffer(:,ibuf)
+              endif
 #ifdef USE_REQUEST_MPI3_ROUTINES
-           call tensor_get_tile(from,ymidx,buffer(:,ibuf),ynels,req=req(ibuf))
+              call tensor_get_tile(from,ymidx,source,ynels,req=req(ibuf))
 #else
-           if( .not.alloc_in_dummy )then
-              call tensor_lock_win(from,cmidy,'s')
-           endif
-           call tensor_get_tile(from,ymidx,buffer(:,ibuf),ynels,flush_it=.false.)
+              if( .not.alloc_in_dummy )then
+                 call tensor_lock_win(from,cmidy,'s')
+              endif
+              call tensor_get_tile(from,ymidx,source,ynels,flush_it=.false.)
 #endif
+           endif
         endif
+        gt = to_ar%ti(lt)%gt
+        ne = to_ar%ti(lt)%e
 
-        call get_midx(to_ar%ti(lt)%gt,xmidx,to_ar%ntpm,to_ar%mode)
+        call get_midx(gt,xmidx,to_ar%ntpm,to_ar%mode)
 
         do i=1,to_ar%mode
            ymidx(order(i)) = xmidx(i)
@@ -988,33 +1061,38 @@ module tensor_pdm_operations_advanced_module
 
         call get_tile_dim(ytdim,from,ymidx)
 
-        ynels = 1
-        do i=1,from%mode
-           ynels = ynels * ytdim(i)
-        enddo
+        ynels = product(ytdim)
 
-        if(ynels /= to_ar%ti(lt)%e)call tensor_status_quit("ERROR(tensor_cp_tiled): #elements in tiles mismatch",-1)
+        if(ynels /= ne)call tensor_status_quit("ERROR(tensor_cp_tiled): #elements in tiles mismatch",-1)
 
         ibuf = mod(lt-1,nbuffs)+1
 
         cmidy = get_cidx(ymidx,from%ntpm,from%mode)
 
-#ifdef USE_REQUEST_MPI3_ROUTINES
-        call tensor_mpi_wait(req(ibuf))
-#else
-        if( alloc_in_dummy )then
-           call tensor_flush_win(from,gtidx=cmidy,local=.true.,only_owner=.true.)
+        if( from%offset == to_ar%offset .and. simple )then
+           !source => from%ti(lt)%t
+           !drain  => to_ar%ti(lt)%t
+           !call dcopy(int(ne),source,1,drain,1)
         else
-           call tensor_unlock_win(from,cmidy)
-        endif
+#ifdef USE_REQUEST_MPI3_ROUTINES
+           call tensor_mpi_wait(req(ibuf))
+#else
+           if( alloc_in_dummy )then
+              call tensor_flush_win(from,gtidx=cmidy)
+           else
+              call tensor_unlock_win(from,cmidy)
+           endif
 #endif
-
-        select case(to_ar%mode)
-        case(1)
-           call dcopy(to_ar%ti(lt)%e,buffer(:,ibuf),1,to_ar%ti(lt)%t,1)
-        case default
-           call array_reorder(prey,buffer(:,ibuf),ytdim,order,prex,to_ar%ti(lt)%t)
-        end select
+           if(simple)then
+              ! Do nothing, nlocking/flushting/waiting will put it in the right place
+              !source => to_ar%ti(lt)%t
+              !drain  => to_ar%ti(lt)%t
+           else
+              source => buffer(:,ibuf)
+              drain  => to_ar%ti(lt)%t
+              call array_reorder(prey,source,ytdim,order,prex,drain)
+           endif
+        endif
      enddo
 
      call tensor_free_mem(buffer)
@@ -1043,6 +1121,7 @@ module tensor_pdm_operations_advanced_module
 #ifdef VAR_MPI
      integer(kind=tensor_mpi_kind), parameter :: root = 0
      integer(kind=tensor_mpi_kind) :: me, nnod
+     real(tensor_dp), pointer :: t(:)
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase(PHASE_WORK)
 #endif
@@ -1055,7 +1134,8 @@ module tensor_pdm_operations_advanced_module
 
      !loop over local tiles and zero them individually
      do lt=1,a%nlti
-        a%ti(lt)%t=0.0E0_tensor_dp
+        t => a%ti(lt)%t
+        t =  0.0E0_tensor_dp
      enddo
 
      if( tensor_always_sync ) call tensor_mpi_barrier(tensor_work_comm)
@@ -1069,6 +1149,7 @@ module tensor_pdm_operations_advanced_module
      !> array to zero
      type(tensor),intent(inout) :: a
      integer :: lt
+     real(tensor_dp), pointer :: t(:)
 #ifdef VAR_MPI
      integer(kind=tensor_mpi_kind), parameter :: root = 0
      integer(kind=tensor_mpi_kind) :: me, nnod
@@ -1085,7 +1166,8 @@ module tensor_pdm_operations_advanced_module
      call random_seed()
      !loop over local tiles and zero them individually
      do lt=1,a%nlti
-        call random_number(a%ti(lt)%t)
+        t => a%ti(lt)%t
+        call random_number(t)
      enddo
 
      if( tensor_always_sync ) call tensor_mpi_barrier(tensor_work_comm)
@@ -3080,6 +3162,7 @@ module tensor_pdm_operations_advanced_module
      integer(kind=tensor_mpi_kind), parameter :: root = 0
      integer(kind=tensor_mpi_kind) :: nnod
      integer(kind=tensor_mpi_kind) :: me
+     real(tensor_dp), pointer :: t(:)
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase(PHASE_WORK)
 #endif
@@ -3111,9 +3194,10 @@ module tensor_pdm_operations_advanced_module
 
      if(dest==me)then
         loctinr=(gtnr-1)/nnod + 1
+        t => arr%ti(loctinr)%t
         norm=0.0E0_tensor_dp
         do j=1,arr%ti(loctinr)%e
-           norm = norm + arr%ti(loctinr)%t(j) * arr%ti(loctinr)%t(j)
+           norm = norm + t(j) * t(j)
         enddo
 
 #ifdef TENSORS_IN_LSDALTON
@@ -3152,6 +3236,7 @@ module tensor_pdm_operations_advanced_module
      integer(kind=tensor_mpi_kind), parameter :: root = 0
      integer(kind=tensor_mpi_kind) :: nnod
      integer(kind=tensor_mpi_kind) :: me
+     real(tensor_dp), pointer :: t(:)
      call tensor_get_rank(me)
      call tensor_get_size(nnod)
 #ifdef VAR_MPI
@@ -3162,8 +3247,9 @@ module tensor_pdm_operations_advanced_module
      nrm=0.0E0_tensor_dp
 
      do i=1,arr%nlti
+        t => arr%ti(i)%t
         do j=1,arr%ti(i)%e
-           nrm = nrm + (arr%ti(i)%t(j) * arr%ti(i)%t(j))
+           nrm = nrm + (t(j) * t(j))
         enddo
      enddo
 
@@ -3219,6 +3305,7 @@ module tensor_pdm_operations_advanced_module
      integer     :: i
      integer(kind=tensor_mpi_kind), parameter :: root = 0
      integer(kind=tensor_mpi_kind) :: me
+     real(tensor_dp), pointer :: t(:)
 
      call tensor_get_rank(me)
 
@@ -3234,7 +3321,8 @@ module tensor_pdm_operations_advanced_module
 #endif
 
      do i=1,arr%nlti
-        call dscal(int(arr%ti(i)%e),sc,arr%ti(i)%t,1)
+        t=>arr%ti(i)%t
+        call dscal(int(arr%ti(i)%e),sc,t,1)
      enddo
 
      if( tensor_always_sync ) call tensor_mpi_barrier(tensor_work_comm)
