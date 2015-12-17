@@ -218,6 +218,7 @@ set(AUTO_GENERATED_FILES
 
 set(COMMON_SOURCES
     ${PROJECT_SOURCE_DIR}/src/get_idx.F90
+    ${PROJECT_SOURCE_DIR}/src/tensor_workarounds.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_pdm_basic.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_pdm_slave.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_pdm_jobs.F90

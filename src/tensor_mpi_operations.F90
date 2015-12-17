@@ -32,7 +32,7 @@ module tensor_mpi_operations_module
       procedure :: free_ => tensor_free_mpi_buffer
    end type tensor_mpi_buffer_type
 
-   type(tensor_mpi_buffer_type) :: tensor_mpi_buffer
+   type(tensor_mpi_buffer_type), save :: tensor_mpi_buffer
 #endif
    
    interface tensor_buffer
@@ -133,7 +133,7 @@ module tensor_mpi_operations_module
       implicit none
       class(tensor_mpi_buffer_type), intent(inout) :: this
       integer(kind=tensor_mpi_kind) :: rank
-      integer(kind=tensor_long_int) :: sze
+      integer(kind=tensor_long_int) :: sze, as,nm
 
       call tensor_get_rank_for_comm(this%comm,rank)
 
@@ -147,7 +147,8 @@ module tensor_mpi_operations_module
       !calculate new standard message size
       this%nmsg     = this%nmsg + 1
       this%all_size = this%all_size + this%offset
-      this%std_size = ceiling(float(this%all_size)/float(this%nmsg))
+      as = this%all_size; nm = this%nmsg
+      this%std_size = ceiling(float(as)/float(nm))
 
       !fee and set standard values
       call tensor_free_mem(this%buffer)

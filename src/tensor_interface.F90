@@ -228,6 +228,29 @@ module tensor_interface_module
   public get_starting_guess                  ! CC specific: get the MP2 starting guess for a CC calculation
   public precondition_doubles_parallel       ! CC specific: preconditioning of doubles
 
+#ifdef VAR_PGI
+  ! tensor class functions workaround for PGI
+  public :: tensor_get_nelms
+  public :: tensor_get_mode
+  public :: tensor_get_nlti
+  public :: tensor_get_dims
+  public :: tensor_get_tdim
+  public :: tensor_get_ntpm
+  public :: tensor_get_dims_idx
+  public :: tensor_get_tdim_idx
+  public :: tensor_get_ntpm_idx
+  public :: tensor_assoc
+  public :: tensor_deassoc
+  public :: tensor_get_address
+  public :: tensor_is_TiledDistributed
+  public :: tensor_is_TiledReplicated
+  public :: tensor_is_Dense
+  public :: tensor_is_DenseReplicated
+  public :: tensor_switch_access
+  public :: tensor_local_tile_gt
+  public :: tensor_local_tile_dims
+#endif
+
   ! Atomic datatypes used in the tensor lib
   public tensor_int                 ! standard integer defined in the tensor library
   public tensor_standard_int                 ! standard integer defined in the tensor library
@@ -4203,19 +4226,7 @@ contains
        if(simpleord)then
           call dcopy(int(nelms),fortarr,1,arr%elm1,1)
        else
-          select case(arr%mode)
-          case(2)
-             call array_reorder_2d(1.0E0_tensor_dp,fortarr,fullfortdims(1),fullfortdims(2),&
-                &o,0.0E0_tensor_dp,arr%elm1)
-          case(3)
-             call array_reorder_3d(1.0E0_tensor_dp,fortarr,fullfortdims(1),fullfortdims(2),&
-                &fullfortdims(3),o,0.0E0_tensor_dp,arr%elm1)
-          case(4)
-             call array_reorder_4d(1.0E0_tensor_dp,fortarr,fullfortdims(1),fullfortdims(2),&
-                &fullfortdims(3),fullfortdims(4),o,0.0E0_tensor_dp,arr%elm1)
-          case default
-             call tensor_status_quit("ERROR(tensor_convert_fort2arr): mode not implemented",-1)
-          end select
+          call array_reorder(1.0E0_tensor_dp,fortarr,fullfortdims,o,0.0E0_tensor_dp,arr%elm1)
        endif
 
 #ifdef VAR_MPI
@@ -4228,6 +4239,7 @@ contains
 
     case(TT_TILED_DIST)
 
+#ifdef VAR_MPI
        if(arr%access_type==AT_ALL_ACCESS)then
           do i=1,arr%nlti
              t => arr%ti(i)%t
@@ -4237,10 +4249,9 @@ contains
              call tile_from_fort(1.0E0_tensor_dp,fortarr,fullfortdims,mo,0.0E0_tensor_dp,t,gt,td,o)
           enddo
        else
-#ifdef VAR_MPI
           call tensor_scatter(1.0E0_tensor_dp,fortarr,0.0E0_tensor_dp,arr,nelms,oo=o,wrk=wrk,iwrk=iwrk)
-#endif
        endif
+#endif
 
     case default
        call tensor_status_quit("ERROR(tensor_convert_fort2arr) the array type is not implemented",-1)
