@@ -471,7 +471,11 @@ module tensor_pdm_operations_advanced_module
         call tensor_mpi_wait(req(ibuf+1))
 #else
         if(alloc_in_dummy )then
+#ifdef VAR_BRUTE_FLUSH
+           call tensor_flush_win(y,gtidx=cmidy)
+#else
            call tensor_flush_win(y,gtidx=cmidy,local=.true.,only_owner=.true.)
+#endif
         else
            call tensor_unlock_win(y,cmidy)
         endif
@@ -717,7 +721,11 @@ module tensor_pdm_operations_advanced_module
         call tensor_mpi_wait(req(ibuf+1))
 #else
         if(alloc_in_dummy )then
+#ifdef VAR_BRUTE_FLUSH
+           call tensor_flush_win(y,gtidx=cmidy)
+#else
            call tensor_flush_win(y,gtidx=cmidy,local=.true.,only_owner=.true.)
+#endif
         else
            call tensor_unlock_win(y,cmidy)
         endif
@@ -1078,7 +1086,11 @@ module tensor_pdm_operations_advanced_module
            call tensor_mpi_wait(req(ibuf))
 #else
            if( alloc_in_dummy )then
+#ifdef VAR_BRUTE_FLUSH
               call tensor_flush_win(from,gtidx=cmidy)
+#else
+              call tensor_flush_win(from,gtidx=cmidy,local=.true.,only_owner=.true.)
+#endif
            else
               call tensor_unlock_win(from,cmidy)
            endif
@@ -1905,7 +1917,16 @@ module tensor_pdm_operations_advanced_module
         !call tensor_mpi_wait(reqA(ibufA))
         if( nfT(ibufT) )then
 
+!#ifdef USE_REQUEST_MPI3_ROUTINES
+!           !call tensor_mpi_wait(T, gtidx=cmidT)
+!#else
+#ifdef VAR_BRUTE_FLUSH
+           call tensor_flush_win(T, gtidx=cmidT)
+#else
            call tensor_flush_win(T, gtidx=cmidT, only_owner=.true., local = .true.)
+#endif
+!#endif
+
 
            call get_residence_of_tile(T, intT(ibufT), flushed_node, dpos, didx, dwidx)
 
@@ -2311,7 +2332,11 @@ module tensor_pdm_operations_advanced_module
            call tensor_mpi_wait(req(bidx))
 #else
            if(alloc_in_dummy)then
+#ifdef VAR_BRUTE_FLUSH
+              call tensor_flush_win(arr,gtidx=i-maxintmp)
+#else
               call tensor_flush_win(arr,gtidx=i-maxintmp,local=.true.,only_owner=.true.)
+#endif
            else
               if(arr%lock_set(i-maxintmp)) call tensor_unlock_win(arr,i-maxintmp)
            endif
@@ -2535,7 +2560,11 @@ module tensor_pdm_operations_advanced_module
               call tensor_mpi_wait(req(bidx))
 #else
               if( alloc_in_dummy ) then
+#ifdef VAR_BRUTE_FLUSH
                  call tensor_flush_win(arr,gtidx=i-maxintmp)
+#else
+                 call tensor_flush_win(arr,gtidx=i-maxintmp,local=.false.,only_owner=.true.)
+#endif
               else
                  if(.not.arr%lock_set(i-maxintmp)) call tensor_status_quit("ERROR(tensor_gather): lock has to be set here 1!",-1)
                  call tensor_unlock_win(arr,i-maxintmp)
@@ -2572,7 +2601,11 @@ module tensor_pdm_operations_advanced_module
            call tensor_mpi_wait(req(bidx))
 #else
            if( alloc_in_dummy )then
+#ifdef VAR_BRUTE_FLUSH
               call tensor_flush_win(arr,gtidx=i)
+#else
+              call tensor_flush_win(arr,gtidx=i,local=.false.,only_owner=.true.)
+#endif
            else
               if(.not.arr%lock_set(i)) call tensor_status_quit("ERROR(tensor_gather): lock has to be set here 2!",-1)
               call tensor_unlock_win(arr,i)
@@ -2702,7 +2735,11 @@ module tensor_pdm_operations_advanced_module
            b = 1 + mod(i - maxintmp - 1, maxintmp) * arr%tsize
            e = b + arr%tsize -1
            if( alloc_in_dummy ) then
+#ifdef VAR_BRUTE_FLUSH
+              call tensor_flush_win(arr, gtidx = i-maxintmp)
+#else
               call tensor_flush_win(arr, gtidx = i-maxintmp, local = .false., only_owner=.true.)
+#endif
            else
               if(arr%lock_set(i-maxintmp))call tensor_unlock_win(arr,i-maxintmp)
            endif
@@ -2735,7 +2772,11 @@ module tensor_pdm_operations_advanced_module
      do i=minstart, arr%ntiles
         b = 1 + mod(i - 1, maxintmp) * arr%tsize
         e = b + arr%tsize -1
+#ifdef VAR_BRUTE_FLUSH
+        if( alloc_in_dummy.and.arr%lock_set(1))call tensor_flush_win(arr, gtidx = i)
+#else
         if( alloc_in_dummy.and.arr%lock_set(1))call tensor_flush_win(arr, gtidx = i, local = .false., only_owner=.false.)
+#endif
         if(.not.alloc_in_dummy.and.arr%lock_set(i))call tensor_unlock_win(arr,i)
         call tile_in_fort(2.0E0_tensor_dp,tmp(b:e),i,tdim,1.0E0_tensor_dp,fort,fullfortdim,mode,o)
         call tile_in_fort(-1.0E0_tensor_dp,tmp(b:e),i,tdim,1.0E0_tensor_dp,fort,fullfortdim,mode,excho)

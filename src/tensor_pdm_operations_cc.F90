@@ -480,7 +480,11 @@ module tensor_pdm_operations_cc_module
         call tensor_mpi_wait(reqC(cbuf))
 #else
         if( alloc_in_dummy )then
+#ifdef VAR_BRUTE_FLUSH
+           call tensor_flush_win(gmo, gtidx = int(gmo_ccidx))
+#else
            call tensor_flush_win(gmo, gtidx = int(gmo_ccidx), local = .false., only_owner=.true.)
+#endif
         else
            call tensor_unlock_win(gmo,int(gmo_ccidx))
         endif
@@ -498,7 +502,11 @@ module tensor_pdm_operations_cc_module
            call tensor_mpi_wait(reqE(cbuf))
 #else
            if( alloc_in_dummy )then
+#ifdef VAR_BRUTE_FLUSH
+              call tensor_flush_win(gmo, gtidx = int(gmo_ecidx))
+#else
               call tensor_flush_win(gmo, gtidx = int(gmo_ecidx), local = .false., only_owner=.true.)
+#endif
            else
               call tensor_unlock_win(gmo,int(gmo_ecidx))
            endif
@@ -920,7 +928,11 @@ module tensor_pdm_operations_cc_module
         call tensor_mpi_wait(reqC(cbuf))
 #else
         if( alloc_in_dummy )then
+#ifdef VAR_BRUTE_FLUSH
+           call tensor_flush_win(gmo, gtidx = gmo_ccidx)
+#else
            call tensor_flush_win(gmo, gtidx = gmo_ccidx, local = .false., only_owner=.true.)
+#endif
         else
            call tensor_unlock_win(gmo,int(gmo_ccidx))
         endif
@@ -938,7 +950,11 @@ module tensor_pdm_operations_cc_module
            call tensor_mpi_wait(reqE(cbuf))
 #else
            if( alloc_in_dummy )then
+#ifdef VAR_BRUTE_FLUSH
+              call tensor_flush_win(gmo, gtidx = gmo_ecidx )
+#else
               call tensor_flush_win(gmo, gtidx = gmo_ecidx, local = .false., only_owner=.true.)
+#endif
            else
               call tensor_unlock_win(gmo,int(gmo_ecidx))
            endif
