@@ -1205,7 +1205,7 @@ contains
 
      do itens=1,ntens
 
-        print *,"TRANSFORMINGBASIS 1",itens
+        !print *,"TRANSFORMINGBASIS 1",itens
 
         it_mode = tens(itens)%mode
 
@@ -1219,10 +1219,10 @@ contains
            & fo          = int(tens(itens)%offset), &
            & bg          = bg ) 
 
-        print *,"TRANSFORMINGBASIS 2"
+        !print *,"TRANSFORMINGBASIS 2"
 
         do imode = 1, it_mode
-           print *,"TRANSFORMINGBASIS 3",imode
+           !print *,"TRANSFORMINGBASIS 3",imode
 
            do isort = 1, it_mode
               if(isort == imode)then
@@ -1243,14 +1243,14 @@ contains
               AUX2 = AUX
            endif
 
-           print *,"TRANSFORMINGBASIS 4"
+           !print *,"TRANSFORMINGBASIS 4"
            call tensor_contract(p10,U(whichU(imode,itens)),AUX1,[t(imode,itens)],&
               &[imode],1,p00,AUX2,ord(1:it_mode),force_sync=.true.)
-           print *,"TRANSFORMINGBASIS 5"
+           !print *,"TRANSFORMINGBASIS 5"
 
         enddo
 
-        print *,"TRANSFORMINGBASIS 6"
+        !print *,"TRANSFORMINGBASIS 6"
         call tensor_free(AUX)
      enddo
 

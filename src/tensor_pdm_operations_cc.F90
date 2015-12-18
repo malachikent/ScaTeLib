@@ -2466,9 +2466,6 @@ module tensor_pdm_operations_cc_module
         dims(j)=(dims(j)-1)*prec%tdim(j)
      enddo
 
-     call pn(source_p,int(tilenel,kind=tensor_int),nrm)
-     print *,"GOTTEN TILE IN PREC",gt,tilenel,"with",nrm,"offsets",dims
-
      !count over local indices
      !$OMP  PARALLEL DO DEFAULT(NONE)  SHARED(source_m,drain_m,dims,&
      !$OMP  ppfock,qqfock,da,db,di,dj) PRIVATE(i,j,a,b) COLLAPSE(3)
