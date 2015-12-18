@@ -1205,8 +1205,6 @@ contains
 
      do itens=1,ntens
 
-        !print *,"TRANSFORMINGBASIS 1",itens
-
         it_mode = tens(itens)%mode
 
 
@@ -1219,10 +1217,8 @@ contains
            & fo          = int(tens(itens)%offset), &
            & bg          = bg ) 
 
-        !print *,"TRANSFORMINGBASIS 2"
 
         do imode = 1, it_mode
-           !print *,"TRANSFORMINGBASIS 3",imode
 
            do isort = 1, it_mode
               if(isort == imode)then
@@ -1243,14 +1239,11 @@ contains
               AUX2 = AUX
            endif
 
-           !print *,"TRANSFORMINGBASIS 4"
            call tensor_contract(p10,U(whichU(imode,itens)),AUX1,[t(imode,itens)],&
               &[imode],1,p00,AUX2,ord(1:it_mode),force_sync=.true.)
-           !print *,"TRANSFORMINGBASIS 5"
 
         enddo
 
-        !print *,"TRANSFORMINGBASIS 6"
         call tensor_free(AUX)
      enddo
 
@@ -2687,12 +2680,6 @@ contains
         case(TT_TILED_DIST)
            select case(C%itype)
            case(TT_TILED_DIST)
-              !do i=1,A%mode-nmodes2c
-              !   sw_order((B%mode-nmodes2c)+i) = order(i)
-              !enddo
-              !do i=1,B%mode-nmodes2c
-              !   sw_order(i) = order((A%mode-nmodes2c)+i)
-              !enddo
               do i=1,A%mode-nmodes2c
                  do j=1,C%mode
                     if(order(j) == i)then
@@ -2909,19 +2896,19 @@ contains
 
            select case (m2cA(1))
            case(1)
-              tA = 'n'
+              tB = 'n'
               k_gemm = A%dims(1)
            case(2)
-              tA = 't'
+              tB = 't'
               k_gemm = A%dims(2)
            case default
               call tensor_status_quit("ERROR(tensor_contract_dense_simple): undefined contraction mode A",-1)
            end select
            select case (m2cB(1))
            case(1)
-              tB = 't'
+              tA = 't'
            case(2)
-              tB = 'n'
+              tA = 'n'
            case default
               call tensor_status_quit("ERROR(tensor_contract_dense_simple): undefined contraction mode B",-1)
            end select
