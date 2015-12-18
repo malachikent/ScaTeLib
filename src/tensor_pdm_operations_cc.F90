@@ -929,12 +929,12 @@ module tensor_pdm_operations_cc_module
 #else
         if( alloc_in_dummy )then
 #ifdef VAR_BRUTE_FLUSH
-           call tensor_flush_win(gmo, gtidx = gmo_ccidx)
+           call BasicTensor_flush_win(gmo, gtidx = int(gmo_ccidx))
 #else
-           call tensor_flush_win(gmo, gtidx = gmo_ccidx, local = .false., only_owner=.true.)
+           call BasicTensor_flush_win(gmo, gtidx = int(gmo_ccidx), local = .false., only_owner=.true.)
 #endif
         else
-           call tensor_unlock_win(gmo,int(gmo_ccidx))
+           call BasicTensor_unlock_win(gmo,int(gmo_ccidx))
         endif
 #endif
 #ifdef TENSORS_IN_LSDALTON
@@ -951,12 +951,12 @@ module tensor_pdm_operations_cc_module
 #else
            if( alloc_in_dummy )then
 #ifdef VAR_BRUTE_FLUSH
-              call tensor_flush_win(gmo, gtidx = gmo_ecidx )
+              call BasicTensor_flush_win(gmo, gtidx = int(gmo_ecidx) )
 #else
-              call tensor_flush_win(gmo, gtidx = gmo_ecidx, local = .false., only_owner=.true.)
+              call BasicTensor_flush_win(gmo, gtidx = int(gmo_ecidx), local = .false., only_owner=.true.)
 #endif
            else
-              call tensor_unlock_win(gmo,int(gmo_ecidx))
+              call BasicTensor_unlock_win(gmo,int(gmo_ecidx))
            endif
 #endif
 #ifdef TENSORS_IN_LSDALTON
