@@ -742,8 +742,9 @@ module tensor_type_def_module
 
           self = p_arr%a(addr(me+1))
 
-          if(.not. associated(self%access_type)) call&
-             & tensor_status_quit("ERROR(tensor_switch_access): access type not associtated on slave",3939)
+          if(.not. associated(self%access_type))then
+             call tensor_status_quit("ERROR(tensor_switch_access): access type not associtated on slave",3939)
+          endif
 
           self%access_type = AT_ALL_ACCESS
 
