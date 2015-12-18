@@ -2687,11 +2687,25 @@ contains
         case(TT_TILED_DIST)
            select case(C%itype)
            case(TT_TILED_DIST)
+              !do i=1,A%mode-nmodes2c
+              !   sw_order((B%mode-nmodes2c)+i) = order(i)
+              !enddo
+              !do i=1,B%mode-nmodes2c
+              !   sw_order(i) = order((A%mode-nmodes2c)+i)
+              !enddo
               do i=1,A%mode-nmodes2c
-                 sw_order((B%mode-nmodes2c)+i) = order(i)
+                 do j=1,C%mode
+                    if(order(j) == i)then
+                       sw_order(j) = i + (B%mode-nmodes2c)
+                    endif
+                 enddo
               enddo
               do i=1,B%mode-nmodes2c
-                 sw_order(i) = order((A%mode-nmodes2c)+i)
+                 do j=1,C%mode
+                    if(order(j)-(A%mode-nmodes2c) == i)then
+                       sw_order(j) = i + (A%mode-nmodes2c) - 1
+                    endif
+                 enddo
               enddo
 #ifdef VAR_MPI
               call lspdm_tensor_contract_simple(pre1,B,A,m2cB,m2cA,nmodes2c,pre2,C,sw_order,&
