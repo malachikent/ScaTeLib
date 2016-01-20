@@ -201,6 +201,7 @@ module tensor_interface_module
   public tensor_acc_tile                     ! accumulate a tile in a tensor
   public tensor_scatter                      ! distribute a local dense tensor to become a tiled distributed tensor
   public tensor_gather                       ! gather a tiled distributed tensor to become a local dense tensor
+  public tensor_fetch_cols                   ! fetch specific columns (and rows) of a matrix
   public tensor_lock_win                     ! lock the window of a specific tile
   public tensor_lock_wins                    ! lock all windows of a tensor
   public tensor_lock_local_wins              ! lock the local windows of a tensor

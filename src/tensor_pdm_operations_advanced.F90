@@ -71,6 +71,7 @@ module tensor_pdm_operations_advanced_module
   public :: get_distribution_info
   public :: cp_data2tiled_lowmem
   public :: assoc_ptr_to_buf
+  public :: tensor_fetch_cols
   private
 
   !INTERFACES
@@ -3950,5 +3951,309 @@ module tensor_pdm_operations_advanced_module
   end subroutine cp_data2tiled_lowmem
 
 
+  subroutine tensor_fetch_cols(arr,colsn,fort,n,rowsn,wrk,iwrk)
+     implicit none
+     type(tensor),intent(in)                   :: arr
+     integer(kind=tensor_long_int)             :: n
+     real(tensor_dp),intent(inout), target     :: fort(n)
+     integer(kind=tensor_mpi_kind)             :: nod
+     integer, intent(in)                       :: colsn(:)
+     integer, intent(in), optional             :: rowsn(:)
+     real(tensor_dp),intent(inout),target,optional :: wrk(*)
+     integer(kind=tensor_long_int),intent(in),optional,target:: iwrk
+     integer :: tdim(arr%mode),tidx(arr%mode), mode
+     integer               :: i,ltidx,o(arr%mode), itest
+     integer               :: nelintile
+     real(tensor_dp), pointer  :: tmp(:)
+     integer               :: tmps,j,bidx
+     logical               :: internal_alloc,lock_outside,ls,lock_was_not_set
+     integer               :: maxintmp,b,e,minstart
+#ifdef VAR_MPI
+     integer(kind=tensor_mpi_kind),pointer :: req(:)
+     integer(kind=tensor_mpi_kind) :: me
+     real(tensor_dp) :: nrm
+     integer, pointer :: row(:)
+     logical :: fetch_tilen(arr%ntpm(1),arr%ntpm(2))
+     integer :: ntiles_get, offs(arr%mode), i_tile, j_tile, one, two, i_elm, j_elm
+     integer, pointer :: tilesn(:)
+     real(tensor_dp), pointer :: address(:,:), fort_m(:,:)
+     integer :: ncintile, cintile(size(colsn))
+     integer :: nrintile
+     integer, pointer :: rintile(:)
+
+ 
+     call tensor_get_rank(me)
+
+     mode = arr%mode
+
+     if (mode /= 2)then
+        call tensor_status_quit('ERROR(tensor_fetch_cols): only implmented for matrices (mode=2)',-1)
+     endif
+     do i=1,mode; o(i)=i; enddo
+
+#ifdef VAR_LSDEBUG
+     if((present(wrk).and..not.present(iwrk)).or.(.not.present(wrk).and.present(iwrk)))then
+        call tensor_status_quit('ERROR(tensor_fetch_cols):both or neither wrk and iwrk have to &
+           &be given',-1)
+     endif
+#endif
+
+     ! Identify the tiles to load for the requested elements
+     fetch_tilen = .false.
+
+     if (present(rowsn)) then
+        do j=1,size(colsn)
+           j_tile = (colsn(j) - 1) / arr%tdim(2) + 1
+           do i=1,size(rowsn)
+              i_tile = (rowsn(i) - 1) / arr%tdim(1) + 1
+              fetch_tilen(i_tile,j_tile) = .true.
+           enddo
+        enddo
+        fort_m(1:size(rowsn),1:size(colsn)) => fort(1:size(rowsn)*size(colsn))
+        call tensor_alloc_mem(rintile,size(rowsn))
+     else
+        !print *,"Have ntiles",arr%ntiles,arr%ntpm,arr%tdim
+        do j=1,size(colsn)
+           j_tile = (colsn(j) - 1) / arr%tdim(2) + 1
+           !print *,"getting",j,colsn(j), arr%tdim(2),j_tile
+           fetch_tilen(:,j_tile) = .true.
+        enddo
+        fort_m(1:arr%dims(1),1:size(colsn)) => fort(1:arr%dims(1)*size(colsn))
+     endif
+
+     ntiles_get = count(fetch_tilen)
+     call tensor_alloc_mem(tilesn,ntiles_get)
+     i=1
+     do j_tile=1,arr%ntpm(2)
+        do i_tile=1,arr%ntpm(1)
+           if(fetch_tilen(i_tile,j_tile))then
+              tilesn(i) = i_tile + (j_tile - 1) * arr%ntpm(1)
+              i = i + 1
+           endif
+        enddo
+     enddo
+
+
+     !CHECK WHICH BUFFERING METHOD TO USE
+     internal_alloc = .not. gm_buf%init
+     itest          = 0
+     if(present(wrk).and.present(iwrk))then
+        if( iwrk > arr%tsize )then
+           internal_alloc = .false.
+        endif
+        itest = iwrk
+     endif
+
+     if(.not. internal_alloc)then
+        if( itest > gm_buf%n )then
+           tmps =  itest
+           tmp  => wrk(1:tmps)
+        else
+           tmps =  gm_buf%n
+           tmp  => gm_buf%buf(1:tmps)
+        endif
+     endif
+
+#ifdef VAR_LSDEBUG
+     if(nelms/=arr%nelms)call tensor_status_quit('ERROR(tensor_fetch_cols):array&
+        &dimensions are not the same',lspdm_stdout)
+#endif
+
+     lock_was_not_set = .not.arr%lock_set(1)
+     if( lock_was_not_set .or. .not. alloc_in_dummy )call tensor_lock_wins(arr,'s', all_nodes = alloc_in_dummy,check =.true. )
+
+     if(internal_alloc)then
+#ifdef VAR_LSDEBUG
+        print *,'WARNING(tensor_fetch_cols):Allocating internally'
+#endif
+        tmps = arr%tsize
+        call tensor_alloc_mem(tmp,tmps)
+     endif
+
+     maxintmp = tmps / arr%tsize
+
+#ifdef USE_REQUEST_MPI3_ROUTINES
+     call tensor_alloc_mem(req,maxintmp)
+#endif
+     do i_tile=1,ntiles_get
+        
+
+        !set the buffer index
+        bidx = mod(i_tile-1,maxintmp)+1
+
+        !ADDRESSING IN TMP BUFFER ALWAYS WITH FULL TILE SIZES
+        b = 1 + (bidx - 1) * arr%tsize
+        e = b + arr%tsize - 1
+
+        if(i_tile>maxintmp)then
+
+           i = tilesn(i_tile-maxintmp)
+
+           !print *,"receiving tile in",i
+
+           call get_midx(i,tidx,arr%ntpm,mode)
+           offs = tidx
+           do j = 1, mode
+              offs(j)=(tidx(j)-1)*arr%tdim(j)
+           enddo
+
+           tdim = get_Tsize_m(int(i),int(arr%dims),int(arr%tdim),int(mode))
+           nelintile = product(tdim)
+
+           ncintile = 0
+           do two = 1,size(colsn)
+              if( ((colsn(two) - 1) / arr%tdim(2)) + 1  == tidx(2) )then
+                 ncintile = ncintile + 1
+                 cintile(ncintile) = two
+              endif
+           enddo
+           if (present(rowsn)) then
+              nrintile = 0
+              do one = 1, size(rowsn)
+                 if( ((rowsn(one) - 1) / arr%tdim(1)) + 1  == tidx(1) )then
+                    nrintile = nrintile + 1
+                    rintile(nrintile) = one
+                 endif
+              enddo
+           endif
+
+#ifdef USE_REQUEST_MPI3_ROUTINES
+           call tensor_mpi_wait(req(bidx))
+#else
+           if( alloc_in_dummy ) then
+#ifdef VAR_BRUTE_FLUSH
+              call tensor_flush_win(arr,gtidx=i)
+#else
+              call tensor_flush_win(arr,gtidx=i,local=.false.,only_owner=.true.)
+#endif
+           else
+              if(.not.arr%lock_set(i)) then
+                 call tensor_status_quit("ERROR(tensor_fetch_cols): lock has to be set here 1!",-1)
+              endif
+              call tensor_unlock_win(arr,i)
+           endif
+#endif
+           address(1:tdim(1),1:tdim(2)) => tmp(b:b+nelintile-1)
+
+           if (present(rowsn)) then
+              do two=1,ncintile
+                 j_elm = mod((colsn(cintile(two)) - 1) , arr%tdim(2) ) + 1
+                 do one=1,nrintile
+                    i_elm = mod((rowsn(rintile(one)) - 1) , arr%tdim(1) ) + 1
+                    fort_m( rintile(one), cintile(two) ) = address(i_elm,j_elm)
+                 enddo
+              enddo
+           else
+              do two=1,ncintile
+                 j_elm = mod( (colsn(cintile(two)) - 1) , arr%tdim(2) ) + 1
+                 call dcopy(tdim(1),address(1,j_elm),1,fort_m(1+offs(1),cintile(two)),1)
+              enddo
+           endif
+
+        endif
+
+        i         = tilesn(i_tile)
+        !print *,"getting tile",i,"with",maxintmp
+        nelintile = get_Tsize_c(int(i),int(arr%dims),int(arr%tdim),int(arr%mode))
+
+#ifdef USE_REQUEST_MPI3_ROUTINES
+        call tensor_get_tile(arr,int(i),tmp(b:e),nelintile,req = req(bidx))
+#else
+        call tensor_get_tile(arr,int(i),tmp(b:e),nelintile)
+#endif
+
+
+     enddo
+
+     minstart = max(ntiles_get - maxintmp + 1,1)
+
+     do i_tile=minstart, ntiles_get
+
+        bidx = mod(i_tile-1,maxintmp)+1
+
+        b = 1 + (bidx - 1) * arr%tsize
+        e = b + arr%tsize -1
+
+        i = tilesn(i_tile)
+
+        call get_midx(i,tidx,arr%ntpm,mode)
+        offs = tidx
+        do j = 1, mode
+           offs(j)=(tidx(j)-1)*arr%tdim(j)
+        enddo
+
+        tdim = get_Tsize_m(int(i),int(arr%dims),int(arr%tdim),int(mode))
+        nelintile = product(tdim)
+
+        ncintile = 0
+        do two = 1,size(colsn)
+           if( ((colsn(two) - 1) / arr%tdim(2)) + 1  == tidx(2) )then
+              ncintile = ncintile + 1
+              cintile(ncintile) = two
+           endif
+        enddo
+        if (present(rowsn)) then
+           nrintile = 0
+           do one = 1,size(rowsn)
+              if( ((rowsn(one) - 1) / arr%tdim(1)) + 1  == tidx(1) )then
+                 nrintile = nrintile + 1
+                 rintile(nrintile) = one
+              endif
+           enddo
+        endif
+
+#ifdef USE_REQUEST_MPI3_ROUTINES
+        call tensor_mpi_wait(req(bidx))
+#else
+        if( alloc_in_dummy )then
+#ifdef VAR_BRUTE_FLUSH
+           call tensor_flush_win(arr,gtidx=i)
+#else
+           call tensor_flush_win(arr,gtidx=i,local=.false.,only_owner=.true.)
+#endif
+        else
+           if(.not.arr%lock_set(i)) call tensor_status_quit("ERROR(tensor_fetch_cols): lock has to be set here 2!",-1)
+           call tensor_unlock_win(arr,i)
+        endif
+#endif
+        address(1:tdim(1),1:tdim(2)) => tmp(b:b+nelintile-1)
+
+        if (present(rowsn)) then
+           do two=1,ncintile
+              j_elm = mod((colsn(cintile(two)) - 1) , arr%tdim(2) ) + 1
+              do one=1,nrintile
+                 i_elm = mod((rowsn(rintile(one)) - 1) , arr%tdim(1) ) + 1
+                 fort_m( rintile(one), cintile(two) ) = address(i_elm,j_elm)
+              enddo
+           enddo
+        else
+           do two=1,ncintile
+              j_elm = mod((colsn(cintile(two)) - 1) , arr%tdim(2) ) + 1
+              !print *,"copyint column",j_elm,"to=",cintile(two),offs
+              call dcopy(tdim(1),address(1,j_elm),1,fort_m(1+offs(1),cintile(two)),1)
+           enddo
+        endif
+
+     enddo
+
+     call tensor_free_mem(tilesn)
+     if (present(rowsn)) call tensor_free_mem(rintile)
+
+     if(internal_alloc)then; call tensor_free_mem(tmp); else; tmp  => null(); endif
+
+#ifdef USE_REQUEST_MPI3_ROUTINES
+     call tensor_free_mem(req)
+#endif
+
+     if( alloc_in_dummy .and. lock_was_not_set )call tensor_unlock_wins(arr, all_nodes = .true. )
+     if( .not. alloc_in_dummy )then
+        do i = 1, arr%nwins
+           if(arr%lock_set(i))call tensor_status_quit("ERROR(tensor_fetch_cols) a window is not freed",-1)
+        enddo
+     endif
+#else
+     call tensor_status_quit('ERROR(tensor_fetch_cols):this routine is MPI only',-1)
+#endif
+  end subroutine tensor_fetch_cols
 
 end module tensor_pdm_operations_advanced_module
