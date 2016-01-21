@@ -3951,7 +3951,7 @@ module tensor_pdm_operations_advanced_module
   end subroutine cp_data2tiled_lowmem
 
 
-  subroutine tensor_fetch_cols(arr,colsn,fort,n,rowsn,wrk,iwrk)
+  subroutine tensor_fetch_cols(arr,colsn,fort,n,rowsn,wrk,iwrk,symmetric)
      implicit none
      type(tensor),intent(in)                   :: arr
      integer(kind=tensor_long_int)             :: n
@@ -3961,6 +3961,7 @@ module tensor_pdm_operations_advanced_module
      integer, intent(in), optional             :: rowsn(:)
      real(tensor_dp),intent(inout),target,optional :: wrk(*)
      integer(kind=tensor_long_int),intent(in),optional,target:: iwrk
+     logical, intent(in), optional             :: symmetric
      integer :: tdim(arr%mode),tidx(arr%mode), mode
      integer               :: i,ltidx,o(arr%mode), itest
      integer               :: nelintile
@@ -3980,8 +3981,10 @@ module tensor_pdm_operations_advanced_module
      integer :: ncintile, cintile(size(colsn))
      integer :: nrintile
      integer, pointer :: rintile(:)
+     logical :: symm
+     symm = .false.
+     if(present(symmetric)) symm = symmetric
 
- 
      call tensor_get_rank(me)
 
      mode = arr%mode
@@ -3989,6 +3992,14 @@ module tensor_pdm_operations_advanced_module
      if (mode /= 2)then
         call tensor_status_quit('ERROR(tensor_fetch_cols): only implmented for matrices (mode=2)',-1)
      endif
+
+     if( symm .and. .not.present(rowsn) )then
+        call tensor_status_quit('ERROR(tensor_fetch_cols): symmetric works only with rowsn given',-1)
+     endif
+     if( symm .and. (arr%tdim(1)/=arr%tdim(2).or.arr%dims(1)/=arr%dims(2)) )then
+        call tensor_status_quit('ERROR(tensor_fetch_cols): symmetric requires a symmetric matrix with symmetric segmenting',-1)
+     endif
+
      do i=1,mode; o(i)=i; enddo
 
 #ifdef VAR_LSDEBUG
@@ -4007,6 +4018,7 @@ module tensor_pdm_operations_advanced_module
            do i=1,size(rowsn)
               i_tile = (rowsn(i) - 1) / arr%tdim(1) + 1
               fetch_tilen(i_tile,j_tile) = .true.
+              if( symm .and. i_tile > j_tile ) fetch_tilen(i_tile,j_tile) = .false.
            enddo
         enddo
         fort_m(1:size(rowsn),1:size(colsn)) => fort(1:size(rowsn)*size(colsn))
@@ -4033,6 +4045,9 @@ module tensor_pdm_operations_advanced_module
         enddo
      enddo
 
+     if( count(fetch_tilen) == arr%ntiles )then
+        print *,"WARNING(tensor_fetch_cols): need to fetch all tiles, reduce block size"
+     endif
 
      !CHECK WHICH BUFFERING METHOD TO USE
      internal_alloc = .not. gm_buf%init
@@ -4136,13 +4151,26 @@ module tensor_pdm_operations_advanced_module
            address(1:tdim(1),1:tdim(2)) => tmp(b:b+nelintile-1)
 
            if (present(rowsn)) then
-              do two=1,ncintile
-                 j_elm = mod((colsn(cintile(two)) - 1) , arr%tdim(2) ) + 1
-                 do one=1,nrintile
-                    i_elm = mod((rowsn(rintile(one)) - 1) , arr%tdim(1) ) + 1
-                    fort_m( rintile(one), cintile(two) ) = address(i_elm,j_elm)
+              if(symm)then
+                 do two=1,ncintile
+                    j_elm = mod((colsn(cintile(two)) - 1) , arr%tdim(2) ) + 1
+                    do one=1,nrintile
+                       i_elm = mod((rowsn(rintile(one)) - 1) , arr%tdim(1) ) + 1
+                       !Write into destiation, both for a symmetric matrix
+                       fort_m( rintile(one), cintile(two) ) = address(i_elm,j_elm)
+                       fort_m( cintile(two), rintile(one) ) = address(i_elm,j_elm)
+                    enddo
                  enddo
-              enddo
+              else
+                 do two=1,ncintile
+                    j_elm = mod((colsn(cintile(two)) - 1) , arr%tdim(2) ) + 1
+                    do one=1,nrintile
+                       i_elm = mod((rowsn(rintile(one)) - 1) , arr%tdim(1) ) + 1
+                       !Write into destiation
+                       fort_m( rintile(one), cintile(two) ) = address(i_elm,j_elm)
+                    enddo
+                 enddo
+              endif
            else
               do two=1,ncintile
                  j_elm = mod( (colsn(cintile(two)) - 1) , arr%tdim(2) ) + 1
@@ -4224,6 +4252,7 @@ module tensor_pdm_operations_advanced_module
               do one=1,nrintile
                  i_elm = mod((rowsn(rintile(one)) - 1) , arr%tdim(1) ) + 1
                  fort_m( rintile(one), cintile(two) ) = address(i_elm,j_elm)
+                 if(symm) fort_m( cintile(two), rintile(one) ) = address(i_elm,j_elm)
               enddo
            enddo
         else
