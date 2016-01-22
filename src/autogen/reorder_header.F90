@@ -20,7 +20,7 @@
   integer, parameter :: tensor_acc_handle = acc_handle_kind
 #else
 #ifdef VAR_INT64
-  integer, parameter :: tensor_acc_handle = 6
+  integer, parameter :: tensor_acc_handle = 8
 #else
   integer, parameter :: tensor_acc_handle = 4
 #endif
