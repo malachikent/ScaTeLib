@@ -4,17 +4,6 @@
 #ifdef VAR_REAL_SP
     module procedure array_reorder_sp
 #endif
-!#ifdef VAR_REAL_SP
-!    module procedure array_reorder_4d,&
-!                    &array_reorder_3d,&
-!                    &array_reorder_2d,&
-!                    &array_reorder_4d_sp,&
-!                    &array_reorder_3d_sp
-!#else
-!    module procedure array_reorder_4d,&
-!                    &array_reorder_3d,&
-!                    &array_reorder_2d
-!#endif
   end interface array_reorder
 
 #ifdef VAR_OPENACC
@@ -27,17 +16,33 @@
     module procedure array_reorder_4d_acc,array_reorder_3d_acc
 #endif
   end interface array_reorder_acc
+
+  integer, parameter :: tensor_acc_handle = acc_handle_kind
+#else
+#ifdef VAR_INT64
+  integer, parameter :: tensor_acc_handle = 6
+#else
+  integer, parameter :: tensor_acc_handle = 4
+#endif
 #endif
 
   contains
 
-  subroutine array_reorder_dp(pre1,array_in,dims,order,pre2,array_out)
+  subroutine array_reorder_dp(pre1,array_in,dims,order,pre2,array_out,tens_acc_async,tens_acc_wait)
      implicit none
      real(tensor_dp), intent(in)::    pre1,pre2
      integer, intent(in) :: dims(:)
      integer, intent(in) :: order(:)
      real(tensor_dp), intent(in)    :: array_in(product(dims))
      real(tensor_dp), intent(inout) :: array_out(product(dims))
+     integer(kind=tensor_acc_handle), optional :: tens_acc_async, tens_acc_wait
+     logical :: use_acc
+
+#ifdef VAR_OPENACC
+     use_acc = present(tens_acc_async).or.present(tens_acc_wait)
+#else
+     use_acc = .false.
+#endif
 
      if(size(order) /= size(dims)) then
         call tensor_status_quit("ERROR(tensor_reorder_dp): size of dims and order&
@@ -46,49 +51,76 @@
 
      select case(size(dims))
      case (1)
-        if(abs(pre2-0.0E0_tensor_dp)<1.0E-13_tensor_dp)then
-           if(abs(pre1-0.0E0_tensor_dp)<1.0E-13_tensor_dp)then
-              !$omp workshare
-              array_out = 0.0E0_tensor_dp
-              !$omp end workshare
-           else if(abs(pre1-1.0E0_tensor_dp)<1.0E-13_tensor_dp)then
-              !$omp workshare
-              array_out = array_in
-              !$omp end workshare
-           else
-              !$omp workshare
-              array_out = pre1*array_in
-              !$omp end workshare
-           endif
-        else if(abs(pre2-1.0E0_tensor_dp)<1.0E-13_tensor_dp)then
-           if(abs(pre1-0.0E0_tensor_dp)<1.0E-13_tensor_dp)then
-              ! do nothing
-           else
+        if( use_acc )then
+           call tensor_status_quit("ERROR(tensor_reorder_dp): acc 1d sorting not yet implemented",8848)
+        else
+           if(abs(pre2-0.0E0_tensor_dp)<1.0E-13_tensor_dp)then
+              if(abs(pre1-0.0E0_tensor_dp)<1.0E-13_tensor_dp)then
+                 !$omp workshare
+                 array_out = 0.0E0_tensor_dp
+                 !$omp end workshare
+              else if(abs(pre1-1.0E0_tensor_dp)<1.0E-13_tensor_dp)then
+                 !$omp workshare
+                 array_out = array_in
+                 !$omp end workshare
+              else
+                 !$omp workshare
+                 array_out = pre1*array_in
+                 !$omp end workshare
+              endif
+           else if(abs(pre2-1.0E0_tensor_dp)<1.0E-13_tensor_dp)then
+              if(abs(pre1-0.0E0_tensor_dp)<1.0E-13_tensor_dp)then
+                 ! do nothing
+              else
+                 call daxpy(dims(1),pre1,array_in,1,array_out,1)
+              endif
+           else 
+
+              call dscal(dims(1),pre2,array_out,1)
               call daxpy(dims(1),pre1,array_in,1,array_out,1)
+
            endif
-        else 
-
-           call dscal(dims(1),pre2,array_out,1)
-           call daxpy(dims(1),pre1,array_in,1,array_out,1)
-
         endif
      case (2)
-        call array_reorder_2d(pre1,array_in,dims(1),dims(2),order,pre2,array_out)
+        if( use_acc )then
+           call tensor_status_quit("ERROR(tensor_reorder_dp): acc 2d sorting not yet implemented",88948)
+          !call array_reorder_2d_acc(pre1,array_in,dims(1),dims(2),order,&
+          !      &pre2,array_out,tens_acc_async,async_wait=tens_acc_wait)
+        else
+           call array_reorder_2d(pre1,array_in,dims(1),dims(2),order,pre2,array_out)
+        endif
      case (3)
-        call array_reorder_3d(pre1,array_in,dims(1),dims(2),dims(3),order,pre2,array_out)
+        if( use_acc )then
+           call array_reorder_3d_acc(pre1,array_in,dims(1),dims(2),dims(3),order,&
+                 &pre2,array_out,tens_acc_async,async_wait=tens_acc_wait)
+        else
+           call array_reorder_3d(pre1,array_in,dims(1),dims(2),dims(3),order,pre2,array_out)
+        endif
      case (4)
-        call array_reorder_4d(pre1,array_in,dims(1),dims(2),dims(3),dims(4),order,pre2,array_out)
+        if( use_acc )then
+           call array_reorder_4d_acc(pre1,array_in,dims(1),dims(2),dims(3),dims(4),order,&
+                 &pre2,array_out,tens_acc_async,async_wait=tens_acc_wait)
+        else
+           call array_reorder_4d(pre1,array_in,dims(1),dims(2),dims(3),dims(4),order,pre2,array_out)
+        endif
      end select
   end subroutine array_reorder_dp
 
 #ifdef VAR_REAL_SP
-  subroutine array_reorder_sp(pre1,array_in,dims,order,pre2,array_out)
+  subroutine array_reorder_sp(pre1,array_in,dims,order,pre2,array_out,tens_acc_async,tens_acc_wait)
      implicit none
      real(tensor_sp), intent(in)::    pre1,pre2
      integer, intent(in) :: dims(:)
      integer, intent(in) :: order(:)
      real(tensor_sp), intent(in)    :: array_in(product(dims))
      real(tensor_sp), intent(inout) :: array_out(product(dims))
+     integer(kind=tensor_acc_handle), optional :: tens_acc_async, tens_acc_wait
+#ifdef VAR_OPENACC
+     logical :: use_acc
+     use_acc = present(tens_acc_async).or.present(tens_acc_wait)
+#else
+     logical, parameter :: use_acc = .false.
+#endif
 
      if(size(order) /= size(dims)) then
         call tensor_status_quit("ERROR(tensor_reorder_sp): size of dims and order&
@@ -97,15 +129,29 @@
 
      select case(size(dims))
      case (1)
-        !$omp workshare
-        array_out = array_in
-        !$omp end workshare
+        call tensor_status_quit("ERROR(tensor_reorder_sp): 1d sorting not yet implemented",98439)
      case (2)
-        call array_reorder_2d(pre1,array_in,dims(1),dims(2),order,pre2,array_out)
+        if( use_acc )then
+           call tensor_status_quit("ERROR(tensor_reorder_sp): acc 2d sorting not yet implemented",8484)
+          !call array_reorder_2d_acc(pre1,array_in,dims(1),dims(2),order,&
+          !      &pre2,array_out,tens_acc_async,async_wait=tens_acc_wait)
+        else
+           call array_reorder_2d(pre1,array_in,dims(1),dims(2),order,pre2,array_out)
+        endif
      case (3)
-        call array_reorder_3d(pre1,array_in,dims(1),dims(2),dims(3),order,pre2,array_out)
+        if( use_acc )then
+           call array_reorder_3d_acc(pre1,array_in,dims(1),dims(2),dims(3),order,&
+                 &pre2,array_out,tens_acc_async,async_wait=tens_acc_wait)
+        else
+           call array_reorder_3d(pre1,array_in,dims(1),dims(2),dims(3),order,pre2,array_out)
+        endif
      case (4)
-        call array_reorder_4d(pre1,array_in,dims(1),dims(2),dims(3),dims(4),order,pre2,array_out)
+        if( use_acc )then
+           call array_reorder_4d_acc(pre1,array_in,dims(1),dims(2),dims(3),dims(4),order,&
+                 &pre2,array_out,tens_acc_async,async_wait=tens_acc_ait)
+        else
+           call array_reorder_4d(pre1,array_in,dims(1),dims(2),dims(3),dims(4),order,pre2,array_out)
+        endif
      end select
   end subroutine array_reorder_sp
 #endif
@@ -495,7 +541,6 @@
   end subroutine array_reorder_4d_sp
 #endif
 
-#ifdef VAR_OPENACC
   !> \brief general gpu array reordering routine, can add to destination matrix
   !> \author Janus Juul Eriksen, adapted scheme from Patrick Ettenhuber and Marcin Ziolkowski
   subroutine array_reorder_4d_acc(pre1,array_in,d1,d2,d3,d4,order,pre2,array_out,async_idx,async_wait)
@@ -506,8 +551,9 @@
     real(tensor_dp), intent(in)::    array_in(long1*d1*d2*d3*d4),pre1,pre2
     real(tensor_dp), intent(inout):: array_out(long1*d1*d2*d3*d4)
     integer, dimension(4), intent(in) :: order
-    integer(kind=acc_handle_kind), intent(in) :: async_idx
-    integer(kind=acc_handle_kind), intent(in), optional :: async_wait
+    integer(kind=tensor_acc_handle), intent(in) :: async_idx
+    integer(kind=tensor_acc_handle), intent(in), optional :: async_wait
+#ifdef VAR_OPENACC
 
     integer, dimension(4) :: new_order,order1,order2,dims
     integer :: a,b,c,d,maxdim
@@ -518,7 +564,7 @@
     real(tensor_dp) :: tcpu1,twallong1,tcpu2,twall2
     integer(kind=tensor_long_int) :: vec_size64
     logical :: wait_arg
-    integer(kind=acc_handle_kind) :: async_idx2
+    integer(kind=tensor_acc_handle) :: async_idx2
 
     vec_size64 = int(d1*d2*d3*d4,kind=8)
     if(vec_size64>tensor_max_int)then
@@ -681,11 +727,10 @@
        call tensor_status_quit("ERROR(array_reorder_4d_acc):invalid case",6437)
     end select TypeOfReordering4d_acc
 
-
-  end subroutine array_reorder_4d_acc
 #endif
 
-#if defined(VAR_OPENACC) && defined(VAR_REAL_SP)
+  end subroutine array_reorder_4d_acc
+
   !> \brief general gpu array reordering routine, can add to destination matrix
   !> \author Janus Juul Eriksen, adapted scheme from Patrick Ettenhuber and Marcin Ziolkowski
   subroutine array_reorder_4d_sp_acc(pre1,array_in,d1,d2,d3,d4,order,pre2,array_out,async_idx,async_wait)
@@ -697,8 +742,9 @@
     real(tensor_dp), intent(in) :: pre1,pre2
     real(tensor_sp), intent(inout):: array_out(long1*d1*d2*d3*d4)
     integer, dimension(4), intent(in) :: order
-    integer(kind=acc_handle_kind), intent(in) :: async_idx
-    integer(kind=acc_handle_kind), intent(in), optional :: async_wait
+    integer(kind=tensor_acc_handle), intent(in) :: async_idx
+    integer(kind=tensor_acc_handle), intent(in), optional :: async_wait
+#if defined(VAR_OPENACC) && defined(VAR_REAL_SP)
 
     integer, dimension(4) :: new_order,order1,order2,dims
     integer :: a,b,c,d,maxdim
@@ -709,7 +755,7 @@
     real(tensor_dp) :: tcpu1,twallong1,tcpu2,twall2
     integer(kind=tensor_long_int) :: vec_size64
     logical :: wait_arg
-    integer(kind=acc_handle_kind) :: async_idx2
+    integer(kind=tensor_acc_handle) :: async_idx2
     real(tensor_sp) :: pre1_sp,pre2_sp
 
     pre1_sp = real(pre1,kind=4)
@@ -877,8 +923,8 @@
     end select TypeOfReordering4d_acc
 
 
-  end subroutine array_reorder_4d_sp_acc
 #endif
+  end subroutine array_reorder_4d_sp_acc
 
 
   !> \brief general 3d array reordering routine, can add to destination matrix
@@ -963,7 +1009,6 @@
 
   end subroutine array_reorder_3d
 
-#ifdef VAR_REAL_SP
   !> \brief general 3d array reordering routine, can add to destination matrix
   !> \author Janus Juul Eriksen, adapted scheme from Marcin Ziolkowski (Patrick Ettenhuber)
   subroutine array_reorder_3d_sp(pre1,array_in,d1,d2,d3,order,pre2,array_out)
@@ -974,6 +1019,7 @@
     real(tensor_sp), intent(inout):: array_out(long1*d1*d2*d3)
     integer, dimension(3), intent(in) :: order
 
+#ifdef VAR_REAL_SP
     integer, dimension(3) :: new_order,order1,order2,dims
     integer :: a,b,c,fina,finb,finc
     integer :: aa,bb,cc
@@ -1049,10 +1095,9 @@
     end select TypeOfReordering
 
 
-  end subroutine array_reorder_3d_sp
 #endif
+  end subroutine array_reorder_3d_sp
 
-#ifdef VAR_OPENACC
   !> \brief general gpu 3d array reordering routine, can add to destination matrix
   !> \author Janus Juul Eriksen, adapted scheme from Patrick Ettenhuber and Marcin Ziolkowski
   subroutine array_reorder_3d_acc(pre1,array_in,d1,d2,d3,order,pre2,array_out,async_idx,async_wait)
@@ -1063,9 +1108,10 @@
     real(tensor_dp), intent(in)::    array_in((long1*d1)*d2*d3),pre1,pre2
     real(tensor_dp), intent(inout):: array_out((long1*d1)*d2*d3)
     integer, dimension(3), intent(in) :: order
-    integer(kind=acc_handle_kind), intent(in) :: async_idx
-    integer(kind=acc_handle_kind), intent(in), optional :: async_wait
+    integer(kind=tensor_acc_handle), intent(in) :: async_idx
+    integer(kind=tensor_acc_handle), intent(in), optional :: async_wait
 
+#ifdef VAR_OPENACC
     integer, dimension(3) :: new_order,order1,order2,dims
     integer :: a,b,c,fina,finb,finc
     integer :: aa,bb,cc
@@ -1074,7 +1120,7 @@
     integer(kind=tensor_long_int) :: vec_size64
     real(tensor_dp) :: tcpu1,twallong1,tcpu2,twall2
     logical :: wait_arg
-    integer(kind=acc_handle_kind) :: async_idx2
+    integer(kind=tensor_acc_handle) :: async_idx2
 
     wait_arg = .false.
     if (present(async_wait)) wait_arg = .true.
@@ -1137,11 +1183,10 @@
 
     end select TypeOfReordering3d_acc
 
-
-  end subroutine array_reorder_3d_acc
 #endif
 
-#if defined(VAR_OPENACC) && defined(VAR_REAL_SP)
+  end subroutine array_reorder_3d_acc
+
   !> \brief general gpu 3d array reordering routine, can add to destination matrix
   !> \author Janus Juul Eriksen, adapted scheme from Patrick Ettenhuber and Marcin Ziolkowski
   subroutine array_reorder_3d_sp_acc(pre1,array_in,d1,d2,d3,order,pre2,array_out,async_idx,async_wait)
@@ -1153,8 +1198,9 @@
     real(tensor_dp), intent(in) :: pre1,pre2
     real(tensor_sp), intent(inout):: array_out((long1*d1)*d2*d3)
     integer, dimension(3), intent(in) :: order
-    integer(kind=acc_handle_kind), intent(in) :: async_idx
-    integer(kind=acc_handle_kind), intent(in), optional :: async_wait
+    integer(kind=tensor_acc_handle), intent(in) :: async_idx
+    integer(kind=tensor_acc_handle), intent(in), optional :: async_wait
+#if defined(VAR_OPENACC) && defined(VAR_REAL_SP)
 
     integer, dimension(3) :: new_order,order1,order2,dims
     integer :: a,b,c,fina,finb,finc
@@ -1164,7 +1210,7 @@
     integer(kind=tensor_long_int) :: vec_size64
     real(tensor_dp) :: tcpu1,twallong1,tcpu2,twall2
     logical :: wait_arg
-    integer(kind=acc_handle_kind) :: async_idx2
+    integer(kind=tensor_acc_handle) :: async_idx2
     real(tensor_sp) :: pre1_sp,pre2_sp
 
     pre1_sp = real(pre1,kind=4)
@@ -1233,8 +1279,8 @@
     end select TypeOfReordering3d_acc
 
 
-  end subroutine array_reorder_3d_sp_acc
 #endif
+  end subroutine array_reorder_3d_sp_acc
 
 
   !> \brief 2d array reordering routine, for debugging and testing
@@ -1253,7 +1299,7 @@
         else
            array_out = pre1*array_in
         endif
-        elseif (order(1) == 2 .and. order(2) == 1) then
+     else if (order(1) == 2 .and. order(2) == 1) then
         call mat_transpose(d1,d2,pre1,array_in,pre2,array_out)
      else
         call tensor_status_quit("ERROR(array_reorder_2d): reordering not defined",774)
