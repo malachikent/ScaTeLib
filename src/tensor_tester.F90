@@ -1803,13 +1803,28 @@ module tensor_tester_module
     call print_norm(TA,reference1)
     fname = tensor_get_filename(TA)
     print *,"TEST:",reference1,"  in Tensor : ",trim(tensor_get_label(TA))," with filename:",trim(fname)
-    ierr = tensor_write(TA)
-    success = success .and. (ierr==0)
+
+    ierr = tensor_write(TA); success = success .and. (ierr==0)
+
     call tensor_zero(TA)
-    ierr = tensor_read(TA)
-    success = success .and. (ierr==0)
-    call print_norm(TA,check1)
-    success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
+
+    ierr = tensor_read(TA); success = success .and. (ierr==0)
+
+    call print_norm(TA,check1); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
+
+    call tensor_free(TA)
+
+
+    call tensor_init(TA,[d1,d2,d3,d4],mode,tdims=[4,5,6,7],tensor_type=TT_TILED)
+
+    !Note that this label results in the same File name since Å is invalid
+    call tensor_set_label(TA,"This Is My ITest Tensor")
+
+    ierr = tensor_read(TA); success = success .and. (ierr==0)
+
+    call print_norm(TA,check1); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
+
+    ierr = tensor_delete_file(TA); success = success .and. (ierr==0)
     call tensor_free(TA)
 
 #ifdef VAR_TENSOR_CLASS

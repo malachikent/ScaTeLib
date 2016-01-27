@@ -199,6 +199,7 @@ module tensor_interface_module
   public tensor_get_filename
   public tensor_write
   public tensor_read
+  public tensor_delete_file
 
   ! PDM interface to the tensor structure
   public pdm_tensor_sync                     ! synchronize the tensors in AT_MASTER_ACCESS mode
@@ -3981,15 +3982,13 @@ contains
     if(.not.arr%initialized)call tensor_status_quit("ERROR(tensor_free):array not initialized",-1) 
 
     select case(arr%atype)
-    case('LDAR')
+    case('LDAR','TIAR')
       call tensor_free_standard(arr)
     case('TDAR','REAR','TDPD','REPD','RTAR')
 #ifdef VAR_MPI
       call tensor_free_pdm(arr)
 #endif
       DestroyedPDMArrays = DestroyedPDMArrays + 1
-    case('TIAR')
-        call tensor_status_quit("ERROR(tensor_free): local tiled not maintained",-1)
     case default 
         call tensor_status_quit("ERROR(tensor_free): atype not known",-1)
     end select
