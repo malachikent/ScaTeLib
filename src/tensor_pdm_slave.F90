@@ -18,6 +18,7 @@ subroutine pdm_tensor_slave()
    use tensor_pdm_operations_cc_module
    use tensor_interface_module
    use tensor_pdm_jobs_module
+   use tensor_IO_module
 
    IMPLICIT NONE
    INTEGER(kind=tensor_mpi_kind) :: comm
@@ -32,8 +33,10 @@ subroutine pdm_tensor_slave()
    integer(kind=tensor_standard_int) :: SIN1
    integer                           :: INT1,       INT2,       INT3,       INT4
    real(tensor_dp)                   :: REAL1,      REAL2
-   logical                           :: LOG1
+   logical                           :: LOG1,       LOG2
    logical :: loc
+   character, pointer                :: charr1(:), charr2(:) 
+   character(tensor_name_length)     :: label
    integer(kind=tensor_mpi_kind), parameter :: master = 0
    character (4) :: at 
 #ifdef VAR_MPI
@@ -363,6 +366,46 @@ subroutine pdm_tensor_slave()
       call tensor_set_always_sync_true(.false.)
    case(JOB_SET_TENSOR_BACKEND_TRUE)
       call tensor_set_dil_backend_true(.false.)
+
+   case(JOB_TENSOR_READ_MPI)
+
+      call tensor_buffer(log1,root=master,comm=comm)
+      if(log1)then
+         call tensor_buffer(label)
+      endif
+      call tensor_buffer(log2)
+      if(log2)then
+         call tensor_buffer(label)
+      endif
+      call tensor_buffer_finalize()
+
+      if(log1)then
+         int4 = tensor_read_tiled_mpi(A,fname=label)
+      else if (log2) then
+         int4 = tensor_read_tiled_mpi(A,label=label)
+      else
+         int4 = tensor_read_tiled_mpi(A)
+      endif
+
+   case(JOB_TENSOR_WRITE_MPI)
+
+      call tensor_buffer(log1,root=master,comm=comm)
+      if(log1)then
+         call tensor_buffer(label)
+      endif
+      call tensor_buffer(log2)
+      if(log2)then
+         call tensor_buffer(label)
+      endif
+      call tensor_buffer_finalize()
+
+      if(log1)then
+         int4 = tensor_write_tiled_mpi(A,fname=label)
+      else if (log2) then
+         int4 = tensor_write_tiled_mpi(A,label=label)
+      else
+         int4 = tensor_write_tiled_mpi(A)
+      endif
 
    CASE DEFAULT
         call tensor_status_quit("ERROR(pdm_tensor_slave): Unknown job",37)

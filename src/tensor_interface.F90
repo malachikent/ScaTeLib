@@ -3765,7 +3765,7 @@ contains
     !select corresponding routine
     select case(it)
       case(TT_DENSE)
-        call tensor_init_standard(arr,dims,nmodes,pdmtype,bg_int)
+        call tensor_init_standard(arr,dims,nmodes,AT_NO_PDM_ACCESS,bg_int)
         arr%atype = 'LDAR'
 #ifdef VAR_MPI
       case(TT_REPLICATED)
@@ -3774,7 +3774,7 @@ contains
         CreatedPDMArrays = CreatedPDMArrays+1
 #endif
       case(TT_TILED)
-        call tensor_init_tiled(arr,dims,nmodes,'TIAR',it,pdmtype,bg_int,tdims=tdims,force_offset=fo)
+        call tensor_init_tiled(arr,dims,nmodes,'TIAR',it,AT_NO_PDM_ACCESS,bg_int,tdims=tdims,force_offset=fo)
       case(TT_TILED_DIST)
         call tensor_init_tiled(arr,dims,nmodes,'TDAR',it,pdmtype,bg_int,tdims=tdims,force_offset=fo)
         CreatedPDMArrays = CreatedPDMArrays+1

@@ -1789,7 +1789,7 @@ module tensor_tester_module
     integer(kind=tensor_mpi_kind), parameter :: root=0
     real(tensor_dp), pointer  :: buf(:)
     real(tensor_dp) :: pre1
-    character(tensor_name_length) :: fname
+    character(tensor_name_length) :: fname, label
 
 
     rank = 0
@@ -1797,34 +1797,61 @@ module tensor_tester_module
     comm = tensor_comm_null
     success = .true.
 
+    write(label,*)"This Is My IÅTest Tensor"
     ! Dense tensor read write
     call tensor_init(TA,[d1,d2,d3,d4],mode)
-    call tensor_set_label(TA,"This Is My IÅTest Tensor")
+    call tensor_set_label(TA,label)
     call tensor_random(TA)
     call print_norm(TA,reference1)
     fname = tensor_get_filename(TA)
     print *,"TEST:",reference1,"  in Tensor : ",trim(tensor_get_label(TA))," with filename:",trim(fname)
 
     ierr = tensor_write(TA); success = success .and. (ierr==0)
+    if(ierr/=0) print *,"writing dense failed"
 
     call tensor_zero(TA)
 
     ierr = tensor_read(TA); success = success .and. (ierr==0)
+    if(ierr/=0) print *,"reading dense failed"
 
     call print_norm(TA,check1); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
+    if(.not.success) print *,"dense norm wrong"
 
     call tensor_free(TA)
-
 
     ! Read the file of the original tensor into a tiled format
     call tensor_init(TA,[d1,d2,d3,d4],mode,tdims=[4,5,6,7],tensor_type=TT_TILED)
 
     ierr = tensor_read(TA,fname=fname); success = success .and. (ierr==0)
+    if(ierr/=0) print *,"reading tiled failed"
+
+    print *,"FT:",TA%ti(1)%t(1:5)
 
     call print_norm(TA,check1); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
+    if(.not.success) print *,"tiled norm wrong"
 
-    ierr = tensor_delete_file(TA); success = success .and. (ierr==0)
+
+#ifdef VAR_MPI
     call tensor_free(TA)
+
+    call tensor_minit(TA,[d1,d2,d3,d4],mode,tdims=[22,3,7,4],atype="TDAR")
+    ierr = tensor_read(TA,label=label); success = success .and. (ierr==0)
+    if(ierr/=0) print *,"reading tiled distributed failed"
+
+    call print_norm(TA,check1); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
+    if(.not.success) print *,"tiled distributed norm wrong"
+
+    ! Delete file before freeing the tensor
+    ierr = tensor_delete_file(TA); success = success .and. (ierr==0)
+    if(ierr/=0) print *,"delete file failed"
+    call tensor_free(TA)
+
+#else
+    ! Delete file before freeing the tensor
+    ierr = tensor_delete_file(TA); success = success .and. (ierr==0)
+    if(ierr/=0) print *,"delete file failed"
+    call tensor_free(TA)
+#endif
 
 #ifdef VAR_TENSOR_CLASS
 #endif

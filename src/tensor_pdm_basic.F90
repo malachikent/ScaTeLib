@@ -240,7 +240,9 @@ module tensor_pdm_basic_module
         call memory_allocate_dummy(arr,bg, nel = int(arr%tsize*arr%nlti,kind=tensor_long_int))
 #ifdef VAR_MPI
         call memory_allocate_window(arr,nwins = 1)
-        call tensor_mpi_win_create(arr%dummy,arr%wi(1),arr%tsize*arr%nlti,tensor_work_comm) 
+        if(arr%access_type/=AT_NO_PDM_ACCESS)then
+           call tensor_mpi_win_create(arr%dummy,arr%wi(1),arr%tsize*arr%nlti,tensor_work_comm) 
+        endif
 #endif
      else
         call memory_allocate_dummy( arr,bg, nel = 1_tensor_long_int)
@@ -357,7 +359,9 @@ module tensor_pdm_basic_module
               !open a window of size zero on the nodes where the tile does not
               !reside
 #ifdef VAR_MPI
-              if( .not. alloc_in_dummy  )call tensor_mpi_win_create(arr%dummy,arr%wi(i),0,tensor_work_comm)
+              if(arr%access_type/=AT_NO_PDM_ACCESS)then
+                 if( .not. alloc_in_dummy  )call tensor_mpi_win_create(arr%dummy,arr%wi(i),0,tensor_work_comm)
+              endif
 #endif
            endif
 #ifdef VAR_MPI

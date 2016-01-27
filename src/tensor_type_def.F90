@@ -955,14 +955,15 @@ module tensor_type_def_module
      real(tensor_dp) :: tcpu1,twall1,tcpu2,twall2
      integer :: i,ierr
 
-
      !call memory_deallocate_array(arr)
      if(associated(arr%wi)) then
 
 #ifdef VAR_MPI
-        do i=1,arr%nwins
-           call tensor_mpi_win_free(arr%wi(i))
-        enddo
+        if(arr%access_type/=AT_NO_PDM_ACCESS)then
+           do i=1,arr%nwins
+              call tensor_mpi_win_free(arr%wi(i))
+           enddo
+        endif
 #else
         print *,"THIS MESSAGE SHOULD NEVER APPEAR,WHY ARE MPI_WINs ALLOCD?"
 #endif
@@ -987,7 +988,6 @@ module tensor_type_def_module
      real(tensor_dp) :: tcpu1,twall1,tcpu2,twall2
      logical :: bg
 
-
      if(associated(arr%dummy)) then
 
         vector_size = int(size(arr%dummy)*tensor_dp,kind=tensor_long_int)
@@ -1011,8 +1011,7 @@ module tensor_type_def_module
 
      character(tensor_name_length) :: lab
 
-     write(lab,*) label
-
+     write(lab,*) trim(label)
      T%label = adjustl(trim(lab))
 
   end subroutine tensor_set_label

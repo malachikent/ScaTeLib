@@ -3706,12 +3706,14 @@ module tensor_pdm_operations_advanced_module
      endif
 
 #ifdef VAR_MPI
-     call tensor_buffer(p_arr%a(addr)%itype,&
-        & init_size = tensor_int + tensor_standard_int + len(p_arr%a(addr)%atype)*tensor_char_size + tensor_log,&
-        & root = root, comm = tensor_work_comm)
-     call tensor_buffer( fo )
-     call tensor_buffer( p_arr%a(addr)%atype )
-     call tensor_buffer( p_arr%a(addr)%bg_alloc, finalize=.true. )
+     if(p_arr%a(addr)%access_type/=AT_NO_PDM_ACCESS)then
+        call tensor_buffer(p_arr%a(addr)%itype,&
+           & init_size = tensor_int + tensor_standard_int + len(p_arr%a(addr)%atype)*tensor_char_size + tensor_log,&
+           & root = root, comm = tensor_work_comm)
+        call tensor_buffer( fo )
+        call tensor_buffer( p_arr%a(addr)%atype )
+        call tensor_buffer( p_arr%a(addr)%bg_alloc, finalize=.true. )
+     endif
 #endif
 
      !if AT_ALL_ACCESS only all have to know the addresses
@@ -3726,7 +3728,10 @@ module tensor_pdm_operations_advanced_module
 #ifdef VAR_MPI
      lg_buf(me+1)=addr 
      lg_buf(nnod+me+1)=p_arr%a(addr)%offset
-     call tensor_mpi_allreduce(lg_buf,2*nnod,tensor_work_comm)
+
+     if(p_arr%a(addr)%access_type/=AT_NO_PDM_ACCESS)then
+        call tensor_mpi_allreduce(lg_buf,2*nnod,tensor_work_comm)
+     endif
 
      call tensor_set_addr(p_arr%a(addr),lg_buf,nnod)
 

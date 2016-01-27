@@ -6,12 +6,18 @@ module tensor_IO_module
    use tensor_error_handler
    use tensor_type_def_module
    use tensor_allocator_module
-   use tensor_mpi_operations_module, only: tensor_get_rank
+   use tensor_mpi_operations_module, only: tensor_get_rank, tensor_buffer, tensor_buffer_finalize
+   use tensor_pdm_operations_simple_module
    use tensor_pdm_operations_advanced_module
+   use tensor_pdm_jobs_module
 
    public :: tensor_write
    public :: tensor_read
    public :: tensor_delete_file
+#ifdef VAR_MPI
+   public :: tensor_read_tiled_mpi
+   public :: tensor_write_tiled_mpi
+#endif
    private
 
    contains
@@ -59,8 +65,11 @@ module tensor_IO_module
          endif
       case(TT_TILED_DIST)
          !errc = tensor_write_mpi(T)
+      case default
+         errc = 128
       end select
    end function tensor_write
+
    function tensor_read(T,fname,label) result(errc)
       implicit none
       type(tensor)   :: T
@@ -78,7 +87,9 @@ module tensor_IO_module
       case(TT_TILED,TT_TILED_REPL)
          errc = tensor_read_tiled(T,fname=fname,label=label)
       case(TT_TILED_DIST)
-         !errc = tensor_read_mpi(T)
+         errc = tensor_read_tiled_mpi(T,fname=fname,label=label)
+      case default
+         errc = 128
       end select
    end function tensor_read
 
@@ -142,7 +153,7 @@ module tensor_IO_module
             read(U,iostat=errc) T%label
          endif
          ! Add offset information
-         offs = offs + storage_size(T%label)/8
+         offs = offs + len(T%label)
       else
          call tensor_status_quit("ERROR(tensor_read_file_header): the file could not be openend",errc)
       endif
@@ -156,7 +167,7 @@ module tensor_IO_module
             read(U,iostat=errc) mode
          endif
          ! Add offset information
-         offs = offs + storage_size(mode)/8
+         offs = offs + 8
       else
          call tensor_status_quit("ERROR(tensor_read_file_header): reading the tensor label failed",errc)
       endif
@@ -176,7 +187,7 @@ module tensor_IO_module
             read(U,iostat=errc) dims
          endif
          ! Add offset information
-         offs = offs + storage_size(dims)/8
+         offs = offs + mode*8
       else
          call tensor_status_quit("ERROR(tensor_read_file_header): writing the mode did not succeed",errc)
       endif
@@ -257,7 +268,7 @@ module tensor_IO_module
             write(U,iostat=errc) T%label
          endif
          ! Add offset information
-         offs = offs + storage_size(T%label)/8
+         offs = offs + len(T%label)
       else
          call tensor_status_quit("ERROR(tensor_write_file_header): the file could not be openend",errc)
       endif
@@ -271,7 +282,7 @@ module tensor_IO_module
             write(U,iostat=errc) mode
          endif
          ! Add offset information
-         offs = offs + storage_size(mode)/8
+         offs = offs + 8
       else
          call tensor_status_quit("ERROR(tensor_write_file_header): writing the tensor label failed",errc)
       endif
@@ -285,7 +296,7 @@ module tensor_IO_module
             write(U,iostat=errc) dims
          endif
          ! Add offset information
-         offs = offs + storage_size(dims)/8
+         offs = offs + mode*8
       else
          call tensor_status_quit("ERROR(tensor_write_file_header): writing the mode did not succeed",errc)
       endif
@@ -515,7 +526,7 @@ module tensor_IO_module
 
                !ielm = ielm + nelm
             enddo
-
+            
             if (ielm + nelm - 1 /= T%nelms)then
                call tensor_status_quit("ERROR(tensor_read_tiled): did not read all elements",4848)
             endif
@@ -538,6 +549,13 @@ module tensor_IO_module
       endif
    end function tensor_read_tiled
 
+   function tensor_write_tiled_mpi(T,fname,label) result(errc)
+      implicit none
+      type(tensor), intent(inout) :: T
+      character*(*), intent(in), optional :: fname, label
+      integer      :: errc
+   end function tensor_write_tiled_mpi
+
    function tensor_read_tiled_mpi(T,fname,label) result(errc)
       implicit none
       type(tensor), intent(inout) :: T
@@ -546,149 +564,136 @@ module tensor_IO_module
 
       integer :: U
       integer :: stat
-      
-      integer :: tile,i
+
+      real(tensor_dp), pointer      :: p(:)
+      integer :: tile,i,j, maxl
+      integer(kind=tensor_mpi_kind) :: tdim(tensor_get_mode(T)), begs(tensor_get_mode(T)), dims_mpi(tensor_get_mode(T))
+      integer(kind=tensor_mpi_kind) :: tdim_mpi(tensor_get_mode(T)), tidx(tensor_get_mode(T)), ne
       integer(kind=tensor_long_int) :: ibatch,nbatch, ielm, nfullbtch, nmodbtch, nrepbatch,b,e,nelm,modbtch,fullbtch
-      integer :: melm(T%mode), mtle(T%mode), itle(T%mode), offset
+      integer :: melm(T%mode), mtle(T%mode), itle(T%mode)
+      integer(kind=tensor_mpi_kind)            :: offset, me, mode_mpi, nn
+      integer(kind=tensor_mpi_kind), parameter :: root = 0
+      character(tensor_name_length)            :: trans
+      logical :: master
+      integer(kind=tensor_mpi_kind), pointer   :: tile_type(:)
+#ifdef VAR_MPI
+      integer(kind=MPI_offset_kind) :: disp
+
+      call tensor_get_rank(me,master)
+      call tensor_get_size(nn)
+
+      if(T%access_type==AT_MASTER_ACCESS.and.master)then
+         call pdm_tensor_sync(JOB_TENSOR_READ_MPI,T)
+
+         call tensor_buffer(present(fname),root=root,comm=tensor_work_comm)
+         if(present(fname))then
+            if(len(trim(fname))>tensor_name_length)then
+               call tensor_status_quit("ERROR(tensor_read_tiled_mpi): fname too long",errc)
+            endif
+            write(trans,*)trim(fname)
+            call tensor_buffer(trans)
+         endif
+         call tensor_buffer(present(label))
+         if(present(label))then
+            if(len(trim(label))>tensor_name_length)then
+               call tensor_status_quit("ERROR(tensor_read_tiled_mpi): label too long",errc)
+            endif
+            write(trans,*)trim(label)
+            call tensor_buffer(trans)
+         endif
+         call tensor_buffer_finalize()
+      endif
+
 
       errc = tensor_read_file_header(T,U,fname=fname,label=label,offset=offset,mpi=.true.)
+
       if( errc == 0 )then
          close(unit=U,iostat=errc)
       else
-         call tensor_status_quit("ERROR(tensor_read_tiled_mpi): writing header did not succeed",errc)
+         call tensor_status_quit("ERROR(tensor_read_tiled_mpi): reading header did not succeed",errc)
       endif
 
-      print *,"header done"
-      stop 0
+      ! TODO: WHEN CHANGING THE TILE DISTRIBUTION THIS ROUTINE CAN BE OPTIMIZED
+      ! USING ONLY ONE MPI_FILE_READ_ALL CALL
 
-!#ifdef VAR_MPI
-!      !open in read only mode
-!      call MPI_File_open(scalapack_comm,trim(filename),MPI_MODE_RDONLY,&
-!         & MPI_INFO_NULL,infile,ierr)
-!      IF(ierr.NE.0)call lsquit('mat_scalapack_read_single_mat_from_disk_aux err1',-1)
-!      disp=0
-!      call MPI_File_set_view(infile, disp, MPI_INTEGER,MPI_INTEGER8,&
-!         & "native", MPI_INFO_NULL,ierr)
-!      IF(ierr.NE.0)call lsquit('mat_scalapack_read_single_mat_from_disk_aux err2',-1)
-!      call MPI_File_read_all(infile,dims,2,MPI_INTEGER8,MPI_STATUS_IGNORE,ierr)
-!      IF(ierr.NE.0)call lsquit('mat_scalapack_read_single_mat_from_disk_aux err3',-1)
-!      call MPI_File_close(infile,ierr)
-!      IF(ierr.NE.0)call lsquit('mat_scalapack_read_single_mat_from_disk_aux err4',-1)
-!
-!      IF(dims(1).NE.A%nrow .AND. dims(2).NE.A%ncol)THEN
-!         print*,'Dimensions read from disk=',dims
-!         print*,'Dimensions expected=      ',A%nrow,A%ncol
-!         call lsquit('dim mismatch in mat_scalapack_read_single_mat_from_disk_aux',-1)
-!      ENDIF
-!
-!      !Step 2 create the darray that will read in the data
-!
-!      pdims(1) = SLGrid%nprow
-!      pdims(2) = SLGrid%npcol
-!      dimsMPI = [A%nrow,A%ncol]
-!      distribs = [MPI_DISTRIBUTE_CYCLIC, MPI_DISTRIBUTE_CYCLIC]
-!      dargs = [BLOCK_SIZE,BLOCK_SIZE]
-!      call MPI_Type_create_darray(scalapack_nodtot,scalapack_mynum,2,dimsMPI,&
-!         & distribs,dargs,pdims, MPI_ORDER_FORTRAN, MPI_DOUBLE_PRECISION, &
-!         & darray2, ierr)
-!      IF(ierr.NE.0)call lsquit('mat_scalapack_read_single_mat_from_disk_aux err5',-1)
-!      call MPI_Type_commit(darray2,ierr)
-!      IF(ierr.NE.0)call lsquit('mat_scalapack_read_single_mat_from_disk_aux err6',-1)
-!      call MPI_Type_size(darray2, locsize, ierr)
-!      IF(ierr.NE.0)call lsquit('mat_scalapack_read_single_mat_from_disk_aux err7',-1)
-!      nelements = locsize/8
-!      call MPI_Type_get_extent(darray2, lb, locextent, ierr)
-!      IF(ierr.NE.0)call lsquit('mat_scalapack_read_single_mat_from_disk_aux err8',-1)
-!
-!      !Step 3 readin the data (READONLY MODE) 
-!      call MPI_File_open(scalapack_comm,trim(filename),MPI_MODE_RDONLY,&
-!         & MPI_INFO_NULL, infile, ierr)
-!      IF(ierr.NE.0)call lsquit('mat_scalapack_read_single_mat_from_disk_aux err9',-1)
-!      disp = 16
-!      call MPI_File_set_view(infile,disp,MPI_DOUBLE_PRECISION,darray2,"native",&
-!         & MPI_INFO_NULL,ierr)
-!      IF(ierr.NE.0)call lsquit('mat_scalapack_read_single_mat_from_disk_aux err10',-1)
-!      A%p = 0.0E0_realk
-!      call MPI_File_read_all(infile, A%p,nelements,MPI_DOUBLE_PRECISION,&
-!         & MPI_STATUS_IGNORE,ierr)
-!      IF(ierr.NE.0)call lsquit('mat_scalapack_read_single_mat_from_disk_aux err11',-1)
-!      call MPI_File_close(infile,ierr)
-!      IF(ierr.NE.0)call lsquit('mat_scalapack_read_single_mat_from_disk_aux err12',-1)
-!
-!
-!
-!      if( errc == 0 )then
-!         select case(T%itype)
-!         case( TT_TILED, TT_TILED_REPL)
-!            ! calculate the number of batches to read
-!            nfullbtch = T%dims(1)/T%tdim(1) 
-!            fullbtch  = T%tdim(1)
-!
-!            nmodbtch  = 0
-!            modbtch   = fullbtch
-!            if(mod(T%dims(1),T%tdim(1)) > 0)then
-!               nmodbtch = 1
-!               modbtch  = mod(T%dims(1),T%tdim(1))
-!            endif
-!
-!            nrepbatch = nfullbtch + nmodbtch
-!            nbatch    = nrepbatch
-!
-!            !take account for the other (non-consecutive) dimensions
-!            if( T%mode > 1) nbatch = nbatch * product(T%dims(2:T%mode))
-!
-!            !ielm = 1
-!            do ibatch = 1, nbatch
-!               ! calculate the global index of the first element of the batch to read
-!               ielm = 1 + ((ibatch-1) / nrepbatch) * ( nfullbtch * fullbtch + nmodbtch * modbtch ) &
-!                  &+ mod(ibatch-1,nrepbatch) * fullbtch
-!
-!               ! calculate the tile index and the index within the tile to read the batch
-!               call get_midx(ielm,melm,T%dims,T%mode)
-!               do i = 1, T%mode
-!                  mtle(i) =     (melm(i) - 1) / T%tdim(i)  + 1
-!                  itle(i) = mod( melm(i) - 1  , T%tdim(i)) + 1
-!               enddo
-!               tile = get_cidx(mtle,T%ntpm,T%mode) 
-!               b    = get_cidx(itle,T%ti(tile)%d,T%mode)
-!
-!               ! calculate the indices of the consecutive stretches that can be read from a file
-!               if(mod(ibatch,nrepbatch) == 0)then
-!                  nelm = modbtch
-!               else
-!                  nelm = fullbtch
-!               endif
-!
-!               ! get the last element of the batch
-!               e = b + nelm - 1
-!
-!               ! read
-!               read(U,iostat=errc) T%ti(tile)%t(b:e)
-!
-!               !ielm = ielm + nelm
-!            enddo
-!
-!            if (ielm + nelm - 1 /= T%nelms)then
-!               call tensor_status_quit("ERROR(tensor_read_tiled): did not read all elements",4848)
-!            endif
-!
-!         case default
-!            call tensor_status_quit("ERROR(tensor_read_tiled): wrong tensor type for writing",errc)
-!         end select
-!      else
-!         call tensor_status_quit("ERROR(tensor_read_tiled): writing the mode did not succeed",errc)
-!      endif
-!
-!      if( errc == 0 )then
-!         close(unit=U,iostat=errc)
-!      else
-!         call tensor_status_quit("ERROR(tensor_read_tiled): writing data did not succeed",errc)
-!      endif
-!
-!      if( errc /= 0 )then
-!         call tensor_status_quit("ERROR(tensor_read_tiled): could not close the file",errc)
-!      endif
-!#endif
+      disp=offset
+
+      mode_mpi = tensor_get_mode(T)
+      dims_mpi = tensor_get_dims(T)
+      tdim_mpi = T%tdim
+
+      call tensor_alloc_mem(tile_type,T%ntiles)
+
+      ! get and commit all mpi types for the subarrays present in the 
+      do i = 1, T%ntiles
+
+         tdim = get_Tsize_m(i,int(T%dims),int(T%tdim),int(T%mode))
+         call get_midx(i,tidx,T%ntpm,T%mode)
+         do j = 1, T%mode; begs(j) = (tidx(j)-1) * tdim_mpi(j);  enddo
+
+         call MPI_Type_create_subarray(mode_mpi,dims_mpi,tdim,begs,MPI_Order_Fortran,MPI_Double_precision,tile_type(i),errc)
+
+         if(errc/=0) call tensor_status_quit("ERROR(tensor_read_tiled_mpi): creating MPI type did not succeed",errc)
+
+         call MPI_Type_commit(tile_type(i),errc)
+
+         if(errc/=0) call tensor_status_quit("ERROR(tensor_read_tiled_mpi): committing MPI type did not succeed",errc)
+
+      enddo
+
+      maxl = T%ntiles / nn
+      if( mod(T%ntiles , nn) > 0 ) maxl = maxl + 1
+
+      print *,me,"here",T%ntiles / nn, maxl
+
+      ! The nodes are synchronous throughout these loops, thus we have to be
+      ! careful when we can call read and read_all
+      do j = 1, maxl
+
+         if( j <= T%nlti )then
+
+            i  =  T%ti(j)%gt
+            ne =  T%ti(j)%e
+            p  => T%ti(j)%t
+
+            ! Set the file view for the current local tile
+            call MPI_File_set_view(U,disp,MPI_Double_precision,tile_type(i),"native",MPI_INFO_NULL,errc)
+            if(errc/=0) call tensor_status_quit("ERROR(tensor_read_tiled_mpi): view set failed",errc)
+            !call MPI_Type_size(tile_type(i), locsize, errc)
+
+            ! Read the elements all nodes if (i<=ntiles/nnodes) only a few nodes otherwise
+            if( i <= T%ntiles / nn)then
+               call MPI_File_read_all(U,p,ne,MPI_DOUBLE_PRECISION,MPI_STATUS_IGNORE,errc)
+            else
+               call MPI_File_read(U,p,ne,MPI_DOUBLE_PRECISION,MPI_STATUS_IGNORE,errc)
+            endif
+
+            if (i == 1) print *,"FT:",p(1:5)
+
+            if(errc/=0) call tensor_status_quit("ERROR(tensor_read_tiled_mpi): reading the tile failed",errc)
+
+         else
+
+            ! Set a dummy file view
+            call MPI_File_set_view(U,disp,MPI_Double_precision,MPI_Double_precision,"native",MPI_INFO_NULL,errc)
+            if(errc/=0) call tensor_status_quit("ERROR(tensor_read_tiled_mpi): dummy view set failed",errc)
+
+         endif
+
+      enddo
+
+      call MPI_File_close(U,errc)
+      if(errc /= 0 )call tensor_status_quit("ERROR(tensor_read_tiled_mpi): closing the file did not succeed",errc)
+
+      do i = 1, T%ntiles
+         call MPI_Type_free(tile_type(i),errc)
+         if(errc/=0) call tensor_status_quit("ERROR(tensor_read_tiled_mpi): freeing MPI type did not succeed",errc)
+      enddo
+
+      call tensor_free_mem(tile_type)
+#else
+      errc = 388
+#endif
    end function tensor_read_tiled_mpi
 
 
