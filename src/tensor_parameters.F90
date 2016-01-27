@@ -26,6 +26,7 @@ module tensor_parameters_module
 #else
    integer, parameter :: tensor_mpi_kind     = 4
 #endif
+   integer, parameter :: tensor_name_length  = 256
 
    !L2_CACHE_SIZE = 256000 ! lower estimate of cache size in bytes:
    !BS_2D = floor(sqrt(L2_CACHE_SIZE/(2*8.0E0_realk)))
@@ -76,4 +77,9 @@ module tensor_parameters_module
    integer(kind=tensor_standard_int), parameter :: tensor_max_int_standard = 2147483640
    integer(kind=tensor_long_int), parameter     :: long1                   = 1_tensor_long_int
    
+   character, parameter :: allowed_fname_chars(52) = ["a","b","c","d","e","f","g","h","i","j","k",&
+        &"l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E", &
+        &"F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z"]
+
+   character(4), parameter :: tns_ext = ".tns"
 end module tensor_parameters_module

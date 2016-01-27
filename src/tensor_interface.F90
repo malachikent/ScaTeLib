@@ -30,7 +30,8 @@ module tensor_interface_module
   use tensor_get_tile_module, only: tensor_get_tile
   use tensor_algebra_dil   !`DIL: Tensor Algebra subroutines and definitions
 #endif
-
+  use tensor_IO_module
+  
 
   !This defines the public interface to the tensors
   !================================================
@@ -191,6 +192,13 @@ module tensor_interface_module
   public BasicTensor_switch_access           ! switch the access type for pdm tensor types
   public BasicTensor_identify                ! identify the tensor on the slaces for pdm tensor types
 #endif
+
+  !Tensor IO functions
+  public tensor_set_label
+  public tensor_get_label
+  public tensor_get_filename
+  public tensor_write
+  public tensor_read
 
   ! PDM interface to the tensor structure
   public pdm_tensor_sync                     ! synchronize the tensors in AT_MASTER_ACCESS mode
@@ -5908,5 +5916,6 @@ contains
      EOS_idx  => null()
 
   end subroutine tensor_extract_decnp_indices
+
 end module tensor_interface_module
 

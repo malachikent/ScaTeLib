@@ -36,6 +36,7 @@ if(ENABLE_TENSOR_CLASS)
    add_tensor_test(9  "hmul"           "func;unit")
    add_tensor_test(10 "hmul_master"    "func;unit")
 endif(ENABLE_TENSOR_CLASS)
+add_tensor_test(11  "IO"    "IO")
 
 include(CTest)
 enable_testing()

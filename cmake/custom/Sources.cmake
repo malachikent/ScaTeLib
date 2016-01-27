@@ -229,6 +229,7 @@ set(COMMON_SOURCES
     ${PROJECT_SOURCE_DIR}/src/tensor_put_tile.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_acc_tile.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_bg_buf.F90
+    ${PROJECT_SOURCE_DIR}/src/tensor_IO.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_buffer_handling.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_tile_type.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_allocator.F90

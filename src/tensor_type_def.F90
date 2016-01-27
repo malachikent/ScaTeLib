@@ -23,6 +23,7 @@ module tensor_type_def_module
      integer(kind=tensor_long_int)      :: nelms
      integer(kind=tensor_standard_int)  :: itype                                              !integer type specification
      character(tensor_char_4)           :: atype                                              !more precise character type specification
+     character(tensor_name_length)      :: label                                              ! label
 
      !> Dimensions
      integer(kind=tensor_int), pointer :: dims(:)                   => null ()
@@ -126,6 +127,8 @@ module tensor_type_def_module
 !     procedure :: local_tile_ptr          => tensor_local_tile_ptr
 !     procedure :: tile_lock_win           => tensor_tile_lock_win
 !     procedure :: tile_unlock_win         => tensor_tile_unlock_win
+     procedure :: set_label               => tensor_set_label
+     procedure :: get_label               => tensor_get_label
 #endif
 !     procedure :: free => tensor_free_tf
   end type tensor
@@ -331,6 +334,9 @@ module tensor_type_def_module
   public :: tensor_free_aux
   public :: assoc_ptr_arr
   public :: deassoc_ptr_arr
+  public :: tensor_set_label
+  public :: tensor_get_label
+  public :: tensor_get_filename
   private
 
   !> definition of the persistent array 
@@ -997,5 +1003,66 @@ module tensor_type_def_module
 
 
   end subroutine memory_deallocate_dummy
+
+  subroutine tensor_set_label(T,label)
+     class(tensor), intent(inout)  :: T
+     character*(*), intent(in)     :: label
+
+     character(tensor_name_length) :: lab
+
+     write(lab,*) label
+
+     T%label = adjustl(trim(lab))
+
+  end subroutine tensor_set_label
+  function tensor_get_label(T) result(label)
+     class(tensor), intent(in)  :: T
+     character(tensor_name_length) :: label
+
+     label = adjustl(trim(T%label))
+
+  end function tensor_get_label
+
+
+   ! This function returns the filename for a given tensor
+  function tensor_get_filename(T) result(fname)
+     implicit none
+     class(tensor), intent(in) :: T
+     character(tensor_name_length) :: fname
+
+     integer :: i, j, l
+
+     character(tensor_name_length) :: tl
+     character,pointer :: sh(:)
+
+
+
+     tl=tensor_get_label(T)
+
+     ! count allowed elements, exclude the others
+     l = 0
+     do i=1,tensor_name_length; if( any(allowed_fname_chars == tl(i:i)) ) l=l+1; enddo
+
+     if(tensor_name_length-l<len(tns_ext))then
+        call tensor_status_quit("ERROR(tensor_get_filename): Tensor label too long",4949)
+     endif
+
+     call tensor_alloc_mem(sh,l)
+
+     l = 0
+     do i=1,tensor_name_length
+        if( any(allowed_fname_chars == tl(i:i)) ) then
+           l=l+1
+           sh(l:l)=tl(i:i)
+        endif
+     enddo
+
+     write(fname,*) sh
+
+     call tensor_free_mem(sh)
+
+     fname = trim(fname) // tns_ext
+
+  end function tensor_get_filename
 
 end module tensor_type_def_module

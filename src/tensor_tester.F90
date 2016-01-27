@@ -13,7 +13,7 @@ module tensor_tester_module
 #endif
 #endif
 
-  use tensor_type_def_module
+  !use tensor_type_def_module
   use tensor_error_handler
   use tensor_pdm_operations_advanced_module
   use tensor_get_tile_module
@@ -46,6 +46,7 @@ module tensor_tester_module
   integer, parameter :: TESTJOB_HMUL           = 9
   integer, parameter :: TESTJOB_HMUL_MASTER    = 10
 #endif
+  integer, parameter :: TESTJOB_READ_WRITE     = 11
 
   integer, parameter :: MAINTENANCE_JOB_INIT   = 51
   integer, parameter :: MAINTENANCE_JOB_FREE   = 52
@@ -1770,6 +1771,51 @@ module tensor_tester_module
   end function test_tensor_hmul_master
 #endif
 
+  function test_tensor_read_write_master(fu_out) result(success)
+    implicit none
+    logical :: success
+
+    integer, intent(in) :: fu_out
+    type(tensor_new) :: T1
+    type(tensor)     :: TA
+    integer, parameter :: mode = 4
+    integer, parameter :: d1   = 58
+    integer, parameter :: d2   = 77
+    integer, parameter :: d3   = 90
+    integer, parameter :: d4   = 110
+    integer :: i,j,k,l
+    real(tensor_dp)    :: reference1, check1, check2
+    integer(kind=tensor_mpi_kind) :: ierr,comm,rank,nnod
+    integer(kind=tensor_mpi_kind), parameter :: root=0
+    real(tensor_dp), pointer  :: buf(:)
+    real(tensor_dp) :: pre1
+    character(tensor_name_length) :: fname
+
+
+    rank = 0
+    nnod = 1
+    comm = tensor_comm_null
+    success = .true.
+
+    call tensor_init(TA,[d1,d2,d3,d4],mode)
+    call tensor_set_label(TA,"This Is My IÅTest Tensor")
+    call tensor_random(TA)
+    call print_norm(TA,reference1)
+    fname = tensor_get_filename(TA)
+    print *,"TEST:",reference1,"  in Tensor : ",trim(tensor_get_label(TA))," with filename:",trim(fname)
+    ierr = tensor_write(TA)
+    success = success .and. (ierr==0)
+    call tensor_zero(TA)
+    ierr = tensor_read(TA)
+    success = success .and. (ierr==0)
+    call print_norm(TA,check1)
+    success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
+    call tensor_free(TA)
+
+#ifdef VAR_TENSOR_CLASS
+#endif
+  end function test_tensor_read_write_master
+
   function run_test_nr(nr,comm,opt_quit) result(success)
      implicit none
      integer :: nr
@@ -1805,6 +1851,8 @@ module tensor_tester_module
      case(TESTJOB_HMUL_MASTER)
         success = test_tensor_hmul_master(6)
 #endif
+     case(TESTJOB_READ_WRITE)
+        success = test_tensor_read_write_master(6)
 
      case(MAINTENANCE_JOB_INIT)
         call test_init_tensor(comm)
