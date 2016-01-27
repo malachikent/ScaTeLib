@@ -1797,6 +1797,7 @@ module tensor_tester_module
     comm = tensor_comm_null
     success = .true.
 
+    ! Dense tensor read write
     call tensor_init(TA,[d1,d2,d3,d4],mode)
     call tensor_set_label(TA,"This Is My IÅTest Tensor")
     call tensor_random(TA)
@@ -1815,12 +1816,10 @@ module tensor_tester_module
     call tensor_free(TA)
 
 
+    ! Read the file of the original tensor into a tiled format
     call tensor_init(TA,[d1,d2,d3,d4],mode,tdims=[4,5,6,7],tensor_type=TT_TILED)
 
-    !Note that this label results in the same File name since Å is invalid
-    call tensor_set_label(TA,"This Is My ITest Tensor")
-
-    ierr = tensor_read(TA); success = success .and. (ierr==0)
+    ierr = tensor_read(TA,fname=fname); success = success .and. (ierr==0)
 
     call print_norm(TA,check1); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
 

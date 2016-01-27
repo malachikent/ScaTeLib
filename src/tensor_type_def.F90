@@ -337,6 +337,7 @@ module tensor_type_def_module
   public :: tensor_set_label
   public :: tensor_get_label
   public :: tensor_get_filename
+  public :: label_get_filename
   private
 
   !> definition of the persistent array 
@@ -1030,30 +1031,39 @@ module tensor_type_def_module
      class(tensor), intent(in) :: T
      character(tensor_name_length) :: fname
 
+     fname=label_get_filename(tensor_get_label(T))
+
+  end function tensor_get_filename
+
+   ! This function returns the filename for a given label
+  function label_get_filename(label) result(fname)
+     implicit none
+     character*(*), intent(in)     :: label
+     character(tensor_name_length) :: fname
+
      integer :: i, j, l
 
-     character(tensor_name_length) :: tl
      character,pointer :: sh(:)
-
-
-
-     tl=tensor_get_label(T)
 
      ! count allowed elements, exclude the others
      l = 0
-     do i=1,tensor_name_length; if( any(allowed_fname_chars == tl(i:i)) ) l=l+1; enddo
+     do i=1,len(label); if( any(allowed_fname_chars == label(i:i)) ) l=l+1; enddo
 
-     if(tensor_name_length-l<len(tns_ext))then
-        call tensor_status_quit("ERROR(tensor_get_filename): Tensor label too long",4949)
+     if(l==0)then
+        call tensor_status_quit("ERROR(label_get_filename): No valid tensor label set",4949)
+     endif
+
+     if(tensor_name_length-l<len(tns_ext).or.len(label)>tensor_name_length)then
+        call tensor_status_quit("ERROR(label_get_filename): Tensor label too long",4949)
      endif
 
      call tensor_alloc_mem(sh,l)
 
      l = 0
-     do i=1,tensor_name_length
-        if( any(allowed_fname_chars == tl(i:i)) ) then
+     do i=1,len(label)
+        if( any(allowed_fname_chars == label(i:i)) ) then
            l=l+1
-           sh(l:l)=tl(i:i)
+           sh(l:l)=label(i:i)
         endif
      enddo
 
@@ -1061,8 +1071,9 @@ module tensor_type_def_module
 
      call tensor_free_mem(sh)
 
-     fname = trim(fname) // tns_ext
+     fname = adjustl(trim(fname) // tns_ext)
 
-  end function tensor_get_filename
+  end function label_get_filename
+
 
 end module tensor_type_def_module
