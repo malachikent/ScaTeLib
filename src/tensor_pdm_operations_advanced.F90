@@ -4306,6 +4306,7 @@ module tensor_pdm_operations_advanced_module
 
      write(lab,*) trim(label)
 
+#ifdef VAR_MPI
      if(T%itype==TT_TILED_DIST.or.T%itype==TT_TILED_REPL.or.T%itype==TT_REPLICATED)then
         if(T%access_type==AT_MASTER_ACCESS.and.me==root)then
            call pdm_tensor_sync(JOB_TENSOR_SET_LABEL,T)
@@ -4313,6 +4314,7 @@ module tensor_pdm_operations_advanced_module
            call tensor_buffer_finalize()
         endif
      endif
+#endif
 
      T%label = adjustl(trim(lab))
 
