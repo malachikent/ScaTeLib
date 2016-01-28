@@ -944,7 +944,9 @@ module tensor_type_def_module
   subroutine tensor_pdm_free_special_aux(arr)
      implicit none
      type(tensor), intent(inout) :: arr
+#ifdef VAR_MPI
      call memory_deallocate_window(arr)
+#endif
      call memory_deallocate_dummy(arr)
   end subroutine tensor_pdm_free_special_aux
   subroutine memory_deallocate_window(arr)
@@ -992,7 +994,11 @@ module tensor_type_def_module
         vector_size = int(size(arr%dummy)*tensor_dp,kind=tensor_long_int)
 
         bg = arr%bg_alloc
+#ifdef VAR_MPI
         call tensor_free_mem(arr%dummy,arr%dummyc,bg=bg)
+#else
+        call tensor_free_mem(arr%dummy,bg=bg)
+#endif
 
         !$OMP CRITICAL
         tensor_counter_aux_f_mem     = tensor_counter_aux_f_mem     + vector_size

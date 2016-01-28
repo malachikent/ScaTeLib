@@ -3769,7 +3769,6 @@ module tensor_pdm_operations_advanced_module
      integer :: i,ntiles2dis
      logical :: parent
      integer(kind=tensor_mpi_kind) :: me,nnod,pc_me,pc_nnod,buf(2)
-#ifdef VAR_MPI
      integer(kind=tensor_mpi_kind), parameter :: root = 0
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase(PHASE_WORK)
@@ -3785,6 +3784,7 @@ module tensor_pdm_operations_advanced_module
         arr%nlti         = arr%ntiles
 
      else
+#ifdef VAR_MPI
 
         select case(arr%itype)
         case(TT_TILED, TT_TILED_REPL)
@@ -3812,8 +3812,9 @@ module tensor_pdm_operations_advanced_module
            call tensor_status_quit("ERROR(get_distribution_info): unknown array%itype",-1)
         end select
 
-     end if
 #endif
+     end if
+
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
 #endif
