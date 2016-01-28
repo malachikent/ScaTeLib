@@ -227,10 +227,6 @@ module tensor_pdm_basic_module
      integer(kind=tensor_standard_int) :: tidx
      integer(kind=tensor_mpi_kind), parameter :: master = 0
 
-#ifndef VAR_MPI
-     call tensor_status_quit("Do not use MPI-WINDOWS without MPI",848)
-#endif
-     
      call tensor_get_size(lg_nnod)
      call tensor_get_rank(lg_me)
      lg_master = (lg_me == master)
@@ -247,11 +243,12 @@ module tensor_pdm_basic_module
      else
         call memory_allocate_dummy( arr,bg, nel = 1_tensor_long_int)
         !prepare the integer window in the array --> ntiles windows should be created
+#ifdef VAR_MPI
         call memory_allocate_window(arr)
+#endif
      endif
 
      call tensor_alloc_mem(idx,arr%mode)
-
      call tensor_alloc_mem(arr%ti,arr%nlti)
 
      vector_size = int(arr%nlti*tensor_bytes_per_tile,kind=tensor_long_int)
@@ -327,31 +324,32 @@ module tensor_pdm_basic_module
               !get the actual tile size of current tile, here the index is per mode
               call get_tile_dim(arr%ti(loc_idx)%d,arr,i)
               !calculate the number of elements from the tile dimensions
-              arr%ti(loc_idx)%e=1
-              do j=1,arr%mode
-                 arr%ti(loc_idx)%e=arr%ti(loc_idx)%e*arr%ti(loc_idx)%d(j)
-              enddo
+              arr%ti(loc_idx)%e=product(arr%ti(loc_idx)%d)
 
-#ifdef VAR_MPI
               if( alloc_in_dummy )then
                  tooo = from + arr%ti(loc_idx)%e - 1
                  arr%ti(loc_idx)%t => arr%dummy(from:tooo)
               else
+#ifdef VAR_MPI
                  call tensor_alloc_mem(arr%ti(loc_idx)%t,arr%ti(loc_idx)%c,arr%ti(loc_idx)%e,bg=bg)
+#else
+                 call tensor_alloc_mem(arr%ti(loc_idx)%t,arr%ti(loc_idx)%e,bg=bg)
+#endif
                  vector_size = int(arr%ti(loc_idx)%e*tensor_dp,kind=tensor_long_int)
                  !$OMP CRITICAL
                  tensor_counter_tiled_a_mem = tensor_counter_tiled_a_mem + vector_size
                  tensor_counter_memory_in_use    = tensor_counter_memory_in_use + vector_size
                  !tensor_counter_max_memory       = max(tensor_counter_max_memory,tensor_counter_memory_in_use)
                  !$OMP END CRITICAL
+#ifdef VAR_MPI
                  call tensor_mpi_win_create(arr%ti(loc_idx)%t,arr%wi(i),arr%ti(loc_idx)%e,tensor_work_comm) 
+#endif
               endif
 
 
               if( tensor_debug_mode )then
                  arr%ti(loc_idx)%t=0.0E0_tensor_dp
               endif
-#endif
 
               counter = counter +1
            else
@@ -405,8 +403,11 @@ module tensor_pdm_basic_module
      endif
 
      vector_size = int(nelms*tensor_dp,kind=tensor_long_int)
-
+#ifdef VAR_MPI
      call tensor_alloc_mem(arr%dummy,arr%dummyc,nelms,bg=bg)
+#else
+     call tensor_alloc_mem(arr%dummy,nelms,bg=bg)
+#endif
 
      if( tensor_debug_mode )then
         arr%dummy = 0.0E0_tensor_dp

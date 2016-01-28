@@ -221,7 +221,11 @@ module tensor_basic_module
               vector_size = int(size(arr%ti(i)%t)*tensor_dp,kind=tensor_long_int)
 
               bg = arr%bg_alloc
+#ifdef VAR_MPI
               call tensor_free_mem(arr%ti(i)%t,arr%ti(i)%c,bg=bg)
+#else
+              call tensor_free_mem(arr%ti(i)%t,bg=bg)
+#endif
 
               !$OMP CRITICAL
               tensor_counter_tiled_f_mem   = tensor_counter_tiled_f_mem   + vector_size
