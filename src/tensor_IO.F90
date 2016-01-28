@@ -138,7 +138,7 @@ module tensor_IO_module
             errc = 0
          endif
       case(TT_TILED_DIST)
-         errc = tensor_write_tiled_mpi(T)
+         errc = tensor_write_tiled_mpi(T,fname=fname,label=label,ext_file=ext_file)
       case default
          errc = 128
       end select
@@ -367,7 +367,6 @@ module tensor_IO_module
          call tensor_status_quit("ERROR(external_write_file_header): file handle is not initiallized",7353)
       endif
 
-
       fn = trim(F%fname)
 
       if(mpi_m)then
@@ -395,7 +394,7 @@ module tensor_IO_module
       integer(kind=tensor_long_int) :: offs
       integer(kind=tensor_long_int) :: mode, dims(tensor_get_mode(T))
       integer :: i
-      character(tensor_name_length) :: fn
+      character(tensor_name_length) :: fn, lab
       logical :: mpi_m, fn_exists, master
       integer(kind=tensor_mpi_kind) :: me
 #ifdef VAR_MPI
@@ -409,9 +408,6 @@ module tensor_IO_module
 
       mpi_m = .false.
       if(present(mpi))mpi_m = mpi
-
-      U    = 773
-      offs = 0
 
       ! Convert integers to 64bit integers
       mode = tensor_get_mode(T)
@@ -427,6 +423,12 @@ module tensor_IO_module
          fn = label_get_filename(label)
       else
          fn = tensor_get_filename(T)
+      endif
+
+      if( len(trim(T%label)) == 0 )then
+         lab = fn
+      else
+         lab = T%label
       endif
 
       if(mpi_m)then
@@ -446,11 +448,11 @@ module tensor_IO_module
       if( errc == 0 )then
          if( mpi_m )then
 #ifdef VAR_MPI
-            if(master)call MPI_File_write(U,T%label,int(tensor_name_length,kind=tensor_mpi_kind),&
+            if(master)call MPI_File_write(U,lab,int(tensor_name_length,kind=tensor_mpi_kind),&
                &MPI_Character,MPI_STATUS_IGNORE,errc)
 #endif
          else
-            write(U,iostat=errc) T%label
+            write(U,iostat=errc) lab
          endif
          ! Add offset information
          offs = offs + len(T%label)
@@ -816,9 +818,7 @@ module tensor_IO_module
          errc = tensor_write_file_header(T,U,fname=fname,label=label,offset=offset_int,mpi=.true.)
       endif
 
-      if( errc == 0 )then
-         close(unit=U,iostat=errc)
-      else
+      if( errc /= 0 )then
          call tensor_status_quit("ERROR(tensor_read_tiled_mpi): reading header did not succeed",errc)
       endif
 
@@ -869,11 +869,11 @@ module tensor_IO_module
             !call MPI_Type_size(tile_type(i), locsize, errc)
 
             ! Read the elements all nodes if (i<=ntiles/nnodes) only a few nodes otherwise
-            if( i <= T%ntiles / nn)then
-               call MPI_File_write_all(U,p,ne,MPI_DOUBLE_PRECISION,MPI_STATUS_IGNORE,errc)
-            else
-               call MPI_File_write(U,p,ne,MPI_DOUBLE_PRECISION,MPI_STATUS_IGNORE,errc)
-            endif
+            !if( i <= T%ntiles / nn)then
+            !   call MPI_File_write_all(U,p,ne,MPI_DOUBLE_PRECISION,MPI_STATUS_IGNORE,errc)
+            !else
+            call MPI_File_write(U,p,ne,MPI_DOUBLE_PRECISION,MPI_STATUS_IGNORE,errc)
+            !endif
 
             if(errc/=0) call tensor_status_quit("ERROR(tensor_read_tiled_mpi): reading the tile failed",errc)
 
@@ -963,9 +963,7 @@ module tensor_IO_module
          errc = tensor_read_file_header(T,U,fname=fname,label=label,offset=offset_int,mpi=.true.)
       endif
 
-      if( errc == 0 )then
-         close(unit=U,iostat=errc)
-      else
+      if( errc /= 0 )then
          call tensor_status_quit("ERROR(tensor_read_tiled_mpi): reading header did not succeed",errc)
       endif
 
@@ -1016,11 +1014,11 @@ module tensor_IO_module
             !call MPI_Type_size(tile_type(i), locsize, errc)
 
             ! Read the elements all nodes if (i<=ntiles/nnodes) only a few nodes otherwise
-            if( i <= T%ntiles / nn)then
-               call MPI_File_read_all(U,p,ne,MPI_DOUBLE_PRECISION,MPI_STATUS_IGNORE,errc)
-            else
-               call MPI_File_read(U,p,ne,MPI_DOUBLE_PRECISION,MPI_STATUS_IGNORE,errc)
-            endif
+            !if( i <= T%ntiles / nn)then
+            !   call MPI_File_read_all(U,p,ne,MPI_DOUBLE_PRECISION,MPI_STATUS_IGNORE,errc)
+            !else
+            call MPI_File_read(U,p,ne,MPI_DOUBLE_PRECISION,MPI_STATUS_IGNORE,errc)
+            !endif
 
             if(errc/=0) call tensor_status_quit("ERROR(tensor_read_tiled_mpi): reading the tile failed",errc)
 
