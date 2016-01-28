@@ -324,6 +324,7 @@ module tensor_basic_module
     if(associated(arr%ti))  call memory_deallocate_tile(arr)
     call tensor_free_aux(arr)
     if(associated(arr%access_type)) deallocate( arr%access_type )
+    if(associated(arr%label))       deallocate( arr%label )
   end subroutine tensor_free_basic
 
   !> \author Patrick Ettenhuber
@@ -364,6 +365,7 @@ module tensor_basic_module
     NULLIFY(arr%tdim)     
     NULLIFY(arr%addr_p_arr)
     NULLIFY(arr%access_type)
+    NULLIFY(arr%label)
     arr%dummyc = c_null_ptr
   end subroutine tensor_nullify_pointers
 

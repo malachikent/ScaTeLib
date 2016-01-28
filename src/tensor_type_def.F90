@@ -23,7 +23,7 @@ module tensor_type_def_module
      integer(kind=tensor_long_int)      :: nelms
      integer(kind=tensor_standard_int)  :: itype                                              !integer type specification
      character(tensor_char_4)           :: atype                                              !more precise character type specification
-     character(tensor_name_length)      :: label                                              ! label
+     character(tensor_name_length), pointer  :: label                                         ! label
 
      !> Dimensions
      integer(kind=tensor_int), pointer :: dims(:)                   => null ()
@@ -127,7 +127,7 @@ module tensor_type_def_module
 !     procedure :: local_tile_ptr          => tensor_local_tile_ptr
 !     procedure :: tile_lock_win           => tensor_tile_lock_win
 !     procedure :: tile_unlock_win         => tensor_tile_unlock_win
-     procedure :: set_label               => tensor_set_label
+!     procedure :: set_label               => tensor_set_label
      procedure :: get_label               => tensor_get_label
 #endif
 !     procedure :: free => tensor_free_tf
@@ -334,7 +334,6 @@ module tensor_type_def_module
   public :: tensor_free_aux
   public :: assoc_ptr_arr
   public :: deassoc_ptr_arr
-  public :: tensor_set_label
   public :: tensor_get_label
   public :: tensor_get_filename
   public :: label_get_filename
@@ -1005,16 +1004,6 @@ module tensor_type_def_module
 
   end subroutine memory_deallocate_dummy
 
-  subroutine tensor_set_label(T,label)
-     class(tensor), intent(inout)  :: T
-     character*(*), intent(in)     :: label
-
-     character(tensor_name_length) :: lab
-
-     write(lab,*) trim(label)
-     T%label = adjustl(trim(lab))
-
-  end subroutine tensor_set_label
   function tensor_get_label(T) result(label)
      class(tensor), intent(in)  :: T
      character(tensor_name_length) :: label

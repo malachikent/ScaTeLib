@@ -72,6 +72,7 @@ module tensor_pdm_operations_advanced_module
   public :: cp_data2tiled_lowmem
   public :: assoc_ptr_to_buf
   public :: tensor_fetch_cols
+  public :: tensor_set_label
   private
 
   !INTERFACES
@@ -1238,6 +1239,8 @@ module tensor_pdm_operations_advanced_module
 
      allocate( p_arr%a(addr)%access_type )
      p_arr%a(addr)%access_type = pdm
+     allocate( p_arr%a(addr)%label )
+     write(p_arr%a(addr)%label, *) ""
 
      !SET MODE
      p_arr%a(addr)%mode = nmodes
@@ -3630,6 +3633,8 @@ module tensor_pdm_operations_advanced_module
 
      allocate( p_arr%a(addr)%access_type )
      p_arr%a(addr)%access_type = pdm
+     allocate( p_arr%a(addr)%label )
+     write(p_arr%a(addr)%label, *) ""
 
      !INITIALIZE TILE STRUCTURE, if master from basics, if slave most is already
      !there
@@ -4290,4 +4295,26 @@ module tensor_pdm_operations_advanced_module
 #endif
   end subroutine tensor_fetch_cols
 
+  subroutine tensor_set_label(T,label)
+     class(tensor), intent(inout)  :: T
+     character*(*), intent(in)     :: label
+
+     character(tensor_name_length) :: lab
+
+     integer(kind=tensor_mpi_kind), parameter :: root = 0
+     integer(kind=tensor_mpi_kind) :: me
+
+     write(lab,*) trim(label)
+
+     if(T%itype==TT_TILED_DIST.or.T%itype==TT_TILED_REPL.or.T%itype==TT_REPLICATED)then
+        if(T%access_type==AT_MASTER_ACCESS.and.me==root)then
+           call pdm_tensor_sync(JOB_TENSOR_SET_LABEL,T)
+           call tensor_buffer(lab,init_size=tensor_name_length, root=root, comm=tensor_work_comm)
+           call tensor_buffer_finalize()
+        endif
+     endif
+
+     T%label = adjustl(trim(lab))
+
+  end subroutine tensor_set_label
 end module tensor_pdm_operations_advanced_module

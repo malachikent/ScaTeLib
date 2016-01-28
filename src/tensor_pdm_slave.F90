@@ -33,11 +33,12 @@ subroutine pdm_tensor_slave()
    integer(kind=tensor_standard_int) :: SIN1
    integer                           :: INT1,       INT2,       INT3,       INT4
    real(tensor_dp)                   :: REAL1,      REAL2
-   logical                           :: LOG1,       LOG2
+   logical                           :: LOG1,       LOG2,       LOG3
    logical :: loc
    character, pointer                :: charr1(:), charr2(:) 
-   character(tensor_name_length)     :: label
+   character(tensor_name_length)     :: label, fname
    integer(kind=tensor_mpi_kind), parameter :: master = 0
+   type(tensor_Ext_Fhandle)          :: fh
    character (4) :: at 
 #ifdef VAR_MPI
 
@@ -377,12 +378,23 @@ subroutine pdm_tensor_slave()
       if(log2)then
          call tensor_buffer(label)
       endif
+      call tensor_buffer(log3)
+      if(log3)then
+         call tensor_buffer(label)
+         call tensor_buffer(fname)
+         call tensor_buffer(LIN1)
+         INT1 = LIN1
+         call tensor_Ext_Fhandle_init(fh,fname,INT1,label=label)
+      endif
       call tensor_buffer_finalize()
 
       if(log1)then
          int4 = tensor_read_tiled_mpi(A,fname=label)
       else if (log2) then
          int4 = tensor_read_tiled_mpi(A,label=label)
+      else if (log3) then
+         int4 = tensor_read_tiled_mpi(A,ext_file=fh)
+         call tensor_Ext_Fhandle_free(fh)
       else
          int4 = tensor_read_tiled_mpi(A)
       endif
@@ -397,19 +409,37 @@ subroutine pdm_tensor_slave()
       if(log2)then
          call tensor_buffer(label)
       endif
+      call tensor_buffer(log3)
+      if(log3)then
+         call tensor_buffer(label)
+         call tensor_buffer(fname)
+         call tensor_buffer(LIN1)
+         INT1 = LIN1
+         call tensor_Ext_Fhandle_init(fh,fname,INT1,label=label)
+      endif
       call tensor_buffer_finalize()
 
       if(log1)then
          int4 = tensor_write_tiled_mpi(A,fname=label)
       else if (log2) then
          int4 = tensor_write_tiled_mpi(A,label=label)
+      else if (log3) then
+         int4 = tensor_write_tiled_mpi(A,ext_file=fh)
+         call tensor_Ext_Fhandle_free(fh)
       else
          int4 = tensor_write_tiled_mpi(A)
       endif
 
-   CASE DEFAULT
+   case(JOB_TENSOR_SET_LABEL)
+
+      call tensor_buffer(label,init_size=tensor_name_length,root=master,comm=comm)
+      call tensor_buffer_finalize()
+
+      call tensor_set_label(A,label)
+
+   case default
         call tensor_status_quit("ERROR(pdm_tensor_slave): Unknown job",37)
-   END SELECT
+   end select
 #endif
 end subroutine pdm_tensor_slave
 

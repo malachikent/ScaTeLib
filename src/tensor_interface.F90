@@ -194,12 +194,15 @@ module tensor_interface_module
 #endif
 
   !Tensor IO functions
-  public tensor_set_label
-  public tensor_get_label
-  public tensor_get_filename
-  public tensor_write
-  public tensor_read
-  public tensor_delete_file
+  public tensor_set_label                    ! set a tensor label which determines the file name
+  public tensor_get_label                    ! inquiry function for the tensor label
+  public tensor_get_filename                 ! inquiry function for the tensor file name
+  public tensor_write                        ! write a tensor to file
+  public tensor_read                         ! read a tensor from file
+  public tensor_delete_file                  ! delete the file associated with a tensor label
+  public tensor_Ext_Fhandle                  ! external file handle
+  public tensor_Ext_Fhandle_free             ! free the external file handle TODO: remve this once PGI supports class functions
+  public tensor_Ext_Fhandle_init             ! initalize the external file handle TODO: remve this once PGI supports class functions
 
   ! PDM interface to the tensor structure
   public pdm_tensor_sync                     ! synchronize the tensors in AT_MASTER_ACCESS mode
@@ -3890,6 +3893,9 @@ contains
     !default
     allocate( p_arr%a(addr)%access_type )
     p_arr%a(addr)%access_type = AT_NO_PDM_ACCESS
+    allocate( p_arr%a(addr)%label )
+    write(p_arr%a(addr)%label, *) ""
+
     !if one uses comm threads the following replace the access_type
     !if( pdm == AT_MASTER_ACCESS .and. lspdm_use_comm_proc )&
     !& p_arr%a(addr)%access_type = AT_MASTER_ACCESS

@@ -1779,10 +1779,10 @@ module tensor_tester_module
     type(tensor_new) :: T1
     type(tensor)     :: TA
     integer, parameter :: mode = 4
-    integer, parameter :: d1   = 58
-    integer, parameter :: d2   = 77
-    integer, parameter :: d3   = 90
-    integer, parameter :: d4   = 110
+    integer, parameter :: d1   = 20
+    integer, parameter :: d2   = 23
+    integer, parameter :: d3   = 24
+    integer, parameter :: d4   = 15
     integer :: i,j,k,l
     real(tensor_dp)    :: reference1, check1, check2
     integer(kind=tensor_mpi_kind) :: ierr,comm,rank,nnod
@@ -1790,6 +1790,7 @@ module tensor_tester_module
     real(tensor_dp), pointer  :: buf(:)
     real(tensor_dp) :: pre1
     character(tensor_name_length) :: fname, label
+    type(tensor_Ext_Fhandle)      :: fh
 
 
     rank = 0
@@ -1825,33 +1826,62 @@ module tensor_tester_module
     ierr = tensor_read(TA,fname=fname); success = success .and. (ierr==0)
     if(ierr/=0) print *,"reading tiled failed"
 
-    print *,"FT:",TA%ti(1)%t(1:5)
 
     call print_norm(TA,check1); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
     if(.not.success) print *,"tiled norm wrong"
 
+    ierr = tensor_write(TA); success = success .and. (ierr==0)
+    if(ierr/=0) print *,"writing tiled failed"
 
-#ifdef VAR_MPI
     call tensor_free(TA)
 
-    call tensor_minit(TA,[d1,d2,d3,d4],mode,tdims=[22,3,7,4],atype="TDAR")
+    ! Use an external file handle for reading the info
+    call tensor_Ext_Fhandle_init(fh,fname,tensor_name_length+(mode+1)*8,label=label)
+
+    call tensor_init(TA,[d1,d2,d3,d4],mode,tdims=[5,4,3,2],tensor_type=TT_TILED)
+    ierr = tensor_read(TA,fname=fname); success = success .and. (ierr==0)
+    if(ierr/=0) print *,"reading tiled ext_fh failed"
+    call print_norm(TA,check1); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
+    if(.not.success) print *,"tiled ext_fh norm wrong"
+    call tensor_free(TA)
+
+#ifdef VAR_MPI
+    call tensor_minit(TA,[d1,d2,d3,d4],mode,tdims=[7,3,2,4],atype="TDAR")
     ierr = tensor_read(TA,label=label); success = success .and. (ierr==0)
     if(ierr/=0) print *,"reading tiled distributed failed"
 
     call print_norm(TA,check1); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
     if(.not.success) print *,"tiled distributed norm wrong"
 
+    ! Overwrite the file with MPI IO
+    ierr = tensor_write(TA); success = success .and. (ierr==0)
+    if(ierr/=0) print *,"writing tiled distributed failed"
+
+    call tensor_free(TA)
+
+    call tensor_minit(TA,[d1,d2,d3,d4],mode,tdims=[2,8,1,5],atype="TDAR")
+    ierr = tensor_read(TA,ext_file=fh); success = success .and. (ierr==0)
+    if(ierr/=0) print *,"reading tiled ext_fh distributed failed"
+
+    call print_norm(TA,check1); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
+    if(.not.success) print *,"tiled ext_fh distributed norm wrong"
+
+    call tensor_free(TA)
+#endif
+
+    ! READ the file one last time to check the format and then delete it
+    call tensor_init(TA,[d1,d2,d3,d4],mode)
+    call tensor_set_label(TA,label)
+    ierr = tensor_read(TA); success = success .and. (ierr==0)
+    if(ierr/=0) print *,"reading dense final failed"
+    call print_norm(TA,check1); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
+    if(.not.success) print *,"dense norm final wrong"
     ! Delete file before freeing the tensor
     ierr = tensor_delete_file(TA); success = success .and. (ierr==0)
     if(ierr/=0) print *,"delete file failed"
     call tensor_free(TA)
 
-#else
-    ! Delete file before freeing the tensor
-    ierr = tensor_delete_file(TA); success = success .and. (ierr==0)
-    if(ierr/=0) print *,"delete file failed"
-    call tensor_free(TA)
-#endif
+    call tensor_Ext_Fhandle_free(fh)
 
 #ifdef VAR_TENSOR_CLASS
 #endif
