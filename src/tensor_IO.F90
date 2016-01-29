@@ -121,7 +121,6 @@ module tensor_IO_module
 
       call tensor_get_rank(me)
 
-
       select case (T%itype)
       case(TT_DENSE,TT_REPLICATED)
          !TODO: make a special case for the replicated types to take advantage of MPI IO
@@ -154,7 +153,6 @@ module tensor_IO_module
       integer :: me
 
       call tensor_get_rank(me)
-
 
       select case (T%itype)
       case(TT_DENSE,TT_REPLICATED)
