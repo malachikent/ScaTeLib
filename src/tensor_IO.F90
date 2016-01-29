@@ -43,13 +43,24 @@ module tensor_IO_module
       integer,intent(in)        :: offset
       character*(*), intent(in), optional :: label
 
+      logical :: exists
+      integer :: errc
+
+
       if(fh%i)then
          call tensor_status_quit("ERROR(tensor_Ext_Fhandle_init): file handle already initialized",7353)
       endif
 
-      ! Set the external file name
-      write(fh%fname,*) trim(ext_name)
-      fh%fname = adjustl(fh%fname)
+      inquire(file=ext_name,exist=exists,iostat=errc)
+      if( errc /= 0) call tensor_status_quit("ERROR(tensor_Ext_Fhandle_init): inquiry error",errc)
+
+      if( exists )then
+         ! Set the external file name
+         write(fh%fname,*) trim(ext_name)
+         fh%fname = adjustl(fh%fname)
+      else 
+         call tensor_status_quit("ERROR(tensor_Ext_Fhandle_init): the file does not exist",7353)
+      endif
 
       ! Set the label for the tensor
       if(present(label))then
