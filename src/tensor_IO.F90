@@ -100,8 +100,6 @@ module tensor_IO_module
       type(tensor), intent(in) :: T
       integer      :: errc
 
-      integer :: U
-
       errc = fname_delete_file(tensor_get_filename(T))
 
    end function tensor_delete_file
@@ -111,7 +109,7 @@ module tensor_IO_module
       character(tensor_name_length), intent(in) :: fname
       integer      :: errc
 
-      integer :: U
+      integer(kind=tensor_mpi_kind) :: U
 
       U = 666
       errc = 0
@@ -128,7 +126,7 @@ module tensor_IO_module
       type(tensor_Ext_Fhandle), intent(in), optional :: ext_file
       integer                  :: errc
 
-      integer :: me
+      integer(kind=tensor_mpi_kind) :: me
 
       call tensor_get_rank(me)
 
@@ -161,7 +159,7 @@ module tensor_IO_module
       type(tensor_Ext_Fhandle), intent(in), optional :: ext_file
       integer        :: errc
 
-      integer :: me
+      integer(kind=tensor_mpi_kind) :: me
 
       call tensor_get_rank(me)
 
@@ -507,7 +505,7 @@ module tensor_IO_module
       type(tensor_Ext_Fhandle), intent(in), optional :: ext_file
       integer      :: errc
 
-      integer :: U
+      integer(kind=tensor_mpi_kind) :: U
 
       if(present(ext_file))then
          errc = external_write_file_header(ext_file,U)
@@ -544,7 +542,7 @@ module tensor_IO_module
       type(tensor_Ext_Fhandle), intent(in), optional :: ext_file
       integer      :: errc
 
-      integer :: U
+      integer(kind=tensor_mpi_kind) :: U
       integer :: stat
       
       integer :: i
@@ -585,9 +583,9 @@ module tensor_IO_module
       type(tensor), intent(in) :: T
       character*(*), intent(in), optional :: fname, label
       type(tensor_Ext_Fhandle), intent(in), optional :: ext_file
-      integer      :: errc
+      integer(kind=tensor_mpi_kind)      :: errc
 
-      integer :: U
+      integer(kind=tensor_mpi_kind) :: U
       integer :: stat
       
       integer :: tile,i
@@ -677,9 +675,9 @@ module tensor_IO_module
       type(tensor), intent(inout) :: T
       character*(*), intent(in), optional :: fname, label
       type(tensor_Ext_Fhandle), intent(in), optional :: ext_file
-      integer      :: errc
+      integer(kind=tensor_mpi_kind)      :: errc
 
-      integer :: U
+      integer(kind=tensor_mpi_kind) :: U
       integer :: stat
       
       integer :: tile,i
@@ -770,9 +768,9 @@ module tensor_IO_module
       type(tensor), intent(in) :: T
       character*(*), intent(in), optional :: fname, label
       type(tensor_Ext_Fhandle), intent(in), optional :: ext_file
-      integer      :: errc
+      integer(kind=tensor_mpi_kind)     :: errc
 
-      integer :: U
+      integer(kind=tensor_mpi_kind) :: U
       integer :: stat
 
       real(tensor_dp), pointer      :: p(:)
@@ -781,7 +779,8 @@ module tensor_IO_module
       integer(kind=tensor_mpi_kind) :: tdim_mpi(tensor_get_mode(T)), tidx(tensor_get_mode(T)), ne
       integer(kind=tensor_long_int) :: ibatch,nbatch, ielm, nfullbtch, nmodbtch, nrepbatch,b,e,nelm,modbtch,fullbtch
       integer :: melm(T%mode), mtle(T%mode), itle(T%mode)
-      integer(kind=tensor_mpi_kind)            :: offset_int, me, mode_mpi, nn
+      integer                                  :: offset_int
+      integer(kind=tensor_mpi_kind)            :: me, mode_mpi, nn
       integer(kind=tensor_mpi_kind), parameter :: root = 0
       character(tensor_name_length)            :: trans
       logical :: master
@@ -915,9 +914,9 @@ module tensor_IO_module
       type(tensor), intent(inout)                    :: T
       character*(*), intent(in), optional            :: fname, label
       type(tensor_Ext_Fhandle), intent(in), optional :: ext_file
-      integer      :: errc
+      integer(kind=tensor_mpi_kind)                  :: errc
 
-      integer :: U
+      integer(kind=tensor_mpi_kind) :: U
       integer :: stat
 
       real(tensor_dp), pointer      :: p(:)
@@ -926,7 +925,8 @@ module tensor_IO_module
       integer(kind=tensor_mpi_kind) :: tdim_mpi(tensor_get_mode(T)), tidx(tensor_get_mode(T)), ne
       integer(kind=tensor_long_int) :: ibatch,nbatch, ielm, nfullbtch, nmodbtch, nrepbatch,b,e,nelm,modbtch,fullbtch
       integer :: melm(T%mode), mtle(T%mode), itle(T%mode)
-      integer(kind=tensor_mpi_kind)            :: offset_int, me, mode_mpi, nn
+      integer :: offset_int
+      integer(kind=tensor_mpi_kind)            :: me, mode_mpi, nn
       integer(kind=tensor_mpi_kind), parameter :: root = 0
       character(tensor_name_length)            :: trans
       logical :: master
