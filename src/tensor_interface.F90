@@ -127,6 +127,8 @@ module tensor_interface_module
   public tensor_set_dil_backend              ! set the dil tensor contraction backend 
 
   ! User-level subroutines for different tensor operations
+  public tensor_set_elm                      ! set a specific element of a tensor
+  public tensor_get_elm                      ! get a specific element of a tensor
   public tensor_convert                      ! converts tensors from one type to another
   public print_norm                          ! prints the 2-norm of a tensor
   public tensor_print_tile_norm              ! prints the 2-norm of a tile of a tensor
@@ -5921,6 +5923,99 @@ contains
      EOS_idx  => null()
 
   end subroutine tensor_extract_decnp_indices
+
+  function tensor_get_element(self,idx) result(elm)
+     implicit none
+     type(tensor)  :: self
+     integer, intent(in) :: idx(:)
+     real(tensor_dp)     :: elm
+     integer :: cidx, m
+
+     if( size(idx) /= self%mode )then
+        call tensor_status_quit("ERROR(tensor_get_element): idx and tensor mode inconsistent",7353)
+     endif
+
+     do m = 1, self%mode
+        if(idx(m) <= 0 .or. idx(m) > self%dims(m))then
+           call tensor_status_quit("ERROR(tensor_get_element): get out of bounds",7353)
+        endif
+     enddo
+
+     select case (self%itype )
+     case (TT_DENSE, TT_REPLICATED)
+        select case (size(idx))
+        case (1)
+           elm = self%elm1(idx(1))
+        case (2)
+           elm = self%elm2(idx(1),idx(2))
+        case (3)
+           elm = self%elm3(idx(1),idx(2),idx(3))
+        case (4)
+           elm = self%elm4(idx(1),idx(2),idx(3),idx(4))
+        case (5)
+           elm = self%elm5(idx(1),idx(2),idx(3),idx(4),idx(5))
+        case (6)
+           elm = self%elm6(idx(1),idx(2),idx(3),idx(4),idx(5),idx(6))
+        case (7)
+           elm = self%elm7(idx(1),idx(2),idx(3),idx(4),idx(5),idx(6),idx(7))
+        case default
+           cidx = get_cidx(idx,self%dims,self%mode)
+           elm  = self%elm1(cidx)
+        end select
+
+     case( TT_TILED,TT_TILED_DIST,TT_TILED_REPL)
+        elm = tensor_get_element_tiled(self,idx)
+     case default
+        call tensor_status_quit("ERROR(tensor_get_element): Tensor itype unknown ",7353)
+     end select
+
+  end function tensor_get_element
+
+  subroutine tensor_set_element(self,idx,elm)
+     implicit none
+     type(tensor)  :: self
+     integer, intent(in) :: idx(:)
+     real(tensor_dp), intent(in) :: elm
+     integer :: cidx, m
+
+     if( size(idx) /= self%mode )then
+        call tensor_status_quit("ERROR(tensor_set_element): idx and tensor mode inconsistent",7353)
+     endif
+
+     do m = 1, self%mode
+        if(idx(m) <= 0 .or. idx(m) > self%dims(m))then
+           call tensor_status_quit("ERROR(tensor_set_element): set out of bounds",7353)
+        endif
+     enddo
+
+     select case (self%itype )
+     case (TT_DENSE, TT_REPLICATED)
+        select case (size(idx))
+        case(1)
+           self%elm1(idx(1)) = elm
+        case(2)
+           self%elm2(idx(1),idx(2)) = elm
+        case(3)
+           self%elm3(idx(1),idx(2),idx(3)) = elm
+        case(4)
+           self%elm4(idx(1),idx(2),idx(3),idx(4)) = elm
+        case(5)
+           self%elm5(idx(1),idx(2),idx(3),idx(4),idx(5)) = elm
+        case(6)
+           self%elm6(idx(1),idx(2),idx(3),idx(4),idx(5),idx(6)) = elm
+        case(7)
+           self%elm7(idx(1),idx(2),idx(3),idx(4),idx(5),idx(6),idx(7)) = elm
+        case default
+           cidx = get_cidx(idx,self%dims,self%mode)
+           self%elm1(cidx) = elm
+        end select
+    case( TT_TILED,TT_TILED_DIST,TT_TILED_REPL)
+       call tensor_set_element_tiled(self,idx,elm)
+    case default
+       call tensor_status_quit("ERROR(tensor_set_element): Tensor itype unknown ",7353)
+    end select
+
+  end subroutine tensor_set_element
 
 end module tensor_interface_module
 

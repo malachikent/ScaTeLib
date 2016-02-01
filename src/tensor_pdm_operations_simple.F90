@@ -3708,5 +3708,132 @@ module tensor_pdm_operations_simple_module
 
 #endif
 
+  subroutine tensor_set_element_tiled(self,idx,elm)
+     implicit none
+     type(tensor)  :: self
+     integer, intent(in) :: idx(self%mode)
+     real(tensor_dp), intent(in) :: elm
+     integer :: tile_comb, post_comb
+     integer :: tile_mode(self%mode)
+     integer :: post_mode(self%mode)
+     integer :: tile_dims(self%mode)
+     integer :: m
+     integer(kind=tensor_long_int) :: rank, pos, tidx, widx
+
+     !identify tile and position in tile and the tile dimensions
+     do m = 1, self%mode
+
+        if(idx(m) <= 0 .or. idx(m) > self%dims(m))then
+           call tensor_status_quit("ERROR(tensor_set_element_tiled): set out of bounds",838)
+        endif
+
+        tile_mode(m) =    ( (idx(m)-1) / self%tdim(m) ) + 1
+        post_mode(m) = mod( (idx(m)-1) , self%tdim(m) ) + 1
+
+        if( tile_mode(m) * self%tdim(m) <= self%dims(m))then
+           tile_dims(m) = self%tdim(m)
+        else
+           tile_dims(m) = mod( self%dims(m), self%tdim(m))
+        endif
+
+     enddo
+
+     tile_comb = get_cidx(tile_mode,self%ntpm,self%mode)
+     post_comb = get_cidx(post_mode,tile_dims,self%mode)
+
+     select case (self%itype)
+     case(TT_TILED,TT_TILED_REPL)
+        self%ti(tile_comb)%t(post_comb) = elm
+
+#ifdef VAR_MPI
+     case(TT_TILED_DIST)
+
+       call get_residence_of_tile_basic(&
+          &int(self%nnod,  kind=tensor_long_int),&
+          &int(self%offset,kind=tensor_long_int),&
+          &int(self%tsize,     kind=tensor_long_int),&
+          &int(tile_comb,      kind=tensor_long_int),&
+          & rank, pos, tidx, widx)
+
+       if(.not.self%lock_set(widx))then
+          call tensor_mpi_win_lock(int(rank,kind=tensor_mpi_kind),self%wi(widx),'e')
+       endif
+
+       call tensor_mpi_put(elm,tidx+post_comb-1,int(rank,kind=tensor_mpi_kind),self%wi(widx))
+
+       if(.not.self%lock_set(widx))then
+          call tensor_mpi_win_unlock(int(rank,kind=tensor_mpi_kind),self%wi(widx))
+       else
+          call tensor_mpi_win_flush(int(rank,kind=tensor_mpi_kind),self%wi(widx))
+       endif
+
+#endif
+    case default
+       call tensor_status_quit("ERROR(tensor_set_element_tiled): unkown TiledTensor or VAR_MPI not set",838)
+    end select
+
+end subroutine tensor_set_element_tiled
+
+function tensor_get_element_tiled(self,idx) result(elm)
+   implicit none
+   class(tensor)  :: self
+   integer, intent(in) :: idx(self%mode)
+   real(tensor_dp) :: elm
+   integer :: tile_comb, post_comb
+   integer :: tile_mode(self%mode)
+   integer :: post_mode(self%mode)
+   integer :: tile_dims(self%mode)
+   integer :: m
+   integer(kind=tensor_long_int) :: rank, pos, tidx, widx
+
+   !identify tile and position in tile and the tile dimensions
+   do m = 1, self%mode
+
+      if(idx(m) <= 0 .or. idx(m) > self%dims(m))then
+         call tensor_status_quit("ERROR(tensor_get_element_tiled): get out of bounds",838)
+      endif
+
+      tile_mode(m) =    ( (idx(m)-1) / self%tdim(m) ) + 1
+      post_mode(m) = mod( (idx(m)-1) , self%tdim(m) ) + 1
+      if( tile_mode(m) * self%tdim(m) <= self%dims(m))then
+         tile_dims(m) = self%tdim(m)
+      else
+         tile_dims(m) = mod( self%dims(m), self%tdim(m))
+      endif
+   enddo
+   tile_comb = get_cidx(tile_mode,self%ntpm,self%mode)
+   post_comb = get_cidx(post_mode,tile_dims,self%mode)
+
+   select case(self%itype)
+   case(TT_TILED, TT_TILED_REPL)
+      elm = self%ti(tile_comb)%t(post_comb)
+#ifdef VAR_MPI
+   case(TT_TILED_DIST )
+
+      call get_residence_of_tile_basic(&
+         &int(self%nnod,  kind=tensor_long_int),&
+         &int(self%offset,kind=tensor_long_int),&
+         &int(self%tsize,     kind=tensor_long_int),&
+         &int(tile_comb,      kind=tensor_long_int),&
+         & rank, pos, tidx, widx)
+
+      if(.not.self%lock_set(widx))then
+         call tensor_mpi_win_lock(int(rank,kind=tensor_mpi_kind),self%wi(widx),'e')
+      endif
+
+      call tensor_mpi_get(elm,tidx+post_comb-1,int(rank,kind=tensor_mpi_kind),self%wi(widx))
+
+      if(.not.self%lock_set(widx))then
+         call tensor_mpi_win_unlock(int(rank,kind=tensor_mpi_kind),self%wi(widx))
+      else
+         call tensor_mpi_win_flush(int(rank,kind=tensor_mpi_kind),self%wi(widx))
+      endif
+
+#endif
+   case default
+      call tensor_status_quit("ERROR(tensor_get_element_tiled): unkown tensor or VAR_MPI not set",838)
+   end select
+
+end function tensor_get_element_tiled
 
 end module tensor_pdm_operations_simple_module
