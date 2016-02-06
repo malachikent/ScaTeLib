@@ -243,7 +243,7 @@ module tensor_interface_module
   public get_starting_guess                  ! CC specific: get the MP2 starting guess for a CC calculation
   public precondition_doubles_parallel       ! CC specific: preconditioning of doubles
 
-#ifdef VAR_PGI
+!#ifdef VAR_PGI
   ! tensor class functions workaround for PGI
   public :: tensor_get_nelms
   public :: tensor_get_mode
@@ -264,7 +264,7 @@ module tensor_interface_module
   public :: tensor_switch_access
   public :: tensor_local_tile_gt
   public :: tensor_local_tile_dims
-#endif
+!#endif
 
   ! Atomic datatypes used in the tensor lib
   public tensor_int                 ! standard integer defined in the tensor library
