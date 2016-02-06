@@ -73,17 +73,17 @@ module tensor_type_def_module
      logical(kind=tensor_standard_log)         :: initialized   = .false.  !check variable if array is initialized
      logical :: bg_alloc                                                   ! logical for background allocation
 
-     contains
+     !contains
 
-     procedure :: get_nelms               => tensor_get_nelms
-     procedure :: get_mode                => tensor_get_mode
-     procedure :: get_nlti                => tensor_get_nlti
-     procedure :: get_dims                => tensor_get_dims
-     procedure :: get_tdim                => tensor_get_tdim
-     procedure :: get_ntpm                => tensor_get_ntpm
-     procedure :: get_dims_idx            => tensor_get_dims_idx
-     procedure :: get_tdim_idx            => tensor_get_tdim_idx
-     procedure :: get_ntpm_idx            => tensor_get_ntpm_idx
+     !procedure :: get_nelms               => tensor_get_nelms
+     !procedure :: get_mode                => tensor_get_mode
+     !procedure :: get_nlti                => tensor_get_nlti
+     !procedure :: get_dims                => tensor_get_dims
+     !procedure :: get_tdim                => tensor_get_tdim
+     !procedure :: get_ntpm                => tensor_get_ntpm
+     !procedure :: get_dims_idx            => tensor_get_dims_idx
+     !procedure :: get_tdim_idx            => tensor_get_tdim_idx
+     !procedure :: get_ntpm_idx            => tensor_get_ntpm_idx
 !     procedure :: get_elm                 => tensor_get_element
 !     procedure :: set_elm                 => tensor_set_element
 !     !procedure :: set_data                => tensor_set_data
@@ -93,13 +93,13 @@ module tensor_type_def_module
 !     procedure :: norm                    => tensor_calc_norm_x
 !     procedure :: zero                    => tensor_zero_new
 !     procedure :: random                  => tensor_random_new
-     procedure :: assoc                   => tensor_assoc
-     procedure :: deassoc                 => tensor_deassoc
-     procedure :: get_addr                => tensor_get_address
-     procedure :: is_TiledDistributed     => tensor_is_TiledDistributed
-     procedure :: is_TiledReplicated      => tensor_is_TiledReplicated
-     procedure :: is_Dense                => tensor_is_Dense
-     procedure :: is_DenseReplicated      => tensor_is_DenseReplicated
+     !procedure :: assoc                   => tensor_assoc
+     !procedure :: deassoc                 => tensor_deassoc
+     !procedure :: get_addr                => tensor_get_address
+     !procedure :: is_TiledDistributed     => tensor_is_TiledDistributed
+     !procedure :: is_TiledReplicated      => tensor_is_TiledReplicated
+     !procedure :: is_Dense                => tensor_is_Dense
+     !procedure :: is_DenseReplicated      => tensor_is_DenseReplicated
 !     procedure :: data_ptr                => tensor_get_data_ptr
 !     procedure :: tile_acc                => tensor_new_acctile_combidx_c
 !     procedure :: tile_put                => tensor_new_puttile_combidx_c
@@ -121,14 +121,14 @@ module tensor_type_def_module
 !     procedure :: lock_wins               => tensor_new_lock_wins
 !     procedure :: unlock_wins             => tensor_new_unlock_wins
 !     procedure :: tile_loc                => tensor_new_get_residence_of_tile
-     procedure :: local_tile_gt           => tensor_local_tile_gt
-     procedure :: local_tile_dims         => tensor_local_tile_dims
-     procedure :: local_tile_dims_idx     => tensor_local_tile_dims_idx
+     !procedure :: local_tile_gt           => tensor_local_tile_gt
+     !procedure :: local_tile_dims         => tensor_local_tile_dims
+     !procedure :: local_tile_dims_idx     => tensor_local_tile_dims_idx
 !     procedure :: local_tile_ptr          => tensor_local_tile_ptr
 !     procedure :: tile_lock_win           => tensor_tile_lock_win
 !     procedure :: tile_unlock_win         => tensor_tile_unlock_win
 !     procedure :: set_label               => tensor_set_label
-     procedure :: get_label               => tensor_get_label
+     !procedure :: get_label               => tensor_get_label
 #endif
 !     procedure :: free => tensor_free_tf
   end type tensor
@@ -775,7 +775,7 @@ module tensor_type_def_module
      class(tensor), intent(in) :: self
      integer,intent(in) :: lt_idx
      integer :: gt
-     if(self%is_TiledDistributed())then
+     if(tensor_is_TiledDistributed(self))then
         gt = self%ti(lt_idx)%gt
      else
         gt = 0
@@ -788,7 +788,7 @@ module tensor_type_def_module
      class(tensor), intent(in) :: self
      integer,intent(in) :: lt_idx
      integer :: dims(tensor_get_mode(self))
-     if(self%is_TiledDistributed())then
+     if(tensor_is_TiledDistributed(self))then
         dims = self%ti(lt_idx)%d
      else
         dims =1
@@ -800,7 +800,7 @@ module tensor_type_def_module
      class(tensor), intent(in) :: self
      integer,intent(in) :: lt_idx,idx
      integer :: dims
-     if(self%is_TiledDistributed())then
+     if(tensor_is_TiledDistributed(self))then
         dims = self%ti(lt_idx)%d(idx)
      else
         dims =1

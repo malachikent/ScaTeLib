@@ -310,7 +310,7 @@ module tensor_IO_module
          call tensor_status_quit("ERROR(tensor_read_file_header): reading the tensor label failed",errc)
       endif
 
-      if(mode /= T%get_mode())then
+      if(mode /= tensor_get_mode(T))then
          call tensor_status_quit("ERROR(tensor_read_file_header): read mode does not agree with the tensor mode",4884)
       endif
 
