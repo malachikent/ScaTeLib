@@ -10,3 +10,5 @@ doc.pdf: $(depend_list)
 	bibtex doc
 	pdflatex doc
 	pdflatex doc
+clean:
+	rm -rf *.bbl *.aux *.toc *.out *.log

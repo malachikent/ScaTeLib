@@ -58,17 +58,29 @@ def update_old_tensor_type(ofile,slins,ilin):
 
 
 #Get all precompiler flags used in F90 files of ScaTeLib
-precompiler_flags = []
+precompiler_set = []
+cmake_opts_set  = []
 for root, dirs, files in os.walk("../"):
    for fi in files:            
+
+      # gather info from fortran files
       if fi.endswith(".F90"):
          fpath = os.path.join(root, fi)
          f = open(fpath,'r')
          for line in f:
             if line.startswith("#ifdef"):
-               precompiler_flags.append(line.strip().split()[1].upper())
+               precompiler_set.append(line.strip().split()[1].upper())
 
-precompiler_set = set(precompiler_flags)
+      # gather info from cmake files
+      if fi.endswith(".cmake"):
+         fpath = os.path.join(root, fi)
+         f = open(fpath,'r')
+         for line in f:
+            if line.strip().upper().startswith("OPTION("):
+               cmake_opts_set.append(line.upper().strip().replace("OPTION(","").split()[0])
+
+precompiler_set = set(precompiler_set)
+cmake_opts_set  = set(cmake_opts_set)
 
 
 # read the lines of the file
@@ -81,6 +93,7 @@ ofile = open("doc_work.tex",'w')
 
 # get the set of documented precompiler variables
 doc_precomp = []
+doc_cmakeop = []
 
 # search the source document doc.tex for "%UPDATE_" and a keyword, then update the lslisting afterwards
 ilin = 0
@@ -100,13 +113,23 @@ while ilin < len(slins):
          exit()
 
    # if an update is found, perform the update and write the result, also increment ilin respectively
-   elif "labPRECVAR{" in line:
-      b_var = line.find("labPRECVAR{")+len("labPRECVAR{")
+   elif "\PCFlag{" in line:
+      b_var = line.find("\PCFlag{")+len("\PCFlag{")
       e_var = line.find("}",b_var)
       if( e_var == -1 ):
-         print "ERROR labPRECVAR: parenthesis not closed"
+         print "ERROR \PCFlag{: parenthesis not closed in line "+str(ilin)
          exit(-1)
       doc_precomp.append( line[ b_var : e_var ] )
+      ofile.write(line)
+
+   # if an update is found, perform the update and write the result, also increment ilin respectively
+   elif "\cmakeoption{" in line:
+      b_var = line.find("\cmakeoption{")+len("\cmakeoption{")
+      e_var = line.find("}",b_var)
+      if( e_var == -1 ):
+         print "ERROR cmakeoption: parenthesis not closed in line "+str(ilin)
+         exit(-1)
+      doc_cmakeop.append( line[ b_var : e_var ] )
       ofile.write(line)
 
    # nothing do do, just write the unmodified line
@@ -122,13 +145,24 @@ ok = True
 for defd in doc_precomp:
    if defd not in precompiler_set:
       ok = False
-      print "ERROR: "+defd+" is documented but not used"
+      print "ERROR: precompiler var "+defd+" is documented but not used"
       exit(-1)
 for defd in precompiler_set:
    if defd not in doc_precomp:
       ok = False
       print defd
-      print "ERROR: "+defd+" is used but not documented"
+      print "ERROR: precompiler var "+defd+" is used but not documented"
+      exit(-1)
+for defd in doc_cmakeop:
+   if defd not in cmake_opts_set:
+      ok = False
+      print "ERROR: cmake option "+defd+" is documented but not used"
+      exit(-1)
+for defd in cmake_opts_set:
+   if defd not in doc_cmakeop:
+      ok = False
+      print defd
+      print "ERROR: cmake option "+defd+" is used but not documented"
       exit(-1)
 
 if( ok ):
