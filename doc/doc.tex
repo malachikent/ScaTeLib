@@ -34,8 +34,10 @@
 \makeatother 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  END FROM %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+%Writing style fo software packages
 \newcommand{\scate}{\textbf{S}ca\textbf{T}e\textbf{L}ib}
-\newcommand{\lsdalton}{\sc LSDalton}
+\newcommand{\lsdalton}{\href{http://daltonprogram.org/}{\sc LSDalton}}
+\newcommand{\autocmake}{\href{https://autocmake.readthedocs.org/en/latest/}{Autocmake}}
 
 \newcommand{\labOPT}[1]{\label{#1}}
 \newcommand{\refOPT}[1]{\hyperref[#1]{\texttt{--}\utexttt{#1}}}
@@ -70,6 +72,8 @@ In many physical disciplines multi--index quantities naturally arise in the deri
 
 The current implementation of the tensor library was developed as a by--product throughout my Ph.D. studies at Aarhus University. The first implementation was made within the {\lsdalton}\cite{dalton,dalton_paper} electronic structure program and slowly grew quite large and orthogonal to the actual project of my Ph.D. studies. Therefore the tensor--part was removed from the {\lsdalton} program and further developed and included as a submodule. 
 
+\newpage
+
 \section{Contents}
 \tableofcontents
 
@@ -77,7 +81,7 @@ The current implementation of the tensor library was developed as a by--product 
 {\scate} has been developed as a side--product of the {\lsdalton} electronic structure program and has some design features (flaws) built in right from the start, e.g. all kinds of tensors are defined within the same structure (\verb!type tensor!). This is not very extensible and would result in a huge type when other types of tensors with special data are added. Thus a recent endeavour was to use Fortran 2008 style types with inheritance. This is implemented but currently (\today) only fully operational with the GNU-5.x versions of compilers. Because this tensor library is heavily used in {\lsdalton} which is aimed for high performance computing (HPC) architectures where often special compilers are necessary to squeeze the performance, the ``old'' style is currently kept alive while a dual development is going on with the ``new'' types.
 
 \subsection{Setup options}
-The current setup is provided with \href{https://autocmake.readthedocs.org/en/latest/}{autocmake} and consequently the options defined though autocmake may be used.
+The current setup is provided with {\autocmake} and consequently the options defined though {\autocmake} may be used.
 \begin{enumerate}
     \setupoption{fc}{Is used to set the fortran compiler}
     \setupoption{type}{Is used to set the build type, possible values are \texttt{debug}, and \texttt{release}}
@@ -91,6 +95,10 @@ CMake options may be set direcly at setup time using the \refOPT{cmake-options} 
 
 \begin{enumerate}
 \cmakeoption{ENABLE_CODE_COVERAGE}{Is used to enable MPI parallelization}
+\cmakeoption{ENABLE_FC_SUPPORT}{Please read the {\autocmake}.}
+\cmakeoption{ENABLE_OPENMP}{This enables OpenMP. Please read the {\autocmake} docs.}
+\cmakeoption{ENABLE_MPI}{This enables MPI. Please read the {\autocmake} docs.}
+\cmakeoption{ENABLE_64BIT_INTEGERS}{This enables MPI. Please read the {\autocmake} docs.}
 \end{enumerate}
 
 

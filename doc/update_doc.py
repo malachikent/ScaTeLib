@@ -76,7 +76,7 @@ for root, dirs, files in os.walk("../"):
          fpath = os.path.join(root, fi)
          f = open(fpath,'r')
          for line in f:
-            if line.strip().upper().startswith("OPTION("):
+            if line.upper().strip().startswith("OPTION("):
                cmake_opts_set.append(line.upper().strip().replace("OPTION(","").split()[0])
 
 precompiler_set = set(precompiler_set)
