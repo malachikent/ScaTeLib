@@ -261,7 +261,6 @@ module tensor_interface_module
   public :: tensor_is_TiledReplicated
   public :: tensor_is_Dense
   public :: tensor_is_DenseReplicated
-  public :: tensor_switch_access
   public :: tensor_local_tile_gt
   public :: tensor_local_tile_dims
 !#endif
