@@ -107,6 +107,7 @@ while ilin < len(slins):
          print "ERROR labPRECVAR: parenthesis not closed"
          exit(-1)
       doc_precomp.append( line[ b_var : e_var ] )
+      ofile.write(line)
 
    # nothing do do, just write the unmodified line
    else:

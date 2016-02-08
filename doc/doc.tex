@@ -4,6 +4,7 @@
 \usepackage{amsmath,amsfonts,amssymb}
 \usepackage{listings}
 \usepackage{xcolor}
+\usepackage{xstring}
 \usepackage{verbatim}
 \usepackage{hyperref}
 
@@ -16,15 +17,15 @@
 \newcommand{\scate}{\textbf{S}ca\textbf{T}e\textbf{L}ib}
 \newcommand{\lsdalton}{\sc LSDalton}
 
-\newcommand{\labOPT}[1]{\label{opt:#1}}
-\newcommand{\refOPT}[1]{\hyperref[opt:#1]{\verb!--#1!}}
+\newcommand{\labOPT}[1]{\label{#1}}
+\newcommand{\refOPT}[1]{\hyperref[#1]{\texttt{--\StrSubstitute{#1}{_}{\_}}}}
 
 %label and reference variables, the PRECVAR version is only necessary for the update_doc.py which will use this as a marker
-\newcommand{\labPRECVAR}[1]{\label{var:#1}}
-\newcommand{\labVAR}[1]{\label{var:#1}}
-\newcommand{\refVAR}[1]{\hyperref[var:#1]{\verb!#1!}}
+\newcommand{\labPRECVAR}[1]{\label{#1}}
+\newcommand{\labVAR}[1]{\label{#1}}
+\newcommand{\refVAR}[1]{\hyperref[#1]{\texttt{\StrSubstitute{#1}{_}{\_}}}}
 
-\newcommand{\root}[1]{\verb!<root>/#1!}
+\newcommand{\filepath}{}%[1]{\verb!<root>/#1!}
 
 \section*{Preamble}
 In many physical disciplines multi--index quantities naturally arise in the derived formul{\ae}. While there exist the Basic Linear Algebra Subprograms (BLAS) and the Linear Algebra PACKage (LAPACK) for efficiently carrying out many (if not all) possible modifications of data written as matrices and vectors there is no similar standardization effort towards tensorial algebra packages. This can partly be attributed to the fact that tensor algebra is a rather new field of mathematical research\cite{Kolda} and to the fact that many tensor operations may be rewritten in terms of matrix and vector algebra. However, the growing complexity of formul{\ae} that are derived, e.g.\ in quantum chemistry, makes the existence of such a package highly desirable for the simple \emph{and} efficient implementation of new methods. This Scalable Tensor Library ({\scate}) package is to my knowledge the first attempt into this direction for FORTRAN programmers. For other programming languages similar and more exhaustive attempts have been made, e.g. Cyclops for C++, the tensor toolbox for Matlab \ldots
@@ -39,19 +40,19 @@ The current implementation of the tensor library was developed as a by--product 
 
 \subsection{Setup options}
 The current setup is provided with \href{https://autocmake.readthedocs.org/en/latest/}{autocmake} and consequently the options defined though autocmake may be used.
-\subsubsection{Option: \verb!--fc=!}
+\subsubsection{Option: \texttt{--fc=}}
 \labOPT{fc}
 Is used to set the fortran compiler
 
-\subsubsection{Option: \verb!--type=!}
+\subsubsection{Option: \texttt{--type=}}
 \labOPT{type}
 Is used to set the build type, possible values are \verb!debug!, and \verb!release!
 
-\subsubsection{Option: \verb!--omp!}
+\subsubsection{Option: \texttt{--omp}}
 \labOPT{omp}
 Is used to enable OpenMP parallelization
 
-\subsubsection{Option: \verb!--mpi!}
+\subsubsection{Option: \texttt{--mpi}}
 \labOPT{mpi}
 Is used to enable MPI parallelization
 
@@ -60,97 +61,97 @@ Is used to enable MPI parallelization
 \subsection{Conditional compilation}
 {\scate} is subject to various conditional precompiler flags. The following section is intended to give a short description of all the flags used.
 
-\subsubsection{Flag: \verb!VAR_MPI!}
+\subsubsection{Flag: \texttt{VAR\_MPI}}
 \labPRECVAR{VAR_MPI}
 Enables sections of code which depend on an MPI library.
 
-\subsubsection{Flag: \verb!VAR_INT64!}
+\subsubsection{Flag: \texttt{VAR\_INT64}}
 \labPRECVAR{VAR_INT64}
 Explicit differences for 64bit standard integers.
 
-\subsubsection{Flag: \verb!VAR_MPI_32BIT_INT!}
+\subsubsection{Flag: \texttt{VAR\_MPI\_32BIT\_INT}}
 \labPRECVAR{VAR_MPI_32BIT_INT}
-Precompiler flag for a MPI library that has been compiled with 32bit standard integers which defines the variable~\refVAR{tensor_mpi_kind}. Note that~\refVAR{VAR_MPI_64BIT_INT} is mutually exclusive with~\refVAR{VAR_MPI_32BIT_INT}. The variable is set in \root{cmake/custom/mpi/check_mpi.cmake}.
+Precompiler flag for a MPI library that has been compiled with 32bit standard integers which defines the variable~\refVAR{tensor_mpi_kind}. Note that~\refVAR{VAR_MPI_64BIT_INT} is mutually exclusive with~\refVAR{VAR_MPI_32BIT_INT}. The variable is set in %\filepath{cmake/custom/mpi/check_mpi.cmake}.
 
-\subsubsection{Flag: \verb!VAR_MPI_64BIT_INT!}
+\subsubsection{Flag: \texttt{VAR\_MPI\_64BIT\_INT}}
 \labPRECVAR{VAR_MPI_64BIT_INT}
-Precompiler flag for a MPI library that has been compiled with 64bit standard integers which defines the variable~\refVAR{tensor_mpi_kind}. Note that~\refVAR{VAR_MPI_64BIT_INT} is mutually exclusive with~\refVAR{VAR_MPI_32BIT_INT}. This variable is set in \root{cmake/custom/mpi/check_mpi.cmake}.
+Precompiler flag for a MPI library that has been compiled with 64bit standard integers which defines the variable~\refVAR{tensor_mpi_kind}. Note that~\refVAR{VAR_MPI_64BIT_INT} is mutually exclusive with~\refVAR{VAR_MPI_32BIT_INT}. This variable is set in %\filepath{cmake/custom/mpi/check_mpi.cmake}.
 
-\subsubsection{Flag: \verb!USE_MPI_MOD_F08!}
+\subsubsection{Flag: \texttt{USE\_MPI\_MOD\_F08}}
 \labPRECVAR{USE_MPI_MOD_F08}
 Use the F2008 interface for MPI.
 
-\subsubsection{Flag: \verb!VAR_HAVE_MPI3!}
+\subsubsection{Flag: \texttt{VAR\_HAVE\_MPI3}}
 \labPRECVAR{VAR_HAVE_MPI3}
-Do es the current mpi compiler support the MPI3 features we need? This is defined in \root{cmake/custom/mpi/check_mpi.cmake}.
+Do es the current mpi compiler support the MPI3 features we need? This is defined in %\filepath{cmake/custom/mpi/check_mpi.cmake}.
 
-\subsubsection{Flag: \verb!VAR_SIZEOF_DEFINED!}
+\subsubsection{Flag: \texttt{VAR\_SIZEOF\_DEFINED}}
 \labPRECVAR{VAR_SIZEOF_DEFINED}
-Is the Fortran 2008 standard function \verb!storage_size! defined.
+Is the Fortran 2008 standard function \texttt{storage\_size} defined.
 
-\subsubsection{Flag: \verb!TENSORS_IN_LSDALTON!}
+\subsubsection{Flag: \texttt{TENSORS\_IN\_LSDALTON}}
 \labPRECVAR{TENSORS_IN_LSDALTON}
 Is {\scate} build as a submodule of {\lsdalton}.
 
-\subsubsection{Flag: \verb!USE_REQUEST_MPI3_ROUTINES!}
+\subsubsection{Flag: \texttt{USE\_REQUEST\_MPI3\_ROUTINES}}
 \labPRECVAR{USE_REQUEST_MPI3_ROUTINES}
-This variable is used for using the \verb!mpi_rget!, \verb!mpi_rput! and \verb!mpi_raccumulate! interfaces rather than \verb!mpi_get!, \verb!mpi_put! and \verb!mpi_accumulate!. OpenMPI seems to be buggy using these up to OpenMPI1.10 and fails with a segmentation fault in \verb!mpi_wait!.
-\subsubsection{Flag: \verb!VAR_BRUTE_FLUSH!}
+This variable is used for using the \texttt{mpi\_rget}, \texttt{mpi\_rput} and \texttt{mpi\_raccumulate} interfaces rather than \texttt{mpi\_get}, \texttt{mpi\_put} and \texttt{mpi\_accumulate}. OpenMPI seems to be buggy using these up to OpenMPI1.10 and fails with a segmentation fault in \texttt{mpi\_wait}.
+\subsubsection{Flag: \texttt{VAR\_BRUTE\_FLUSH}}
 \labPRECVAR{VAR_BRUTE_FLUSH}
 Flush an MPI window directly after the one--sided operation, disable overlap between communication and computation.
 
-\subsubsection{Flag: \verb!USE_MIC!}
+\subsubsection{Flag: \texttt{USE\_MIC}}
 \labPRECVAR{USE_MIC}
 Experimental variable which may be used for a conditional compilation to use intel MICs.
 
-\subsubsection{Flag: \verb!VAR_OPENACC!}
+\subsubsection{Flag: \texttt{VAR\_OPENACC}}
 \labPRECVAR{VAR_OPENACC}
 Experimental variable for using GPU parallelization. This is not used extensively.
 
-\subsubsection{Flag: \verb!VAR_PGF90!}
+\subsubsection{Flag: \texttt{VAR\_PGF90}}
 \labPRECVAR{VAR_PGF90}
 Do we use the PGI fortran compiler? This is mostly used for vendor--specific workarounds
-\subsubsection{Flag: \verb!VAR_FUJI!}
+\subsubsection{Flag: \texttt{VAR\_FUJI}}
 \labPRECVAR{VAR_FUJI}
 Do we use the fujitsu fortran compiler? This is mostly used for vendor--specific workarounds
-\subsubsection{Flag: \verb!VAR_WORKAROUND_CRAY_MEM_ISSUE_LARGE_ASSIGN!}
+\subsubsection{Flag: \texttt{VAR\_WORKAROUND\_CRAY\_MEM\_ISSUE\_LARGE\_ASSIGN}}
 \labPRECVAR{VAR_WORKAROUND_CRAY_MEM_ISSUE_LARGE_ASSIGN}
 This enables a workaround for a cray specific memory bug when addressing huge blocks of memory.
 
-\subsubsection{Flag: \verb!COMPILER_UNDERSTANDS_FORTRAN_2003!}
+\subsubsection{Flag: \texttt{COMPILER\_UNDERSTANDS\_FORTRAN\_2003}}
 \labPRECVAR{COMPILER_UNDERSTANDS_FORTRAN_2003}
-This compiler variable is use for the conditional compilation if c pointers are available or not, currently the code needs this to be enabled. The variable is set in \root{cmake/custom/fortran_standard/check_fortran_standard.cmake}.
+This compiler variable is use for the conditional compilation if c pointers are available or not, currently the code needs this to be enabled. The variable is set in %\filepath{cmake/custom/fortran_standard/check_fortran_standard.cmake}.
 
-\subsubsection{Flag: \verb!VAR_PTR_RESHAPE!}
+\subsubsection{Flag: \texttt{VAR\_PTR\_RESHAPE}}
 \labPRECVAR{VAR_PTR_RESHAPE}
-This compiler variable is used to save whether the compiler supports pointer reshaping (of the Fortran 2003 standard) or not. The variable is set in \root{cmake/custom/fortran_standard/check_fortran_standard.cmake}.
+This compiler variable is used to save whether the compiler supports pointer reshaping (of the Fortran 2003 standard) or not. The variable is set in %\filepath{cmake/custom/fortran_standard/check_fortran_standard.cmake}.
 
-\subsubsection{Flag: \verb!VAR_DEBUG!}
+\subsubsection{Flag: \texttt{VAR\_DEBUG}}
 \labPRECVAR{VAR_DEBUG}
-This precompiler flags enables some extra sanity checking and is dependend on the \refOPT{type} option is set to \verb!debug!.
-\subsubsection{Flag: \verb!DIL_DEBUG_ON!}
+This precompiler flags enables some extra sanity checking and is dependend on the \refOPT{type} option is set to \texttt{debug}.
+\subsubsection{Flag: \texttt{DIL\_DEBUG\_ON}}
 \labPRECVAR{DIL_DEBUG_ON}
-This precompiler flags enables some extra sanity checking in the \root{src/tensor_algebra_dil.F90} file.
+This precompiler flags enables some extra sanity checking in the %\filepath{src/tensor_algebra_dil.F90} file.
 
-\subsubsection{Flag: \verb!VAR_OMP!}
+\subsubsection{Flag: \texttt{VAR\_OMP}}
 \labPRECVAR{VAR_OMP}
 This precompiler flag enables the OpenMP dependent code and is dependent on the \refOPT{omp} setup option.
-\subsubsection{Flag: \verb!USE_OMP_MOD!}
+\subsubsection{Flag: \texttt{USE\_OMP\_MOD}}
 \labPRECVAR{USE_OMP_MOD}
 Use the OpenMP module.
 
-\subsubsection{Flag: \verb!VAR_REAL_SP!}
+\subsubsection{Flag: \texttt{VAR\_REAL\_SP}}
 \labPRECVAR{VAR_REAL_SP}
 Enable some single--point algebra. Currently this is restricted to the tensor sorting routines.
 
-\subsubsection{Flag: \verb!VAR_TENSOR_CLASS!}
+\subsubsection{Flag: \texttt{VAR\_TENSOR\_CLASS}}
 \labPRECVAR{VAR_TENSOR_CLASS}
 This enables the ``new'' tensor classes with inheritance and is Fortran 2008 dependent.
 
 \subsection{Public parameters}
 There are compilation dependent parameters which are accessible from outside the tensor library to align their data types with the host--program.
 
-\subsubsection{Parameter: \verb!tensor_mpi_kind!}
+\subsubsection{Parameter: \texttt{tensor\_mpi\_kind}}
 \label{vardef:tensor_mpi_kind}
 \verb!tensor_mpi_kind! is subject to conditional compilation depending on the variables~\refVAR{VAR_MPI_32BIT_INT} and~\refVAR{VAR_MPI_64BIT_INT} which will define it to be $4$ and $8$, respectively.
 
