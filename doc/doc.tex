@@ -9,9 +9,11 @@
 \date{\today}
 \maketitle
 
+\newcommand{\scate}{\textbf{S}ca\textbf{T}e\textbf{L}ib}
+
 
 \section*{Preamble}
-In many physical disciplines multi--index quantities naturally arise in the derived formul{\ae}. While there exist the Basic Linear Algebra Subprograms (BLAS) and the Linear Algebra PACKage (LAPACK) for efficiently carrying out many (if not all) possible modifications of data written as matrices and vectors there is no similar standardization effort towards tensorial algebra packages. This can partly be attributed to the fact that tensor algebra is a rather new field of mathematical research\cite{Kolda} and to the fact that many tensor operations may be rewritten in terms of matrix and vector algebra. However, the growing complexity of formul{\ae} that are derived, e.g.\ in quantum chemistry, makes the existence of such a package highly desirable for the simple \emph{and} efficient implementation of new methods. This Scalable Tensor Library (ScaTeLib) package is to my knowledge the first attempt into this direction for FORTRAN programmers. For other programming languages similar and more exhaustive attempts have been made, e.g. Cyclops for C++, the tensor toolbox for Matlab \ldots
+In many physical disciplines multi--index quantities naturally arise in the derived formul{\ae}. While there exist the Basic Linear Algebra Subprograms (BLAS) and the Linear Algebra PACKage (LAPACK) for efficiently carrying out many (if not all) possible modifications of data written as matrices and vectors there is no similar standardization effort towards tensorial algebra packages. This can partly be attributed to the fact that tensor algebra is a rather new field of mathematical research\cite{Kolda} and to the fact that many tensor operations may be rewritten in terms of matrix and vector algebra. However, the growing complexity of formul{\ae} that are derived, e.g.\ in quantum chemistry, makes the existence of such a package highly desirable for the simple \emph{and} efficient implementation of new methods. This Scalable Tensor Library (\scate) package is to my knowledge the first attempt into this direction for FORTRAN programmers. For other programming languages similar and more exhaustive attempts have been made, e.g. Cyclops for C++, the tensor toolbox for Matlab \ldots
 
 The current implementation of the tensor library was developed as a by--product throughout my Ph.D. studies at Aarhus University. The first implementation was made within the LSDalton\cite{dalton,dalton_paper} electronic structure program and slowly grew quite large and orthogonal to the actual project of my Ph.D. studies. Therefore the tensor--part was removed from the LSDalton program and further developed and included as a submodule. 
 
@@ -19,20 +21,21 @@ The current implementation of the tensor library was developed as a by--product 
 \tableofcontents
 
 \section{Introduction}
-In this tensor library many tensor operations are implemented for different tensor types. 
+ScaTeL
 
-Old types and new types
+\subsection{Conditional compilation}
 
 \subsection{The implemented tensor types}
 \subsubsection{The old tensor type}
 The ``old'' tensor type is the type 
 
  
-\lstinputlisting[language=Fortran, firstline=37, lastline=45]{../src/tensor_type_def.F90}
+\small
+\lstinputlisting[language=Fortran, firstline=18, lastline=134]{../src/tensor_type_def.F90}
+\normalsize
 
 
-
-\section{Serial usage of ScaTeLib}
+\section{Serial usage of \scate}
 \subsection{Requirements and setup}
 For the serial use of ScaTeLib only a BLAS libary is required. For the installation of 
 \subsection{Initialization}
