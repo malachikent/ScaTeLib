@@ -1,7 +1,11 @@
+%This is the documentation for the ScaTeLib where I try to include some of the 
 \documentclass[a4paper]{article}
 \usepackage{fullpage}
 \usepackage{amsmath,amsfonts,amssymb}
 \usepackage{listings}
+\usepackage{xcolor}
+\usepackage{verbatim}
+\usepackage{hyperref}
 
 \begin{document}
 \title{ScaTeLib: a scalable tensor library for FORTRAN users}
@@ -10,47 +14,179 @@
 \maketitle
 
 \newcommand{\scate}{\textbf{S}ca\textbf{T}e\textbf{L}ib}
+\newcommand{\lsdalton}{\sc LSDalton}
 
+\newcommand{\labOPT}[1]{\label{opt:#1}}
+\newcommand{\refOPT}[1]{\hyperref[opt:#1]{\verb!--#1!}}
+
+%label and reference variables, the PRECVAR version is only necessary for the update_doc.py which will use this as a marker
+\newcommand{\labPRECVAR}[1]{\label{var:#1}}
+\newcommand{\labVAR}[1]{\label{var:#1}}
+\newcommand{\refVAR}[1]{\hyperref[var:#1]{\verb!#1!}}
+
+\newcommand{\root}[1]{\verb!<root>/#1!}
 
 \section*{Preamble}
-In many physical disciplines multi--index quantities naturally arise in the derived formul{\ae}. While there exist the Basic Linear Algebra Subprograms (BLAS) and the Linear Algebra PACKage (LAPACK) for efficiently carrying out many (if not all) possible modifications of data written as matrices and vectors there is no similar standardization effort towards tensorial algebra packages. This can partly be attributed to the fact that tensor algebra is a rather new field of mathematical research\cite{Kolda} and to the fact that many tensor operations may be rewritten in terms of matrix and vector algebra. However, the growing complexity of formul{\ae} that are derived, e.g.\ in quantum chemistry, makes the existence of such a package highly desirable for the simple \emph{and} efficient implementation of new methods. This Scalable Tensor Library (\scate) package is to my knowledge the first attempt into this direction for FORTRAN programmers. For other programming languages similar and more exhaustive attempts have been made, e.g. Cyclops for C++, the tensor toolbox for Matlab \ldots
+In many physical disciplines multi--index quantities naturally arise in the derived formul{\ae}. While there exist the Basic Linear Algebra Subprograms (BLAS) and the Linear Algebra PACKage (LAPACK) for efficiently carrying out many (if not all) possible modifications of data written as matrices and vectors there is no similar standardization effort towards tensorial algebra packages. This can partly be attributed to the fact that tensor algebra is a rather new field of mathematical research\cite{Kolda} and to the fact that many tensor operations may be rewritten in terms of matrix and vector algebra. However, the growing complexity of formul{\ae} that are derived, e.g.\ in quantum chemistry, makes the existence of such a package highly desirable for the simple \emph{and} efficient implementation of new methods. This Scalable Tensor Library ({\scate}) package is to my knowledge the first attempt into this direction for FORTRAN programmers. For other programming languages similar and more exhaustive attempts have been made, e.g. Cyclops for C++, the tensor toolbox for Matlab \ldots
 
-The current implementation of the tensor library was developed as a by--product throughout my Ph.D. studies at Aarhus University. The first implementation was made within the LSDalton\cite{dalton,dalton_paper} electronic structure program and slowly grew quite large and orthogonal to the actual project of my Ph.D. studies. Therefore the tensor--part was removed from the LSDalton program and further developed and included as a submodule. 
+The current implementation of the tensor library was developed as a by--product throughout my Ph.D. studies at Aarhus University. The first implementation was made within the {\lsdalton}\cite{dalton,dalton_paper} electronic structure program and slowly grew quite large and orthogonal to the actual project of my Ph.D. studies. Therefore the tensor--part was removed from the {\lsdalton} program and further developed and included as a submodule. 
 
 \section{Contents}
 \tableofcontents
 
 \section{Introduction}
-ScaTeL
+{\scate} has been developed as a side--product of the {\lsdalton} electronic structure program and has some design features (flaws) built in right from the start, e.g. all kinds of tensors are defined within the same structure (\verb!type tensor!). This is not very extensible and would result in a huge type when other types of tensors with special data are added. Thus a recent endeavour was to use Fortran 2008 style types with inheritance. This is implemented but currently (\today) only fully operational with the GNU-5.x versions of compilers. Because this tensor library is heavily used in {\lsdalton} which is aimed for high performance computing (HPC) architectures where often special compilers are necessary to squeeze the performance, the ``old'' style is currently kept alive while a dual development is going on with the ``new'' types.
+
+\subsection{Setup options}
+The current setup is provided with \href{https://autocmake.readthedocs.org/en/latest/}{autocmake} and consequently the options defined though autocmake may be used.
+\subsubsection{Option: \verb!--fc=!}
+\labOPT{fc}
+Is used to set the fortran compiler
+
+\subsubsection{Option: \verb!--type=!}
+\labOPT{type}
+Is used to set the build type, possible values are \verb!debug!, and \verb!release!
+
+\subsubsection{Option: \verb!--omp!}
+\labOPT{omp}
+Is used to enable OpenMP parallelization
+
+\subsubsection{Option: \verb!--mpi!}
+\labOPT{mpi}
+Is used to enable MPI parallelization
+
+\subsection{Cmake build options}
 
 \subsection{Conditional compilation}
+{\scate} is subject to various conditional precompiler flags. The following section is intended to give a short description of all the flags used.
+
+\subsubsection{Flag: \verb!VAR_MPI!}
+\labPRECVAR{VAR_MPI}
+Enables sections of code which depend on an MPI library.
+
+\subsubsection{Flag: \verb!VAR_INT64!}
+\labPRECVAR{VAR_INT64}
+Explicit differences for 64bit standard integers.
+
+\subsubsection{Flag: \verb!VAR_MPI_32BIT_INT!}
+\labPRECVAR{VAR_MPI_32BIT_INT}
+Precompiler flag for a MPI library that has been compiled with 32bit standard integers which defines the variable~\refVAR{tensor_mpi_kind}. Note that~\refVAR{VAR_MPI_64BIT_INT} is mutually exclusive with~\refVAR{VAR_MPI_32BIT_INT}. The variable is set in \root{cmake/custom/mpi/check_mpi.cmake}.
+
+\subsubsection{Flag: \verb!VAR_MPI_64BIT_INT!}
+\labPRECVAR{VAR_MPI_64BIT_INT}
+Precompiler flag for a MPI library that has been compiled with 64bit standard integers which defines the variable~\refVAR{tensor_mpi_kind}. Note that~\refVAR{VAR_MPI_64BIT_INT} is mutually exclusive with~\refVAR{VAR_MPI_32BIT_INT}. This variable is set in \root{cmake/custom/mpi/check_mpi.cmake}.
+
+\subsubsection{Flag: \verb!USE_MPI_MOD_F08!}
+\labPRECVAR{USE_MPI_MOD_F08}
+Use the F2008 interface for MPI.
+
+\subsubsection{Flag: \verb!VAR_HAVE_MPI3!}
+\labPRECVAR{VAR_HAVE_MPI3}
+Do es the current mpi compiler support the MPI3 features we need? This is defined in \root{cmake/custom/mpi/check_mpi.cmake}.
+
+\subsubsection{Flag: \verb!VAR_SIZEOF_DEFINED!}
+\labPRECVAR{VAR_SIZEOF_DEFINED}
+Is the Fortran 2008 standard function \verb!storage_size! defined.
+
+\subsubsection{Flag: \verb!TENSORS_IN_LSDALTON!}
+\labPRECVAR{TENSORS_IN_LSDALTON}
+Is {\scate} build as a submodule of {\lsdalton}.
+
+\subsubsection{Flag: \verb!USE_REQUEST_MPI3_ROUTINES!}
+\labPRECVAR{USE_REQUEST_MPI3_ROUTINES}
+This variable is used for using the \verb!mpi_rget!, \verb!mpi_rput! and \verb!mpi_raccumulate! interfaces rather than \verb!mpi_get!, \verb!mpi_put! and \verb!mpi_accumulate!. OpenMPI seems to be buggy using these up to OpenMPI1.10 and fails with a segmentation fault in \verb!mpi_wait!.
+\subsubsection{Flag: \verb!VAR_BRUTE_FLUSH!}
+\labPRECVAR{VAR_BRUTE_FLUSH}
+Flush an MPI window directly after the one--sided operation, disable overlap between communication and computation.
+
+\subsubsection{Flag: \verb!USE_MIC!}
+\labPRECVAR{USE_MIC}
+Experimental variable which may be used for a conditional compilation to use intel MICs.
+
+\subsubsection{Flag: \verb!VAR_OPENACC!}
+\labPRECVAR{VAR_OPENACC}
+Experimental variable for using GPU parallelization. This is not used extensively.
+
+\subsubsection{Flag: \verb!VAR_PGF90!}
+\labPRECVAR{VAR_PGF90}
+Do we use the PGI fortran compiler? This is mostly used for vendor--specific workarounds
+\subsubsection{Flag: \verb!VAR_FUJI!}
+\labPRECVAR{VAR_FUJI}
+Do we use the fujitsu fortran compiler? This is mostly used for vendor--specific workarounds
+\subsubsection{Flag: \verb!VAR_WORKAROUND_CRAY_MEM_ISSUE_LARGE_ASSIGN!}
+\labPRECVAR{VAR_WORKAROUND_CRAY_MEM_ISSUE_LARGE_ASSIGN}
+This enables a workaround for a cray specific memory bug when addressing huge blocks of memory.
+
+\subsubsection{Flag: \verb!COMPILER_UNDERSTANDS_FORTRAN_2003!}
+\labPRECVAR{COMPILER_UNDERSTANDS_FORTRAN_2003}
+This compiler variable is use for the conditional compilation if c pointers are available or not, currently the code needs this to be enabled. The variable is set in \root{cmake/custom/fortran_standard/check_fortran_standard.cmake}.
+
+\subsubsection{Flag: \verb!VAR_PTR_RESHAPE!}
+\labPRECVAR{VAR_PTR_RESHAPE}
+This compiler variable is used to save whether the compiler supports pointer reshaping (of the Fortran 2003 standard) or not. The variable is set in \root{cmake/custom/fortran_standard/check_fortran_standard.cmake}.
+
+\subsubsection{Flag: \verb!VAR_DEBUG!}
+\labPRECVAR{VAR_DEBUG}
+This precompiler flags enables some extra sanity checking and is dependend on the \refOPT{type} option is set to \verb!debug!.
+\subsubsection{Flag: \verb!DIL_DEBUG_ON!}
+\labPRECVAR{DIL_DEBUG_ON}
+This precompiler flags enables some extra sanity checking in the \root{src/tensor_algebra_dil.F90} file.
+
+\subsubsection{Flag: \verb!VAR_OMP!}
+\labPRECVAR{VAR_OMP}
+This precompiler flag enables the OpenMP dependent code and is dependent on the \refOPT{omp} setup option.
+\subsubsection{Flag: \verb!USE_OMP_MOD!}
+\labPRECVAR{USE_OMP_MOD}
+Use the OpenMP module.
+
+\subsubsection{Flag: \verb!VAR_REAL_SP!}
+\labPRECVAR{VAR_REAL_SP}
+Enable some single--point algebra. Currently this is restricted to the tensor sorting routines.
+
+\subsubsection{Flag: \verb!VAR_TENSOR_CLASS!}
+\labPRECVAR{VAR_TENSOR_CLASS}
+This enables the ``new'' tensor classes with inheritance and is Fortran 2008 dependent.
+
+\subsection{Public parameters}
+There are compilation dependent parameters which are accessible from outside the tensor library to align their data types with the host--program.
+
+\subsubsection{Parameter: \verb!tensor_mpi_kind!}
+\label{vardef:tensor_mpi_kind}
+\verb!tensor_mpi_kind! is subject to conditional compilation depending on the variables~\refVAR{VAR_MPI_32BIT_INT} and~\refVAR{VAR_MPI_64BIT_INT} which will define it to be $4$ and $8$, respectively.
 
 \subsection{The implemented tensor types}
+
 \subsubsection{The old tensor type}
 The ``old'' tensor type is the type 
 
  
-\small
-\lstinputlisting[language=Fortran, firstline=18, lastline=134]{../src/tensor_type_def.F90}
+\tiny
+\lstinputlisting[language=Fortran, commentstyle=\color{white}, firstline=18, lastline=134]{../src/tensor_type_def.F90}
 \normalsize
 
 
 \section{Serial usage of \scate}
 \subsection{Requirements and setup}
-For the serial use of ScaTeLib only a BLAS libary is required. For the installation of 
+For the serial use of {\scate} only a BLAS libary is required. For the installation of 
 \subsection{Initialization}
 
-\section{Parallel usage of ScaTeLib}
+\section{Parallel usage of {\scate}}
 \subsection{Requirements and setup}
-For using ScaTeLib in parallel bot a working BLAS library and an MPI library are required.
+For using {\scate} in parallel bot a working BLAS library and an MPI library are required.
 \subsection{Initialization}
 
-\section{IO with ScaTeLib}
+\subsection{Contractions}
+cite this\cite{SandiaTensorContraction:2015}
+
+\section{IO with {\scate}}
 \subsection{Requirements}
 \subsection{Initialization}
 
-\section{Accelerator use in ScaTeLib}
+\section{Accelerator use in {\scate}}
 \subsection{Requirements}
 \subsection{Initialization}
+
+\bibliographystyle{abbrv}
+\bibliography{bib}
 
 \end{document}

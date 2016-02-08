@@ -317,7 +317,7 @@ module tensor_pdm_operations_cc_module
 
         gmo_ts = 1
         do j=1,gmo%mode
-#ifdef VAR_LSDEBUG
+#ifdef VAR_DEBUG
            if(gmo_ctdim(order_c(j)) /= gmo_etdim(order_e(j)))then
               print *,me,j,"wrong",gmo_ctdim(order_c(j)),gmo_etdim(order_e(j)),"tdim",gmo_ctdim,",",gmo_etdim
               call tensor_status_quit("ERROR(get_cc_energy_parallel): something wrong with the gmo tiles",-1)
@@ -392,7 +392,7 @@ module tensor_pdm_operations_cc_module
 
            gmo_ts = 1
            do j=1,gmo%mode
-#ifdef VAR_LSDEBUG
+#ifdef VAR_DEBUG
               if(gmo_ctdim(order_c(j)) /= gmo_etdim(order_e(j)))then
                  print *,me,j,"wrong",gmo_ctdim(order_c(j)),gmo_etdim(order_e(j)),"tdim",gmo_ctdim,",",gmo_etdim
                  call tensor_status_quit("ERROR(get_cc_energy_parallel): something wrong with the gmo tiles",-1)
@@ -459,7 +459,7 @@ module tensor_pdm_operations_cc_module
 
         gmo_ts = 1
         do j=1,gmo%mode
-#ifdef VAR_LSDEBUG
+#ifdef VAR_DEBUG
            if(gmo_ctdim(order_c(j)) /= gmo_etdim(order_e(j)))then
               print *,me,j,"wrong",gmo_ctdim(order_c(j)),gmo_etdim(order_e(j)),"tdim",gmo_ctdim,",",gmo_etdim
               call tensor_status_quit("ERROR(get_cc_energy_parallel): something wrong with the gmo tiles",-1)
@@ -769,7 +769,7 @@ module tensor_pdm_operations_cc_module
         gmo_etdim = get_Tsize_m(gmo_etidx,int(gmo%dims),int(gmo%tdim),int(gmo%mode))
 
         gmo_ts = product(gmo_ctdim)
-#ifdef VAR_LSDEBUG
+#ifdef VAR_DEBUG
         do j=1,gmo%mode
            if(gmo_ctdim(order_c(j)) /= gmo_etdim(order_e(j)))then
               print *,me,j,"wrong",gmo_ctdim(order_c(j)),gmo_etdim(order_e(j)),"tdim",gmo_ctdim,",",gmo_etdim
@@ -842,7 +842,7 @@ module tensor_pdm_operations_cc_module
            gmo_etdim = get_Tsize_m(gmo_etidx,int(gmo%dims),int(gmo%tdim),int(gmo%mode))
 
            gmo_ts = product(gmo_ctdim)
-#ifdef VAR_LSDEBUG
+#ifdef VAR_DEBUG
            do j=1,gmo%mode
               if(gmo_ctdim(order_c(j)) /= gmo_etdim(order_e(j)))then
                  print *,me,j,"wrong",gmo_ctdim(order_c(j)),gmo_etdim(order_e(j)),"tdim",gmo_ctdim,",",gmo_etdim
@@ -907,7 +907,7 @@ module tensor_pdm_operations_cc_module
         gmo_etdim = get_Tsize_m(gmo_etidx,int(gmo%dims),int(gmo%tdim),int(gmo%mode))
 
         gmo_ts = product(gmo_ctdim)
-#ifdef VAR_LSDEBUG
+#ifdef VAR_DEBUG
         do j=1,gmo%mode
            if(gmo_ctdim(order_c(j)) /= gmo_etdim(order_e(j)))then
               print *,me,j,"wrong",gmo_ctdim(order_c(j)),gmo_etdim(order_e(j)),"tdim",gmo_ctdim,",",gmo_etdim

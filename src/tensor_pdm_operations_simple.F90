@@ -2268,7 +2268,7 @@ module tensor_pdm_operations_simple_module
 
      call buf_%set([2_tensor_long_int*T%tsize], p1=tmp, outsize = tmps)
 
-#ifdef VAR_LSDEBUG
+#ifdef VAR_DEBUG
      if(nelms/=T%nelms)call tensor_status_quit("ERROR(tensor_scatter):array&
         &dimensions are not the same",lspdm_stdout)
 #endif
@@ -2407,7 +2407,7 @@ module tensor_pdm_operations_simple_module
         if(o(i)/=i)so = .false.
      enddo
 
-#ifdef VAR_LSDEBUG
+#ifdef VAR_DEBUG
      if((present(wrk).and..not.present(iwrk)).or.(.not.present(wrk).and.present(iwrk)))then
         call tensor_status_quit('ERROR(tensor_gather):both or neither wrk and iwrk have to &
            &be given',-1)
@@ -2422,7 +2422,7 @@ module tensor_pdm_operations_simple_module
      endif
      call buf_%set([2_tensor_long_int*T%tsize], p1=tmp, outsize = tmps)
 
-#ifdef VAR_LSDEBUG
+#ifdef VAR_DEBUG
      if(nelms/=T%nelms)call tensor_status_quit('ERROR(tensor_gather):array&
         &dimensions are not the same',lspdm_stdout)
 #endif
@@ -2469,7 +2469,7 @@ module tensor_pdm_operations_simple_module
      else
 
         if(internal_alloc)then
-#ifdef VAR_LSDEBUG
+#ifdef VAR_DEBUG
            print *,'WARNING(tensor_gather):Allocating internally'
 #endif
            tmps = T%tsize

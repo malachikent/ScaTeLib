@@ -5,6 +5,7 @@
 # date: January, 2016
 
 # Import stuff
+import os
 from shutil import copyfile, move
 
 def update_old_tensor_type(ofile,slins,ilin):
@@ -55,16 +56,31 @@ def update_old_tensor_type(ofile,slins,ilin):
    # return the new counter
    return j 
 
-#make a copy of the doc.tex file
-# copyfile("doc.tex","doc_work.tex")
+
+#Get all precompiler flags used in F90 files of ScaTeLib
+precompiler_flags = []
+for root, dirs, files in os.walk("../"):
+   for fi in files:            
+      if fi.endswith(".F90"):
+         fpath = os.path.join(root, fi)
+         f = open(fpath,'r')
+         for line in f:
+            if line.startswith("#ifdef"):
+               precompiler_flags.append(line.strip().split()[1].upper())
+
+precompiler_set = set(precompiler_flags)
+
 
 # read the lines of the file
 ifile = open("doc.tex",'r')
 slins = ifile.readlines()
 ifile.close()
 
-#define output file
+# define output file
 ofile = open("doc_work.tex",'w')
+
+# get the set of documented precompiler variables
+doc_precomp = []
 
 # search the source document doc.tex for "%UPDATE_" and a keyword, then update the lslisting afterwards
 ilin = 0
@@ -83,6 +99,15 @@ while ilin < len(slins):
          print "Update command not found: "+second_part+" of line: "+str(ilin)
          exit()
 
+   # if an update is found, perform the update and write the result, also increment ilin respectively
+   elif "labPRECVAR{" in line:
+      b_var = line.find("labPRECVAR{")+len("labPRECVAR{")
+      e_var = line.find("}",b_var)
+      if( e_var == -1 ):
+         print "ERROR labPRECVAR: parenthesis not closed"
+         exit(-1)
+      doc_precomp.append( line[ b_var : e_var ] )
+
    # nothing do do, just write the unmodified line
    else:
       ofile.write(line)
@@ -90,9 +115,26 @@ while ilin < len(slins):
    # update the counter
    ilin += 1
 
-   print ilin, len(slins)
 
-
+# Sanity checks
 ok = True
+for defd in doc_precomp:
+   if defd not in precompiler_set:
+      ok = False
+      print "ERROR: "+defd+" is documented but not used"
+      exit(-1)
+for defd in precompiler_set:
+   if defd not in doc_precomp:
+      ok = False
+      print defd
+      print "ERROR: "+defd+" is used but not documented"
+      exit(-1)
+
 if( ok ):
+   # normal termination
    move("doc_work.tex","doc.tex")
+   exit(0)
+else:
+   # errors before termination
+   print "ERRORS detected"
+   exit(-1)
