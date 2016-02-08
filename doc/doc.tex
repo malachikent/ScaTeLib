@@ -1,0 +1,53 @@
+\documentclass[a4paper]{article}
+\usepackage{fullpage}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage{listings}
+
+\begin{document}
+\title{ScaTeLib: a scalable tensor library for FORTRAN users}
+\author{Patrick Ettenhuber}
+\date{\today}
+\maketitle
+
+
+\section*{Preamble}
+In many physical disciplines multi--index quantities naturally arise in the derived formul{\ae}. While there exist the Basic Linear Algebra Subprograms (BLAS) and the Linear Algebra PACKage (LAPACK) for efficiently carrying out many (if not all) possible modifications of data written as matrices and vectors there is no similar standardization effort towards tensorial algebra packages. This can partly be attributed to the fact that tensor algebra is a rather new field of mathematical research\cite{Kolda} and to the fact that many tensor operations may be rewritten in terms of matrix and vector algebra. However, the growing complexity of formul{\ae} that are derived, e.g.\ in quantum chemistry, makes the existence of such a package highly desirable for the simple \emph{and} efficient implementation of new methods. This Scalable Tensor Library (ScaTeLib) package is to my knowledge the first attempt into this direction for FORTRAN programmers. For other programming languages similar and more exhaustive attempts have been made, e.g. Cyclops for C++, the tensor toolbox for Matlab \ldots
+
+The current implementation of the tensor library was developed as a by--product throughout my Ph.D. studies at Aarhus University. The first implementation was made within the LSDalton\cite{dalton,dalton_paper} electronic structure program and slowly grew quite large and orthogonal to the actual project of my Ph.D. studies. Therefore the tensor--part was removed from the LSDalton program and further developed and included as a submodule. 
+
+\section{Contents}
+\tableofcontents
+
+\section{Introduction}
+In this tensor library many tensor operations are implemented for different tensor types. 
+
+Old types and new types
+
+\subsection{The implemented tensor types}
+\subsubsection{The old tensor type}
+The ``old'' tensor type is the type 
+
+ 
+\lstinputlisting[language=Fortran, firstline=37, lastline=45]{../src/tensor_type_def.F90}
+
+
+
+\section{Serial usage of ScaTeLib}
+\subsection{Requirements and setup}
+For the serial use of ScaTeLib only a BLAS libary is required. For the installation of 
+\subsection{Initialization}
+
+\section{Parallel usage of ScaTeLib}
+\subsection{Requirements and setup}
+For using ScaTeLib in parallel bot a working BLAS library and an MPI library are required.
+\subsection{Initialization}
+
+\section{IO with ScaTeLib}
+\subsection{Requirements}
+\subsection{Initialization}
+
+\section{Accelerator use in ScaTeLib}
+\subsection{Requirements}
+\subsection{Initialization}
+
+\end{document}
