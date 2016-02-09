@@ -1,17 +1,37 @@
-   !SIMPLE TEST PROGRAM FOR A FEW FORTRAN 2003 STANDARD TESTS
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+! Author:   Patrick Ettenhuber (pettenhuber@gmail.com)
+! Date:     approximately 2015
+! File:     This file contains a simple test program for a few FORTRAN 2003
+!           standard features. If a given compiler is able to compile this file 
+!           it is assumed to be compatible with the FORTRAN 2003 features needed 
+!           in ScaTeLib
+! License : This file is subject to all the licensing conditions under which
+!           ScaTeLib is distributed
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   
    module test_module
      use,intrinsic :: iso_c_binding
      implicit none
 
+     !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+     !Date:   approximately 2015
+     !Intent: Test interface to add
      interface add
        module procedure add_int,add_real
      end interface add
+     !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+     !Date:   approximately 2015
+     !Intent: Test interface to multiply
      interface mult
        module procedure mult_int,mult_real
      end interface mult
 
      abstract interface
+       !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+       !Date:   approximately 2015
+       !Intent: abstract interface for a real add or mult
        subroutine testroutine(a,b,c)
          real,intent(in)  :: a,b
          real,intent(out) :: c
@@ -20,6 +40,10 @@
 
      contains
 
+     !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+     !Date:   approximately 2015
+     !Intent: Test different kinds of pointer associations, but mainly whether a
+     !        given compiler is able to compile this
      subroutine my_test
        implicit none
        type(c_ptr)  :: cptr
@@ -97,22 +121,55 @@
        flush(6)
      end subroutine my_test
 
+     !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+     !Date:   approximately 2015
+     !Intent: Simple real multiplication
+     !Input :
+     !       - a: input arg 1
+     !       - b: input arg 2
+     !Output :
+     !       - c: c = a*b
      subroutine mult_real(a,b,c)
        real, intent(in)  :: a,b
        real, intent(out) :: c
        c = a * b
      end subroutine mult_real
+
+     !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+     !Date:   approximately 2015
+     !Intent: Simple integer multiplication
+     !Input :
+     !       - a: input arg 1
+     !       - b: input arg 2
+     !Output :
+     !       - c: c = a*b
      subroutine mult_int(a,b,c)
        integer, intent(in)  :: a,b
        integer, intent(out) :: c
        c = a * b
      end subroutine mult_int
 
+     !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+     !Date:   approximately 2015
+     !Intent: Simple real addition
+     !Input :
+     !       - a: input arg 1
+     !       - b: input arg 2
+     !Output :
+     !       - c: c = a+b
      subroutine add_real(a,b,c)
        real, intent(in)  :: a,b
        real, intent(out) :: c
        c = a + b
      end subroutine add_real
+     !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+     !Date:   approximately 2015
+     !Intent: Simple integer addition
+     !Input :
+     !       - a: input arg 1
+     !       - b: input arg 2
+     !Output :
+     !       - c: c = a+b
      subroutine add_int(a,b,c)
        integer, intent(in)  :: a,b
        integer, intent(out) :: c

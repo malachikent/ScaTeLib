@@ -60,19 +60,40 @@ def update_old_tensor_type(ofile,slins,ilin):
 #Get all precompiler flags used in F90 files of ScaTeLib
 precompiler_set = []
 cmake_opts_set  = []
-for root, dirs, files in os.walk("../"):
+data_           = [] 
+docfound        = True
+whitelist       = ["../cmake","../src","../doc","../testing"]
+for root, dirs, files in os.walk("../",topdown=True):
+
+   # Modify the directories such that only paths in whitelist are followed (no build paths in <root>)
+   dirs[:] = [ d for d in dirs for w in whitelist if os.path.join(root,d).startswith(w) ]
+
    for fi in files:            
 
       # gather info from fortran files
       if fi.endswith(".F90"):
          fpath = os.path.join(root, fi)
          f = open(fpath,'r')
-         for line in f:
-            if line.startswith("#ifdef"):
+         fl = f.readlines()
+         f.close()
+
+         for iline,line in enumerate(fl):
+            line = line.upper().strip()
+            if line.startswith("SUBROUTINE") or line.startswith("FUNCTION") or line.startswith("INTERFACE"):
+               jline = iline - 1
+               while fl[jline].upper().strip().startswith("!"):
+                  jline += -1
+               if( jline == iline -1 ):
+                  print "WARNING: no documentation found for "+fl[iline].strip()[0:line.find("(")]+" in ",os.path.join(root,fi)," +"+str(iline)+""
+                  docfound = False
+                  exit()
+
+         
+            if line.startswith("#IFDEF"):
                precompiler_set.append(line.strip().split()[1].upper())
 
       # gather info from cmake files
-      if fi.endswith(".cmake"):
+      if fi.endswith(".cmake") or fi == "CMakeLists.txt" :
          fpath = os.path.join(root, fi)
          f = open(fpath,'r')
          for line in f:
@@ -141,7 +162,7 @@ while ilin < len(slins):
 
 
 # Sanity checks
-ok = True
+ok = docfound
 for defd in doc_precomp:
    if defd not in precompiler_set:
       ok = False

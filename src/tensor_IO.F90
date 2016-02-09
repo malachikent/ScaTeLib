@@ -1,3 +1,13 @@
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+! Author:   Patrick Ettenhuber (pettenhuber@gmail.com)
+! Date:     January, 2016
+! File:     This file contains all the routines necessary for tensor IO, for 
+!           both local and parallel distributed tensors 
+! License : This file is subject to all the licensing conditions under which
+!           ScaTeLib is distributed
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 module tensor_IO_module
    use tensor_mpi_binding_module
    use get_idx_mod
@@ -23,19 +33,33 @@ module tensor_IO_module
 #endif
    private
 
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   January, 2016
+   !Intent: file handle structure tensor_Ext_Fhandle used for handling files not
+   !        produced by the tensor library.
    type tensor_Ext_Fhandle
-      logical                       :: i = .false.
-      character(tensor_name_length) :: fname
-      character(tensor_name_length) :: label
-      integer(kind=tensor_long_int) :: offs
+      logical                       :: i = .false. ! initialized
+      character(tensor_name_length) :: fname       ! file name
+      character(tensor_name_length) :: label       ! label for the tensor
+      integer(kind=tensor_long_int) :: offs        ! offset in the file
       contains
-      procedure :: init => tensor_Ext_Fhandle_init
-      procedure :: free => tensor_Ext_Fhandle_free
+      procedure :: init => tensor_Ext_Fhandle_init ! initialize
+      procedure :: free => tensor_Ext_Fhandle_free ! free
 
    end type tensor_Ext_Fhandle
 
    contains
 
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   January, 2016
+   !Intent: Initalize the external file handle structure tensor_Ext_Fhandle
+   !Input :
+   !       - ext_name: external file name (including extension)
+   !       - offset:   number of elements in front of the actual tensor data to
+   !                   read
+   !       - label :   a label for the tensor to use for an internal file name
+   !Output :
+   !       - fh:   file handle
    subroutine tensor_Ext_Fhandle_init(fh,ext_name,offset,label)
       implicit none
       class(tensor_Ext_Fhandle), intent(inout) :: fh
@@ -79,6 +103,12 @@ module tensor_IO_module
       ! Set initialized
       fh%i     = .true.
    end subroutine tensor_Ext_Fhandle_init
+
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   January, 2016
+   !Intent: Free the external file handle structure tensor_Ext_Fhandle
+   !Output :
+   !       - fh:   file handle
    subroutine tensor_Ext_Fhandle_free(fh)
       implicit none
       class(tensor_Ext_Fhandle), intent(inout) :: fh
@@ -95,6 +125,13 @@ module tensor_IO_module
       fh%i     = .false.
    end subroutine tensor_Ext_Fhandle_free
 
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   January, 2016
+   !Intent: Delete the file associated with a tensor (label)
+   !Input :
+   !       - T:    the tensor
+   !Output :
+   !       - errc: error code
    function tensor_delete_file(T) result(errc)
       implicit none
       type(tensor), intent(in) :: T
@@ -104,6 +141,13 @@ module tensor_IO_module
 
    end function tensor_delete_file
 
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   January, 2016
+   !Intent: Delete a file
+   !Input :
+   !       - fname: the file name
+   !Output :
+   !       - errc:  error code
    function fname_delete_file(fname) result(errc)
       implicit none
       character(tensor_name_length), intent(in) :: fname
@@ -114,11 +158,22 @@ module tensor_IO_module
       U = 666
       errc = 0
 
+      !open and close delete it immediately
       open(unit=U,file=fname,access="stream",status="old",action="read",form="unformatted",iostat=errc)
       if (errc == 0) close(U, status='delete',iostat=errc)
 
    end function fname_delete_file
 
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   January, 2016
+   !Intent: Dump the data of a tensor to a file
+   !Input :
+   !       - T:        The tensor
+   !       - fname:    use fname as the file name instead of the tensor label
+   !       - label:    use label instead of the tensor label
+   !       - ext_file: an external file handle
+   !Output :
+   !       - errc:     error code
    function tensor_write(T,fname,label,ext_file) result(errc)
       implicit none
       type(tensor), intent(in) :: T
@@ -152,6 +207,16 @@ module tensor_IO_module
       end select
    end function tensor_write
 
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   January, 2016
+   !Intent: Read the data of a tensor from a file
+   !Input :
+   !       - fname:    use fname as the file name instead of the tensor label
+   !       - label:    use label instead of the tensor label
+   !       - ext_file: an external file handle
+   !Output :
+   !       - T:        The tensor
+   !       - errc:     error code
    function tensor_read(T,fname,label,ext_file) result(errc)
       implicit none
       type(tensor)   :: T
@@ -175,8 +240,17 @@ module tensor_IO_module
       end select
    end function tensor_read
 
-   ! If an external file is provided this functio will open the external file at
-   ! the specified position
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   January, 2016
+   !Intent: open a file and skip the header of an external file according 
+   !        to offset such that reading can commence at the desired position
+   !Input :
+   !       - F:      an external file handle
+   !       - offset: the offset to skip at the beginning of the file
+   !       - mpi:    use MPI-IO
+   !Output :
+   !       - U:      the file Unit/MPI file handle
+   !       - errc:   error code
    function external_read_file_header(F,U,offset,mpi) result(errc)
       implicit none
       integer(kind=tensor_mpi_kind), intent(out) :: U
@@ -231,6 +305,18 @@ module tensor_IO_module
 
    end function external_read_file_header
 
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   January, 2016
+   !Intent: open a file and read the header of a file produced by the tensor library
+   !Input :
+   !       - fname:  file name to use instead of the tensor label
+   !       - label:  label to use instead of the tensor label
+   !       - offset: the offset to skip at the beginning of the file
+   !       - mpi:    use MPI-IO
+   !Output :
+   !       - T:      the tensor
+   !       - U:      the file Unit/MPI file handle
+   !       - errc:   error code
    function tensor_read_file_header(T,U,fname,label,offset,mpi) result(errc)
       implicit none
       integer(kind=tensor_mpi_kind), intent(out) :: U
@@ -343,8 +429,17 @@ module tensor_IO_module
       if(present(offset)) offset = offs
    end function tensor_read_file_header
 
-   ! If an external file is provided this functio will open the external file at
-   ! the specified position
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   January, 2016
+   !Intent: open an existing external file and skip the header of an external file according 
+   !        to offset such that writing can commence at the desired position
+   !Input :
+   !       - F:      an external file handle
+   !       - offset: the offset to skip at the beginning of the file
+   !       - mpi:    use MPI-IO
+   !Output :
+   !       - U:      the file Unit/MPI file handle
+   !       - errc:   error code
    function external_write_file_header(F,U,offset,mpi) result(errc)
       implicit none
       integer(kind=tensor_mpi_kind), intent(out) :: U
@@ -389,6 +484,19 @@ module tensor_IO_module
 
       if(present(offset)) offset = offs
    end function external_write_file_header
+
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   January, 2016
+   !Intent: produce a file and write the header of a .tns file
+   !Input :
+   !       - T:      the tensor
+   !       - fname:  file name to use instead of the tensor label
+   !       - label:  label to use instead of the tensor label
+   !       - offset: the offset to skip at the beginning of the file
+   !       - mpi:    use MPI-IO
+   !Output :
+   !       - U:      the file Unit/MPI file handle
+   !       - errc:   error code
    function tensor_write_file_header(T,U,fname,label,offset,mpi) result(errc)
       implicit none
       integer(kind=tensor_mpi_kind), intent(out) :: U
@@ -498,6 +606,16 @@ module tensor_IO_module
       if(present(offset)) offset = offs
    end function tensor_write_file_header
 
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   January, 2016
+   !Intent: write a .tns file for a dense tensor
+   !Input :
+   !       - T:        the tensor
+   !       - fname:    file name to use instead of the tensor label
+   !       - label:    label to use instead of the tensor label
+   !       - ext_file: external file handle
+   !Output :
+   !       - errc:   error code
    function tensor_write_simple(T,fname,label,ext_file) result(errc)
       implicit none
       type(tensor), intent(in) :: T
@@ -535,6 +653,16 @@ module tensor_IO_module
       endif
    end function tensor_write_simple
 
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   January, 2016
+   !Intent: read a .tns file for a dense tensor
+   !Input :
+   !       - fname:    file name to use instead of the tensor label
+   !       - label:    label to use instead of the tensor label
+   !       - ext_file: external file handle
+   !Output :
+   !       - T:      the tensor
+   !       - errc:   error code
    function tensor_read_simple(T,fname,label,ext_file) result(errc)
       implicit none
       type(tensor), intent(inout) :: T
@@ -578,6 +706,16 @@ module tensor_IO_module
       endif
    end function tensor_read_simple
 
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   January, 2016
+   !Intent: write a .tns file for a tiled tensor
+   !Input :
+   !       - T:        the tensor
+   !       - fname:    file name to use instead of the tensor label
+   !       - label:    label to use instead of the tensor label
+   !       - ext_file: external file handle
+   !Output :
+   !       - errc:   error code
    function tensor_write_tiled(T,fname,label,ext_file) result(errc)
       implicit none
       type(tensor), intent(in) :: T
@@ -670,6 +808,16 @@ module tensor_IO_module
       endif
    end function tensor_write_tiled
 
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   January, 2016
+   !Intent: read a .tns file for a tiled tensor
+   !Input :
+   !       - fname:    file name to use instead of the tensor label
+   !       - label:    label to use instead of the tensor label
+   !       - ext_file: external file handle
+   !Output :
+   !       - T:      the tensor
+   !       - errc:   error code
    function tensor_read_tiled(T,fname,label,ext_file) result(errc)
       implicit none
       type(tensor), intent(inout) :: T
@@ -763,6 +911,16 @@ module tensor_IO_module
       endif
    end function tensor_read_tiled
 
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   January, 2016
+   !Intent: write a .tns file for a tiled distributed tensor
+   !Input :
+   !       - T:        the tensor
+   !       - fname:    file name to use instead of the tensor label
+   !       - label:    label to use instead of the tensor label
+   !       - ext_file: external file handle
+   !Output :
+   !       - errc:   error code
    function tensor_write_tiled_mpi(T,fname,label,ext_file) result(errc)
       implicit none
       type(tensor), intent(in) :: T
@@ -909,6 +1067,16 @@ module tensor_IO_module
 #endif
    end function tensor_write_tiled_mpi
 
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   January, 2016
+   !Intent: read a .tns file for a tiled distributed tensor
+   !Input :
+   !       - fname:    file name to use instead of the tensor label
+   !       - label:    label to use instead of the tensor label
+   !       - ext_file: external file handle
+   !Output :
+   !       - T:      the tensor
+   !       - errc:   error code
    function tensor_read_tiled_mpi(T,fname,label,ext_file) result(errc)
       implicit none
       type(tensor), intent(inout)                    :: T

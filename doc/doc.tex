@@ -11,19 +11,10 @@
 %% From:  http://tex.stackexchange.com/questions/146062/trouble-defining-a-macro-that-typesets-underscore-characters-as
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \makeatletter
-%% A macro used in both strategies
-%% At definition time the token `_` must be active
-\begingroup
-\catcode`_=\active
-\gdef\activate@us{%
-  \let_\textunderscore
-  \catcode`\_=\active
-}
-\endgroup
-%%% Alternative definition of \activate@us not requiring \gdef
-%\begingroup\lccode`\~=`\_
-%\lowercase{\endgroup
-%  \def\activate@us{\let~\textunderscore\catcode`\_=\active}}
+%define \activate@us 
+\begingroup\lccode`\~=`\_
+\lowercase{\endgroup
+  \def\activate@us{\let~\textunderscore\catcode`\_=\active}}
 
 % allow underscores
 \newcommand{\utexttt}[1]{%
@@ -32,21 +23,23 @@
   \endgroup
 }
 \makeatother 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  END FROM %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  END FROM, THANK YOU EGREG %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %Writing style fo software packages
 \newcommand{\scate}{\textbf{S}ca\textbf{T}e\textbf{L}ib}
 \newcommand{\lsdalton}{\href{http://daltonprogram.org/}{\sc LSDalton}}
 \newcommand{\autocmake}{\href{https://autocmake.readthedocs.org/en/latest/}{Autocmake}}
 
-\newcommand{\labOPT}[1]{\label{#1}}
-\newcommand{\refOPT}[1]{\hyperref[#1]{\texttt{--}\utexttt{#1}}}
+\newcommand{\labOPT}[1]{\label{opt:#1}}
+\newcommand{\refOPT}[1]{\hyperref[opt:#1]{\texttt{--}\utexttt{#1}}}
 
 %label and reference variables, the PRECVAR version is only necessary for the update_doc.py which will use this as a marker
-\newcommand{\labPRECVAR}[1]{\label{#1}}
-\newcommand{\labCMAKEOPT}[1]{\label{#1}}
-\newcommand{\labVAR}[1]{\label{#1}}
-\newcommand{\refVAR}[1]{\hyperref[#1]{\utexttt{#1}}}
+\newcommand{\labPRECVAR}[1]{\label{pvar:#1}}
+\newcommand{\refPRECVAR}[1]{\hyperref[pvar:#1]{\utexttt{#1}}}
+\newcommand{\labCMAKEOPT}[1]{\label{cmake:#1}}
+\newcommand{\refCMAKEOPT}[1]{\hyperref[cmake:#1]{\utexttt{#1}}}
+\newcommand{\labVAR}[1]{\label{var:#1}}
+\newcommand{\refVAR}[1]{\hyperref[var:#1]{\utexttt{#1}}}
 
 \newcommand{\filepath}[1]{\utexttt{<root>/#1}}
 
@@ -57,6 +50,8 @@
 \newcommand{\cmakeoption}[2]{\item \utexttt{#1}: \labCMAKEOPT{#1} #2}
 %Precompiler flags
 \newcommand{\PCFlag}[2]{\item \utexttt{#1}: \labPRECVAR{#1} #2}
+%Parameters and counters
+\newcommand{\paramcounter}[2]{\item \utexttt{#1}: \labPRECVAR{#1} #2}
 
 
 \begin{document}
@@ -73,9 +68,9 @@ In many physical disciplines multi--index quantities naturally arise in the deri
 The current implementation of the tensor library was developed as a by--product throughout my Ph.D. studies at Aarhus University. The first implementation was made within the {\lsdalton}\cite{dalton,dalton_paper} electronic structure program and slowly grew quite large and orthogonal to the actual project of my Ph.D. studies. Therefore the tensor--part was removed from the {\lsdalton} program and further developed and included as a submodule. 
 
 \newpage
-
 \section{Contents}
 \tableofcontents
+\newpage
 
 \section{Introduction}
 {\scate} has been developed as a side--product of the {\lsdalton} electronic structure program and has some design features (flaws) built in right from the start, e.g. all kinds of tensors are defined within the same structure (\verb!type tensor!). This is not very extensible and would result in a huge type when other types of tensors with special data are added. Thus a recent endeavour was to use Fortran 2008 style types with inheritance. This is implemented but currently (\today) only fully operational with the GNU-5.x versions of compilers. Because this tensor library is heavily used in {\lsdalton} which is aimed for high performance computing (HPC) architectures where often special compilers are necessary to squeeze the performance, the ``old'' style is currently kept alive while a dual development is going on with the ``new'' types.
@@ -98,7 +93,12 @@ CMake options may be set direcly at setup time using the \refOPT{cmake-options} 
 \cmakeoption{ENABLE_FC_SUPPORT}{Please read the {\autocmake}.}
 \cmakeoption{ENABLE_OPENMP}{This enables OpenMP. Please read the {\autocmake} docs.}
 \cmakeoption{ENABLE_MPI}{This enables MPI. Please read the {\autocmake} docs.}
+\cmakeoption{USE_MPIF_H}{Use \texttt{mpif.h} instead of the mpi module. This may be important whenever a host--program uses \texttt{mpif.h} instead of the mpi module.}
 \cmakeoption{ENABLE_64BIT_INTEGERS}{This enables MPI. Please read the {\autocmake} docs.}
+\cmakeoption{ENABLE_REQUEST_BASED_MPI3}{This enables the request based MPI3 rouines by setting the precompiler flag \refPRECVAR{USE_REQUEST_MPI3_ROUTINES}.}
+\cmakeoption{ENABLE_BRUTE_FORCE_FLUSH}{Enable flushing directly after each call to \texttt{mpi\_get}, \texttt{mpi\_put} and \texttt{mpi\_accumulate} and disable asynchronous behaviour. This sets \refPRECVAR{VAR_BRUTE_FLUSH}.}
+\cmakeoption{ENABLE_TENSOR_CLASS}{This enables the ``new'' tensor type, default is \texttt{ON} however if \refCMAKEOPT{BUILT_AS_SUBMODULE} is defined it will be switched \texttt{OFF}.}
+%\cakeoption{BUILT_AS_SUBMODULE}{Is used to find out whether {\scate} is build as standalone or as a submodule. Depending on the choice some files will not be compiled and \refOPT{ENABLE_TENSOR_CLASS} will be switched off.}
 \end{enumerate}
 
 
@@ -108,8 +108,8 @@ CMake options may be set direcly at setup time using the \refOPT{cmake-options} 
 \begin{enumerate}
 \PCFlag{VAR_MPI}{Enables sections of code which depend on an MPI library.}
 \PCFlag{VAR_INT64}{Explicit differences for 64bit standard integers.}
-\PCFlag{VAR_MPI_32BIT_INT}{Precompiler flag for a MPI library that has been compiled with 32bit standard integers which defines the variable~\refVAR{tensor_mpi_kind}. Note that~\refVAR{VAR_MPI_64BIT_INT} is mutually exclusive with~\refVAR{VAR_MPI_32BIT_INT}. The variable is set in \filepath{cmake/custom/mpi/check_mpi.cmake}.}
-\PCFlag{VAR_MPI_64BIT_INT}{Precompiler flag for a MPI library that has been compiled with 64bit standard integers which defines the variable~\refVAR{tensor_mpi_kind}. Note that~\refVAR{VAR_MPI_64BIT_INT} is mutually exclusive with~\refVAR{VAR_MPI_32BIT_INT}. This variable is set in \filepath{cmake/custom/mpi/check_mpi.cmake}.}
+\PCFlag{VAR_MPI_32BIT_INT}{Precompiler flag for a MPI library that has been compiled with 32bit standard integers which defines the variable~\refPRECVAR{tensor_mpi_kind}. Note that~\refPRECVAR{VAR_MPI_64BIT_INT} is mutually exclusive with~\refPRECVAR{VAR_MPI_32BIT_INT}. The variable is set in \filepath{cmake/custom/mpi/check_mpi.cmake}.}
+\PCFlag{VAR_MPI_64BIT_INT}{Precompiler flag for a MPI library that has been compiled with 64bit standard integers which defines the variable~\refVAR{tensor_mpi_kind}. Note that~\refPRECVAR{VAR_MPI_64BIT_INT} is mutually exclusive with~\refPRECVAR{VAR_MPI_32BIT_INT}. This variable is set in \filepath{cmake/custom/mpi/check_mpi.cmake}.}
 \PCFlag{USE_MPI_MOD_F08}{Use the F2008 interface for MPI.}
 \PCFlag{VAR_HAVE_MPI3}{Do es the current mpi compiler support the MPI3 features we need? This is defined in \filepath{cmake/custom/mpi/check_mpi.cmake}.}
 \PCFlag{VAR_SIZEOF_DEFINED}{Is the Fortran 2008 standard function \texttt{storage\_size} defined.}
@@ -136,9 +136,9 @@ CMake options may be set direcly at setup time using the \refOPT{cmake-options} 
 \subsection{Public parameters}
 There are compilation dependent parameters which are accessible from outside the tensor library to align their data types with the host--program.
 
-\subsubsection{Parameter: \texttt{tensor\_mpi\_kind}}
-\label{vardef:tensor_mpi_kind}
-\verb!tensor_mpi_kind! is subject to conditional compilation depending on the variables~\refVAR{VAR_MPI_32BIT_INT} and~\refVAR{VAR_MPI_64BIT_INT} which will define it to be $4$ and $8$, respectively.
+\begin{enumerate}
+\paramcounter{tensor_mpi_kind}{is subject to conditional compilation depending on the variables~\refVAR{VAR_MPI_32BIT_INT} and~\refVAR{VAR_MPI_64BIT_INT} which will define it to be $4$ and $8$, respectively.}
+\end{enumerate}
 
 \subsection{The implemented tensor types}
 
@@ -146,8 +146,8 @@ There are compilation dependent parameters which are accessible from outside the
 The ``old'' tensor type is the type 
 
  
-\tiny
-\lstinputlisting[language=Fortran, commentstyle=\color{white}, firstline=18, lastline=134]{../src/tensor_type_def.F90}
+\small
+\lstinputlisting[language=Fortran, commentstyle=\color{white}, firstline=18, lastline=75]{../src/tensor_type_def.F90}
 \normalsize
 
 

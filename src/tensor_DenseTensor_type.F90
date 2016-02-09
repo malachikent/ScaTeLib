@@ -1,3 +1,13 @@
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+! Author:   Patrick Ettenhuber (pettenhuber@gmail.com)
+! Date:     June, 2015
+! File:     This file contains the dense tensor module in which all necessary
+!           operations for the type(DenseTensor) are implemented
+! License : This file is subject to all the licensing conditions under which
+!           ScaTeLib is distributed
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 module tensor_DenseTensor_type_module
   use,intrinsic :: iso_c_binding, only:c_ptr,c_loc,c_null_ptr
@@ -138,7 +148,15 @@ module tensor_DenseTensor_type_module
 
   contains
 
-  ! DenseTensor specific routines
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: Initialize a DenseTensor
+  !Input :
+  !       - dims: full dimensions in each mode (dimensions)
+  !       - mode: number of modes (dimensions)
+  !       - bg:   allocated on the background buffer
+  !Output :
+  !       - self: intialized DenseTensor
   subroutine DenseTensor_init_all(self,dims,mode,bg)
      implicit none
      integer, intent(in) :: mode
@@ -153,6 +171,15 @@ module tensor_DenseTensor_type_module
      call DenseTensor_assoc(self,dims,mode)
 
   end subroutine DenseTensor_init_all
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: Associate the %elm element to the BasicTensor %p storage space
+  !Input :
+  !       - dims: full dimensions in each mode (dimensions)
+  !       - mode: number of modes (dimensions)
+  !Output :
+  !       - self: DenseTensor to set the data
   subroutine DenseTensor_assoc(self,dims,mode)
      implicit none
      integer, intent(in) :: mode
@@ -208,6 +235,12 @@ module tensor_DenseTensor_type_module
         call tensor_status_quit("ERROR(DenseTensor_init_all): wrong tensor type", 43884)
      end select
   end subroutine DenseTensor_assoc
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: Free a DenseTensor
+  !Input :
+  !       - self: uninitialized DenseTensor
   subroutine DenseTensor_free_all(self)
      implicit none
      class(DenseTensor) :: self
@@ -216,6 +249,12 @@ module tensor_DenseTensor_type_module
      call SweetTensor_free_all(self)
 
   end subroutine DenseTensor_free_all
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: deassociated %elm of DenseTensor from %p of BasicTensor
+  !Input :
+  !       - self: uninitialized DenseTensor
   subroutine DenseTensor_deassoc(self)
      implicit none
      class(DenseTensor) :: self
@@ -242,6 +281,14 @@ module tensor_DenseTensor_type_module
      end select
   end subroutine DenseTensor_deassoc
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: Get an element from a DenseTensor
+  !Input :
+  !       - self: the DenseTensor
+  !       - idx:  (mode) index of the element to get
+  !Output :
+  !       - elm:  the element
   function DenseTensor_get_element(self,idx) result(elm)
      implicit none
      class(DenseTensor)  :: self
@@ -279,6 +326,13 @@ module tensor_DenseTensor_type_module
 
   end function DenseTensor_get_element
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: Set an element from a DenseTensor
+  !Input :
+  !       - self: the DenseTensor
+  !       - idx:  (mode) index of the element to set
+  !       - elm:  the element to set
   subroutine DenseTensor_set_element(self,idx,elm)
      implicit none
      class(DenseTensor)  :: self
@@ -316,6 +370,7 @@ module tensor_DenseTensor_type_module
 
   end subroutine DenseTensor_set_element
 
+  ! may be implemented soon
   !subroutine DenseTensor_set_data(self,dat,order)
   !   implicit none
   !   class(DenseTensor)  :: self
@@ -344,6 +399,7 @@ module tensor_DenseTensor_type_module
 
   !end subroutine DenseTensor_set_data
 
+  ! may be implemented soon
   !subroutine DenseTensor_get_data(self,dat,order)
   !   implicit none
   !   class(DenseTensor)  :: self
