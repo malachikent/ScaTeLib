@@ -47,16 +47,20 @@
 \newcommand{\filepath}[1]{\utexttt{<root>/#1}}
 
 
-%Setup Options
+%Setup Options (arg1: option name, arg2: option description)
 \newcommand{\setupoption}[2]{\item \texttt{--}\utexttt{#1}: \labOPT{#1} #2}
-%CMake Options
+%CMake Options (arg1: option name, arg2: option description)
 \newcommand{\cmakeoption}[2]{\item \utexttt{#1}: \labCMAKEOPT{#1} #2}
-%Precompiler flags
+%Precompiler flags (arg1: flag name, arg2: flag description)
 \newcommand{\PCFlag}[2]{\item \utexttt{#1}: \labPRECVAR{#1} #2}
-%Parameters and counters
+%Parameters and counters (arg1: param or counter name, arg2: description)
 \newcommand{\paramcounter}[2]{\item \utexttt{#1}: \labPRECVAR{#1} #2}
-%Subroutines, Functions and Interfaces
-\newcommand{\subfuncint}[3]{\subsubsection{\utexttt{#1} in \utexttt{#3}}: \labSFI{#1} #2}
+%Subroutines, Functions and Interfaces (arg1: sfi name, arg2: description, arg3: first line, arg4: last line, arg5: file path)
+\newcommand{\subfuncint}[5]{%
+  \item{\utexttt{#1}} \labSFI{#1}\\%
+    location: \filepath{#5} line: #3 \\ \textbf{Description:} #2\\%
+    \lstinputlisting[language=Fortran, firstline=#3, lastline=#4]{../#5}%
+  }
 
 
 \begin{document}
@@ -152,9 +156,9 @@ There are compilation dependent parameters which are accessible from outside the
 
 \subsection{Public functions and interfaces}
 This section contains descriptions of all public subroutines, functions and interfaces available for the general user. 
-
-\subfuncint{tensor_init}{is an interface to initialize tensors}{tensor_interface.F90}
-\lstinputlisting[language=Fortran, firstline=18, lastline=75]{../src/tensor_type_def.F90}
+\begin{enumerate}
+\subfuncint{tensor_init}{is an interface to initialize tensors}{2}{8}{src/tensor_interface.F90}
+\end{enumerate}
 
 \subsection{The implemented tensor types}
 
