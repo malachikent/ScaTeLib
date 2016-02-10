@@ -1,3 +1,13 @@
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+! Author:   Patrick Ettenhuber (pettenhuber@gmail.com)
+! Date:     June, 2015
+! File:     This file contains the interface tensor for the new types and the
+!           associated class functions 
+! License : This file is subject to all the licensing conditions under which
+!           ScaTeLib is distributed
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 module tensor_WorkingType_module
 use tensor_pdm_basic_module
 use tensor_type_def_module
@@ -90,6 +100,13 @@ public :: tensor_init_tiled_type_p
 private
 contains
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: get the number of elements from a tensor
+  !Input:
+  !       - self:  the tensor
+  !Output:
+  !       - nelms: number of elements in the tensor
   pure function  tensor_new_get_nelms(self) result(nelms)
      implicit none
      !> the tensor to free
@@ -101,6 +118,13 @@ contains
      nelms = 1
 #endif
   end function tensor_new_get_nelms
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: get the mode of a tensor
+  !Input:
+  !       - self: the tensor
+  !Output:
+  !       - mode: mode
   pure function  tensor_new_get_mode(self) result(mode)
      implicit none
      !> the tensor to free
@@ -112,6 +136,13 @@ contains
      mode = 1
 #endif
   end function tensor_new_get_mode
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: get the dimensions of a tensor
+  !Input:
+  !       - self: the tensor
+  !Output:
+  !       - dims: dimensions
   pure function  tensor_new_get_dims(self) result(dims)
      implicit none
      !> the tensor to free
@@ -123,6 +154,13 @@ contains
      dims = 0
 #endif
   end function tensor_new_get_dims
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: get the address in the persisten array of a tensor
+  !Input:
+  !       - self: the tensor
+  !Output:
+  !       - addr: address
   subroutine tensor_new_get_address(self,addr)
      implicit none
      !> the tensor to free
@@ -145,6 +183,13 @@ contains
 #endif
   end subroutine tensor_new_get_address
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: get the (requested) tile dimensions of a tensor
+  !Input:
+  !       - self: the tensor
+  !Output:
+  !       - tdim: (requested) tile dimensions
   pure function  tensor_new_get_tdim(self) result(tdim)
      implicit none
      !> the tensor to free
@@ -157,6 +202,13 @@ contains
 #endif
   end function tensor_new_get_tdim
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: get the number of tiles per mode of a tensor
+  !Input:
+  !       - self: the tensor
+  !Output:
+  !       - ntpm: number of tiles per mode
   pure function  tensor_new_get_ntpm(self) result(ntpm)
      implicit none
      !> the tensor to free
@@ -168,6 +220,14 @@ contains
      ntpm = 1
 #endif
   end function tensor_new_get_ntpm
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: get the number of local (on the current node) tiles of a tensor
+  !Input:
+  !       - self: the tensor
+  !Output:
+  !       - nlti: number of local tiles
   pure function  tensor_new_get_nlti(self) result(nlti)
      implicit none
      !> the tensor to free
@@ -180,6 +240,14 @@ contains
 #endif
   end function tensor_new_get_nlti
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: get the global tile index from a local tile index of a tensor
+  !Input:
+  !       - self:   the tensor
+  !       - lt_idx: local tile index
+  !Output:
+  !       - gt:     global tile index
   pure function  tensor_new_local_tile_gt(self,lt_idx) result(gt)
      implicit none
      !> the tensor to free
@@ -193,6 +261,14 @@ contains
 #endif
   end function tensor_new_local_tile_gt
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: get the (actual) dimensions of a local (on the current node) tile of a tensor
+  !Input:
+  !       - self:   the tensor
+  !       - lt_idx: local tile index
+  !Output:
+  !       - dims:   the actual tile dimensions
   pure function  tensor_new_local_tile_dims(self,lt_idx) result(dims)
      implicit none
      !> the tensor to free
@@ -205,6 +281,15 @@ contains
      dims =1
 #endif
   end function tensor_new_local_tile_dims
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: get a pointer to a local (on the current node) tile of a tensor
+  !Input:
+  !       - self:   the tensor
+  !       - lt_idx: local tile index
+  !Output:
+  !       - ptr:   the pointer
   function  tensor_local_tile_ptr(self,lt_idx) result(ptr)
      implicit none
      !> the tensor to free
@@ -217,6 +302,14 @@ contains
      ptr => null()
 #endif
   end function tensor_local_tile_ptr
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: get a pointer to all the (local) data stored for a tensor
+  !Input:
+  !       - self:   the tensor
+  !Output:
+  !       - ptr:   the pointer
   function  tensor_get_data_ptr(self) result(ptr)
      implicit none
      !> the tensor to free
@@ -229,6 +322,14 @@ contains
 #endif
   end function tensor_get_data_ptr
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: get an element from a tensor
+  !Input:
+  !       - self: the tensor
+  !       - idx:  the modal index of the element to get
+  !Output:
+  !       - elm:  the element
   function  tensor_new_get_element(self,idx) result(elm)
      implicit none
      !> the tensor to free
@@ -241,6 +342,15 @@ contains
      elm = 0
 #endif
   end function tensor_new_get_element
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: set an element in a tensor
+  !Input:
+  !       - idx:  the modal index of the element to set
+  !       - elm:  the element to set
+  !Output:
+  !       - self: the tensor
   subroutine  tensor_new_set_element(self,idx,elm)
      implicit none
      !> the tensor to free
@@ -251,9 +361,16 @@ contains
      call tensor_new_set_element_basic(self%p,idx,elm)
 #endif
   end subroutine tensor_new_set_element
-  !> \author Patrick Ettenhuber
-  !> \date September 2015
-  !> \brief initialization for dense tensors
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   September 2015
+  !Intent: initialize the tensor as dense
+  !Input:
+  !       - dims: full dimensions in each mode (dimensions)
+  !       - mode: number of modes (dimensions)
+  !       - bg:   allocated on the background buffer
+  !Output:
+  !       - self: the tensor
   subroutine  tensor_init_dense_type(self,dims,mode,bg)
     implicit none
     !> output  tensor
@@ -269,10 +386,15 @@ contains
 
   end subroutine  tensor_init_dense_type
 
-
-  !> \author Patrick Ettenhuber
-  !> \date September 2015
-  !> \brief initialization for tiled tensors
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   September 2015
+  !Intent: initialize the tensor as tiled
+  !Input:
+  !       - dims: full dimensions in each mode (dimensions)
+  !       - mode: number of modes (dimensions)
+  !       - bg:   allocated on the background buffer
+  !Output:
+  !       - self: the tensor
   subroutine  tensor_init_tiled_type(self,dims,mode,bg)
     implicit none
     !> output  tensor
@@ -288,8 +410,11 @@ contains
 
   end subroutine  tensor_init_tiled_type
 
-
-
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   September 2015
+  !Intent: free all tensors types
+  !Output:
+  !       - self: the tensor
   subroutine  tensor_free_tf(self)
     implicit none
     !> the tensor to free
@@ -301,6 +426,11 @@ contains
 
   end subroutine tensor_free_tf
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   September 2015
+  !Intent: print all tiles of a tensor
+  !Output:
+  !       - self: the tensor
   subroutine  tensor_print_tiles(self)
      implicit none
      !> the tensor to free
@@ -310,6 +440,16 @@ contains
 #endif
   end subroutine tensor_print_tiles
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   September 2015
+  !Intent: calculate an lp-norm elm of the (vecorized) tensor with 
+  !        $norm =  \sum{i}^{all elements} |e_i|^x ^{1/x}$, $x$ is
+  !        optional, and the 2-norm is the standard output
+  !Input:
+  !       - self: the tensor
+  !       - x:    the factor describe above, optional, standard x=2
+  !Output:
+  !       - elm: the norm
   function  tensor_calc_norm_x(self,x) result(elm)
      implicit none
      class(tensor_new) :: self
@@ -321,6 +461,12 @@ contains
      elm = 0.0E0_tensor_dp
 #endif
   end function tensor_calc_norm_x
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   September 2015
+  !Intent: zero a tensor
+  !Output:
+  !       - self: the tensor
   subroutine tensor_zero_new(self)
      implicit none
      class(tensor_new) :: self
@@ -331,6 +477,11 @@ contains
 
   end subroutine tensor_zero_new
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   September 2015
+  !Intent: fill a tensor with random numbers
+  !Output:
+  !       - self: the tensor
   subroutine tensor_random_new(self)
      implicit none
      class(tensor_new) :: self
@@ -341,10 +492,23 @@ contains
 
   end subroutine tensor_random_new
 
-
-  !> \author Patrick Ettenhuber
-  !> \date October 2015
-  !> \brief switch the access type of a tensor (collective)
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: automatically switch the access type of a tensor. This routine needs
+  !        to be called collectively by all nodes at the same time. If the
+  !        tensor is at the beginning:
+  !        AT_MASTER_ACCESS: the master will send information to the slaves
+  !                          where the tensor will be identified from the
+  !                          persistent array, all will set AT_ALL_ACCESS for
+  !                          the tensor at the exit of this routine
+  !        AT_ALL_ACCESS:    The slaves will nullify the tensor pointer in the
+  !                          tensor_new structure and before exit the access
+  !                          type AT_MASTER_ACCESS will be set on all nodes
+  !        Note that this routine is tensor_buffer aware, i.e. if a buffer is
+  !        initialized when the routine is called, it will just utilize the
+  !        tensor_buffer for all necessary communication purposes
+  !Output:
+  !       - self: the tensor
   subroutine tensor_new_switch_access_type(self)
     implicit none
     !> output  tensor
@@ -357,9 +521,16 @@ contains
 #endif
 
   end subroutine tensor_new_switch_access_type
-  !> \author Patrick Ettenhuber
-  !> \date October 2015
-  !> \brief identify tensor on the slaves (collective) 
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: the master will send information to the slaves where the tensor 
+  !        will be identified from the persistent array.
+  !        Note that this routine is tensor_buffer aware, i.e. if a buffer is
+  !        initialized when the routine is called, it will just utilize the
+  !        tensor_buffer for all necessary communication purposes
+  !Output:
+  !       - self: the tensor
   subroutine tensor_identify(self)
     implicit none
     !> output  tensor
@@ -373,9 +544,15 @@ contains
 
   end subroutine tensor_identify
 
-  !> \author Patrick Ettenhuber
-  !> \date October 2015
-  !> \brief associate a fortan dense type with a tensor
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: associate a fortan dense type with a tensor
+  !Input:
+  !       - fort: the double precision fortran array
+  !       - dims: the dimension information of how to interpret the data in
+  !               fort
+  !Output:
+  !       - self: the tensor
   subroutine tensor_new_assoc(self,fort,dims)
     implicit none
     !> output  tensor
@@ -389,9 +566,15 @@ contains
 
   end subroutine tensor_new_assoc
 
-  !> \author Patrick Ettenhuber
-  !> \date October 2015
-  !> \brief deassociate a fortan dense type from tensor
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: deassociate a fortan dense type from a tensor
+  !Input:
+  !       - fort: the double precision fortran array
+  !       - dims: the dimension information of how to interpret the data in
+  !               fort
+  !Output:
+  !       - self: the tensor
   subroutine tensor_new_deassoc(self)
     implicit none
     !> output  tensor
@@ -403,9 +586,13 @@ contains
 
   end subroutine tensor_new_deassoc
 
-  !> \author Patrick Ettenhuber
-  !> \date October 2015
-  !> \brief check if tensor is tiled distributed
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: check if tensor is tiled distributed
+  !Input:
+  !       - self:    The tensor
+  !Output:
+  !       - is_type: is the tensor a TiledDistributedTensor
   function tensor_new_is_TiledDistributed(self) result(is_type)
     implicit none
     !> output  tensor
@@ -427,9 +614,14 @@ contains
 #endif
 
   end function tensor_new_is_TiledDistributed
-  !> \author Patrick Ettenhuber
-  !> \date October 2015
-  !> \brief check if tensor is tiled replicated
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: check if tensor is tiled replicated
+  !Input:
+  !       - self:    The tensor
+  !Output:
+  !       - is_type: is the tensor a TiledReplicatedTensor
   function tensor_new_is_TiledReplicated(self) result(is_type)
     implicit none
     !> output  tensor
@@ -451,9 +643,14 @@ contains
 #endif
 
   end function tensor_new_is_TiledReplicated
-  !> \author Patrick Ettenhuber
-  !> \date October 2015
-  !> \brief check if tensor is of class Dense
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: check if tensor is a class DenseTensor
+  !Input:
+  !       - self:    The tensor
+  !Output:
+  !       - is_type: is the tensor a DenseTensor
   function tensor_new_is_Dense(self) result(is_type)
     implicit none
     !> output  tensor
@@ -475,9 +672,14 @@ contains
 #endif
 
   end function tensor_new_is_Dense
-  !> \author Patrick Ettenhuber
-  !> \date October 2015
-  !> \brief check if tensor is dense replicated
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: check if tensor is dense replicated
+  !Input:
+  !       - self:    The tensor
+  !Output:
+  !       - is_type: is the tensor a DenseReplicatedTensor
   function tensor_new_is_DenseReplicated(self) result(is_type)
     implicit none
     !> output  tensor
@@ -500,9 +702,14 @@ contains
 
   end function tensor_new_is_DenseReplicated
 
-  !> \author Patrick Ettenhuber
-  !> \date October 2015
-  !> \brief synchronize the instances fom
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: check if tensor is dense replicated
+  !Input:
+  !       - from: chose the node which hosts the (original) tensor to replicate.
+  !               Default is 0
+  !Output:
+  !       - self: The tensor
   subroutine tensor_new_sync_replicated(self,from)
     implicit none
     !> output  tensor
@@ -527,6 +734,13 @@ contains
 
   !ONLY TENSOR CLASS
 #ifdef VAR_TENSOR_CLASS
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: get the number of elements in a BasicTensor
+  !Input:
+  !       - self: The BasicTensor
+  !Output:
+  !       - nelms: number of elements
   pure function  BasicTensor_get_nelms(self) result(nelms)
      implicit none
      !> the tensor to free
@@ -537,6 +751,14 @@ contains
         nelms = self%nelms
      end select
   end function BasicTensor_get_nelms
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: get the mode of a BasicTensor
+  !Input:
+  !       - self: The BasicTensor
+  !Output:
+  !       - mode: mode
   pure function  BasicTensor_get_mode(self) result(mode)
      implicit none
      !> the tensor to free
@@ -547,6 +769,14 @@ contains
         mode = self%mode
      end select
   end function BasicTensor_get_mode
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: get the dimensions of a BasicTensor
+  !Input:
+  !       - self: The BasicTensor
+  !Output:
+  !       - dims: dimensions
   pure function  BasicTensor_get_dims(self,mode) result(dims)
      implicit none
      !> the tensor to free
@@ -558,6 +788,14 @@ contains
         dims = self%dims
      end select
   end function BasicTensor_get_dims
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: get the (requested) tile dimensions of a BasicTensor
+  !Input:
+  !       - self: The BasicTensor
+  !Output:
+  !       - dims: dimensions
   pure function  BasicTensor_get_tdim(self,mode) result(tdim)
      implicit none
      !> the tensor to free
@@ -573,6 +811,14 @@ contains
         tdim = -1
      end select
   end function BasicTensor_get_tdim
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: get the number of tiles per mode of a BasicTensor
+  !Input:
+  !       - self: The BasicTensor
+  !Output:
+  !       - ntpm: number of tiles per mode
   pure function  BasicTensor_get_ntpm(self,mode) result(ntpm)
      implicit none
      !> the tensor to free
@@ -588,6 +834,14 @@ contains
         ntpm = -1
      end select
   end function BasicTensor_get_ntpm
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: get the number local tiles of a BasicTensor
+  !Input:
+  !       - self: The BasicTensor
+  !Output:
+  !       - nlti: number of local tiles
   pure function  BasicTensor_get_nlti(self) result(nlti)
      implicit none
      !> the tensor to free
@@ -606,6 +860,15 @@ contains
         nlti = -1
      end select
   end function BasicTensor_get_nlti
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: get the global tile index from a local tile index of a BasicTensor
+  !Input:
+  !       - self:   the tensor
+  !       - lt_idx: local tile index
+  !Output:
+  !       - gt:     global tile index
   pure function  BasicTensor_local_tile_gt(self,lt_idx) result(gt)
      implicit none
      !> the tensor to free
@@ -627,6 +890,15 @@ contains
         gt = -1
      end select
   end function BasicTensor_local_tile_gt
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: get a pointer to a local (on the current node) tile of a BasicTensor
+  !Input:
+  !       - self:   the BasicTensor
+  !       - lt_idx: local tile index
+  !Output:
+  !       - ptr:   the pointer
   function  BasicTensor_local_tile_ptr(self,lt_idx) result(ptr)
      implicit none
      !> the tensor to free
@@ -642,6 +914,14 @@ contains
         ptr => null()
      end select
   end function BasicTensor_local_tile_ptr
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: get a pointer to all the (local) data stored for a BasicTensor
+  !Input:
+  !       - self: the BasicTensor
+  !Output:
+  !       - ptr:  the pointer
   function  BasicTensor_get_data_ptr(self) result(ptr)
      implicit none
      !> the tensor to free
@@ -654,6 +934,15 @@ contains
         ptr => null()
      end select
   end function BasicTensor_get_data_ptr
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: get an element from a BasicTensor
+  !Input:
+  !       - self: the BasicTensor
+  !       - idx:  the modal index of the element to get
+  !Output:
+  !       - elm:  the element
   function  tensor_new_get_element_basic(self,idx) result(elm)
      implicit none
      !> the tensor to free
@@ -671,6 +960,15 @@ contains
         call tensor_status_quit("ERROR(tensor_new_get_element): wrong tensor class",4884)
      end select
   end function tensor_new_get_element_basic
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: set an element in a BasicTensor
+  !Input:
+  !       - idx:  the modal index of the element to set
+  !       - elm:  the element to set
+  !Output:
+  !       - self: the BasicTensor
   subroutine  tensor_new_set_element_basic(self,idx,elm)
      implicit none
      !> the tensor to free
@@ -688,9 +986,16 @@ contains
         call tensor_status_quit("ERROR(tensor_new_set_element): wrong tensor class",4884)
      end select
   end subroutine tensor_new_set_element_basic
-  !> \author Patrick Ettenhuber
-  !> \date September 2015
-  !> \brief initialization for dense tensors
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   September 2015
+  !Intent: initialize a BasicTensor pointer as a DenseTensor
+  !Input:
+  !       - dims: full dimensions in each mode (dimensions)
+  !       - mode: number of modes (dimensions)
+  !       - bg:   allocated on the background buffer
+  !Output:
+  !       - T:    The BasicTensor pointer to be allocated as DenseTensor
   subroutine  tensor_init_dense(T,dims,mode,bg)
     implicit none
     !> output  tensor
@@ -740,9 +1045,16 @@ contains
     end select
 
   end subroutine tensor_init_dense
-  !> \author Patrick Ettenhuber
-  !> \date September 2015
-  !> \brief initialization for tiled tensors
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   September 2015
+  !Intent: initialize a BasicTensor pointer as a TiledTensor
+  !Input:
+  !       - dims: full dimensions in each mode (dimensions)
+  !       - mode: number of modes (dimensions)
+  !       - bg:   allocated on the background buffer
+  !Output:
+  !       - T:    The BasicTensor pointer to be allocated as TiledTensor
   subroutine tensor_init_tiled_type_p(T,dims,mode,bg)
     implicit none
     !> output  tensor
@@ -768,6 +1080,11 @@ contains
 
   end subroutine tensor_init_tiled_type_p
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   September 2015
+  !Intent: print all tiles of a BasicTensor
+  !Output:
+  !       - self: the BasicTensor
   subroutine  tensor_print_tiles_p(self)
      implicit none
      !> the tensor to free
@@ -780,6 +1097,17 @@ contains
         call tensor_status_quit("ERROR(tensor_print_tiles_p): wrong tensor class",4884)
      end select
   end subroutine tensor_print_tiles_p
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   September 2015
+  !Intent: calculate an lp-norm elm of the (vecorized) BasicTensor with 
+  !        $norm =  \sum{i}^{all elements} |e_i|^x ^{1/x}$, $x$ is
+  !        optional, and the 2-norm is the standard output
+  !Input:
+  !       - self: the BasicTensor
+  !       - x:    the factor describe above, optional, standard x=2
+  !Output:
+  !       - elm: the norm
   function  tensor_calc_norm_x_p(self,x) result(elm)
      implicit none
      class(BasicTensor), pointer :: self
@@ -795,13 +1123,13 @@ contains
      select type(self)
      class is (DenseTensor)
         do i = 1, self%nelms
-           elm = elm + self%p(i)**x_int
+           elm = elm + abs(self%p(i))**x_int
         end do
         elm = elm**(1.0_tensor_dp/x_int)
      type is (TiledTensor)
         do t = 1, self%ntiles
            do i = 1, self%ti(t)%e
-              elm = elm + self%ti(t)%t(i)**x_int
+              elm = elm + abs(self%ti(t)%t(i))**x_int
            end do
         end do
         elm = elm**(1.0_tensor_dp/x_int)
@@ -816,6 +1144,12 @@ contains
 
 
   end function tensor_calc_norm_x_p
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   September 2015
+  !Intent: zero a BasicTensor
+  !Output:
+  !       - self: the BasicTensor
   subroutine BasicTensor_zero(p)
      implicit none
      class(BasicTensor), pointer :: p
@@ -847,6 +1181,12 @@ contains
      end select
 
   end subroutine BasicTensor_zero
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   September 2015
+  !Intent: fill a BasicTensor with random numbers
+  !Output:
+  !       - self: the BasicTensor
   subroutine BasicTensor_random(p)
      implicit none
      class(BasicTensor), pointer :: p
@@ -876,6 +1216,16 @@ contains
      end select
 
   end subroutine BasicTensor_random
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: associate a fortan dense type with a BasicTensor
+  !Input:
+  !       - fort: the double precision fortran array
+  !       - dims: the dimension information of how to interpret the data in
+  !               fort
+  !Output:
+  !       - self: the BasicTensor
   subroutine tensor_new_assoc_p(T,fort,dims)
     implicit none
     !> output  tensor
@@ -929,6 +1279,16 @@ contains
     end select
 
   end subroutine tensor_new_assoc_p
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: deassociate a fortan dense type from a BasicTensor
+  !Input:
+  !       - fort: the double precision fortran array
+  !       - dims: the dimension information of how to interpret the data in
+  !               fort
+  !Output:
+  !       - self: the BasicTensor
   subroutine tensor_new_deassoc_p(T)
     implicit none
     !> the tensor to free
@@ -950,6 +1310,15 @@ contains
     deallocate(T)
     T => null()
   end subroutine tensor_new_deassoc_p
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: get the (actual) dimensions of a local (on the current node) tile of a BasicTensor
+  !Input:
+  !       - self:   the BasicTensor
+  !       - lt_idx: local tile index
+  !Output:
+  !       - dims:   the actual tile dimensions
   pure function  BasicTensor_local_tile_dims(self,lt_idx) result(dims)
      implicit none
      !> the tensor to free
@@ -972,13 +1341,20 @@ contains
 #endif
 
 
-
-
 !MPI DEPENDENT ROUTINES  
 #ifdef VAR_MPI
-  !> \author Patrick Ettenhuber
-  !> \date November 2015
-  !> \brief initialization for tiled replicated tensors
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   November 2015
+  !Intent: initialize the tensor as tiled replicated in a collective call by
+  !        \emph{all} nodes at the same time
+  !Input:
+  !       - dims: full dimensions in each mode (dimensions)
+  !       - mode: number of modes (dimensions)
+  !       - tdim: (requested) tile dimensions
+  !       - bg:   allocated on the background buffer
+  !Output:
+  !       - self: the tensor
   subroutine  tensor_ainit_tiled_replicated_type(self,dims,mode,tdim,bg)
     implicit none
     !> output  tensor
@@ -994,9 +1370,18 @@ contains
 #endif
 
   end subroutine  tensor_ainit_tiled_replicated_type
-  !> \author Patrick Ettenhuber
-  !> \date November 2015
-  !> \brief initialization for tiled replicated tensors
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   November 2015
+  !Intent: initialize the tensor as tiled replicated in a call by the master
+  !        node which will wake up all the slaves for the operation
+  !Input:
+  !       - dims: full dimensions in each mode (dimensions)
+  !       - mode: number of modes (dimensions)
+  !       - tdim: (requested) tile dimensions
+  !       - bg:   allocated on the background buffer
+  !Output:
+  !       - self: the tensor
   subroutine  tensor_minit_tiled_replicated_type(self,dims,mode,tdim,bg)
     implicit none
     !> output  tensor
@@ -1013,9 +1398,18 @@ contains
 
   end subroutine  tensor_minit_tiled_replicated_type
 
-  !> \author Patrick Ettenhuber
-  !> \date September 2015
-  !> \brief initialization for tiled distributed tensors
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   September 2015
+  !Intent: initialize the tensor as tiled distributed in a collective call by
+  !        \emph{all} nodes at the same time
+  !Input:
+  !       - dims: full dimensions in each mode (dimensions)
+  !       - mode: number of modes (dimensions)
+  !       - tdim: (requested) tile dimensions
+  !       - bg:   allocated on the background buffer
+  !       - fo:   force a specific offset for the first tile to store
+  !Output:
+  !       - self: the tensor
   subroutine  tensor_ainit_tiled_distributed_type(self,dims,mode,tdim,bg,fo)
     implicit none
     !> output  tensor
@@ -1032,9 +1426,19 @@ contains
 #endif
 
   end subroutine  tensor_ainit_tiled_distributed_type
-  !> \author Patrick Ettenhuber
-  !> \date September 2015
-  !> \brief initialization for tiled distributed tensors
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   September 2015
+  !Intent: initialize the tensor as tiled distributed in a call by the master
+  !        node which will wake up all the slaves for the operation
+  !Input:
+  !       - dims: full dimensions in each mode (dimensions)
+  !       - mode: number of modes (dimensions)
+  !       - tdim: (requested) tile dimensions
+  !       - bg:   allocated on the background buffer
+  !       - fo:   force a specific offset for the first tile to store
+  !Output:
+  !       - self: the tensor
   subroutine  tensor_minit_tiled_distributed_type(self,dims,mode,tdim,bg,fo)
     implicit none
     !> output  tensor
@@ -1052,9 +1456,14 @@ contains
 
   end subroutine  tensor_minit_tiled_distributed_type
 
-  !> \author Patrick Ettenhuber
-  !> \date October 2015
-  !> \brief set the access type of a tensor
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: set the access type of a tensor
+  !Input:
+  !       - at: access type, allowed values are AT_ALL_ACCESS, AT_MASTER_ACCESS
+  !             and AT_NO_PDM_ACCESS
+  !Output:
+  !       - self: the tensor
   subroutine tensor_set_access_type(self,at)
     implicit none
     !> output  tensor
@@ -1068,6 +1477,15 @@ contains
   end subroutine  tensor_set_access_type
 
 #ifdef VAR_TENSOR_CLASS
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: set the access type of a BasicTensor
+  !Input:
+  !       - at: access type, allowed values are AT_ALL_ACCESS, AT_MASTER_ACCESS
+  !             and AT_NO_PDM_ACCESS
+  !Output:
+  !       - self: the BasicTensor
   subroutine tensor_set_access_type_p(self,at)
     implicit none
     !> output  tensor
@@ -1087,9 +1505,15 @@ contains
 
   end subroutine  tensor_set_access_type_p
 #endif
-  !> \author Patrick Ettenhuber
-  !> \date October 2015
-  !> \brief get the access type of a tensor
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: get the access type of a tensor
+  !Input:
+  !       - self: the tensor
+  !Output:
+  !       - at: access type, possible values are AT_ALL_ACCESS, AT_MASTER_ACCESS
+  !             and AT_NO_PDM_ACCESS
   function tensor_get_access_type(self) result(at)
     implicit none
     !> output  tensor
@@ -1103,7 +1527,17 @@ contains
 #endif
 
   end function  tensor_get_access_type
+
 #ifdef VAR_TENSOR_CLASS
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: get the access type of a BasicTensor
+  !Input:
+  !       - self: the BasicTensor
+  !Output:
+  !       - at: access type, possible values are AT_ALL_ACCESS, AT_MASTER_ACCESS
+  !             and AT_NO_PDM_ACCESS
   function tensor_get_access_type_p(self) result(at)
     implicit none
     !> output  tensor
@@ -1123,6 +1557,15 @@ contains
 
   end function  tensor_get_access_type_p
 #endif
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: get the access type of a tensor as a string for easy printing and
+  !        debugging
+  !Input:
+  !       - self: the tensor
+  !Output:
+  !       - at: access type as string
   function tensor_get_access_type_str(self) result(ats)
     implicit none
     !> output  tensor
@@ -1149,6 +1592,18 @@ contains
 
   end function  tensor_get_access_type_str
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: Gather a tensor into a fortran array in random oder. This subroutine
+  !        can be used to scale and update the fortran array
+  !Input:
+  !       - T:     the tensor
+  !       - pre1:  scaling factor for the tensor, default 1
+  !       - pre2:  scaling factor for the fortran array, default 0
+  !       - order: odering of the tensor
+  !       - buf:   some buffer specification
+  !Output:
+  !       - fort: data of the tensor as fortan array
   subroutine tensor_new_gather(T,fort,pre1,pre2,order,buf)
      implicit none
      class(tensor_new), intent(in)                :: T
@@ -1178,6 +1633,18 @@ contains
 
   end subroutine tensor_new_gather
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: Scatter a fortan array into a tensor in random oder. This subroutine
+  !        can be used to scale and update the Tensor array
+  !Input:
+  !       - fort:  data of the tensor as fortan array
+  !       - pre1:  scaling factor for the fortran array, default 1
+  !       - pre2:  scaling factor for the tensor, default 0
+  !       - order: odering of the tensor
+  !       - buf:   some buffer specification
+  !Output:
+  !       - T:     the tensor
   subroutine tensor_new_scatter(T,fort,pre1,pre2,order,buf)
      implicit none
      class(tensor_new), intent(in)                :: T
@@ -1205,6 +1672,16 @@ contains
      end select
 #endif
   end subroutine tensor_new_scatter
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: Flush the MPI windows associated with a tensor
+  !Input:
+  !       - T:          the tensor
+  !       - node:       the destination node of the preceding MPI communication
+  !       - gtidx:      flush the window of the tile with global tile index gtidx
+  !       - local:      only flush locally
+  !       - only_owner: only the owner of the tile flushes (not all nodes)
   subroutine tensor_new_flush_win(T,node,gtidx,local,only_owner)
      implicit none
      class(tensor_new) :: T
@@ -1223,6 +1700,18 @@ contains
 #endif
 
   end subroutine tensor_new_flush_win
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: Lock all MPI windows for a tensor
+  !Input:
+  !       - T:         the tensor
+  !       - locktype:  takes the values 's' (MPI_LOCK_SHARED) and 'e'
+  !                    (MPI_LOCK_EXCLUSIVE)
+  !       - assert:    MPI assertion for MPI_WIN_LOCK
+  !       - all_nodes: call MPI_WIN_LOCK_ALL instead of MPI_WIN_LOCK 
+  !       - check:     check whether the window is locked before calling the mpi
+  !                    routine
   subroutine tensor_new_lock_wins(T,locktype,assert,all_nodes,check)
      implicit none
      class(tensor_new) :: T
@@ -1233,6 +1722,15 @@ contains
      call BasicTensor_lock_wins_class(T%p,locktype,assert=assert,all_nodes=all_nodes,check=check)
 #endif
   end subroutine tensor_new_lock_wins
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: Unlock all MPI windows for a tensor
+  !Input:
+  !       - T:         the tensor
+  !       - all_nodes: call MPI_WIN_UNLOCK_ALL instead of MPI_WIN_UNLOCK 
+  !       - check:     check whether the window is locked before calling the mpi
+  !                    routine
   subroutine tensor_new_unlock_wins(T,check,all_nodes)
      implicit none
      class(tensor_new) :: T
@@ -1243,6 +1741,14 @@ contains
 #endif
   end subroutine tensor_new_unlock_wins
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: Lock the MPI windows on the local data for a tensor
+  !Input:
+  !       - T:         the tensor
+  !       - locktype:  takes the values 's' (MPI_LOCK_SHARED) and 'e'
+  !                    (MPI_LOCK_EXCLUSIVE)
+  !       - assert:    MPI assertion for MPI_WIN_LOCK
   subroutine tensor_new_lock_local_wins(T,locktype,assert)
      implicit none
      class(tensor_new) :: T
@@ -1252,6 +1758,12 @@ contains
      call BasicTensor_lock_local_wins_class(T%p,locktype,assert=assert)
 #endif
   end subroutine tensor_new_lock_local_wins
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: Unlock the MPI windows on the local data for a tensor
+  !Input:
+  !       - T:         the tensor
   subroutine tensor_new_unlock_local_wins(T)
      implicit none
      class(tensor_new) :: T
@@ -1260,7 +1772,14 @@ contains
 #endif
   end subroutine tensor_new_unlock_local_wins
 
-  ! get the position of a tile based on its column major ordered index
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: get the position of a tile based on its column major ordered index
+  !Input:
+  !       - T:         the tensor
+  !       - nr:        the global tile number in column major ordering
+  !Output:
+  !       - residence: node where the tile is stored
   function tensor_new_get_residence_of_tile(self,nr) result(residence)
      implicit none
      class(tensor_new)   :: self
@@ -1273,6 +1792,15 @@ contains
 #endif
   end function tensor_new_get_residence_of_tile
 #ifdef VAR_TENSOR_CLASS
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: get the position of a tile based on its column major ordered index
+  !Input:
+  !       - T:         the BasicTensor
+  !       - nr:        the global tile number in column major ordering
+  !Output:
+  !       - residence: node where the tile is stored
   function tensor_new_get_residence_of_tile_p(self,nr) result(residence)
      implicit none
      class(BasicTensor) :: self
@@ -1292,6 +1820,21 @@ contains
      end select
   end function tensor_new_get_residence_of_tile_p
 #endif
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: Accumulate a tile for a tensor. The tile data is given as a fortran
+  !        array and a remote update of the tensor is performed with this data
+  !Input:
+  !       - modidx:   the mode index of the tile
+  !       - fort:     the input data for the accumulation
+  !       - flush_it: flush the window after the call to accumulate
+  !       - req:      request handle for MPI_RACCUMULATE rater than
+  !                   MPI_ACCUMULATE
+  !       - tdim:     the (requested) tile dimensions required when this is 
+  !                   called with a DenseTensor
+  !Output:
+  !       - T:      the tensor
   subroutine tensor_new_acctile_modeidx_c(T,modidx,fort,flush_it,req,tdim)
      implicit none
      !> input array for which a tile should be accumulated
@@ -1314,6 +1857,20 @@ contains
      end select
 #endif
   end subroutine tensor_new_acctile_modeidx_c
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: Get a tile from a tensor. The tile data is given as a fortran
+  !        array and a remote update of the tensor is performed with this data
+  !Input:
+  !       - T:        the tensor
+  !       - modidx:   the mode index of the tile
+  !       - flush_it: flush the window after the call to get
+  !       - req:      request handle for MPI_RGET rater than MPI_GET
+  !       - tdim:     the (requested) tile dimensions required when this is 
+  !                   called with a DenseTensor
+  !Output:
+  !       - fort:     the output data from the get operaation
   subroutine tensor_new_gettile_modeidx_c(T,modidx,fort,flush_it,req,tdim)
      implicit none
      class(tensor_new),intent(in) ::T
@@ -1333,6 +1890,20 @@ contains
      end select
 #endif
   end subroutine tensor_new_gettile_modeidx_c
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: Accumulate a tile for a tensor. The tile data is given as a fortran
+  !        array and a remote update of the tensor is performed with this data
+  !Input:
+  !       - modidx:   the mode index of the tile
+  !       - fort:     the input data for the put operation
+  !       - flush_it: flush the window after the call to accumulate
+  !       - req:      request handle for MPI_RPUT rater than MPI_PUT
+  !       - tdim:     the (requested) tile dimensions required when this is 
+  !                   called with a DenseTensor
+  !Output:
+  !       - T:      the tensor
   subroutine tensor_new_puttile_modeidx_c(T,modidx,fort,flush_it,req,tdim)
      implicit none
      class(tensor_new),intent(in) :: T
@@ -1353,6 +1924,15 @@ contains
 #endif
   end subroutine tensor_new_puttile_modeidx_c
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: Lock an MPI window for a tensor tile
+  !Input:
+  !       - T:         the tensor
+  !       - ti_idx:    the global tile index
+  !       - locktype:  takes the values 's' (MPI_LOCK_SHARED) and 'e'
+  !                    (MPI_LOCK_EXCLUSIVE)
+  !       - assert:    MPI assertion for MPI_WIN_LOCK
   subroutine tensor_tile_lock_win(T,ti_idx,locktype,assert)
      implicit none
      class(tensor_new)     :: T
@@ -1363,6 +1943,13 @@ contains
      call BasicTensor_lock_win(T%p,ti_idx,locktype,assert=assert)
 #endif
   end subroutine tensor_tile_lock_win
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: Unlock an MPI window for a tensor tile
+  !Input:
+  !       - T:         the tensor
+  !       - ti_idx:    the global tile index
   subroutine tensor_tile_unlock_win(T,ti_idx)
      implicit none
      class(tensor_new) :: T
@@ -1373,6 +1960,20 @@ contains
   end subroutine tensor_tile_unlock_win
 #endif
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: Accumulate a tile for a tensor. The tile data is given as a fortran
+  !        array and a remote update of the tensor is performed with this data
+  !Input:
+  !       - cidx:     the combined (column major) index of the tile
+  !       - fort:     the input data for the accumulation
+  !       - flush_it: flush the window after the call to accumulate
+  !       - req:      request handle for MPI_RACCUMULATE rater than
+  !                   MPI_ACCUMULATE
+  !       - tdim:     the (requested) tile dimensions required when this is 
+  !                   called with a DenseTensor
+  !Output:
+  !       - T:      the tensor
   subroutine tensor_new_acctile_combidx_c(T,cidx,fort,flush_it,req,tdim)
      implicit none
      !> input array for which a tile should be accumulated
@@ -1409,6 +2010,20 @@ contains
      end select
 #endif
   end subroutine tensor_new_acctile_combidx_c
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: Get a tile from a tensor. The tile data is given as a fortran
+  !        array and a remote update of the tensor is performed with this data
+  !Input:
+  !       - T:        the tensor
+  !       - cidx:     the combined (column major) index of the tile
+  !       - flush_it: flush the window after the call to get
+  !       - req:      request handle for MPI_RGET rater than MPI_GET
+  !       - tdim:     the (requested) tile dimensions required when this is 
+  !                   called with a DenseTensor
+  !Output:
+  !       - fort:     the output data from the get operaation
   subroutine tensor_new_gettile_combidx_c(T,cidx,fort,flush_it,req,tdim)
      implicit none
      class(tensor_new),intent(in)  ::T
@@ -1443,6 +2058,20 @@ contains
      end select
 #endif
   end subroutine tensor_new_gettile_combidx_c
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: Accumulate a tile for a tensor. The tile data is given as a fortran
+  !        array and a remote update of the tensor is performed with this data
+  !Input:
+  !       - cidx:     the combined (column major) index of the tile
+  !       - fort:     the input data for the put operation
+  !       - flush_it: flush the window after the call to accumulate
+  !       - req:      request handle for MPI_RPUT rater than MPI_PUT
+  !       - tdim:     the (requested) tile dimensions required when this is 
+  !                   called with a DenseTensor
+  !Output:
+  !       - T:      the tensor
   subroutine tensor_new_puttile_combidx_c(T,cidx,fort,flush_it,req,tdim)
      implicit none
      class(tensor_new),intent(in) ::T

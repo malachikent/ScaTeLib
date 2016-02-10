@@ -34,9 +34,8 @@ module tensor_type_def_module
      type(c_ptr)                   :: e1c        =  c_null_ptr   ! cpointer for local chunk, maily as fail-check
      real(tensor_dp), pointer      :: elm1(:)    => null()       ! local chunk of memory
 
-     ! the following should just point to elm1
 #ifdef VAR_PTR_RESHAPE
-     real(tensor_dp), contiguous, pointer :: elm2(:,:)             => null()
+     real(tensor_dp), contiguous, pointer :: elm2(:,:)             => null() ! all point to elm 1
      real(tensor_dp), contiguous, pointer :: elm3(:,:,:)           => null()
      real(tensor_dp), contiguous, pointer :: elm4(:,:,:,:)         => null()
      real(tensor_dp), contiguous, pointer :: elm5(:,:,:,:,:)       => null()
@@ -72,6 +71,13 @@ module tensor_type_def_module
      logical(kind=tensor_standard_log) :: zeros=.false.                    !use zeros in tiles --> it is at the moment not recommended to use .true. here
      logical(kind=tensor_standard_log)         :: initialized   = .false.  !check variable if array is initialized
      logical :: bg_alloc                                                   ! logical for background allocation
+
+  end type tensor
+
+
+  !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+  ! the class functions are commented out for now because of stupid compilers
+  !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
      !contains
 
@@ -131,7 +137,6 @@ module tensor_type_def_module
      !procedure :: get_label               => tensor_get_label
 #endif
 !     procedure :: free => tensor_free_tf
-  end type tensor
 
 
 

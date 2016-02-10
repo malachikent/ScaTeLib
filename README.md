@@ -31,7 +31,7 @@ or all of them through ctest
 
 ## Documentation
 
-Currently no documentation available.
+The Documentation is included in the doc directory. Also a Makefile is included.
 
 ## Developers
 

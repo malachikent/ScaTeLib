@@ -1,8 +1,19 @@
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+! Author:   Patrick Ettenhuber (pettenhuber@gmail.com)
+! Date:     June, 2015
+! File:     This file contains all the routines for TiledTensor s
+! License : This file is subject to all the licensing conditions under which
+!           ScaTeLib is distributed
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
 module tensor_TiledTensor_type_module
-use tensor_pdm_basic_module
-use tensor_densetensor_type_module
-use tensor_counters_module
   use,intrinsic :: iso_c_binding, only:c_ptr,c_loc,c_null_ptr
+
+  use tensor_pdm_basic_module
+  use tensor_densetensor_type_module
+  use tensor_counters_module
 
   use get_idx_mod
   use tensor_error_handler
@@ -81,6 +92,14 @@ use tensor_counters_module
 
   contains
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: get an element from a TiledTensor
+  !Input :
+  !       - self: the TiledTensor
+  !       - idx:  the mode index of the element
+  !Output :
+  !       - elm:  the element
   function TiledTensor_get_element(self,idx) result(elm)
      implicit none
      class(TiledTensor)  :: self
@@ -115,531 +134,608 @@ use tensor_counters_module
      type is(TiledTensor)
         elm = self%ti(tile_comb)%t(post_comb)
 #ifdef VAR_MPI
-        type is(TiledDistributedTensor)
+     type is(TiledDistributedTensor)
 
-           call get_residence_of_tile_basic(&
-              &int(self%mpi%nnod,  kind=tensor_long_int),&
-              &int(self%mpi%offset,kind=tensor_long_int),&
-              &int(self%tsize,     kind=tensor_long_int),&
-              &int(tile_comb,      kind=tensor_long_int),&
-              & rank, pos, tidx, widx)
+        call get_residence_of_tile_basic(&
+           &int(self%mpi%nnod,  kind=tensor_long_int),&
+           &int(self%mpi%offset,kind=tensor_long_int),&
+           &int(self%tsize,     kind=tensor_long_int),&
+           &int(tile_comb,      kind=tensor_long_int),&
+           & rank, pos, tidx, widx)
 
-           if(.not.self%lock_set(widx))then
-              call tensor_mpi_win_lock(int(rank,kind=tensor_mpi_kind),self%Wi(widx),'e')
-           endif
+        if(.not.self%lock_set(widx))then
+           call tensor_mpi_win_lock(int(rank,kind=tensor_mpi_kind),self%Wi(widx),'e')
+        endif
 
-           call tensor_mpi_get(elm,tidx+post_comb-1,int(rank,kind=tensor_mpi_kind),self%Wi(widx))
+        call tensor_mpi_get(elm,tidx+post_comb-1,int(rank,kind=tensor_mpi_kind),self%Wi(widx))
 
-           if(.not.self%lock_set(widx))then
-              call tensor_mpi_win_unlock(int(rank,kind=tensor_mpi_kind),self%Wi(widx))
-           else
-              call tensor_mpi_win_flush(int(rank,kind=tensor_mpi_kind),self%Wi(widx))
-           endif
-
-#endif
-           class default
-           call tensor_status_quit("ERROR(TiledTensor_get_element): unkown TiledTensor or VAR_MPI not set",838)
-        end select
-
-     end function TiledTensor_get_element
-
-     subroutine TiledTensor_set_element(self,idx,elm)
-        implicit none
-        class(TiledTensor)  :: self
-        integer, intent(in) :: idx(self%mode)
-        real(tensor_dp), intent(in) :: elm
-        integer :: tile_comb, post_comb
-        integer :: tile_mode(self%mode)
-        integer :: post_mode(self%mode)
-        integer :: tile_dims(self%mode)
-        integer :: m
-        integer(kind=tensor_long_int) :: rank, pos, tidx, widx
-
-        !identify tile and position in tile and the tile dimensions
-        do m = 1, self%mode
-
-           if(idx(m) <= 0 .or. idx(m) > self%dims(m))then
-              call tensor_status_quit("ERROR(TiledTensor_set_element): set out of bounds",838)
-           endif
-
-           tile_mode(m) =    ( (idx(m)-1) / self%tdim(m) ) + 1
-           post_mode(m) = mod( (idx(m)-1) , self%tdim(m) ) + 1
-
-           if( tile_mode(m) * self%tdim(m) <= self%dims(m))then
-              tile_dims(m) = self%tdim(m)
-           else
-              tile_dims(m) = mod( self%dims(m), self%tdim(m))
-           endif
-
-        enddo
-
-        tile_comb = get_cidx(tile_mode,self%ntpm,self%mode)
-        post_comb = get_cidx(post_mode,tile_dims,self%mode)
-
-        select type(self)
-        type is(TiledTensor)
-           self%ti(tile_comb)%t(post_comb) = elm
-
-#ifdef VAR_MPI
-        type is(TiledDistributedTensor)
-
-           call get_residence_of_tile_basic(&
-                 &int(self%mpi%nnod,  kind=tensor_long_int),&
-                 &int(self%mpi%offset,kind=tensor_long_int),&
-                 &int(self%tsize,     kind=tensor_long_int),&
-                 &int(tile_comb,      kind=tensor_long_int),&
-                 & rank, pos, tidx, widx)
-
-           if(.not.self%lock_set(widx))then
-              call tensor_mpi_win_lock(int(rank,kind=tensor_mpi_kind),self%Wi(widx),'e')
-           endif
-
-           call tensor_mpi_put(elm,tidx+post_comb-1,int(rank,kind=tensor_mpi_kind),self%Wi(widx))
-
-           if(.not.self%lock_set(widx))then
-              call tensor_mpi_win_unlock(int(rank,kind=tensor_mpi_kind),self%Wi(widx))
-           else
-              call tensor_mpi_win_flush(int(rank,kind=tensor_mpi_kind),self%Wi(widx))
-           endif
-
-#endif
-        class default
-           call tensor_status_quit("ERROR(TiledTensor_set_element): unkown TiledTensor or VAR_MPI not set",838)
-        end select
-
-     end subroutine TiledTensor_set_element
-
-     ! DenseTensor specific routines
-     subroutine TiledTensor_init_all(self,dims,mode,tdim,bg,force_offset)
-        implicit none
-        class(TiledTensor) :: self
-        integer, intent(in) :: mode
-        integer, intent(in) :: dims(mode)
-        logical, optional, intent(in) :: bg
-        integer, optional, intent(in) :: tdim(mode)
-        integer, optional, intent(in) :: force_offset
-        integer(kind=tensor_long_int) :: n
-        integer(kind=tensor_mpi_kind) :: me,nnod
-
-
-        call tensor_alloc_mem(self%tdim,mode)
-        if(present(tdim))then
-           self%tdim = tdim
+        if(.not.self%lock_set(widx))then
+           call tensor_mpi_win_unlock(int(rank,kind=tensor_mpi_kind),self%Wi(widx))
         else
-           self%tdim = DEFAULT_TDIM
+           call tensor_mpi_win_flush(int(rank,kind=tensor_mpi_kind),self%Wi(widx))
         endif
 
-        if( any( self%tdim <= 0 ) )then
-           call tensor_status_quit("ERROR(TiledTensor_init_all): tdim contains an element <= 0",3454)
+#endif
+     class default
+        call tensor_status_quit("ERROR(TiledTensor_get_element): unkown TiledTensor or VAR_MPI not set",838)
+     end select
+
+  end function TiledTensor_get_element
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: set an element in a TiledTensor
+  !Input :
+  !       - idx:  the mode index of the element
+  !       - elm:  the element
+  !Output :
+  !       - self: the TiledTensor
+  subroutine TiledTensor_set_element(self,idx,elm)
+     implicit none
+     class(TiledTensor)  :: self
+     integer, intent(in) :: idx(self%mode)
+     real(tensor_dp), intent(in) :: elm
+     integer :: tile_comb, post_comb
+     integer :: tile_mode(self%mode)
+     integer :: post_mode(self%mode)
+     integer :: tile_dims(self%mode)
+     integer :: m
+     integer(kind=tensor_long_int) :: rank, pos, tidx, widx
+
+     !identify tile and position in tile and the tile dimensions
+     do m = 1, self%mode
+
+        if(idx(m) <= 0 .or. idx(m) > self%dims(m))then
+           call tensor_status_quit("ERROR(TiledTensor_set_element): set out of bounds",838)
         endif
 
-        allocate(self%tsize)
-        self%tsize = product(self%tdim)
+        tile_mode(m) =    ( (idx(m)-1) / self%tdim(m) ) + 1
+        post_mode(m) = mod( (idx(m)-1) , self%tdim(m) ) + 1
 
-        call tensor_alloc_mem(self%ntpm,mode)
-        self%ntpm = get_ntpm(dims,int(self%tdim),mode)
+        if( tile_mode(m) * self%tdim(m) <= self%dims(m))then
+           tile_dims(m) = self%tdim(m)
+        else
+           tile_dims(m) = mod( self%dims(m), self%tdim(m))
+        endif
 
-        allocate(self%ntiles)
-        self%ntiles = product(self%ntpm)
+     enddo
 
-        select type(self)
+     tile_comb = get_cidx(tile_mode,self%ntpm,self%mode)
+     post_comb = get_cidx(post_mode,tile_dims,self%mode)
 
-        type is (TiledTensor)
+     select type(self)
+     type is(TiledTensor)
+        self%ti(tile_comb)%t(post_comb) = elm
+
+#ifdef VAR_MPI
+     type is(TiledDistributedTensor)
+
+        call get_residence_of_tile_basic(&
+           &int(self%mpi%nnod,  kind=tensor_long_int),&
+           &int(self%mpi%offset,kind=tensor_long_int),&
+           &int(self%tsize,     kind=tensor_long_int),&
+           &int(tile_comb,      kind=tensor_long_int),&
+           & rank, pos, tidx, widx)
+
+        if(.not.self%lock_set(widx))then
+           call tensor_mpi_win_lock(int(rank,kind=tensor_mpi_kind),self%Wi(widx),'e')
+        endif
+
+        call tensor_mpi_put(elm,tidx+post_comb-1,int(rank,kind=tensor_mpi_kind),self%Wi(widx))
+
+        if(.not.self%lock_set(widx))then
+           call tensor_mpi_win_unlock(int(rank,kind=tensor_mpi_kind),self%Wi(widx))
+        else
+           call tensor_mpi_win_flush(int(rank,kind=tensor_mpi_kind),self%Wi(widx))
+        endif
+
+#endif
+     class default
+        call tensor_status_quit("ERROR(TiledTensor_set_element): unkown TiledTensor or VAR_MPI not set",838)
+     end select
+
+  end subroutine TiledTensor_set_element
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: initialize a TiledTensor 
+  !Input :
+  !       - dims:         the dimensions
+  !       - mode:         the tensor mode (number of dimensions)
+  !       - tdim:         enforce a specific tiling pattern (requiested tile dimensions)
+  !       - bg:           allocation on the background buffer
+  !       - force_offset: specify the node which holds the first tile
+  !Output :
+  !       - self:         the TiledTensor
+  subroutine TiledTensor_init_all(self,dims,mode,tdim,bg,force_offset)
+     implicit none
+     class(TiledTensor) :: self
+     integer, intent(in) :: mode
+     integer, intent(in) :: dims(mode)
+     logical, optional, intent(in) :: bg
+     integer, optional, intent(in) :: tdim(mode)
+     integer, optional, intent(in) :: force_offset
+     integer(kind=tensor_long_int) :: n
+     integer(kind=tensor_mpi_kind) :: me,nnod
+
+
+     call tensor_alloc_mem(self%tdim,mode)
+     if(present(tdim))then
+        self%tdim = tdim
+     else
+        self%tdim = DEFAULT_TDIM
+     endif
+
+     if( any( self%tdim <= 0 ) )then
+        call tensor_status_quit("ERROR(TiledTensor_init_all): tdim contains an element <= 0",3454)
+     endif
+
+     allocate(self%tsize)
+     self%tsize = product(self%tdim)
+
+     call tensor_alloc_mem(self%ntpm,mode)
+     self%ntpm = get_ntpm(dims,int(self%tdim),mode)
+
+     allocate(self%ntiles)
+     self%ntiles = product(self%ntpm)
+
+     select type(self)
+
+     type is (TiledTensor)
+        n = self%tsize*self%ntiles
+
+#ifdef VAR_MPI
+     type is (TiledReplicatedTensor)
            n = self%tsize*self%ntiles
 
-#ifdef VAR_MPI
-        type is (TiledReplicatedTensor)
-           n = self%tsize*self%ntiles
+     type is (TiledDistributedTensor)
+        call tensor_get_rank(me)
+        call tensor_get_size(nnod)
 
-        type is (TiledDistributedTensor)
-           call tensor_get_rank(me)
-           call tensor_get_size(nnod)
+        if(present(force_offset))then
+           self%mpi%offset  = force_offset
+        else
+           self%mpi%offset  = p_arr%new_offset
+           p_arr%new_offset = mod(p_arr%new_offset+self%ntiles,nnod)
+        endif
 
-           if(present(force_offset))then
-              self%mpi%offset  = force_offset
-           else
-              self%mpi%offset  = p_arr%new_offset
-              p_arr%new_offset = mod(p_arr%new_offset+self%ntiles,nnod)
-           endif
+        allocate(self%nlti)
+        self%nlti = self%ntiles/nnod
 
-           allocate(self%nlti)
-           self%nlti = self%ntiles/nnod
+        if(mod(self%ntiles,nnod)>mod(me+nnod-self%mpi%offset,nnod))then
+           self%nlti=self%nlti+1
+        endif
 
-           if(mod(self%ntiles,nnod)>mod(me+nnod-self%mpi%offset,nnod))then
-              self%nlti=self%nlti+1
-           endif
-
-           n = self%tsize*self%nlti
+        n = self%tsize*self%nlti
 #endif
-        class default
-           call tensor_status_quit("ERROR(TiledTensor_init_all): unknown tiled tensor type",3334)
-        end select
+     class default
+        call tensor_status_quit("ERROR(TiledTensor_init_all): unknown tiled tensor type",3334)
+     end select
 
-        call SweetTensor_init_all(self,dims,mode,n,bg=bg)
+     call SweetTensor_init_all(self,dims,mode,n,bg=bg)
 
 #ifdef VAR_MPI
-        select type(self)
-        type is (TiledReplicatedTensor)
-           call self%mpi%open_win(self%p,n)
-        type is (TiledDistributedTensor)
-           call self%mpi%open_win(self%p,n)
-           allocate(self%nWins)
-           if( alloc_in_dummy )then
-              self%nWins = 1
-           else
-              self%nWins = self%ntiles
-           endif
-           call tensor_alloc_mem(self%Wi,self%nWins)
-           call tensor_alloc_mem(self%lock_set,self%nWins)
-           ! initially all point to the same window, which is the full block. 
-           ! if .not. alloc_in_dummy these values are overwritten in allcate tiles
-           self%Wi       = self%mpi%w
-           self%lock_set = .false.
-        end select
+     select type(self)
+     type is (TiledReplicatedTensor)
+        call self%mpi%open_win(self%p,n)
+     type is (TiledDistributedTensor)
+        call self%mpi%open_win(self%p,n)
+        allocate(self%nWins)
+        if( alloc_in_dummy )then
+           self%nWins = 1
+        else
+           self%nWins = self%ntiles
+        endif
+        call tensor_alloc_mem(self%Wi,self%nWins)
+        call tensor_alloc_mem(self%lock_set,self%nWins)
+        ! initially all point to the same window, which is the full block. 
+        ! if .not. alloc_in_dummy these values are overwritten in allcate tiles
+        self%Wi       = self%mpi%w
+        self%lock_set = .false.
+     end select
 #endif
 
-        call TiledTensor_init_tiles(self)
-        
-     end subroutine TiledTensor_init_all
+    
+     call TiledTensor_init_tiles(self)
 
-     subroutine TiledTensor_free_all(self)
-        implicit none
-        class(TiledTensor) :: self
+  end subroutine TiledTensor_init_all
 
-        call TiledTensor_free_tiles(self)
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: free a TiledTensor 
+  !Output :
+  !       - self: the TiledTensor
+  subroutine TiledTensor_free_all(self)
+     implicit none
+     class(TiledTensor) :: self
+
+     call TiledTensor_free_tiles(self)
 
 #ifdef VAR_MPI
-        select type(self)
-        type is (TiledReplicatedTensor)
-           call self%mpi%close_win()
-        type is (TiledDistributedTensor)
-           call self%mpi%close_win()
-           deallocate(self%nlti)
-           deallocate(self%nWins)
-           self%nlti  => null()
-           self%nWins => null()
-           call tensor_free_mem(self%Wi,self%nWins)
-           call tensor_free_mem(self%lock_set,self%nWins)
-        end select
+     select type(self)
+     type is (TiledReplicatedTensor)
+        call self%mpi%close_win()
+     type is (TiledDistributedTensor)
+        call self%mpi%close_win()
+        deallocate(self%nlti)
+        deallocate(self%nWins)
+        self%nlti  => null()
+        self%nWins => null()
+        call tensor_free_mem(self%Wi,self%nWins)
+        call tensor_free_mem(self%lock_set,self%nWins)
+     end select
 #endif
 
-        call tensor_free_mem(self%tdim)
-        call tensor_free_mem(self%ntpm)
+     call tensor_free_mem(self%tdim)
+     call tensor_free_mem(self%ntpm)
 
-        deallocate( self%tsize  )
-        deallocate( self%ntiles )
-        self%tsize  => null()
-        self%ntiles => null()
+     deallocate( self%tsize  )
+     deallocate( self%ntiles )
+     self%tsize  => null()
+     self%ntiles => null()
 
-        call SweetTensor_free_all(self)
+     call SweetTensor_free_all(self)
 
-     end subroutine TiledTensor_free_all
+  end subroutine TiledTensor_free_all
 
-     subroutine TiledTensor_init_tiles(self)
-        implicit none
-        class(TiledTensor) :: self
-        integer(kind=tensor_mpi_kind) :: nnod, me
-        logical :: master
-        integer(kind=tensor_long_int) :: i, res, pos, from, tooo, widx
-        integer :: nlti, os, tidx, loc_idx, counter
-        integer :: dims(self%mode), tdim(self%mode), mode
-        logical :: doit
-        integer, pointer :: idx(:)
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: initialize the tiles of a TiledTensor 
+  !Output :
+  !       - self: the TiledTensor
+  subroutine TiledTensor_init_tiles(self)
+     implicit none
+     class(TiledTensor) :: self
+     integer(kind=tensor_mpi_kind) :: nnod, me
+     logical :: master
+     integer(kind=tensor_long_int) :: i, res, pos, from, tooo, widx
+     integer :: nlti, os, tidx, loc_idx, counter
+     integer :: dims(self%mode), tdim(self%mode), mode
+     logical :: doit
+     integer, pointer :: idx(:)
 
-        mode = self%mode
-        dims = self%dims
-        tdim = self%tdim
-        
-        call tensor_get_size( nnod       )
-        call tensor_get_rank( me, master )
+     mode = self%mode
+     dims = self%dims
+     tdim = self%tdim
+     
+     call tensor_get_size( nnod       )
+     call tensor_get_rank( me, master )
 
-        call tensor_alloc_mem(idx,self%mode)
+     call tensor_alloc_mem(idx,self%mode)
 
-        select type(self)
+     select type(self)
+#ifdef VAR_MPI
+     type is(TiledDistributedTensor)
+        nlti = self%nlti
+        os   = self%mpi%offset
+#endif
+    class default
+       nlti = self%ntiles
+       os   = 0
+    end select
+
+    call tensor_alloc_mem(self%ti,nlti)
+
+    counter = 1 
+
+    ! Initialize all tiles of the local tensor strcuture
+    do i=1,self%ntiles
+
+       tidx = i
+
+       !Check if the current tile resides on the current node
+       call get_residence_of_tile_basic(int(nnod,kind=tensor_long_int),int(os,kind=tensor_long_int),&
+             &int(self%tsize,kind=tensor_long_int),i,res,pos,from,widx)
+
+       select type(self)
 #ifdef VAR_MPI
         type is(TiledDistributedTensor)
-           nlti = self%nlti
-           os   = self%mpi%offset
+           doit    = (res==me)
+           loc_idx = ((i-1)/nnod) + 1
 #endif
         class default
-           nlti = self%ntiles
-           os   = 0
+           doit    = .true.
+           loc_idx = i 
         end select
 
-        call tensor_alloc_mem(self%ti,nlti)
 
-        counter = 1 
+        if(doit)then
+           !only do these things if tile belongs to node; save global tile number
+           self%ti(loc_idx)%gt = i
 
-        ! Initialize all tiles of the local tensor strcuture
-        do i=1,self%ntiles
+           call tensor_alloc_mem(self%ti(loc_idx)%d,self%mode)
 
-           tidx = i
+           !get the actual tile size of current tile, here the index is per mode
+           self%ti(loc_idx)%d = get_Tsize_m(tidx, dims, tdim, mode)
+           self%ti(loc_idx)%e = product(self%ti(loc_idx)%d)
+           tooo               = from + self%ti(loc_idx)%e - 1
 
-           !Check if the current tile resides on the current node
-           call get_residence_of_tile_basic(int(nnod,kind=tensor_long_int),int(os,kind=tensor_long_int),&
-                 &int(self%tsize,kind=tensor_long_int),i,res,pos,from,widx)
+           self%ti(loc_idx)%t => self%p(from:tooo)
 
-           select type(self)
-#ifdef VAR_MPI
-           type is(TiledDistributedTensor)
-              doit    = (res==me)
-              loc_idx = ((i-1)/nnod) + 1
-#endif
-           class default
-              doit    = .true.
-              loc_idx = i 
-           end select
+           counter            = counter +1
 
-
-           if(doit)then
-              !only do these things if tile belongs to node; save global tile number
-              self%ti(loc_idx)%gt = i
-
-              call tensor_alloc_mem(self%ti(loc_idx)%d,self%mode)
-
-              !get the actual tile size of current tile, here the index is per mode
-              self%ti(loc_idx)%d = get_Tsize_m(tidx, dims, tdim, mode)
-              self%ti(loc_idx)%e = product(self%ti(loc_idx)%d)
-              tooo               = from + self%ti(loc_idx)%e - 1
-
-              self%ti(loc_idx)%t => self%p(from:tooo)
-
-              counter            = counter +1
-
-              !if( tensor_debug_mode )then
-              !   self%ti(loc_idx)%t=0.0E0_tensor_dp
-              !endif
+           !if( tensor_debug_mode )then
+           !   self%ti(loc_idx)%t=0.0E0_tensor_dp
+           !endif
 
 #ifdef VAR_MPI
-              if(.not. alloc_in_dummy )then
-                 select type(self)
-                 type is(TiledDistributedTensor)
-                    call tensor_mpi_win_create(self%ti(loc_idx)%t,self%wi(i),self%ti(loc_idx)%e,tensor_work_comm) 
-                 end select
-              endif
-           else
-              if( .not. alloc_in_dummy  )then
-                 select type(self)
-                 type is(TiledDistributedTensor)
-                    call tensor_mpi_win_create(self%p,self%wi(i),0,tensor_work_comm)
-                 end select
-              endif
-#endif
-           endif
-
-#ifdef VAR_MPI
-           ! fence the window in preparation for comm
-           if( .not. alloc_in_dummy )then
+           if(.not. alloc_in_dummy )then
               select type(self)
               type is(TiledDistributedTensor)
-                 call tensor_mpi_win_fence(self%wi(i),.true.)
+                 call tensor_mpi_win_create(self%ti(loc_idx)%t,self%wi(i),self%ti(loc_idx)%e,tensor_work_comm) 
+              end select
+           endif
+        else
+           if( .not. alloc_in_dummy  )then
+              select type(self)
+              type is(TiledDistributedTensor)
+                 call tensor_mpi_win_create(self%p,self%wi(i),0,tensor_work_comm)
               end select
            endif
 #endif
-
-        enddo
-
-        call tensor_free_mem( idx )
-
-        if( counter-1 /= nlti )then
-           print*," counted wrong of node",me,nnod,counter-1,nlti,self%ntiles,os
-           call tensor_status_quit("something went wrong with the numbering of tiles on the nodes",lspdm_errout)
-        endif
-
-     end subroutine TiledTensor_init_tiles
-
-     subroutine TiledTensor_free_tiles(self)
-        implicit none
-        class(TiledTensor) :: self
-        integer :: i,nlti
-
-        select type(self)
-#ifdef VAR_MPI
-        type is(TiledDistributedTensor)
-           nlti = self%nlti
-#endif
-        class default
-           nlti = self%ntiles
-        end select
-
+           endif
 
 #ifdef VAR_MPI
-        if(.not. alloc_in_dummy )then
+        ! fence the window in preparation for comm
+        if( .not. alloc_in_dummy )then
            select type(self)
            type is(TiledDistributedTensor)
-              do i=1,nlti
-                 call tensor_mpi_win_fence(self%wi(i),.false.)
-                 call tensor_mpi_win_free(self%wi(i)) 
-              enddo
+              call tensor_mpi_win_fence(self%wi(i),.true.)
            end select
         endif
 #endif
 
+     enddo
+
+     call tensor_free_mem( idx )
+
+     if( counter-1 /= nlti )then
+        print*," counted wrong of node",me,nnod,counter-1,nlti,self%ntiles,os
+        call tensor_status_quit("something went wrong with the numbering of tiles on the nodes",lspdm_errout)
+     endif
+
+  end subroutine TiledTensor_init_tiles
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: free the tiles of a TiledTensor 
+  !Output :
+  !       - self: the TiledTensor
+  subroutine TiledTensor_free_tiles(self)
+    implicit none
+    class(TiledTensor) :: self
+    integer :: i,nlti
+
+    select type(self)
+#ifdef VAR_MPI
+    type is(TiledDistributedTensor)
+        nlti = self%nlti
+#endif
+    class default
+       nlti = self%ntiles
+    end select
+
+
+#ifdef VAR_MPI
+    if(.not. alloc_in_dummy )then
+       select type(self)
+       type is(TiledDistributedTensor)
+          do i=1,nlti
+             call tensor_mpi_win_fence(self%wi(i),.false.)
+             call tensor_mpi_win_free(self%wi(i)) 
+          enddo
+       end select
+    endif
+#endif
+
         ! Initialize all tiles of the local tensor strcuture
-        do i=1,nlti
+    do i=1,nlti
 
-           call tensor_free_mem(self%ti(i)%d)
-           self%ti(i)%e = 0
-           self%ti(i)%t => null()
+       call tensor_free_mem(self%ti(i)%d)
+       self%ti(i)%e = 0
+       self%ti(i)%t => null()
 
-        enddo
+    enddo
 
-        call tensor_free_mem(self%ti)
+    call tensor_free_mem(self%ti)
 
-     end subroutine TiledTensor_free_tiles
+  end subroutine TiledTensor_free_tiles
 
 
 #ifdef VAR_MPI
-     subroutine TiledDistributedTensor_init_all(self,dims,mode,access_type,address,tdim,bg,fo)
-        implicit none
-        integer, intent(in) :: mode
-        integer, intent(in) :: dims(mode)
-        integer, intent(in) :: address
-        integer, intent(in) :: access_type
-        logical, optional, intent(in) :: bg
-        integer, optional, intent(in) :: tdim(mode)
-        integer, optional, intent(in) :: fo
-        class(TiledDistributedTensor) :: self
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: initialize a TiledDistributedTensor 
+  !Input :
+  !       - dims:        the dimensions
+  !       - mode:        the tensor mode (number of dimensions)
+  !       - access_type: AT_MASTER_ACCESS or AT_ALL_ACCESS (see doc)
+  !       - address:     address in the persistent array
+  !       - tdim:        enforce a specific tiling pattern (requiested tile dimensions)
+  !       - bg:          allocation on the background buffer
+  !       - fo:          specify the node which holds the first tile
+  !Output :
+  !       - self:        the TiledTensor
+  subroutine TiledDistributedTensor_init_all(self,dims,mode,access_type,address,tdim,bg,fo)
+     implicit none
+     integer, intent(in) :: mode
+     integer, intent(in) :: dims(mode)
+     integer, intent(in) :: address
+     integer, intent(in) :: access_type
+     logical, optional, intent(in) :: bg
+     integer, optional, intent(in) :: tdim(mode)
+     integer, optional, intent(in) :: fo
+     class(TiledDistributedTensor) :: self
 
-        allocate(self%mpi)
-        call self%mpi%init_basic(access_type,address)
+     allocate(self%mpi)
+     call self%mpi%init_basic(access_type,address)
 
-        call TiledTensor_init_all(self,dims,mode,tdim=tdim,bg=bg,force_offset=fo)
+     call TiledTensor_init_all(self,dims,mode,tdim=tdim,bg=bg,force_offset=fo)
 
-     end subroutine TiledDistributedTensor_init_all
-     subroutine TiledReplicatedTensor_init_all(self,dims,mode,access_type,address,tdim,bg)
-        implicit none
-        integer, intent(in) :: mode
-        integer, intent(in) :: dims(mode)
-        integer, intent(in) :: address
-        integer, intent(in) :: access_type
-        logical, optional, intent(in) :: bg
-        integer, optional, intent(in) :: tdim(mode)
-        class(TiledReplicatedTensor) :: self
+  end subroutine TiledDistributedTensor_init_all
 
-        allocate(self%mpi)
-        call self%mpi%init_basic(access_type,address)
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: initialize a TiledReplicatedTensor 
+  !Input :
+  !       - dims:        the dimensions
+  !       - mode:        the tensor mode (number of dimensions)
+  !       - access_type: AT_MASTER_ACCESS or AT_ALL_ACCESS (see doc)
+  !       - address:     address in the persistent array
+  !       - tdim:        enforce a specific tiling pattern (requiested tile dimensions)
+  !       - bg:          allocation on the background buffer
+  !       - fo:          specify the node which holds the first tile
+  !Output :
+  !       - self:        the TiledTensor
+  subroutine TiledReplicatedTensor_init_all(self,dims,mode,access_type,address,tdim,bg)
+     implicit none
+     integer, intent(in) :: mode
+     integer, intent(in) :: dims(mode)
+     integer, intent(in) :: address
+     integer, intent(in) :: access_type
+     logical, optional, intent(in) :: bg
+     integer, optional, intent(in) :: tdim(mode)
+     class(TiledReplicatedTensor) :: self
 
-        call TiledTensor_init_all(self,dims,mode,tdim=tdim,bg=bg)
+     allocate(self%mpi)
+     call self%mpi%init_basic(access_type,address)
 
-     end subroutine TiledReplicatedTensor_init_all
+     call TiledTensor_init_all(self,dims,mode,tdim=tdim,bg=bg)
 
-     subroutine TiledReplicatedTensor_free_all(self)
-        implicit none
-        class(TiledReplicatedTensor) :: self
+  end subroutine TiledReplicatedTensor_init_all
 
-        call TiledTensor_free_all(self)
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: free a TiledReplicatedTensor 
+  !Output :
+  !       - self: the TiledReplicatedTensor
+  subroutine TiledReplicatedTensor_free_all(self)
+     implicit none
+     class(TiledReplicatedTensor) :: self
 
-        call self%mpi%free()
+     call TiledTensor_free_all(self)
 
-        deallocate(self%mpi)
-        self%mpi=> null()
+     call self%mpi%free()
 
-     end subroutine TiledReplicatedTensor_free_all
+     deallocate(self%mpi)
+     self%mpi=> null()
 
-     subroutine TiledDistributedTensor_free_all(self)
-        implicit none
-        class(TiledDistributedTensor) :: self
+  end subroutine TiledReplicatedTensor_free_all
 
-        call TiledTensor_free_all(self)
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: free a TiledDistributedTensor 
+  !Output :
+  !       - self: the TiledDistributedTensor
+  subroutine TiledDistributedTensor_free_all(self)
+     implicit none
+     class(TiledDistributedTensor) :: self
 
-        call self%mpi%free()
+     call TiledTensor_free_all(self)
 
-        deallocate(self%mpi)
-        self%mpi=> null()
+     call self%mpi%free()
+
+     deallocate(self%mpi)
+     self%mpi=> null()
 
 
-     end subroutine TiledDistributedTensor_free_all
+  end subroutine TiledDistributedTensor_free_all
 #endif
 
-     subroutine TiledTensor_print_local_tiles(self)
-        implicit none
-        class(TiledTensor) :: self
-        integer :: i,nlti
-        integer(kind=tensor_mpi_kind) :: me
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: Print the local tiles of an TiledTensor 
+  !Input :
+  !       - self: the TiledDistributedTensor
+  subroutine TiledTensor_print_local_tiles(self)
+     implicit none
+     class(TiledTensor) :: self
+     integer :: i,nlti
+     integer(kind=tensor_mpi_kind) :: me
 
-        call tensor_get_rank( me )
+     call tensor_get_rank( me )
 
-        select type(self)
+     select type(self)
 #ifdef VAR_MPI
-        type is(TiledDistributedTensor)
-           nlti = self%nlti
+     type is(TiledDistributedTensor)
+        nlti = self%nlti
 #endif
-        class default
-           nlti = self%ntiles
-        end select
+     class default
+        nlti = self%ntiles
+     end select
 
 
-        do i=1,nlti
+     do i=1,nlti
 
-           print *,"tile #:",self%ti(i)%gt," local tile #:",i," on rank: ",me," with dims: ",self%ti(i)%d," is ",self%ti(i)%t
+        print *,"tile #:",self%ti(i)%gt," local tile #:",i," on rank: ",me," with dims: ",self%ti(i)%d," is ",self%ti(i)%t
 
-        enddo
-
-
-     end subroutine TiledTensor_print_local_tiles
-
-     !subroutine TiledTensor_set_data(self,dat,order)
-     !   implicit none
-     !   class(TiledTensor)            :: self
-     !   real(tensor_dp), intent(in),  :: dat(self%nelms)
-     !   integer, intent(in), optional :: order(self%mode)
-     !   integer :: tile_comb, post_comb
-     !   integer(kind=tensor_long_int) :: rank, pos, tidx, widx
-     !   integer :: fullfortdims(self%mode)
-     !   integer :: i,o(T%mode), fullfortdims(T%mode), gt, td(T%mode), mo
-     !   real(tensor_dp), pointer :: tt(:)
-
-     !   if(present(order))then
-     !      o = order
-     !   else
-     !      do  i=1,T%mode
-     !         o(i)=i
-     !      enddo
-     !   endif
-
-     !   do  i=1,T%mode
-
-     !      fullfortdims(o(i)) = T%dims(i)
-
-     !   enddo
+     enddo
 
 
-     !   select type(self)
-     !   type is(TiledTensor)
+  end subroutine TiledTensor_print_local_tiles
 
-     !      do i=1,self%ntiles
+  ! to be implemented
+  !subroutine TiledTensor_set_data(self,dat,order)
+  !   implicit none
+  !   class(TiledTensor)            :: self
+  !   real(tensor_dp), intent(in),  :: dat(self%nelms)
+  !   integer, intent(in), optional :: order(self%mode)
+  !   integer :: tile_comb, post_comb
+  !   integer(kind=tensor_long_int) :: rank, pos, tidx, widx
+  !   integer :: fullfortdims(self%mode)
+  !   integer :: i,o(T%mode), fullfortdims(T%mode), gt, td(T%mode), mo
+  !   real(tensor_dp), pointer :: tt(:)
 
-     !          tt => T%ti(i)%t
-     !          gt = int(T%ti(i)%gt)
-     !          td = int(T%tdim)
-     !          mo = int(T%mode)
-     !          call tile_from_fort(1.0E0_tensor_dp,fortA,fullfortdims,mo,0.0E0_tensor_dp,tt,gt,td,o)
-     !      enddo
+  !   if(present(order))then
+  !      o = order
+  !   else
+  !      do  i=1,T%mode
+  !         o(i)=i
+  !      enddo
+  !   endif
+
+  !   do  i=1,T%mode
+
+  !      fullfortdims(o(i)) = T%dims(i)
+
+  !   enddo
+
+
+  !   select type(self)
+  !   type is(TiledTensor)
+
+  !      do i=1,self%ntiles
+
+  !          tt => T%ti(i)%t
+  !          gt = int(T%ti(i)%gt)
+  !          td = int(T%tdim)
+  !          mo = int(T%mode)
+  !          call tile_from_fort(1.0E0_tensor_dp,fortA,fullfortdims,mo,0.0E0_tensor_dp,tt,gt,td,o)
+  !      enddo
 
 #ifdef VAR_MPI
-     !   type is(TiledDistributedTensor)
+  !   type is(TiledDistributedTensor)
 
-     !      if( self%mpi%access_type == AT_ALL_ACCESS )then
+  !      if( self%mpi%access_type == AT_ALL_ACCESS )then
 
-     !         do i=1,self%nlti
+  !         do i=1,self%nlti
 
-     !            tt => T%ti(i)%t
-     !            gt = int(T%ti(i)%gt)
-     !            td = int(T%tdim)
-     !            mo = int(T%mode)
-     !            call tile_from_fort(1.0E0_tensor_dp,fortA,fullfortdims,mo,0.0E0_tensor_dp,tt,gt,td,o)
-     !         enddo
+  !            tt => T%ti(i)%t
+  !            gt = int(T%ti(i)%gt)
+  !            td = int(T%tdim)
+  !            mo = int(T%mode)
+  !            call tile_from_fort(1.0E0_tensor_dp,fortA,fullfortdims,mo,0.0E0_tensor_dp,tt,gt,td,o)
+  !         enddo
 
-     !      else
+  !      else
 
-     !         call tensor_scatter(1.0E0_tensor_dp,dat,0.0E0_tensor_dp,self,self%nelms,oo=o)
-     !      endif
+  !         call tensor_scatter(1.0E0_tensor_dp,dat,0.0E0_tensor_dp,self,self%nelms,oo=o)
+  !      endif
 #endif
-     !   class default
-     !      call tensor_status_quit("ERROR(TiledTensor_set_data): unkown TiledTensor or VAR_MPI not set",838)
-     !   end select
+  !   class default
+  !      call tensor_status_quit("ERROR(TiledTensor_set_data): unkown TiledTensor or VAR_MPI not set",838)
+  !   end select
 
-     !end subroutine TiledTensor_set_data
+  !end subroutine TiledTensor_set_data
 
 end module tensor_TiledTensor_type_module

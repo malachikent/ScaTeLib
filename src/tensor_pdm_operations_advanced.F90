@@ -2274,7 +2274,7 @@ module tensor_pdm_operations_advanced_module
         call tensor_scale_td(arr,pre2)
      endif
 
-#ifdef VAR_LSDEBUG
+#ifdef VAR_DEBUG
      if((present(wrk).and..not.present(iwrk)).or.(.not.present(wrk).and.present(iwrk)))then
         call tensor_status_quit("ERROR(tensor_scatter):both or neither wrk and iwrk have to &
            &be given",-1)
@@ -2292,7 +2292,7 @@ module tensor_pdm_operations_advanced_module
      endif
 
      if(internal_alloc)then
-#ifdef VAR_LSDEBUG
+#ifdef VAR_DEBUG
         print *,'WARNING(tensor_scatter):Allocating internally'
 #endif
         tmps = arr%tsize
@@ -2307,7 +2307,7 @@ module tensor_pdm_operations_advanced_module
         endif
      endif
 
-#ifdef VAR_LSDEBUG
+#ifdef VAR_DEBUG
      if(nelms/=arr%nelms)call tensor_status_quit("ERROR(tensor_scatter):array&
         &dimensions are not the same",lspdm_stdout)
 #endif
@@ -2459,7 +2459,7 @@ module tensor_pdm_operations_advanced_module
         if(o(i)/=i)so = .false.
      enddo
 
-#ifdef VAR_LSDEBUG
+#ifdef VAR_DEBUG
      if((present(wrk).and..not.present(iwrk)).or.(.not.present(wrk).and.present(iwrk)))then
         call tensor_status_quit('ERROR(tensor_gather):both or neither wrk and iwrk have to &
            &be given',-1)
@@ -2487,7 +2487,7 @@ module tensor_pdm_operations_advanced_module
         endif
      endif
 
-#ifdef VAR_LSDEBUG
+#ifdef VAR_DEBUG
      if(nelms/=arr%nelms)call tensor_status_quit('ERROR(tensor_gather):array&
         &dimensions are not the same',lspdm_stdout)
 #endif
@@ -2532,7 +2532,7 @@ module tensor_pdm_operations_advanced_module
      else
 
         if(internal_alloc)then
-#ifdef VAR_LSDEBUG
+#ifdef VAR_DEBUG
            print *,'WARNING(tensor_gather):Allocating internally'
 #endif
            tmps = arr%tsize
@@ -2686,7 +2686,7 @@ module tensor_pdm_operations_advanced_module
      fort(1:nelms) = 0.0E0_tensor_dp
 !#endif
 
-#ifdef VAR_LSDEBUG
+#ifdef VAR_DEBUG
      if((present(wrk).and..not.present(iwrk)).or.(.not.present(wrk).and.present(iwrk)))then
         call tensor_status_quit('ERROR(tensor_gather):both or neither wrk and iwrk have to &
            &be given',-1)
@@ -2699,14 +2699,14 @@ module tensor_pdm_operations_advanced_module
      if(present(wrk).and.present(iwrk))then
         if(iwrk>arr%tsize)then
            internal_alloc=.false.
-#ifdef VAR_LSDEBUG
+#ifdef VAR_DEBUG
         else
            print *,'WARNING(tensor_gather):allocating internally, given buffer not large enough'
 #endif
         endif
      endif
 
-#ifdef VAR_LSDEBUG
+#ifdef VAR_DEBUG
      if(nelms/=arr%nelms)call tensor_status_quit('ERROR(tensor_gather):array&
         &dimensions are not the same',lspdm_stdout)
 #endif
@@ -2721,7 +2721,7 @@ module tensor_pdm_operations_advanced_module
 
 
      if(internal_alloc)then
-#ifdef VAR_LSDEBUG
+#ifdef VAR_DEBUG
         print *,'WARNING(tensor_gather):Allocating internally'
 #endif
         tmps = arr%tsize
@@ -4013,7 +4013,7 @@ module tensor_pdm_operations_advanced_module
 
      do i=1,mode; o(i)=i; enddo
 
-#ifdef VAR_LSDEBUG
+#ifdef VAR_DEBUG
      if((present(wrk).and..not.present(iwrk)).or.(.not.present(wrk).and.present(iwrk)))then
         call tensor_status_quit('ERROR(tensor_fetch_cols):both or neither wrk and iwrk have to &
            &be given',-1)
@@ -4080,7 +4080,7 @@ module tensor_pdm_operations_advanced_module
         endif
      endif
 
-#ifdef VAR_LSDEBUG
+#ifdef VAR_DEBUG
      if(nelms/=arr%nelms)call tensor_status_quit('ERROR(tensor_fetch_cols):array&
         &dimensions are not the same',lspdm_stdout)
 #endif
@@ -4089,7 +4089,7 @@ module tensor_pdm_operations_advanced_module
      if( lock_was_not_set .or. .not. alloc_in_dummy )call tensor_lock_wins(arr,'s', all_nodes = alloc_in_dummy,check =.true. )
 
      if(internal_alloc)then
-#ifdef VAR_LSDEBUG
+#ifdef VAR_DEBUG
         print *,'WARNING(tensor_fetch_cols):Allocating internally'
 #endif
         tmps = arr%tsize
