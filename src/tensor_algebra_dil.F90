@@ -1551,10 +1551,11 @@
 #ifdef USE_MIC
 !DIR$ ATTRIBUTES OFFLOAD:mic:: divide_segment_i8
 #endif
-        subroutine divide_segment_i8(seg_range,subseg_num,subseg_sizes,ierr) !SERIAL
+
 !A segment of range <seg_range> will be divided into <subseg_num> subsegments maximally uniformly.
 !The length of each subsegment will be returned in the array <subseg_sizes(1:subseg_num)>.
 !Any two subsegments will not differ in length by more than 1, longer subsegments preceding the shorter ones.
+        subroutine divide_segment_i8(seg_range,subseg_num,subseg_sizes,ierr) !SERIAL
         implicit none
         integer(INTL), intent(in):: seg_range,subseg_num
         integer(INTL), intent(out):: subseg_sizes(1:subseg_num)
@@ -1571,7 +1572,6 @@
         return
         end subroutine divide_segment_i8
 !-------------------------------------------------
-        subroutine merge_sort_key_int4(ni,key,trn) !SERIAL
 !This subroutine sorts an array of NI items in a non-descending order according to their keys.
 !The algorithm is due to Johann von Neumann, implemented by Dmitry I. Lyakh.
 !INPUT:
@@ -1580,6 +1580,7 @@
 ! - trn(0:ni) - initial permutation of ni items (a sequence of old numbers), trn(0) is the initial sign;
 !OUTPUT:
 ! - trn(0:ni) - sorted permutation (new sequence of old numbers) of ni items (according to their keys), the sign is in trn(0).
+        subroutine merge_sort_key_int4(ni,key,trn) !SERIAL
         implicit none
         integer(INTD), intent(in):: ni,key(1:ni)
         integer(INTD), intent(inout):: trn(0:ni)
@@ -2304,8 +2305,8 @@
 #ifdef USE_MIC
 !DIR$ ATTRIBUTES OFFLOAD:mic:: thread_wtime
 #endif
+        !Returns time in seconds.
         function thread_wtime(time_start) result(thw) !SERIAL, threadsafe
-!Returns time in seconds.
         implicit none
         real(8), intent(in), optional:: time_start !in: clock start time
         real(8):: thw
@@ -2318,8 +2319,8 @@
         return
         end function thread_wtime
 !-----------------------------------------------------
-        function process_wtime(time_start) result(thw) !SERIAL
 !Returns time in seconds.
+        function process_wtime(time_start) result(thw) !SERIAL
         implicit none
         real(8), intent(in), optional:: time_start !in: clock start time
         real(8):: thw
@@ -2331,8 +2332,8 @@
 #ifdef USE_MIC
 !DIR$ ATTRIBUTES OFFLOAD:mic:: permutation_invert
 #endif
-        subroutine permutation_invert(plen,pin,pout,ierr) !SERIAL
 !This subroutine returns an inverse for a given permutation.
+        subroutine permutation_invert(plen,pin,pout,ierr) !SERIAL
         implicit none
         integer(INTD), intent(in):: plen          !in: length of the permutation
         integer(INTD), intent(in):: pin(1:plen)   !in: input permutation (must be valid!)
@@ -2352,8 +2353,8 @@
 #ifdef USE_MIC
 !DIR$ ATTRIBUTES OFFLOAD:mic:: permutation_trivial
 #endif
-        function permutation_trivial(plen,prm,ierr) result(prm_triv) !SERIAL
 !This function returns .true. if the given permutation is trivial, .false. otherwise.
+        function permutation_trivial(plen,prm,ierr) result(prm_triv) !SERIAL
         implicit none
         integer(INTD), intent(in):: plen        !in: permutation length
         integer(INTD), intent(in):: prm(1:plen) !in: permutation
@@ -2373,8 +2374,8 @@
 #ifdef USE_MIC
 !DIR$ ATTRIBUTES OFFLOAD:mic:: dil_tensor_slice
 #endif
-        subroutine dil_tensor_slice(dim_num,tens,tens_ext,slice,slice_ext,ext_beg,ierr) !PARALLEL (OMP)
 !This subroutine extracts a slice from a tensor.
+        subroutine dil_tensor_slice(dim_num,tens,tens_ext,slice,slice_ext,ext_beg,ierr) !PARALLEL (OMP)
         implicit none
 !-------------------------------------------------
         integer(INTD), parameter:: real_kind=tensor_dp
@@ -2437,8 +2438,8 @@
 #ifdef USE_MIC
 !DIR$ ATTRIBUTES OFFLOAD:mic:: dil_tensor_insert
 #endif
-        subroutine dil_tensor_insert(dim_num,tens,tens_ext,slice,slice_ext,ext_beg,ierr) !PARALLEL (OMP)
 !This subroutine inserts a slice into a tensor.
+        subroutine dil_tensor_insert(dim_num,tens,tens_ext,slice,slice_ext,ext_beg,ierr) !PARALLEL (OMP)
         implicit none
 !-------------------------------------------------
         integer(INTD), parameter:: real_kind=tensor_dp
@@ -2501,8 +2502,8 @@
 #ifdef USE_MIC
 !DIR$ ATTRIBUTES OFFLOAD:mic:: dil_tensor_transpose
 #endif
-        subroutine dil_tensor_transpose(dim_num,dim_extents,dim_transp,tens_in,tens_out,ierr) !PARALLEL (OMP)
 !This subroutine reorders dimensions of a locally stored tensor.
+        subroutine dil_tensor_transpose(dim_num,dim_extents,dim_transp,tens_in,tens_out,ierr) !PARALLEL (OMP)
         implicit none
 !-------------------------------------------------
         integer(INTD), parameter:: real_kind=tensor_dp
@@ -3297,6 +3298,7 @@
 
         contains
 
+        ! TODO: document
          subroutine proc_clean(jerr)
          integer(INTD), intent(in):: jerr
          ierr=jerr
@@ -3310,11 +3312,11 @@
 
         end subroutine dil_tens_fetch
 !------------------------------------------------------------------------
-        subroutine dil_divide_space_int4(ndim,dims,subvol,segs,ierr,algn) !SERIAL
 !This subroutine divides an ndim-dimensional block with extents dims(1:ndim)
 !into smaller ndim-dimensional blocks with extents segs(1:ndim) such that
 !the volume of each such a block approximately equals to <subvol> while
 !the ratio Volume/Surface is maximized.
+        subroutine dil_divide_space_int4(ndim,dims,subvol,segs,ierr,algn) !SERIAL
         implicit none
         integer(INTD), intent(in):: ndim                !in: number of dimensions
         integer(INTD), intent(in):: dims(1:*)           !in: dimension extents
@@ -4598,10 +4600,10 @@
 
         contains
 
-         subroutine dil_args_load_start(tsk,errc) !Non-blocking
  !This subroutine starts load of input tensor arguments for a task <tsk>:
  ! * Distributed tensor: starts loading necessary tiles into a local buffer;
  ! * Local tensor: does nothing.
+         subroutine dil_args_load_start(tsk,errc) !Non-blocking
          type(contr_task_t), intent(in):: tsk !in: tensor contraction task
          integer(INTD), intent(out):: errc    !out: error code (0:success)
          integer(INTD):: jdev,je
@@ -4629,10 +4631,10 @@
          return
          end subroutine dil_args_load_start
 
-         subroutine dil_args_load_complete(tsk,errc) !Blocking
  !This subroutine completes load of input tensor arguments for a task <tsk>:
  ! * Distributed tensor: completes loading necessary tiles into a local buffer;
  ! * Local tensor: does nothing.
+         subroutine dil_args_load_complete(tsk,errc) !Blocking
          type(contr_task_t), intent(in):: tsk !in: tensor contraction task
          integer(INTD), intent(out):: errc    !out: error code (0:success)
          integer(INTD):: jdev,je
@@ -4660,10 +4662,10 @@
          return
          end subroutine dil_args_load_complete
 
-         subroutine dil_args_store_start(tsk,errc) !Non-blocking
  !This subroutine starts uploading the output tensor argument for a task <tsk>:
  ! * Distributed tensor: starts uploading tiles from a local buffer;
  ! * Local tensor: does nothing.
+         subroutine dil_args_store_start(tsk,errc) !Non-blocking
          type(contr_task_t), intent(in):: tsk !in: tensor contraction task
          integer(INTD), intent(out):: errc    !out: error code (0:success)
          integer(INTD):: jdev,je
@@ -4679,10 +4681,10 @@
          return
          end subroutine dil_args_store_start
 
-         subroutine dil_args_store_complete(tsk,errc) !Blocking
  !This subroutine completes uploading the output tensor argument for a task <tsk>:
  ! * Distributed tensor: completes uploading tiles from a local buffer;
  ! * Local tensor: does nothing.
+         subroutine dil_args_store_complete(tsk,errc) !Blocking
          type(contr_task_t), intent(in):: tsk !in: tensor contraction task
          integer(INTD), intent(out):: errc    !out: error code (0:success)
          integer(INTD):: jdev,je
@@ -4703,10 +4705,10 @@
          return
          end subroutine dil_args_store_complete
 
-         subroutine dil_args_prepare_input(tsk,errc) !Blocking
  !This subroutine prepares input tensor arguments for a tensor contraction task <tsk>:
  ! * Distributed tensor: unpack tiles (if multiple), permute dimensions (if needed);
  ! * Local tensor: permute dimensions (if needed).
+         subroutine dil_args_prepare_input(tsk,errc) !Blocking
          type(contr_task_t), intent(in):: tsk !in: tensor contraction task
          integer(INTD), intent(out):: errc    !out: error code (0:success)
          integer(INTD):: jdev,jb,jf,je
@@ -4811,10 +4813,10 @@
          return
          end subroutine dil_args_prepare_input
 
-         subroutine dil_args_prepare_output(tsk,errc) !Blocking
  !This subroutine prepares the output tensor argument for a tensor contraction task <tsk>:
  ! * Distributed tensor: permute dimensions (if needed), pack tiles (if multiple);
  ! * Local tensor: permute dimensions (if needed).
+         subroutine dil_args_prepare_output(tsk,errc) !Blocking
          type(contr_task_t), intent(in):: tsk !in: tensor contraction task
          integer(INTD), intent(out):: errc    !out: error code (0:success)
          integer(INTD):: jdev,jb,jf,je
@@ -4868,8 +4870,8 @@
          return
          end subroutine dil_args_prepare_output
 
-         subroutine dil_mm_compute(tsk,errc) !Blocking
  !This subroutine performs a matrix-matrix multiplication for a tensor contraction task <tsk>.
+         subroutine dil_mm_compute(tsk,errc) !Blocking
          type(contr_task_t), intent(in):: tsk !in: tensor contraction task
          integer(INTD), intent(out):: errc    !out: error code (0:success)
          integer(INTL):: lld,lrd,lcd
@@ -4918,6 +4920,7 @@
          return
          end subroutine dil_mm_compute
 
+         !TODO: Document
          function one_tile_only(tdistr,tslice) result(oto)
          type(tensor), intent(in):: tdistr    !in: distributed tensor
          type(subtens_t), intent(in):: tslice !in: tensor slice specification
@@ -4930,8 +4933,8 @@
          return
          end function one_tile_only
 
-         function dil_mark_arg_reuse(tsc,tsn) result(reuse)
  !This function determines which arguments (tensor parts) will be reused among two tasks.
+         function dil_mark_arg_reuse(tsc,tsn) result(reuse)
          integer(INTD), intent(in):: tsc !in: first task number
          integer(INTD), intent(in):: tsn !in: second task number
          character(3):: reuse            !out: triplet of letters XXX: {X="N":new arg | X="R":arg reuse}: DLR
@@ -4970,9 +4973,9 @@
          return
          end function dil_mark_arg_reuse
 
-         integer(INTD) function dil_get_next_task(dvk,dvn) !MASTER THREAD only!
  !This function selects the next tensor contraction task from the global task list for execution on a specific device.
  !Negative value on return means the tasks are over.
+         integer(INTD) function dil_get_next_task(dvk,dvn) !MASTER THREAD only!
          integer(INTD), intent(in):: dvk !in: device kind
          integer(INTD), intent(in):: dvn !in: device id (within its kind)
          integer(INTD):: jn,jlo,jf,jdev
@@ -5009,8 +5012,8 @@
          return
          end function dil_get_next_task
 
-         subroutine cleanup(errc) !MASTER THREAD only!
  !This function cleans up the local data used in <dil_tensor_contract_pipe>.
+         subroutine cleanup(errc) !MASTER THREAD only!
          integer(INTD), intent(in):: errc !in: error code
          integer(INTD):: j0,je
          ierr=errc
@@ -5035,7 +5038,6 @@
 
         end subroutine dil_tensor_contract_pipe
 !---------------------------------------------------------------------------------------------------
-        subroutine dil_tensor_contract(tcontr,globality,mem_lim,ierr,locked,async,num_gpus,num_mics) !PARALLEL (MPI)
 !This is a user-level API subroutine for performing pipelined tensor contractions.
 ! # Argument <globality> determines the globality kind of the tensor contraction:
 !    .FALSE.: Each MPI process entering here is assumed to have its own unique piece of work
@@ -5046,6 +5048,7 @@
 !   to finalize this tensor contraction (for each MPI process). In this case, it is errorneous
 !   to free or reuse <tcontr%buffer(:)> until the later call to <dil_tensor_contract_finalize> returns.
 !   The full tensor contraction handle <tcontr> cannot be reused until that point!
+        subroutine dil_tensor_contract(tcontr,globality,mem_lim,ierr,locked,async,num_gpus,num_mics) !PARALLEL (MPI)
         implicit none
         type(dil_tens_contr_t), target, intent(inout):: tcontr !in: full tensor contraction specification
         logical, intent(in):: globality                        !in: globality kind of the tensor contraction
@@ -5387,6 +5390,7 @@
         if(present(ierr)) ierr=errc
         return
         contains
+        !TODO: Document
          function hash_mask_(rnk,mlx,bss) result(hm)
          implicit none
          real(tensor_dp):: hm
@@ -5400,8 +5404,8 @@
          end function hash_mask_
         end function dil_array_sym_hash
 !-------------------------------------------------------
-        real(tensor_dp) function dil_tensor_norm1(tens,ierr) !PARALLEL (MPI+OMP)
 !This function computes 1-norm of a tensor.
+        real(tensor_dp) function dil_tensor_norm1(tens,ierr) !PARALLEL (MPI+OMP)
         implicit none
         type(tensor), intent(in):: tens               !in: tensor
         integer(INTD), intent(inout), optional:: ierr !out: error code (0:success)
@@ -5433,8 +5437,8 @@
         return
         end function dil_tensor_norm1
 !-----------------------------------------------------------------
-        function dil_tensor_sym_norm1(tens,deps,ierr) result(nrm1) !PARALLEL (MPI)
 !This function computes the 1-norm of a part of a tensor with symmetric indices.
+        function dil_tensor_sym_norm1(tens,deps,ierr) result(nrm1) !PARALLEL (MPI)
         implicit none
         real(tensor_dp):: nrm1                        !out: 1-norm
         type(tensor), intent(in):: tens               !in: distributed tensor
@@ -5488,8 +5492,8 @@
         return
         end function dil_tensor_sym_norm1
 !---------------------------------------------------------------
-        function dil_tensor_sym_hash(tens,deps,ierr) result(hsh) !PARALLEL (MPI)
 !This function computes a hash of a part of a tensor with symmetric indices.
+        function dil_tensor_sym_hash(tens,deps,ierr) result(hsh) !PARALLEL (MPI)
         implicit none
         real(tensor_dp):: hsh                         !out: hash
         type(tensor), intent(in):: tens               !in: distributed tensor
@@ -5546,8 +5550,8 @@
         return
         end function dil_tensor_sym_hash
 !-----------------------------------------------
-        subroutine dil_debug_to_file_start(ierr)
 !This subroutine starts redirecting process's output to file.
+        subroutine dil_debug_to_file_start(ierr)
         implicit none
         integer(INTD), intent(out), optional:: ierr
         character(128):: deb_fname
@@ -5566,8 +5570,8 @@
         return
         end subroutine dil_debug_to_file_start
 !---------------------------------------------
-        subroutine dil_debug_to_file_finish(ierr)
 !This subroutine starts redirecting process's output to file.
+        subroutine dil_debug_to_file_finish(ierr)
         implicit none
         integer(INTD), intent(out), optional:: ierr
         integer(INTD):: impir_world,impir
@@ -5583,8 +5587,8 @@
         return
         end subroutine dil_debug_to_file_finish
 !-------------------------------------------------------------------------------------
-        subroutine dil_array_print(arr,ierr,fname,fhandle,print_first,sort,by_modulus) !SERIAL (I/O)
 !This subroutine prints a real array into a file, with an optional ordering done to it.
+        subroutine dil_array_print(arr,ierr,fname,fhandle,print_first,sort,by_modulus) !SERIAL (I/O)
         implicit none
         real(tensor_dp), intent(in), target:: arr(1:)     !inout: array to print
         integer(INTD), intent(inout), optional:: ierr     !out: error code (0:success)
@@ -5671,8 +5675,8 @@
         return
         end subroutine dil_array_print
 !-----------------------------------------------------------
-        subroutine dil_tensor_print(tens,tname,ierr,min_val) !MPI
 !This subroutine prints a distributed tensor.
+        subroutine dil_tensor_print(tens,tname,ierr,min_val) !MPI
         implicit none
         type(tensor), intent(in):: tens               !in: distributed tensor
         character(*), intent(in):: tname              !in: tensor name
@@ -5714,12 +5718,12 @@
         return
         end subroutine dil_tensor_print
 !--------------------------------------------------------------------------------------------------
-        logical function dil_mm_pipe_efficient(ll,lr,lc,comp_bandwidth,data_bandwidth,data_latency) !SERIAL
 !Given the tile dimensions, this function decides whether a matrix multiplication can be efficiently pipelined,
 !that is, whether a matrix multiplication with the given tile dimensions can be efficiently
 !pipelined on a given architecture (data transfer latency/bandwidth, PU Flop/s).
 !Matrix tile multiplication: D(1:ll,1:lr)+=L(1:lc,1:ll)*R(1:lc,1:lr)
 !No argument validity checks!
+        logical function dil_mm_pipe_efficient(ll,lr,lc,comp_bandwidth,data_bandwidth,data_latency) !SERIAL
         implicit none
         integer(INTL), intent(in):: ll,lr,lc !in: matrix tile dimensions (left, right, contracted)
         real(8), intent(in):: comp_bandwidth !in: PU computational throughput (Flop/s)
@@ -5742,7 +5746,6 @@
         return
         end function dil_mm_pipe_efficient
 !---------------------------------------------------------------------------------------------------
-        logical function dil_will_malloc_succeed(mem_bytes,page_size,hugepage_size,max_huge,max_mem) !SERIAL
 !This function checks whether a given malloc request has a chance for success.
 !If the arguments passed to this function are invalid, .FALSE. will be returned (no error status).
 !NOTES:
@@ -5753,6 +5756,7 @@
 !   (b) the buddyinfo can become outdated due to a concurrent malloc() (do not call concurrent mallocs);
 !   (c) the malloc() implementation may not be able to use all the pages
 !       to produce an allocation of a requested size (see parameter RELIABLE_PART below).
+        logical function dil_will_malloc_succeed(mem_bytes,page_size,hugepage_size,max_huge,max_mem) !SERIAL
         implicit none
         integer(INTL), intent(in):: mem_bytes               !in: number of bytes to be allocated
         integer(INTL), intent(in), optional:: page_size     !in: basic page size in bytes (default is 4K)
@@ -5826,6 +5830,7 @@
         return
         contains
 
+        ! TODO: Document
          subroutine collect_total_mem(errc)
          integer(INTD), intent(out):: errc
          integer(INTD):: jb,je
@@ -5862,6 +5867,7 @@
          return
          end subroutine collect_total_mem
 
+        ! TODO: Document
          subroutine fill_buddy_info(jl,errc)
          integer(INTD), intent(out):: jl
          integer(INTD), intent(out):: errc
@@ -5887,13 +5893,13 @@
 
         end function dil_will_malloc_succeed
 !---------------------------------------------------------------------------------------
-        subroutine dil_tens_pack_sym2(stens,srank,sdim,ud1,ud2,fd,dtens,drank,ddim,ierr) !SERIAL
 !This subroutine packs two symmetric indices into a single composite index:
 !D(p,q,...,[s<=r],...)=S(p,q,...,r,...,s,...). The indices r and s can occupy
 !arbitrary positions in S() (<ud1> and <ud2>) and the position of the composite
 !index [s<=r] is provided by the <fd> argument. The relative order of other
 !indices {p,q,...} is assumed the same in D(...) and S(...).
 !This subroutine is specifically tailored for the CCSD module of LS-DALTON.
+        subroutine dil_tens_pack_sym2(stens,srank,sdim,ud1,ud2,fd,dtens,drank,ddim,ierr) !SERIAL
         implicit none
         real(tensor_dp), intent(in):: stens(1:*)    !in: input tensor elements
         integer(INTD), intent(in):: srank           !in: input tensor rank (positive integer >=2)
@@ -5984,7 +5990,6 @@
         return
         end subroutine dil_tens_pack_sym2
 !----------------------------------------------------------------------------------------
-        subroutine dil_distr_tens_insert_sym2(dtens,stens,ud1,ud2,fd,ierr,locked,antisym) !PARALLEL
 !This subroutine unpacks a symmetrically packed pair of indices in a distributed tensor,
 !implementing the following operation on distributed tensors:
 !D(p,q,..,r,..,s,..)+=S(p,q,..,r<=s,..),
@@ -5992,6 +5997,7 @@
 !the tensor ranks, but the relative order of other indices must match in D and S!
 !Performance may suffer if either r or s is the leading (first) index in <dtens>
 !and/or the composite index (r<=s) is the leading (first) index in <stens>.
+        subroutine dil_distr_tens_insert_sym2(dtens,stens,ud1,ud2,fd,ierr,locked,antisym) !PARALLEL
         implicit none
         type(tensor), intent(inout):: dtens     !inout: destination tensor (rank>=2)
         type(tensor), intent(in):: stens        !in: source tensor (rank one less than <dtens>)
@@ -6170,6 +6176,7 @@
 
         contains
 
+        !TODO: Document
          subroutine proc_clean(jerr)
          integer(INTD), intent(in):: jerr !error code
          integer(INTD):: je
@@ -6183,10 +6190,10 @@
 
         end subroutine dil_distr_tens_insert_sym2
 !-------------------------------------------------------------------
-        subroutine dil_update_abij_with_abc(dtens,stens,ierr,locked) !PARALLEL
 !This subroutine unpacks a symmetrically packed pair of indices in a distributed tensor,
 !implementing the following operation on distributed tensors: D(a,b,i,j)+=S(a,b,i<=j).
 !It is specifically tailored for the CCSD code of LSDALTON (not generic at all).
+        subroutine dil_update_abij_with_abc(dtens,stens,ierr,locked) !PARALLEL
         implicit none
         type(tensor), intent(inout):: dtens     !inout: destination tensor (omega2)
         type(tensor), intent(in):: stens        !in: source tensor (o2ilej)
@@ -6336,6 +6343,7 @@
 
         contains
 
+        ! TODO: document
          subroutine proc_clean(jerr)
          integer(INTD), intent(in):: jerr !error code
          integer(INTD):: je
