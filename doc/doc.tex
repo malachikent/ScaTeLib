@@ -40,7 +40,10 @@
 \newcommand{\refCMAKEOPT}[1]{\hyperref[cmake:#1]{\utexttt{#1}}}
 \newcommand{\labVAR}[1]{\label{var:#1}}
 \newcommand{\refVAR}[1]{\hyperref[var:#1]{\utexttt{#1}}}
+\newcommand{\labSFI}[1]{\label{sfi:#1}}
+\newcommand{\refSFI}[1]{\hyperref[sfi:#1]{\utexttt{#1}}}
 
+%get a path to one of the files
 \newcommand{\filepath}[1]{\utexttt{<root>/#1}}
 
 
@@ -52,6 +55,8 @@
 \newcommand{\PCFlag}[2]{\item \utexttt{#1}: \labPRECVAR{#1} #2}
 %Parameters and counters
 \newcommand{\paramcounter}[2]{\item \utexttt{#1}: \labPRECVAR{#1} #2}
+%Subroutines, Functions and Interfaces
+\newcommand{\subfuncint}[3]{\subsubsection{\utexttt{#1} in \utexttt{#3}}: \labSFI{#1} #2}
 
 
 \begin{document}
@@ -137,15 +142,26 @@ CMake options may be set direcly at setup time using the \refOPT{cmake-options} 
 There are compilation dependent parameters which are accessible from outside the tensor library to align their data types with the host--program.
 
 \begin{enumerate}
+\paramcounter{tensor_long_int}{is $8$, used for 64bit integers.}
+\paramcounter{tensor_standard_int}{is $4$, used for 32bit integers.}
 \paramcounter{tensor_mpi_kind}{is subject to conditional compilation depending on the variables~\refVAR{VAR_MPI_32BIT_INT} and~\refVAR{VAR_MPI_64BIT_INT} which will define it to be $4$ and $8$, respectively.}
+\paramcounter{tensor_int}{is subject to conditional compilation depending on the variables~\refVAR{VAR_INT64} which will define it to be $4$ and $8$, respectively.}
+\paramcounter{tensor_dp}{is $8$, used for double precision reals.}
+\paramcounter{tensor_sp}{is $4$, used for single precision reals.}
 \end{enumerate}
+
+\subsection{Public functions and interfaces}
+This section contains descriptions of all public subroutines, functions and interfaces available for the general user. 
+
+\subfuncint{tensor_init}{is an interface to initialize tensors}{tensor_interface.F90}
+\lstinputlisting[language=Fortran, firstline=18, lastline=75]{../src/tensor_type_def.F90}
 
 \subsection{The implemented tensor types}
 
 \subsubsection{The old tensor type}
 The ``old'' tensor type is the type 
 
- 
+%UPDATE_OLD_TENSOR_TYPE
 \small
 \lstinputlisting[language=Fortran, commentstyle=\color{white}, firstline=18, lastline=75]{../src/tensor_type_def.F90}
 \normalsize
