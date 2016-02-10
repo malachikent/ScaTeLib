@@ -74,6 +74,19 @@ def update_subfuncint(ofile,slins,ilin,nlist):
    # return the new counter
    return ilin
 
+def update_interfacedto(ofile,slins,ilin,nlist):
+   line  = slins[ilin]
+   Found = False
+
+   # build the new line with the updated numbers
+   line = "\subfuncint{"+nlist[0]+"}{generated}{"+str(nlist[1])+"}{"+str(nlist[2])+"}{"+nlist[3]+"}\n"
+
+   #write the line
+   ofile.write(line)
+
+   # return the new counter
+   return ilin
+
 
 #Find things to document in ScaTeLib
 precompiler_set = [] #Get all precompiler flags used in F90 files of ScaTeLib
@@ -103,10 +116,16 @@ for root, dirs, files in os.walk("../",topdown=True):
             line  = line.strip()
 
             if uline.startswith("SUBROUTINE") or uline.startswith("PURE SUBROUTINE") or ((uline.startswith("FUNCTION") or uline.startswith("PURE") or uline.startswith("INTEGER") or uline.startswith("CHARACTER") or uline.startswith("REAL") or uline.startswith("LOGICAL")) and "FUNCTION" in uline) or uline.startswith("INTERFACE"):
+
+               # If !INTERFACE is found, it is indicated that the function is documented under a different suroutine
+               doc_with_other = True
+
                jline = iline - 1
                # Find the lines before the defininition of a subroutine which should be included in the doc, i.e. all commented lines
                while fl[jline].upper().strip().startswith("!"):
                   jline += -1
+                  if fl[jline].upper().strip().startswith("!INTERFACED") :
+                     doc_with_other = True
                jline += 1
                # Find the lines following the defininition of a subroutine which should be included in the doc, i.e. all lines beginning with &
                kline = iline + 1
@@ -272,10 +291,24 @@ while ilin < len(slins):
 
       for ilist, nlist in enumerate(funcdoc_data):
          if line[ b_var : e_var ] == nlist[0] :
-            slin = ilin
             ilin = update_subfuncint(ofile,slins,ilin,nlist)
             del funcdoc_data[ilist]
-            found_and_updated       = True
+            found_and_updated = True
+
+   # check whether a function has been documented in the doc.tex
+   elif "\interfacedto{" in line:
+      b_var = line.find("\interfacedto{")+len("\interfacedto{")
+      e_var = line.find("}",b_var)
+      if( e_var == -1 ):
+         print "ERROR cmakeoption: parenthesis not closed in line "+str(ilin)
+         exit(-1)
+      found_and_updated = False
+
+      for ilist, nlist in enumerate(funcdoc_data):
+         if line[ b_var : e_var ] == nlist[0] :
+            ilin = update_interfacedto(ofile,slins,ilin,nlist)
+            del funcdoc_data[ilist]
+            found_and_updated = True
 
       if not found_and_updated:
          print "ERROR: could not find function, subroutine or interface ",line[ b_var : e_var ]," in any .F90 file"
@@ -316,6 +349,9 @@ for defd in cmake_opts_set:
       print defd
       print "ERROR: cmake option "+defd+" is used but not documented"
       exit(-1)
+
+for nlist in funcdoc_data:
+   print "ERROR: function "+nlist[0]+" is not referred to in doc.tex"
 
 if( ok ):
    # normal termination
