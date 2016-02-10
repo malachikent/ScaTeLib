@@ -157,7 +157,7 @@ There are compilation dependent parameters which are accessible from outside the
 \subsection{Public functions and interfaces}
 This section contains descriptions of all public subroutines, functions and interfaces available for the general user. 
 \begin{enumerate}
-\subfuncint{tensor_init}{is an interface to initialize tensors}{2}{8}{src/tensor_interface.F90}
+\subfuncint{tensor_init}{is an interface to initialize tensors}{417}{418}{src/tensor_interface.F90}
 \end{enumerate}
 
 \subsection{The implemented tensor types}
@@ -191,6 +191,16 @@ cite this\cite{SandiaTensorContraction:2015}
 \section{Accelerator use in {\scate}}
 \subsection{Requirements}
 \subsection{Initialization}
+
+
+%this section has to be the last in this document to ensure correct updating. All the subfuncint{ sections are updated with whatever has not been described before
+\section{Implementing in the {\scate}}
+\subsection{Private functions and interfaces}
+This section contains descriptions of all private subroutines, functions and interfaces available for implementors in {\scate}.
+\begin{enumerate}
+  \item empty
+%UPDATE_MISSING_FUNCTIONS
+\end{enumerate}
 
 \bibliographystyle{abbrv}
 \bibliography{bib}

@@ -56,11 +56,30 @@ def update_old_tensor_type(ofile,slins,ilin):
    # return the new counter
    return j 
 
+def update_subfuncint(ofile,slins,ilin,nlist):
+   line  = slins[ilin]
+   Found = False
 
-#Get all precompiler flags used in F90 files of ScaTeLib
-precompiler_set = []
-cmake_opts_set  = []
-data_           = [] 
+   #second argument is the description which needs to be extracted
+   description_b = line.find("{",line.find("{")+1) + 1
+   description_e = line.find("}",description_b )
+   description   = line[description_b:description_e]
+
+   # build the new line with the updated numbers
+   line = "\subfuncint{"+nlist[0]+"}{"+description+"}{"+str(nlist[1])+"}{"+str(nlist[2])+"}{"+nlist[3]+"}\n"
+
+   #write the line
+   ofile.write(line)
+
+   # return the new counter
+   return ilin
+
+
+#Find things to document in ScaTeLib
+precompiler_set = [] #Get all precompiler flags used in F90 files of ScaTeLib
+cmake_opts_set  = [] #Get all Cmake Options used in ScaTeLib
+paramco_set     = [] #Get all parameters and counters used in ScaTeLib
+funcdoc_data    = [] #Get all documentation of subroutines, functions and interfaces
 docfound        = True
 whitelist       = ["../cmake","../src","../doc","../testing"]
 for root, dirs, files in os.walk("../",topdown=True):
@@ -78,19 +97,62 @@ for root, dirs, files in os.walk("../",topdown=True):
          f.close()
 
          for iline,line in enumerate(fl):
-            line = line.upper().strip()
-            if line.startswith("SUBROUTINE") or line.startswith("FUNCTION") or line.startswith("INTERFACE"):
+            uline = line.upper().strip()
+            line  = line.strip()
+
+            if uline.startswith("SUBROUTINE") or uline.startswith("PURE SUBROUTINE") or ((uline.startswith("FUNCTION") or uline.startswith("PURE") or uline.startswith("INTEGER") or uline.startswith("CHARACTER") or uline.startswith("REAL") or uline.startswith("LOGICAL")) and "FUNCTION" in uline) or uline.startswith("INTERFACE"):
                jline = iline - 1
+               # Find the lines before the defininition of a subroutine which should be included in the doc, i.e. all commented lines
                while fl[jline].upper().strip().startswith("!"):
                   jline += -1
-               if( jline == iline -1 ):
-                  print "WARNING: no documentation found for "+fl[iline].strip()[0:line.find("(")]+" in ",os.path.join(root,fi)," +"+str(iline)+""
-                  docfound = False
-                  exit()
+               jline += 1
+               # Find the lines following the defininition of a subroutine which should be included in the doc, i.e. all lines beginning with &
+               kline = iline + 1
+               while fl[jline].upper().strip().startswith("&"):
+                  kline += 1
+               kline += -1
 
-         
-            if line.startswith("#IFDEF"):
-               precompiler_set.append(line.strip().split()[1].upper())
+               if uline.startswith("SUBROUTINE"):
+                  b_name = uline.find("SUBROUTINE") + len("SUBROUTINE")
+                  e_name = uline.find("(",b_name)
+               elif uline.startswith("PURE SUBROUTINE"):
+                  b_name = uline.find("PURE SUBROUTINE") + len("PURE SUBROUTINE")
+                  e_name = uline.find("(",b_name)
+               elif "PURE FUNCTION" in uline and "(" in uline :
+                  b_name = uline.find("PURE FUNCTION") + len("PURE FUNCTION")
+                  e_name = uline.find("(",b_name)
+               elif "FUNCTION" in uline and "(" in uline :
+                  b_name = uline.find("FUNCTION") + len("FUNCTION")
+                  e_name = uline.find("(",b_name)
+               elif uline.startswith("INTERFACE"):
+                  b_name = uline.find("INTERFACE") + len("INTERFACE") 
+                  b_name = b_name + len(uline[b_name]) - len(uline[b_name].strip())
+                  e_name = uline.find(" ",b_name)
+
+               # if the routine/interface has no arguments
+               if e_name == -1 :
+                  e_name = len(uline)
+
+               # use the original case of the definition when storing the function
+               func_name = line[ b_name:e_name ].strip()
+
+               #check if there is documentation available
+               if( jline == iline ):
+                  print "WARNING: no documentation found for "+func_name+" in ",os.path.join(root,fi)," +"+str(iline)
+                  docfound = False
+
+               # there should be no & between the function name and the argument list !!
+               if "&" in func_name:
+                  print "ERROR: uline breaks are not yet supported in the function definition in ",os.path.join(root,fi)," +"+str(iline)+""
+                  exit(-1)
+
+               # store the data for the function and use it in the tex file
+               # replace the ../ by nothing because of the latex funtion used does not do a replacement
+               funcdoc_data.append([func_name,jline+1,kline+1,os.path.join(root,fi).replace("../","")])
+
+            # find all used precompiler flags
+            if uline.startswith("#IFDEF"):
+               precompiler_set.append(uline.strip().split()[1].upper())
 
       # gather info from cmake files
       if fi.endswith(".cmake") or fi == "CMakeLists.txt" :
@@ -102,6 +164,7 @@ for root, dirs, files in os.walk("../",topdown=True):
 
 precompiler_set = set(precompiler_set)
 cmake_opts_set  = set(cmake_opts_set)
+paramco_set     = set(paramco_set)
 
 
 # read the lines of the file
@@ -115,6 +178,7 @@ ofile = open("doc_work.tex",'w')
 # get the set of documented precompiler variables
 doc_precomp = []
 doc_cmakeop = []
+doc_paramco = []
 
 # search the source document doc.tex for "%UPDATE_" and a keyword, then update the lslisting afterwards
 ilin = 0
@@ -125,15 +189,27 @@ while ilin < len(slins):
 
    # if an update is found, perform the update and write the result, also increment ilin respectively
    if "%UPDATE_" in line:
+
+      #write the functional comment
+      ofile.write(line)
+
+      #analyze
       second_part =line[8:].strip()
 
       if(second_part == "OLD_TENSOR_TYPE"):
          ilin = update_old_tensor_type(ofile,slins,ilin)
+      elif(second_part == "MISSING_FUNCTIONS"):
+         # build the new line with the updated numbers
+         for ilist, nlist in enumerate(funcdoc_data):
+            extra_line = "\subfuncint{"+nlist[0]+"}{generated}{"+str(nlist[1])+"}{"+str(nlist[2])+"}{"+nlist[3]+"}\n"
+            ofile.write(extra_line)
+
+         del funcdoc_data
       else:
          print "Update command not found: "+second_part+" of line: "+str(ilin)
          exit()
 
-   # if an update is found, perform the update and write the result, also increment ilin respectively
+   # check precompiler flags
    elif "\PCFlag{" in line:
       b_var = line.find("\PCFlag{")+len("\PCFlag{")
       e_var = line.find("}",b_var)
@@ -143,7 +219,7 @@ while ilin < len(slins):
       doc_precomp.append( line[ b_var : e_var ] )
       ofile.write(line)
 
-   # if an update is found, perform the update and write the result, also increment ilin respectively
+   # check cmake options
    elif "\cmakeoption{" in line:
       b_var = line.find("\cmakeoption{")+len("\cmakeoption{")
       e_var = line.find("}",b_var)
@@ -153,6 +229,36 @@ while ilin < len(slins):
       doc_cmakeop.append( line[ b_var : e_var ] )
       ofile.write(line)
 
+   # check public parameters and counters
+   elif "\paramcounter{" in line:
+      b_var = line.find("\paramcounter{")+len("\paramcounter{")
+      e_var = line.find("}",b_var)
+      if( e_var == -1 ):
+         print "ERROR cmakeoption: parenthesis not closed in line "+str(ilin)
+         exit(-1)
+      doc_paramco.append( line[ b_var : e_var ] )
+      ofile.write(line)
+
+   # check whether a function has been documented in the doc.tex
+   elif "\subfuncint{" in line:
+      b_var = line.find("\subfuncint{")+len("\subfuncint{")
+      e_var = line.find("}",b_var)
+      if( e_var == -1 ):
+         print "ERROR cmakeoption: parenthesis not closed in line "+str(ilin)
+         exit(-1)
+      found_and_updated = False
+
+      for ilist, nlist in enumerate(funcdoc_data):
+         if line[ b_var : e_var ] == nlist[0] :
+            slin = ilin
+            ilin = update_subfuncint(ofile,slins,ilin,nlist)
+            del funcdoc_data[ilist]
+            found_and_updated       = True
+
+      if not found_and_updated:
+         print "ERROR: could not find function, subroutine or interface ",line[ b_var : e_var ]," in any .F90 file"
+         exit(-1)
+
    # nothing do do, just write the unmodified line
    else:
       ofile.write(line)
@@ -160,9 +266,12 @@ while ilin < len(slins):
    # update the counter
    ilin += 1
 
+warn = docfound
+if warn :
+   print "WARNINGS DETECTED!!!"
 
 # Sanity checks
-ok = docfound
+ok = True
 for defd in doc_precomp:
    if defd not in precompiler_set:
       ok = False
