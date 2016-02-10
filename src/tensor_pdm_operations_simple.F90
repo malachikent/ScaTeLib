@@ -3450,7 +3450,7 @@ module tensor_pdm_operations_simple_module
         tile => T%ti(i)%t
 
         do j=1, nl
-           nrm = nrm + tile(j)**x
+           nrm = nrm + abs(tile(j))**x
         enddo
 
      enddo

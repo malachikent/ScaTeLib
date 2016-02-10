@@ -1,3 +1,13 @@
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+! Author:   Patrick Ettenhuber (pettenhuber@gmail.com)
+! Date:     June, 2015
+! File:     This file contains the interface tensor for the new types and the
+!           associated class functions 
+! License : This file is subject to all the licensing conditions under which
+!           ScaTeLib is distributed
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 module tensor_WorkingType_module
 use tensor_pdm_basic_module
 use tensor_type_def_module
@@ -90,6 +100,13 @@ public :: tensor_init_tiled_type_p
 private
 contains
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: get the number of elements from a tensor
+  !Input :
+  !       - self:  the tensor
+  !Output :
+  !       - nelms: number of elements in the tensor
   pure function  tensor_new_get_nelms(self) result(nelms)
      implicit none
      !> the tensor to free
@@ -101,6 +118,13 @@ contains
      nelms = 1
 #endif
   end function tensor_new_get_nelms
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: get the mode of a tensor
+  !Input :
+  !       - self: the tensor
+  !Output :
+  !       - mode: mode
   pure function  tensor_new_get_mode(self) result(mode)
      implicit none
      !> the tensor to free
@@ -112,6 +136,13 @@ contains
      mode = 1
 #endif
   end function tensor_new_get_mode
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: get the dimensions of a tensor
+  !Input :
+  !       - self: the tensor
+  !Output :
+  !       - dims: dimensions
   pure function  tensor_new_get_dims(self) result(dims)
      implicit none
      !> the tensor to free
@@ -123,6 +154,13 @@ contains
      dims = 0
 #endif
   end function tensor_new_get_dims
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: get the address in the persisten array of a tensor
+  !Input :
+  !       - self: the tensor
+  !Output :
+  !       - addr: address
   subroutine tensor_new_get_address(self,addr)
      implicit none
      !> the tensor to free
@@ -145,6 +183,13 @@ contains
 #endif
   end subroutine tensor_new_get_address
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: get the (requested) tile dimensions of a tensor
+  !Input :
+  !       - self: the tensor
+  !Output :
+  !       - tdim: (requested) tile dimensions
   pure function  tensor_new_get_tdim(self) result(tdim)
      implicit none
      !> the tensor to free
@@ -157,6 +202,13 @@ contains
 #endif
   end function tensor_new_get_tdim
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: get the number of tiles per mode of a tensor
+  !Input :
+  !       - self: the tensor
+  !Output :
+  !       - ntpm: number of tiles per mode
   pure function  tensor_new_get_ntpm(self) result(ntpm)
      implicit none
      !> the tensor to free
@@ -168,6 +220,14 @@ contains
      ntpm = 1
 #endif
   end function tensor_new_get_ntpm
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: get the number of local (on the current node) tiles of a tensor
+  !Input :
+  !       - self: the tensor
+  !Output :
+  !       - nlti: number of local tiles
   pure function  tensor_new_get_nlti(self) result(nlti)
      implicit none
      !> the tensor to free
@@ -180,6 +240,14 @@ contains
 #endif
   end function tensor_new_get_nlti
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: get the global tile index from a local tile index of a tensor
+  !Input :
+  !       - self:   the tensor
+  !       - lt_idx: local tile index
+  !Output :
+  !       - gt:     global tile index
   pure function  tensor_new_local_tile_gt(self,lt_idx) result(gt)
      implicit none
      !> the tensor to free
@@ -193,6 +261,14 @@ contains
 #endif
   end function tensor_new_local_tile_gt
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: get the (actual) dimensions of a local (on the current node) tile of a tensor
+  !Input :
+  !       - self:   the tensor
+  !       - lt_idx: local tile index
+  !Output :
+  !       - dims:   the actual tile dimensions
   pure function  tensor_new_local_tile_dims(self,lt_idx) result(dims)
      implicit none
      !> the tensor to free
@@ -205,6 +281,15 @@ contains
      dims =1
 #endif
   end function tensor_new_local_tile_dims
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: get a pointer to a local (on the current node) tile of a tensor
+  !Input :
+  !       - self:   the tensor
+  !       - lt_idx: local tile index
+  !Output :
+  !       - ptr:   the pointer
   function  tensor_local_tile_ptr(self,lt_idx) result(ptr)
      implicit none
      !> the tensor to free
@@ -217,6 +302,14 @@ contains
      ptr => null()
 #endif
   end function tensor_local_tile_ptr
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: get a pointer to all the (local) data stored for a tensor
+  !Input :
+  !       - self:   the tensor
+  !Output :
+  !       - ptr:   the pointer
   function  tensor_get_data_ptr(self) result(ptr)
      implicit none
      !> the tensor to free
@@ -229,6 +322,14 @@ contains
 #endif
   end function tensor_get_data_ptr
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: get an element from a tensor
+  !Input :
+  !       - self: the tensor
+  !       - idx:  the modal index of the element to get
+  !Output :
+  !       - elm:  the element
   function  tensor_new_get_element(self,idx) result(elm)
      implicit none
      !> the tensor to free
@@ -241,6 +342,15 @@ contains
      elm = 0
 #endif
   end function tensor_new_get_element
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: set an element in s tensor
+  !Input :
+  !       - idx:  the modal index of the element to set
+  !       - elm:  the element to set
+  !Output :
+  !       - self: the tensor
   subroutine  tensor_new_set_element(self,idx,elm)
      implicit none
      !> the tensor to free
@@ -251,9 +361,16 @@ contains
      call tensor_new_set_element_basic(self%p,idx,elm)
 #endif
   end subroutine tensor_new_set_element
-  !> \author Patrick Ettenhuber
-  !> \date September 2015
-  !> \brief initialization for dense tensors
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   September 2015
+  !Intent: initialize the tensor as dense
+  !Input :
+  !       - dims: full dimensions in each mode (dimensions)
+  !       - mode: number of modes (dimensions)
+  !       - bg:   allocated on the background buffer
+  !Output :
+  !       - self: the tensor
   subroutine  tensor_init_dense_type(self,dims,mode,bg)
     implicit none
     !> output  tensor
@@ -269,10 +386,15 @@ contains
 
   end subroutine  tensor_init_dense_type
 
-
-  !> \author Patrick Ettenhuber
-  !> \date September 2015
-  !> \brief initialization for tiled tensors
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   September 2015
+  !Intent: initialize the tensor as tiled
+  !Input :
+  !       - dims: full dimensions in each mode (dimensions)
+  !       - mode: number of modes (dimensions)
+  !       - bg:   allocated on the background buffer
+  !Output :
+  !       - self: the tensor
   subroutine  tensor_init_tiled_type(self,dims,mode,bg)
     implicit none
     !> output  tensor
@@ -288,8 +410,11 @@ contains
 
   end subroutine  tensor_init_tiled_type
 
-
-
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   September 2015
+  !Intent: free all tensors types
+  !Output :
+  !       - self: the tensor
   subroutine  tensor_free_tf(self)
     implicit none
     !> the tensor to free
@@ -301,6 +426,11 @@ contains
 
   end subroutine tensor_free_tf
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   September 2015
+  !Intent: print all tiles of a tensor
+  !Output :
+  !       - self: the tensor
   subroutine  tensor_print_tiles(self)
      implicit none
      !> the tensor to free
@@ -310,6 +440,16 @@ contains
 #endif
   end subroutine tensor_print_tiles
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   September 2015
+  !Intent: calculate an lp-norm elm of the (vecorized) tensor with 
+  !        norm =  \sum{i}^{all elements} |e_i|^x ^{1/x}, x is
+  !        optional, and the 2-norm is the standard output
+  !Input :
+  !       - self: the tensor
+  !       - x:    the factor describe above, optional, standard x=2
+  !Output:
+  !       - elm: the norm
   function  tensor_calc_norm_x(self,x) result(elm)
      implicit none
      class(tensor_new) :: self
@@ -795,13 +935,13 @@ contains
      select type(self)
      class is (DenseTensor)
         do i = 1, self%nelms
-           elm = elm + self%p(i)**x_int
+           elm = elm + abs(self%p(i))**x_int
         end do
         elm = elm**(1.0_tensor_dp/x_int)
      type is (TiledTensor)
         do t = 1, self%ntiles
            do i = 1, self%ti(t)%e
-              elm = elm + self%ti(t)%t(i)**x_int
+              elm = elm + abs(self%ti(t)%t(i))**x_int
            end do
         end do
         elm = elm**(1.0_tensor_dp/x_int)
