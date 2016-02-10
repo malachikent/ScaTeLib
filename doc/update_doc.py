@@ -81,7 +81,9 @@ cmake_opts_set  = [] #Get all Cmake Options used in ScaTeLib
 paramco_set     = [] #Get all parameters and counters used in ScaTeLib
 funcdoc_data    = [] #Get all documentation of subroutines, functions and interfaces
 docfound        = True
-whitelist       = ["../cmake","../src","../doc","../testing"]
+
+#Only include files from the src dir for finding subroutines
+whitelist       = ["../src"]
 for root, dirs, files in os.walk("../",topdown=True):
 
    # Modify the directories such that only paths in whitelist are followed (no build paths in <root>)
@@ -150,10 +152,28 @@ for root, dirs, files in os.walk("../",topdown=True):
                # replace the ../ by nothing because of the latex funtion used does not do a replacement
                funcdoc_data.append([func_name,jline+1,kline+1,os.path.join(root,fi).replace("../","")])
 
+
+# Include all dirs for precompiler flags and options
+whitelist       = ["../cmake","../src","../doc","../testing"]
+for root, dirs, files in os.walk("../",topdown=True):
+
+   # Modify the directories such that only paths in whitelist are followed (no build paths in <root>)
+   dirs[:] = [ d for d in dirs for w in whitelist if os.path.join(root,d).startswith(w) ]
+
+   for fi in files:            
+
+      # gather info from fortran files
+      if fi.endswith(".F90"):
+         fpath = os.path.join(root, fi)
+         f = open(fpath,'r')
+         fl = f.readlines()
+         f.close()
+         for iline,line in enumerate(fl):
+            uline = line.upper().strip()
+            line  = line.strip()
             # find all used precompiler flags
             if uline.startswith("#IFDEF"):
                precompiler_set.append(uline.strip().split()[1].upper())
-
       # gather info from cmake files
       if fi.endswith(".cmake") or fi == "CMakeLists.txt" :
          fpath = os.path.join(root, fi)
@@ -190,13 +210,13 @@ while ilin < len(slins):
    # if an update is found, perform the update and write the result, also increment ilin respectively
    if "%UPDATE_" in line:
 
-      #write the functional comment
-      ofile.write(line)
 
       #analyze
       second_part =line[8:].strip()
 
       if(second_part == "OLD_TENSOR_TYPE"):
+         #write the functional comment
+         ofile.write(line)
          ilin = update_old_tensor_type(ofile,slins,ilin)
       elif(second_part == "MISSING_FUNCTIONS"):
          # build the new line with the updated numbers
@@ -205,6 +225,8 @@ while ilin < len(slins):
             ofile.write(extra_line)
 
          del funcdoc_data
+         #write the functional comment
+         ofile.write(line)
       else:
          print "Update command not found: "+second_part+" of line: "+str(ilin)
          exit()
