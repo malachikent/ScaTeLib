@@ -350,8 +350,8 @@ for defd in cmake_opts_set:
       print "ERROR: cmake option "+defd+" is used but not documented"
       exit(-1)
 
-for nlist in funcdoc_data:
-   print "ERROR: function "+nlist[0]+" is not referred to in doc.tex"
+#for nlist in funcdoc_data:
+#   print "ERROR: function "+nlist[0]+" is not referred to in doc.tex"
 
 if( ok ):
    # normal termination
