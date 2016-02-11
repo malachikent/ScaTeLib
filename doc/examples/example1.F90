@@ -23,19 +23,38 @@ program simple_tensor_use
    integer(kind=8) :: bytes_used
 
 
-   ! Tensor operations will not work here
+   print *,"Before initialization, bytes_used:   ",bytes_used
 
+   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+   ! Tensor operations will not work here !
+   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+   !Initialize the tensor intrerface
    call tensor_initialize_interface(tensor_comm_null, mem_ctr = bytes_used)
 
    ! Here we can use the tensors
-   print *,"bytes_used 1:",bytes_used
+   print *,"Before tensor_allocation, bytes_used:",bytes_used
 
    !please feel free to test any tensor operation here!
+   call tensor_init(A,[23,44,124,80],4)
+
+   print *,"After allocation, bytes_used:        ",bytes_used
+
+   ! A tensor_init does \emph{not} zero the tensor due to performance
+   ! considerations. If you need it zeroed out you need to call:
+   call tensor_zero(A)
 
 
+   call tensor_free(A)
+   print *,"After deallocation, bytes_used:      ",bytes_used
+
+   ! Finalize the tensor interface
    call tensor_finalize_interface
 
-   ! Tensor operations will not work here
-   print *,"bytes_used 2:",bytes_used
+   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+   ! Tensor operations will not work here !
+   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+   print *,"did we count to zero? bytes_used:    ",bytes_used
 
 end program simple_tensor_use
