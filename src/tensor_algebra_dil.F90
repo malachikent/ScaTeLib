@@ -1012,7 +1012,6 @@
          endif
         else
          if(obji%rank.ge.0.and.obji%rank.le.MAX_TENSOR_RANK) then
-          objo%rank=obji%rank
           if(obji%rank.gt.0) then
            ml(o2n(1:obji%rank))=obji%lbnd(1:obji%rank)
            obji%lbnd(1:obji%rank)=ml(1:obji%rank)
@@ -1050,12 +1049,23 @@
           in_place=.true.; if(present(objo)) in_place=.false.
           do i=1,obji%rank
            j=mod(obji%lbnd(i)-IND_NUM_START,int(tens_tiled%tdim(i),INTD))
-           obji%lbnd(i)=obji%lbnd(i)-j
-           obji%dims(i)=obji%dims(i)+j
+           if(in_place) then
+            obji%lbnd(i)=obji%lbnd(i)-j
+            obji%dims(i)=obji%dims(i)+j
+           else
+            objo%lbnd(i)=obji%lbnd(i)-j
+            objo%dims(i)=obji%dims(i)+j
+           endif
            j=mod(obji%lbnd(i)+obji%dims(i)-IND_NUM_START,int(tens_tiled%tdim(i),INTD))
-           obji%dims(i)=obji%dims(i)+(int(tens_tiled%tdim(i),INTD)-j)
-           if(obji%lbnd(i)+obji%dims(i).gt.IND_NUM_START+int(tens_tiled%dims(i),INTD))&
-            &obji%dims(i)=(IND_NUM_START+int(tens_tiled%dims(i),INTD))-obji%lbnd(i)
+           if(in_place) then
+            obji%dims(i)=obji%dims(i)+(int(tens_tiled%tdim(i),INTD)-j)
+            if(obji%lbnd(i)+obji%dims(i).gt.IND_NUM_START+int(tens_tiled%dims(i),INTD))&
+             &obji%dims(i)=(IND_NUM_START+int(tens_tiled%dims(i),INTD))-obji%lbnd(i)
+           else
+            objo%dims(i)=obji%dims(i)+(int(tens_tiled%tdim(i),INTD)-j)
+            if(objo%lbnd(i)+objo%dims(i).gt.IND_NUM_START+int(tens_tiled%dims(i),INTD))&
+             &objo%dims(i)=(IND_NUM_START+int(tens_tiled%dims(i),INTD))-objo%lbnd(i)
+           endif
           enddo
          endif
         else
