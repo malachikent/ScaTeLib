@@ -13,8 +13,8 @@
 ! these, conversely this means that you need to provide every lib you used for
 ! compiling ScaTeLib when linking this example:
 
-! Compile: mpif90 -I../../build/modules  -c example1.F90 -o example1.F90.o
-! Link:    mpif90 ../../build/src/CMakeFiles/ScaTeLib.dir/tensor_interface.F90.o example1.F90.o -o example1.x  /Users/hubi/PhD/libs/ScaTeLib/build/src/libScaTeLib.a ( -framework Accelerate -fopenmp )
+! Compile: mpif90 -I../../build/modules  -c example1.F90 -o example1mpi.F90.o
+! Link:    mpif90 ../../build/src/CMakeFiles/ScaTeLib.dir/tensor_interface.F90.o example1mpi.F90.o -o example1mpi.x  /Users/hubi/PhD/libs/ScaTeLib/build/src/libScaTeLib.a ( -framework Accelerate -fopenmp )
 
 program simple_tensor_use
    use mpi
@@ -48,7 +48,7 @@ program simple_tensor_use
    print *,"on rank",me,"of",nn,"Before tensor_allocation, bytes_used:",bytes_used
 
    !Here we need to call ainit since all nodes will call this at the same time
-   call tensor_ainit(A,[24,44,124,80],4,atype="TDAR",tdims=[2,2,2,2])
+   call tensor_ainit(A,[140,144,124,180],4,atype="TDAR",local=(nn==1),tdims=[2,2,2,2])
 
    print *,"After allocation, bytes_used:        ",bytes_used
 

@@ -622,6 +622,7 @@ module tensor_IO_module
       character*(*), intent(in), optional :: fname, label
       type(tensor_Ext_Fhandle), intent(in), optional :: ext_file
       integer      :: errc
+      integer(kind=tensor_long_int) :: i
 
       integer(kind=tensor_mpi_kind) :: U
 
@@ -634,7 +635,9 @@ module tensor_IO_module
       if( errc == 0 )then
          select case(T%itype)
          case( TT_DENSE, TT_REPLICATED)
-            write(U,iostat=errc) T%elm1
+            do i = 1, T%nelms
+               write(U,iostat=errc) T%elm1(i)
+            enddo
          case default
             call tensor_status_quit("ERROR(tensor_write_simple): unknown tensor type for writing",errc)
          end select
@@ -673,7 +676,7 @@ module tensor_IO_module
       integer(kind=tensor_mpi_kind) :: U
       integer :: stat
       
-      integer :: i
+      integer(kind=tensor_long_int) :: i
 
       integer(kind=tensor_long_int) :: mode
       integer(kind=tensor_long_int), pointer :: dims(:)
@@ -687,18 +690,20 @@ module tensor_IO_module
       if( errc == 0 )then
          select case(T%itype)
          case( TT_DENSE, TT_REPLICATED)
-            read(U,iostat=errc) T%elm1
+            do i = 1, T%nelms
+               read(U,iostat=errc) T%elm1(i)
+            enddo
          case default
             call tensor_status_quit("ERROR(tensor_read_simple): wrong tensor type for writing",errc)
          end select
       else
-         call tensor_status_quit("ERROR(tensor_read_simple): writing the mode did not succeed",errc)
+         call tensor_status_quit("ERROR(tensor_read_simple): reading the mode did not succeed",errc)
       endif
 
       if( errc == 0 )then
          close(unit=U,iostat=errc)
       else
-         call tensor_status_quit("ERROR(tensor_read_simple): writing data did not succeed",errc)
+         call tensor_status_quit("ERROR(tensor_read_simple): reading data did not succeed",errc)
       endif
 
       if( errc /= 0 )then
@@ -932,7 +937,7 @@ module tensor_IO_module
       integer :: stat
 
       real(tensor_dp), pointer      :: p(:)
-      integer :: tile,i,j, maxl
+      integer :: tile,i,j,k, maxl
       integer(kind=tensor_mpi_kind) :: tdim(tensor_get_mode(T)), begs(tensor_get_mode(T)), dims_mpi(tensor_get_mode(T))
       integer(kind=tensor_mpi_kind) :: tdim_mpi(tensor_get_mode(T)), tidx(tensor_get_mode(T)), ne
       integer(kind=tensor_long_int) :: ibatch,nbatch, ielm, nfullbtch, nmodbtch, nrepbatch,b,e,nelm,modbtch,fullbtch
@@ -942,7 +947,7 @@ module tensor_IO_module
       integer(kind=tensor_mpi_kind), parameter :: root = 0
       character(tensor_name_length)            :: trans
       logical :: master
-      integer(kind=tensor_mpi_kind), pointer   :: tile_type(:)
+      integer(kind=tensor_mpi_kind)            :: tile_type
 #ifdef VAR_MPI
       integer(kind=MPI_offset_kind) :: disp
       type(tensor_Ext_Fhandle) :: e_fh
@@ -997,25 +1002,6 @@ module tensor_IO_module
       dims_mpi = tensor_get_dims(T)
       tdim_mpi = T%tdim
 
-      call tensor_alloc_mem(tile_type,T%ntiles)
-
-      ! get and commit all mpi types for the subarrays present in the 
-      do i = 1, T%ntiles
-
-         tdim = get_Tsize_m(i,int(T%dims),int(T%tdim),int(T%mode))
-         call get_midx(i,tidx,T%ntpm,T%mode)
-         do j = 1, T%mode; begs(j) = (tidx(j)-1) * tdim_mpi(j);  enddo
-
-         call MPI_Type_create_subarray(mode_mpi,dims_mpi,tdim,begs,MPI_Order_Fortran,MPI_Double_precision,tile_type(i),errc)
-
-         if(errc/=0) call tensor_status_quit("ERROR(tensor_read_tiled_mpi): creating MPI type did not succeed",errc)
-
-         call MPI_Type_commit(tile_type(i),errc)
-
-         if(errc/=0) call tensor_status_quit("ERROR(tensor_read_tiled_mpi): committing MPI type did not succeed",errc)
-
-      enddo
-
       maxl = T%ntiles / nn
       if( mod(T%ntiles , nn) > 0 ) maxl = maxl + 1
 
@@ -1029,10 +1015,22 @@ module tensor_IO_module
             ne =  T%ti(j)%e
             p  => T%ti(j)%t
 
+            ! Get sizes and beginnings of tiles to set the file view
+            tdim = get_Tsize_m(i,int(T%dims),int(T%tdim),int(T%mode))
+            call get_midx(i,tidx,T%ntpm,T%mode)
+            do k = 1, T%mode; begs(k) = (tidx(k)-1) * tdim_mpi(k);  enddo
+
+            call MPI_Type_create_subarray(mode_mpi,dims_mpi,tdim,begs,MPI_Order_Fortran,MPI_Double_precision,tile_type,errc)
+
+            if(errc/=0) call tensor_status_quit("ERROR(tensor_read_tiled_mpi): creating MPI type did not succeed",errc)
+
+            call MPI_Type_commit(tile_type,errc)
+
+            if(errc/=0) call tensor_status_quit("ERROR(tensor_read_tiled_mpi): committing MPI type did not succeed",errc)
+
             ! Set the file view for the current local tile
-            call MPI_File_set_view(U,disp,MPI_Double_precision,tile_type(i),"native",MPI_INFO_NULL,errc)
+            call MPI_File_set_view(U,disp,MPI_Double_precision,tile_type,"native",MPI_INFO_NULL,errc)
             if(errc/=0) call tensor_status_quit("ERROR(tensor_read_tiled_mpi): view set failed",errc)
-            !call MPI_Type_size(tile_type(i), locsize, errc)
 
             ! Read the elements all nodes if (i<=ntiles/nnodes) only a few nodes otherwise
             !if( i <= T%ntiles / nn)then
@@ -1042,6 +1040,10 @@ module tensor_IO_module
             !endif
 
             if(errc/=0) call tensor_status_quit("ERROR(tensor_read_tiled_mpi): reading the tile failed",errc)
+
+            call MPI_Type_free(tile_type,errc)
+
+            if(errc/=0) call tensor_status_quit("ERROR(tensor_read_tiled_mpi): freeing MPI type did not succeed",errc)
 
          else
 
@@ -1056,12 +1058,6 @@ module tensor_IO_module
       call MPI_File_close(U,errc)
       if(errc /= 0 )call tensor_status_quit("ERROR(tensor_read_tiled_mpi): closing the file did not succeed",errc)
 
-      do i = 1, T%ntiles
-         call MPI_Type_free(tile_type(i),errc)
-         if(errc/=0) call tensor_status_quit("ERROR(tensor_read_tiled_mpi): freeing MPI type did not succeed",errc)
-      enddo
-
-      call tensor_free_mem(tile_type)
 #else
       errc = 388
 #endif
@@ -1088,7 +1084,7 @@ module tensor_IO_module
       integer :: stat
 
       real(tensor_dp), pointer      :: p(:)
-      integer :: tile,i,j, maxl
+      integer :: tile,i,j,k, maxl
       integer(kind=tensor_mpi_kind) :: tdim(tensor_get_mode(T)), begs(tensor_get_mode(T)), dims_mpi(tensor_get_mode(T))
       integer(kind=tensor_mpi_kind) :: tdim_mpi(tensor_get_mode(T)), tidx(tensor_get_mode(T)), ne
       integer(kind=tensor_long_int) :: ibatch,nbatch, ielm, nfullbtch, nmodbtch, nrepbatch,b,e,nelm,modbtch,fullbtch
@@ -1098,7 +1094,7 @@ module tensor_IO_module
       integer(kind=tensor_mpi_kind), parameter :: root = 0
       character(tensor_name_length)            :: trans
       logical :: master
-      integer(kind=tensor_mpi_kind), pointer   :: tile_type(:)
+      integer(kind=tensor_mpi_kind)            :: tile_type
 #ifdef VAR_MPI
       integer(kind=MPI_offset_kind) :: disp
       type(tensor_Ext_Fhandle) :: e_fh
@@ -1153,25 +1149,6 @@ module tensor_IO_module
       dims_mpi = tensor_get_dims(T)
       tdim_mpi = T%tdim
 
-      call tensor_alloc_mem(tile_type,T%ntiles)
-
-      ! get and commit all mpi types for the subarrays present in the 
-      do i = 1, T%ntiles
-
-         tdim = get_Tsize_m(i,int(T%dims),int(T%tdim),int(T%mode))
-         call get_midx(i,tidx,T%ntpm,T%mode)
-         do j = 1, T%mode; begs(j) = (tidx(j)-1) * tdim_mpi(j);  enddo
-
-         call MPI_Type_create_subarray(mode_mpi,dims_mpi,tdim,begs,MPI_Order_Fortran,MPI_Double_precision,tile_type(i),errc)
-
-         if(errc/=0) call tensor_status_quit("ERROR(tensor_read_tiled_mpi): creating MPI type did not succeed",errc)
-
-         call MPI_Type_commit(tile_type(i),errc)
-
-         if(errc/=0) call tensor_status_quit("ERROR(tensor_read_tiled_mpi): committing MPI type did not succeed",errc)
-
-      enddo
-
       maxl = T%ntiles / nn
       if( mod(T%ntiles , nn) > 0 ) maxl = maxl + 1
 
@@ -1185,8 +1162,21 @@ module tensor_IO_module
             ne =  T%ti(j)%e
             p  => T%ti(j)%t
 
+            ! Get sizes and beginnings of tiles to set the file view
+            tdim = get_Tsize_m(i,int(T%dims),int(T%tdim),int(T%mode))
+            call get_midx(i,tidx,T%ntpm,T%mode)
+            do k = 1, T%mode; begs(k) = (tidx(k)-1) * tdim_mpi(k);  enddo
+
+            call MPI_Type_create_subarray(mode_mpi,dims_mpi,tdim,begs,MPI_Order_Fortran,MPI_Double_precision,tile_type,errc)
+
+            if(errc/=0) call tensor_status_quit("ERROR(tensor_read_tiled_mpi): creating MPI type did not succeed",errc)
+
+            call MPI_Type_commit(tile_type,errc)
+
+            if(errc/=0) call tensor_status_quit("ERROR(tensor_read_tiled_mpi): committing MPI type did not succeed",errc)
+
             ! Set the file view for the current local tile
-            call MPI_File_set_view(U,disp,MPI_Double_precision,tile_type(i),"native",MPI_INFO_NULL,errc)
+            call MPI_File_set_view(U,disp,MPI_Double_precision,tile_type,"native",MPI_INFO_NULL,errc)
             if(errc/=0) call tensor_status_quit("ERROR(tensor_read_tiled_mpi): view set failed",errc)
             !call MPI_Type_size(tile_type(i), locsize, errc)
 
@@ -1198,6 +1188,9 @@ module tensor_IO_module
             !endif
 
             if(errc/=0) call tensor_status_quit("ERROR(tensor_read_tiled_mpi): reading the tile failed",errc)
+
+            call MPI_Type_free(tile_type,errc)
+            if(errc/=0) call tensor_status_quit("ERROR(tensor_read_tiled_mpi): freeing MPI type did not succeed",errc)
 
          else
 
@@ -1212,12 +1205,6 @@ module tensor_IO_module
       call MPI_File_close(U,errc)
       if(errc /= 0 )call tensor_status_quit("ERROR(tensor_read_tiled_mpi): closing the file did not succeed",errc)
 
-      do i = 1, T%ntiles
-         call MPI_Type_free(tile_type(i),errc)
-         if(errc/=0) call tensor_status_quit("ERROR(tensor_read_tiled_mpi): freeing MPI type did not succeed",errc)
-      enddo
-
-      call tensor_free_mem(tile_type)
 #else
       errc = 388
 #endif
