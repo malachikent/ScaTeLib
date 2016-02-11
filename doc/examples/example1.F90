@@ -36,13 +36,15 @@ program simple_tensor_use
    print *,"Before tensor_allocation, bytes_used:",bytes_used
 
    !please feel free to test any tensor operation here!
-   call tensor_init(A,[23,44,124,80],4)
+   call tensor_init(A,[24,44,124,80],4)
 
    print *,"After allocation, bytes_used:        ",bytes_used
 
    ! A tensor_init does \emph{not} zero the tensor due to performance
    ! considerations. If you need it zeroed out you need to call:
+   call print_norm(A,"A before zeroing:",print_=.true.)
    call tensor_zero(A)
+   call print_norm(A,"A after zeroing: ",print_=.true.)
 
 
    call tensor_free(A)
