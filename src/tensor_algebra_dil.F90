@@ -1,7 +1,7 @@
 !This module provides an infrastructure for distributed tensor algebra
 !that avoids loading full tensors into RAM of a single node.
 !AUTHOR: Dmitry I. Lyakh: quant4me@gmail.com, liakhdi@ornl.gov
-!REVISION: 2016/02/10 (started 2014/09/01).
+!REVISION: 2016/02/11 (started 2014/09/01).
 !DISCLAIMER:
 ! This code was developed in support of the INCITE project CHP100
 ! at the National Center for Computational Sciences at
@@ -2456,9 +2456,9 @@
 !This subroutine extracts a slice from a tensor.
         subroutine dil_tensor_slice(dim_num,tens,tens_ext,slice,slice_ext,ext_beg,ierr) !PARALLEL (OMP)
         implicit none
-!-------------------------------------------------
+!-----------------------------------------------------
         integer(INTD), parameter:: real_kind=tensor_dp
-!-------------------------------------------------
+!-----------------------------------------------------
         integer(INTD), intent(in):: dim_num              !in: number of tensor dimensions
         real(real_kind), intent(in):: tens(0:*)          !in: tensor
         integer(INTD), intent(in):: tens_ext(1:dim_num)  !in: dimension extents for <tens>
@@ -2520,9 +2520,9 @@
 !This subroutine inserts a slice into a tensor.
         subroutine dil_tensor_insert(dim_num,tens,tens_ext,slice,slice_ext,ext_beg,ierr) !PARALLEL (OMP)
         implicit none
-!-------------------------------------------------
+!-----------------------------------------------------
         integer(INTD), parameter:: real_kind=tensor_dp
-!-------------------------------------------------
+!-----------------------------------------------------
         integer(INTD), intent(in):: dim_num              !in: number of tensor dimensions
         real(real_kind), intent(inout):: tens(0:*)       !inout: tensor
         integer(INTD), intent(in):: tens_ext(1:dim_num)  !in: dimension extents for <tens>
@@ -2584,7 +2584,7 @@
 !This subroutine reorders dimensions of a locally stored tensor.
         subroutine dil_tensor_transpose(dim_num,dim_extents,dim_transp,tens_in,tens_out,ierr) !PARALLEL (OMP)
         implicit none
-!-------------------------------------------------
+!-----------------------------------------------------
         integer(INTD), parameter:: real_kind=tensor_dp
         logical, parameter:: cache_efficiency=.true.
         integer(INTL), parameter:: cache_line_len=64/real_kind     !cache line length (words)
@@ -5285,6 +5285,9 @@
 !Redistributes a distributed tensor <tens_in> to different
 !tiling (specified in <tens_out>) with an optional <o2n> permutation.
         implicit none
+!-----------------------------------------------------
+        integer(INTD), parameter:: real_kind=tensor_dp
+!-----------------------------------------------------
         type(tensor), intent(in):: tens_in             !in: input distributed tensor
         type(tensor), intent(inout):: tens_out         !inout: output distributed tensor
         integer(INTD), intent(inout), optional:: ierr  !out: error code (0:success)
@@ -5767,7 +5770,7 @@
         return
         end subroutine dil_debug_to_file_start
 !---------------------------------------------
-!This subroutine starts redirecting process's output to file.
+!This subroutine stops redirecting process's output to file.
         subroutine dil_debug_to_file_finish(ierr)
         implicit none
         integer(INTD), intent(out), optional:: ierr
