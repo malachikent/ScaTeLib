@@ -240,7 +240,7 @@ while ilin < len(slins):
       elif(second_part == "MISSING_FUNCTIONS"):
          # build the new line with the updated numbers
          for ilist, nlist in enumerate(funcdoc_data):
-            extra_line = "\subfuncint{"+nlist[0]+"}{generated}{"+str(nlist[1])+"}{"+str(nlist[2])+"}{"+nlist[3]+"}\n"
+            extra_line = "\interfacedto{"+nlist[0]+"}{generated}{"+str(nlist[1])+"}{"+str(nlist[2])+"}{"+nlist[3]+"}\n"
             ofile.write(extra_line)
 
          del funcdoc_data

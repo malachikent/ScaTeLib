@@ -91,7 +91,7 @@ module get_idx_mod
   !       - modes: number of modes (dimensions)
   !Output :
   !       - inds:  modal index (split combined index)
-  subroutine get_mode_idx8888(a,inds,dims,modes)
+  pure subroutine get_mode_idx8888(a,inds,dims,modes)
     implicit none
     integer(kind=tensor_long_int),intent(in)    :: a
     integer(kind=tensor_long_int),intent(in)    :: modes
@@ -108,7 +108,7 @@ module get_idx_mod
   !       - modes: number of modes (dimensions)
   !Output :
   !       - inds:  modal index (split combined index)
-  subroutine get_mode_idx8884(a,inds,dims,modes)
+  pure subroutine get_mode_idx8884(a,inds,dims,modes)
     implicit none
     integer(kind=tensor_long_int),intent(in)    :: a
     integer(kind=tensor_standard_int),intent(in)    :: modes
@@ -125,7 +125,7 @@ module get_idx_mod
   !       - modes: number of modes (dimensions)
   !Output :
   !       - inds:  modal index (split combined index)
-  subroutine get_mode_idx8848(a,inds,dims,modes)
+  pure subroutine get_mode_idx8848(a,inds,dims,modes)
     implicit none
     integer(kind=tensor_long_int),intent(in)    :: a
     integer(kind=tensor_long_int),intent(in)    :: modes
@@ -142,7 +142,7 @@ module get_idx_mod
   !       - modes: number of modes (dimensions)
   !Output :
   !       - inds:  modal index (split combined index)
-  subroutine get_mode_idx8844(a,inds,dims,modes)
+  pure subroutine get_mode_idx8844(a,inds,dims,modes)
     implicit none
     integer(kind=tensor_long_int),intent(in)    :: a
     integer(kind=tensor_standard_int),intent(in)    :: modes
@@ -159,7 +159,7 @@ module get_idx_mod
   !       - modes: number of modes (dimensions)
   !Output :
   !       - inds:  modal index (split combined index)
-  subroutine get_mode_idx8488(a,inds,dims,modes)
+  pure subroutine get_mode_idx8488(a,inds,dims,modes)
     implicit none
     integer(kind=tensor_long_int),intent(in)    :: a
     integer(kind=tensor_long_int),intent(in)    :: modes
@@ -176,7 +176,7 @@ module get_idx_mod
   !       - modes: number of modes (dimensions)
   !Output :
   !       - inds:  modal index (split combined index)
-  subroutine get_mode_idx8484(a,inds,dims,modes)
+  pure subroutine get_mode_idx8484(a,inds,dims,modes)
     implicit none
     integer(kind=tensor_long_int),intent(in)    :: a
     integer(kind=tensor_standard_int),intent(in)    :: modes
@@ -193,7 +193,7 @@ module get_idx_mod
   !       - modes: number of modes (dimensions)
   !Output :
   !       - inds:  modal index (split combined index)
-  subroutine get_mode_idx8448(a,inds,dims,modes)
+  pure subroutine get_mode_idx8448(a,inds,dims,modes)
     implicit none
     integer(kind=tensor_long_int),intent(in)    :: a
     integer(kind=tensor_long_int),intent(in)    :: modes
@@ -210,7 +210,7 @@ module get_idx_mod
   !       - modes: number of modes (dimensions)
   !Output :
   !       - inds:  modal index (split combined index)
-  subroutine get_mode_idx8444(a,inds,dims,modes)
+  pure subroutine get_mode_idx8444(a,inds,dims,modes)
     implicit none
     integer(kind=tensor_long_int),intent(in)    :: a
     integer(kind=tensor_standard_int),intent(in)    :: modes
@@ -227,7 +227,7 @@ module get_idx_mod
   !       - modes: number of modes (dimensions)
   !Output :
   !       - inds:  modal index (split combined index)
-  subroutine get_mode_idx4888(a,inds,dims,modes)
+  pure subroutine get_mode_idx4888(a,inds,dims,modes)
     implicit none
     integer(kind=tensor_standard_int),intent(in)    :: a
     integer(kind=tensor_long_int),intent(in)    :: modes
@@ -244,7 +244,7 @@ module get_idx_mod
   !       - modes: number of modes (dimensions)
   !Output :
   !       - inds:  modal index (split combined index)
-  subroutine get_mode_idx4844(a,inds,dims,modes)
+  pure subroutine get_mode_idx4844(a,inds,dims,modes)
     implicit none
     integer(kind=tensor_standard_int),intent(in)    :: a
     integer(kind=tensor_standard_int),intent(in)    :: modes
@@ -261,7 +261,7 @@ module get_idx_mod
   !       - modes: number of modes (dimensions)
   !Output :
   !       - inds:  modal index (split combined index)
-  subroutine get_mode_idx4488(a,inds,dims,modes)
+  pure subroutine get_mode_idx4488(a,inds,dims,modes)
     implicit none
     integer(kind=tensor_standard_int),intent(in)    :: a
     integer(kind=tensor_long_int),intent(in)    :: modes
@@ -278,7 +278,7 @@ module get_idx_mod
   !       - modes: number of modes (dimensions)
   !Output :
   !       - inds:  modal index (split combined index)
-  subroutine get_mode_idx4484(a,inds,dims,modes)
+  pure subroutine get_mode_idx4484(a,inds,dims,modes)
     implicit none
     integer(kind=tensor_standard_int),intent(in)    :: a
     integer(kind=tensor_standard_int),intent(in)    :: modes
@@ -295,7 +295,7 @@ module get_idx_mod
   !       - modes: number of modes (dimensions)
   !Output :
   !       - inds:  modal index (split combined index)
-  subroutine get_mode_idx4444(a,inds,dims,modes)
+  pure subroutine get_mode_idx4444(a,inds,dims,modes)
     implicit none
     integer(kind=tensor_standard_int),intent(in)    :: a
     integer(kind=tensor_standard_int),intent(in)    :: modes
@@ -313,7 +313,7 @@ module get_idx_mod
   !       - modes: number of modes (dimensions)
   !Output :
   !       - a:  combined index
-  function get_comp_idx888(inds,dims,modes) result(a)
+  pure function get_comp_idx888(inds,dims,modes) result(a)
     implicit none
     integer(kind=tensor_long_int),intent(in) :: modes
     integer(kind=tensor_long_int),intent(in) :: inds(modes)
@@ -329,7 +329,7 @@ module get_idx_mod
   !       - modes: number of modes (dimensions)
   !Output :
   !       - a:  combined index
-  function get_comp_idx884(inds,dims,modes) result(a)
+  pure function get_comp_idx884(inds,dims,modes) result(a)
     implicit none
     integer(kind=tensor_standard_int),intent(in) :: modes
     integer(kind=tensor_long_int),intent(in) :: inds(modes)
@@ -345,7 +345,7 @@ module get_idx_mod
   !       - modes: number of modes (dimensions)
   !Output :
   !       - a:  combined index
-  function get_comp_idx848(inds,dims,modes) result(a)
+  pure function get_comp_idx848(inds,dims,modes) result(a)
     implicit none
     integer(kind=tensor_long_int),intent(in) :: modes
     integer(kind=tensor_long_int),intent(in) :: inds(modes)
@@ -361,7 +361,7 @@ module get_idx_mod
   !       - modes: number of modes (dimensions)
   !Output :
   !       - a:  combined index
-  function get_comp_idx844(inds,dims,modes) result(a)
+  pure function get_comp_idx844(inds,dims,modes) result(a)
     implicit none
     integer(kind=tensor_standard_int),intent(in) :: modes
     integer(kind=tensor_long_int),intent(in) :: inds(modes)
@@ -377,7 +377,7 @@ module get_idx_mod
   !       - modes: number of modes (dimensions)
   !Output :
   !       - a:  combined index
-  function get_comp_idx488(inds,dims,modes) result(a)
+  pure function get_comp_idx488(inds,dims,modes) result(a)
     implicit none
     integer(kind=tensor_long_int),intent(in) :: modes
     integer(kind=tensor_standard_int),intent(in) :: inds(modes)
@@ -393,7 +393,7 @@ module get_idx_mod
   !       - modes: number of modes (dimensions)
   !Output :
   !       - a:  combined index
-  function get_comp_idx484(inds,dims,modes) result(a)
+  pure function get_comp_idx484(inds,dims,modes) result(a)
     implicit none
     integer(kind=tensor_standard_int),intent(in) :: modes
     integer(kind=tensor_standard_int),intent(in) :: inds(modes)
@@ -409,7 +409,7 @@ module get_idx_mod
   !       - modes: number of modes (dimensions)
   !Output :
   !       - a:  combined index
-  function get_comp_idx448(inds,dims,modes) result(a)
+  pure function get_comp_idx448(inds,dims,modes) result(a)
     implicit none
     integer(kind=tensor_long_int),intent(in) :: modes
     integer(kind=tensor_standard_int),intent(in) :: inds(modes)
@@ -425,7 +425,7 @@ module get_idx_mod
   !       - modes: number of modes (dimensions)
   !Output :
   !       - a:  combined index
-  function get_comp_idx444(inds,dims,modes) result(a)
+  pure function get_comp_idx444(inds,dims,modes) result(a)
     implicit none
     integer(kind=tensor_standard_int),intent(in) :: modes
     integer(kind=tensor_standard_int),intent(in) :: inds(modes)

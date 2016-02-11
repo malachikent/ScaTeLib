@@ -5923,13 +5923,14 @@ contains
 
   end subroutine tensor_extract_decnp_indices
 
-  function tensor_get_element(self,idx) result(elm)
+  function tensor_get_elm(self,idx) result(elm)
      implicit none
-     type(tensor)  :: self
-     integer, intent(in) :: idx(:)
-     real(tensor_dp)     :: elm
+     type(tensor), intent(in)     :: self
+     integer, intent(in)          :: idx(:)
+     real(tensor_dp)              :: elm
      integer :: cidx, m
 
+#ifdef VAR_DEBUG
      if( size(idx) /= self%mode )then
         call tensor_status_quit("ERROR(tensor_get_element): idx and tensor mode inconsistent",7353)
      endif
@@ -5939,6 +5940,7 @@ contains
            call tensor_status_quit("ERROR(tensor_get_element): get out of bounds",7353)
         endif
      enddo
+#endif
 
      select case (self%itype )
      case (TT_DENSE, TT_REPLICATED)
@@ -5968,15 +5970,16 @@ contains
         call tensor_status_quit("ERROR(tensor_get_element): Tensor itype unknown ",7353)
      end select
 
-  end function tensor_get_element
+  end function tensor_get_elm
 
-  subroutine tensor_set_element(self,idx,elm)
+  subroutine tensor_set_elm(self,idx,elm)
      implicit none
-     type(tensor)  :: self
+     type(tensor), intent(inout)  :: self
      integer, intent(in) :: idx(:)
      real(tensor_dp), intent(in) :: elm
      integer :: cidx, m
 
+#ifdef VAR_DEBUG
      if( size(idx) /= self%mode )then
         call tensor_status_quit("ERROR(tensor_set_element): idx and tensor mode inconsistent",7353)
      endif
@@ -5986,6 +5989,7 @@ contains
            call tensor_status_quit("ERROR(tensor_set_element): set out of bounds",7353)
         endif
      enddo
+#endif
 
      select case (self%itype )
      case (TT_DENSE, TT_REPLICATED)
@@ -6014,7 +6018,7 @@ contains
        call tensor_status_quit("ERROR(tensor_set_element): Tensor itype unknown ",7353)
     end select
 
-  end subroutine tensor_set_element
+  end subroutine tensor_set_elm
 
 end module tensor_interface_module
 
