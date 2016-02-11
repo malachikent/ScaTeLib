@@ -116,7 +116,7 @@ There are compilation dependent parameters which are accessible from outside the
 \subsection{Public functions and interfaces}
 This section contains descriptions of all public subroutines, functions and interfaces available for the general user. 
 \begin{enumerate}
-\subfuncint{tensor_initialize_interface}{This is the first function of the tensor interface that needs to be called by the host program in order to use {\scate}. This call initializes memory and mpi counters and allocates some memory.}{441}{451}{src/tensor_interface.F90}
+\subfuncint{tensor_initialize_interface}{This is the first function of the tensor interface that needs to be called by the host program in order to use SCATELIB. This call initializes memory and mpi counters and allocates some memory.}{441}{451}{src/tensor_interface.F90}
 \subfuncint{tensor_finalize_interface}{This is the very last function of the tensor interface that needs to be called. All remaining deallocations (except for the tensors allocated by the user) are perforemd and the memory counters are checked.}{480}{482}{src/tensor_interface.F90}
 \subfuncint{tensor_init}{Interface to initialize general tensors}{420}{420}{src/tensor_interface.F90}
 \begin{itemize}
@@ -207,17 +207,17 @@ This section contains descriptions of all public subroutines, functions and inte
 \begin{itemize}
 \subfuncint{tensor_convert_tensor2fort}{General tensor to fortran array conversion. This routine is interfaced by the following interfaces}{4588}{4591}{src/tensor_interface.F90}
 \begin{itemize}
-\interfacedto{tensor_convert_tensor2fort_wrapper1}{}{4133}{4135}{src/tensor_interface.F90}
-\interfacedto{tensor_convert_tensor2fort_wrapper2}{}{4144}{4144}{src/tensor_interface.F90}
-\interfacedto{tensor_convert_tensor2fort_wrapper3}{}{4153}{4153}{src/tensor_interface.F90}
-\interfacedto{tensor_convert_tensor2fort_wrapper4}{}{4162}{4162}{src/tensor_interface.F90}
+\interfacedto{tensor_convert_tensor2fort_wrapper1}{generated}{4133}{4135}{src/tensor_interface.F90}
+\interfacedto{tensor_convert_tensor2fort_wrapper2}{generated}{4144}{4144}{src/tensor_interface.F90}
+\interfacedto{tensor_convert_tensor2fort_wrapper3}{generated}{4153}{4153}{src/tensor_interface.F90}
+\interfacedto{tensor_convert_tensor2fort_wrapper4}{generated}{4162}{4162}{src/tensor_interface.F90}
 \end{itemize}
 \subfuncint{tensor_convert_fort2arr}{General fortran array to tensor conversion routine. This routine is interfaced by the following interfaces.}{4210}{4213}{src/tensor_interface.F90}
 \begin{itemize}
-\interfacedto{tensor_convert_fort2tensor_wrapper1}{}{4172}{4174}{src/tensor_interface.F90}
-\interfacedto{tensor_convert_fort2tensor_wrapper2}{}{4183}{4183}{src/tensor_interface.F90}
-\interfacedto{tensor_convert_fort2tensor_wrapper3}{}{4192}{4192}{src/tensor_interface.F90}
-\interfacedto{tensor_convert_fort2tensor_wrapper4}{}{4201}{4201}{src/tensor_interface.F90}
+\interfacedto{tensor_convert_fort2tensor_wrapper1}{generated}{4172}{4174}{src/tensor_interface.F90}
+\interfacedto{tensor_convert_fort2tensor_wrapper2}{generated}{4183}{4183}{src/tensor_interface.F90}
+\interfacedto{tensor_convert_fort2tensor_wrapper3}{generated}{4192}{4192}{src/tensor_interface.F90}
+\interfacedto{tensor_convert_fort2tensor_wrapper4}{generated}{4201}{4201}{src/tensor_interface.F90}
 \end{itemize}
 \end{itemize}
 \subfuncint{tensor_scale}{This interface refers to the following subtoutines:}{382}{382}{src/tensor_interface.F90}
@@ -330,8 +330,8 @@ The previous sections were dedicated to the new user which wants to get a quick 
 \subsection{Undocumented private functions and interfaces}
 This section contains descriptions of all private subroutines, functions and interfaces available for implementors in {\scate}.
 \begin{enumerate}
-    \subfuncint{get_residence_of_tile_basic}{Any of the subroutines of \texttt{get\_residence\_of\_tile} calls this subroutine as backend.}{458}{479}{src/get_idx.F90}
-    \subfuncint{tensor_scale_td}{\texttt{tensor\_scale\_old} redirects to this subroutine for Tiled Distributed tensors}{3345}{3345}{src/tensor_pdm_operations_advanced.F90}
+\subfuncint{get_residence_of_tile_basic}{Any of the subroutines of get\_residence\_of\_tile calls this subroutine as backend.}{458}{479}{src/get_idx.F90}
+\subfuncint{tensor_scale_td}{tensor\_scale\_old redirects to this subroutine for Tiled Distributed tensors}{3345}{3345}{src/tensor_pdm_operations_advanced.F90}
 \interfacedto{DenseTensor_init_all}{generated}{151}{160}{src/tensor_DenseTensor_type.F90}
 \interfacedto{DenseTensor_assoc}{generated}{175}{183}{src/tensor_DenseTensor_type.F90}
 \interfacedto{DenseTensor_free_all}{generated}{239}{244}{src/tensor_DenseTensor_type.F90}
@@ -349,11 +349,11 @@ This section contains descriptions of all private subroutines, functions and int
 \interfacedto{external_write_file_header}{generated}{432}{443}{src/tensor_IO.F90}
 \interfacedto{tensor_write_file_header}{generated}{488}{500}{src/tensor_IO.F90}
 \interfacedto{tensor_write_simple}{generated}{609}{619}{src/tensor_IO.F90}
-\interfacedto{tensor_read_simple}{generated}{656}{666}{src/tensor_IO.F90}
-\interfacedto{tensor_write_tiled}{generated}{709}{719}{src/tensor_IO.F90}
-\interfacedto{tensor_read_tiled}{generated}{811}{821}{src/tensor_IO.F90}
-\interfacedto{tensor_write_tiled_mpi}{generated}{914}{924}{src/tensor_IO.F90}
-\interfacedto{tensor_read_tiled_mpi}{generated}{1070}{1080}{src/tensor_IO.F90}
+\interfacedto{tensor_read_simple}{generated}{659}{669}{src/tensor_IO.F90}
+\interfacedto{tensor_write_tiled}{generated}{714}{724}{src/tensor_IO.F90}
+\interfacedto{tensor_read_tiled}{generated}{816}{826}{src/tensor_IO.F90}
+\interfacedto{tensor_write_tiled_mpi}{generated}{919}{929}{src/tensor_IO.F90}
+\interfacedto{tensor_read_tiled_mpi}{generated}{1066}{1076}{src/tensor_IO.F90}
 \interfacedto{TiledTensor_get_element}{generated}{95}{103}{src/tensor_TiledTensor_type.F90}
 \interfacedto{TiledTensor_set_element}{generated}{165}{173}{src/tensor_TiledTensor_type.F90}
 \interfacedto{TiledTensor_init_all}{generated}{239}{250}{src/tensor_TiledTensor_type.F90}
@@ -1167,6 +1167,13 @@ This section contains descriptions of all private subroutines, functions and int
 \interfacedto{alg513}{generated}{1328}{1329}{src/autogen/reorder_header.F90}
 \interfacedto{tile_in_fort}{generated}{1446}{1449}{src/autogen/reorder_header.F90}
 \interfacedto{tile_from_fort}{generated}{1645}{1648}{src/autogen/reorder_header.F90}
+\interfacedto{proc_clean}{generated}{3301}{3302}{src/tensor_algebra_dil.F90}
+\interfacedto{proc_clean}{generated}{6179}{6180}{src/tensor_algebra_dil.F90}
+\interfacedto{proc_clean}{generated}{6346}{6347}{src/tensor_algebra_dil.F90}
+\interfacedto{tensor_get_elm}{generated}{5926}{5926}{src/tensor_interface.F90}
+\interfacedto{tensor_set_elm}{generated}{5975}{5975}{src/tensor_interface.F90}
+\interfacedto{init_base}{generated}{2727}{2727}{src/tensor_pdm_operations_simple.F90}
+\interfacedto{init_base}{generated}{2830}{2830}{src/tensor_pdm_operations_simple.F90}
 %UPDATE_MISSING_FUNCTIONS
 \end{enumerate}
 

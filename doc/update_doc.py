@@ -79,7 +79,7 @@ def update_interfacedto(ofile,slins,ilin,nlist):
    Found = False
 
    # build the new line with the updated numbers
-   line = "\subfuncint{"+nlist[0]+"}{generated}{"+str(nlist[1])+"}{"+str(nlist[2])+"}{"+nlist[3]+"}\n"
+   line = "\interfacedto{"+nlist[0]+"}{generated}{"+str(nlist[1])+"}{"+str(nlist[2])+"}{"+nlist[3]+"}\n"
 
    #write the line
    ofile.write(line)
