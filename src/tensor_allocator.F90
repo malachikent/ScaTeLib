@@ -1,3 +1,13 @@
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+! Author:   Patrick Ettenhuber (pettenhuber@gmail.com)
+! Date:     June, 2015
+! File:     This file contains the allocation and deallocation routines with
+!           internal memory management
+! License : This file is subject to all the licensing conditions under which
+!           ScaTeLib is distributed
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 module tensor_allocator_module
    use, intrinsic :: iso_c_binding
 
@@ -21,6 +31,9 @@ module tensor_allocator_module
 
    private
 
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: Generic inerface for allocations
    interface tensor_alloc_mem
       module procedure tensor_allocate_tensor_dp_1d,&
                       &tensor_allocate_tensor_dp_1d_std,&
@@ -52,6 +65,9 @@ module tensor_allocator_module
                       &tensor_allocate_tile_1d_std
    end interface tensor_alloc_mem
 
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: Generic inerface for deallocations
    interface tensor_free_mem
       module procedure tensor_free_tensor_dp_1d,&
                       &tensor_free_tensor_dp_2d,&
@@ -68,6 +84,10 @@ module tensor_allocator_module
 
 
    abstract interface
+
+      !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+      !Date:   August 2015
+      !Intent: Generic inerface for long int pointer frees
       subroutine tensor_aif_long_int(p,idx,stat)
          use tensor_parameters_module
          import
@@ -76,6 +96,10 @@ module tensor_allocator_module
          integer(kind=tensor_standard_int), intent(in) :: idx
          integer, intent(out), optional                :: stat
       end subroutine tensor_aif_long_int
+
+      !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+      !Date:   August 2015
+      !Intent: Generic inerface for standard int pointer frees
       subroutine tensor_aif_standard_int(p,idx,stat)
          use tensor_parameters_module
          import
@@ -84,12 +108,17 @@ module tensor_allocator_module
          integer(kind=tensor_standard_int), intent(in) :: idx
          integer, intent(out), optional                :: stat
       end subroutine tensor_aif_standard_int
+
    end interface
 
    contains
 
 
-   !get memory currents
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: get the current number of bytes allocated
+   !Output :
+   !       - bytes: the number of bytes allocated
    function tensor_get_total_mem() result(bytes)
       implicit none
       integer(kind=tensor_long_int) :: bytes
@@ -100,6 +129,12 @@ module tensor_allocator_module
 
       bytes = b_heap + b_bg
    end function tensor_get_total_mem
+
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: get the current number of bytes allocated on the heap memory
+   !Output :
+   !       - bytes: the number of bytes allocated
    function tensor_get_total_heap_mem() result(bytes)
       implicit none
       integer(kind=tensor_long_int) :: bytes
@@ -109,6 +144,12 @@ module tensor_allocator_module
          bytes = bytes + counters(i)%curr_
       enddo
    end function tensor_get_total_heap_mem
+
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: get the current number of bytes allocated on the background buffer
+   !Output :
+   !       - bytes: the number of bytes allocated
    function tensor_get_total_bg_mem() result(bytes)
       implicit none
       integer(kind=tensor_long_int) :: bytes
@@ -120,11 +161,19 @@ module tensor_allocator_module
    end function tensor_get_total_bg_mem
 
 
+   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+   !!!!!!!!!!!!!!!!!!!!!              ATOMIC TYPE: DOUPLE PRECISION: tensor_dp                     !!!!!!!!!!!!!!!!!!!!!!!!
+   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
-   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-   !!!!!!!!!!!!!!!!!!!!!              ATOMIC TYPE: DOUPLE PRECISION: tensor_dp                     !!!!!!!!!!!!!!!!!!!!!!!!                                      
-   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-   !ALLOCATION INTERFACES
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: allocate a 1d double precision array, interface routine
+   !Input :
+   !       - n1:   length in dim 1
+   !       - bg:   allocate on background buffer, default .false.
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_allocate_tensor_dp_1d_std(p,n1,bg,stat)
       implicit none
       real(tensor_dp), pointer, intent(inout) :: p(:)
@@ -144,6 +193,16 @@ module tensor_allocator_module
       endif
 
    end subroutine tensor_allocate_tensor_dp_1d_std
+
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: allocate a 1d double precision array, interface routine
+   !Input :
+   !       - n1:   length in dim 1
+   !       - bg:   allocate on background buffer, default .false.
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_allocate_tensor_dp_1d(p,n1,bg,stat)
       implicit none
       real(tensor_dp),pointer, intent(inout) :: p(:)
@@ -163,6 +222,17 @@ module tensor_allocator_module
       endif
 
    end subroutine tensor_allocate_tensor_dp_1d
+
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: allocate a 1d double precision array using MPI_ALLOC_MEM, interface routine
+   !Input :
+   !       - n1:   length in dim 1
+   !       - bg:   allocate on background buffer, default .false.
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - c:    c pointer needed by MPI_ALLOC_MEM
+   !       - stat: return the status
    subroutine tensor_allocate_tensor_dp_1d_mpi_std(p,c,n1,bg,stat)
       implicit none
       real(tensor_dp), pointer, intent(inout) :: p(:)
@@ -184,6 +254,17 @@ module tensor_allocator_module
       endif
 
    end subroutine tensor_allocate_tensor_dp_1d_mpi_std
+
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: allocate a 1d double precision array using MPI_ALLOC_MEM, interface routine
+   !Input :
+   !       - n1:   length in dim 1
+   !       - bg:   allocate on background buffer, default .false.
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - c:    c pointer needed by MPI_ALLOC_MEM
+   !       - stat: return the status
    subroutine tensor_allocate_tensor_dp_1d_mpi(p,c,n1,bg,stat)
       implicit none
       real(tensor_dp), pointer, intent(inout) :: p(:)
@@ -206,7 +287,16 @@ module tensor_allocator_module
 
    end subroutine tensor_allocate_tensor_dp_1d_mpi
 
-   !2D allocations
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: allocate a 2d double precision array, interface routine
+   !Input :
+   !       - n1:   length in dim 1
+   !       - n2:   length in dim 2
+   !       - bg:   allocate on background buffer, default .false.
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_allocate_tensor_dp_2d_ll(p2,n1,n2,bg,stat)
       implicit none
       real(tensor_dp),pointer, intent(inout) :: p2(:,:)
@@ -229,6 +319,17 @@ module tensor_allocator_module
       endif
 
    end subroutine tensor_allocate_tensor_dp_2d_ll
+
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: allocate a 2d double precision array, interface routine
+   !Input :
+   !       - n1:   length in dim 1
+   !       - n2:   length in dim 2
+   !       - bg:   allocate on background buffer, default .false.
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_allocate_tensor_dp_2d_sl(p2,n1,n2,bg,stat)
       implicit none
       real(tensor_dp),pointer, intent(inout) :: p2(:,:)
@@ -251,6 +352,17 @@ module tensor_allocator_module
       endif
 
    end subroutine tensor_allocate_tensor_dp_2d_sl
+
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: allocate a 2d double precision array, interface routine
+   !Input :
+   !       - n1:   length in dim 1
+   !       - n2:   length in dim 2
+   !       - bg:   allocate on background buffer, default .false.
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_allocate_tensor_dp_2d_ls(p2,n1,n2,bg,stat)
       implicit none
       real(tensor_dp),pointer, intent(inout) :: p2(:,:)
@@ -273,6 +385,17 @@ module tensor_allocator_module
       endif
 
    end subroutine tensor_allocate_tensor_dp_2d_ls
+
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: allocate a 2d double precision array, interface routine
+   !Input :
+   !       - n1:   length in dim 1
+   !       - n2:   length in dim 2
+   !       - bg:   allocate on background buffer, default .false.
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_allocate_tensor_dp_2d_ss(p2,n1,n2,bg,stat)
       implicit none
       real(tensor_dp),pointer, intent(inout) :: p2(:,:)
@@ -296,7 +419,15 @@ module tensor_allocator_module
 
    end subroutine tensor_allocate_tensor_dp_2d_ss
 
-   !DEALLOCATION
+
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: free a 1d double precision array, interface routine
+   !Input :
+   !       - bg:   free from background buffer, default .false.
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_free_tensor_dp_1d(p,bg,stat)
       implicit none
       real(tensor_dp),pointer, intent(inout) :: p(:)
@@ -311,8 +442,17 @@ module tensor_allocator_module
       else
          call tensor_free_tensor_dp_basic(p,tensor_mem_idx_tensor_dp,stat=stat)
       endif
-
    end subroutine tensor_free_tensor_dp_1d
+
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: free a 1d double precision array allocated wit MPI_ALLOC_MEM, interface routine
+   !Input :
+   !       - bg:   free from background buffer, default .false.
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - c:    c pointer needed by MPI_ALLOC_MEM
+   !       - stat: return the status
    subroutine tensor_free_tensor_dp_1d_mpi(p,c,bg,stat)
       implicit none
       real(tensor_dp),pointer, intent(inout) :: p(:)
@@ -335,6 +475,14 @@ module tensor_allocator_module
 
    end subroutine tensor_free_tensor_dp_1d_mpi
 
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: free a 1d double precision array, interface routine
+   !Input :
+   !       - bg:   free from background buffer, default .false.
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_free_tensor_dp_2d(p2,bg,stat)
       implicit none
 #ifdef VAR_PTR_RESHAPE
@@ -349,9 +497,16 @@ module tensor_allocator_module
 
    end subroutine tensor_free_tensor_dp_2d
 
-
-
-   !BASIC ALLOCATOR NORMAL
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: basic 2d allocation
+   !Input :
+   !       - n1:   length in dim 1
+   !       - n2:   length in dim 2
+   !       - idx:  index of the datatype in counters (tensor_counters.F90)
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_allocate_tensor_dp_2d_basic(p,n1,n2,idx,stat)
       implicit none
       real(tensor_dp),pointer, intent(inout) :: p(:,:)
@@ -359,6 +514,16 @@ module tensor_allocator_module
       include "standard_2d_allocation.inc"
 
    end subroutine tensor_allocate_tensor_dp_2d_basic
+
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: basic 1d allocation
+   !Input :
+   !       - n:    length in dim 1
+   !       - idx:  index of the datatype in counters (tensor_counters.F90)
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_allocate_tensor_dp_basic(p,n,idx,stat)
       implicit none
       real(tensor_dp),pointer, intent(inout) :: p(:)
@@ -366,7 +531,17 @@ module tensor_allocator_module
       include "standard_allocation.inc"
 
    end subroutine tensor_allocate_tensor_dp_basic
-   !BASIC ALLOCATOR BACKGROUND BUFFER
+
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: basic 1d allocation on the background buffer
+   !Input :
+   !       - n:    length in dim 1
+   !       - idx:  index of the datatype in counters_bg (tensor_counters.F90)
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - bg:   the background buffer
+   !       - stat: return the status
    subroutine tensor_allocate_tensor_dp_basic_bg(p,n,idx,buf,stat)
       implicit none
       real(tensor_dp),pointer, intent(inout)        :: p(:)
@@ -383,7 +558,17 @@ module tensor_allocator_module
 !#endif
 
    end subroutine tensor_allocate_tensor_dp_basic_bg
-   !BASIC ALLOCATOR MPI
+
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: basic 1d allocation with MPI_ALLOC_MEM
+   !Input :
+   !       - n:    length in dim 1
+   !       - idx:  index of the datatype in counters (tensor_counters.F90)
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - c:    c pointer needed by MPI_ALLOC_MEM
+   !       - stat: return the status
    subroutine tensor_allocate_tensor_dp_basic_mpi(p,c,n,idx,stat)
       implicit none
       real(tensor_dp),pointer, intent(inout) :: p(:)
@@ -402,7 +587,14 @@ module tensor_allocator_module
 
    end subroutine tensor_allocate_tensor_dp_basic_mpi
 
-   !BASIC DEALLOCATOR
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: basic 2d deallocation
+   !Input :
+   !       - idx:  index of the datatype in counters (tensor_counters.F90)
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_free_tensor_dp_2d_basic(p,idx,stat)
       implicit none
       real(tensor_dp),pointer, intent(inout) :: p(:,:)
@@ -410,6 +602,15 @@ module tensor_allocator_module
       include "standard_deallocation.inc"
 
    end subroutine tensor_free_tensor_dp_2d_basic
+
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: basic 1d deallocation
+   !Input :
+   !       - idx:  index of the datatype in counters (tensor_counters.F90)
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_free_tensor_dp_basic(p,idx,stat)
       implicit none
       real(tensor_dp),pointer, intent(inout) :: p(:)
@@ -417,7 +618,16 @@ module tensor_allocator_module
       include "standard_deallocation.inc"
 
    end subroutine tensor_free_tensor_dp_basic
-   !BASIC DEALLOCATOR BACKGROUND BUFFER
+
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: basic 1d deallocation on the background buffer
+   !Input :
+   !       - idx:  index of the datatype in counters_bg (tensor_counters.F90)
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - bg:   the background buffer
+   !       - stat: return the status
    subroutine tensor_free_tensor_dp_basic_bg(p,idx,buf,stat)
       implicit none
       real(tensor_dp),pointer, intent(inout) :: p(:)
@@ -433,7 +643,16 @@ module tensor_allocator_module
 !#endif
 
    end subroutine tensor_free_tensor_dp_basic_bg
-   !BASIC DEALLOCATOR MPI
+
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: basic 1d deallocation for memory allocated with MPI_ALLOC_MEM
+   !Input :
+   !       - idx:  index of the datatype in counters (tensor_counters.F90)
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - c:    c pointer needed by MPI_ALLOC_MEM
+   !       - stat: return the status
    subroutine tensor_free_tensor_dp_basic_mpi(p,c,idx,stat)
       implicit none
       real(tensor_dp),pointer, intent(inout) :: p(:)
@@ -452,7 +671,14 @@ module tensor_allocator_module
    !!!!!!!!!!!!!!!!!!!!!!!!!!!!!         ATOMIC TYPE: 64bit INTEGER: tensor_long_int             !!!!!!!!!!!!!!!!!!!!!!!!!!                                      
    !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
-   !ALLOCATION INTERFACES
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: allocate a 1d long integer array, interface routine
+   !Input :
+   !       - n1:   length in dim 1
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_allocate_tensor_long_int_1d_std(p,n1,stat)
       implicit none
       integer(kind=tensor_long_int),pointer, intent(inout) :: p(:)
@@ -464,6 +690,15 @@ module tensor_allocator_module
       call tensor_allocate_tensor_long_int_basic(p,n,tensor_mem_idx_tensor_long_int,stat=stat)
 
    end subroutine tensor_allocate_tensor_long_int_1d_std
+
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: allocate a 1d long integer array, interface routine
+   !Input :
+   !       - n1:   length in dim 1
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_allocate_tensor_long_int_1d(p,n1,stat)
       implicit none
       integer(kind=tensor_long_int),pointer, intent(inout) :: p(:)
@@ -475,6 +710,16 @@ module tensor_allocator_module
       call tensor_allocate_tensor_long_int_basic(p,n,tensor_mem_idx_tensor_long_int,stat=stat)
 
    end subroutine tensor_allocate_tensor_long_int_1d
+
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: allocate a 2d long integer array, interface routine
+   !Input :
+   !       - n1:   length in dim 1
+   !       - n2:   length in dim 2
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_allocate_tensor_long_int_2d_ll(p2,n1,n2,stat)
       implicit none
       integer(kind=tensor_long_int),pointer, intent(inout) :: p2(:,:)
@@ -497,6 +742,16 @@ module tensor_allocator_module
       p => null()
 
    end subroutine tensor_allocate_tensor_long_int_2d_ll
+
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: allocate a 2d long integer array, interface routine
+   !Input :
+   !       - n1:   length in dim 1
+   !       - n2:   length in dim 2
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_allocate_tensor_long_int_2d_sl(p2,n1,n2,stat)
       implicit none
       integer(kind=tensor_long_int),pointer, intent(inout) :: p2(:,:)
@@ -519,6 +774,16 @@ module tensor_allocator_module
       p => null()
 
    end subroutine tensor_allocate_tensor_long_int_2d_sl
+
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: allocate a 2d long integer array, interface routine
+   !Input :
+   !       - n1:   length in dim 1
+   !       - n2:   length in dim 2
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_allocate_tensor_long_int_2d_ls(p2,n1,n2,stat)
       implicit none
       integer(kind=tensor_long_int),pointer, intent(inout) :: p2(:,:)
@@ -541,6 +806,16 @@ module tensor_allocator_module
       p => null()
 
    end subroutine tensor_allocate_tensor_long_int_2d_ls
+
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: allocate a 2d long integer array, interface routine
+   !Input :
+   !       - n1:   length in dim 1
+   !       - n2:   length in dim 2
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_allocate_tensor_long_int_2d_ss(p2,n1,n2,stat)
       implicit none
       integer(kind=tensor_long_int),pointer, intent(inout) :: p2(:,:)
@@ -565,7 +840,12 @@ module tensor_allocator_module
    end subroutine tensor_allocate_tensor_long_int_2d_ss
 
 
-   !DEALLOCATION
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: deallocate a 1d long integer array, interface routine
+   !Output :
+   !       - p:    the pointer to deallocate
+   !       - stat: return the status
    subroutine tensor_free_tensor_long_int_1d(p,stat)
       implicit none
       integer(kind=tensor_long_int),pointer, intent(inout) :: p(:)
@@ -574,6 +854,13 @@ module tensor_allocator_module
       call tensor_free_tensor_long_int_basic(p,tensor_mem_idx_tensor_long_int,stat=stat)
 
    end subroutine tensor_free_tensor_long_int_1d
+
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: allocate a 2d long integer array, interface routine
+   !Output :
+   !       - p:    the pointer to deallocate
+   !       - stat: return the status
    subroutine tensor_free_tensor_long_int_2d(p2,stat)
       implicit none
 #ifdef VAR_PTR_RESHAPE
@@ -597,7 +884,15 @@ module tensor_allocator_module
 
    end subroutine tensor_free_tensor_long_int_2d
 
-   !BASIC ALLOCATOR
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: basic 1d allocation
+   !Input :
+   !       - n:    length in dim 1
+   !       - idx:  index of the datatype in counters (tensor_counters.F90)
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_allocate_tensor_long_int_basic(p,n,idx,stat)
       implicit none
       integer(kind=tensor_long_int),pointer, intent(inout) :: p(:)
@@ -605,7 +900,15 @@ module tensor_allocator_module
       include "standard_allocation.inc"
 
    end subroutine tensor_allocate_tensor_long_int_basic
-   !BASIC DEALLOCATOR
+
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: basic 1d deallocation
+   !Input :
+   !       - idx:  index of the datatype in counters (tensor_counters.F90)
+   !Output :
+   !       - p:    the pointer to deallocate
+   !       - stat: return the status
    subroutine tensor_free_tensor_long_int_basic(p,idx,stat)
       implicit none
       integer(kind=tensor_long_int),pointer, intent(inout) :: p(:)
@@ -620,7 +923,14 @@ module tensor_allocator_module
    !!!!!!!!!!!!!!!!!!!!!!!!!!!!!      ATOMIC TYPE: 32bit INTEGER: tensor_standard_int          !!!!!!!!!!!!!!!!!!!!!!!!!!!!                                      
    !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
-   !ALLOCATION INTERFACES
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: allocate a 1d integer array, interface routine
+   !Input :
+   !       - n1:   length in dim 1
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_allocate_tensor_standard_int_1d_std(p,n1,stat)
       implicit none
       integer(kind=tensor_standard_int),pointer, intent(inout) :: p(:)
@@ -632,6 +942,15 @@ module tensor_allocator_module
       call tensor_allocate_tensor_standard_int_basic(p,n,tensor_mem_idx_tensor_standard_int,stat=stat)
 
    end subroutine tensor_allocate_tensor_standard_int_1d_std
+
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: allocate a 1d integer array, interface routine
+   !Input :
+   !       - n1:   length in dim 1
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_allocate_tensor_standard_int_1d(p,n1,stat)
       implicit none
       integer(kind=tensor_standard_int),pointer, intent(inout) :: p(:)
@@ -643,6 +962,16 @@ module tensor_allocator_module
       call tensor_allocate_tensor_standard_int_basic(p,n,tensor_mem_idx_tensor_standard_int,stat=stat)
 
    end subroutine tensor_allocate_tensor_standard_int_1d
+
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: allocate a 2d integer array, interface routine
+   !Input :
+   !       - n1:   length in dim 1
+   !       - n2:   length in dim 2
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_allocate_tensor_standard_int_2d_ll(p2,n1,n2,stat)
       implicit none
       integer(kind=tensor_standard_int),pointer, intent(inout) :: p2(:,:)
@@ -664,6 +993,16 @@ module tensor_allocator_module
       p => null()
 
    end subroutine tensor_allocate_tensor_standard_int_2d_ll
+
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: allocate a 2d integer array, interface routine
+   !Input :
+   !       - n1:   length in dim 1
+   !       - n2:   length in dim 2
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_allocate_tensor_standard_int_2d_ls(p2,n1,n2,stat)
       implicit none
       integer(kind=tensor_standard_int),pointer, intent(inout) :: p2(:,:)
@@ -686,6 +1025,16 @@ module tensor_allocator_module
       p => null()
 
    end subroutine tensor_allocate_tensor_standard_int_2d_ls
+
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: allocate a 2d integer array, interface routine
+   !Input :
+   !       - n1:   length in dim 1
+   !       - n2:   length in dim 2
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_allocate_tensor_standard_int_2d_sl(p2,n1,n2,stat)
       implicit none
       integer(kind=tensor_standard_int),pointer, intent(inout) :: p2(:,:)
@@ -708,6 +1057,16 @@ module tensor_allocator_module
       p => null()
 
    end subroutine tensor_allocate_tensor_standard_int_2d_sl
+
+   !author: patrick ettenhuber (pettenhuber@gmail.com)
+   !date:   august 2015
+   !intent: allocate a 2d integer array, interface routine
+   !input :
+   !       - n1:   length in dim 1
+   !       - n2:   length in dim 2
+   !output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_allocate_tensor_standard_int_2d_ss(p2,n1,n2,stat)
       implicit none
       integer(kind=tensor_standard_int),pointer, intent(inout) :: p2(:,:)
@@ -732,7 +1091,12 @@ module tensor_allocator_module
    end subroutine tensor_allocate_tensor_standard_int_2d_ss
 
 
-   !DEALLOCATION
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: deallocate a 1d integer array, interface routine
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_free_tensor_standard_int_1d(p,stat)
       implicit none
       integer(kind=tensor_standard_int),pointer, intent(inout) :: p(:)
@@ -741,6 +1105,13 @@ module tensor_allocator_module
       call tensor_free_tensor_standard_int_basic(p,tensor_mem_idx_tensor_standard_int,stat=stat)
 
    end subroutine tensor_free_tensor_standard_int_1d
+
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: deallocate a 2d integer array, interface routine
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_free_tensor_standard_int_2d(p2,stat)
       implicit none
 #ifdef VAR_PTR_RESHAPE
@@ -761,7 +1132,15 @@ module tensor_allocator_module
 
    end subroutine tensor_free_tensor_standard_int_2d
 
-   !BASIC ALLOCATOR
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: basic 1d allocation
+   !Input :
+   !       - n:    length in dim 1
+   !       - idx:  index of the datatype in counters (tensor_counters.F90)
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_allocate_tensor_standard_int_basic(p,n,idx,stat)
       implicit none
       integer(kind=tensor_standard_int),pointer, intent(inout) :: p(:)
@@ -769,7 +1148,15 @@ module tensor_allocator_module
       include "standard_allocation.inc"
 
    end subroutine tensor_allocate_tensor_standard_int_basic
-   !BASIC DEALLOCATOR
+
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: basic 1d deallocation
+   !Input :
+   !       - idx:  index of the datatype in counters (tensor_counters.F90)
+   !Output :
+   !       - p:    the pointer to deallocate
+   !       - stat: return the status
    subroutine tensor_free_tensor_standard_int_basic(p,idx,stat)
       implicit none
       integer(kind=tensor_standard_int),pointer, intent(inout) :: p(:)
@@ -780,10 +1167,17 @@ module tensor_allocator_module
 
 
    !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!         ATOMIC TYPE: 64bit LOGICAL: tensor_long_log             !!!!!!!!!!!!!!!!!!!!!!!!!!                                      
+   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!         ATOMIC TYPE: 64bit LOGICAL: tensor_long_log             !!!!!!!!!!!!!!!!!!!!!!!!!!
    !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
-   !ALLOCATION INTERFACES
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: allocate a 1d long logical array, interface routine
+   !Input :
+   !       - n1:   length in dim 1
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_allocate_tensor_long_log_1d_std(p,n1,stat)
       implicit none
       logical(kind=tensor_long_log),pointer, intent(inout) :: p(:)
@@ -795,6 +1189,15 @@ module tensor_allocator_module
       call tensor_allocate_tensor_long_log_basic(p,n,tensor_mem_idx_tensor_long_log,stat=stat)
 
    end subroutine tensor_allocate_tensor_long_log_1d_std
+
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: allocate a 1d long logical array, interface routine
+   !Input :
+   !       - n1:   length in dim 1
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_allocate_tensor_long_log_1d(p,n1,stat)
       implicit none
       logical(kind=tensor_long_log),pointer, intent(inout) :: p(:)
@@ -808,7 +1211,12 @@ module tensor_allocator_module
    end subroutine tensor_allocate_tensor_long_log_1d
 
 
-   !DEALLOCATION
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: deallocate a 1d long logical array, interface routine
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_free_tensor_long_log_1d(p,stat)
       implicit none
       logical(kind=tensor_long_log),pointer, intent(inout) :: p(:)
@@ -818,7 +1226,15 @@ module tensor_allocator_module
 
    end subroutine tensor_free_tensor_long_log_1d
 
-   !BASIC ALLOCATOR
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: basic 1d allocation
+   !Input :
+   !       - n:    length in dim 1
+   !       - idx:  index of the datatype in counters (tensor_counters.F90)
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_allocate_tensor_long_log_basic(p,n,idx,stat)
       implicit none
       logical(kind=tensor_long_log),pointer, intent(inout) :: p(:)
@@ -826,7 +1242,15 @@ module tensor_allocator_module
       include "standard_allocation.inc"
 
    end subroutine tensor_allocate_tensor_long_log_basic
-   !BASIC DEALLOCATOR
+
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: basic 1d deallocation
+   !Input :
+   !       - idx:  index of the datatype in counters (tensor_counters.F90)
+   !Output :
+   !       - p:    the pointer to deallocate
+   !       - stat: return the status
    subroutine tensor_free_tensor_long_log_basic(p,idx,stat)
       implicit none
       logical(kind=tensor_long_log),pointer, intent(inout) :: p(:)
@@ -838,10 +1262,17 @@ module tensor_allocator_module
 
 
    !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!      ATOMIC TYPE: 32bit LOGICAL: tensor_standard_log          !!!!!!!!!!!!!!!!!!!!!!!!!!!!                                      
+   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!      ATOMIC TYPE: 32bit LOGICAL: tensor_standard_log          !!!!!!!!!!!!!!!!!!!!!!!!!!!!
    !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
-   !ALLOCATION INTERFACES
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: allocate a 1d standard logical array, interface routine
+   !Input :
+   !       - n1:   length in dim 1
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_allocate_tensor_standard_log_1d_std(p,n1,stat)
       implicit none
       logical(kind=tensor_standard_log),pointer, intent(inout) :: p(:)
@@ -853,6 +1284,15 @@ module tensor_allocator_module
       call tensor_allocate_tensor_standard_log_basic(p,n,tensor_mem_idx_tensor_standard_log,stat=stat)
 
    end subroutine tensor_allocate_tensor_standard_log_1d_std
+
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: allocate a 1d standard logical array, interface routine
+   !Input :
+   !       - n1:   length in dim 1
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_allocate_tensor_standard_log_1d(p,n1,stat)
       implicit none
       logical(kind=tensor_standard_log),pointer, intent(inout) :: p(:)
@@ -865,8 +1305,14 @@ module tensor_allocator_module
 
    end subroutine tensor_allocate_tensor_standard_log_1d
 
-
-   !DEALLOCATION
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: allocate a 1d standard logical array, interface routine
+   !Input :
+   !       - n1:   length in dim 1
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_free_tensor_standard_log_1d(p,stat)
       implicit none
       logical(kind=tensor_standard_log),pointer, intent(inout) :: p(:)
@@ -876,7 +1322,15 @@ module tensor_allocator_module
 
    end subroutine tensor_free_tensor_standard_log_1d
 
-   !BASIC ALLOCATOR
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: basic 1d allocation
+   !Input :
+   !       - n:    length in dim 1
+   !       - idx:  index of the datatype in counters (tensor_counters.F90)
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_allocate_tensor_standard_log_basic(p,n,idx,stat)
       implicit none
       logical(kind=tensor_standard_log),pointer, intent(inout) :: p(:)
@@ -884,7 +1338,15 @@ module tensor_allocator_module
       include "standard_allocation.inc"
 
    end subroutine tensor_allocate_tensor_standard_log_basic
-   !BASIC DEALLOCATOR
+
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: basic 1d deallocation
+   !Input :
+   !       - idx:  index of the datatype in counters (tensor_counters.F90)
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_free_tensor_standard_log_basic(p,idx,stat)
       implicit none
       logical(kind=tensor_standard_log),pointer, intent(inout) :: p(:)
@@ -894,10 +1356,17 @@ module tensor_allocator_module
    end subroutine tensor_free_tensor_standard_log_basic
 
    !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!          ATOMIC TYPE: character: tensor_character             !!!!!!!!!!!!!!!!!!!!!!!!!!!!                                      
+   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!          ATOMIC TYPE: character: tensor_character             !!!!!!!!!!!!!!!!!!!!!!!!!!!!
    !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
-   !ALLOCATION INTERFACES
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: allocate a 1d character array, interface routine
+   !Input :
+   !       - n1:   length in dim 1
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_allocate_character_1d_std(p,n1,stat)
       implicit none
       character, pointer, intent(inout)             :: p(:)
@@ -909,6 +1378,15 @@ module tensor_allocator_module
       call tensor_allocate_character_basic(p,n,tensor_mem_idx_character,stat=stat)
 
    end subroutine tensor_allocate_character_1d_std
+
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: allocate a 1d character array, interface routine
+   !Input :
+   !       - n1:   length in dim 1
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_allocate_character_1d(p,n1,stat)
       implicit none
       character,pointer, intent(inout)          :: p(:)
@@ -921,8 +1399,12 @@ module tensor_allocator_module
 
    end subroutine tensor_allocate_character_1d
 
-
-   !DEALLOCATION
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: deallocate a 1d character array, interface routine
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_free_character_1d(p,stat)
       implicit none
       character,pointer, intent(inout) :: p(:)
@@ -932,7 +1414,15 @@ module tensor_allocator_module
 
    end subroutine tensor_free_character_1d
 
-   !BASIC ALLOCATOR
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: basic 1d allocation
+   !Input :
+   !       - n:    length in dim 1
+   !       - idx:  index of the datatype in counters (tensor_counters.F90)
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_allocate_character_basic(p,n,idx,stat)
       implicit none
       character,pointer, intent(inout) :: p(:)
@@ -940,7 +1430,15 @@ module tensor_allocator_module
       include "standard_allocation.inc"
 
    end subroutine tensor_allocate_character_basic
-   !BASIC DEALLOCATOR
+
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: basic 1d allocation
+   !Input :
+   !       - idx:  index of the datatype in counters (tensor_counters.F90)
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_free_character_basic(p,idx,stat)
       implicit none
       character,pointer, intent(inout) :: p(:)
@@ -950,9 +1448,17 @@ module tensor_allocator_module
    end subroutine tensor_free_character_basic
 
    !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!             DERIVED TYPE: tile               !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!                                      
+   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!             DERIVED TYPE: tile               !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
    !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-   !ALLOCATION INTERFACES
+
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: allocate a 1d tile array, interface routine
+   !Input :
+   !       - n1:   length in dim 1
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_allocate_tile_1d_std(p,n1,stat)
       implicit none
       type(tile), pointer, intent(inout) :: p(:)
@@ -964,6 +1470,15 @@ module tensor_allocator_module
       call tensor_allocate_tile_basic(p,n,tensor_mem_idx_tile,stat=stat)
 
    end subroutine tensor_allocate_tile_1d_std
+
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: allocate a 1d tile array, interface routine
+   !Input :
+   !       - n1:   length in dim 1
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_allocate_tile_1d(p,n1,stat)
       implicit none
       type(tile),pointer, intent(inout) :: p(:)
@@ -977,7 +1492,14 @@ module tensor_allocator_module
    end subroutine tensor_allocate_tile_1d
 
 
-   !DEALLOCATION
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: deallocate a 1d tile array, interface routine
+   !Input :
+   !       - n1:   length in dim 1
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_free_tile_1d(p,stat)
       implicit none
       type(tile),pointer, intent(inout) :: p(:)
@@ -987,7 +1509,15 @@ module tensor_allocator_module
 
    end subroutine tensor_free_tile_1d
 
-   !BASIC ALLOCATOR
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: basic 1d allocation
+   !Input :
+   !       - n:    length in dim 1
+   !       - idx:  index of the datatype in counters (tensor_counters.F90)
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_allocate_tile_basic(p,n,idx,stat)
       implicit none
       type(tile),pointer, intent(inout) :: p(:)
@@ -995,7 +1525,15 @@ module tensor_allocator_module
       include "standard_allocation.inc"
 
    end subroutine tensor_allocate_tile_basic
-   !BASIC DEALLOCATOR
+
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   August 2015
+   !Intent: basic 1d allocation
+   !Input :
+   !       - idx:  index of the datatype in counters (tensor_counters.F90)
+   !Output :
+   !       - p:    the pointer to allocate
+   !       - stat: return the status
    subroutine tensor_free_tile_basic(p,idx,stat)
       implicit none
       type(tile),pointer, intent(inout) :: p(:)

@@ -163,7 +163,7 @@ module tensor_mpi_operations_module
       class(tensor_mpi_buffer_type), intent(inout) :: this
       integer(kind=tensor_long_int), intent(in)    :: inc
       integer(kind=tensor_long_int) :: oldbytes
-#ifdef VAR_LSDEBUG
+#ifdef VAR_DEBUG
       print *,"WARNING(tensor_mpi_buffer_increase_buffer): increasing MPI buffer from:",&
          &this%nbytes," to ",this%nbytes + max(this%std_size,inc)
 #endif

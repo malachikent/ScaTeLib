@@ -1,4 +1,12 @@
-!@file: this file contains the interfaces necessary for accumulating the tiles
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+! Author:   Patrick Ettenhuber (pettenhuber@gmail.com)
+! Date:     June, 2015
+! File:     This file contains the tile accumulation routines
+! License : This file is subject to all the licensing conditions under which
+!           ScaTeLib is distributed
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 module tensor_acc_tile_module
 use tensor_type_def_module
   use,intrinsic :: iso_c_binding,only:c_f_pointer,c_loc
@@ -23,6 +31,10 @@ use tensor_type_def_module
 #endif
 
 #ifdef VAR_MPI
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: this interface provides a simple access to the necessary rouines for
+  !        tile accumulation for the new and old tensor types
   interface tensor_acc_tile
      module procedure tensor_acct44_t,&
                      &tensor_acct48_t,&
@@ -38,8 +50,11 @@ use tensor_type_def_module
 #endif
   end interface tensor_acc_tile
 
+  ! Time used for the accumulation operation
   real(tensor_dp), save :: time_pdm_acc          = 0.0E0_tensor_dp
+  ! Number of bytes transferred
   integer(kind=tensor_long_int), save :: bytes_transferred_acc = 0
+  ! Number of calls to accumulate
   integer(kind=tensor_long_int), save :: nmsg_acc = 0
 #endif
 
@@ -54,9 +69,20 @@ use tensor_type_def_module
   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   !!!!!!!                 ACCUMULATE TILES
   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-  !> \brief direct communication routine for the accumulation of arrays,
-  !> interface to the combined index routine
-  !> \author Patrick Ettenhuber
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: Accumulate a tile for a tensor. The tile data is given as a fortran
+  !        array and a remote update of the tensor is performed with this data
+  !Input:
+  !       - modidx:   the mode index of the tile
+  !       - fort:     the input data for the accumulation
+  !       - nelms:    number of elements in the tile
+  !       - flush_it: flush the window after the call to accumulate
+  !       - req:      request handle for MPI_RACCUMULATE rater than
+  !                   MPI_ACCUMULATE
+  !Output:
+  !       - arr:      the tensor
   subroutine tensor_acctile_modeidx_t(arr,modidx,fort,nelms,flush_it,req)
      implicit none
      !> input array for which a tile should be accumulated
@@ -73,6 +99,20 @@ use tensor_type_def_module
      n  = nelms
      call tensor_accumulate_tile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
   end subroutine tensor_acctile_modeidx_t
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: Accumulate a tile for a tensor. The tile data is given as a fortran
+  !        array and a remote update of the tensor is performed with this data
+  !Input:
+  !       - glbtilenr: the combined (column major) index of the tile
+  !       - fort:      the input data for the accumulation
+  !       - nelms:     number of elements in the tile
+  !       - flush_it:  flush the window after the call to accumulate
+  !       - req:       request handle for MPI_RACCUMULATE rater than
+  !                    MPI_ACCUMULATE
+  !Output:
+  !       - arr:       the tensor
   subroutine tensor_acct44_t(arr,globtilenr,fort,nelms,flush_it,req)
      implicit none
      type(tensor),intent(in) :: arr
@@ -87,6 +127,20 @@ use tensor_type_def_module
      n  = nelms
      call tensor_accumulate_tile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
   end subroutine tensor_acct44_t
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: Accumulate a tile for a tensor. The tile data is given as a fortran
+  !        array and a remote update of the tensor is performed with this data
+  !Input:
+  !       - glbtilenr: the combined (column major) index of the tile
+  !       - fort:      the input data for the accumulation
+  !       - nelms:     number of elements in the tile
+  !       - flush_it:  flush the window after the call to accumulate
+  !       - req:       request handle for MPI_RACCUMULATE rater than
+  !                    MPI_ACCUMULATE
+  !Output:
+  !       - arr:       the tensor
   subroutine tensor_acct48_t(arr,globtilenr,fort,nelms,flush_it,req)
      implicit none
      type(tensor),intent(in) :: arr
@@ -101,6 +155,20 @@ use tensor_type_def_module
      n  = nelms
      call tensor_accumulate_tile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
   end subroutine tensor_acct48_t
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: Accumulate a tile for a tensor. The tile data is given as a fortran
+  !        array and a remote update of the tensor is performed with this data
+  !Input:
+  !       - glbtilenr: the combined (column major) index of the tile
+  !       - fort:      the input data for the accumulation
+  !       - nelms:     number of elements in the tile
+  !       - flush_it:  flush the window after the call to accumulate
+  !       - req:       request handle for MPI_RACCUMULATE rater than
+  !                    MPI_ACCUMULATE
+  !Output:
+  !       - arr:       the tensor
   subroutine tensor_acct84_t(arr,globtilenr,fort,nelms,flush_it,req)
      implicit none
      type(tensor),intent(in) :: arr
@@ -115,6 +183,20 @@ use tensor_type_def_module
      n  = nelms
      call tensor_accumulate_tile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
   end subroutine tensor_acct84_t
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: Accumulate a tile for a tensor. The tile data is given as a fortran
+  !        array and a remote update of the tensor is performed with this data
+  !Input:
+  !       - glbtilenr: the combined (column major) index of the tile
+  !       - fort:      the input data for the accumulation
+  !       - nelms:     number of elements in the tile
+  !       - flush_it:  flush the window after the call to accumulate
+  !       - req:       request handle for MPI_RACCUMULATE rater than
+  !                    MPI_ACCUMULATE
+  !Output:
+  !       - arr:       the tensor
   subroutine tensor_acct88_t(arr,globtilenr,fort,nelms,flush_it,req)
      implicit none
      type(tensor),intent(in) :: arr
@@ -129,6 +211,20 @@ use tensor_type_def_module
      n  = nelms
      call tensor_accumulate_tile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
   end subroutine tensor_acct88_t
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: Accumulate a tile for a tensor. The tile data is given as a fortran
+  !        array and a remote update of the tensor is performed with this data
+  !Input:
+  !       - gt:       the combined (column major) index of the tile
+  !       - fort:     the input data for the accumulation
+  !       - nelms:    number of elements in the tile
+  !       - flush_it: flush the window after the call to accumulate
+  !       - req:      request handle for MPI_RACCUMULATE rater than
+  !                   MPI_ACCUMULATE
+  !Output:
+  !       - arr:      the tensor
   subroutine tensor_accumulate_tile_combidx(arr,gt,fort,nelms,flush_it,req)
      implicit none
      type(tensor),intent(in) :: arr
@@ -178,6 +274,20 @@ use tensor_type_def_module
   end subroutine tensor_accumulate_tile_combidx
 
 #ifdef VAR_TENSOR_CLASS
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: Accumulate a tile for a Tiled Distributedensor. The tile data is 
+  !        given as a fortran array and a remote update of the tensor is 
+  !        performed with this data
+  !Input:
+  !       - modidx:   the mode index of the tile
+  !       - fort:     the input data for the accumulation
+  !       - nelms:    number of elements in the tile
+  !       - flush_it: flush the window after the call to accumulate
+  !       - req:      request handle for MPI_RACCUMULATE rater than
+  !                   MPI_ACCUMULATE
+  !Output:
+  !       - T:      the TiledDistributedTensor
   subroutine tensor_acctile_modeidx_c(T,modidx,fort,nelms,flush_it,req)
      implicit none
      !> input array for which a tile should be accumulated
@@ -194,6 +304,21 @@ use tensor_type_def_module
      n  = nelms
      call TiledDistributedTensor_accumulate_tile_combidx(T,gt,fort,n,flush_it=flush_it,req=req)
   end subroutine tensor_acctile_modeidx_c
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: Accumulate a tile for a Tiled Distributedensor. The tile data is 
+  !        given as a fortran array and a remote update of the tensor is 
+  !        performed with this data
+  !Input:
+  !       - globtilenr: the (colum major) index of the tile
+  !       - fort:       the input data for the accumulation
+  !       - nelms:    number of elements in the tile
+  !       - flush_it:   flush the window after the call to accumulate
+  !       - req:        request handle for MPI_RACCUMULATE rater than
+  !                     MPI_ACCUMULATE
+  !Output:
+  !       - T:          the TiledDistributedTensor
   subroutine tensor_acct44_c(T,globtilenr,fort,nelms,flush_it,req)
      implicit none
      type(TiledDistributedTensor),intent(in) :: T
@@ -208,6 +333,21 @@ use tensor_type_def_module
      n  = nelms
      call TiledDistributedTensor_accumulate_tile_combidx(T,gt,fort,n,flush_it=flush_it,req=req)
   end subroutine tensor_acct44_c
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: Accumulate a tile for a Tiled Distributedensor. The tile data is 
+  !        given as a fortran array and a remote update of the tensor is 
+  !        performed with this data
+  !Input:
+  !       - globtilenr: the (colum major) index of the tile
+  !       - fort:       the input data for the accumulation
+  !       - nelms:    number of elements in the tile
+  !       - flush_it:   flush the window after the call to accumulate
+  !       - req:        request handle for MPI_RACCUMULATE rater than
+  !                     MPI_ACCUMULATE
+  !Output:
+  !       - T:          the TiledDistributedTensor
   subroutine tensor_acct48_c(T,globtilenr,fort,nelms,flush_it,req)
      implicit none
      type(TiledDistributedTensor),intent(in) :: T
@@ -222,6 +362,21 @@ use tensor_type_def_module
      n  = nelms
      call TiledDistributedTensor_accumulate_tile_combidx(T,gt,fort,n,flush_it=flush_it,req=req)
   end subroutine tensor_acct48_c
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: Accumulate a tile for a Tiled Distributedensor. The tile data is 
+  !        given as a fortran array and a remote update of the tensor is 
+  !        performed with this data
+  !Input:
+  !       - globtilenr: the (colum major) index of the tile
+  !       - fort:       the input data for the accumulation
+  !       - nelms:    number of elements in the tile
+  !       - flush_it:   flush the window after the call to accumulate
+  !       - req:        request handle for MPI_RACCUMULATE rater than
+  !                     MPI_ACCUMULATE
+  !Output:
+  !       - T:          the TiledDistributedTensor
   subroutine tensor_acct84_c(T,globtilenr,fort,nelms,flush_it,req)
      implicit none
      type(TiledDistributedTensor),intent(in) :: T
@@ -236,6 +391,21 @@ use tensor_type_def_module
      n  = nelms
      call TiledDistributedTensor_accumulate_tile_combidx(T,gt,fort,n,flush_it=flush_it,req=req)
   end subroutine tensor_acct84_c
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: Accumulate a tile for a Tiled Distributedensor. The tile data is 
+  !        given as a fortran array and a remote update of the tensor is 
+  !        performed with this data
+  !Input:
+  !       - globtilenr: the (colum major) index of the tile
+  !       - fort:       the input data for the accumulation
+  !       - nelms:    number of elements in the tile
+  !       - flush_it:   flush the window after the call to accumulate
+  !       - req:        request handle for MPI_RACCUMULATE rater than
+  !                     MPI_ACCUMULATE
+  !Output:
+  !       - T:          the TiledDistributedTensor
   subroutine tensor_acct88_c(T,globtilenr,fort,nelms,flush_it,req)
      implicit none
      type(TiledDistributedTensor),intent(in) :: T
@@ -250,6 +420,21 @@ use tensor_type_def_module
      n  = nelms
      call TiledDistributedTensor_accumulate_tile_combidx(T,gt,fort,n,flush_it=flush_it,req=req)
   end subroutine tensor_acct88_c
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: Accumulate a tile for a Tiled Distributedensor. The tile data is 
+  !        given as a fortran array and a remote update of the tensor is 
+  !        performed with this data
+  !Input:
+  !       - gt:       the (colum major) index of the tile
+  !       - fort:     the input data for the accumulation
+  !       - nelms:    number of elements in the tile
+  !       - flush_it: flush the window after the call to accumulate
+  !       - req:      request handle for MPI_RACCUMULATE rater than
+  !                   MPI_ACCUMULATE
+  !Output:
+  !       - T:        the TiledDistributedTensor
   subroutine TiledDistributedTensor_accumulate_tile_combidx(T,gt,fort,nelms,flush_it,req)
      implicit none
      type(TiledDistributedTensor), intent(in) :: T
@@ -312,6 +497,9 @@ use tensor_type_def_module
 #endif
 
 #else
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: Dummy routine for empty compilation
    subroutine tensor_acc_tile_dummy_non_mpi()
       implicit none
    end subroutine tensor_acc_tile_dummy_non_mpi

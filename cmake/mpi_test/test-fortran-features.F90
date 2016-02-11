@@ -1,4 +1,15 @@
-!SIMPLE TEST PROGRAM FOR A FEW FORTRAN 2003 STANDARD TESTS
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+! Author:   Patrick Ettenhuber (pettenhuber@gmail.com)
+! Date:     approximately 2015
+! File:     This file contains a simple test program for a few FORTRAN 2003
+!           standard features. This is mainly focused on the PGI compiler since
+!           it was not able to compile the contains statement in the main
+!           program.
+! License : This file is subject to all the licensing conditions under which
+!           ScaTeLib is distributed
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 module typedefmod
    type vec
@@ -14,14 +25,23 @@ module test_module
    use,intrinsic :: iso_c_binding
    implicit none
 
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   approximately 2015
+   !Intent Test interface to add
    interface add
      module procedure add_int,add_real
    end interface add
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   approximately 2015
+   !Intent: Test interface to multiply
    interface mult
      module procedure mult_int,mult_real
    end interface mult
 
    abstract interface
+     !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+     !Date:   approximately 2015
+     !Intent: abstract interface for a real add or mult
      subroutine testroutine(a,b,c)
        real,intent(in)  :: a,b
        real,intent(out) :: c
@@ -30,6 +50,10 @@ module test_module
 
    contains
 
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   approximately 2015
+   !Intent: Test different kinds of pointer associations, but mainly whether a
+   !        given compiler is able to compile this
    subroutine my_test
      implicit none
      type(c_ptr)  :: cptr
@@ -107,22 +131,54 @@ module test_module
      flush(6)
    end subroutine my_test
 
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   approximately 2015
+   !Intent: Simple real multiplication
+   !Input :
+   !       - a: input arg 1
+   !       - b: input arg 2
+   !Output :
+   !       - c: c = a*b
    subroutine mult_real(a,b,c)
      real, intent(in)  :: a,b
      real, intent(out) :: c
      c = a * b
    end subroutine mult_real
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   approximately 2015
+   !Intent: Simple integer multiplication
+   !Input :
+   !       - a: input arg 1
+   !       - b: input arg 2
+   !Output :
+   !       - c: c = a*b
    subroutine mult_int(a,b,c)
      integer, intent(in)  :: a,b
      integer, intent(out) :: c
      c = a * b
    end subroutine mult_int
 
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   approximately 2015
+   !Intent: Simple real addition
+   !Input :
+   !       - a: input arg 1
+   !       - b: input arg 2
+   !Output :
+   !       - c: c = a+b
    subroutine add_real(a,b,c)
      real, intent(in)  :: a,b
      real, intent(out) :: c
      c = a + b
    end subroutine add_real
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   approximately 2015
+   !Intent: Simple integer addition
+   !Input :
+   !       - a: input arg 1
+   !       - b: input arg 2
+   !Output :
+   !       - c: c = a+b
    subroutine add_int(a,b,c)
      integer, intent(in)  :: a,b
      integer, intent(out) :: c
@@ -181,7 +237,14 @@ program test
 
    contains
 
-   !PGI can do the upper one but not the subroutine
+   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+   !Date:   approximately 2015
+   !Intent: Pointer association in a subroutine that is in a contains statement
+   !        block. Some PGI was not able to compile this
+   !Input :
+   !       - finp: some array
+   !       - n1:   dimension 1 of finp
+   !       - n2:   dimension 1 of finp
    subroutine test_in_subroutine(finp,n1,n2)
       implicit none
       integer, intent(in) :: n1,n2
