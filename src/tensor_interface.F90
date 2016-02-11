@@ -5923,6 +5923,15 @@ contains
 
   end subroutine tensor_extract_decnp_indices
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   January, 2016
+  !Intent: Get an element from a tensor
+  !Input:
+  !       - self: the tensor of which to get the element
+  !       - idx:  index array as you would address an element in a fortran
+  !               array. This index is the global position of the element
+  !Output:
+  !       - elm:  the element 
   function tensor_get_elm(self,idx) result(elm)
      implicit none
      type(tensor), intent(in)     :: self
@@ -5972,6 +5981,15 @@ contains
 
   end function tensor_get_elm
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   January, 2016
+  !Intent: Set an element in a tensor
+  !Input:
+  !       - idx:  index array as you would address an element in a fortran
+  !               array. This index is the global position of the element
+  !       - elm:  the value to set 
+  !Output:
+  !       - self: the tensor for which to set the element
   subroutine tensor_set_elm(self,idx,elm)
      implicit none
      type(tensor), intent(inout)  :: self
