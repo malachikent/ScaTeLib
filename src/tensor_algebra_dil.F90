@@ -5291,10 +5291,14 @@
         type(tensor), intent(in):: tens_in             !in: input distributed tensor
         type(tensor), intent(inout):: tens_out         !inout: output distributed tensor
         integer(INTD), intent(inout), optional:: ierr  !out: error code (0:success)
-        integer(INTD), intent(in), optional:: o2n(1:*) !in: signless O2N permutation
+        integer(INTD), intent(in), optional:: o2n(1:*) !in: signless O2N permutation (tens_in --> tens_out)
         logical, intent(in), optional:: locked         !in: if .TRUE., MPI windows of <tens_in> are assumed locked
         integer(INTD):: errc,i,l,n
+#ifdef VAR_PTR_RESHAPE
         real(real_kind), pointer, contiguous:: slice_tmp(:),tile_tmp(:),tl(:)
+#else
+        real(real_kind), pointer:: slice_tmp(:),tile_tmp(:),tl(:)
+#endif
         integer(INTD):: n2o(MAX_TENSOR_RANK),mlndx_in(MAX_TENSOR_RANK),mlndx_out(MAX_TENSOR_RANK)
         integer(INTL):: volp,volc,par_slice_vol,out_slice_vol,in_tile_vol
         type(subtens_t):: out_subtens,in_subtens
