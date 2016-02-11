@@ -294,6 +294,7 @@ while ilin < len(slins):
             ilin = update_subfuncint(ofile,slins,ilin,nlist)
             del funcdoc_data[ilist]
             found_and_updated = True
+            break
 
    # check whether a function has been documented in the doc.tex
    elif "\interfacedto{" in line:
@@ -309,6 +310,7 @@ while ilin < len(slins):
             ilin = update_interfacedto(ofile,slins,ilin,nlist)
             del funcdoc_data[ilist]
             found_and_updated = True
+            break
 
       if not found_and_updated:
          print "ERROR: could not find function, subroutine or interface ",line[ b_var : e_var ]," in any .F90 file"
