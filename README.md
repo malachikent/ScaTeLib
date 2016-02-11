@@ -31,7 +31,7 @@ or all of them through ctest
 
 ## Documentation
 
-The Documentation is included in the doc directory. Also a Makefile is included.
+The Documentation is included in the doc directory: ``doc.tex``. It should be directly compilable with ``pdflatex`` but a Makefile is included for conveniece.
 
 ## Developers
 
