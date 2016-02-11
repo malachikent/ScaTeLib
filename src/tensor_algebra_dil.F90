@@ -5281,7 +5281,7 @@
         return
         end subroutine dil_tensor_contract_finalize
 !---------------------------------------------------------------------------
-        subroutine dil_tensor_redistribute(tens_in,tens_out,ierr,o2n,locked)
+        subroutine dil_tensor_redistribute(tens_in,tens_out,ierr,o2n,locked) !PARALLEL (MPI)
 !Redistributes a distributed tensor <tens_in> to different
 !tiling (specified in <tens_out>) with an optional <o2n> permutation.
         implicit none
@@ -5305,7 +5305,7 @@
         logical:: win_lck,trivial
 
         errc=0; nullify(slice_tmp); nullify(tile_tmp); nullify(tl)
-        if(present(locked)) then; win_lck=locked; else; win_lck=.false.; endif
+        if(present(locked)) then; win_lck=locked; else; win_lck=.false.; endif !by default MPI windows are assumed unlocked
         if(tens_in%mode.gt.0.and.tens_out%mode.eq.tens_in%mode) then
          n=tens_in%mode
          if(present(o2n)) then
@@ -5320,7 +5320,7 @@
            enddo
           else
            do i=1,n
-            if(tens_in%dims(i).ne.tens_out%dims(o2n(i))) then; errc=1; exit; endif
+            if(tens_in%dims(i).ne.tens_out%dims(o2n(i))) then; errc=2; exit; endif
            enddo
            if(errc.eq.0) call permutation_invert(n,o2n,n2o,errc)
           endif
@@ -5331,76 +5331,87 @@
            if(errc.eq.0) then
             tloop: do l=1,tens_out%nlti !loop over local tiles of the destination tensor
              call get_midx(tens_out%ti(l)%gt,mlndx_out,tens_out%ntpm,tens_out%mode)
-             do i=1,n; mlndx_in(i)=IND_NUM_START+(mlndx_out(i)-1)*tens_out%tdim(i); enddo
-             do i=1,n; mlndx_out(i)=min(mlndx_in(i)+tens_out%tdim(i)-1,IND_NUM_START+tens_out%dims(i)-1); enddo
-             call dil_subtensor_set(out_subtens,n,mlndx_in,mlndx_out,errc); if(errc.ne.0) then; errc=1; exit tloop; endif
+             do i=1,n; mlndx_in(i)=IND_NUM_START+(mlndx_out(i)-1)*tens_out%tdim(i); enddo !dimension lower bounds
+             do i=1,n; mlndx_out(i)=min(mlndx_in(i)+tens_out%tdim(i)-1,IND_NUM_START+tens_out%dims(i)-1); enddo !upper bounds
+             call dil_subtensor_set(out_subtens,n,mlndx_in,mlndx_out,errc); if(errc.ne.0) then; errc=3; exit tloop; endif
              if(.not.trivial) then
-              call dil_subtensor_permute(out_subtens,n2o,errc); if(errc.ne.0) then; errc=1; exit tloop; endif
+              call dil_subtensor_permute(out_subtens,n2o,errc); if(errc.ne.0) then; errc=4; exit tloop; endif
              endif
              call dil_subtensor_align(out_subtens,tens_in,errc,in_subtens) !"in_subtens" contains the parental slice configuration
-             if(errc.ne.0) then; errc=1; exit tloop; endif
+             if(errc.ne.0) then; errc=5; exit tloop; endif
              volp=dil_subtensor_vol(in_subtens)  !parental slice volume
              volc=dil_subtensor_vol(out_subtens) !target slice volume
              if(((.not.trivial).or.volp.gt.volc).and.volp.gt.par_slice_vol) then
+              if(par_slice_vol.gt.0) then
+               call cpu_ptr_free(slice_tmp,errc); nullify(slice_tmp)
+               if(errc.ne.0) then; errc=6; exit tloop; endif
+              endif
               par_slice_vol=volp
-              if(par_slice_vol.gt.0) call cpu_ptr_free(slice_tmp,errc); nullify(slice_tmp)
               call cpu_ptr_alloc(slice_tmp,par_slice_vol,errc) !parental slice of the input tensor
-              if(errc.ne.0) then; errc=1; exit tloop; endif
+              if(errc.ne.0) then; errc=7; exit tloop; endif
              endif
              if(((.not.trivial).and.volp.gt.volc).and.volc.gt.out_slice_vol) then
+              if(out_slice_vol.gt.0) then
+               call cpu_pre_free(tile_tmp,errc); nullify(tile_tmp)
+               if(errc.ne.0) then; errc=8; exit tloop; endif
+              endif
               out_slice_vol=volc
-              if(out_slice_vol.gt.0) call cpu_pre_free(tile_tmp,errc); nullify(tile_tmp)
-              call cpu_ptr_alloc(tile_tmp,out_slice_vol,errc)
-              if(errc.ne.0) then; errc=1; exit tloop; endif !required slice of the input tensor
+              call cpu_ptr_alloc(tile_tmp,out_slice_vol,errc) !required slice of the input tensor
+              if(errc.ne.0) then; errc=9; exit tloop; endif
              endif
              if(trivial) then !no permutation
               if(volp.gt.volc) then !slicing
                call dil_tens_fetch(tens_in,in_subtens,slice_tmp,errc,win_lck,tl)
-               if(errc.ne.0) then; errc=1; exit tloop; endif
-               call dil_tensor_slice(n,slice_tmp,in_subtens%dims,tens_out%ti(l)%t,out_subtens%dims,(/(0_INTD,i=1,n)/),errc)
-               if(errc.ne.0) then; errc=1; exit tloop; endif
+               if(errc.ne.0) then; errc=10; exit tloop; endif
+               call dil_tensor_slice(n,slice_tmp,in_subtens%dims,tens_out%ti(l)%t,out_subtens%dims,&
+                                    &(out_subtens%lbnd(1:n)-in_subtens%lbnd(1:n)),errc)
+               if(errc.ne.0) then; errc=11; exit tloop; endif
               else !no slicing
                call dil_tens_fetch(tens_in,in_subtens,tens_out%ti(l)%t,errc,win_lck,tl)
-               if(errc.ne.0) then; errc=1; exit tloop; endif
+               if(errc.ne.0) then; errc=12; exit tloop; endif
               endif
              else !permutation
               if(volp.gt.volc) then !slicing
                call dil_tens_fetch(tens_in,in_subtens,slice_tmp,errc,win_lck,tl)
-               if(errc.ne.0) then; errc=1; exit tloop; endif
+               if(errc.ne.0) then; errc=13; exit tloop; endif
                call dil_tensor_slice(n,slice_tmp,in_subtens%dims,tile_tmp,out_subtens%dims,&
                                     &(out_subtens%lbnd(1:n)-in_subtens%lbnd(1:n)),errc)
-               if(errc.ne.0) then; errc=1; exit tloop; endif
+               if(errc.ne.0) then; errc=14; exit tloop; endif
                call dil_tensor_transpose(n,out_subtens%dims,o2n,tile_tmp,tens_out%ti(l)%t,errc)
-               if(errc.ne.0) then; errc=1; exit tloop; endif
+               if(errc.ne.0) then; errc=15; exit tloop; endif
               else !no slicing
                call dil_tens_fetch(tens_in,in_subtens,slice_tmp,errc,win_lck,tl)
-               if(errc.ne.0) then; errc=1; exit tloop; endif
-               call dil_tensor_transpose(n,out_subtens%dims,o2n,slice_tmp,tens_out%ti(l)%t,errc)
-               if(errc.ne.0) then; errc=1; exit tloop; endif
+               if(errc.ne.0) then; errc=16; exit tloop; endif
+               call dil_tensor_transpose(n,in_subtens%dims,o2n,slice_tmp,tens_out%ti(l)%t,errc)
+               if(errc.ne.0) then; errc=17; exit tloop; endif
               endif
              endif
             enddo tloop
            else
-            errc=1
+            errc=18
            endif
           else
-           errc=1
+           errc=19
           endif
          else
-          errc=1
+          errc=20
          endif
         else
-         errc=1
+         errc=21
         endif
-        if(associated(tile_tmp)) call cpu_ptr_free(tile_tmp,errc)
-        if(associated(slice_tmp)) call cpu_ptr_free(slice_tmp,errc)
-        if(associated(tl)) call cpu_ptr_free(tl,errc)
         if(present(ierr)) ierr=errc
+        if(associated(tile_tmp)) call cpu_ptr_free(tile_tmp,errc)
+        if(present(ierr).and.errc.ne.0) then; if(ierr.eq.0) ierr=22; endif
+        if(associated(slice_tmp)) call cpu_ptr_free(slice_tmp,errc)
+        if(present(ierr).and.errc.ne.0) then; if(ierr.eq.0) ierr=23; endif
+        if(associated(tl)) call cpu_ptr_free(tl,errc)
+        if(present(ierr).and.errc.ne.0) then; if(ierr.eq.0) ierr=24; endif
         call tensor_mpi_barrier(tensor_work_comm)
 #ifdef VAR_HAVE_MPI3
         call MPI_WIN_SYNC(tens_out%wi(1),errc) !`This will only work with a single MPI window per tensor (alloc_in_dummy=.true.)
+        if(present(ierr).and.errc.ne.0) then; if(ierr.eq.0) ierr=25; endif
 #else
-        call tensor_status_quit("ERROR(dil_distr_tens_insert_sym2): no MPI3",383)
+        call tensor_status_quit('ERROR(dil_tensor_redistribute): no MPI3',383)
 #endif
         call tensor_mpi_barrier(tensor_work_comm)
         return
