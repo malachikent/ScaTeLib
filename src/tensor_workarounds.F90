@@ -29,7 +29,7 @@ module tensor_workarounds_module
        integer(kind=C_INTPTR_T), intent(in) :: in_
        type(C_PTR),              intent(out) :: out_
      end subroutine int_to_cptr_dummy
-   end interface
+   end interface int_to_c_ptr
 
   contains
   

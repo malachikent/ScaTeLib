@@ -107,7 +107,7 @@ contains
   !       - self:  the tensor
   !Output:
   !       - nelms: number of elements in the tensor
-  pure function  tensor_new_get_nelms(self) result(nelms)
+  pure function tensor_new_get_nelms(self) result(nelms)
      implicit none
      !> the tensor to free
      class(tensor_new), intent(in) :: self
@@ -125,7 +125,7 @@ contains
   !       - self: the tensor
   !Output:
   !       - mode: mode
-  pure function  tensor_new_get_mode(self) result(mode)
+  pure function tensor_new_get_mode(self) result(mode)
      implicit none
      !> the tensor to free
      class(tensor_new), intent(in) :: self
@@ -143,7 +143,7 @@ contains
   !       - self: the tensor
   !Output:
   !       - dims: dimensions
-  pure function  tensor_new_get_dims(self) result(dims)
+  pure function tensor_new_get_dims(self) result(dims)
      implicit none
      !> the tensor to free
      class(tensor_new), intent(in) :: self
@@ -190,7 +190,7 @@ contains
   !       - self: the tensor
   !Output:
   !       - tdim: (requested) tile dimensions
-  pure function  tensor_new_get_tdim(self) result(tdim)
+  pure function tensor_new_get_tdim(self) result(tdim)
      implicit none
      !> the tensor to free
      class(tensor_new), intent(in) :: self
@@ -209,7 +209,7 @@ contains
   !       - self: the tensor
   !Output:
   !       - ntpm: number of tiles per mode
-  pure function  tensor_new_get_ntpm(self) result(ntpm)
+  pure function tensor_new_get_ntpm(self) result(ntpm)
      implicit none
      !> the tensor to free
      class(tensor_new), intent(in) :: self
@@ -228,7 +228,7 @@ contains
   !       - self: the tensor
   !Output:
   !       - nlti: number of local tiles
-  pure function  tensor_new_get_nlti(self) result(nlti)
+  pure function tensor_new_get_nlti(self) result(nlti)
      implicit none
      !> the tensor to free
      class(tensor_new), intent(in) :: self
@@ -248,7 +248,7 @@ contains
   !       - lt_idx: local tile index
   !Output:
   !       - gt:     global tile index
-  pure function  tensor_new_local_tile_gt(self,lt_idx) result(gt)
+  pure function tensor_new_local_tile_gt(self,lt_idx) result(gt)
      implicit none
      !> the tensor to free
      class(tensor_new), intent(in) :: self
@@ -269,7 +269,7 @@ contains
   !       - lt_idx: local tile index
   !Output:
   !       - dims:   the actual tile dimensions
-  pure function  tensor_new_local_tile_dims(self,lt_idx) result(dims)
+  pure function tensor_new_local_tile_dims(self,lt_idx) result(dims)
      implicit none
      !> the tensor to free
      class(tensor_new), intent(in) :: self
@@ -290,7 +290,7 @@ contains
   !       - lt_idx: local tile index
   !Output:
   !       - ptr:   the pointer
-  function  tensor_local_tile_ptr(self,lt_idx) result(ptr)
+  function tensor_local_tile_ptr(self,lt_idx) result(ptr)
      implicit none
      !> the tensor to free
      class(tensor_new), intent(in) :: self
@@ -310,7 +310,7 @@ contains
   !       - self:   the tensor
   !Output:
   !       - ptr:   the pointer
-  function  tensor_get_data_ptr(self) result(ptr)
+  function tensor_get_data_ptr(self) result(ptr)
      implicit none
      !> the tensor to free
      class(tensor_new), intent(in) :: self
@@ -330,7 +330,7 @@ contains
   !       - idx:  the modal index of the element to get
   !Output:
   !       - elm:  the element
-  function  tensor_new_get_element(self,idx) result(elm)
+  function tensor_new_get_element(self,idx) result(elm)
      implicit none
      !> the tensor to free
      class(tensor_new) :: self
@@ -351,7 +351,7 @@ contains
   !       - elm:  the element to set
   !Output:
   !       - self: the tensor
-  subroutine  tensor_new_set_element(self,idx,elm)
+  subroutine tensor_new_set_element(self,idx,elm)
      implicit none
      !> the tensor to free
      class(tensor_new) :: self
@@ -371,7 +371,7 @@ contains
   !       - bg:   allocated on the background buffer
   !Output:
   !       - self: the tensor
-  subroutine  tensor_init_dense_type(self,dims,mode,bg)
+  subroutine tensor_init_dense_type(self,dims,mode,bg)
     implicit none
     !> output  tensor
     class(tensor_new) :: self
@@ -384,7 +384,7 @@ contains
     call tensor_init_dense(self%p,dims,mode,bg=bg)
 #endif
 
-  end subroutine  tensor_init_dense_type
+  end subroutine tensor_init_dense_type
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   September 2015
@@ -408,7 +408,7 @@ contains
     call tensor_init_tiled_type_p(self%p,dims,mode,bg=bg)
 #endif
 
-  end subroutine  tensor_init_tiled_type
+  end subroutine tensor_init_tiled_type
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   September 2015
@@ -450,7 +450,7 @@ contains
   !       - x:    the factor describe above, optional, standard x=2
   !Output:
   !       - elm: the norm
-  function  tensor_calc_norm_x(self,x) result(elm)
+  function tensor_calc_norm_x(self,x) result(elm)
      implicit none
      class(tensor_new) :: self
      real(tensor_dp), intent(in), optional :: x
@@ -741,7 +741,7 @@ contains
   !       - self: The BasicTensor
   !Output:
   !       - nelms: number of elements
-  pure function  BasicTensor_get_nelms(self) result(nelms)
+  pure function BasicTensor_get_nelms(self) result(nelms)
      implicit none
      !> the tensor to free
      class(BasicTensor), intent(in) :: self
@@ -759,7 +759,7 @@ contains
   !       - self: The BasicTensor
   !Output:
   !       - mode: mode
-  pure function  BasicTensor_get_mode(self) result(mode)
+  pure function BasicTensor_get_mode(self) result(mode)
      implicit none
      !> the tensor to free
      class(BasicTensor), intent(in) :: self
@@ -777,7 +777,7 @@ contains
   !       - self: The BasicTensor
   !Output:
   !       - dims: dimensions
-  pure function  BasicTensor_get_dims(self,mode) result(dims)
+  pure function BasicTensor_get_dims(self,mode) result(dims)
      implicit none
      !> the tensor to free
      class(BasicTensor), intent(in) :: self
@@ -796,7 +796,7 @@ contains
   !       - self: The BasicTensor
   !Output:
   !       - dims: dimensions
-  pure function  BasicTensor_get_tdim(self,mode) result(tdim)
+  pure function BasicTensor_get_tdim(self,mode) result(tdim)
      implicit none
      !> the tensor to free
      class(BasicTensor), intent(in) :: self
@@ -819,7 +819,7 @@ contains
   !       - self: The BasicTensor
   !Output:
   !       - ntpm: number of tiles per mode
-  pure function  BasicTensor_get_ntpm(self,mode) result(ntpm)
+  pure function BasicTensor_get_ntpm(self,mode) result(ntpm)
      implicit none
      !> the tensor to free
      class(BasicTensor), intent(in) :: self
@@ -842,7 +842,7 @@ contains
   !       - self: The BasicTensor
   !Output:
   !       - nlti: number of local tiles
-  pure function  BasicTensor_get_nlti(self) result(nlti)
+  pure function BasicTensor_get_nlti(self) result(nlti)
      implicit none
      !> the tensor to free
      class(BasicTensor), intent(in) :: self
@@ -869,7 +869,7 @@ contains
   !       - lt_idx: local tile index
   !Output:
   !       - gt:     global tile index
-  pure function  BasicTensor_local_tile_gt(self,lt_idx) result(gt)
+  pure function BasicTensor_local_tile_gt(self,lt_idx) result(gt)
      implicit none
      !> the tensor to free
      class(BasicTensor), intent(in) :: self
@@ -899,7 +899,7 @@ contains
   !       - lt_idx: local tile index
   !Output:
   !       - ptr:   the pointer
-  function  BasicTensor_local_tile_ptr(self,lt_idx) result(ptr)
+  function BasicTensor_local_tile_ptr(self,lt_idx) result(ptr)
      implicit none
      !> the tensor to free
      class(BasicTensor), intent(in) :: self
@@ -922,7 +922,7 @@ contains
   !       - self: the BasicTensor
   !Output:
   !       - ptr:  the pointer
-  function  BasicTensor_get_data_ptr(self) result(ptr)
+  function BasicTensor_get_data_ptr(self) result(ptr)
      implicit none
      !> the tensor to free
      class(BasicTensor), intent(in) :: self
@@ -943,7 +943,7 @@ contains
   !       - idx:  the modal index of the element to get
   !Output:
   !       - elm:  the element
-  function  tensor_new_get_element_basic(self,idx) result(elm)
+  function tensor_new_get_element_basic(self,idx) result(elm)
      implicit none
      !> the tensor to free
      class(BasicTensor) :: self
@@ -1108,7 +1108,7 @@ contains
   !       - x:    the factor describe above, optional, standard x=2
   !Output:
   !       - elm: the norm
-  function  tensor_calc_norm_x_p(self,x) result(elm)
+  function tensor_calc_norm_x_p(self,x) result(elm)
      implicit none
      class(BasicTensor), pointer :: self
      real(tensor_dp), intent(in), optional :: x
@@ -1319,7 +1319,7 @@ contains
   !       - lt_idx: local tile index
   !Output:
   !       - dims:   the actual tile dimensions
-  pure function  BasicTensor_local_tile_dims(self,lt_idx) result(dims)
+  pure function BasicTensor_local_tile_dims(self,lt_idx) result(dims)
      implicit none
      !> the tensor to free
      class(BasicTensor), intent(in) :: self
@@ -1369,7 +1369,7 @@ contains
     call tensor_ainit_tiled_replicated_type_p(self%p,dims,mode,int(AT_ALL_ACCESS),tdim=tdim,bg=bg)
 #endif
 
-  end subroutine  tensor_ainit_tiled_replicated_type
+  end subroutine tensor_ainit_tiled_replicated_type
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   November 2015
@@ -1396,7 +1396,7 @@ contains
     call tensor_minit_tiled_replicated_type_p(self%p,dims,mode,tdim=tdim,bg=bg)
 #endif
 
-  end subroutine  tensor_minit_tiled_replicated_type
+  end subroutine tensor_minit_tiled_replicated_type
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   September 2015
@@ -1425,7 +1425,7 @@ contains
     call tensor_ainit_tiled_distributed_type_p(self%p,dims,mode,int(AT_ALL_ACCESS),tdim=tdim,bg=bg,fo=fo)
 #endif
 
-  end subroutine  tensor_ainit_tiled_distributed_type
+  end subroutine tensor_ainit_tiled_distributed_type
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   September 2015
@@ -1454,7 +1454,7 @@ contains
     call tensor_minit_tiled_distributed_type_p(self%p,dims,mode,tdim=tdim,bg=bg,fo=fo)
 #endif
 
-  end subroutine  tensor_minit_tiled_distributed_type
+  end subroutine tensor_minit_tiled_distributed_type
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   October 2015
@@ -1474,7 +1474,7 @@ contains
     call tensor_set_access_type_p(self%p,at)
 #endif
 
-  end subroutine  tensor_set_access_type
+  end subroutine tensor_set_access_type
 
 #ifdef VAR_TENSOR_CLASS
 
@@ -1503,7 +1503,7 @@ contains
        call tensor_status_quit("ERROR(tensor_get_access_type_p): wrong tensor class",4886)
     end select
 
-  end subroutine  tensor_set_access_type_p
+  end subroutine tensor_set_access_type_p
 #endif
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -1526,7 +1526,7 @@ contains
     at = AT_NO_PDM_ACCESS 
 #endif
 
-  end function  tensor_get_access_type
+  end function tensor_get_access_type
 
 #ifdef VAR_TENSOR_CLASS
 
@@ -1555,7 +1555,7 @@ contains
        call tensor_status_quit("ERROR(tensor_get_access_type_p): wrong tensor class",4886)
     end select
 
-  end function  tensor_get_access_type_p
+  end function tensor_get_access_type_p
 #endif
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -1590,7 +1590,7 @@ contains
     ats = "NO PDM ACCESS"
 #endif
 
-  end function  tensor_get_access_type_str
+  end function tensor_get_access_type_str
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   October 2015

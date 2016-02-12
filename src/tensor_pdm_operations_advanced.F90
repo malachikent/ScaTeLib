@@ -3578,17 +3578,34 @@ module tensor_pdm_operations_advanced_module
   !> \author Patrick Ettenhuber
   !> \date September 2012
   !> \brief initialized a distributed tiled array
-  subroutine tensor_init_tiled(arr,dims,nmodes,at,it,pdm,bg,tdims,ps_d,force_offset)
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   September, 2012
+  !Intent: Initialize a tiled tensor which may be distributed 
+  !Input:
+  !       - dims:   the dimensions
+  !       - nmodes: the tensor mode (number of dimensions)
+  !       - at:     the character type "TDAR", "TRAR" or "TIAR"
+  !       - it:     the integer type TT_<something> (see doc)
+  !       - pdm:    the access type AT_MASTER_ACCESS or AT_ALL_ACCESS (see doc)
+  !       - bg:     allocation on the background buffer
+  !       - tdims:  enforce a specific tiling pattern (requiested tile 
+  !                 dimensions)
+  !       - ps_d:   allocate it as a pseudo dense array (whith a dense replica
+  !                 of the distributed part)
+  !       - force_offset: specify the node which holds the first tile
+  !       - arr:    the tensor to initialize
+  subroutine tensor_init_tiled(arr,dims,nmodes,at,it,pdm,bg,tdims,&
+        &ps_d,force_offset)
      implicit none
-     type(tensor),intent(inout) :: arr
-     integer,intent(in) :: nmodes,dims(nmodes)
-     character(4) :: at
-     integer(kind=tensor_standard_int) :: it
-     integer(kind=tensor_standard_int) :: pdm
-     logical, intent(in) :: bg
-     integer,optional :: tdims(nmodes)
-     logical, optional :: ps_d
-     integer,intent(in), optional :: force_offset
+     type(tensor),intent(inout)                   :: arr
+     integer,intent(in)                           :: nmodes,dims(nmodes)
+     character(4), intent(in)                     :: at
+     integer(kind=tensor_standard_int),intent(in) :: it,pdm
+     logical, intent(in)                          :: bg
+     integer,optional, intent(in)                 :: tdims(nmodes)
+     logical, optional, intent(in)                :: ps_d
+     integer,intent(in), optional, intent(in)     :: force_offset
+
      integer(kind=tensor_long_int) :: i,j
      integer ::addr,pdmt,k,div
      integer(kind=tensor_standard_int) :: dflt(nmodes)

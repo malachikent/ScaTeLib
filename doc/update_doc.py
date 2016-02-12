@@ -59,14 +59,229 @@ def update_old_tensor_type(ofile,slins,ilin):
 def update_subfuncint(ofile,slins,ilin,nlist):
    line  = slins[ilin]
    Found = False
+   sub_n = nlist[0] #subroutine/function/interface name
+   doc_b = nlist[1]-1 #line where the documentation starts
+   sub_d = nlist[2]-1 #line where the subroutine is defined
+   doc_e = nlist[3]-1 #line where the documentation ends
+   sub_e = nlist[4]-1 #line where the subroutine ends
+   fpath = nlist[5] #path to the file without 
+
+   #check whether the documentation has been done properly so that it can be displayed in the doc
+   f = open("../"+fpath,'r')
+   fl = f.readlines()
+   f.close()
+
+   # checking and collecting variables
+   AuthorFound = False      #check for the prsence of the Author: field
+   DateFound   = False      #check for the prsence of the Date: field
+   IntentFound = False      #check for the prsence of the Intent: field
+   ReadInput   = False      #flag to check whether documented input is currently read
+   ReadOutput  = False      #flag to check whether documented Output is currently read
+   Input_args_doc  = []     #Documented input variables
+   Output_args_doc = []     #Documented Output variables
+   Argument_list   = []     #Argument list 
+   Input_args_imp  = []     #Implemented input variables
+   Output_args_imp = []     #Implemented Output variables (inout is listed under output)
+   for il, l in enumerate(fl):
+      
+      # get the argument list
+      if il == sub_d:
+         als_b = l.find("(")
+         if als_b != -1 :
+            als_str = l[als_b+1:].strip()
+            if "&" in l:
+               als_str.replace("&","")
+               jl = il + 1
+               while fl[jl].strip().startswith("&"):
+                  als_str += fl[jl].strip().replace("&","")
+                  jl      += 1
+            als_str.replace(")","").strip()
+            if "result(" in als_str:
+               als_str.replace("result(",",").strip()
+            als_lst = als_str.split(",")
+            for i in range(len(als_lst)):
+               Argument_list.append(als_lst[i].strip())
+
+      if il >= doc_b and il <= doc_e:
+         if l.strip().startswith("!Author:"):
+            AuthorFound = True
+         if l.strip().startswith("!Date:"):
+            DateFound = True
+         if l.strip().startswith("!Intent:"):
+            IntentFound = True
+         if len(l.strip()) >= 78:
+            print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il+1)
+            print "The l is too long to be documented"
+            exit(-1)
+
+         if l.strip().startswith("!Input:"):
+            ReadInput  = True
+            ReadOutput = False
+            input_b    = il
+         if l.strip().startswith("!Output:"):
+            ReadOutput = True
+            ReadInput  = False
+            output_b   = il
+
+         if il >= sub_d :
+            ReadOutput = False
+            ReadInput  = False
+
+         if (ReadInput or ReadOutput)  and not (AuthorFound and DateFound and IntentFound):
+            print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il)+1
+            print "Author, Date and Intent need to be defined before Input/Output"
+            exit(-1)
+
+         if ReadInput and il > input_b:
+
+            arg_b = l.find("-")
+            if(arg_b == -1):
+               # The first l needs to contain the - thus beg_d must!! be defined here
+               if (len(l) - len(l.replace("!"," ").lstrip())) != beg_d :
+                  print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il+1)
+                  print "A contination l needs to start at the same offset as the l after the argument"
+                  exit(-1)
+               else:
+                  contin = True
+            else:
+               contin = False
+
+            # if this is not a continuation l find the end of the argument and store it
+            if not contin :
+               arg_e = l.find(":",arg_b)
+               if(arg_e == -1):
+                  print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il+1)
+                  print "an Input argument ends with :"
+                  exit(-1)
+               beg_d = arg_e + 1 + len(l[arg_e+1:]) - len(l[arg_e+1:].lstrip()) 
+
+               Input_args_doc.append(l[arg_b+1:arg_e].strip())
+            
+
+         if ReadOutput and il > output_b:
+
+            arg_b = l.find("-")
+            if(arg_b == -1):
+               # The first line needs to contain the - thus beg_d must!! be defined here
+               if (len(l) - len(l.replace("!"," ").lstrip())) != beg_d :
+                  print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il+1)
+                  print "A contination l needs to start at the same offset as the l after the argument"
+                  exit(-1)
+               else:
+                  contin = True
+            else:
+               contin = False
+
+            # if this is not a continuation line find the end of the argument and store it
+            if not contin :
+               arg_e = l.find(":",arg_b)
+               if(arg_e == -1):
+                  print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il+1)
+                  print "an Output argument ends with :"
+                  exit(-1)
+               beg_d = arg_e + 1 + len(l[arg_e+1:]) - len(l[arg_e+1:].lstrip()) 
+
+               Output_args_doc.append(l[arg_b+1:arg_e].strip())
+
+
+      if il >= doc_b and il < sub_d:
+         if l.find("!") != 2:
+            print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il+1)
+            print "We use three spaces before \"!\" for the documentation"
+            exit(-1)
+
+      if il > sub_d and il < doc_e and not l.strip().startswith("&"):
+         if l.strip().startswith("!"):
+            print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il+1)
+            print "No comments allowed in the data declaration, this should be done in the header"
+            exit(-1)
+         #skip implicit none line and read the variables
+         if not "implicit none" in l.lower() :
+            dd_b = l.find("::") + 2
+            if( dd_b == -1):
+               print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il+1)
+               print "Variable definitions need a ::"
+               exit(-1)
+
+            # Remove parenthesis from the variable declarations
+            pb = l.find("(",dd_b)
+            ml = l[:pb] 
+            while pb != -1:
+               eb  = l.find(")",pb+1)
+               nb  = l.find("(",eb+1)
+               ml += l[eb+1:nb]
+               pb  = nb
+            ml += l[-1]
+            if "intent(in)" in ml.lower():
+               for var in ml[dd_b:ml.find("!")].split(","):
+                  print var
+                  Input_args_imp.append(var.strip())
+            #elif "intent(out)" in l.lower() or "intent(inout)" in l.lower():
+            else:
+               for var in ml[dd_b:ml.find("!")].split(","):
+                  Output_args_imp.append(var.strip())
+
+
+
+      # stop the loop after the doc has been checked
+      if il > doc_e:
+         break
+
+   #check if the required fields are present
+   if not AuthorFound or not DateFound or not IntentFound:
+      print "Documentation incomplete for "+sub_n+" in ../"+fpath+" +"+str(sub_d)
+      if not AuthorFound:
+         print "A documented Subroutine needs an \"!Author:\" field in the documentation"
+      if not DateFound:
+         print "A documented Subroutine needs an \"!Date:\" field in the documentation"
+      if not IntentFound:
+         print "A documented Subroutine needs an \"!Intent:\" field in the documentation"
+      exit(-1)
+
+   # check whether all variables in the arguement list have been documented
+   for InVar in Input_args_doc:
+      if InVar not in Argument_list:
+         print "Documentation incorrect for "+sub_n+" in ../"+fpath
+         print "Inpu argument \""+InVar+"\" is documented but not used (case sensitive)"
+         exit(-1)
+      del Argument_list[Argument_list.index(InVar)]
+      if InVar not in Input_args_imp:
+         print "Documentation incorrect for "+sub_n+" in ../"+fpath
+         if InVar in Output_args_doc:
+            print "Input argument \""+InVar+"\" should actually be an output argument"
+         else:
+            print "Input argument \""+InVar+"\" does not match any intent(in) variables (case sensitive)"
+         exit(-1)
+   for OutVar in Output_args_doc:
+      if OutVar not in Argument_list:
+         print "Documentation incorrect for "+sub_n+" in ../"+fpath
+         print "Output argument \""+OutVar+"\" is documented but not used (case sensitive)"
+         exit(-1)
+      del Argument_list[Argument_list.index(OutVar)]
+      if OutVar not in Output_args_imp:
+         print "Documentation incorrect for "+sub_n+" in ../"+fpath
+         if OutVar in Input_args_doc:
+            print "Output argument \""+OutVar+"\" should actually be an input argument"
+         else:
+            print "Output argument \""+OutVar+"\" does not match any intent(inout)/intent(out) variables or variables without intent (case sensitive)"
+         exit(-1)
+
 
    #second argument is the description which needs to be extracted
    description_b = line.find("{",line.find("{")+1) + 1
-   description_e = line.find("}",description_b )
+   i = 1
+   openpar = 1
+   while openpar != 0:
+      if line[description_b + i] == "}":
+         openpar += -1
+      elif line[description_b + i] == "{":
+         openpar +=  1
+      i += 1
+   description_e = description_b + i
    description   = line[description_b:description_e]
 
    # build the new line with the updated numbers
-   line = "\subfuncint{"+nlist[0]+"}{"+description+"}{"+str(nlist[1])+"}{"+str(nlist[2])+"}{"+nlist[3]+"}\n"
+   line = "\subfuncint{"+nlist[0]+"}{"+description+"}{"+str(nlist[1])+"}{"+str(nlist[2])+"}{"+nlist[5]+"}\n"
 
    #write the line
    ofile.write(line)
@@ -77,9 +292,15 @@ def update_subfuncint(ofile,slins,ilin,nlist):
 def update_interfacedto(ofile,slins,ilin,nlist):
    line  = slins[ilin]
    Found = False
+   sub_n = nlist[0] #subroutine/function/interface name
+   doc_b = nlist[1] #line where the documentation starts
+   sub_d = nlist[2] #line where the subroutine is defined
+   doc_e = nlist[3] #line where the documentation ends
+   sub_e = nlist[4] #line where the subroutine ends
+   fpath = nlist[5] #path to the file without ../
 
    # build the new line with the updated numbers
-   line = "\interfacedto{"+nlist[0]+"}{generated}{"+str(nlist[1])+"}{"+str(nlist[2])+"}{"+nlist[3]+"}\n"
+   line = "\interfacedto{"+nlist[0]+"}{generated}{"+str(nlist[1])+"}{"+str(nlist[3])+"}{"+nlist[4]+"}\n"
 
    #write the line
    ofile.write(line)
@@ -117,38 +338,28 @@ for root, dirs, files in os.walk("../",topdown=True):
 
             if uline.startswith("SUBROUTINE") or uline.startswith("PURE SUBROUTINE") or ((uline.startswith("FUNCTION") or uline.startswith("PURE") or uline.startswith("INTEGER") or uline.startswith("CHARACTER") or uline.startswith("REAL") or uline.startswith("LOGICAL")) and "FUNCTION" in uline) or uline.startswith("INTERFACE"):
 
-               # If !INTERFACE is found, it is indicated that the function is documented under a different suroutine
-               doc_with_other = True
-
-               jline = iline - 1
-               # Find the lines before the defininition of a subroutine which should be included in the doc, i.e. all commented lines
-               while fl[jline].upper().strip().startswith("!"):
-                  jline += -1
-                  if fl[jline].upper().strip().startswith("!INTERFACED") :
-                     doc_with_other = True
-               jline += 1
-               # Find the lines following the defininition of a subroutine which should be included in the doc, i.e. all lines beginning with &
-               kline = iline + 1
-               while fl[jline].upper().strip().startswith("&"):
-                  kline += 1
-               kline += -1
-
+               # check which type of function and extract the function name
                if uline.startswith("SUBROUTINE"):
                   b_name = uline.find("SUBROUTINE") + len("SUBROUTINE")
                   e_name = uline.find("(",b_name)
+                  lab = "SUBROUTINE"
                elif uline.startswith("PURE SUBROUTINE"):
                   b_name = uline.find("PURE SUBROUTINE") + len("PURE SUBROUTINE")
                   e_name = uline.find("(",b_name)
+                  lab = "SUBROUTINE"
                elif "PURE FUNCTION" in uline and "(" in uline :
                   b_name = uline.find("PURE FUNCTION") + len("PURE FUNCTION")
                   e_name = uline.find("(",b_name)
+                  lab = "FUNCTION"
                elif "FUNCTION" in uline and "(" in uline :
                   b_name = uline.find("FUNCTION") + len("FUNCTION")
                   e_name = uline.find("(",b_name)
+                  lab = "FUNCTION"
                elif uline.startswith("INTERFACE"):
                   b_name = uline.find("INTERFACE") + len("INTERFACE") 
                   b_name = b_name + len(uline[b_name]) - len(uline[b_name].strip())
                   e_name = uline.find(" ",b_name)
+                  lab = "INTERFACE"
 
                # if the routine/interface has no arguments
                if e_name == -1 :
@@ -157,19 +368,42 @@ for root, dirs, files in os.walk("../",topdown=True):
                # use the original case of the definition when storing the function
                func_name = line[ b_name:e_name ].strip()
 
-               #check if there is documentation available
-               if( jline == iline ):
-                  print "WARNING: no documentation found for "+func_name+" in ",os.path.join(root,fi)," +"+str(iline)
-                  docfound = False
-
                # there should be no & between the function name and the argument list !!
                if "&" in func_name:
                   print "ERROR: uline breaks are not yet supported in the function definition in ",os.path.join(root,fi)," +"+str(iline)+""
                   exit(-1)
 
+               jline = iline - 1
+               # Find the lines before the defininition of a subroutine which should be included in the doc, i.e. all commented lines
+               while fl[jline].upper().strip().startswith("!"):
+                  jline += -1
+               jline += 1
+               #check if there is documentation available
+               if( jline == iline ):
+                  print "WARNING: no documentation found for "+func_name+" in ",os.path.join(root,fi)," +"+str(iline)
+                  docfound = False
+
+               # Find the lines following the defininition of a subroutine which should be included in the doc, i.e. all lines beginning with &
+               kline = iline 
+               lline = iline + 1
+               print "checking for","END "+lab+" "+func_name.upper()," in ",fi 
+               while not fl[lline].upper().strip().startswith("END "+lab+" "+func_name.upper()):
+                  lline += 1
+
+                  #Check that lline does not run to the end of the file
+                  if(lline >= len(fl)):
+                     print "The "+lab.lower()+" "+func_name+" in file "+fi+" line "+str(iline)+" was not terminated properly"
+                     print "This means, check for additional spaces between "+lab.lower()+" and "+func_name+" and check if the name is given at the end again"
+                     exit(-1)
+
+                  if not fl[lline].upper().strip().startswith("!") and "INTENT(" in fl[lline].upper():
+                        kline = max(kline,lline)
+               lline += -1
+
+
                # store the data for the function and use it in the tex file
                # replace the ../ by nothing because of the latex funtion used does not do a replacement
-               funcdoc_data.append([func_name,jline+1,kline+1,os.path.join(root,fi).replace("../","")])
+               funcdoc_data.append([func_name,jline+1,iline+1,kline+1,lline+1,os.path.join(root,fi).replace("../","")])
 
 
 # Include all dirs for precompiler flags and options
@@ -240,7 +474,7 @@ while ilin < len(slins):
       elif(second_part == "MISSING_FUNCTIONS"):
          # build the new line with the updated numbers
          for ilist, nlist in enumerate(funcdoc_data):
-            extra_line = "\interfacedto{"+nlist[0]+"}{generated}{"+str(nlist[1])+"}{"+str(nlist[2])+"}{"+nlist[3]+"}\n"
+            extra_line = "\interfacedto{"+nlist[0]+"}{generated}{"+str(nlist[2])+"}{"+str(nlist[4])+"}{"+nlist[5]+"}\n"
             ofile.write(extra_line)
 
          del funcdoc_data

@@ -144,7 +144,7 @@ module tensor_pdm_operations_simple_module
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
 #endif
-  end subroutine
+  end subroutine pn
 
   subroutine find_tile_pos_in_buf(tilenr,buf,nbuffs,pos,found)
      implicit none
@@ -2847,7 +2847,7 @@ module tensor_pdm_operations_simple_module
         end subroutine init_base
   end subroutine tensor_ainit_tiled_distributed_type_p
 
-  subroutine  BasicTensor_switch_access(self)
+  subroutine BasicTensor_switch_access(self)
     implicit none
     !> intput\output tensor
     class(BasicTensor), pointer :: self
@@ -2951,9 +2951,9 @@ module tensor_pdm_operations_simple_module
 
     call tensor_free_mem(addr)
 
-  end subroutine  BasicTensor_switch_access
+  end subroutine BasicTensor_switch_access
 
-  subroutine  BasicTensor_identify(self)
+  subroutine BasicTensor_identify(self)
     implicit none
     !> intput\output tensor
     class(BasicTensor), pointer :: self
@@ -3007,7 +3007,7 @@ module tensor_pdm_operations_simple_module
     endif
 
 
-  end subroutine  BasicTensor_identify
+  end subroutine BasicTensor_identify
   function call_slaves(T,ignore) result(cs)
      implicit none
      logical :: cs
@@ -3647,7 +3647,7 @@ module tensor_pdm_operations_simple_module
   !> \author Patrick Ettenhuber
   !> \date September 2015
   !> \brief freeing routine for the hierarchical tensor type rather than the monolithic type
-  subroutine  tensor_free_tf_p(T)
+  subroutine tensor_free_tf_p(T)
     implicit none
     !> the tensor to free
     class(BasicTensor), pointer, intent(inout) :: T

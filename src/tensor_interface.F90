@@ -417,6 +417,10 @@ module tensor_interface_module
 #endif
   end interface tensor_contract
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   September, 2015
+  !Intent: Interface to tensor initializations for the old and 
+  !        the new types
   interface tensor_init
      module procedure tensor_init_normal
 #ifdef VAR_TENSOR_CLASS
@@ -438,22 +442,25 @@ module tensor_interface_module
   end interface tensor_extract_eos_indices
 contains
 
-  !Author: Patrick Ettenhuber
-  !Intent: This subroutine initializes the tensor interface by setting the
-  !        required information in the tensor modules.
-  !Input :
-  !       -comm: the communicator to be used by the tensors, if a non-mpi build
-  !              is made this argument is not used and may be given as tensor_comm_null
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   probably 2013
+  !Intent: This subroutine initializes the tensor interface by setting 
+  !        the required information in the tensor modules.
+  !Input:
+  !       -comm: the communicator to be used by the tensors, if a non-mpi
+  !              build is made this argument is not used and may be given 
+  !              as tensor_comm_null
   !       -mem_ctr: optional external memory counter which is updated by the
-  !              tensor lib
-  !       -pdm_slaves_signal: an integer identifyier which is sent to the slaves
-  !              when they are supposed to call pdm_tensor_sync
+  !                 tensor lib
+  !       -pdm_slaves_signal: an integer identifyier which is sent to the 
+  !                           slaves when they are supposed to call 
+  !                           pdm_tensor_sync
   subroutine tensor_initialize_interface(comm,mem_ctr,pdm_slaves_signal,st,sv)
      implicit none
-     integer(kind=tensor_mpi_kind) :: comm
-     !use an external counter for memory counting
-     integer(kind=tensor_long_int), target, optional :: mem_ctr
-     integer, intent(in), optional :: pdm_slaves_signal, st,sv
+     integer(kind=tensor_mpi_kind), intent(in)                   :: comm
+     integer(kind=tensor_long_int), target, intent(in), optional :: mem_ctr
+     integer, intent(in), optional :: pdm_slaves_signal
+     integer, intent(in), optional :: st,sv
 
      !Set the communicator
      call tensor_set_comm(comm)
@@ -477,7 +484,8 @@ contains
   end subroutine tensor_initialize_interface
 
 
-  !Author: Patrick Ettenhuber
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   probably 2013
   !Intent: Finalize the tensor interface and free all counters
   subroutine tensor_finalize_interface()
      implicit none
@@ -493,12 +501,13 @@ contains
 
   end subroutine tensor_finalize_interface
 
-  !Author: Patrick Ettenhuber
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   probably 2013
   !Intent: Set the global MPI message length used in the tensor library. All
   !        larger messages will be divided into several smaller messages
-  !Input :
+  !Input:
   !       -len: length of the max message in #elements TODO: implement this to
-  !       be #bytes rather than #elements
+  !             be #bytes rather than #elements
   subroutine tensor_set_mpi_msg_len(len)
      implicit none
      integer(kind=tensor_long_int) :: len
@@ -508,7 +517,7 @@ contains
   !Author: Patrick Ettenhuber
   !Intent: Set the maximum length of a segment used for the construction of
   !        tiles
-  !Input :
+  !Input:
   !       -seg_len: length of the segment in #elements
   subroutine tensor_set_global_segment_length(seg_len)
      implicit none
@@ -545,7 +554,7 @@ contains
 
   !Author: Patrick Ettenhuber
   !Intent: setting the tensor lib to debug mode
-  !Input :
+  !Input:
   !       -call_slaves: tell the routine whether it is necessary to call the
   !                     slaves through pdm_tensor_sync
   subroutine tensor_set_debug_mode_true(call_slaves)
@@ -569,7 +578,7 @@ contains
   !Author: Patrick Ettenhuber
   !Intent: Always synchronize the nodes after an operation for debugging
   !        purposes
-  !Input :
+  !Input:
   !       -call_slaves: tell the routine whether it is necessary to call the
   !                     slaves through pdm_tensor_sync
   subroutine tensor_set_always_sync_true(call_slaves)
@@ -589,7 +598,7 @@ contains
 
   !Author: Patrick Ettenhuber
   !Intent: Set tensor lib that the the dil backend for contractions is enabled
-  !Input :
+  !Input:
   !       -call_slaves: tell the routine whether it is necessary to call the
   !                     slaves through pdm_tensor_sync
   subroutine tensor_set_dil_backend_true(call_slaves)
@@ -616,7 +625,7 @@ contains
 
   !Author: Patrick Ettenhuber
   !Intent: Allocate the dense portion of a tensor
-  !Input :
+  !Input:
   !       -T: Tensor
   !       -bg: allocate the dense portion on the background buffer (LSDALTON)
   !       -change: change the tensor type to TT_DENSE
@@ -643,7 +652,7 @@ contains
   !Intent: add a scaled array to another array. The data may have different
   !        distributions in the two arrays to be added.
   !        adding according to x = (a *) x + b * y where a is optional
-  !Input :
+  !Input:
   !       -x: result tensor
   !       -b: scaling factor for y
   !       -y: tensor to be scaled and added to x
@@ -773,7 +782,7 @@ contains
   !Intent: add a scaled array to another array. The data may have different
   !        distributions in the two arrays to be added.
   !        adding according to x = (a *) x + b * y where a is optional
-  !Input :
+  !Input:
   !       -x: result tensor
   !       -b: scaling factor for y
   !       -y: tensor to be scaled and added to x
@@ -938,7 +947,7 @@ contains
   !Author: Thomas Kjaergaard
   !Intent: a scaled diagonal matrix d times a matrix y is added to a scaled
   !        matrix a*x according to x = (a *) x + b * d * y where a is optional
-  !Input :
+  !Input:
   !       -x: result tensor
   !       -b: scaling factor for y
   !       -d: diagonal matrix
@@ -1050,7 +1059,7 @@ contains
   !Author: Patrick Ettenhuber (based on Thomas Kjaergaads implementation)
   !Intent: a scaled diagonal matrix d times a matrix y is added to a scaled
   !        matrix a*x according to x = (a *) x + b * d * y where a is optional
-  !Input :
+  !Input:
   !       -x: result tensor
   !       -b: scaling factor for y
   !       -d: diagonal matrix
@@ -1194,7 +1203,7 @@ contains
 
   !Author: Patrick Ettenhuber
   !Intent: Transform the basis of each mode of all input tensors
-  !Input : -> see the respective input arguments below
+  !Input: -> see the respective input arguments below
   subroutine tensor_transform_basis(U,nus,tens,whichU,t,maxtensmode,ntens,bg)
      implicit none
      !> specify the number of thensors that should be transformed
@@ -1411,7 +1420,7 @@ contains
   !Intent: add a scaled array to another array. The data may have different
   !        distributions in the two arrays to be added.
   !        adding according to A = alpha * A * B 
-  !Input :
+  !Input:
   !       -A: result tensor
   !       -B: second tensor of the product
   !       -alpha: scaling factor for the result
@@ -3718,7 +3727,7 @@ contains
   !> \author Patrick Ettenhuber
   !> \date September 2012
   !> \brief MAIN ARRAY INITIALIZATION ROUTINE
-  subroutine  tensor_init_normal(arr,dims,nmodes,tensor_type,pdm,tdims,fo,bg)
+  subroutine tensor_init_normal(arr,dims,nmodes,tensor_type,pdm,tdims,fo,bg)
     implicit none
     !> output array
     type(tensor),intent(inout) :: arr
@@ -3796,7 +3805,7 @@ contains
   !> \author Patrick Ettenhuber
   !> \date September 2015
   !> \brief initialization for dense tensors
-  subroutine  tensor_init_from_tensor(self,template,bg)
+  subroutine tensor_init_from_tensor(self,template,bg)
     implicit none
     !> output  tensor
     class(tensor_new) :: self
@@ -3808,9 +3817,9 @@ contains
     call tensor_init_from_tensor_p(self,template%p,bg=bg)
 #endif
 
-  end subroutine  tensor_init_from_tensor
+  end subroutine tensor_init_from_tensor
 #ifdef VAR_TENSOR_CLASS
-  subroutine  tensor_init_from_tensor_p(self,template,bg)
+  subroutine tensor_init_from_tensor_p(self,template,bg)
     implicit none
     !> output  tensor
     class(tensor_new) :: self
@@ -3848,7 +3857,7 @@ contains
     end select
     end select
 
-  end subroutine  tensor_init_from_tensor_p
+  end subroutine tensor_init_from_tensor_p
 #endif
 
 
@@ -5474,7 +5483,7 @@ contains
   end subroutine get_symm_tensor_segmenting_simple
 
 
-  !subroutine  tensor_set_data(self,dat,order)
+  !subroutine tensor_set_data(self,dat,order)
   !   implicit none
   !   !> the tensor to free
   !   class(tensor_new) :: self
@@ -5487,7 +5496,7 @@ contains
   !      call SweetTensor_set_data(T,dat,order=order)
   !   end select
   !end subroutine tensor_set_data
-  !subroutine  SweetTensor_set_data(self,dat,order)
+  !subroutine SweetTensor_set_data(self,dat,order)
   !   implicit none
   !   !> the tensor to free
   !   class(SweetTensor) :: self
