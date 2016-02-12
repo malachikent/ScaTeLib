@@ -5362,7 +5362,7 @@
              endif
              if(((.not.trivial).and.volp.gt.volc).and.volc.gt.out_slice_vol) then
               if(out_slice_vol.gt.0) then
-               call cpu_pre_free(tile_tmp,errc); nullify(tile_tmp)
+               call cpu_ptr_free(tile_tmp,errc); nullify(tile_tmp)
                if(errc.ne.0) then; errc=8; exit tloop; endif
               endif
               out_slice_vol=volc
