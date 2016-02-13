@@ -373,11 +373,9 @@ contains
   !       - self: the tensor
   subroutine tensor_init_dense_type(self,dims,mode,bg)
     implicit none
-    !> output  tensor
-    class(tensor_new) :: self
-    !> nmodes=order of the array, dims=dimensions in each mode
-    integer, intent(in) :: mode
-    integer, intent(in) :: dims(mode)
+    class(tensor_new)             :: self
+    integer, intent(in)           :: mode
+    integer, intent(in)           :: dims(mode)
     logical, intent(in), optional :: bg 
 
 #ifdef VAR_TENSOR_CLASS
@@ -397,11 +395,9 @@ contains
   !       - self: the tensor
   subroutine  tensor_init_tiled_type(self,dims,mode,bg)
     implicit none
-    !> output  tensor
-    class(tensor_new) :: self
-    !> nmodes=order of the array, dims=dimensions in each mode
-    integer, intent(in) :: mode
-    integer, intent(in) :: dims(mode)
+    class(tensor_new)             :: self
+    integer, intent(in)           :: mode
+    integer, intent(in)           :: dims(mode)
     logical, intent(in), optional :: bg 
 
 #ifdef VAR_TENSOR_CLASS
@@ -998,13 +994,11 @@ contains
   !       - T:    The BasicTensor pointer to be allocated as DenseTensor
   subroutine  tensor_init_dense(T,dims,mode,bg)
     implicit none
-    !> output  tensor
-    class(BasicTensor), pointer :: T
-    !> nmodes=order of the array, dims=dimensions in each mode
-    integer, intent(in) :: mode
-    integer, intent(in) :: dims(mode)
+    class(BasicTensor), pointer   :: T
+    integer, intent(in)           :: mode
+    integer, intent(in)           :: dims(mode)
     logical, intent(in), optional :: bg 
-    !Template tensors
+
     type(DenseTensor1D) :: Temp1
     type(DenseTensor2D) :: Temp2
     type(DenseTensor3D) :: Temp3

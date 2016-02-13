@@ -3594,14 +3594,16 @@ module tensor_pdm_operations_simple_module
 
   subroutine BasicTensor_scale(T,sc)
      implicit none
-     class(BasicTensor) :: T
-     real(tensor_dp)    :: sc
+     class(BasicTensor)          :: T
+     real(tensor_dp), intent(in) :: sc
 #ifdef VAR_MPI
      integer     :: i,ntiles
      integer(kind=tensor_mpi_kind), parameter :: root = 0
      integer(kind=tensor_mpi_kind) :: me
 #endif
+     real(tensor_dp) :: sc_int
 
+     sc_int = sc
 
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_COMM )
@@ -3610,7 +3612,7 @@ module tensor_pdm_operations_simple_module
 #ifdef VAR_MPI
      if(call_slaves(T,ignore=.true.))then
         call pdm_tensor_sync(JOB_TENSOR_SCALE,T)
-        call tensor_mpi_bcast(sc,root,tensor_work_comm)
+        call tensor_mpi_bcast(sc_int,root,tensor_work_comm)
      endif
 #endif
 
@@ -3620,17 +3622,17 @@ module tensor_pdm_operations_simple_module
 
      select type(T)
      class is (DenseTensor)
-        call dscal(int(T%nelms),sc,T%p,1)
+        call dscal(int(T%nelms),sc_int,T%p,1)
 
 #ifdef VAR_MPI
      type is (TiledReplicatedTensor)
         do i=1,T%ntiles
-           call dscal(int(T%ti(i)%e),sc,T%ti(i)%t,1)
+           call dscal(int(T%ti(i)%e),sc_int,T%ti(i)%t,1)
         enddo
 
      type is (TiledDistributedTensor)
         do i=1,T%nlti
-           call dscal(int(T%ti(i)%e),sc,T%ti(i)%t,1)
+           call dscal(int(T%ti(i)%e),sc_int,T%ti(i)%t,1)
         enddo
 
 #endif

@@ -312,8 +312,11 @@ module tensor_interface_module
 
 
 
-  !> convert arrays, the idea is for a general conversion only the interface
-  !should be called
+  !Author: Patrick Ettenhuber
+  !Date:   late 2012
+  !Intent: Convert a fortran array to a tensor and convert a tensor 
+  !        to a fortran array depending on the order of the input 
+  !        arguments
   interface tensor_convert
      module procedure tensor_convert_fort2tensor_wrapper1, &
                     & tensor_convert_fort2tensor_wrapper2, &
@@ -333,7 +336,9 @@ module tensor_interface_module
                     & tensor_new_conv_tensor2fort_wrapper4
   end interface tensor_convert
   
-  !> print norms of array, and fortran arrays
+  !Author: Patrick Ettenhuber
+  !Date:   late 2012
+  !Intent: print the norm of a tensor or a fortan array
   interface print_norm
      module procedure print_norm_fort_wrapper1_nrm,&
         &print_norm_fort_wrapper2_nrm,&
@@ -351,7 +356,11 @@ module tensor_interface_module
         &print_norm_fort_nolen4_customprint
   end interface print_norm
 
-
+ 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   September, 2015
+  !Intent: Interface for tensor additions for the old and 
+  !        the new types
   interface tensor_add
      module procedure tensor_add_normal,&
                     & tensor_add_arr2fullfort,&
@@ -361,10 +370,16 @@ module tensor_interface_module
 #endif
   end interface tensor_add
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   September, 2015
+  !Intent: Interface for zeroing a tensor 
   interface tensor_zero
      module procedure tensor_zero_old
   end interface tensor_zero
 
+  !Author: Patrick Ettenhuber
+  !Date:   September, 2015
+  !Intent: Initialize a tensor for a call from all nodes at the same time
   interface tensor_ainit
      module procedure tensor_ainit88,&
                      &tensor_ainit84,&
@@ -372,6 +387,9 @@ module tensor_interface_module
                      &tensor_ainit44
   end interface tensor_ainit
 
+  !Author: Patrick Ettenhuber
+  !Date:   September, 2015
+  !Intent: Calculate the dot product between two vectorized tensors
   interface tensor_ddot
      module procedure tensor_ddot_old
 #ifdef VAR_TENSOR_CLASS
@@ -379,6 +397,9 @@ module tensor_interface_module
 #endif
   end interface tensor_ddot
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   September, 2015
+  !Intent: Interface for scaling a tensor for the new and old types
   interface tensor_scale
      module procedure tensor_scale_old
 #ifdef VAR_TENSOR_CLASS
@@ -386,6 +407,9 @@ module tensor_interface_module
 #endif
   end interface tensor_scale
 
+  !Author: Patrick Ettenhuber
+  !Date:   September, 2015
+  !Intent: Calculate the hadamard product between two tensors
   interface tensor_hmul
      module procedure tensor_hmul_normal
 #ifdef VAR_TENSOR_CLASS
@@ -393,6 +417,9 @@ module tensor_interface_module
 #endif
   end interface tensor_hmul
 
+  !Author: Patrick Ettenhuber
+  !Date:   September, 2015
+  !Intent: Multiply a matrix (mode 2 tensor) with a diagonal matrix
   interface tensor_dmul
      module procedure tensor_dmul_normal
 #ifdef VAR_TENSOR_CLASS
@@ -400,6 +427,9 @@ module tensor_interface_module
 #endif
   end interface tensor_dmul
 
+  !Author: Patrick Ettenhuber
+  !Date:   September, 2015
+  !Intent: Copy the data from one tensor to another
   interface tensor_cp_data
      module procedure tensor_cp_data_normal
 #ifdef VAR_TENSOR_CLASS
@@ -408,6 +438,10 @@ module tensor_interface_module
 #endif
   end interface tensor_cp_data
 
+  !Author: Patrick Ettenhuber
+  !Date:   September, 2015
+  !Intent: Calculate general tensor contractions (internal contractions 
+  !        are not suppoted yet)
   interface tensor_contract
      module procedure tensor_contract_normal,&
                     & tensor_contract_symbolic
@@ -429,6 +463,9 @@ module tensor_interface_module
 #endif
   end interface tensor_init
 
+  !Author: Patrick Ettenhuber
+  !Date:   September, 2014
+  !Intent: reorder a tenosor, DEPRECATED
   interface tensor_reorder
      module procedure tensor_reorder_old
 #ifdef VAR_TENSOR_CLASS
@@ -436,6 +473,10 @@ module tensor_interface_module
 #endif
   end interface tensor_reorder
 
+  !Author: Patrick Ettenhuber
+  !Date:   September, 2014
+  !Intent: extract the EOS indices of a 4 dimensional tensor 
+  !        (Divide-expand-consolidate coupled cluster specific)
   interface tensor_extract_eos_indices
      module procedure tensor_extract_eos_indices_tensor
      !module procedure tensor_extract_eos_indices_tensor_new
@@ -649,27 +690,25 @@ contains
 
 
   !Author: Patrick Ettenhuber
+  !Date:   2013
   !Intent: add a scaled array to another array. The data may have different
   !        distributions in the two arrays to be added.
   !        adding according to x = (a *) x + b * y where a is optional
   !Input:
-  !       -x: result tensor
   !       -b: scaling factor for y
   !       -y: tensor to be scaled and added to x
   !       -a: optional scaling of x
   !       -order: optional reorder argument from x to match y  (x -> y)
+  !Output:
+  !       -x: result tensor
   subroutine tensor_add_normal(x,b,y,a,order)
      implicit none
-     !> array input, this is the result array with overwritten data
-     type(tensor),intent(inout) :: x
-     !> array to add
-     type(tensor),intent(in) :: y
-     !> scaling factor for array y
-     real(tensor_dp),intent(in) :: b
-     !> order the second array such that it fits the first
-     integer, intent(in), optional :: order(x%mode)
-     !> optional argument to scale x on the fly
+     type(tensor),    intent(inout)        :: x
+     type(tensor),    intent(in)           :: y
+     real(tensor_dp), intent(in)           :: b
+     integer,         intent(in), optional :: order(x%mode)
      real(tensor_dp), intent(in), optional :: a
+
      real(tensor_dp),pointer :: buffer(:)
      real(tensor_dp) :: pre2
      integer :: ti,i,nel,o(x%mode),ro(x%mode)
@@ -779,28 +818,26 @@ contains
 #endif
   end subroutine tensor_add_normal
   !Author: Patrick Ettenhuber
+  !Date:   September, 2015
   !Intent: add a scaled array to another array. The data may have different
   !        distributions in the two arrays to be added.
   !        adding according to x = (a *) x + b * y where a is optional
   !Input:
-  !       -x: result tensor
   !       -b: scaling factor for y
   !       -y: tensor to be scaled and added to x
   !       -a: optional scaling of x
   !       -order: optional reorder argument from x to match y  (x -> y)
+  !Output:
+  !       -x: result tensor
   subroutine tensor_add_class(x,b,y,a,order,buf)
      implicit none
-     !> array input, this is the result array with overwritten data
-     type(tensor_new),intent(inout) :: x
-     !> array to add
-     type(tensor_new),intent(in)    :: y
-     !> scaling factor for array y
-     real(tensor_dp),intent(in) :: b
-     !> order the second array such that it fits the first
-     integer, intent(in), optional :: order(:)
-     !> optional argument to scale x on the fly
-     real(tensor_dp), intent(in), optional :: a
-     type(buffer_spec), optional :: buf
+     type(tensor_new), intent(inout)        :: x
+     type(tensor_new), intent(in)           :: y
+     real(tensor_dp),  intent(in)           :: b
+     integer,          intent(in), optional :: order(:)
+     real(tensor_dp),  intent(in), optional :: a
+     type(buffer_spec),            optional :: buf
+
 #ifdef VAR_TENSOR_CLASS
      class(BasicTensor), pointer :: T1, T2
 
@@ -1273,24 +1310,28 @@ contains
   end subroutine tensor_transform_basis
 
 
-  ! x = x + b * y
-  !> \brief add a scaled fortran-array to an array. The data may have arbitrary
-  !distribution for the array
-  !> \author Patrick Ettenhuber
-  !> \date late 2012
+  !Author: Patrick Ettenhuber
+  !Date:   late 2012
+  !Intent: add a scaled fortran array to a tensor. The data may have different
+  !        distributions in the two arrays to be added.
+  !        adding according to x =  x + b * y
+  !Input:
+  !       - b :        scaling factor for fortarry
+  !       - fortarry : array to be scaled and added to x
+  !       - order :    optional reorder argument from x to match y  (x -> y)
+  !       - iwrk :     optional length of the working space
+  !Output:
+  !       - arrx :     result tensor
+  !       - wrk :      optional working space
   subroutine tensor_add_fullfort2arr(arrx,b,fortarry,order,wrk,iwrk)
     implicit none
-    !> full fortan arra´y, this corresponds to y
-    real(tensor_dp), intent(in) :: fortarry(*)
-    !> scaling factor for fortran array
-    real(tensor_dp), intent(in) :: b
-    !> array which is overwritten
-    type(tensor), intent(inout) :: arrx
-    !> order of the fortran array with respect to the array
-    integer, intent(in),optional :: order(arrx%mode)
-    !> optinally workspace can be passed, the size is defined as iwrk
-    integer(kind=8), intent(in),optional :: iwrk
-    real(tensor_dp), intent(inout),optional :: wrk(*)
+    real(tensor_dp), intent(in)   :: fortarry(*)
+    real(tensor_dp), intent(in)   :: b
+    type(tensor),   intent(inout) :: arrx
+    integer,                       intent(in),    optional :: order(arrx%mode)
+    integer(kind=tensor_long_int), intent(in),    optional :: iwrk
+    real(tensor_dp),               intent(inout), optional :: wrk(*)
+
     integer :: o(arrx%mode)
     !> check if there is enough memory to send a full tile, this will die out
     integer :: i
@@ -1323,24 +1364,28 @@ contains
 #endif
   end subroutine tensor_add_fullfort2arr
 
-  ! x = x + b * y
-  !> \brief add a scaled array to a fortran- array. The data may have arbitrary
-  !distribution for the array
-  !> \author Patrick Ettenhuber
-  !> \date late 2012
+  !Author: Patrick Ettenhuber
+  !Date:   late 2012
+  !Intent: add a scaled tensor to a fortran array. The data may have different
+  !        distributions in the two arrays to be added.
+  !        adding according to x =  x + b * y
+  !Input:
+  !       - b :        scaling factor for fortarry
+  !       - arry :     tensor to be scaled and added to x
+  !       - order :    optional reorder argument from x to match y  (x -> y)
+  !       - iwrk :     optional length of the working space
+  !Output:
+  !       - fortarrx : result fortran array
+  !       - wrk :      optional working space
   subroutine tensor_add_arr2fullfort(fortarrx,b,arry,order,wrk,iwrk)
     implicit none
-    !> full fortan arra´y, this corresponds to x and is overwritten
     real(tensor_dp), intent(inout) :: fortarrx(*)
-    !> scaling factor for the array y
-    real(tensor_dp), intent(in) :: b
-    !> array to add --> y
-    type(tensor), intent(in) :: arry
-    !> order of the fortran array with respect to the array
-    integer, intent(in),optional :: order(arry%mode)
-    !> optinally workspace can be passed, the size is defined as iwrk
-    integer(kind=8), intent(in),optional :: iwrk
-    real(tensor_dp), intent(inout),optional :: wrk(*)
+    real(tensor_dp), intent(in)    :: b
+    type(tensor),    intent(in)    :: arry
+    integer,                       intent(in),    optional :: order(arry%mode)
+    integer(kind=tensor_long_int), intent(in),    optional :: iwrk
+    real(tensor_dp),               intent(inout), optional :: wrk(*)
+
     !> check if there is enough memory to send a full tile, this will die out
     integer :: i
     real(tensor_dp) :: MemFree,tilemem
@@ -1539,22 +1584,46 @@ contains
   end subroutine SweetTensor_hmul
 #endif
 
-  !> \brief simple general tensor conraction of the type C = pre1 * A * B + pre2 * C
-  !> \author Patrick Ettenhuber, Dmitry I. Lyakh (MPI-3 DIL backend)
-  subroutine tensor_contract_class(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,order,mem,wrk,iwrk,force_sync)
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !        Dmitry I. Lyakh (MPI-3 DIL backend)
+  !Date:   beginning 2014
+  !Intent: General tensor contraction of the type C = pre1 * A * B + pre2*C
+  !Input:
+  !       - pre1 : the scaling factor for A*B
+  !       - A :    tensor A
+  !       - B :    tensor B
+  !       - m2cA : modes to contract in tensor A (matiching modes in sequence
+  !                with m2cB)
+  !       - m2cB : modes to contract in tensor B (matching modes in sequence
+  !                with m2cA)
+  !       - nmodes2c : number of modes to contract = length of m2cA and m2cB
+  !       - pre2     : the scaling factor for C
+  !       - order    : reorder argument for C after the contraction. The
+  !                    reordering is chosen with respect to the hypothecial C
+  !                    ordering that occurs when eliminating the contracted
+  !                    indices from A*B. For example in the contraction
+  !                    A(cdij)*B(cbda) we would eliminate c and d, giving the
+  !                    hypthetical ordering (ijba) which is the basis for the
+  !                    order argument. If C(abij) is wanted, order=[4,3,1,2]
+  !       - mem  : optional memory argument, how many bytes may be allocated
+  !       - iwrk : optional lenght of the working space
+  !       - force_sync : synchronize all nodes after the contraction is done
+  !Output:
+  !       - wrk  : optional working space
+  !       - C    : result tensor
+  subroutine tensor_contract_class(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,order,&
+        &mem,wrk,iwrk,force_sync)
      implicit none
-     type(tensor_new), intent(in):: A,B                       ! left and right tensors
-     type(tensor_new), intent(inout):: C                      ! destination tensor
-     !Arguments specifying the contraction
-     real(tensor_dp), intent(in):: pre1,pre2                  ! prefactors
-     integer, intent(in):: nmodes2c                           ! number of contracted dims
-     integer, intent(in):: m2cA(nmodes2c), m2cB(nmodes2c)     ! contracted dims in left and right tensors
-     !Optional arguments
-     integer, intent(in), optional :: order(:)     ! order argument for the last tensor 
-     real(tensor_dp), intent(in), optional:: mem                ! memory to use for buffering if no external buffer provided
-     real(tensor_dp), intent(inout), optional:: wrk(:)          ! external buffer
-     integer(kind=tensor_long_int), intent(in), optional:: iwrk ! length of external buffer to use, has to be provided with wrk 
-     logical, intent(in), optional:: force_sync                 ! invoke a barrier after the contraction
+     type(tensor_new), intent(in)    :: A,B
+     type(tensor_new), intent(inout) :: C
+     real(tensor_dp),  intent(in)    :: pre1,pre2
+     integer,          intent(in)             :: nmodes2c
+     integer,          intent(in):: m2cA(nmodes2c), m2cB(nmodes2c)
+     integer,                       intent(in),    optional :: order(:)
+     real(tensor_dp),               intent(in),    optional :: mem
+     real(tensor_dp),               intent(inout), optional :: wrk(:)
+     integer(kind=tensor_long_int), intent(in),    optional :: iwrk
+     logical,                       intent(in),    optional :: force_sync
 
 #ifdef VAR_TENSOR_CLASS
      call tensor_contract_class_p(pre1,A%p,B%p,m2cA,m2cB,nmodes2c,pre2,C%p,&
@@ -1564,22 +1633,48 @@ contains
   end subroutine tensor_contract_class
 
 #ifdef VAR_TENSOR_CLASS
-  !> \brief simple general tensor conraction of the type C = pre1 * A * B + pre2 * C
-  !> \author Patrick Ettenhuber, Dmitry I. Lyakh (MPI-3 DIL backend)
-  subroutine tensor_contract_class_p(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,order,mem,wrk,iwrk,force_sync)
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !        Dmitry I. Lyakh (MPI-3 DIL backend)
+  !Date:   beginning 2014
+  !Intent: General tensor contraction of the type C = pre1 * A * B + pre2*C
+  !Input:
+  !       - pre1 : the scaling factor for A*B
+  !       - A :    tensor A
+  !       - B :    tensor B
+  !       - m2cA : modes to contract in tensor A (matiching modes in sequence
+  !                with m2cB)
+  !       - m2cB : modes to contract in tensor B (matching modes in sequence
+  !                with m2cA)
+  !       - nmodes2c : number of modes to contract = length of m2cA and m2cB
+  !       - pre2     : the scaling factor for C
+  !       - order    : reorder argument for C after the contraction. The
+  !                    reordering is chosen with respect to the hypothecial C
+  !                    ordering that occurs when eliminating the contracted
+  !                    indices from A*B. For example in the contraction
+  !                    A(cdij)*B(cbda) we would eliminate c and d, giving the
+  !                    hypthetical ordering (ijba) which is the basis for the
+  !                    order argument. If C(abij) is wanted, order=[4,3,1,2]
+  !       - mem  : optional memory argument, how many bytes may be allocated
+  !       - iwrk : optional lenght of the working space
+  !       - force_sync : synchronize all nodes after the contraction is done
+  !Output:
+  !       - wrk  : optional working space
+  !       - C    : result tensor
+  subroutine tensor_contract_class_p(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,order,&
+        &mem,wrk,iwrk,force_sync)
      implicit none
-     class(BasicTensor), intent(in):: A,B                     ! left and right tensors
-     class(BasicTensor), intent(inout):: C                    ! destination tensor
-     !Arguments specifying the contraction
-     real(tensor_dp), intent(in):: pre1,pre2                  ! prefactors
-     integer, intent(in):: nmodes2c                           ! number of contracted dims
-     integer, intent(in):: m2cA(nmodes2c), m2cB(nmodes2c)     ! contracted dims in left and right tensors
-     !Optional arguments
-     integer, intent(in), optional :: order(:)     ! order argument for the last tensor 
-     real(tensor_dp), intent(in), optional:: mem                ! memory to use for buffering if no external buffer provided
-     real(tensor_dp), intent(inout), optional:: wrk(:)          ! external buffer
-     integer(kind=tensor_long_int), intent(in), optional:: iwrk ! length of external buffer to use, has to be provided with wrk 
-     logical, intent(in), optional:: force_sync                 ! invoke a barrier after the contraction
+     class(BasicTensor), intent(in)    :: A,B
+     class(BasicTensor), intent(inout) :: C
+     real(tensor_dp),    intent(in)    :: pre1,pre2
+     integer,            intent(in)    :: nmodes2c
+     integer,            intent(in)    :: m2cA(nmodes2c), m2cB(nmodes2c)
+     integer,                       intent(in),    optional :: order(:)
+     real(tensor_dp),               intent(in),    optional :: mem
+     real(tensor_dp),               intent(inout), optional :: wrk(:)
+     integer(kind=tensor_long_int), intent(in),    optional :: iwrk
+     logical,                       intent(in),    optional :: force_sync
+
      select type(A)
      class is (SweetTensor)
         select type(B)
@@ -1600,16 +1695,38 @@ contains
 
   end subroutine tensor_contract_class_p
 
-  !> \brief simple general tensor conraction of the type C = alpha * A * B + beta * C
-  !> \author Patrick Ettenhuber
-  subroutine tensor_contract_symbolic_class(C,contract_spec,A,B,alpha,beta,err,force_sync)
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !        Dmitry I. Lyakh (MPI-3 DIL backend)
+  !Date:   beginning 2014
+  !Intent: General tensor contraction of the type C = pre1 * A * B + pre2*C
+  !        This provides a simple interface to the the tensor contract 
+  !        routines via a contraction pattern given as a string. E.g. we may
+  !        specify a contraction as 
+  !        C(ijkl) += alpha* A(i,alpha,k,beta) * B(j,beta,alpha,l)
+  !        where both, comma separated lists (i,alpha,k,beta) and strings of
+  !        idices (ijkl) may be used. If C is to be scaled we may use "=" 
+  !        instead of the update operator "+=" and add + beta*C(ijkl). Note
+  !        that alpha and beta are interchangable
+  !Input:
+  !       - contract_spec : the contraction specification as exemplified above
+  !       - A :    tensor A, right argument 1
+  !       - B :    tensor B, right argument 2
+  !       - alpha: optional, the alpha prefactor, default : 1.0
+  !       - beta:  optional, the beta prefactor,  default : 1.0
+  !       - force_sync : synchronize all nodes after the contraction is done
+  !Output:
+  !       - err  : optional error code
+  !       - C    : result tensor, left argument
+  subroutine tensor_contract_symbolic_class(C,contract_spec,A,B,&
+     &alpha,beta,err,force_sync)
      implicit none
-     type(tensor_new), intent(inout):: C                      ! left tensor argument
-     character*(*), intent(in)  :: contract_spec
-     type(tensor_new), intent(in)   :: A,B                    ! right argutment
-     integer, intent(out), optional :: err                ! error code
-     real(tensor_dp), intent(in), optional :: alpha,beta  ! prefactors
-     logical, intent(in), optional:: force_sync           ! call a barrier after the contracteion
+     type(tensor_new), intent(inout):: C
+     character*(*),    intent(in)   :: contract_spec
+     type(tensor_new), intent(in)   :: A,B
+     integer,          intent(out), optional :: err
+     real(tensor_dp),  intent(in),  optional :: alpha,beta
+     logical,          intent(in),  optional :: force_sync
+
      !internal variables (PETT)
      integer :: i,j, pos_eq, first, last
      integer :: lleft_p,  lright_p
@@ -2023,16 +2140,38 @@ contains
   end subroutine tensor_contract_symbolic_class
 #endif
 
-  !> \brief simple general tensor conraction of the type C = alpha * A * B + beta * C
-  !> \author Patrick Ettenhuber
-  subroutine tensor_contract_symbolic(C,contract_spec,A,B,alpha,beta,err,force_sync)
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !        Dmitry I. Lyakh (MPI-3 DIL backend)
+  !Date:   beginning 2014
+  !Intent: General tensor contraction of the type C = pre1 * A * B + pre2*C
+  !        This provides a simple interface to the the tensor contract 
+  !        routines via a contraction pattern given as a string. E.g. we may
+  !        specify a contraction as 
+  !        C(ijkl) += alpha* A(i,alpha,k,beta) * B(j,beta,alpha,l)
+  !        where both, comma separated lists (i,alpha,k,beta) and strings of
+  !        idices (ijkl) may be used. If C is to be scaled we may use "=" 
+  !        instead of the update operator "+=" and add + beta*C(ijkl). Note
+  !        that alpha and beta are interchangable
+  !Input:
+  !       - contract_spec : the contraction specification as exemplified above
+  !       - A :    tensor A, right argument 1
+  !       - B :    tensor B, right argument 2
+  !       - alpha: optional, the alpha prefactor, default : 1.0
+  !       - beta:  optional, the beta prefactor,  default : 1.0
+  !       - force_sync : synchronize all nodes after the contraction is done
+  !Output:
+  !       - err  : optional error code
+  !       - C    : result tensor, left argument
+  subroutine tensor_contract_symbolic(C,contract_spec,A,B,&
+        &alpha,beta,err,force_sync)
      implicit none
-     type(tensor), intent(inout):: C                      ! left tensor argument
-     character*(*), intent(in)  :: contract_spec
-     type(tensor), intent(in)   :: A,B                    ! right argutment
-     integer, intent(out), optional :: err                ! error code
-     real(tensor_dp), intent(in), optional :: alpha,beta  ! prefactors
-     logical, intent(in), optional:: force_sync           ! call a barrier after the contracteion
+     type(tensor),    intent(inout):: C
+     character*(*),   intent(in)   :: contract_spec
+     type(tensor),    intent(in)   :: A,B
+     integer,         intent(out), optional :: err
+     real(tensor_dp), intent(in),  optional :: alpha,beta
+     logical,         intent(in),  optional:: force_sync
+
      !internal variables (PETT)
      integer :: i,j, pos_eq, first, last
      integer :: lleft_p,  lright_p
@@ -4216,22 +4355,27 @@ contains
     integer(kind=8),intent(in),optional,target:: iwrk
     call tensor_convert_fort2arr(fortarr,arr,arr%nelms,order=order,wrk=wrk,iwrk=iwrk)
   end subroutine tensor_convert_fort2tensor_wrapper4
-  !> \brief put data of a fortan array into an arbitrary array
-  !> \author Patrick Ettenhuber
-  !> \date late 2012
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   late 2012
+  !Intent: put data of a basic fortran array into a tensor
+  !Input:
+  !       - fortarr : result array
+  !       - nelms :   number of elements of fort
+  !       - order :   optional reorder argument 
+  !       - iwrk :    optional length of the working space
+  !Output:
+  !       - arr :     the tensor
+  !       - wrk :     optional working space
   subroutine tensor_convert_fort2arr(fortarr,arr,nelms,order,wrk,iwrk)
     implicit none
-    !> number of elements to copy from the fortan array to the array
-    integer(kind=8), intent(in) :: nelms
-    !> the fortran array with the data
-    real(tensor_dp), intent(in) :: fortarr(nelms)
-    !> the array which should contain the data after the operation
-    type(tensor), intent(inout) :: arr
-    !> if the array should have a different ordering than the fortran array,
-    ! this can be specified with order
-    integer, intent(in),optional :: order(arr%mode)
-    real(tensor_dp),intent(inout),target,optional :: wrk(*)
-    integer(kind=8),intent(in),optional,target:: iwrk
+    integer(kind=tensor_long_int), intent(in)    :: nelms
+    real(tensor_dp),               intent(in)    :: fortarr(nelms)
+    type(tensor),                  intent(inout) :: arr
+    integer,                       intent(in), optional :: order(arr%mode)
+    real(tensor_dp),               intent(inout), optional, target :: wrk(*)
+    integer(kind=tensor_long_int), intent(in),    optional, target :: iwrk
+
     real(tensor_dp) :: tilemem,MemFree
     integer :: i,o(arr%mode),fullfortdims(arr%mode), gt, td(arr%mode), mo
     real(tensor_dp), pointer :: t(:)
@@ -4594,22 +4738,26 @@ contains
   end subroutine tensor_new_conv_tensor2fort
 #endif
 
-  !> \brief put data of an arbitrary array into a basic fortan type array
-  !> \author Patrick Ettenhuber
-  !> \date late 2012
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   late 2012
+  !Intent: put data of an arbitrary array into a basic fortan type array
+  !Input:
+  !       - nelms : number of elements of fort
+  !       - order : optional reorder argument 
+  !       - iwrk :  optional length of the working space
+  !Output:
+  !       - arr :   input tensor (data not modified)
+  !       - fort :  result array
+  !       - wrk :   optional working space
   subroutine tensor_convert_tensor2fort(arr,fort,nelms,order,wrk,iwrk)
     implicit none
-    !> array with the data at the beginning
-    type(tensor), intent(inout) :: arr
-    !> number of elements to convert, must be the same as elements in the array
-    integer(kind=8), intent(in) :: nelms
-    !> fortan array to contain the data in the end
-    real(tensor_dp), intent(inout) :: fort(nelms)
-    !> if the fortan array has a different order than the array this specifies
-    !the reordering
-    integer, intent(in), optional :: order(arr%mode)
-    real(tensor_dp),intent(inout),target,optional :: wrk(*)
-    integer(kind=8),intent(in),optional,target:: iwrk
+    type(tensor),                  intent(inout) :: arr
+    integer(kind=tensor_long_int), intent(in)    :: nelms
+    real(tensor_dp),               intent(inout) :: fort(nelms)
+    integer,                       intent(in),    optional :: order(arr%mode)
+    real(tensor_dp),               intent(inout), optional, target :: wrk(*)
+    integer(kind=tensor_long_int), intent(in),    optional, target :: iwrk
+
     real(tensor_dp) :: tilemem,MemFree
     integer :: i,o(arr%mode),fullfortdims(arr%mode)
     logical :: simpleord
@@ -4640,21 +4788,7 @@ contains
        if(simpleord)then
           call dcopy(int(nelms),arr%elm1,1,fort,1)
        else
-
-          select case(arr%mode)
-          case(2)
-             call array_reorder_2d(1.0E0_tensor_dp,arr%elm1,arr%dims(1),arr%dims(2),&
-                &o,0.0E0_tensor_dp,fort)
-          case(3)
-             call array_reorder_3d(1.0E0_tensor_dp,arr%elm1,arr%dims(1),arr%dims(2),&
-                &arr%dims(3),o,0.0E0_tensor_dp,fort)
-          case(4)
-             call array_reorder_4d(1.0E0_tensor_dp,arr%elm1,arr%dims(1),arr%dims(2),&
-                &arr%dims(3),arr%dims(4),o,0.0E0_tensor_dp,fort)
-          case default
-             call tensor_status_quit("ERROR(tensor_convert_fort2arr): mode not implemented",-1)
-          end select
-
+          call array_reorder(1.0E0_tensor_dp,arr%elm1,arr%dims,o,0.0E0_tensor_dp,fort)
        endif
 
     case(TT_TILED)
@@ -5271,20 +5405,34 @@ contains
   end subroutine print_norm_fort_customprint
 
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   September, 2015
+  !Intent: Scale a tensor
+  !Input:
+  !       - sc : the scaling factor
+  !Output:
+  !       - T :  the scaled tensor
   subroutine tensor_scale_new(T,sc)
     implicit none
-    type(tensor_new) :: T
-    real(tensor_dp)  :: sc
+    type(tensor_new)             :: T
+    real(tensor_dp), intent(in)  :: sc
     
 #ifdef VAR_TENSOR_CLASS
     call BasicTensor_scale(T%p,sc)
 #endif
   end subroutine tensor_scale_new
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   late 2012
+  !Intent: Scale a tensor
+  !Input:
+  !       - sc :   the scaling factor
+  !Output:
+  !       - arr :  the scaled tensor
   subroutine tensor_scale_old(arr,sc)
     implicit none
-    type(tensor) :: arr
-    real(tensor_dp) :: sc
+    type(tensor)                :: arr
+    real(tensor_dp), intent(in) :: sc
     
     select case(arr%itype)
     case(TT_DENSE)
@@ -5944,8 +6092,9 @@ contains
   function tensor_get_elm(self,idx) result(elm)
      implicit none
      type(tensor), intent(in)     :: self
-     integer, intent(in)          :: idx(:)
+     integer,      intent(in)     :: idx(:)
      real(tensor_dp)              :: elm
+
      integer :: cidx, m
 
 #ifdef VAR_DEBUG

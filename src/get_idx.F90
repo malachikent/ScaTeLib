@@ -44,12 +44,12 @@ module get_idx_mod
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   approximately 2013
-  !Intent: interface for the calculation of a combined index from a modal index
-  !        (i.e. a multidimensional index). E.g. an element in a
-  !        column major matrix may be addressed with c = i + (j-1) * dimi where
-  !        i and j are the columnd and row indices, respectively, and a 
-  !        fortran-like numbering from 1 is assumed. This interface calculates c
-  !        from i and j (k...) for arbitrary modes
+  !Intent: interface for the calculation of a combined index from a modal 
+  !        index (i.e. a multidimensional index). E.g. an element in a
+  !        column major matrix may be addressed with c = i + (j-1) * dimi 
+  !        where i and j are the columnd and row indices, respectively, and 
+  !        a fortran-like numbering from 1 is assumed. This interface 
+  !        calculates c from i and j (k...) for arbitrary modes
   interface get_cidx
     module procedure get_comp_idx888,&
                     &get_comp_idx884,&
@@ -63,9 +63,10 @@ module get_idx_mod
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   August 2015
-  !Intent: This interface calculates the tile dimensions for a tiled distributed
-  !        tensor from a tile index which may be combined or a mode index (see
-  !        above) and returns the tile size in individual modes. Only functions
+  !Intent: This interface calculates the tile dimensions for a tiled 
+  !        distributed tensor from a tile index which may be combined 
+  !        or a mode index (see above) and returns the tile size in 
+  !        individual modes. Only functions
   interface get_Tsize_m
      module procedure get_Tsize_mm, get_Tsize_mc
   end interface get_Tsize_m
@@ -73,8 +74,9 @@ module get_idx_mod
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   August 2015
   !Intent: This interface calculates the tile size (combined tile dimensions) 
-  !        for a tiled distributed tensor from a tile index which may be combined 
-  !        or a mode index (see above) and returns the tile size. Only functions
+  !        for a tiled distributed tensor from a tile index which may be 
+  !        combined  or a mode index (see above) and returns the tile size. 
+  !        Only functions
   interface get_Tsize_c
      module procedure get_Tsize_cm, get_Tsize_cc
   end interface get_Tsize_c
@@ -435,7 +437,8 @@ module get_idx_mod
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   March 2013
-  !Intent: for a tiled distributed tensor calculate the number of tiles per mode
+  !Intent: for a tiled distributed tensor calculate the number of 
+  !        tiles per mode
   !Input :
   !       - dims: full dimensions in each mode (dimensions)
   !       - tdim: requested tile size (not actual tile size)

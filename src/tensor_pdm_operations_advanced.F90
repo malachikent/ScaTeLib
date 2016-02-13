@@ -3345,12 +3345,15 @@ module tensor_pdm_operations_advanced_module
   subroutine tensor_scale_td(arr,sc)
      implicit none
      type(tensor) :: arr
-     real(tensor_dp) :: sc
+     real(tensor_dp), intent(in) :: sc
 #ifdef VAR_MPI
      integer     :: i
      integer(kind=tensor_mpi_kind), parameter :: root = 0
      integer(kind=tensor_mpi_kind) :: me
      real(tensor_dp), pointer :: t(:)
+     real(tensor_dp) :: sc_int
+
+     sc_int = sc
 
      call tensor_get_rank(me)
 
@@ -3359,7 +3362,7 @@ module tensor_pdm_operations_advanced_module
         call time_start_phase( PHASE_COMM )
 #endif
         call pdm_tensor_sync(JOB_tensor_SCALE,arr)
-        call tensor_mpi_bcast(sc,root,tensor_work_comm)
+        call tensor_mpi_bcast(sc_int,root,tensor_work_comm)
      endif
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
@@ -3367,7 +3370,7 @@ module tensor_pdm_operations_advanced_module
 
      do i=1,arr%nlti
         t=>arr%ti(i)%t
-        call dscal(int(arr%ti(i)%e),sc,t,1)
+        call dscal(int(arr%ti(i)%e),sc_int,t,1)
      enddo
 
      if( tensor_always_sync ) call tensor_mpi_barrier(tensor_work_comm)
@@ -3593,18 +3596,19 @@ module tensor_pdm_operations_advanced_module
   !       - ps_d:   allocate it as a pseudo dense array (whith a dense replica
   !                 of the distributed part)
   !       - force_offset: specify the node which holds the first tile
+  !Output:
   !       - arr:    the tensor to initialize
   subroutine tensor_init_tiled(arr,dims,nmodes,at,it,pdm,bg,tdims,&
         &ps_d,force_offset)
      implicit none
-     type(tensor),intent(inout)                   :: arr
-     integer,intent(in)                           :: nmodes,dims(nmodes)
+     type(tensor), intent(inout)                  :: arr
+     integer,      intent(in)                     :: nmodes,dims(nmodes)
      character(4), intent(in)                     :: at
      integer(kind=tensor_standard_int),intent(in) :: it,pdm
-     logical, intent(in)                          :: bg
-     integer,optional, intent(in)                 :: tdims(nmodes)
+     logical,           intent(in)                :: bg
+     integer, optional, intent(in)                :: tdims(nmodes)
      logical, optional, intent(in)                :: ps_d
-     integer,intent(in), optional, intent(in)     :: force_offset
+     integer, optional, intent(in)                :: force_offset
 
      integer(kind=tensor_long_int) :: i,j
      integer ::addr,pdmt,k,div

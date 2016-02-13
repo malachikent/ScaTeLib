@@ -84,23 +84,27 @@ def update_subfuncint(ofile,slins,ilin,nlist):
    Output_args_imp = []     #Implemented Output variables (inout is listed under output)
    for il, l in enumerate(fl):
       
+      # stop the loop after the doc has been checked
+      if il > doc_e:
+         break
+
       # get the argument list
       if il == sub_d:
          als_b = l.find("(")
          if als_b != -1 :
             als_str = l[als_b+1:].strip()
             if "&" in l:
-               als_str.replace("&","")
+               als_str = als_str.replace("&","")
                jl = il + 1
                while fl[jl].strip().startswith("&"):
                   als_str += fl[jl].strip().replace("&","")
                   jl      += 1
-            als_str.replace(")","").strip()
+            als_str = als_str.replace(")","").strip()
             if "result(" in als_str:
                als_str.replace("result(",",").strip()
             als_lst = als_str.split(",")
-            for i in range(len(als_lst)):
-               Argument_list.append(als_lst[i].strip())
+            for als in als_lst:
+               Argument_list.append(als.strip())
 
       if il >= doc_b and il <= doc_e:
          if l.strip().startswith("!Author:"):
@@ -111,7 +115,7 @@ def update_subfuncint(ofile,slins,ilin,nlist):
             IntentFound = True
          if len(l.strip()) >= 78:
             print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il+1)
-            print "The l is too long to be documented"
+            print "The line is too long to be documented"
             exit(-1)
 
          if l.strip().startswith("!Input:"):
@@ -128,7 +132,7 @@ def update_subfuncint(ofile,slins,ilin,nlist):
             ReadInput  = False
 
          if (ReadInput or ReadOutput)  and not (AuthorFound and DateFound and IntentFound):
-            print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il)+1
+            print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il+1)
             print "Author, Date and Intent need to be defined before Input/Output"
             exit(-1)
 
@@ -190,7 +194,7 @@ def update_subfuncint(ofile,slins,ilin,nlist):
             print "We use three spaces before \"!\" for the documentation"
             exit(-1)
 
-      if il > sub_d and il < doc_e and not l.strip().startswith("&"):
+      if il > sub_d and il <= doc_e and not l.strip().startswith("&"):
          if l.strip().startswith("!"):
             print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il+1)
             print "No comments allowed in the data declaration, this should be done in the header"
@@ -214,7 +218,6 @@ def update_subfuncint(ofile,slins,ilin,nlist):
             ml += l[-1]
             if "intent(in)" in ml.lower():
                for var in ml[dd_b:ml.find("!")].split(","):
-                  print var
                   Input_args_imp.append(var.strip())
             #elif "intent(out)" in l.lower() or "intent(inout)" in l.lower():
             else:
@@ -222,20 +225,15 @@ def update_subfuncint(ofile,slins,ilin,nlist):
                   Output_args_imp.append(var.strip())
 
 
-
-      # stop the loop after the doc has been checked
-      if il > doc_e:
-         break
-
    #check if the required fields are present
    if not AuthorFound or not DateFound or not IntentFound:
       print "Documentation incomplete for "+sub_n+" in ../"+fpath+" +"+str(sub_d)
       if not AuthorFound:
-         print "A documented Subroutine needs an \"!Author:\" field in the documentation"
+         print "A documented Subroutine needs an \"!Author:\" field in the header"
       if not DateFound:
-         print "A documented Subroutine needs an \"!Date:\" field in the documentation"
+         print "A documented Subroutine needs an \"!Date:\" field in the header"
       if not IntentFound:
-         print "A documented Subroutine needs an \"!Intent:\" field in the documentation"
+         print "A documented Subroutine needs an \"!Intent:\" field in the header"
       exit(-1)
 
    # check whether all variables in the arguement list have been documented
@@ -247,7 +245,7 @@ def update_subfuncint(ofile,slins,ilin,nlist):
       del Argument_list[Argument_list.index(InVar)]
       if InVar not in Input_args_imp:
          print "Documentation incorrect for "+sub_n+" in ../"+fpath
-         if InVar in Output_args_doc:
+         if InVar in Output_args_imp:
             print "Input argument \""+InVar+"\" should actually be an output argument"
          else:
             print "Input argument \""+InVar+"\" does not match any intent(in) variables (case sensitive)"
@@ -269,7 +267,7 @@ def update_subfuncint(ofile,slins,ilin,nlist):
 
    #second argument is the description which needs to be extracted
    description_b = line.find("{",line.find("{")+1) + 1
-   i = 1
+   i = 0
    openpar = 1
    while openpar != 0:
       if line[description_b + i] == "}":
@@ -300,7 +298,7 @@ def update_interfacedto(ofile,slins,ilin,nlist):
    fpath = nlist[5] #path to the file without ../
 
    # build the new line with the updated numbers
-   line = "\interfacedto{"+nlist[0]+"}{generated}{"+str(nlist[1])+"}{"+str(nlist[3])+"}{"+nlist[4]+"}\n"
+   line = "\interfacedto{"+nlist[0]+"}{generated}{"+str(nlist[1])+"}{"+str(nlist[3])+"}{"+nlist[5]+"}\n"
 
    #write the line
    ofile.write(line)
@@ -386,7 +384,6 @@ for root, dirs, files in os.walk("../",topdown=True):
                # Find the lines following the defininition of a subroutine which should be included in the doc, i.e. all lines beginning with &
                kline = iline 
                lline = iline + 1
-               print "checking for","END "+lab+" "+func_name.upper()," in ",fi 
                while not fl[lline].upper().strip().startswith("END "+lab+" "+func_name.upper()):
                   lline += 1
 
