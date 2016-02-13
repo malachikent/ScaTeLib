@@ -101,7 +101,7 @@ def update_subfuncint(ofile,slins,ilin,nlist):
                   jl      += 1
             als_str = als_str.replace(")","").strip()
             if "result(" in als_str:
-               als_str.replace("result(",",").strip()
+               als_str = als_str.replace("result(",",").strip()
             als_lst = als_str.split(",")
             for als in als_lst:
                Argument_list.append(als.strip())
@@ -240,7 +240,7 @@ def update_subfuncint(ofile,slins,ilin,nlist):
    for InVar in Input_args_doc:
       if InVar not in Argument_list:
          print "Documentation incorrect for "+sub_n+" in ../"+fpath
-         print "Inpu argument \""+InVar+"\" is documented but not used (case sensitive)"
+         print "Input argument \""+InVar+"\" is documented but not used (case sensitive)"
          exit(-1)
       del Argument_list[Argument_list.index(InVar)]
       if InVar not in Input_args_imp:

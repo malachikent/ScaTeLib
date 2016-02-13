@@ -460,14 +460,14 @@ module get_idx_mod
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   approximately March 2013
-  !Intent: calculate the residence parameters for a specific tile given a number
-  !        of other parameters. The calculated parameters include the node where
-  !        the tile resides, the position of the tile on the node the index
-  !        within the allocated stretch of memory and the index of the window
-  !        within the tensor.
+  !Intent: calculate the residence parameters for a specific tile given 
+  !        a number of other parameters. The calculated parameters include 
+  !        the node where the tile resides, the position of the tile on 
+  !        the node the index within the allocated stretch of memory and 
+  !        the index of the window within the tensor.
   !Input :
-  !       - nnod:             number of nodes on the communicator with  which the
-  !                           tensor is defined
+  !       - nnod:             number of nodes on the communicator with  
+  !                           which the tensor is defined
   !       - offset:           offset of the initial tile (rank within the 
   !                           communicator that hosts the first tile)
   !       - tsize:            requested (not actual!!!) tile size
@@ -476,17 +476,16 @@ module get_idx_mod
   !       - rank:   rank of the node hosting the tile with number
   !                 globaltilenumber (within the original communicator)
   !       - pos:    local (on rank) number of the tile
-  !       - idx:    local (on rank) index of the first element of the tile in the 
-  !                 window
+  !       - idx:    local (on rank) index of the first element of the tile 
+  !                 in the window
   !       - widx:   index of the window
-  subroutine get_residence_of_tile_basic(nnod,offset,tsize,globaltilenumber,rank,pos,idx,widx)
+  subroutine get_residence_of_tile_basic(nnod,offset,tsize,globaltilenumber,&
+        &rank,pos,idx,widx)
      implicit none
-     ! INPUT
      integer(kind=tensor_long_int), intent(in)  :: nnod
      integer(kind=tensor_long_int), intent(in)  :: offset
      integer(kind=tensor_long_int), intent(in)  :: tsize
      integer(kind=tensor_long_int), intent(in)  :: globaltilenumber
-     ! OUTPUT
      integer(kind=tensor_long_int), intent(out) :: rank
      integer(kind=tensor_long_int), intent(out) :: pos
      integer(kind=tensor_long_int), intent(out) :: idx

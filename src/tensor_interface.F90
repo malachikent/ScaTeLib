@@ -6091,9 +6091,9 @@ contains
   !       - elm:  the element 
   function tensor_get_elm(self,idx) result(elm)
      implicit none
+     real(tensor_dp)              :: elm
      type(tensor), intent(in)     :: self
      integer,      intent(in)     :: idx(:)
-     real(tensor_dp)              :: elm
 
      integer :: cidx, m
 
