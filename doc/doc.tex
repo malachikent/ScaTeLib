@@ -325,14 +325,16 @@ The previous sections were dedicated to the new user which wants to get a quick 
 
 \subsection{Testing routines for tensor operations}
 \begin{itemize}
-\subfuncint{test_tensor_add}{Test tensor additions with all nodes in the routine}{1305}{1305}{src/tensor_tester.F90}
-\subfuncint{test_tensor_add_master}{Test master directed tensor additions}{1438}{1438}{src/tensor_tester.F90}
+%\subfuncin{test_tensor_add}{Test tensor additions with all nodes in the routine}{1305}{1305}{src/tensor_tester.F90}
+%\subfuncin{test_tensor_add_master}{Test master directed tensor additions}{1438}{1438}{src/tensor_tester.F90}
+\interfacedto{test_tensor_add}{Test tensor additions with all nodes in the routine}{1305}{1305}{src/tensor_tester.F90}
+\interfacedto{test_tensor_add_master}{Test master directed tensor additions}{1438}{1438}{src/tensor_tester.F90}
 \end{itemize}
 \subsection{Undocumented private functions and interfaces}
 This section contains descriptions of all private subroutines, functions and interfaces available for implementors in {\scate}.
 \begin{enumerate}
-\subfuncint{get_residence_of_tile_basic}{Any of the subroutines of get\_residence\_of\_tile calls this subroutine as backend.}{458}{479}{src/get_idx.F90}
-\subfuncint{tensor_scale_td}{tensor\_scale\_old redirects to this subroutine for Tiled Distributed tensors}{3345}{3345}{src/tensor_pdm_operations_advanced.F90}
+\interfacedto{get_residence_of_tile_basic}{Any of the subroutines of get\_residence\_of\_tile calls this subroutine as backend.}{458}{479}{src/get_idx.F90}
+\interfacedto{tensor_scale_td}{tensor\_scale\_old redirects to this subroutine for Tiled Distributed tensors}{3345}{3345}{src/tensor_pdm_operations_advanced.F90}
 \interfacedto{DenseTensor_init_all}{generated}{151}{160}{src/tensor_DenseTensor_type.F90}
 \interfacedto{DenseTensor_assoc}{generated}{175}{183}{src/tensor_DenseTensor_type.F90}
 \interfacedto{DenseTensor_free_all}{generated}{239}{244}{src/tensor_DenseTensor_type.F90}
