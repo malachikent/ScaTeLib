@@ -1,7 +1,7 @@
 !This module provides an infrastructure for distributed tensor algebra
 !that avoids loading full tensors into RAM of a single node.
 !AUTHOR: Dmitry I. Lyakh: quant4me@gmail.com, liakhdi@ornl.gov
-!REVISION: 2015/10/06 (started 2014/09/01).
+!REVISION: 2016/02/11 (started 2014/09/01).
 !DISCLAIMER:
 ! This code was developed in support of the INCITE project CHP100
 ! at the National Center for Computational Sciences at
@@ -312,6 +312,8 @@
         public dil_subtensor_set
         private dil_subtensor_vol
         private dil_subtensor_copy
+        private dil_subtensor_permute
+        private dil_subtensor_align
         private dil_subtensor_print
         private dil_contr_task_set_arg
         private dil_contr_task_set_flops
@@ -376,6 +378,7 @@
         private dil_tensor_contract_pipe
         public dil_tensor_contract
         public dil_tensor_contract_finalize
+        public dil_tensor_redistribute
         public dil_array_init
         public dil_tensor_init
         public dil_array_norm1
@@ -971,7 +974,7 @@
         implicit none
         type(subtens_t), intent(in):: obji            !in: original object
         type(subtens_t), intent(out):: objo           !out: clone
-        integer(INTD), intent(inout), optional:: ierr !error code (0:success)
+        integer(INTD), intent(inout), optional:: ierr !out: error code (0:success)
         integer(INTD):: errc
 
         errc=0
@@ -985,6 +988,92 @@
         if(present(ierr)) ierr=errc
         return
         end subroutine dil_subtensor_copy
+!-----------------------------------------------------------
+        subroutine dil_subtensor_permute(obji,o2n,ierr,objo)
+!Permutes dimensions of a subtensor <obji> according to a given permutation <o2n>.
+!If <objo> is present, the result will be written there.
+        implicit none
+        type(subtens_t), intent(inout):: obji           !inout: original subtensor (updated if in-place)
+        integer(INTD), intent(in):: o2n(1:*)            !in: signless O2N permutation
+        integer(INTD), intent(inout), optional:: ierr   !out: error code (0:success)
+        type(subtens_t), intent(inout), optional:: objo !out: destination subtensor, if not in-place
+        integer(INTD):: errc,ml(MAX_TENSOR_RANK)
+
+        errc=0
+        if(present(objo)) then
+         if(obji%rank.ge.0.and.obji%rank.le.MAX_TENSOR_RANK) then
+          objo%rank=obji%rank
+          if(obji%rank.gt.0) then
+           objo%lbnd(o2n(1:obji%rank))=obji%lbnd(1:obji%rank)
+           objo%dims(o2n(1:obji%rank))=obji%dims(1:obji%rank)
+          endif
+         else
+          errc=1
+         endif
+        else
+         if(obji%rank.ge.0.and.obji%rank.le.MAX_TENSOR_RANK) then
+          if(obji%rank.gt.0) then
+           ml(o2n(1:obji%rank))=obji%lbnd(1:obji%rank)
+           obji%lbnd(1:obji%rank)=ml(1:obji%rank)
+           ml(o2n(1:obji%rank))=obji%dims(1:obji%rank)
+           obji%dims(1:obji%rank)=ml(1:obji%rank)
+          endif
+         else
+          errc=2
+         endif
+        endif
+        if(present(ierr)) ierr=errc
+        return
+        end subroutine dil_subtensor_permute
+!----------------------------------------------------------------
+        subroutine dil_subtensor_align(obji,tens_tiled,ierr,objo)
+!Returns a subtensor, aligned with respect to a given distributed tensor,
+!which contains the given input subtensor. If <objo> is absent,
+!the original subtensor will be replaced by the aligned one.
+        implicit none
+        type(subtens_t), intent(inout):: obji           !inout: original subtensor (updated if in-place)
+        type(tensor), intent(in):: tens_tiled           !in: (parental) tiled tensor
+        integer(INTD), intent(inout), optional:: ierr   !out: error code (0:success)
+        type(subtens_t), intent(inout), optional:: objo !out: destination subtensor, if not in-place
+        integer(INTD):: errc,i,j
+        logical:: in_place
+
+        errc=0
+        if(obji%rank.gt.0.and.obji%rank.eq.tens_tiled%mode) then
+         do i=1,obji%rank
+          if(obji%lbnd(i).lt.IND_NUM_START.or.obji%lbnd(i)+obji%dims(i).gt.IND_NUM_START+tens_tiled%dims(i)) then
+           errc=1; exit
+          endif
+         enddo
+         if(errc.eq.0) then
+          in_place=.true.; if(present(objo)) in_place=.false.
+          do i=1,obji%rank
+           j=mod(obji%lbnd(i)-IND_NUM_START,int(tens_tiled%tdim(i),INTD))
+           if(in_place) then
+            obji%lbnd(i)=obji%lbnd(i)-j
+            obji%dims(i)=obji%dims(i)+j
+           else
+            objo%lbnd(i)=obji%lbnd(i)-j
+            objo%dims(i)=obji%dims(i)+j
+           endif
+           j=mod(obji%lbnd(i)+obji%dims(i)-IND_NUM_START,int(tens_tiled%tdim(i),INTD))
+           if(in_place) then
+            obji%dims(i)=obji%dims(i)+(int(tens_tiled%tdim(i),INTD)-j)
+            if(obji%lbnd(i)+obji%dims(i).gt.IND_NUM_START+int(tens_tiled%dims(i),INTD))&
+             &obji%dims(i)=(IND_NUM_START+int(tens_tiled%dims(i),INTD))-obji%lbnd(i)
+           else
+            objo%dims(i)=obji%dims(i)+(int(tens_tiled%tdim(i),INTD)-j)
+            if(objo%lbnd(i)+objo%dims(i).gt.IND_NUM_START+int(tens_tiled%dims(i),INTD))&
+             &objo%dims(i)=(IND_NUM_START+int(tens_tiled%dims(i),INTD))-objo%lbnd(i)
+           endif
+          enddo
+         endif
+        else
+         errc=2
+        endif
+        if(present(ierr)) ierr=errc
+        return
+        end subroutine dil_subtensor_align
 !-----------------------------------------------------
         subroutine dil_subtensor_print(subtens,str,sl) !SERIAL
 !This subroutine prints a subtensor into a string.
@@ -2377,9 +2466,9 @@
 !This subroutine extracts a slice from a tensor.
         subroutine dil_tensor_slice(dim_num,tens,tens_ext,slice,slice_ext,ext_beg,ierr) !PARALLEL (OMP)
         implicit none
-!-------------------------------------------------
+!-----------------------------------------------------
         integer(INTD), parameter:: real_kind=tensor_dp
-!-------------------------------------------------
+!-----------------------------------------------------
         integer(INTD), intent(in):: dim_num              !in: number of tensor dimensions
         real(real_kind), intent(in):: tens(0:*)          !in: tensor
         integer(INTD), intent(in):: tens_ext(1:dim_num)  !in: dimension extents for <tens>
@@ -2441,9 +2530,9 @@
 !This subroutine inserts a slice into a tensor.
         subroutine dil_tensor_insert(dim_num,tens,tens_ext,slice,slice_ext,ext_beg,ierr) !PARALLEL (OMP)
         implicit none
-!-------------------------------------------------
+!-----------------------------------------------------
         integer(INTD), parameter:: real_kind=tensor_dp
-!-------------------------------------------------
+!-----------------------------------------------------
         integer(INTD), intent(in):: dim_num              !in: number of tensor dimensions
         real(real_kind), intent(inout):: tens(0:*)       !inout: tensor
         integer(INTD), intent(in):: tens_ext(1:dim_num)  !in: dimension extents for <tens>
@@ -2505,7 +2594,7 @@
 !This subroutine reorders dimensions of a locally stored tensor.
         subroutine dil_tensor_transpose(dim_num,dim_extents,dim_transp,tens_in,tens_out,ierr) !PARALLEL (OMP)
         implicit none
-!-------------------------------------------------
+!-----------------------------------------------------
         integer(INTD), parameter:: real_kind=tensor_dp
         logical, parameter:: cache_efficiency=.true.
         integer(INTL), parameter:: cache_line_len=64/real_kind     !cache line length (words)
@@ -3241,10 +3330,10 @@
         logical, intent(in), optional:: locked               !in: if .TRUE., MPI windows are assumed already locked
 #ifdef VAR_PTR_RESHAPE
         real(tensor_dp), intent(in), target, contiguous, optional:: bufe(1:) !in: external temporary buffer of a single-tile size
-        real(tensor_dp), pointer, contiguous:: bufi(:)       !single-tile buffer
+        real(tensor_dp), pointer, contiguous:: bufi(:) !single-tile buffer
 #else
         real(tensor_dp), intent(in), target, optional:: bufe(:) !in: external temporary buffer of a single-tile size
-        real(tensor_dp), pointer :: bufi(:)       !single-tile buffer
+        real(tensor_dp), pointer :: bufi(:) !single-tile buffer
 #endif
         integer(INTD):: i,k,n,tile_host,signa(1:MAX_TENSOR_RANK),tile_dims(1:MAX_TENSOR_RANK)
         integer(INTL):: tile_vol
@@ -5201,6 +5290,142 @@
         endif
         return
         end subroutine dil_tensor_contract_finalize
+!---------------------------------------------------------------------------
+        subroutine dil_tensor_redistribute(tens_in,tens_out,ierr,o2n,locked) !PARALLEL (MPI)
+!Redistributes a distributed tensor <tens_in> to different
+!tiling (specified in <tens_out>) with an optional <o2n> permutation.
+        implicit none
+!-----------------------------------------------------
+        integer(INTD), parameter:: real_kind=tensor_dp
+!-----------------------------------------------------
+        type(tensor), intent(in):: tens_in             !in: input distributed tensor
+        type(tensor), intent(inout):: tens_out         !inout: output distributed tensor
+        integer(INTD), intent(inout), optional:: ierr  !out: error code (0:success)
+        integer(INTD), intent(in), optional:: o2n(1:*) !in: signless O2N permutation (tens_in --> tens_out)
+        logical, intent(in), optional:: locked         !in: if .TRUE., MPI windows of <tens_in> are assumed locked
+        integer(INTD):: errc,i,l,n
+#ifdef VAR_PTR_RESHAPE
+        real(real_kind), pointer, contiguous:: slice_tmp(:),tile_tmp(:),tl(:)
+#else
+        real(real_kind), pointer:: slice_tmp(:),tile_tmp(:),tl(:)
+#endif
+        integer(INTD):: n2o(MAX_TENSOR_RANK),mlndx_in(MAX_TENSOR_RANK),mlndx_out(MAX_TENSOR_RANK)
+        integer(INTL):: volp,volc,par_slice_vol,out_slice_vol,in_tile_vol
+        type(subtens_t):: out_subtens,in_subtens
+        logical:: win_lck,trivial
+
+        errc=0; nullify(slice_tmp); nullify(tile_tmp); nullify(tl)
+        if(present(locked)) then; win_lck=locked; else; win_lck=.false.; endif !by default MPI windows are assumed unlocked
+        if(tens_in%mode.gt.0.and.tens_out%mode.eq.tens_in%mode) then
+         n=tens_in%mode
+         if(present(o2n)) then
+          trivial=permutation_trivial(n,o2n,errc)
+         else
+          trivial=.true.
+         endif
+         if(errc.eq.0) then
+          if(trivial) then
+           do i=1,n
+            if(tens_in%dims(i).ne.tens_out%dims(i)) then; errc=1; exit; endif
+           enddo
+          else
+           do i=1,n
+            if(tens_in%dims(i).ne.tens_out%dims(o2n(i))) then; errc=2; exit; endif
+           enddo
+           if(errc.eq.0) call permutation_invert(n,o2n,n2o,errc)
+          endif
+          if(errc.eq.0) then
+           par_slice_vol=0_INTL; out_slice_vol=0_INTL
+           in_tile_vol=1_INTL; do i=1,n; in_tile_vol=in_tile_vol*tens_in%tdim(i); enddo
+           call cpu_ptr_alloc(tl,in_tile_vol,errc) !temporary buffer for "dil_tens_fetch()"
+           if(errc.eq.0) then
+            tloop: do l=1,tens_out%nlti !loop over local tiles of the destination tensor
+             call get_midx(tens_out%ti(l)%gt,mlndx_out,tens_out%ntpm,tens_out%mode)
+             do i=1,n; mlndx_in(i)=IND_NUM_START+(mlndx_out(i)-1)*tens_out%tdim(i); enddo !dimension lower bounds
+             do i=1,n; mlndx_out(i)=min(mlndx_in(i)+tens_out%tdim(i)-1,IND_NUM_START+tens_out%dims(i)-1); enddo !upper bounds
+             call dil_subtensor_set(out_subtens,n,mlndx_in,mlndx_out,errc); if(errc.ne.0) then; errc=3; exit tloop; endif
+             if(.not.trivial) then
+              call dil_subtensor_permute(out_subtens,n2o,errc); if(errc.ne.0) then; errc=4; exit tloop; endif
+             endif
+             call dil_subtensor_align(out_subtens,tens_in,errc,in_subtens) !"in_subtens" contains the parental slice configuration
+             if(errc.ne.0) then; errc=5; exit tloop; endif
+             volp=dil_subtensor_vol(in_subtens)  !parental slice volume
+             volc=dil_subtensor_vol(out_subtens) !target slice volume
+             if(((.not.trivial).or.volp.gt.volc).and.volp.gt.par_slice_vol) then
+              if(par_slice_vol.gt.0) then
+               call cpu_ptr_free(slice_tmp,errc); nullify(slice_tmp)
+               if(errc.ne.0) then; errc=6; exit tloop; endif
+              endif
+              par_slice_vol=volp
+              call cpu_ptr_alloc(slice_tmp,par_slice_vol,errc) !parental slice of the input tensor
+              if(errc.ne.0) then; errc=7; exit tloop; endif
+             endif
+             if(((.not.trivial).and.volp.gt.volc).and.volc.gt.out_slice_vol) then
+              if(out_slice_vol.gt.0) then
+               call cpu_ptr_free(tile_tmp,errc); nullify(tile_tmp)
+               if(errc.ne.0) then; errc=8; exit tloop; endif
+              endif
+              out_slice_vol=volc
+              call cpu_ptr_alloc(tile_tmp,out_slice_vol,errc) !required slice of the input tensor
+              if(errc.ne.0) then; errc=9; exit tloop; endif
+             endif
+             if(trivial) then !no permutation
+              if(volp.gt.volc) then !slicing
+               call dil_tens_fetch(tens_in,in_subtens,slice_tmp,errc,win_lck,tl)
+               if(errc.ne.0) then; errc=10; exit tloop; endif
+               call dil_tensor_slice(n,slice_tmp,in_subtens%dims,tens_out%ti(l)%t,out_subtens%dims,&
+                                    &(out_subtens%lbnd(1:n)-in_subtens%lbnd(1:n)),errc)
+               if(errc.ne.0) then; errc=11; exit tloop; endif
+              else !no slicing
+               call dil_tens_fetch(tens_in,in_subtens,tens_out%ti(l)%t,errc,win_lck,tl)
+               if(errc.ne.0) then; errc=12; exit tloop; endif
+              endif
+             else !permutation
+              if(volp.gt.volc) then !slicing
+               call dil_tens_fetch(tens_in,in_subtens,slice_tmp,errc,win_lck,tl)
+               if(errc.ne.0) then; errc=13; exit tloop; endif
+               call dil_tensor_slice(n,slice_tmp,in_subtens%dims,tile_tmp,out_subtens%dims,&
+                                    &(out_subtens%lbnd(1:n)-in_subtens%lbnd(1:n)),errc)
+               if(errc.ne.0) then; errc=14; exit tloop; endif
+               call dil_tensor_transpose(n,out_subtens%dims,o2n,tile_tmp,tens_out%ti(l)%t,errc)
+               if(errc.ne.0) then; errc=15; exit tloop; endif
+              else !no slicing
+               call dil_tens_fetch(tens_in,in_subtens,slice_tmp,errc,win_lck,tl)
+               if(errc.ne.0) then; errc=16; exit tloop; endif
+               call dil_tensor_transpose(n,in_subtens%dims,o2n,slice_tmp,tens_out%ti(l)%t,errc)
+               if(errc.ne.0) then; errc=17; exit tloop; endif
+              endif
+             endif
+            enddo tloop
+           else
+            errc=18
+           endif
+          else
+           errc=19
+          endif
+         else
+          errc=20
+         endif
+        else
+         errc=21
+        endif
+        if(present(ierr)) ierr=errc
+        if(associated(tile_tmp)) call cpu_ptr_free(tile_tmp,errc)
+        if(present(ierr).and.errc.ne.0) then; if(ierr.eq.0) ierr=22; endif
+        if(associated(slice_tmp)) call cpu_ptr_free(slice_tmp,errc)
+        if(present(ierr).and.errc.ne.0) then; if(ierr.eq.0) ierr=23; endif
+        if(associated(tl)) call cpu_ptr_free(tl,errc)
+        if(present(ierr).and.errc.ne.0) then; if(ierr.eq.0) ierr=24; endif
+        call tensor_mpi_barrier(tensor_work_comm)
+#ifdef VAR_HAVE_MPI3
+        call MPI_WIN_SYNC(tens_out%wi(1),errc) !`This will only work with a single MPI window per tensor (alloc_in_dummy=.true.)
+        if(present(ierr).and.errc.ne.0) then; if(ierr.eq.0) ierr=25; endif
+#else
+        call tensor_status_quit('ERROR(dil_tensor_redistribute): no MPI3',383)
+#endif
+        call tensor_mpi_barrier(tensor_work_comm)
+        return
+        end subroutine dil_tensor_redistribute
 !------------------------------------------
         subroutine dil_array_init(a,sz,val) !SERIAL
         implicit none
@@ -5570,7 +5795,7 @@
         return
         end subroutine dil_debug_to_file_start
 !---------------------------------------------
-!This subroutine starts redirecting process's output to file.
+!This subroutine stops redirecting process's output to file.
         subroutine dil_debug_to_file_finish(ierr)
         implicit none
         integer(INTD), intent(out), optional:: ierr
