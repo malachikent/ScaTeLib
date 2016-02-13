@@ -275,6 +275,7 @@ def update_subfuncint(ofile,slins,ilin,nlist):
       elif line[description_b + i] == "{":
          openpar +=  1
       i += 1
+   i = i - 1
    description_e = description_b + i
    description   = line[description_b:description_e]
 
