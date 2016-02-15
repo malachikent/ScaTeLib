@@ -4142,13 +4142,13 @@ contains
     call tensor_free(arr)
   end subroutine tensor_free_tdpseudo_dense
 
-  !> \brief array freeing routine, give an arbitrary array and all allocated
-  !memory associated with the array will be freed
-  !> \author Patrick Ettenhuber
-  !> \Date probably september 2012
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   probably 2012
+  !Intent: Free a tensor
+  !Output:
+  !       - arr : The tensor to free
   subroutine tensor_free(arr)
     implicit none
-    !> array to free
     type(tensor),intent(inout) :: arr
 
     if(.not.arr%initialized)call tensor_status_quit("ERROR(tensor_free):array not initialized",-1) 

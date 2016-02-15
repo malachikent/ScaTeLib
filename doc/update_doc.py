@@ -282,7 +282,7 @@ def update_subfuncint(ofile,slins,ilin,nlist,rpath):
    description   = line[description_b:description_e]
 
    # build the new line with the updated numbers
-   line = "\subfuncint{"+nlist[0]+"}{"+description+"}{"+str(nlist[1])+"}{"+str(nlist[2])+"}{"+nlist[5]+"}\n"
+   line = "\subfuncint{"+nlist[0]+"}{"+description+"}{"+str(nlist[1])+"}{"+str(nlist[3])+"}{"+nlist[5]+"}\n"
 
    #write the line
    ofile.write(line)
@@ -549,7 +549,7 @@ while ilin < len(slins):
             break
 
       if not found_and_updated:
-         print "ERROR: could not find function, subroutine or interface ",line[ b_var : e_var ]," in any .F90 file"
+         print "ERROR: could not find function, subroutine or interface ",line[ b_var : e_var ]," in any .F90 file, maybe it is referenced twice by \subfuncint?"
          exit(-1)
 
    # nothing do do, just write the unmodified line

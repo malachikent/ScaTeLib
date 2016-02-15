@@ -56,7 +56,7 @@
 %Precompiler flags (arg1: flag name, arg2: flag description)
 \newcommand{\PCFlag}[2]{\item \utexttt{#1}: \labPRECVAR{#1} #2}
 %Parameters and counters (arg1: param or counter name, arg2: description)
-\newcommand{\paramcounter}[2]{\item \utexttt{#1}: \labPRECVAR{#1} #2}
+\newcommand{\paramcounter}[2]{\item \utexttt{#1}: \labVAR{#1} #2}
 %Subroutines, Functions and Interfaces (arg1: sfi name, arg2: description, arg3: first line, arg4: last line, arg5: file path)
 \newcommand{\subfuncint}[5]{%
   \item{\utexttt{#1}} \labSFI{#1} in: \filepath{#5}: #3 \\ 
@@ -111,154 +111,43 @@ There are compilation dependent parameters which are accessible from outside the
 \paramcounter{tensor_int}{is subject to conditional compilation depending on the variables~\refVAR{VAR_INT64} which will define it to be $4$ and $8$, respectively.}
 \paramcounter{tensor_dp}{is $8$, used for double precision reals.}
 \paramcounter{tensor_sp}{is $4$, used for single precision reals.}
+\paramcounter{tensor_comm_null}{is an invalid communicator for {\scate}}
 \end{enumerate}
 
-\subsection{Public functions and interfaces}
-This section contains descriptions of all public subroutines, functions and interfaces available for the general user. 
-\begin{enumerate}
-\subfuncint{tensor_initialize_interface}{This is the first function of the tensor interface that needs to be called by the host program in order to use SCATELIB. This call initializes memory and mpi counters and allocates some memory.}{486}{499}{src/tensor_interface.F90}
-\subfuncint{tensor_finalize_interface}{This is the very last function of the tensor interface that needs to be called. All remaining deallocations (except for the tensors allocated by the user) are perforemd and the memory counters are checked.}{529}{532}{src/tensor_interface.F90}
-\subfuncint{tensor_init}{Interface to initialize general tensors}{454}{458}{src/tensor_interface.F90}
-\begin{itemize}
-\subfuncint{tensor_init_tiled}{}{3581}{3602}{src/tensor_pdm_operations_advanced.F90}
-\subfuncint{tensor_init_dense}{generated}{986}{995}{src/tensor_WorkingType.F90}
-\end{itemize}
-\subfuncint{get_midx}{Calculate a mode index from a combined index. This is an interface to the routines below which provide the possibility to give a 64bit and a 32bit integer for each argument, arbitrarily.}{22}{31}{src/get_idx.F90}
-\begin{itemize}
-\interfacedto{get_mode_idx8888}{generated}{89}{103}{src/get_idx.F90}
-\interfacedto{get_mode_idx8884}{generated}{106}{120}{src/get_idx.F90}
-\interfacedto{get_mode_idx8848}{generated}{123}{137}{src/get_idx.F90}
-\interfacedto{get_mode_idx8844}{generated}{140}{154}{src/get_idx.F90}
-\interfacedto{get_mode_idx8488}{generated}{157}{171}{src/get_idx.F90}
-\interfacedto{get_mode_idx8484}{generated}{174}{188}{src/get_idx.F90}
-\interfacedto{get_mode_idx8448}{generated}{191}{205}{src/get_idx.F90}
-\interfacedto{get_mode_idx8444}{generated}{208}{222}{src/get_idx.F90}
-\interfacedto{get_mode_idx4888}{generated}{225}{239}{src/get_idx.F90}
-\interfacedto{get_mode_idx4844}{generated}{242}{256}{src/get_idx.F90}
-\interfacedto{get_mode_idx4488}{generated}{259}{273}{src/get_idx.F90}
-\interfacedto{get_mode_idx4484}{generated}{276}{290}{src/get_idx.F90}
-\interfacedto{get_mode_idx4444}{generated}{293}{307}{src/get_idx.F90}
-\end{itemize}
-\subfuncint{get_cidx}{Calculate a combined index from a mode index. This is an interface to the routines below which provide the possibility to give a 64bit and a 32bit integer for each argument, arbitrarily.}{46}{55}{src/get_idx.F90}
-\begin{itemize}
-\interfacedto{get_comp_idx888}{generated}{311}{324}{src/get_idx.F90}
-\interfacedto{get_comp_idx884}{generated}{327}{340}{src/get_idx.F90}
-\interfacedto{get_comp_idx848}{generated}{343}{356}{src/get_idx.F90}
-\interfacedto{get_comp_idx844}{generated}{359}{372}{src/get_idx.F90}
-\interfacedto{get_comp_idx488}{generated}{375}{388}{src/get_idx.F90}
-\interfacedto{get_comp_idx484}{generated}{391}{404}{src/get_idx.F90}
-\interfacedto{get_comp_idx448}{generated}{407}{420}{src/get_idx.F90}
-\interfacedto{get_comp_idx444}{generated}{423}{436}{src/get_idx.F90}
-\end{itemize}
-\subfuncint{get_Tsize_m}{Interface to calculate the dimensions of a tile in each mode from either a modal tile index or a global (column-major tile index.}{66}{72}{src/get_idx.F90}
-\begin{itemize}
-\interfacedto{get_Tsize_mm}{generated}{510}{524}{src/get_idx.F90}
-\interfacedto{get_Tsize_mc}{generated}{535}{549}{src/get_idx.F90}
-\end{itemize}
-\subfuncint{get_Tsize_c}{Interface to calculate the number of elements of a tile in each mode from either a modal tile index or a global (column-major tile index.}{76}{82}{src/get_idx.F90}
-\begin{itemize}
-\interfacedto{get_Tsize_cc}{generated}{559}{573}{src/get_idx.F90}
-\interfacedto{get_Tsize_cm}{generated}{576}{590}{src/get_idx.F90}
-\end{itemize}
-\subfuncint{get_ntpm}{This routine is used for calculting the number of tiles per mode (ntpm), i.e. the number of tiles in each dimension of the tensor.}{440}{450}{src/get_idx.F90}
-\subfuncint{get_residence_of_tile}{Calculate the position parameters of a tile, i.e. the rank of the node, the position in the linear tile storage on that node (local tile number on the remote node), the index of the first element of the tile and the index of the window.}{37}{51}{src/tensor_pdm_basic.F90}
-\begin{itemize}
-\interfacedto{get_residence_of_tile44444}{generated}{443}{457}{src/tensor_pdm_basic.F90}
-\interfacedto{get_residence_of_tile44448}{generated}{460}{467}{src/tensor_pdm_basic.F90}
-\interfacedto{get_residence_of_tile44484}{generated}{470}{477}{src/tensor_pdm_basic.F90}
-\interfacedto{get_residence_of_tile44488}{generated}{480}{487}{src/tensor_pdm_basic.F90}
-\interfacedto{get_residence_of_tile44844}{generated}{490}{497}{src/tensor_pdm_basic.F90}
-\interfacedto{get_residence_of_tile44848}{generated}{500}{507}{src/tensor_pdm_basic.F90}
-\interfacedto{get_residence_of_tile44884}{generated}{510}{517}{src/tensor_pdm_basic.F90}
-\interfacedto{get_residence_of_tile44888}{generated}{520}{527}{src/tensor_pdm_basic.F90}
-\interfacedto{get_residence_of_tile48444}{generated}{530}{537}{src/tensor_pdm_basic.F90}
-\interfacedto{get_residence_of_tile48448}{generated}{540}{547}{src/tensor_pdm_basic.F90}
-\interfacedto{get_residence_of_tile48484}{generated}{550}{557}{src/tensor_pdm_basic.F90}
-\interfacedto{get_residence_of_tile48488}{generated}{560}{567}{src/tensor_pdm_basic.F90}
-\interfacedto{get_residence_of_tile48844}{generated}{570}{577}{src/tensor_pdm_basic.F90}
-\interfacedto{get_residence_of_tile48848}{generated}{580}{587}{src/tensor_pdm_basic.F90}
-\interfacedto{get_residence_of_tile48884}{generated}{590}{597}{src/tensor_pdm_basic.F90}
-\interfacedto{get_residence_of_tile48888}{generated}{600}{607}{src/tensor_pdm_basic.F90}
-\interfacedto{get_residence_of_tile84444}{generated}{610}{617}{src/tensor_pdm_basic.F90}
-\interfacedto{get_residence_of_tile84448}{generated}{620}{627}{src/tensor_pdm_basic.F90}
-\interfacedto{get_residence_of_tile84484}{generated}{630}{637}{src/tensor_pdm_basic.F90}
-\interfacedto{get_residence_of_tile84488}{generated}{640}{647}{src/tensor_pdm_basic.F90}
-\interfacedto{get_residence_of_tile84844}{generated}{650}{657}{src/tensor_pdm_basic.F90}
-\interfacedto{get_residence_of_tile84848}{generated}{660}{667}{src/tensor_pdm_basic.F90}
-\interfacedto{get_residence_of_tile84884}{generated}{670}{677}{src/tensor_pdm_basic.F90}
-\interfacedto{get_residence_of_tile84888}{generated}{680}{687}{src/tensor_pdm_basic.F90}
-\interfacedto{get_residence_of_tile88444}{generated}{690}{697}{src/tensor_pdm_basic.F90}
-\interfacedto{get_residence_of_tile88448}{generated}{700}{707}{src/tensor_pdm_basic.F90}
-\interfacedto{get_residence_of_tile88484}{generated}{710}{717}{src/tensor_pdm_basic.F90}
-\interfacedto{get_residence_of_tile88488}{generated}{720}{727}{src/tensor_pdm_basic.F90}
-\interfacedto{get_residence_of_tile88844}{generated}{730}{737}{src/tensor_pdm_basic.F90}
-\interfacedto{get_residence_of_tile88848}{generated}{740}{747}{src/tensor_pdm_basic.F90}
-\interfacedto{get_residence_of_tile88884}{generated}{750}{757}{src/tensor_pdm_basic.F90}
-\interfacedto{get_residence_of_tile88888}{generated}{760}{767}{src/tensor_pdm_basic.F90}
-\end{itemize}
-\subfuncint{tensor_add}{General tensor addition interface}{360}{364}{src/tensor_interface.F90}
-\begin{itemize}
-\subfuncint{tensor_add_normal}{}{693}{705}{src/tensor_interface.F90}
-\subfuncint{tensor_add_class}{}{821}{833}{src/tensor_interface.F90}
-\subfuncint{tensor_add_fullfort2arr}{}{1314}{1328}{src/tensor_interface.F90}
-\subfuncint{tensor_add_arr2fullfort}{}{1369}{1383}{src/tensor_interface.F90}
-\end{itemize}
-\subfuncint{tensor_convert}{General tensor conversion interface}{315}{320}{src/tensor_interface.F90}
-\begin{itemize}
-\subfuncint{tensor_convert_tensor2fort}{General tensor to fortran array conversion. This routine is interfaced by the following interfaces}{4758}{4769}{src/tensor_interface.F90}
-\begin{itemize}
-\interfacedto{tensor_convert_tensor2fort_wrapper1}{generated}{4298}{4306}{src/tensor_interface.F90}
-\interfacedto{tensor_convert_tensor2fort_wrapper2}{generated}{4309}{4315}{src/tensor_interface.F90}
-\interfacedto{tensor_convert_tensor2fort_wrapper3}{generated}{4318}{4324}{src/tensor_interface.F90}
-\interfacedto{tensor_convert_tensor2fort_wrapper4}{generated}{4327}{4333}{src/tensor_interface.F90}
-\end{itemize}
-\subfuncint{tensor_convert_fort2arr}{General fortran array to tensor conversion routine. This routine is interfaced by the following interfaces.}{4376}{4387}{src/tensor_interface.F90}
-\begin{itemize}
-\interfacedto{tensor_convert_fort2tensor_wrapper1}{generated}{4337}{4345}{src/tensor_interface.F90}
-\interfacedto{tensor_convert_fort2tensor_wrapper2}{generated}{4348}{4354}{src/tensor_interface.F90}
-\interfacedto{tensor_convert_fort2tensor_wrapper3}{generated}{4357}{4363}{src/tensor_interface.F90}
-\interfacedto{tensor_convert_fort2tensor_wrapper4}{generated}{4366}{4372}{src/tensor_interface.F90}
-\end{itemize}
-\end{itemize}
-\subfuncint{tensor_scale}{This interface refers to the following subtoutines:}{400}{403}{src/tensor_interface.F90}
-\begin{itemize}
-\subfuncint{tensor_scale_new}{}{5425}{5432}{src/tensor_interface.F90}
-\subfuncint{tensor_scale_old}{}{5442}{5449}{src/tensor_interface.F90}
-\end{itemize}
-\subfuncint{tensor_contract}{This generic interface has two basic members, one contraction routine with a numerical input pattern and one contraction routine with a symbolic input pattern:}{441}{445}{src/tensor_interface.F90}
-\begin{itemize}
-\subfuncint{tensor_contract_class}{}{1590}{1621}{src/tensor_interface.F90}
-\subfuncint{tensor_contract_symbolic_class}{}{1709}{1734}{src/tensor_interface.F90}
-\subfuncint{tensor_contract_symbolic}{}{2157}{2182}{src/tensor_interface.F90}
-\end{itemize}
-\subfuncint{tensor_get_elm}{}{6100}{6110}{src/tensor_interface.F90}
-\subfuncint{tensor_set_elm}{}{6160}{6170}{src/tensor_interface.F90}
-\end{enumerate}
-
-\subsection{The implemented tensor types}
-
-\subsubsection{The old tensor type}
-The ``old'' tensor type is the type 
-
-%UPDATE_OLD_TENSOR_TYPE
-\small
-\lstinputlisting[language=Fortran, commentstyle=\color{white}, firstline=18, lastline=75]{../src/tensor_type_def.F90}
-\normalsize
 
 
-\section{Serial usage of \scate}
+\section{Serial usage of \scate} \label{sec:serSec}
 \subsection{Requirements and setup}
 For the serial use of {\scate} only a BLAS libary is required. For the basic serial setup the option \refOPT{fc} needs to be set to the desired fortran compiler and \refOPT{type} may be set according to the desired build. All the remaining configuration options should be identified and set by the {\cmake} build system.
 
-\subsection{initialization and finalization} \label{sec:init_final_serial}
-{\scate} is initialized calling the \refSFI{tensor_initialize_interface} function before the tensor library is operational. in the very end, before the program is finished \refSFI{tensor_finalize_interface} must be called to free the remaining pointers. in principle, {\scate} may be initialized and finalized arbitrarily often during the execution of the host program, but it is not recommended. upon shutdown with \refSFI{tensor_finalize_interface} will deallocate the necessary quantities \emph{but} not the tensors allcated by the user, thus if an error occurs in this routine, it is most likely a tensor that was not freed by the host program.
+\subsection{initialization and finalization} \label{sec:InitFinalSerial}
+{\scate} is initialized calling the \refSFI{tensor_initialize_interface} subroutine before the tensor library is operational. in the very end, before the program is finished \refSFI{tensor_finalize_interface} must be called to free the remaining pointers. In principle, {\scate} may be initialized and finalized arbitrarily often during the execution of the host program, but it is not recommended. 
 
-\subsection{Initializing and freeing a tensor} \label{sec:init_free_serial}
+The \refSFI{tensor_initialize_interface} subroutine in its simplest version takes a communicator as input. In the case of non--MPI builds as described here we may pass \refVAR{tensor_comm_null} to the initalization subroutine. Another relevant argument for the \refSFI{tensor_initialize_interface} subroutine is the \texttt{mem\_ctr} argument which will contain the current memory status of the tensor library at a given time.
+\begin{itemize}
+\subfuncint{tensor_initialize_interface}{This is the first function of the tensor interface that needs to be called by the host program in order to use SCATELIB. This call initializes memory and mpi counters and allocates some memory.}{486}{505}{src/tensor_interface.F90}
+\end{itemize}
+
+Upon shutdown with \refSFI{tensor_finalize_interface} will deallocate the necessary quantities \emph{but} not the tensors allcated by the user, thus if an error occurs in this routine, it is most likely a tensor that was not freed by the host program. An example for how to use the \refSFI{tensor_initialize_interface} and \refSFI{tensor_finalize_interface} subroutines is given \filepath{/doc/examples/example1.F90}.
+\begin{itemize}
+\subfuncint{tensor_finalize_interface}{This is the very last function of the tensor interface that needs to be called. All remaining deallocations (except for the tensors allocated by the user) are perforemd and the memory counters are checked.}{529}{532}{src/tensor_interface.F90}
+\end{itemize}
+
+\subsection{Initializing and freeing a tensor} \label{sec:InitFreeSerial}
 Using {\scate} a tensor may be initialize for a serial implementation using the \refSFI{tensor_init} interface, only giving the dimensions and the mode of the tensor as demonstrated in \filepath{/doc/examples/example1.F90}. All the memory associated with a tensor is freed by calling \refSFI{tensor_free}.
+\begin{enumerate}
+\subfuncint{tensor_init}{Interface to initialize general tensors}{454}{458}{src/tensor_interface.F90}
+\begin{itemize}
+\subfuncint{tensor_init_tiled}{}{3581}{3612}{src/tensor_pdm_operations_advanced.F90}
+\subfuncint{tensor_init_dense}{generated}{986}{1000}{src/tensor_WorkingType.F90}
+\end{itemize}
+\subfuncint{tensor_free}{Free a general tensor}{4145}{4152}{src/tensor_interface.F90}
+\end{enumerate}
 
+\subsection{Using tensor functions} \label{sec:UsingSerial}
+After the initalization described in Sections~\ref{sec:InitFinalSerial} and~\ref{sec:InitFreeSerial} any operation defined in the public interface in \filepath{/src/tensor_interface.F90} will be available. The functionality that is available for local tensors in a serial installation of {\scate} is a subset of the full functionality and the additional functionality from using MPI builds will be explained in Section~\ref{sec:parSec}. One simple task that may be performed with tenso
 
-
-\section{Parallel usage of {\scate}}
+\section{Parallel usage of {\scate}} \label{sec:parSec}
 \subsection{Requirements and setup}
 For using {\scate} in parallel bot a working BLAS library and an MPI library are required.
 \subsection{Initialization}
@@ -325,6 +214,130 @@ The previous sections were dedicated to the new user which wants to get a quick 
 \PCFlag{VAR_TENSOR_CLASS}{This enables the ``new'' tensor classes with inheritance and is Fortran 2008 dependent.}
 \end{enumerate}
 
+\subsection{Other public functions and interfaces}
+This section contains descriptions of all public subroutines, functions and interfaces available for the general user. 
+\begin{enumerate}
+\subfuncint{get_midx}{Calculate a mode index from a combined index. This is an interface to the routines below which provide the possibility to give a 64bit and a 32bit integer for each argument, arbitrarily.}{22}{31}{src/get_idx.F90}
+\begin{itemize}
+\interfacedto{get_mode_idx8888}{generated}{89}{103}{src/get_idx.F90}
+\interfacedto{get_mode_idx8884}{generated}{106}{120}{src/get_idx.F90}
+\interfacedto{get_mode_idx8848}{generated}{123}{137}{src/get_idx.F90}
+\interfacedto{get_mode_idx8844}{generated}{140}{154}{src/get_idx.F90}
+\interfacedto{get_mode_idx8488}{generated}{157}{171}{src/get_idx.F90}
+\interfacedto{get_mode_idx8484}{generated}{174}{188}{src/get_idx.F90}
+\interfacedto{get_mode_idx8448}{generated}{191}{205}{src/get_idx.F90}
+\interfacedto{get_mode_idx8444}{generated}{208}{222}{src/get_idx.F90}
+\interfacedto{get_mode_idx4888}{generated}{225}{239}{src/get_idx.F90}
+\interfacedto{get_mode_idx4844}{generated}{242}{256}{src/get_idx.F90}
+\interfacedto{get_mode_idx4488}{generated}{259}{273}{src/get_idx.F90}
+\interfacedto{get_mode_idx4484}{generated}{276}{290}{src/get_idx.F90}
+\interfacedto{get_mode_idx4444}{generated}{293}{307}{src/get_idx.F90}
+\end{itemize}
+\subfuncint{get_cidx}{Calculate a combined index from a mode index. This is an interface to the routines below which provide the possibility to give a 64bit and a 32bit integer for each argument, arbitrarily.}{46}{55}{src/get_idx.F90}
+\begin{itemize}
+\interfacedto{get_comp_idx888}{generated}{311}{324}{src/get_idx.F90}
+\interfacedto{get_comp_idx884}{generated}{327}{340}{src/get_idx.F90}
+\interfacedto{get_comp_idx848}{generated}{343}{356}{src/get_idx.F90}
+\interfacedto{get_comp_idx844}{generated}{359}{372}{src/get_idx.F90}
+\interfacedto{get_comp_idx488}{generated}{375}{388}{src/get_idx.F90}
+\interfacedto{get_comp_idx484}{generated}{391}{404}{src/get_idx.F90}
+\interfacedto{get_comp_idx448}{generated}{407}{420}{src/get_idx.F90}
+\interfacedto{get_comp_idx444}{generated}{423}{436}{src/get_idx.F90}
+\end{itemize}
+\subfuncint{get_Tsize_m}{Interface to calculate the dimensions of a tile in each mode from either a modal tile index or a global (column-major tile index.}{66}{72}{src/get_idx.F90}
+\begin{itemize}
+\interfacedto{get_Tsize_mm}{generated}{510}{524}{src/get_idx.F90}
+\interfacedto{get_Tsize_mc}{generated}{535}{549}{src/get_idx.F90}
+\end{itemize}
+\subfuncint{get_Tsize_c}{Interface to calculate the number of elements of a tile in each mode from either a modal tile index or a global (column-major tile index.}{76}{82}{src/get_idx.F90}
+\begin{itemize}
+\interfacedto{get_Tsize_cc}{generated}{559}{573}{src/get_idx.F90}
+\interfacedto{get_Tsize_cm}{generated}{576}{590}{src/get_idx.F90}
+\end{itemize}
+\subfuncint{get_ntpm}{This routine is used for calculting the number of tiles per mode (ntpm), i.e. the number of tiles in each dimension of the tensor.}{440}{455}{src/get_idx.F90}
+\subfuncint{get_residence_of_tile}{Calculate the position parameters of a tile, i.e. the rank of the node, the position in the linear tile storage on that node (local tile number on the remote node), the index of the first element of the tile and the index of the window.}{37}{51}{src/tensor_pdm_basic.F90}
+\begin{itemize}
+\interfacedto{get_residence_of_tile44444}{generated}{443}{457}{src/tensor_pdm_basic.F90}
+\interfacedto{get_residence_of_tile44448}{generated}{460}{467}{src/tensor_pdm_basic.F90}
+\interfacedto{get_residence_of_tile44484}{generated}{470}{477}{src/tensor_pdm_basic.F90}
+\interfacedto{get_residence_of_tile44488}{generated}{480}{487}{src/tensor_pdm_basic.F90}
+\interfacedto{get_residence_of_tile44844}{generated}{490}{497}{src/tensor_pdm_basic.F90}
+\interfacedto{get_residence_of_tile44848}{generated}{500}{507}{src/tensor_pdm_basic.F90}
+\interfacedto{get_residence_of_tile44884}{generated}{510}{517}{src/tensor_pdm_basic.F90}
+\interfacedto{get_residence_of_tile44888}{generated}{520}{527}{src/tensor_pdm_basic.F90}
+\interfacedto{get_residence_of_tile48444}{generated}{530}{537}{src/tensor_pdm_basic.F90}
+\interfacedto{get_residence_of_tile48448}{generated}{540}{547}{src/tensor_pdm_basic.F90}
+\interfacedto{get_residence_of_tile48484}{generated}{550}{557}{src/tensor_pdm_basic.F90}
+\interfacedto{get_residence_of_tile48488}{generated}{560}{567}{src/tensor_pdm_basic.F90}
+\interfacedto{get_residence_of_tile48844}{generated}{570}{577}{src/tensor_pdm_basic.F90}
+\interfacedto{get_residence_of_tile48848}{generated}{580}{587}{src/tensor_pdm_basic.F90}
+\interfacedto{get_residence_of_tile48884}{generated}{590}{597}{src/tensor_pdm_basic.F90}
+\interfacedto{get_residence_of_tile48888}{generated}{600}{607}{src/tensor_pdm_basic.F90}
+\interfacedto{get_residence_of_tile84444}{generated}{610}{617}{src/tensor_pdm_basic.F90}
+\interfacedto{get_residence_of_tile84448}{generated}{620}{627}{src/tensor_pdm_basic.F90}
+\interfacedto{get_residence_of_tile84484}{generated}{630}{637}{src/tensor_pdm_basic.F90}
+\interfacedto{get_residence_of_tile84488}{generated}{640}{647}{src/tensor_pdm_basic.F90}
+\interfacedto{get_residence_of_tile84844}{generated}{650}{657}{src/tensor_pdm_basic.F90}
+\interfacedto{get_residence_of_tile84848}{generated}{660}{667}{src/tensor_pdm_basic.F90}
+\interfacedto{get_residence_of_tile84884}{generated}{670}{677}{src/tensor_pdm_basic.F90}
+\interfacedto{get_residence_of_tile84888}{generated}{680}{687}{src/tensor_pdm_basic.F90}
+\interfacedto{get_residence_of_tile88444}{generated}{690}{697}{src/tensor_pdm_basic.F90}
+\interfacedto{get_residence_of_tile88448}{generated}{700}{707}{src/tensor_pdm_basic.F90}
+\interfacedto{get_residence_of_tile88484}{generated}{710}{717}{src/tensor_pdm_basic.F90}
+\interfacedto{get_residence_of_tile88488}{generated}{720}{727}{src/tensor_pdm_basic.F90}
+\interfacedto{get_residence_of_tile88844}{generated}{730}{737}{src/tensor_pdm_basic.F90}
+\interfacedto{get_residence_of_tile88848}{generated}{740}{747}{src/tensor_pdm_basic.F90}
+\interfacedto{get_residence_of_tile88884}{generated}{750}{757}{src/tensor_pdm_basic.F90}
+\interfacedto{get_residence_of_tile88888}{generated}{760}{767}{src/tensor_pdm_basic.F90}
+\end{itemize}
+\subfuncint{tensor_add}{General tensor addition interface}{360}{364}{src/tensor_interface.F90}
+\begin{itemize}
+\subfuncint{tensor_add_normal}{}{693}{711}{src/tensor_interface.F90}
+\subfuncint{tensor_add_class}{}{821}{839}{src/tensor_interface.F90}
+\subfuncint{tensor_add_fullfort2arr}{}{1314}{1335}{src/tensor_interface.F90}
+\subfuncint{tensor_add_arr2fullfort}{}{1369}{1390}{src/tensor_interface.F90}
+\end{itemize}
+\subfuncint{tensor_convert}{General tensor conversion interface}{315}{320}{src/tensor_interface.F90}
+\begin{itemize}
+\subfuncint{tensor_convert_tensor2fort}{General tensor to fortran array conversion. This routine is interfaced by the following interfaces}{4758}{4776}{src/tensor_interface.F90}
+\begin{itemize}
+\interfacedto{tensor_convert_tensor2fort_wrapper1}{generated}{4298}{4306}{src/tensor_interface.F90}
+\interfacedto{tensor_convert_tensor2fort_wrapper2}{generated}{4309}{4315}{src/tensor_interface.F90}
+\interfacedto{tensor_convert_tensor2fort_wrapper3}{generated}{4318}{4324}{src/tensor_interface.F90}
+\interfacedto{tensor_convert_tensor2fort_wrapper4}{generated}{4327}{4333}{src/tensor_interface.F90}
+\end{itemize}
+\subfuncint{tensor_convert_fort2arr}{General fortran array to tensor conversion routine. This routine is interfaced by the following interfaces.}{4376}{4394}{src/tensor_interface.F90}
+\begin{itemize}
+\interfacedto{tensor_convert_fort2tensor_wrapper1}{generated}{4337}{4345}{src/tensor_interface.F90}
+\interfacedto{tensor_convert_fort2tensor_wrapper2}{generated}{4348}{4354}{src/tensor_interface.F90}
+\interfacedto{tensor_convert_fort2tensor_wrapper3}{generated}{4357}{4363}{src/tensor_interface.F90}
+\interfacedto{tensor_convert_fort2tensor_wrapper4}{generated}{4366}{4372}{src/tensor_interface.F90}
+\end{itemize}
+\end{itemize}
+\subfuncint{tensor_scale}{This interface refers to the following subtoutines:}{400}{403}{src/tensor_interface.F90}
+\begin{itemize}
+\subfuncint{tensor_scale_new}{}{5425}{5435}{src/tensor_interface.F90}
+\subfuncint{tensor_scale_old}{}{5442}{5452}{src/tensor_interface.F90}
+\end{itemize}
+\subfuncint{tensor_contract}{This generic interface has two basic members, one contraction routine with a numerical input pattern and one contraction routine with a symbolic input pattern:}{441}{445}{src/tensor_interface.F90}
+\begin{itemize}
+\subfuncint{tensor_contract_class}{}{1590}{1633}{src/tensor_interface.F90}
+\subfuncint{tensor_contract_symbolic_class}{}{1709}{1742}{src/tensor_interface.F90}
+\subfuncint{tensor_contract_symbolic}{}{2157}{2190}{src/tensor_interface.F90}
+\end{itemize}
+\subfuncint{tensor_get_elm}{}{6100}{6114}{src/tensor_interface.F90}
+\subfuncint{tensor_set_elm}{}{6160}{6174}{src/tensor_interface.F90}
+\end{enumerate}
+
+\subsection{The implemented tensor types}
+
+\subsubsection{The old tensor type}
+The ``old'' tensor type is the type 
+
+%UPDATE_OLD_TENSOR_TYPE
+\small
+\lstinputlisting[language=Fortran, commentstyle=\color{white}, firstline=18, lastline=75]{../src/tensor_type_def.F90}
+\normalsize
 
 
 \subsection{Testing routines for tensor operations}
@@ -334,6 +347,10 @@ The previous sections were dedicated to the new user which wants to get a quick 
 \interfacedto{test_tensor_add}{generated}{1305}{1309}{src/tensor_tester.F90}
 \interfacedto{test_tensor_add_master}{generated}{1438}{1442}{src/tensor_tester.F90}
 \end{itemize}
+
+
+
+
 \subsection{Undocumented private functions and interfaces}
 This section contains descriptions of all private subroutines, functions and interfaces available for implementors in {\scate}.
 \begin{enumerate}
@@ -738,7 +755,6 @@ This section contains descriptions of all private subroutines, functions and int
 \interfacedto{tensor_free_standard}{generated}{4095}{4097}{src/tensor_interface.F90}
 \interfacedto{tensor_free_rpseudo_dense}{generated}{4111}{4119}{src/tensor_interface.F90}
 \interfacedto{tensor_free_tdpseudo_dense}{generated}{4128}{4136}{src/tensor_interface.F90}
-\interfacedto{tensor_free}{generated}{4145}{4152}{src/tensor_interface.F90}
 \interfacedto{tensor_change_itype_to_td}{generated}{4175}{4184}{src/tensor_interface.F90}
 \interfacedto{tensor_change_atype_to_rep}{generated}{4197}{4205}{src/tensor_interface.F90}
 \interfacedto{tensor_change_atype_to_d}{generated}{4215}{4222}{src/tensor_interface.F90}
