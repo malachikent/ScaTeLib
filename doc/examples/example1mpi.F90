@@ -14,7 +14,7 @@
 ! compiling ScaTeLib when linking this example:
 
 ! Compile: mpif90 -I../../build/modules  -c example1.F90 -o example1mpi.F90.o
-! Link:    mpif90 ../../build/src/CMakeFiles/ScaTeLib.dir/tensor_interface.F90.o example1mpi.F90.o -o example1mpi.x  /Users/hubi/PhD/libs/ScaTeLib/build/src/libScaTeLib.a ( -framework Accelerate -fopenmp )
+! Link:    mpif90 ../../build/src/CMakeFiles/ScaTeLib.dir/tensor_interface.F90.o example1mpi.F90.o -o example1mpi.x  ../../build/src/libScaTeLib.a ( -framework Accelerate -fopenmp )
 
 program simple_tensor_use
    use mpi

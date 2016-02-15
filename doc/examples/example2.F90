@@ -14,7 +14,7 @@
 ! compiling ScaTeLib when linking this example:
 
 ! Compile: gfortran -I../../build/modules  -c example2.F90 -o example2.F90.o
-! Link:    gfortran ../../build/src/CMakeFiles/ScaTeLib.dir/tensor_interface.F90.o example2.F90.o -o example2.x  /Users/hubi/PhD/libs/ScaTeLib/build/src/libScaTeLib.a ( -framework Accelerate -fopenmp )
+! Link:    gfortran ../../build/src/CMakeFiles/ScaTeLib.dir/tensor_interface.F90.o example2.F90.o -o example2.x  ../../build/src/libScaTeLib.a ( -framework Accelerate -fopenmp )
 
 program simple_tensor_use
    use tensor_interface_module
