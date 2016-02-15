@@ -4,8 +4,8 @@ execute_process(
    OUTPUT_STRIP_TRAILING_WHITESPACE
    )
 
+message( "Source check returned:" )
+message( ${_output} )
 if(NOT ${_output} MATCHES "TESTSTATUS: GOOD")
-   message( "Source check not passed:" )
-   message( ${_output} )
    message(FATAL_ERROR "Source check not passed" )
 endif()
