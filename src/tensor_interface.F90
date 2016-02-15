@@ -496,6 +496,9 @@ contains
   !       -pdm_slaves_signal: an integer identifyier which is sent to 
   !                           the slaves when they are supposed to 
   !                           call pdm_tensor_sync
+  !       -st: same as pdm_slaves_signal for the new tensor types
+  !       -sv: same as pdm_slaves_signal for routines without input 
+  !            argument
   subroutine tensor_initialize_interface(comm,mem_ctr,pdm_slaves_signal&
         &,st,sv)
      implicit none
@@ -829,15 +832,16 @@ contains
   !       -a: optional scaling of x
   !       -order: optional reorder argument from x to match y  (x -> y)
   !Output:
-  !       -x: result tensor
+  !       -x:   result tensor
+  !       -buf: buffer information
   subroutine tensor_add_class(x,b,y,a,order,buf)
      implicit none
      type(tensor_new), intent(inout)        :: x
      type(tensor_new), intent(in)           :: y
      real(tensor_dp),  intent(in)           :: b
-     integer,          intent(in), optional :: order(:)
-     real(tensor_dp),  intent(in), optional :: a
-     type(buffer_spec),            optional :: buf
+     integer,          intent(in),    optional :: order(:)
+     real(tensor_dp),  intent(in),    optional :: a
+     type(buffer_spec),intent(inout), optional :: buf
 
 #ifdef VAR_TENSOR_CLASS
      class(BasicTensor), pointer :: T1, T2
@@ -3880,24 +3884,32 @@ contains
 #endif
   end subroutine tensor_ainit_central
 
-  !> \author Patrick Ettenhuber
-  !> \date September 2012
-  !> \brief MAIN ARRAY INITIALIZATION ROUTINE
-  subroutine tensor_init_normal(arr,dims,nmodes,tensor_type,pdm,tdims,fo,bg)
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   September, 2012
+  !Intent: Main initialization routine
+  !Input:
+  !       - dims:   the dimensions
+  !       - nmodes: the tensor mode (number of dimensions)
+  !       - tensor_type: the integer type TT_<something> (see doc)
+  !       - pdm:    the access type AT_MASTER_ACCESS or 
+  !                 AT_ALL_ACCESS (see doc)
+  !       - tdims:  enforce a specific tiling pattern (requiested tile 
+  !                 dimensions)
+  !       - fo:     specify the node which holds the first tile
+  !       - bg:     allocation on the background buffer
+  !Output:
+  !       - arr:    the tensor to initialize
+  subroutine tensor_init_normal(arr,dims,nmodes,tensor_type,pdm,&
+        &tdims,fo,bg)
     implicit none
-    !> output array
-    type(tensor),intent(inout) :: arr
-    !> nmodes=order of the array, dims=dimensions in each mode
-    integer, intent(in) :: nmodes, dims(nmodes)
-    !> integer specifying the type of array (a list of possible types is found
-    !> at the beginning of tensor_memory.f90
-    integer(kind=tensor_standard_int), optional :: tensor_type
-    !> if tiled then the size of the tile in each mode can be specified explicitly 
-    integer, optional :: tdims(nmodes)
-    !> specifies the type of access to the array (AT_NO_PDM_ACCESS,AT_MASTER_ACCESS,AT_ALL_ACCESS)
-    integer(kind=tensor_standard_int), optional :: pdm
-    integer, optional :: fo
-    logical, optional :: bg 
+    type(tensor), intent(inout) :: arr
+    integer,      intent(in)    :: nmodes, dims(nmodes)
+    integer(kind=tensor_standard_int),intent(in),optional :: tensor_type
+    integer,                          intent(in),optional :: tdims(nmodes)
+    integer(kind=tensor_standard_int),intent(in),optional :: pdm
+    integer,                          intent(in),optional :: fo
+    logical,                          intent(in),optional :: bg 
+
     integer :: sel_type
     integer(kind=tensor_standard_int) :: pdmtype,it
     logical :: zeros_in_tiles,wcps, bg_int
@@ -3958,15 +3970,19 @@ contains
 #endif
   end subroutine tensor_init_normal
 
-  !> \author Patrick Ettenhuber
-  !> \date September 2015
-  !> \brief initialization for dense tensors
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   September, 2015
+  !Intent: initialization for dense tensors from a tensor
+  !Input:
+  !       - template: the template tensor
+  !       - bg:       initialize the new tensor on the
+  !                   background buffer
+  !Output:
+  !       - self:    the tensor to initialize
   subroutine tensor_init_from_tensor(self,template,bg)
     implicit none
-    !> output  tensor
-    class(tensor_new) :: self
+    class(tensor_new)             :: self
     class(tensor_new), intent(in) :: template
-    !> nmodes=order of the array, dims=dimensions in each mode
     logical, intent(in), optional :: bg 
 
 #ifdef VAR_TENSOR_CLASS
@@ -3975,13 +3991,21 @@ contains
 
   end subroutine tensor_init_from_tensor
 #ifdef VAR_TENSOR_CLASS
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   September, 2015
+  !Intent: initialization for dense tensors from a tensor
+  !Input:
+  !       - template: the template tensor
+  !       - bg:       initialize the new tensor on the
+  !                   background buffer
+  !Output:
+  !       - self:    the tensor to initialize
   subroutine tensor_init_from_tensor_p(self,template,bg)
     implicit none
-    !> output  tensor
-    class(tensor_new) :: self
+    class(tensor_new)                       :: self
     class(BasicTensor), pointer, intent(in) :: template
-    !> nmodes=order of the array, dims=dimensions in each mode
     logical, intent(in), optional :: bg 
+
     class(BasicTensor), pointer :: S
 
 
@@ -5053,35 +5077,40 @@ contains
 
 
 
-  subroutine tensor_random(zeroed)
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   late 2012
+  !Intent: Fill a tensor with random numbers
+  !Output:
+  !       - T : the randomized tensor
+  subroutine tensor_random(T)
      implicit none
-     type(tensor) :: zeroed
+     type(tensor), intent(inout) :: T
      integer :: i
 
-     select case(zeroed%itype)
+     select case(T%itype)
      case(TT_DENSE)
         call random_seed()
-        call random_number(zeroed%elm1)
+        call random_number(T%elm1)
      case(TT_REPLICATED)
         call random_seed()
-        call random_number(zeroed%elm1)
+        call random_number(T%elm1)
 #ifdef VAR_MPI
-        call tensor_sync_replicated(zeroed)
+        call tensor_sync_replicated(T)
 #endif
      case(TT_TILED)
-        if (zeroed%atype=='RTAR') then
+        if (T%atype=='RTAR') then
 #ifdef VAR_MPI
-           call tensor_rand_tiled_dist(zeroed)
+           call tensor_rand_tiled_dist(T)
 #endif
         else
            call random_seed()
-           do i=1,zeroed%ntiles
-              call random_number(zeroed%ti(i)%t)
+           do i=1,T%ntiles
+              call random_number(T%ti(i)%t)
            enddo
         end if
      case(TT_TILED_DIST,TT_TILED_REPL)
 #ifdef VAR_MPI
-        call tensor_rand_tiled_dist(zeroed)
+        call tensor_rand_tiled_dist(T)
 #endif
      case default
         call tensor_status_quit("ERROR(tensor_rand):not yet implemented",-1)

@@ -89,11 +89,11 @@ module get_idx_mod
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   June 2012
   !Intent: get mode index from composite index
-  !Input :
+  !Input:
   !       - a:     combined index to split into the modes
   !       - dims:  full dimensions in each mode (dimensions)
   !       - modes: number of modes (dimensions)
-  !Output :
+  !Output:
   !       - inds:  modal index (split combined index)
   pure subroutine get_mode_idx8888(a,inds,dims,modes)
     implicit none
@@ -106,11 +106,11 @@ module get_idx_mod
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   June 2012
   !Intent: get mode index from composite index
-  !Input :
+  !Input:
   !       - a:     combined index to split into the modes
   !       - dims:  full dimensions in each mode (dimensions)
   !       - modes: number of modes (dimensions)
-  !Output :
+  !Output:
   !       - inds:  modal index (split combined index)
   pure subroutine get_mode_idx8884(a,inds,dims,modes)
     implicit none
@@ -123,11 +123,11 @@ module get_idx_mod
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   June 2012
   !Intent: get mode index from composite index
-  !Input :
+  !Input:
   !       - a:     combined index to split into the modes
   !       - dims:  full dimensions in each mode (dimensions)
   !       - modes: number of modes (dimensions)
-  !Output :
+  !Output:
   !       - inds:  modal index (split combined index)
   pure subroutine get_mode_idx8848(a,inds,dims,modes)
     implicit none
@@ -140,11 +140,11 @@ module get_idx_mod
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   June 2012
   !Intent: get mode index from composite index
-  !Input :
+  !Input:
   !       - a:     combined index to split into the modes
   !       - dims:  full dimensions in each mode (dimensions)
   !       - modes: number of modes (dimensions)
-  !Output :
+  !Output:
   !       - inds:  modal index (split combined index)
   pure subroutine get_mode_idx8844(a,inds,dims,modes)
     implicit none
@@ -157,11 +157,11 @@ module get_idx_mod
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   June 2012
   !Intent: get mode index from composite index
-  !Input :
+  !Input:
   !       - a:     combined index to split into the modes
   !       - dims:  full dimensions in each mode (dimensions)
   !       - modes: number of modes (dimensions)
-  !Output :
+  !Output:
   !       - inds:  modal index (split combined index)
   pure subroutine get_mode_idx8488(a,inds,dims,modes)
     implicit none
@@ -174,11 +174,11 @@ module get_idx_mod
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   June 2012
   !Intent: get mode index from composite index
-  !Input :
+  !Input:
   !       - a:     combined index to split into the modes
   !       - dims:  full dimensions in each mode (dimensions)
   !       - modes: number of modes (dimensions)
-  !Output :
+  !Output:
   !       - inds:  modal index (split combined index)
   pure subroutine get_mode_idx8484(a,inds,dims,modes)
     implicit none
@@ -191,11 +191,11 @@ module get_idx_mod
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   June 2012
   !Intent: get mode index from composite index
-  !Input :
+  !Input:
   !       - a:     combined index to split into the modes
   !       - dims:  full dimensions in each mode (dimensions)
   !       - modes: number of modes (dimensions)
-  !Output :
+  !Output:
   !       - inds:  modal index (split combined index)
   pure subroutine get_mode_idx8448(a,inds,dims,modes)
     implicit none
@@ -208,11 +208,11 @@ module get_idx_mod
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   June 2012
   !Intent: get mode index from composite index
-  !Input :
+  !Input:
   !       - a:     combined index to split into the modes
   !       - dims:  full dimensions in each mode (dimensions)
   !       - modes: number of modes (dimensions)
-  !Output :
+  !Output:
   !       - inds:  modal index (split combined index)
   pure subroutine get_mode_idx8444(a,inds,dims,modes)
     implicit none
@@ -225,11 +225,11 @@ module get_idx_mod
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   June 2012
   !Intent: get mode index from composite index
-  !Input :
+  !Input:
   !       - a:     combined index to split into the modes
   !       - dims:  full dimensions in each mode (dimensions)
   !       - modes: number of modes (dimensions)
-  !Output :
+  !Output:
   !       - inds:  modal index (split combined index)
   pure subroutine get_mode_idx4888(a,inds,dims,modes)
     implicit none
@@ -242,11 +242,11 @@ module get_idx_mod
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   June 2012
   !Intent: get mode index from composite index
-  !Input :
+  !Input:
   !       - a:     combined index to split into the modes
   !       - dims:  full dimensions in each mode (dimensions)
   !       - modes: number of modes (dimensions)
-  !Output :
+  !Output:
   !       - inds:  modal index (split combined index)
   pure subroutine get_mode_idx4844(a,inds,dims,modes)
     implicit none
@@ -259,11 +259,11 @@ module get_idx_mod
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   June 2012
   !Intent: get mode index from composite index
-  !Input :
+  !Input:
   !       - a:     combined index to split into the modes
   !       - dims:  full dimensions in each mode (dimensions)
   !       - modes: number of modes (dimensions)
-  !Output :
+  !Output:
   !       - inds:  modal index (split combined index)
   pure subroutine get_mode_idx4488(a,inds,dims,modes)
     implicit none
@@ -276,11 +276,11 @@ module get_idx_mod
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   June 2012
   !Intent: get mode index from composite index
-  !Input :
+  !Input:
   !       - a:     combined index to split into the modes
   !       - dims:  full dimensions in each mode (dimensions)
   !       - modes: number of modes (dimensions)
-  !Output :
+  !Output:
   !       - inds:  modal index (split combined index)
   pure subroutine get_mode_idx4484(a,inds,dims,modes)
     implicit none
@@ -293,11 +293,11 @@ module get_idx_mod
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   June 2012
   !Intent: get mode index from composite index
-  !Input :
+  !Input:
   !       - a:     combined index to split into the modes
   !       - dims:  full dimensions in each mode (dimensions)
   !       - modes: number of modes (dimensions)
-  !Output :
+  !Output:
   !       - inds:  modal index (split combined index)
   pure subroutine get_mode_idx4444(a,inds,dims,modes)
     implicit none
@@ -311,11 +311,11 @@ module get_idx_mod
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   June 2012
   !Intent: get a composite index from a mode index
-  !Input :
+  !Input:
   !       - inds:  mode index
   !       - dims:  full dimensions in each mode (dimensions)
   !       - modes: number of modes (dimensions)
-  !Output :
+  !Output:
   !       - a:  combined index
   pure function get_comp_idx888(inds,dims,modes) result(a)
     implicit none
@@ -327,11 +327,11 @@ module get_idx_mod
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   June 2012
   !Intent: get a composite index from a mode index
-  !Input :
+  !Input:
   !       - inds:  mode index
   !       - dims:  full dimensions in each mode (dimensions)
   !       - modes: number of modes (dimensions)
-  !Output :
+  !Output:
   !       - a:  combined index
   pure function get_comp_idx884(inds,dims,modes) result(a)
     implicit none
@@ -343,11 +343,11 @@ module get_idx_mod
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   June 2012
   !Intent: get a composite index from a mode index
-  !Input :
+  !Input:
   !       - inds:  mode index
   !       - dims:  full dimensions in each mode (dimensions)
   !       - modes: number of modes (dimensions)
-  !Output :
+  !Output:
   !       - a:  combined index
   pure function get_comp_idx848(inds,dims,modes) result(a)
     implicit none
@@ -359,11 +359,11 @@ module get_idx_mod
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   June 2012
   !Intent: get a composite index from a mode index
-  !Input :
+  !Input:
   !       - inds:  mode index
   !       - dims:  full dimensions in each mode (dimensions)
   !       - modes: number of modes (dimensions)
-  !Output :
+  !Output:
   !       - a:  combined index
   pure function get_comp_idx844(inds,dims,modes) result(a)
     implicit none
@@ -375,11 +375,11 @@ module get_idx_mod
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   June 2012
   !Intent: get a composite index from a mode index
-  !Input :
+  !Input:
   !       - inds:  mode index
   !       - dims:  full dimensions in each mode (dimensions)
   !       - modes: number of modes (dimensions)
-  !Output :
+  !Output:
   !       - a:  combined index
   pure function get_comp_idx488(inds,dims,modes) result(a)
     implicit none
@@ -391,11 +391,11 @@ module get_idx_mod
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   June 2012
   !Intent: get a composite index from a mode index
-  !Input :
+  !Input:
   !       - inds:  mode index
   !       - dims:  full dimensions in each mode (dimensions)
   !       - modes: number of modes (dimensions)
-  !Output :
+  !Output:
   !       - a:  combined index
   pure function get_comp_idx484(inds,dims,modes) result(a)
     implicit none
@@ -407,11 +407,11 @@ module get_idx_mod
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   June 2012
   !Intent: get a composite index from a mode index
-  !Input :
+  !Input:
   !       - inds:  mode index
   !       - dims:  full dimensions in each mode (dimensions)
   !       - modes: number of modes (dimensions)
-  !Output :
+  !Output:
   !       - a:  combined index
   pure function get_comp_idx448(inds,dims,modes) result(a)
     implicit none
@@ -423,11 +423,11 @@ module get_idx_mod
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   June 2012
   !Intent: get a composite index from a mode index
-  !Input :
+  !Input:
   !       - inds:  mode index
   !       - dims:  full dimensions in each mode (dimensions)
   !       - modes: number of modes (dimensions)
-  !Output :
+  !Output:
   !       - a:  combined index
   pure function get_comp_idx444(inds,dims,modes) result(a)
     implicit none
@@ -441,11 +441,11 @@ module get_idx_mod
   !Date:   March 2013
   !Intent: for a tiled distributed tensor calculate the number of 
   !        tiles per mode
-  !Input :
+  !Input:
   !       - dims: full dimensions in each mode (dimensions)
   !       - tdim: requested tile size (not actual tile size)
   !       - mode: number of modes (dimensions)
-  !Output :
+  !Output:
   !       - ntpm:  number of tiles per mode
   function get_ntpm(dims,tdim,mode)result(ntpm)
      implicit none
@@ -467,14 +467,14 @@ module get_idx_mod
   !        the node where the tile resides, the position of the tile on 
   !        the node the index within the allocated stretch of memory and 
   !        the index of the window within the tensor.
-  !Input :
+  !Input:
   !       - nnod:             number of nodes on the communicator with  
   !                           which the tensor is defined
   !       - offset:           offset of the initial tile (rank within the 
   !                           communicator that hosts the first tile)
   !       - tsize:            requested (not actual!!!) tile size
   !       - globaltilenumber: the global tile number
-  !Output :
+  !Output:
   !       - rank:   rank of the node hosting the tile with number
   !                 globaltilenumber (within the original communicator)
   !       - pos:    local (on rank) number of the tile
@@ -510,12 +510,12 @@ module get_idx_mod
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   August 2015
   !Intent: calculate the modal tile size (dimensions) of a requested tile
-  !Input :
+  !Input:
   !       - tileidx: modal tile index
   !       - dims:    full dimensions in each mode (dimensions)
   !       - tdim:    requested tile size (not actual tile size)
   !       - mode:    number of modes (dimensions)
-  !Output :
+  !Output:
   !       - sze:     modal tile size (tile dimensions) 
   function get_Tsize_mm(tileidx,dims,tdim,mode) result(sze)
      implicit none
@@ -535,12 +535,12 @@ module get_idx_mod
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   August 2015
   !Intent: calculate the modal tile size (dimensions) of a requested tile
-  !Input :
+  !Input:
   !       - tileidx: combined tile index
   !       - dims:    full dimensions in each mode (dimensions)
   !       - tdim:    requested tile size (not actual tile size)
   !       - mode:    number of modes (dimensions)
-  !Output :
+  !Output:
   !       - sze:     modal tile size (tile dimensions) 
   function get_Tsize_mc(tileidx,dims,tdim,mode) result(sze)
      implicit none
@@ -559,12 +559,12 @@ module get_idx_mod
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   August 2015
   !Intent: calculate the (combined) tile size of a requested tile.
-  !Input :
+  !Input:
   !       - tileidx: combined tile index
   !       - dims:    full dimensions in each mode (dimensions)
   !       - tdim:    requested tile size (not actual tile size)
   !       - mode:    number of modes (dimensions)
-  !Output :
+  !Output:
   !       - sze:     tile size
   function get_Tsize_cc(tileidx,dims,tdim,mode) result(sze)
      implicit none
@@ -576,12 +576,12 @@ module get_idx_mod
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   August 2015
   !Intent: calculate the (combined) tile size of a requested tile
-  !Input :
+  !Input:
   !       - tileidx: modal tile index
   !       - dims:    full dimensions in each mode (dimensions)
   !       - tdim:    requested tile size (not actual tile size)
   !       - mode:    number of modes (dimensions)
-  !Output :
+  !Output:
   !       - sze:     tile size
   function get_Tsize_cm(tileidx,dims,tdim,mode) result(sze)
      implicit none

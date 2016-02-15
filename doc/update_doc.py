@@ -118,14 +118,24 @@ def update_subfuncint(ofile,slins,ilin,nlist,rpath):
             print "The line is too long to be documented"
             exit(-1)
 
-         if l.strip().startswith("!Input:"):
-            ReadInput  = True
-            ReadOutput = False
-            input_b    = il
-         if l.strip().startswith("!Output:"):
-            ReadOutput = True
-            ReadInput  = False
-            output_b   = il
+         if l.strip().startswith("!") and "Input" in l:
+            if l.strip().startswith("!Input:"):
+               ReadInput  = True
+               ReadOutput = False
+               input_b    = il
+            else:
+               print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il+1)
+               print "To be read again. The functional comment is \"!Input:\""
+               exit(-1)
+         if l.strip().startswith("!") and "Output" in l:
+            if l.strip().startswith("!Output:"):
+               ReadOutput = True
+               ReadInput  = False
+               output_b   = il
+            else:
+               print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il+1)
+               print "To be read again. The functional comment is \"!Output:\""
+               exit(-1)
 
          if il >= sub_d :
             ReadOutput = False
@@ -137,7 +147,6 @@ def update_subfuncint(ofile,slins,ilin,nlist,rpath):
             exit(-1)
 
          if ReadInput and il > input_b:
-
             arg_c = l.replace("!"," ").strip().startswith("-")
             if(arg_c):
                contin = False
@@ -145,7 +154,7 @@ def update_subfuncint(ofile,slins,ilin,nlist,rpath):
                # The first l needs to contain the - thus beg_d must!! be defined here
                if (len(l) - len(l.replace("!"," ").lstrip())) != beg_d :
                   print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il+1)
-                  print "A contination l needs to start at the same offset as the l after the argument"
+                  print "A continuation line needs to start at the same offset as the line after the argument"
                   exit(-1)
                else:
                   contin = True
@@ -172,7 +181,7 @@ def update_subfuncint(ofile,slins,ilin,nlist,rpath):
                # The first line needs to contain the - thus beg_d must!! be defined here
                if (len(l) - len(l.replace("!"," ").lstrip())) != beg_d :
                   print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il+1)
-                  print "A contination l needs to start at the same offset as the l after the argument"
+                  print "A continuation line needs to start at the same offset as the line after the argument"
                   exit(-1)
                else:
                   contin = True
@@ -238,33 +247,41 @@ def update_subfuncint(ofile,slins,ilin,nlist,rpath):
          print "A documented Subroutine needs an \"!Intent:\" field in the header"
       exit(-1)
 
-   # check whether all variables in the arguement list have been documented
-   for InVar in Input_args_doc:
-      if InVar not in Argument_list:
-         print "Documentation incorrect for "+sub_n+" in ../"+fpath
-         print "Input argument \""+InVar+"\" is documented but not used (case sensitive)"
+   # check whether all variables in the arguement list have been documented (for non interface routines)
+   if not fl[sub_d].strip().lower().startswith("interface"):
+      for InVar in Input_args_doc:
+         if InVar not in Argument_list:
+            print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(sub_d)
+            print "Input argument \""+InVar+"\" is documented but not used (case sensitive)"
+            exit(-1)
+         del Argument_list[Argument_list.index(InVar)]
+         if InVar not in Input_args_imp:
+            print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(sub_d)
+            if InVar in Output_args_imp:
+               print "Input argument \""+InVar+"\" should actually be an output argument"
+            else:
+               print "Input argument \""+InVar+"\" does not match any intent(in) variables (case sensitive)"
+            exit(-1)
+      for OutVar in Output_args_doc:
+         if OutVar not in Argument_list:
+            print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(sub_d)
+            print "Output argument \""+OutVar+"\" is documented but not used (case sensitive)"
+            exit(-1)
+         del Argument_list[Argument_list.index(OutVar)]
+         if OutVar not in Output_args_imp:
+            print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(sub_d)
+            if OutVar in Input_args_doc:
+               print "Output argument \""+OutVar+"\" should actually be an input argument"
+            else:
+               print "Output argument \""+OutVar+"\" does not match any intent(inout)/intent(out) variables or variables without intent (case sensitive)"
+            exit(-1)
+
+   for arg in Argument_list:
+      if len(arg.strip()) > 0 :
+         print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(sub_d)
+         print "The following variable has not been documented:",arg.strip()
          exit(-1)
-      del Argument_list[Argument_list.index(InVar)]
-      if InVar not in Input_args_imp:
-         print "Documentation incorrect for "+sub_n+" in ../"+fpath
-         if InVar in Output_args_imp:
-            print "Input argument \""+InVar+"\" should actually be an output argument"
-         else:
-            print "Input argument \""+InVar+"\" does not match any intent(in) variables (case sensitive)"
-         exit(-1)
-   for OutVar in Output_args_doc:
-      if OutVar not in Argument_list:
-         print "Documentation incorrect for "+sub_n+" in ../"+fpath
-         print "Output argument \""+OutVar+"\" is documented but not used (case sensitive)"
-         exit(-1)
-      del Argument_list[Argument_list.index(OutVar)]
-      if OutVar not in Output_args_imp:
-         print "Documentation incorrect for "+sub_n+" in ../"+fpath
-         if OutVar in Input_args_doc:
-            print "Output argument \""+OutVar+"\" should actually be an input argument"
-         else:
-            print "Output argument \""+OutVar+"\" does not match any intent(inout)/intent(out) variables or variables without intent (case sensitive)"
-         exit(-1)
+   del Argument_list
 
 
    #second argument is the description which needs to be extracted

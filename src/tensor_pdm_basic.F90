@@ -39,15 +39,15 @@ module tensor_pdm_basic_module
   !Intent: Calculate the position parameters of a tile. All 
   !        subroutines have the follwoing arguments with 
   !        different integer types.
-  !Input :
-  !       - arr is the input tensor for which the information should 
-  !         be generated
-  !       - globaltilenumber is the input global tile number
-  !Output :
-  !       - rank will be the node on which the tile is stored
-  !       - pos is the local tile number on the node
-  !       - idx is the offset index for the position in the window 
-  !       - widx is !the index of the corresponding MPI window
+  !Input:
+  !       - arr: is the input tensor for which the information should 
+  !              be generated
+  !       - globaltilenumber: is the input global tile number
+  !Output:
+  !       - rank:  will be the node on which the tile is stored
+  !       - pos:  is the local tile number on the node
+  !       - idx:  is the offset index for the position in the window 
+  !       - widx: is the index of the corresponding MPI window
   interface get_residence_of_tile
      module procedure get_residence_of_tile44444, &
                     & get_residence_of_tile44448, &
