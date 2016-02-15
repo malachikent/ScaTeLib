@@ -161,8 +161,9 @@ However, in order to populate a tensor with more meaningful data different funct
 \subfuncint{tensor_cp_data}{}{430}{433}{src/tensor_interface.F90}
 \end{itemize}
 
-If none of these functions meet the requirements of the host program, there is the (slow) possibility to put elements into a specific position in the tensor or get an element from a specific position of a tensor. For this pupose there exist the subroutine \refSFI{tensor_put_elm} and the function \refSFI{tensor_get_elm}, respectively.
+If none of these functions meet the requirements of the host program, there is the (slow) possibility to put elements into a specific position in the tensor or get an element from a specific position of a tensor. For this pupose there exist the subroutine \refSFI{tensor_set_elm} and the function \refSFI{tensor_get_elm}, respectively.
 \begin{itemize}
+\subfuncint{tensor_set_elm}{}{6189}{6203}{src/tensor_interface.F90}
 \subfuncint{tensor_get_elm}{}{6129}{6143}{src/tensor_interface.F90}
 \end{itemize}
 
@@ -344,7 +345,6 @@ This section contains descriptions of all public subroutines, functions and inte
 \subfuncint{tensor_contract_symbolic_class}{}{1713}{1746}{src/tensor_interface.F90}
 \subfuncint{tensor_contract_symbolic}{}{2161}{2194}{src/tensor_interface.F90}
 \end{itemize}
-\subfuncint{tensor_set_elm}{}{6189}{6203}{src/tensor_interface.F90}
 \end{enumerate}
 
 \subsection{The implemented tensor types}
