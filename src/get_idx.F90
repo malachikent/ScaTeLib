@@ -22,11 +22,12 @@ module get_idx_mod
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   approximately 2013
   !Intent: interface for the calculation of a modal index (i.e. a
-  !        multidimensional index) from a combined index. E.g. an element in a
-  !        column major matrix may be addressed with c = i + (j-1) * dimi where
-  !        i and j are the columnd and row indices, respectively, and a 
-  !        fortran-like numbering from 1 is assumed. This interface can recover
-  !        i and j (k...) from c for arbitrary modes.
+  !        multidimensional index) from a combined index. E.g. an 
+  !        element in a column major matrix may be addressed with 
+  !        c = i + (j-1) * dimi where i and j are the columnd and 
+  !        row indices, respectively, and a fortran-like numbering 
+  !        from 1 is assumed. This interface can recover i and j 
+  !        (k...) from c for arbitrary modes.
   interface get_midx
     module procedure get_mode_idx8888,&
                     &get_mode_idx8884,&
@@ -44,12 +45,13 @@ module get_idx_mod
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   approximately 2013
-  !Intent: interface for the calculation of a combined index from a modal 
-  !        index (i.e. a multidimensional index). E.g. an element in a
-  !        column major matrix may be addressed with c = i + (j-1) * dimi 
-  !        where i and j are the columnd and row indices, respectively, and 
-  !        a fortran-like numbering from 1 is assumed. This interface 
-  !        calculates c from i and j (k...) for arbitrary modes
+  !Intent: interface for the calculation of a combined index from a 
+  !        modal index (i.e. a multidimensional index). E.g. an 
+  !        element in a column major matrix may be addressed with 
+  !        c = i + (j-1) * dimi where i and j are the columnd and row 
+  !        indices, respectively, and a fortran-like numbering from 1 
+  !        is assumed. This interface calculates c from i and j (k...) 
+  !        for arbitrary modes
   interface get_cidx
     module procedure get_comp_idx888,&
                     &get_comp_idx884,&
@@ -73,10 +75,10 @@ module get_idx_mod
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   August 2015
-  !Intent: This interface calculates the tile size (combined tile dimensions) 
-  !        for a tiled distributed tensor from a tile index which may be 
-  !        combined  or a mode index (see above) and returns the tile size. 
-  !        Only functions
+  !Intent: This interface calculates the tile size (combined tile 
+  !        dimensions) for a tiled distributed tensor from a tile 
+  !        index which may be combined  or a mode index (see 
+  !        above) and returns the tile size.
   interface get_Tsize_c
      module procedure get_Tsize_cm, get_Tsize_cc
   end interface get_Tsize_c

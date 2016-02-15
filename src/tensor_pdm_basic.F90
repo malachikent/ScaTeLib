@@ -36,8 +36,9 @@ module tensor_pdm_basic_module
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   March 2013
-  !Intent: Calculate the position parameters of a tile. All subroutines have 
-  !        the follwoing arguments with different integer types.
+  !Intent: Calculate the position parameters of a tile. All 
+  !        subroutines have the follwoing arguments with 
+  !        different integer types.
   !Input :
   !       - arr is the input tensor for which the information should 
   !         be generated

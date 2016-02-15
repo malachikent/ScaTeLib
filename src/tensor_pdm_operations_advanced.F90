@@ -3589,12 +3589,13 @@ module tensor_pdm_operations_advanced_module
   !       - nmodes: the tensor mode (number of dimensions)
   !       - at:     the character type "TDAR", "TRAR" or "TIAR"
   !       - it:     the integer type TT_<something> (see doc)
-  !       - pdm:    the access type AT_MASTER_ACCESS or AT_ALL_ACCESS (see doc)
+  !       - pdm:    the access type AT_MASTER_ACCESS or 
+  !                 AT_ALL_ACCESS (see doc)
   !       - bg:     allocation on the background buffer
   !       - tdims:  enforce a specific tiling pattern (requiested tile 
   !                 dimensions)
-  !       - ps_d:   allocate it as a pseudo dense array (whith a dense replica
-  !                 of the distributed part)
+  !       - ps_d:   allocate it as a pseudo dense array (whith a dense 
+  !                 replica of the distributed part)
   !       - force_offset: specify the node which holds the first tile
   !Output:
   !       - arr:    the tensor to initialize

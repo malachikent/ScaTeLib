@@ -8,7 +8,7 @@
 import os
 from shutil import copyfile, move
 
-def update_old_tensor_type(ofile,slins,ilin):
+def update_old_tensor_type(ofile,slins,ilin,rpath):
    j     = ilin + 1
    line  = slins[ilin]
    Found = False
@@ -38,7 +38,7 @@ def update_old_tensor_type(ofile,slins,ilin):
       print "ERROR: please make sure that lastline= occurs after firstline= in line "+str(j)
 
    # search the tensor_type_def for the correct line numbers
-   ttf = open("../src/tensor_type_def.F90",'r')
+   ttf = open(rpath+"../src/tensor_type_def.F90",'r')
    f_line = 0
    t_line = 0
    for tt_iline, tt_line in enumerate(ttf):
@@ -67,7 +67,7 @@ def update_subfuncint(ofile,slins,ilin,nlist):
    fpath = nlist[5] #path to the file without 
 
    #check whether the documentation has been done properly so that it can be displayed in the doc
-   f = open("../"+fpath,'r')
+   f = open(fpath,'r')
    fl = f.readlines()
    f.close()
 
@@ -113,7 +113,7 @@ def update_subfuncint(ofile,slins,ilin,nlist):
             DateFound = True
          if l.strip().startswith("!Intent:"):
             IntentFound = True
-         if len(l.strip()) >= 78:
+         if len(l.strip()) > 70:
             print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il+1)
             print "The line is too long to be documented"
             exit(-1)
@@ -138,8 +138,10 @@ def update_subfuncint(ofile,slins,ilin,nlist):
 
          if ReadInput and il > input_b:
 
-            arg_b = l.find("-")
-            if(arg_b == -1):
+            arg_c = l.replace("!"," ").strip().startswith("-")
+            if(arg_c):
+               contin = False
+            else:
                # The first l needs to contain the - thus beg_d must!! be defined here
                if (len(l) - len(l.replace("!"," ").lstrip())) != beg_d :
                   print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il+1)
@@ -147,15 +149,14 @@ def update_subfuncint(ofile,slins,ilin,nlist):
                   exit(-1)
                else:
                   contin = True
-            else:
-               contin = False
 
             # if this is not a continuation l find the end of the argument and store it
             if not contin :
+               arg_b = l.find("-")
                arg_e = l.find(":",arg_b)
-               if(arg_e == -1):
+               if(arg_c and arg_e == -1):
                   print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il+1)
-                  print "an Input argument ends with :"
+                  print "an input argument ends with :"
                   exit(-1)
                beg_d = arg_e + 1 + len(l[arg_e+1:]) - len(l[arg_e+1:].lstrip()) 
 
@@ -164,8 +165,10 @@ def update_subfuncint(ofile,slins,ilin,nlist):
 
          if ReadOutput and il > output_b:
 
-            arg_b = l.find("-")
-            if(arg_b == -1):
+            arg_c = l.replace("!"," ").strip().startswith("-")
+            if(arg_c):
+               contin = False
+            else:
                # The first line needs to contain the - thus beg_d must!! be defined here
                if (len(l) - len(l.replace("!"," ").lstrip())) != beg_d :
                   print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il+1)
@@ -173,15 +176,14 @@ def update_subfuncint(ofile,slins,ilin,nlist):
                   exit(-1)
                else:
                   contin = True
-            else:
-               contin = False
 
             # if this is not a continuation line find the end of the argument and store it
             if not contin :
+               arg_b = l.find("-")
                arg_e = l.find(":",arg_b)
-               if(arg_e == -1):
+               if(arg_c and arg_e == -1):
                   print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il+1)
-                  print "an Output argument ends with :"
+                  print "an output argument ends with :"
                   exit(-1)
                beg_d = arg_e + 1 + len(l[arg_e+1:]) - len(l[arg_e+1:].lstrip()) 
 
@@ -288,7 +290,7 @@ def update_subfuncint(ofile,slins,ilin,nlist):
    # return the new counter
    return ilin
 
-def update_interfacedto(ofile,slins,ilin,nlist):
+def update_interfacedto(ofile,slins,ilin,nlist,rpath):
    line  = slins[ilin]
    Found = False
    sub_n = nlist[0] #subroutine/function/interface name
@@ -308,6 +310,8 @@ def update_interfacedto(ofile,slins,ilin,nlist):
    return ilin
 
 
+#The scripts location
+rpath = os.path.dirname(os.path.realpath(__file__))+"/"
 #Find things to document in ScaTeLib
 precompiler_set = [] #Get all precompiler flags used in F90 files of ScaTeLib
 cmake_opts_set  = [] #Get all Cmake Options used in ScaTeLib
@@ -316,8 +320,8 @@ funcdoc_data    = [] #Get all documentation of subroutines, functions and interf
 docfound        = True
 
 #Only include files from the src dir for finding subroutines
-whitelist       = ["../src"]
-for root, dirs, files in os.walk("../",topdown=True):
+whitelist       = [rpath+"../src"]
+for root, dirs, files in os.walk(rpath+"../",topdown=True):
 
    # Modify the directories such that only paths in whitelist are followed (no build paths in <root>)
    dirs[:] = [ d for d in dirs for w in whitelist if os.path.join(root,d).startswith(w) ]
@@ -401,12 +405,12 @@ for root, dirs, files in os.walk("../",topdown=True):
 
                # store the data for the function and use it in the tex file
                # replace the ../ by nothing because of the latex funtion used does not do a replacement
-               funcdoc_data.append([func_name,jline+1,iline+1,kline+1,lline+1,os.path.join(root,fi).replace("../","")])
+               funcdoc_data.append([func_name,jline+1,iline+1,kline+1,lline+1,os.path.join(root,fi)])
 
 
 # Include all dirs for precompiler flags and options
-whitelist       = ["../cmake","../src","../doc","../testing"]
-for root, dirs, files in os.walk("../",topdown=True):
+whitelist       = [rpath+"../cmake",rpath+"../src",rpath+"../doc",rpath+"../testing"]
+for root, dirs, files in os.walk(rpath+"../",topdown=True):
 
    # Modify the directories such that only paths in whitelist are followed (no build paths in <root>)
    dirs[:] = [ d for d in dirs for w in whitelist if os.path.join(root,d).startswith(w) ]
@@ -439,12 +443,12 @@ paramco_set     = set(paramco_set)
 
 
 # read the lines of the file
-ifile = open("doc.tex",'r')
+ifile = open(rpath+"doc.tex",'r')
 slins = ifile.readlines()
 ifile.close()
 
 # define output file
-ofile = open("doc_work.tex",'w')
+ofile = open(rpath+"doc_work.tex",'w')
 
 # get the set of documented precompiler variables
 doc_precomp = []
@@ -468,7 +472,7 @@ while ilin < len(slins):
       if(second_part == "OLD_TENSOR_TYPE"):
          #write the functional comment
          ofile.write(line)
-         ilin = update_old_tensor_type(ofile,slins,ilin)
+         ilin = update_old_tensor_type(ofile,slins,ilin,rpath)
       elif(second_part == "MISSING_FUNCTIONS"):
          # build the new line with the updated numbers
          for ilist, nlist in enumerate(funcdoc_data):
@@ -539,7 +543,7 @@ while ilin < len(slins):
 
       for ilist, nlist in enumerate(funcdoc_data):
          if line[ b_var : e_var ] == nlist[0] :
-            ilin = update_interfacedto(ofile,slins,ilin,nlist)
+            ilin = update_interfacedto(ofile,slins,ilin,nlist,rpath)
             del funcdoc_data[ilist]
             found_and_updated = True
             break
@@ -589,7 +593,8 @@ for defd in cmake_opts_set:
 
 if( ok ):
    # normal termination
-   move("doc_work.tex","doc.tex")
+   move(rpath+"doc_work.tex",rpath+"doc.tex")
+   print "TESTSTATUS: GOOD"
    exit(0)
 else:
    # errors before termination
