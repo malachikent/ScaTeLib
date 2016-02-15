@@ -56,7 +56,7 @@ def update_old_tensor_type(ofile,slins,ilin,rpath):
    # return the new counter
    return j 
 
-def update_subfuncint(ofile,slins,ilin,nlist):
+def update_subfuncint(ofile,slins,ilin,nlist,rpath):
    line  = slins[ilin]
    Found = False
    sub_n = nlist[0] #subroutine/function/interface name
@@ -67,7 +67,7 @@ def update_subfuncint(ofile,slins,ilin,nlist):
    fpath = nlist[5] #path to the file without 
 
    #check whether the documentation has been done properly so that it can be displayed in the doc
-   f = open(fpath,'r')
+   f = open(rpath+"../"+fpath,'r')
    fl = f.readlines()
    f.close()
 
@@ -383,7 +383,7 @@ for root, dirs, files in os.walk(rpath+"../",topdown=True):
                jline += 1
                #check if there is documentation available
                if( jline == iline ):
-                  print "WARNING: no documentation found for "+func_name+" in ",os.path.join(root,fi)," +"+str(iline)
+                  print "WARNING: no documentation found for "+func_name+" in ",os.path.join(root.replace(rpath+"../",""),fi)," +"+str(iline)
                   docfound = False
 
                # Find the lines following the defininition of a subroutine which should be included in the doc, i.e. all lines beginning with &
@@ -405,7 +405,7 @@ for root, dirs, files in os.walk(rpath+"../",topdown=True):
 
                # store the data for the function and use it in the tex file
                # replace the ../ by nothing because of the latex funtion used does not do a replacement
-               funcdoc_data.append([func_name,jline+1,iline+1,kline+1,lline+1,os.path.join(root,fi)])
+               funcdoc_data.append([func_name,jline+1,iline+1,kline+1,lline+1,os.path.join(root.replace(rpath+"../",""),fi)])
 
 
 # Include all dirs for precompiler flags and options
@@ -527,7 +527,7 @@ while ilin < len(slins):
 
       for ilist, nlist in enumerate(funcdoc_data):
          if line[ b_var : e_var ] == nlist[0] :
-            ilin = update_subfuncint(ofile,slins,ilin,nlist)
+            ilin = update_subfuncint(ofile,slins,ilin,nlist,rpath)
             del funcdoc_data[ilist]
             found_and_updated = True
             break
@@ -598,5 +598,5 @@ if( ok ):
    exit(0)
 else:
    # errors before termination
-   print "ERRORS detected"
+   print "ERRORS DETECTED"
    exit(-1)
