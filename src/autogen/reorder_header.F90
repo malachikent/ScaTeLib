@@ -148,7 +148,7 @@
      case (4)
         if( use_acc )then
            call array_reorder_4d_acc(pre1,array_in,dims(1),dims(2),dims(3),dims(4),order,&
-                 &pre2,array_out,tens_acc_async,async_wait=tens_acc_ait)
+                 &pre2,array_out,tens_acc_async,async_wait=tens_acc_wait)
         else
            call array_reorder_4d(pre1,array_in,dims(1),dims(2),dims(3),dims(4),order,pre2,array_out)
         endif
