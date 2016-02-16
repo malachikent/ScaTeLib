@@ -109,7 +109,7 @@
 #ifdef VAR_REAL_SP
   subroutine array_reorder_sp(pre1,array_in,dims,order,pre2,array_out,tens_acc_async,tens_acc_wait)
      implicit none
-     real(tensor_sp), intent(in)::    pre1,pre2
+     real(tensor_dp), intent(in)::    pre1,pre2
      integer, intent(in) :: dims(:)
      integer, intent(in) :: order(:)
      real(tensor_sp), intent(in)    :: array_in(product(dims))
@@ -136,21 +136,21 @@
           !call array_reorder_2d_acc(pre1,array_in,dims(1),dims(2),order,&
           !      &pre2,array_out,tens_acc_async,async_wait=tens_acc_wait)
         else
-           call array_reorder_2d(pre1,array_in,dims(1),dims(2),order,pre2,array_out)
+           call array_reorder_2d_sp(pre1,array_in,dims(1),dims(2),order,pre2,array_out)
         endif
      case (3)
         if( use_acc )then
-           call array_reorder_3d_acc(pre1,array_in,dims(1),dims(2),dims(3),order,&
+           call array_reorder_3d_sp_acc(pre1,array_in,dims(1),dims(2),dims(3),order,&
                  &pre2,array_out,tens_acc_async,async_wait=tens_acc_wait)
         else
-           call array_reorder_3d(pre1,array_in,dims(1),dims(2),dims(3),order,pre2,array_out)
+           call array_reorder_3d_sp(pre1,array_in,dims(1),dims(2),dims(3),order,pre2,array_out)
         endif
      case (4)
         if( use_acc )then
-           call array_reorder_4d_acc(pre1,array_in,dims(1),dims(2),dims(3),dims(4),order,&
+           call array_reorder_4d_sp_acc(pre1,array_in,dims(1),dims(2),dims(3),dims(4),order,&
                  &pre2,array_out,tens_acc_async,async_wait=tens_acc_wait)
         else
-           call array_reorder_4d(pre1,array_in,dims(1),dims(2),dims(3),dims(4),order,pre2,array_out)
+           call array_reorder_4d_sp(pre1,array_in,dims(1),dims(2),dims(3),dims(4),order,pre2,array_out)
         endif
      end select
   end subroutine array_reorder_sp
