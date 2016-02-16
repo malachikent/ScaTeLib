@@ -63,7 +63,7 @@ contains
 subroutine tensor_buffer_spec_init(buf,mem,wrk)
    implicit none
    class(buffer_spec) :: buf
-   integer, intent(in), optional :: mem
+   integer(tensor_long_int), intent(in), optional :: mem
    real(tensor_dp), target, optional:: wrk(:) 
 
    if(present(mem))then

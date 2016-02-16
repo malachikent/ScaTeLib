@@ -63,8 +63,20 @@ program simple_tensor_use
    call tensor_random(B)
    call tensor_random(C)
 
+   ! some buffer size
+   allocate(work(5*s1*s2*s3*s4))
+
+   ! initialize the buffering information, here you can specify a work space or
+   ! the amount of memory the contraction routine may allocate. If given both,
+   ! as here, the routine will choose the largest of the two possibilities.
+   ! Using both at the same time is currently not possible: Choose your poison
+   ! carefully
+   call buf%init(wrk = work, mem = 1073741824_tensor_long_int )
+
    ! A simple example for a tensor contraction with scaling of the product
-   call tensor_contract(C,'Bar(eca) = Foo1(abcd)Foo2(deb) + alpha*Bar(eca)',A,B,alpha=2.0D0)
+   call tensor_contract(C,'Bar(eca) = Foo1(abcd)Foo2(deb) + alpha*Bar(eca)',A,B,alpha=2.0D0,buf=buf)
+
+   call buf%free()
 
    call print_norm(C,'Result norm:',print_=(me==0))
 
