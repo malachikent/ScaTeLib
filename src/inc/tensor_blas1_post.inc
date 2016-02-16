@@ -6,7 +6,7 @@
         call asyncB%free()
      endif
 
-     call buf_%unset()
+     call tensor_buffer_spec_unset(buf_)
 
      if( alloc_in_dummy )then
 

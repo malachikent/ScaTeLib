@@ -31,7 +31,7 @@
      if(present(buf))then
         buf_ = buf
      else
-        call buf_%init()
+        call tensor_buffer_spec_init(buf_)
      endif
 
      order = o
@@ -127,7 +127,7 @@
 
      !Desired buffer size
      itest = tsizeB * nbuffsB + tsizeB 
-     call buf_%set([one * tsizeB * nbuffsB, one * tsizeB], p1=w, p2=wB)
+     call tensor_buffer_spec_set(buf_,[one * tsizeB * nbuffsB, one * tsizeB], p1=w, p2=wB)
 
      if(B_dense)then
         buffB => null()

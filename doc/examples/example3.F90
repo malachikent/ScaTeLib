@@ -41,8 +41,13 @@ program simple_tensor_use
    call tensor_random(A)
    call tensor_random(B)
 
+   call tensor_buffer_spec_init(buf, wrk = work, mem = 1073741824_tensor_long_int )
+
+
    ! A simple example for a tensor contraction with scaling of the product
-   call tensor_contract(C,'C(epsilon,gamma,alpha) = beta * A(alpha,beta,gamma,delta) B(delta,epsilon,beta)',A,B,beta=2.0D0)
+   call tensor_contract(C,'C(epsilon,gamma,alpha) = beta * A(alpha,beta,gamma,delta) B(delta,epsilon,beta)',A,B,beta=2.0D0,buf=buf)
+
+   call tensor_buffer_spec_free(buf)
 
    call print_norm(C,'Result norm:',print_=.true.)
 

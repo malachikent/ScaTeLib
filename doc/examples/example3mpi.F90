@@ -71,12 +71,12 @@ program simple_tensor_use
    ! as here, the routine will choose the largest of the two possibilities.
    ! Using both at the same time is currently not possible: Choose your poison
    ! carefully
-   call buf%init(wrk = work, mem = 1073741824_tensor_long_int )
+   !call buf%init(wrk = work, mem = 1073741824_tensor_long_int )
 
    ! A simple example for a tensor contraction with scaling of the product
-   call tensor_contract(C,'Bar(eca) = Foo1(abcd)Foo2(deb) + alpha*Bar(eca)',A,B,alpha=2.0D0,buf=buf)
+   call tensor_contract(C,'Bar(eca) = beta*alpha*Foo1(abcd)Foo2(deb) + Bar(eca)',A,B,alpha=2.0D0,beta=8.0D0)
 
-   call buf%free()
+   !call buf%free()
 
    call print_norm(C,'Result norm:',print_=(me==0))
 

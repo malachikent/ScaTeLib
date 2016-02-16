@@ -35,11 +35,11 @@ type :: buffer_spec
    real(tensor_dp),pointer             :: p7(:) => null()      ! 
    integer(kind=tensor_long_int)       :: nptr              ! mem in bytes
    logical                             :: allocd(7)         ! logical to check whether the pointer was allocated, this has the dimension of pointers in the struct
-   contains
-   procedure,public :: init  => tensor_buffer_spec_init
-   procedure,public :: free  => tensor_buffer_spec_free
-   procedure,public :: set   => tensor_buffer_spec_set
-   procedure,public :: unset => tensor_buffer_spec_unset
+   !contains
+   !procedure,public :: init  => tensor_buffer_spec_init
+   !procedure,public :: free  => tensor_buffer_spec_free
+   !procedure,public :: set   => tensor_buffer_spec_set
+   !procedure,public :: unset => tensor_buffer_spec_unset
 end type buffer_spec
 
 ! Global communication buffer in this module

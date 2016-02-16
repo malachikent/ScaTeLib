@@ -2263,10 +2263,10 @@ module tensor_pdm_operations_simple_module
      if(present(buf))then
         buf_ = buf
      else
-        call buf_%init()
+        call tensor_buffer_spec_init(buf_)
      endif
 
-     call buf_%set([2_tensor_long_int*T%tsize], p1=tmp, outsize = tmps)
+     call tensor_buffer_spec_set(buf_,[2_tensor_long_int*T%tsize], p1=tmp, outsize = tmps)
 
 #ifdef VAR_DEBUG
      if(nelms/=T%nelms)call tensor_status_quit("ERROR(tensor_scatter):array&
@@ -2362,10 +2362,10 @@ module tensor_pdm_operations_simple_module
 
      call tensor_free_mem(req)
      tmp  => null()
-     call buf_%unset()
+     call tensor_buffer_spec_unset(buf_)
 
      if(.not.present(buf))then
-        call buf_%free()
+        call tensor_buffer_spec_free(buf_)
      endif
 
 #else
@@ -2418,9 +2418,9 @@ module tensor_pdm_operations_simple_module
      if(present(buf))then
         buf_ = buf
      else
-        call buf_%init()
+        call tensor_buffer_spec_init(buf_)
      endif
-     call buf_%set([2_tensor_long_int*T%tsize], p1=tmp, outsize = tmps)
+     call tensor_buffer_spec_set(buf_,[2_tensor_long_int*T%tsize], p1=tmp, outsize = tmps)
 
 #ifdef VAR_DEBUG
      if(nelms/=T%nelms)call tensor_status_quit('ERROR(tensor_gather):array&
@@ -2556,7 +2556,10 @@ module tensor_pdm_operations_simple_module
            if(T%lock_set(i))call tensor_status_quit("ERROR(tensor_gather) a window is not freed",-1)
         enddo
      endif
-     call buf_%unset()
+     call tensor_buffer_spec_unset(buf_)
+     if(.not.present(buf))then
+        call tensor_buffer_spec_free(buf_)
+     endif
 
   end subroutine TiledDistributedTensor_gather
 

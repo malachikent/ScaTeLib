@@ -709,7 +709,7 @@ module tensor_pdm_operations_cc_module
      if( present(buf) )then
         buf_ = buf
      else
-        call buf_%init()
+        call tensor_buffer_spec_init(buf_)
      endif
 
      !Get the slaves to this routine
@@ -735,7 +735,7 @@ module tensor_pdm_operations_cc_module
      nbuffs_e = nbuffs/2
 
      !call tensor_alloc_mem(gmo_tile_buf,int(gmo%tsize),int(nbuffs))
-     call buf_%set([2_tensor_long_int*gmo%tsize*nbuffs], p1=tmp)
+     call tensor_buffer_spec_set(buf_,[2_tensor_long_int*gmo%tsize*nbuffs], p1=tmp)
      gmo_tile_buf(1:gmo%tsize,1:nbuffs) => tmp
 
      if(present(t1))then
@@ -1045,12 +1045,12 @@ module tensor_pdm_operations_cc_module
 
   gmo_tile_buf => null()
   tmp          => null()
-  call buf_%unset()
+  call tensor_buffer_spec_unset(buf_)
 
   if( tensor_always_sync ) call tensor_mpi_barrier(tensor_work_comm)
 
   if( .not. present(buf) )then
-     call buf_%free()
+     call tensor_buffer_spec_free(buf_)
   endif
 #else
   Ec = 0.0E0_tensor_dp
