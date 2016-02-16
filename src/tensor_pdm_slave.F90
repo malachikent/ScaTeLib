@@ -136,12 +136,17 @@ subroutine pdm_tensor_slave()
 #ifdef TENSORS_IN_LSDALTON
       call time_start_phase(PHASE_COMM)
 #endif
-      call tensor_buffer(REAL1,root=master,comm=comm)
-      call tensor_buffer(REAL2,finalize=.true.)
+      call tensor_buffer(real1,root=master,comm=comm)
+      call tensor_buffer(int1)
+      call tensor_alloc_mem(intarr1,int1)
+      call tensor_buffer(intarr1,int1,finalize=.true.)
 #ifdef TENSORS_IN_LSDALTON
       call time_start_phase(PHASE_WORK)
 #endif
-      call tensor_hmul_par(REAL1,A,B,REAL2,C)
+      call tensor_hmul_par(A,B,pre1=real1,order=intarr1)
+
+      call tensor_free_mem(intarr1)
+
    CASE(JOB_CP_ARR)
       INT1 = A%mode
       call tensor_alloc_mem(intarr1,INT1)

@@ -1420,51 +1420,133 @@ contains
 #endif
   end subroutine tensor_add_arr2fullfort
 
-  !> \brief Hadamard product Cij = alpha*Aij*Bij+beta*Cij
-  !> \author Thomas Kjaergaard
+  !> \brief Hadamard product Aij = pre1*Aij*Bij
+  !> \author Patrick Ettenhuber
   !> \date 2015
-  subroutine tensor_hmul_normal(alpha,A,B,beta,C)
+  subroutine tensor_hmul_normal(A,B,pre1,order)
      implicit none
      !> array input, this is the result array with overwritten data
-     type(tensor),intent(inout) :: C
-     type(tensor),intent(in) :: A,B
-     !> scaling factor for array C
-     real(tensor_dp),intent(in) :: beta
+     type(tensor),intent(inout) :: A
+     type(tensor),intent(in) :: B
      !> scaling factor for array A and B
-     real(tensor_dp),intent(in) :: alpha
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_WORK )
-#endif
+     real(tensor_dp),intent(in), optional :: pre1
+     integer,        intent(in), optional :: order(:)
+     real(tensor_dp),pointer :: xp(:), yp(:)
+     integer :: o(A%mode), ro(A%mode), m
+     integer :: mx(A%mode), my(B%mode), xm
+     integer :: xd(A%mode), yd(B%mode), ym
+     logical :: simple_order
+     integer(tensor_long_int) :: nelms,i
+     real(tensor_dp) :: pre
+
      if(A%mode/=B%mode)call tensor_status_quit("ERROR(tensor_hmul_normal): modes of arrays not compatible",-1)
-     if(A%mode/=C%mode)call tensor_status_quit("ERROR(tensor_hmul_normal): modes of arrays not compatible",-1)
 
-     select case(C%itype)
+     if( present(pre1) ) then
+        pre = pre1
+     else
+        pre = 1.0E0_tensor_dp
+     endif
+
+     if(A%mode/=B%mode)call tensor_status_quit("ERROR(SweetTensor_hmul): modes of arrays not compatible",-1)
+
+     simple_order = .true.
+     do i=1,A%mode
+        if(present(order))then
+           o(i) = order(i)
+           if( o(i) /= i ) simple_order = .false.
+        else
+           o(i) = i
+        endif
+        if(A%dims(o(i)) /= B%dims(i))call tensor_status_quit("ERROR(SweetTensor_hmul): dims of arrays not &
+           &compatible (with the given order)",-1)
+     enddo
+     do i = 1, A%mode
+        ro(o(i)) = i
+     enddo
+
         
-     case(TT_TILED_DIST)
+     select case(A%itype)
+
+     case(TT_DENSE)
         
-        select case(A%itype)
+        select case(B%itype)
 
-        case(TT_TILED_DIST)
-           
-           select case(B%itype)
+        case(TT_DENSE)
 
-           case(TT_TILED_DIST)
+           xp => A%elm1
+           yp => B%elm1
+
+           nelms = A%nelms
+
+           xd = A%dims
+           yd = B%dims
+
+           xm = A%mode
+           ym = B%mode
+
+           if( simple_order )then
+
+              if( abs(pre - 1.0E0_tensor_dp) > 1.0E-13_tensor_dp)then
+                 !omp parallel do default(none) private(i) shared(xp,yp,nelms,pre)
+                 do i = 1, nelms
+                    xp(i) = pre*xp(i)*yp(i)
+                 end do
+                 !omp end parallel do
+              else
+                 !omp parallel do default(none) private(i) shared(xp,yp,nelms)
+                 do i = 1, nelms
+                    xp(i) = xp(i)*yp(i)
+                 end do
+                 !omp end parallel do
+              endif
+           else
+              if( abs(pre - 1.0E0_tensor_dp) > 1.0E-13_tensor_dp)then
+                 !$omp parallel do default(none) private(i,mx,my) shared(xp,yp,xd,yd,xm,ym,o,pre)
+                 do i = 1, nelms
+                    call get_midx(i,mx,xd,xm)
+                    do m=1,xm
+                       my(m)=mx(o(m))
+                    enddo
+
+                    xp(i) = pre*xp(i)*yp(get_cidx(my,yd,ym))
+                 end do
+                 !$omp end parallel do
+              else
+                 !$omp parallel do default(none) private(i,mx,my) shared(xp,yp,xd,yd,xm,ym,o)
+                 do i = 1, nelms
+                    call get_midx(i,mx,xd,xm)
+                    do m=1,xm
+                       my(m)=mx(o(m))
+                    enddo
+
+                    xp(i) = xp(i)*yp(get_cidx(my,yd,ym))
+                 end do
+                 !$omp end parallel do
+              endif
+           endif
+
+        case default
+           print *,A%itype,B%itype
+           call tensor_status_quit("ERROR(tensor_hmul_normal):not yet implemented B%itype",lspdm_stdout)
+        end select
 
 #ifdef VAR_MPI
-              call tensor_hmul_par(alpha,A,B,beta,C)
-#endif
-           case default
-              print *,A%itype,B%itype,C%itype
-              call tensor_status_quit("ERROR(tensor_hmul_normal):not yet implemented B%itype",lspdm_stdout)
-           end select
+     case(TT_TILED_DIST)
+        
+        select case(B%itype)
+
+        case(TT_TILED_DIST)
+
+           call tensor_hmul_par(A,B,pre1=pre1)
         case default
-           print *,A%itype,B%itype,C%itype
-           call tensor_status_quit("ERROR(tensor_hmul_normal):not yet implemented A%itype",lspdm_stdout)
+           print *,A%itype,B%itype
+           call tensor_status_quit("ERROR(tensor_hmul_normal):not yet implemented B%itype",lspdm_stdout)
         end select
+#endif
      case default
-        print *,A%itype,B%itype,C%itype
-        call tensor_status_quit("ERROR(tensor_hmul_normal):not yet implemented C%itype",lspdm_stdout)
-     end select 
+        print *,A%itype,B%itype
+        call tensor_status_quit("ERROR(tensor_hmul_normal):not available A%itype",lspdm_stdout)
+     end select
     
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
@@ -1517,8 +1599,12 @@ contains
      integer, intent(in), optional :: order(x%mode)
      real(tensor_dp),pointer :: xp(:), yp(:)
      real(tensor_dp) :: pre1
-     integer :: ti,i,nel,o(x%mode), ro(x%mode)
-     integer :: mx(x%mode), my(y%mode), m
+     integer :: ti,i,nel,o(x%mode), ro(x%mode), m
+     integer :: mx(x%mode), my(y%mode), xm
+     integer :: xd(x%mode), yd(y%mode), ym
+     logical :: simple_order
+     integer(tensor_long_int) :: nelms
+
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
 #endif
@@ -1527,9 +1613,11 @@ contains
 
      if(x%mode/=y%mode)call tensor_status_quit("ERROR(SweetTensor_hmul): modes of arrays not compatible",-1)
 
+     simple_order = .true.
      do i=1,x%mode
         if(present(order))then
            o(i) = order(i)
+           if( o(i) /= i ) simple_order = .false.
         else
            o(i) = i
         endif
@@ -1546,18 +1634,57 @@ contains
      class is (DenseTensor)
 
         select type(y)
-        class is (SweetTensor)
+        class is (DenseTensor)
+           xp => x%p
+           yp => y%p
 
-           print *,"WARNING(SweetTensor_hmul): needs to be implemented efficiently"
+           nelms = x%nelms
 
-           do i = 1, x%nelms
-              call get_midx(i,mx,x%dims,x%mode)
-              do m=1,x%mode
-                 my(m)=mx(o(m))
-              enddo
+           xd = x%dims
+           yd = y%dims
 
-              x%p(i) = pre1*x%p(i)*y%get_elm(my)
-           end do
+           xm = x%mode
+           ym = y%mode
+
+           if( simple_order )then
+              !omp parallel do default(none) private(i) shared(xp,yp,nelms,pre1)
+              do i = 1, nelms
+                 xp(i) = pre1*xp(i)*yp(i)
+              end do
+              !omp end parallel do
+           else
+              !$omp parallel do default(none) private(i,mx,my) shared(xp,yp,xd,yd,xm,ym,o,pre1)
+              do i = 1, nelms
+                 call get_midx(i,mx,xd,xm)
+                 do m=1,xm
+                    my(m)=mx(o(m))
+                 enddo
+
+                 xp(i) = pre1*xp(i)*yp(get_cidx(my,yd,ym))
+              end do
+              !$omp end parallel do
+           endif
+
+        class is (TiledTensor)
+
+           print *,"WARNING(SweetTensor_hmul): needs to be implemented efficiently for tiled tensors"
+
+           if( simple_order )then
+              do i = 1, x%nelms
+                 call get_midx(i,my,x%dims,x%mode)
+                 x%p(i) = pre1*x%p(i)*y%get_elm(my)
+              end do
+           else
+
+              do i = 1, x%nelms
+                 call get_midx(i,mx,x%dims,x%mode)
+                 do m=1,x%mode
+                    my(m)=mx(o(m))
+                 enddo
+
+                 x%p(i) = pre1*x%p(i)*y%get_elm(my)
+              end do
+           endif
 
         class default
            call tensor_status_quit("ERROR(SweetTensor_hmul):not yet implemented y%itype 1",lspdm_stdout)
