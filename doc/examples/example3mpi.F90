@@ -36,6 +36,10 @@ program simple_tensor_use
    !integer, parameter :: mpi32o64bit = 8
    integer(kind=mpi32o64bit) :: ierr, me, nn
 
+   real(tensor_dp), pointer :: work(:)
+
+   type(buffer_spec) :: buf
+
    !Initialize MPI before you Initialize the tensors
    call mpi_init(ierr)
    call mpi_comm_rank(mpi_comm_world,me,ierr)

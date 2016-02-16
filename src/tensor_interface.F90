@@ -64,7 +64,7 @@ module tensor_interface_module
 #endif
 #endif
 
-  public buffer_spec                         ! the buffer specification type
+
   public get_ntpm
   public get_cidx
   public get_midx
@@ -107,6 +107,11 @@ module tensor_interface_module
   !special memroy handling (only implemented in LSDALTON)
   public tensor_initialize_bg_buf_from_lsdalton_bg_buf ! intialize the background buffer struct
   public tensor_free_bg_buf                  ! free the background buffer struct
+
+  ! buffer specification handling
+  public buffer_spec                         ! the buffer specification type
+  public tensor_buffer_spec_init             ! initialize the buffer specification
+  public tensor_buffer_spec_free             ! free the buffer specification
 
   ! User-level subroutines for the tensor allocation and deallocation
   public tensor_init                         ! standard initialization should only be used without MPI or by experts
@@ -3209,47 +3214,18 @@ contains
            endif
         enddo
 
-        select case (A%mode)
-        case(2)
-           call array_reorder_2d(1.0E0_tensor_dp,A%elm1,A%dims(1),A%dims(2),ordA,0.0E0_tensor_dp,wA)
-        case(3)
-           call array_reorder_3d(1.0E0_tensor_dp,A%elm1,A%dims(1),A%dims(2),A%dims(3),ordA,0.0E0_tensor_dp,wA)
-        case(4)
-           call array_reorder_4d(1.0E0_tensor_dp,A%elm1,A%dims(1),A%dims(2),A%dims(3),A%dims(4),ordA,0.0E0_tensor_dp,wA)
-        case default
-           call tensor_status_quit("ERROR(tensor_contract_dense_simple): sorting A not implemented",-1)
-        end select
+        call array_reorder(1.0E0_tensor_dp,A%elm1,A%dims,ordA,0.0E0_tensor_dp,wA)
 
-        select case (B%mode)
-        case(2)
-           call array_reorder_2d(1.0E0_tensor_dp,B%elm1,B%dims(1),B%dims(2),ordB,0.0E0_tensor_dp,wB)
-        case(3)
-           call array_reorder_3d(1.0E0_tensor_dp,B%elm1,B%dims(1),B%dims(2),B%dims(3),ordB,0.0E0_tensor_dp,wB)
-        case(4)
-           call array_reorder_4d(1.0E0_tensor_dp,B%elm1,B%dims(1),B%dims(2),B%dims(3),B%dims(4),ordB,0.0E0_tensor_dp,wB)
-        case default
-           call tensor_status_quit("ERROR(tensor_contract_dense_simple): sorting B not implemented",-1)
-        end select
-
+        call array_reorder(1.0E0_tensor_dp,B%elm1,B%dims,ordB,0.0E0_tensor_dp,wB)
 
         call dgemm('n','n',m_gemm,n_gemm,k_gemm,1.0E0_tensor_dp,wA,m_gemm,wB,k_gemm,0.0E0_tensor_dp,wC,m_gemm)
-
 
         do i=1,C%mode
            dims_product(i) = C%dims(ro(i))
         enddo
 
         !ADD THE FINALIZED TILE TO THE LOCAL TILE IN THE CORRECT ORDER
-        select case (C%mode)
-        case(2)
-           call array_reorder_2d(pre1,wC,dims_product(1),dims_product(2),order,pre2,C%elm1)
-        case(3)
-           call array_reorder_3d(pre1,wC,dims_product(1),dims_product(2),dims_product(3),order,pre2,C%elm1)
-        case(4)
-           call array_reorder_4d(pre1,wC,dims_product(1),dims_product(2),dims_product(3),dims_product(4),order,pre2,C%elm1)
-        case default
-           call tensor_status_quit("ERROR(tensor_contract_dense_simple): sorting C not implemented",-1)
-        end select
+        call array_reorder(pre1,wC,dims_product,order,pre2,C%elm1)
 
         if(use_wrk_space)then
            wA => null()
