@@ -448,7 +448,7 @@ module tensor_interface_module
   !Intent: Calculate general tensor contractions (internal contractions 
   !        are not suppoted yet)
   interface tensor_contract
-     module procedure tensor_contract_symbolic
+     module procedure tensor_contract_symbolic, tensor_contract_normal
 #ifdef VAR_TENSOR_CLASS
      module procedure tensor_contract_symbolic_class
 #endif
