@@ -13,6 +13,10 @@ use tensor_allocator_module
 public buffer_spec
 public gm_buf
 public global_module_buffer
+public tensor_buffer_spec_init
+public tensor_buffer_spec_free
+public tensor_buffer_spec_set
+public tensor_buffer_spec_unset
 
 private
 
@@ -32,10 +36,10 @@ type :: buffer_spec
    integer(kind=tensor_long_int)       :: nptr              ! mem in bytes
    logical                             :: allocd(7)         ! logical to check whether the pointer was allocated, this has the dimension of pointers in the struct
    contains
-   procedure,public :: init  => buffer_spec_init
-   procedure,public :: free  => buffer_spec_free
-   procedure,public :: set   => tensor_buffer_spec_set_buf
-   procedure,public :: unset => tensor_buffer_spec_unset_buf
+   procedure,public :: init  => tensor_buffer_spec_init
+   procedure,public :: free  => tensor_buffer_spec_free
+   procedure,public :: set   => tensor_buffer_spec_set
+   procedure,public :: unset => tensor_buffer_spec_unset
 end type buffer_spec
 
 ! Global communication buffer in this module
@@ -56,7 +60,7 @@ integer, parameter :: USE_INTERNAL_ALLOC  = 3
 contains
 
 
-subroutine buffer_spec_init(buf,mem,wrk)
+subroutine tensor_buffer_spec_init(buf,mem,wrk)
    implicit none
    class(buffer_spec) :: buf
    integer, intent(in), optional :: mem
@@ -73,18 +77,18 @@ subroutine buffer_spec_init(buf,mem,wrk)
       buf%wrk => null()
    endif
 
-end subroutine buffer_spec_init
+end subroutine tensor_buffer_spec_init
 
-subroutine buffer_spec_free(buf)
+subroutine tensor_buffer_spec_free(buf)
    implicit none
    class(buffer_spec) :: buf
 
    buf%mem = -1
    buf%wrk => null()
 
-end subroutine buffer_spec_free
+end subroutine tensor_buffer_spec_free
 
-subroutine tensor_buffer_spec_set_buf(buf,sizes,outsize,force_alloc,p1,p2,p3,p4,p5,p6,p7)
+subroutine tensor_buffer_spec_set(buf,sizes,outsize,force_alloc,p1,p2,p3,p4,p5,p6,p7)
    implicit none
    class(buffer_spec) :: buf
    integer(kind=tensor_long_int), intent(in)              :: sizes(:)
@@ -100,7 +104,7 @@ subroutine tensor_buffer_spec_set_buf(buf,sizes,outsize,force_alloc,p1,p2,p3,p4,
 
    buf%nptr = size(sizes)
 
-   if(buf%nptr > 7) call tensor_status_quit("ERROR(tensor_buffer_spec_set_buf): &
+   if(buf%nptr > 7) call tensor_status_quit("ERROR(tensor_buffer_spec_set): &
       &more than 7 pointers are currently not supported",393958)
 
    do i=1, buf%nptr
@@ -139,14 +143,14 @@ subroutine tensor_buffer_spec_set_buf(buf,sizes,outsize,force_alloc,p1,p2,p3,p4,
    endif
 
    if( ordered_sizes(1) > max(sze_bgb,sze_wrk,sze_mem))then
-      call tensor_status_quit("ERROR(tensor_buffer_spec_set_buf): not enough space",44)
+      call tensor_status_quit("ERROR(tensor_buffer_spec_set): not enough space",44)
    endif
 
    ! check which of the possibilities to use
    split     = .true.
    if( AsBigAsPoss )then
 
-      if( buf%nptr > 1) call tensor_status_quit("ERROR(tensor_buffer_spec_set_buf): outsize only allowed with one argument",44)
+      if( buf%nptr > 1) call tensor_status_quit("ERROR(tensor_buffer_spec_set): outsize only allowed with one argument",44)
       split = .false.
       
       select case( maxloc([sze_bgb,sze_wrk,sze_mem],1) )
@@ -178,7 +182,7 @@ subroutine tensor_buffer_spec_set_buf(buf,sizes,outsize,force_alloc,p1,p2,p3,p4,
    buf%allocd   = .false.
 
    if( split )then
-      call tensor_status_quit("ERROR(tensor_buffer_spec_set_buf): splitting not yet implemented",44)
+      call tensor_status_quit("ERROR(tensor_buffer_spec_set): splitting not yet implemented",44)
    else
       beg_wrk = 1
       beg_mem = 1
@@ -190,7 +194,11 @@ subroutine tensor_buffer_spec_set_buf(buf,sizes,outsize,force_alloc,p1,p2,p3,p4,
             select case(use_wrk_space)
 
             case( USE_INPUT_WORK )
-               end_wrk = beg_wrk + sizes(i) - 1
+               if( AsBigAsPoss )then
+                  end_wrk = sze_wrk
+               else
+                  end_wrk = beg_wrk + sizes(i) - 1
+               endif
                buf%p   => buf%wrk
                select case(i)
                case(1)
@@ -211,7 +219,11 @@ subroutine tensor_buffer_spec_set_buf(buf,sizes,outsize,force_alloc,p1,p2,p3,p4,
                beg_wrk = end_wrk + 1
 
             case( USE_GLOBAL_BUFFER )
-               end_bgb = beg_bgb + sizes(i) - 1
+               if( AsBigAsPoss )then
+                  end_bgb = sze_bgb
+               else
+                  end_bgb = beg_bgb + sizes(i) - 1
+               endif
                buf%p => gm_buf%buf
                select case(i)
                case(1)
@@ -235,7 +247,11 @@ subroutine tensor_buffer_spec_set_buf(buf,sizes,outsize,force_alloc,p1,p2,p3,p4,
 
                select case(i)
                case(1)
-                  call tensor_alloc_mem(buf%p1,sizes(i))
+                  if( AsBigAsPoss )then
+                     call tensor_alloc_mem(buf%p1,sze_mem )
+                  else
+                     call tensor_alloc_mem(buf%p1,sizes(i))
+                  endif
                case(2)
                   call tensor_alloc_mem(buf%p2,sizes(i))
                case(3)
@@ -253,7 +269,7 @@ subroutine tensor_buffer_spec_set_buf(buf,sizes,outsize,force_alloc,p1,p2,p3,p4,
                buf%allocd(i) = .true.
 
             case default 
-               call tensor_status_quit("ERROR(tensor_buffer_spec_set_buf): unknown buffering scheme",-1)
+               call tensor_status_quit("ERROR(tensor_buffer_spec_set): unknown buffering scheme",-1)
             end select
          endif
       end do
@@ -269,9 +285,9 @@ subroutine tensor_buffer_spec_set_buf(buf,sizes,outsize,force_alloc,p1,p2,p3,p4,
    if(present(p7)) p7 => buf%p7
 
 
-end subroutine tensor_buffer_spec_set_buf
+end subroutine tensor_buffer_spec_set
 
-subroutine tensor_buffer_spec_unset_buf(buf)
+subroutine tensor_buffer_spec_unset(buf)
    implicit none
    class(buffer_spec) :: buf
    integer :: i
@@ -315,6 +331,6 @@ subroutine tensor_buffer_spec_unset_buf(buf)
       endif
    enddo
 
-end subroutine tensor_buffer_spec_unset_buf
+end subroutine tensor_buffer_spec_unset
 
 end module tensor_buffer_handling_module

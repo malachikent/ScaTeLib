@@ -566,7 +566,8 @@ module tensor_tester_module
     buf2 = 0.0E0_tensor_dp
 
     call tensor_lock_local_wins(test3,'e')
-    call tensor_contract(1.0E0_tensor_dp,test1,test2,[2,3],[3,2],2,0.0E0_tensor_dp,test3,ord)
+    !call tensor_contract(1.0E0_tensor_dp,test1,test2,[2,3],[3,2],2,0.0E0_tensor_dp,test3,ord)
+    call tensor_contract(test3,'C(dae)=A(abcd)B(ecb)',test1,test2)
     call tensor_unlock_local_wins(test3)
 
     call tensor_free_mem(ord)
@@ -709,8 +710,8 @@ module tensor_tester_module
            success = success .and. (abs(norm_test-norm_ref)/norm_ref<1.0D-12)
 
            ! contraction with a dense
-           !call tensor_contract(c,"C(fim) = beta*C(fim) + alpha * A(ijk) * B(fkjm)",al,b,alpha=1.0D0,beta=0.0D0,force_sync=.true.)
-           call tensor_contract(1.0D0,al,b,[2,3],[3,2],2,0.0D0,c,order,force_sync=.true.)
+           call tensor_contract(c,"C(fim) = beta*C(fim) + alpha * A(ijk) * B(fkjm)",al,b,alpha=1.0D0,beta=0.0D0,force_sync=.true.)
+           !call tensor_contract(1.0D0,al,b,[2,3],[3,2],2,0.0D0,c,order,force_sync=.true.)
            call print_norm(c,"NORM(c td1)",print_=.true.)
            call print_norm(c,norm_test)
            success = success .and. (abs(norm_test-norm_ref)/norm_ref<1.0D-12)
@@ -741,7 +742,8 @@ module tensor_tester_module
            order = [2,1,3]
            !The contraction now may (or may not) need the force_sync keyword to force
            !all the processes to complete the operation before exiting this routine
-           call tensor_contract(1.0D0,a,b,[2,3],[3,2],2,0.0D0,c,order,force_sync=.true.)
+           !call tensor_contract(1.0D0,a,b,[2,3],[3,2],2,0.0D0,c,order,force_sync=.true.)
+           call tensor_contract(c,"C(fim) = A(ijk) * B(fkjm)",a,b,force_sync=.true.)
            !A synchronization may otherwise be obained by setting an explict
            !barrier in the user code and thereby allowing for some more
            !asynchronizity
@@ -815,7 +817,8 @@ module tensor_tester_module
         call tensor_zero(c)
 
         order = [2,1,3]
-        call tensor_contract(1.0D0,a,b,[2,3],[3,2],2,0.0D0,c,order,force_sync=.true.)
+        !call tensor_contract(1.0D0,a,b,[2,3],[3,2],2,0.0D0,c,order,force_sync=.true.)
+        call tensor_contract(c,"C(fim) = A(ijk) * B(fkjm)",a,b,force_sync=.true.)
 
         call print_norm(c,"NORM(c td4)",print_=(rank==0))
         call print_norm(c,norm_test)
@@ -1030,7 +1033,8 @@ module tensor_tester_module
 
     call T2%free()
 
-    call tensor_contract(1.0E0_tensor_dp,T1,T4,[2,3],[3,1],2,0.0E0_tensor_dp,T3,force_sync=.true.)
+    call tensor_contract(T3,'T3(ij) = T1(ikl) * T4(ljk)',T1,T4,force_sync=.true.)
+    !call tensor_contract(1.0E0_tensor_dp,T1,T4,[2,3],[3,1],2,0.0E0_tensor_dp,T3,force_sync=.true.)
 
     check3 = T3%norm()
 
@@ -1040,7 +1044,8 @@ module tensor_tester_module
     call T5%ainit_tiled_distributed([d1,d1],2,tdim=[1,1])
     call mpi_barrier(MPI_COMM_WORLD, ierr)
 
-    call tensor_contract(1.0E0_tensor_dp,T4,T1,[3,1],[2,3],2,0.0E0_tensor_dp,T5,force_sync=.true.)
+    call tensor_contract(T5,'T5(ji) = T4(ljk) T1(ikl) ',T4,T1,force_sync=.true.)
+    !call tensor_contract(1.0E0_tensor_dp,T4,T1,[3,1],[2,3],2,0.0E0_tensor_dp,T5,force_sync=.true.)
 
     do j = 1, d1
        do i = 1,d1

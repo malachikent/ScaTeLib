@@ -443,11 +443,9 @@ module tensor_interface_module
   !Intent: Calculate general tensor contractions (internal contractions 
   !        are not suppoted yet)
   interface tensor_contract
-     module procedure tensor_contract_normal,&
-                    & tensor_contract_symbolic
+     module procedure tensor_contract_symbolic
 #ifdef VAR_TENSOR_CLASS
-     module procedure tensor_contract_class, &
-                    & tensor_contract_symbolic_class
+     module procedure tensor_contract_symbolic_class
 #endif
   end interface tensor_contract
 
@@ -1304,7 +1302,7 @@ contains
               AUX2 = AUX
            endif
 
-           call tensor_contract(p10,U(whichU(imode,itens)),AUX1,[t(imode,itens)],&
+           call tensor_contract_normal(p10,U(whichU(imode,itens)),AUX1,[t(imode,itens)],&
               &[imode],1,p00,AUX2,ord(1:it_mode),force_sync=.true.)
 
         enddo
@@ -1733,17 +1731,19 @@ contains
   !       - beta:  optional, the beta prefactor,  default : 1.0
   !       - force_sync : synchronize all nodes after the contraction
   !Output:
+  !       - buf  : buffer specification
   !       - err  : optional error code
   !       - C    : result tensor, left argument
   subroutine tensor_contract_symbolic_class(C,contract_spec,A,B,&
-     &alpha,beta,err,force_sync)
+     &alpha,beta,err,force_sync,buf)
      implicit none
      type(tensor_new), intent(inout):: C
      character*(*),    intent(in)   :: contract_spec
      type(tensor_new), intent(in)   :: A,B
-     integer,          intent(out), optional :: err
-     real(tensor_dp),  intent(in),  optional :: alpha,beta
-     logical,          intent(in),  optional :: force_sync
+     integer,           intent(out),   optional :: err
+     real(tensor_dp),   intent(in),    optional :: alpha,beta
+     logical,           intent(in),    optional :: force_sync
+     type(buffer_spec), intent(inout), optional :: buf
 
      !internal variables (PETT)
      integer :: i,j, pos_eq, first, last
@@ -1768,6 +1768,10 @@ contains
      logical :: stands_with, comm_s,  comm_sA, comm_sB, comm_sC, check_left, check_right
      integer, pointer :: cmA(:), cmB(:), ordC(:)
      integer :: nm2c
+     real(tensor_dp), pointer      :: w(:)
+     integer(kind=tensor_long_int) :: ws
+
+     if(present(err)) err = 0
 
      ! we assume that the order of tensors reference in the input string is C=1, A=2 and B=3
 
@@ -1793,13 +1797,13 @@ contains
      ! parenthesis
      nlpar = count( spec == '(' ); nrpar = count( spec == ')' )
      if( nlpar < 3 )then
-        call tensor_status_quit("ERROR(tensor_contract_symbolic): not enough index bearing arguments",4884)
+        call tensor_status_quit("ERROR(tensor_contract_symbolic_class): not enough index bearing arguments",4884)
      endif
      if( nlpar > 4 )then
-        call tensor_status_quit("ERROR(tensor_contract_symbolic): too many index bearing arguments",4884)
+        call tensor_status_quit("ERROR(tensor_contract_symbolic_class): too many index bearing arguments",4884)
      endif
      if( nlpar /= nrpar)then
-        call tensor_status_quit("ERROR(tensor_contract_symbolic): unbalanced parenthesis",4884)
+        call tensor_status_quit("ERROR(tensor_contract_symbolic_class): unbalanced parenthesis",4884)
      endif
      npar = nlpar
      call tensor_alloc_mem(left_par_pos,npar); call tensor_alloc_mem(right_par_pos,npar)
@@ -1807,7 +1811,7 @@ contains
      ! find the equal sign to split left from right arguments
      neqs = count( spec == '=' )
      if( neqs /= 1 )then
-        call tensor_status_quit("ERROR(tensor_contract_symbolic): exactly one equal sign allowed/necessary",4884)
+        call tensor_status_quit("ERROR(tensor_contract_symbolic_class): exactly one equal sign allowed/necessary",4884)
      endif
      idx = index( spec, '=' ); do i = 1,l; if (idx(i)==1)then; eq_p = i; exit; endif; enddo
 
@@ -1825,10 +1829,10 @@ contains
      ! the parenthesis)
      write(cstr,*) spec(1:left_par_pos(1)),spec(right_par_pos(1):eq_p)
      if( index( trim(cstr), alpha_s ) /= 0 ) then
-        call tensor_status_quit("ERROR(tensor_contract_symbolic): alpha not allowd on the left side of =",4884)
+        call tensor_status_quit("ERROR(tensor_contract_symbolic_class): alpha not allowd on the left side of =",4884)
      endif
      if( index( trim(cstr), beta_s ) /= 0 ) then
-        call tensor_status_quit("ERROR(tensor_contract_symbolic): beta not allowd on the left side of =",4884)
+        call tensor_status_quit("ERROR(tensor_contract_symbolic_class): beta not allowd on the left side of =",4884)
      endif
 
      lfree_par = 0; rfree_par = 0
@@ -1838,7 +1842,7 @@ contains
         maxcharlen = 1
 
         if( left_par_pos(i)>=right_par_pos(i) ) then
-           call tensor_status_quit("ERROR(tensor_contract_symbolic): something went wrong finding the parenthesis",4884)
+           call tensor_status_quit("ERROR(tensor_contract_symbolic_class): something went wrong finding the parenthesis",4884)
         endif
 
         ! If a comma is detected between the parenthesis we assume a comma
@@ -1877,7 +1881,7 @@ contains
         j = index( trim(cstr), alpha_s )
         if( j /= 0 )then
            if( alpha_p /= 0)then
-              call tensor_status_quit("ERROR(tensor_contract_symbolic): prefactor alpha may only appear once",4884)
+              call tensor_status_quit("ERROR(tensor_contract_symbolic_class): prefactor alpha may only appear once",4884)
            endif
            alpha_p = r + j
         endif
@@ -1886,7 +1890,7 @@ contains
         j = index( trim(cstr), beta_s )
         if( j /= 0 )then
            if( beta_p /= 0)then
-              call tensor_status_quit("ERROR(tensor_contract_symbolic): prefactor beta may only appear once",4884)
+              call tensor_status_quit("ERROR(tensor_contract_symbolic_class): prefactor beta may only appear once",4884)
            endif
            beta_p = r + j
         endif
@@ -1913,20 +1917,21 @@ contains
         if( stands_with ) then
            ncontr = ncontr + 1
            if( ncontr > 2 )then
-              call tensor_status_quit("ERROR(tensor_contract_symbolic): too many arguments for the contraction",4884)
+              call tensor_status_quit("ERROR(tensor_contract_symbolic_class): too many arguments &
+                 &for the contraction",4884)
            endif
            lcontr_par(ncontr) = left_par_pos(i)
            rcontr_par(ncontr) = right_par_pos(i)
            if( ncontr == 1) then
               if( idxs /= A%get_mode() )then
-                 call tensor_status_quit("ERROR(tensor_contract_symbolic): the argument and the&
+                 call tensor_status_quit("ERROR(tensor_contract_symbolic_class): the argument and the&
                     & input tensor for A have different modes",488)
               endif
               maxcharlenA = maxcharlen
               comm_sA     = comm_s
            else
               if( idxs /= B%get_mode() )then
-                 call tensor_status_quit("ERROR(tensor_contract_symbolic): the argument and the&
+                 call tensor_status_quit("ERROR(tensor_contract_symbolic_class): the argument and the&
                     & input tensor for B have different modes",488)
               endif
               maxcharlenB = maxcharlen
@@ -1935,15 +1940,16 @@ contains
         else
            nfree = nfree + 1
            if( nfree > 2 )then
-              call tensor_status_quit("ERROR(tensor_contract_symbolic): only one additional tensor for addition from the right",488)
+              call tensor_status_quit("ERROR(tensor_contract_symbolic_class): only one additional &
+                 &tensor for addition from the right",488)
            endif
            if( nfree == 2 .and. maxcharlen /= maxcharlenC)then
-              call tensor_status_quit("ERROR(tensor_contract_symbolic): wrong input for the indices in C",488)
+              call tensor_status_quit("ERROR(tensor_contract_symbolic_class): wrong input for the indices in C",488)
            endif
            lfree_par(nfree) = left_par_pos(i)
            rfree_par(nfree) = right_par_pos(i)
            if( idxs /= C%get_mode() )then
-              call tensor_status_quit("ERROR(tensor_contract_symbolic): the argument and the&
+              call tensor_status_quit("ERROR(tensor_contract_symbolic_class): the argument and the&
                  & input tensor for C have different modes",488)
            endif
            maxcharlenC = maxcharlen
@@ -1953,14 +1959,14 @@ contains
      enddo
 
      if( (alpha_p /= 0 .and. .not. present(alpha)) .or. (alpha_p == 0 .and. present(alpha)))then
-        call tensor_status_quit("ERROR(tensor_contract_symbolic): inconsistent string/input for alpha",4884)
+        call tensor_status_quit("ERROR(tensor_contract_symbolic_class): inconsistent string/input for alpha",4884)
      endif
      if( (beta_p /= 0 .and. .not. present(beta)) .or. (beta_p == 0 .and. present(beta)))then
-        call tensor_status_quit("ERROR(tensor_contract_symbolic): inconsistent string/input for beta",4884)
+        call tensor_status_quit("ERROR(tensor_contract_symbolic_class): inconsistent string/input for beta",4884)
      endif
 
      if(ncontr/=2)then
-        call tensor_status_quit("ERROR(tensor_contract_symbolic): something wrong with the contraction specification",4884)
+        call tensor_status_quit("ERROR(tensor_contract_symbolic_class): something wrong with the contraction specification",4884)
      endif
 
      ! get the index strings
@@ -1973,7 +1979,7 @@ contains
         write(cstr,*)left1_order
         write(dstr,*)left2_order
         if( trim(cstr) /= trim(dstr) )then
-           call tensor_status_quit("ERROR(tensor_contract_symbolic): C has to have the same order left and right of =",4884)
+           call tensor_status_quit("ERROR(tensor_contract_symbolic_class): C has to have the same order left and right of =",4884)
         endif
         call tensor_free_mem(left2_order)
      endif
@@ -1989,14 +1995,14 @@ contains
      argC_pr = index( cspec, trim(left_arg_label), back=.true. )
 
      if( nfree==2 .and. argC_pr==argC_pl)then
-        call tensor_status_quit("ERROR(tensor_contract_symbolic): labels for C left and right do not match",4884)
+        call tensor_status_quit("ERROR(tensor_contract_symbolic_class): labels for C left and right do not match",4884)
      endif
 
      ! check how to update or overwrite the left argument
      if( spec(eq_p-1) == "+" )then
 
         if(  argC_pr > 1 )then
-           call tensor_status_quit("ERROR(tensor_contract_symbolic): update specification douplicated by&
+           call tensor_status_quit("ERROR(tensor_contract_symbolic_class): update specification douplicated by&
               & += and additional specification of C",4884)
         endif
 
@@ -2140,7 +2146,13 @@ contains
         endif
      enddo
 
-     call tensor_contract_class(pre1,A,B,cmA,cmB,nm2c,pre2,C,ordC,force_sync=force_sync)
+     if(present(buf))then
+        call tensor_buffer_spec_set(buf,[1_tensor_long_int],outsize=ws,p1=w)
+        call tensor_contract_class(pre1,A,B,cmA,cmB,nm2c,pre2,C,ordC,wrk=w,iwrk=ws,force_sync=force_sync)
+        call tensor_buffer_spec_unset(buf)
+     else
+        call tensor_contract_class(pre1,A,B,cmA,cmB,nm2c,pre2,C,ordC,force_sync=force_sync)
+     endif
 
      !! Free all
      call tensor_free_mem(left1_order)
@@ -2181,17 +2193,19 @@ contains
   !       - beta:  optional, the beta prefactor,  default : 1.0
   !       - force_sync : synchronize all nodes after the contraction
   !Output:
+  !       - buf  : buffer specification
   !       - err  : optional error code
   !       - C    : result tensor, left argument
   subroutine tensor_contract_symbolic(C,contract_spec,A,B,&
-        &alpha,beta,err,force_sync)
+        &alpha,beta,err,force_sync,buf)
      implicit none
      type(tensor),    intent(inout):: C
      character*(*),   intent(in)   :: contract_spec
      type(tensor),    intent(in)   :: A,B
-     integer,         intent(out), optional :: err
-     real(tensor_dp), intent(in),  optional :: alpha,beta
-     logical,         intent(in),  optional:: force_sync
+     integer,           intent(out),   optional :: err
+     real(tensor_dp),   intent(in),    optional :: alpha,beta
+     logical,           intent(in),    optional :: force_sync
+     type(buffer_spec), intent(inout), optional :: buf
 
      !internal variables (PETT)
      integer :: i,j, pos_eq, first, last
@@ -2216,6 +2230,8 @@ contains
      logical :: stands_with, comm_s,  comm_sA, comm_sB, comm_sC, check_left, check_right
      integer, pointer :: cmA(:), cmB(:), ordC(:)
      integer :: nm2c
+     real(tensor_dp), pointer      :: w(:)
+     integer(kind=tensor_long_int) :: ws
 
      if(present(err)) err = 0
 
@@ -2594,7 +2610,13 @@ contains
         endif
      enddo
 
-     call tensor_contract(pre1,A,B,cmA,cmB,nm2c,pre2,C,ordC)
+     if(present(buf))then
+        call tensor_buffer_spec_set(buf,[1_tensor_long_int],outsize=ws,p1=w)
+        call tensor_contract_normal(pre1,A,B,cmA,cmB,nm2c,pre2,C,ordC,wrk=w,iwrk=ws,force_sync=force_sync)
+        call tensor_buffer_spec_unset(buf)
+     else
+        call tensor_contract_normal(pre1,A,B,cmA,cmB,nm2c,pre2,C,ordC,force_sync=force_sync)
+     endif
 
      !! Free all
      call tensor_free_mem(left1_order)
