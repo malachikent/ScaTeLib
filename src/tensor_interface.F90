@@ -1442,7 +1442,7 @@ contains
 
      call tensor_hmul_normal(tmp,B)
 
-     call tensor_add(C,pre1,tmp,a=pre2)
+     call tensor_add(C,pre1,tmp,a=pre2,order=order)
 
      call tensor_free(tmp)
 
