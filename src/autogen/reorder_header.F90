@@ -2,7 +2,7 @@
   interface array_reorder
     module procedure array_reorder_dp
 #ifdef VAR_REAL_SP
-    module procedure array_reorder_sp
+    module procedure array_reorder_sp, array_reorder_sp_mixed_interface
 #endif
   end interface array_reorder
 
@@ -35,7 +35,8 @@
      integer, intent(in) :: order(:)
      real(tensor_dp), intent(in)    :: array_in(product(dims))
      real(tensor_dp), intent(inout) :: array_out(product(dims))
-     integer(kind=tensor_acc_handle), optional :: tens_acc_async, tens_acc_wait
+     integer(tensor_acc_handle),intent(in), optional :: tens_acc_async
+     integer(tensor_acc_handle),intent(in), optional :: tens_acc_wait
      logical :: use_acc
 
 #ifdef VAR_OPENACC
@@ -107,20 +108,42 @@
   end subroutine array_reorder_dp
 
 #ifdef VAR_REAL_SP
+  subroutine array_reorder_sp_mixed_interface(pre1,array_in,dims,order,pre2,array_out,tens_acc_async,tens_acc_wait)
+     implicit none
+     real(tensor_dp), intent(in)    :: pre1,pre2
+     integer,         intent(in)    :: dims(:)
+     integer,         intent(in)    :: order(:)
+     real(tensor_sp), intent(in)    :: array_in(product(dims))
+     real(tensor_sp), intent(inout) :: array_out(product(dims))
+     integer(tensor_acc_handle),intent(in), optional :: tens_acc_async
+     integer(tensor_acc_handle),intent(in), optional :: tens_acc_wait
+
+     real(tensor_sp) :: p1, p2
+     p1 = pre1
+     p2 = pre2
+     call array_reorder_sp(p1,array_in,dims,order,p2,array_out,tens_acc_async=tens_acc_async,tens_acc_wait=tens_acc_wait)
+  end subroutine array_reorder_sp_mixed_interface
+
   subroutine array_reorder_sp(pre1,array_in,dims,order,pre2,array_out,tens_acc_async,tens_acc_wait)
      implicit none
-     real(tensor_dp), intent(in)::    pre1,pre2
+     real(tensor_sp), intent(in)::    pre1,pre2
      integer, intent(in) :: dims(:)
      integer, intent(in) :: order(:)
      real(tensor_sp), intent(in)    :: array_in(product(dims))
      real(tensor_sp), intent(inout) :: array_out(product(dims))
-     integer(kind=tensor_acc_handle), optional :: tens_acc_async, tens_acc_wait
+     integer(tensor_acc_handle),intent(in), optional :: tens_acc_async
+     integer(tensor_acc_handle),intent(in), optional :: tens_acc_wait
+     
+     real(tensor_dp) :: p1,p2
 #ifdef VAR_OPENACC
      logical :: use_acc
      use_acc = present(tens_acc_async).or.present(tens_acc_wait)
 #else
      logical, parameter :: use_acc = .false.
 #endif
+
+     p1 = real(pre1,kind=tensor_dp)
+     p2 = real(pre2,kind=tensor_dp)
 
      if(size(order) /= size(dims)) then
         call tensor_status_quit("ERROR(tensor_reorder_sp): size of dims and order&
@@ -131,26 +154,26 @@
      case (1)
         call tensor_status_quit("ERROR(tensor_reorder_sp): 1d sorting not yet implemented",98439)
      case (2)
-        if( use_acc )then
-           call tensor_status_quit("ERROR(tensor_reorder_sp): acc 2d sorting not yet implemented",8484)
+        !if( use_acc )then
+           call tensor_status_quit("ERROR(tensor_reorder_sp): sp 2d sorting not yet implemented",8484)
           !call array_reorder_2d_acc(pre1,array_in,dims(1),dims(2),order,&
           !      &pre2,array_out,tens_acc_async,async_wait=tens_acc_wait)
-        else
-           call array_reorder_2d_sp(pre1,array_in,dims(1),dims(2),order,pre2,array_out)
-        endif
+        !else
+           !call array_reorder_2d_sp(pre1,array_in,dims(1),dims(2),order,pre2,array_out)
+        !endif
      case (3)
         if( use_acc )then
-           call array_reorder_3d_sp_acc(pre1,array_in,dims(1),dims(2),dims(3),order,&
-                 &pre2,array_out,tens_acc_async,async_wait=tens_acc_wait)
+           call array_reorder_3d_sp_acc(p1,array_in,dims(1),dims(2),dims(3),order,&
+                 &p2,array_out,tens_acc_async,async_wait=tens_acc_wait)
         else
-           call array_reorder_3d_sp(pre1,array_in,dims(1),dims(2),dims(3),order,pre2,array_out)
+           call array_reorder_3d_sp(p1,array_in,dims(1),dims(2),dims(3),order,p2,array_out)
         endif
      case (4)
         if( use_acc )then
-           call array_reorder_4d_sp_acc(pre1,array_in,dims(1),dims(2),dims(3),dims(4),order,&
-                 &pre2,array_out,tens_acc_async,async_wait=tens_acc_wait)
+           call array_reorder_4d_sp_acc(p1,array_in,dims(1),dims(2),dims(3),dims(4),order,&
+                 &p2,array_out,tens_acc_async,async_wait=tens_acc_wait)
         else
-           call array_reorder_4d_sp(pre1,array_in,dims(1),dims(2),dims(3),dims(4),order,pre2,array_out)
+           call array_reorder_4d_sp(p1,array_in,dims(1),dims(2),dims(3),dims(4),order,p2,array_out)
         endif
      end select
   end subroutine array_reorder_sp
@@ -175,7 +198,7 @@
     integer :: di3(3), di2(2)
     real(tensor_dp) :: tcpu1,twallong1,tcpu2,twall2
     integer :: vs
-    integer(kind=tensor_long_int) :: vec_size64
+    integer(tensor_long_int) :: vec_size64
 
     vec_size64 = int(d1*d2*d3*d4,kind=8)
     if(vec_size64>tensor_max_int)then
@@ -351,8 +374,8 @@
   !> \author Patrick Ettenhuber, adapted scheme from Marcin Ziolkowski
   subroutine array_reorder_4d_sp(pre1,array_in,d1,d2,d3,d4,order,pre2,array_out)
     implicit none
-    integer,intent(in) ::        d1,d2,d3,d4
-    real(tensor_sp), intent(in)::    array_in(long1*d1*d2*d3*d4)
+    integer,         intent(in) :: d1,d2,d3,d4
+    real(tensor_sp), intent(in) :: array_in(long1*d1*d2*d3*d4)
     real(tensor_dp), intent(in) :: pre1,pre2
     real(tensor_sp), intent(inout):: array_out(long1*d1*d2*d3*d4)
     integer, dimension(4), intent(in) :: order
@@ -365,11 +388,11 @@
     integer :: di3(3), di2(2)
     real(tensor_dp) :: tcpu1,twallong1,tcpu2,twall2
     integer :: vec_size
-    integer(kind=tensor_long_int) :: vec_size64
+    integer(tensor_long_int) :: vec_size64
     real(tensor_sp) :: pre1_sp,pre2_sp
 
-    pre1_sp = real(pre1,kind=4)
-    pre2_sp = real(pre2,kind=4)
+    pre1_sp = pre1
+    pre2_sp = pre2
 
     vec_size64 = int(d1*d2*d3*d4,kind=8)
     if(vec_size64>tensor_max_int)then
@@ -551,8 +574,8 @@
     real(tensor_dp), intent(in)::    array_in(long1*d1*d2*d3*d4),pre1,pre2
     real(tensor_dp), intent(inout):: array_out(long1*d1*d2*d3*d4)
     integer, dimension(4), intent(in) :: order
-    integer(kind=tensor_acc_handle), intent(in) :: async_idx
-    integer(kind=tensor_acc_handle), intent(in), optional :: async_wait
+    integer(tensor_acc_handle), intent(in) :: async_idx
+    integer(tensor_acc_handle), intent(in), optional :: async_wait
 #ifdef VAR_OPENACC
 
     integer, dimension(4) :: new_order,order1,order2,dims
@@ -562,9 +585,9 @@
     integer :: order_type,m,n
     integer :: di3(3), di2(2)
     real(tensor_dp) :: tcpu1,twallong1,tcpu2,twall2
-    integer(kind=tensor_long_int) :: vec_size64
+    integer(tensor_long_int) :: vec_size64
     logical :: wait_arg
-    integer(kind=tensor_acc_handle) :: async_idx2
+    integer(tensor_acc_handle) :: async_idx2
 
     vec_size64 = int(d1*d2*d3*d4,kind=8)
     if(vec_size64>tensor_max_int)then
@@ -737,13 +760,13 @@
 
     implicit none
 
-    integer,intent(in) ::        d1,d2,d3,d4
-    real(tensor_sp), intent(in)::    array_in(long1*d1*d2*d3*d4)
-    real(tensor_dp), intent(in) :: pre1,pre2
+    integer,         intent(in)   :: d1,d2,d3,d4
+    real(tensor_sp), intent(in)   :: array_in(long1*d1*d2*d3*d4)
+    real(tensor_dp), intent(in)   :: pre1,pre2
     real(tensor_sp), intent(inout):: array_out(long1*d1*d2*d3*d4)
     integer, dimension(4), intent(in) :: order
-    integer(kind=tensor_acc_handle), intent(in) :: async_idx
-    integer(kind=tensor_acc_handle), intent(in), optional :: async_wait
+    integer(tensor_acc_handle), intent(in) :: async_idx
+    integer(tensor_acc_handle), intent(in), optional :: async_wait
 #if defined(VAR_OPENACC) && defined(VAR_REAL_SP)
 
     integer, dimension(4) :: new_order,order1,order2,dims
@@ -753,13 +776,13 @@
     integer :: order_type,m,n
     integer :: di3(3), di2(2)
     real(tensor_dp) :: tcpu1,twallong1,tcpu2,twall2
-    integer(kind=tensor_long_int) :: vec_size64
+    integer(tensor_long_int) :: vec_size64
     logical :: wait_arg
-    integer(kind=tensor_acc_handle) :: async_idx2
+    integer(tensor_acc_handle) :: async_idx2
     real(tensor_sp) :: pre1_sp,pre2_sp
 
-    pre1_sp = real(pre1,kind=4)
-    pre2_sp = real(pre2,kind=4)
+    pre1_sp = pre1
+    pre2_sp = pre2
 
     vec_size64 = int(d1*d2*d3*d4,kind=8)
     if(vec_size64>tensor_max_int)then
@@ -942,7 +965,7 @@
     integer :: order_type
     integer :: vec_size
     integer :: di2(2)
-    integer(kind=tensor_long_int) :: vec_size64
+    integer(tensor_long_int) :: vec_size64
     real(tensor_dp) :: tcpu1,twallong1,tcpu2,twall2
 
 
@@ -1013,9 +1036,9 @@
   !> \author Janus Juul Eriksen, adapted scheme from Marcin Ziolkowski (Patrick Ettenhuber)
   subroutine array_reorder_3d_sp(pre1,array_in,d1,d2,d3,order,pre2,array_out)
     implicit none
-    integer,intent(in) ::        d1,d2,d3
-    real(tensor_sp), intent(in)::    array_in(long1*d1*d2*d3)
-    real(tensor_dp), intent(in) :: pre1,pre2
+    integer,         intent(in)   :: d1,d2,d3
+    real(tensor_sp), intent(in)   :: array_in(long1*d1*d2*d3)
+    real(tensor_dp), intent(in)   :: pre1,pre2
     real(tensor_sp), intent(inout):: array_out(long1*d1*d2*d3)
     integer, dimension(3), intent(in) :: order
 
@@ -1026,12 +1049,12 @@
     integer :: order_type
     integer :: vec_size
     integer :: di2(2)
-    integer(kind=tensor_long_int) :: vec_size64
+    integer(tensor_long_int) :: vec_size64
     real(tensor_dp) :: tcpu1,twallong1,tcpu2,twall2
     real(tensor_sp) :: pre1_sp,pre2_sp
 
-    pre1_sp = real(pre1,kind=4)
-    pre2_sp = real(pre2,kind=4)
+    pre1_sp = pre1
+    pre2_sp = pre2
 
 
     vec_size64 = int(d1*d2*d3,kind=8)
@@ -1108,8 +1131,8 @@
     real(tensor_dp), intent(in)::    array_in((long1*d1)*d2*d3),pre1,pre2
     real(tensor_dp), intent(inout):: array_out((long1*d1)*d2*d3)
     integer, dimension(3), intent(in) :: order
-    integer(kind=tensor_acc_handle), intent(in) :: async_idx
-    integer(kind=tensor_acc_handle), intent(in), optional :: async_wait
+    integer(tensor_acc_handle), intent(in) :: async_idx
+    integer(tensor_acc_handle), intent(in), optional :: async_wait
 
 #ifdef VAR_OPENACC
     integer, dimension(3) :: new_order,order1,order2,dims
@@ -1117,10 +1140,10 @@
     integer :: aa,bb,cc
     integer :: order_type
     integer :: di2(2)
-    integer(kind=tensor_long_int) :: vec_size64
+    integer(tensor_long_int) :: vec_size64
     real(tensor_dp) :: tcpu1,twallong1,tcpu2,twall2
     logical :: wait_arg
-    integer(kind=tensor_acc_handle) :: async_idx2
+    integer(tensor_acc_handle) :: async_idx2
 
     wait_arg = .false.
     if (present(async_wait)) wait_arg = .true.
@@ -1194,12 +1217,12 @@
     implicit none
 
     integer,intent(in) ::        d1,d2,d3
-    real(tensor_sp), intent(in)::    array_in((long1*d1)*d2*d3)
+    real(tensor_sp), intent(in) :: array_in((long1*d1)*d2*d3)
     real(tensor_dp), intent(in) :: pre1,pre2
     real(tensor_sp), intent(inout):: array_out((long1*d1)*d2*d3)
     integer, dimension(3), intent(in) :: order
-    integer(kind=tensor_acc_handle), intent(in) :: async_idx
-    integer(kind=tensor_acc_handle), intent(in), optional :: async_wait
+    integer(tensor_acc_handle), intent(in) :: async_idx
+    integer(tensor_acc_handle), intent(in), optional :: async_wait
 #if defined(VAR_OPENACC) && defined(VAR_REAL_SP)
 
     integer, dimension(3) :: new_order,order1,order2,dims
@@ -1207,14 +1230,14 @@
     integer :: aa,bb,cc
     integer :: order_type
     integer :: di2(2)
-    integer(kind=tensor_long_int) :: vec_size64
+    integer(tensor_long_int) :: vec_size64
     real(tensor_dp) :: tcpu1,twallong1,tcpu2,twall2
     logical :: wait_arg
-    integer(kind=tensor_acc_handle) :: async_idx2
+    integer(tensor_acc_handle) :: async_idx2
     real(tensor_sp) :: pre1_sp,pre2_sp
 
-    pre1_sp = real(pre1,kind=4)
-    pre2_sp = real(pre2,kind=4)
+    pre1_sp = pre1
+    pre2_sp = pre2
 
     wait_arg = .false.
     if (present(async_wait)) wait_arg = .true.
