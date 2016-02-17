@@ -416,7 +416,7 @@ module tensor_interface_module
   !Date:   September, 2015
   !Intent: Calculate the hadamard product between two tensors
   interface tensor_hmul
-     module procedure tensor_hmul_normal
+     module procedure tensor_hmul_normal,tensor_hmul_abc
 #ifdef VAR_TENSOR_CLASS
      module procedure tensor_hmul_class
 #endif
@@ -1420,7 +1420,35 @@ contains
 #endif
   end subroutine tensor_add_arr2fullfort
 
-  !> \brief Hadamard product Aij = pre1*Aij*Bij
+  !> \brief Hadamard product C = pre1*A*B + pre2*C
+  !> \author Patrick Ettenhuber
+  !> \date January, 2016
+  subroutine tensor_hmul_abc(pre1,A,B,pre2,C,order)
+     type(tensor),intent(inout) :: C
+     type(tensor),intent(inout) :: A,B
+     real(tensor_dp),intent(in) :: pre1,pre2
+     integer,        intent(in), optional :: order(:)
+
+     type(tensor) :: tmp
+     ! TODO: make a non-noddy implementation of this!
+
+     call tensor_init(tmp, A%dims, int(A%mode), &
+        & pdm         = A%access_type, &
+        & tensor_type = A%itype, &
+        & tdims       = int(A%tdim), &
+        & fo          = int(A%offset))
+
+     call tensor_cp_data(A,tmp)
+
+     call tensor_hmul_normal(tmp,B)
+
+     call tensor_add(C,pre1,tmp,a=pre2)
+
+     call tensor_free(tmp)
+
+  end subroutine tensor_hmul_abc
+
+  !> \brief Hadamard product A = pre1*A*B
   !> \author Patrick Ettenhuber
   !> \date 2015
   subroutine tensor_hmul_normal(A,B,pre1,order)
