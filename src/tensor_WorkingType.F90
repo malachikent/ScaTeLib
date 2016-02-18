@@ -42,8 +42,8 @@ type, extends(BasicWorkingTypeTensor) :: tensor_new
 !!   procedure :: get_tdim_idx            => tensor_get_tdim_idx
 !!   procedure :: get_ntpm_idx            => tensor_new_get_ntpm_idx
 !   procedure :: get_nlti                => tensor_new_get_nlti
-!   procedure :: get_elm                 => tensor_new_get_element
-!   procedure :: set_elm                 => tensor_new_set_element
+!   procedure :: get_elm                 => tensor_new_get_elm
+!   procedure :: set_elm                 => tensor_new_set_elm
 !   !procedure :: set_data                => tensor_set_data
 !   procedure :: init_dense              => tensor_init_dense_type
 !   procedure :: init_tiled              => tensor_init_tiled_type
@@ -93,6 +93,7 @@ type, extends(BasicWorkingTypeTensor) :: tensor_new
 end type tensor_new
 
 
+public :: tensor_free_tf
 public :: tensor_new
 public :: tensor_init_dense_type
 public :: tensor_init_dense
@@ -108,8 +109,8 @@ public :: tensor_new_get_tdim_idx
 public :: tensor_new_get_ntpm_idx
 public :: tensor_new_get_nlti
 public :: tensor_new_get_nti
-public :: tensor_new_get_element
-public :: tensor_new_set_element
+public :: tensor_new_get_elm
+public :: tensor_new_set_elm
 public :: tensor_new_get_win
 public :: tensor_new_set_win_locked
 public :: tensor_new_get_win_locked
@@ -495,7 +496,7 @@ contains
   !       - idx:  the modal index of the element to get
   !Output:
   !       - elm:  the element
-  function tensor_new_get_element(self,idx) result(elm)
+  function tensor_new_get_elm(self,idx) result(elm)
      implicit none
      !> the tensor to free
      class(tensor_new) :: self
@@ -506,7 +507,7 @@ contains
 #else
      elm = 0
 #endif
-  end function tensor_new_get_element
+  end function tensor_new_get_elm
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   August 2015
@@ -516,7 +517,7 @@ contains
   !       - elm:  the element to set
   !Output:
   !       - self: the tensor
-  subroutine tensor_new_set_element(self,idx,elm)
+  subroutine tensor_new_set_elm(self,idx,elm)
      implicit none
      !> the tensor to free
      class(tensor_new) :: self
@@ -525,7 +526,7 @@ contains
 #ifdef VAR_TENSOR_CLASS
      call tensor_new_set_element_basic(self%p,idx,elm)
 #endif
-  end subroutine tensor_new_set_element
+  end subroutine tensor_new_set_elm
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   September 2015
@@ -1137,11 +1138,11 @@ contains
      select type(self)
      class is (SweetTensor)
         if(size(idx)/=self%mode)then
-           call tensor_status_quit("ERROR(tensor_new_get_element): wrong number of elements in idx",7464)
+           call tensor_status_quit("ERROR(tensor_new_get_element_basic): wrong number of elements in idx",7464)
         endif
         elm = self%get_elm(idx)
      class default
-        call tensor_status_quit("ERROR(tensor_new_get_element): wrong tensor class",4884)
+        call tensor_status_quit("ERROR(tensor_new_get_element_basic): wrong tensor class",4884)
      end select
   end function tensor_new_get_element_basic
 
@@ -1163,11 +1164,11 @@ contains
      select type(self)
      class is (SweetTensor)
         if(size(idx)/=self%mode)then
-           call tensor_status_quit("ERROR(tensor_new_set_element): wrong number of elements in idx",7464)
+           call tensor_status_quit("ERROR(tensor_new_set_element_basic): wrong number of elements in idx",7464)
         endif
         call self%set_elm(idx,elm)
      class default
-        call tensor_status_quit("ERROR(tensor_new_set_element): wrong tensor class",4884)
+        call tensor_status_quit("ERROR(tensor_new_set_element_basic): wrong tensor class",4884)
      end select
   end subroutine tensor_new_set_element_basic
 
