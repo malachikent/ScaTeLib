@@ -22,7 +22,7 @@ module tensor_tester_module
   use tensor_workingtype_module
 
   !use tensor_basic_module, only: memory_allocate_tensor_dense
-  use tensor_pdm_basic_module, only: get_residence_of_tile
+  !use tensor_pdm_basic_module, only: get_residence_of_tile
   use reorder_tester_module
 #ifdef VAR_MPI
   use tensor_mpi_interface_module, only: tensor_mpi_bcast, tensor_mpi_barrier, &

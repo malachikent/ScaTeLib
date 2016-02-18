@@ -1641,13 +1641,13 @@ contains
            ym = y%mode
 
            if( simple_order )then
-              !omp parallel do default(none) private(i) shared(xp,yp,nelms,pre1)
+              !omp parallel do default(none) private(i) shared(xp,yp,nelms,pre1,nelms)
               do i = 1, nelms
                  xp(i) = pre1*xp(i)*yp(i)
               end do
               !omp end parallel do
            else
-              !$omp parallel do default(none) private(i,mx,my) shared(xp,yp,xd,yd,xm,ym,o,pre1)
+              !$omp parallel do default(none) private(i,mx,my) shared(xp,yp,xd,yd,xm,ym,o,pre1,nelms)
               do i = 1, nelms
                  call get_midx(i,mx,xd,xm)
                  do m=1,xm
