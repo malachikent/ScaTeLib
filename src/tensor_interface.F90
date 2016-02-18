@@ -1529,7 +1529,7 @@ contains
               endif
            else
               if( abs(pre - 1.0E0_tensor_dp) > 1.0E-13_tensor_dp)then
-                 !$omp parallel do default(none) private(i,mx,my) shared(xp,yp,xd,yd,xm,ym,o,pre)
+                 !$omp parallel do default(none) private(i,mx,my) shared(xp,yp,xd,yd,xm,ym,o,pre,nelms)
                  do i = 1, nelms
                     call get_midx(i,mx,xd,xm)
                     do m=1,xm
@@ -1540,7 +1540,7 @@ contains
                  end do
                  !$omp end parallel do
               else
-                 !$omp parallel do default(none) private(i,mx,my) shared(xp,yp,xd,yd,xm,ym,o)
+                 !$omp parallel do default(none) private(i,mx,my) shared(xp,yp,xd,yd,xm,ym,o,nelms)
                  do i = 1, nelms
                     call get_midx(i,mx,xd,xm)
                     do m=1,xm
