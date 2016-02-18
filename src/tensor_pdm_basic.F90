@@ -18,6 +18,7 @@ module tensor_pdm_basic_module
   use tensor_error_handler
   use tensor_tile_type_module
   use reorder_frontend_module
+!  use tensor_WorkingType_module
 
 !  interface get_tile_dim
 !    module procedure get_tileinfo_nels_fromarr88,&
@@ -449,7 +450,7 @@ module tensor_pdm_basic_module
   ! - widx is !the index of the corresponding MPI window
 !  subroutine get_residence_of_tile44444(arr,globaltilenumber,rank,pos,idx,widx)
 !     implicit none
-!     type(tensor), intent(in) :: arr
+!     type(tensor_new), intent(in) :: arr
 !     integer(kind=tensor_standard_int), intent(in)  :: globaltilenumber
 !     integer(kind=tensor_standard_int), intent(out) :: rank
 !     integer(kind=tensor_standard_int), intent(out) :: pos
@@ -459,7 +460,7 @@ module tensor_pdm_basic_module
 !  end subroutine get_residence_of_tile44444
 !  subroutine get_residence_of_tile44448(arr,globaltilenumber,rank,pos,idx,widx)
 !     implicit none
-!     type(tensor), intent(in) :: arr
+!     type(tensor_new), intent(in) :: arr
 !     integer(kind=tensor_standard_int), intent(in)  :: globaltilenumber
 !     integer(kind=tensor_standard_int), intent(out) :: rank
 !     integer(kind=tensor_standard_int), intent(out) :: pos
@@ -469,7 +470,7 @@ module tensor_pdm_basic_module
 !  end subroutine get_residence_of_tile44448
 !  subroutine get_residence_of_tile44484(arr,globaltilenumber,rank,pos,idx,widx)
 !     implicit none
-!     type(tensor), intent(in) :: arr
+!     type(tensor_new), intent(in) :: arr
 !     integer(kind=tensor_standard_int), intent(in)  :: globaltilenumber
 !     integer(kind=tensor_standard_int), intent(out) :: rank
 !     integer(kind=tensor_standard_int), intent(out) :: pos
@@ -479,7 +480,7 @@ module tensor_pdm_basic_module
 !  end subroutine get_residence_of_tile44484
 !  subroutine get_residence_of_tile44488(arr,globaltilenumber,rank,pos,idx,widx)
 !     implicit none
-!     type(tensor), intent(in) :: arr
+!     type(tensor_new), intent(in) :: arr
 !     integer(kind=tensor_standard_int), intent(in)  :: globaltilenumber
 !     integer(kind=tensor_standard_int), intent(out) :: rank
 !     integer(kind=tensor_standard_int), intent(out) :: pos
@@ -489,7 +490,7 @@ module tensor_pdm_basic_module
 !  end subroutine get_residence_of_tile44488
 !  subroutine get_residence_of_tile44844(arr,globaltilenumber,rank,pos,idx,widx)
 !     implicit none
-!     type(tensor), intent(in) :: arr
+!     type(tensor_new), intent(in) :: arr
 !     integer(kind=tensor_standard_int), intent(in)  :: globaltilenumber
 !     integer(kind=tensor_standard_int), intent(out) :: rank
 !     integer(kind=tensor_long_int), intent(out) :: pos
@@ -499,7 +500,7 @@ module tensor_pdm_basic_module
 !  end subroutine get_residence_of_tile44844
 !  subroutine get_residence_of_tile44848(arr,globaltilenumber,rank,pos,idx,widx)
 !     implicit none
-!     type(tensor), intent(in) :: arr
+!     type(tensor_new), intent(in) :: arr
 !     integer(kind=tensor_standard_int), intent(in)  :: globaltilenumber
 !     integer(kind=tensor_standard_int), intent(out) :: rank
 !     integer(kind=tensor_long_int), intent(out) :: pos
@@ -509,7 +510,7 @@ module tensor_pdm_basic_module
 !  end subroutine get_residence_of_tile44848
 !  subroutine get_residence_of_tile44884(arr,globaltilenumber,rank,pos,idx,widx)
 !     implicit none
-!     type(tensor), intent(in) :: arr
+!     type(tensor_new), intent(in) :: arr
 !     integer(kind=tensor_standard_int), intent(in)  :: globaltilenumber
 !     integer(kind=tensor_standard_int), intent(out) :: rank
 !     integer(kind=tensor_long_int), intent(out) :: pos
@@ -519,7 +520,7 @@ module tensor_pdm_basic_module
 !  end subroutine get_residence_of_tile44884
 !  subroutine get_residence_of_tile44888(arr,globaltilenumber,rank,pos,idx,widx)
 !     implicit none
-!     type(tensor), intent(in) :: arr
+!     type(tensor_new), intent(in) :: arr
 !     integer(kind=tensor_standard_int), intent(in)  :: globaltilenumber
 !     integer(kind=tensor_standard_int), intent(out) :: rank
 !     integer(kind=tensor_long_int), intent(out) :: pos
@@ -529,7 +530,7 @@ module tensor_pdm_basic_module
 !  end subroutine get_residence_of_tile44888
 !  subroutine get_residence_of_tile48444(arr,globaltilenumber,rank,pos,idx,widx)
 !     implicit none
-!     type(tensor), intent(in) :: arr
+!     type(tensor_new), intent(in) :: arr
 !     integer(kind=tensor_standard_int), intent(in)  :: globaltilenumber
 !     integer(kind=tensor_long_int), intent(out) :: rank
 !     integer(kind=tensor_standard_int), intent(out) :: pos
@@ -539,7 +540,7 @@ module tensor_pdm_basic_module
 !  end subroutine get_residence_of_tile48444
 !  subroutine get_residence_of_tile48448(arr,globaltilenumber,rank,pos,idx,widx)
 !     implicit none
-!     type(tensor), intent(in) :: arr
+!     type(tensor_new), intent(in) :: arr
 !     integer(kind=tensor_standard_int), intent(in)  :: globaltilenumber
 !     integer(kind=tensor_long_int), intent(out) :: rank
 !     integer(kind=tensor_standard_int), intent(out) :: pos
@@ -549,7 +550,7 @@ module tensor_pdm_basic_module
 !  end subroutine get_residence_of_tile48448
 !  subroutine get_residence_of_tile48484(arr,globaltilenumber,rank,pos,idx,widx)
 !     implicit none
-!     type(tensor), intent(in) :: arr
+!     type(tensor_new), intent(in) :: arr
 !     integer(kind=tensor_standard_int), intent(in)  :: globaltilenumber
 !     integer(kind=tensor_long_int), intent(out) :: rank
 !     integer(kind=tensor_standard_int), intent(out) :: pos
@@ -559,7 +560,7 @@ module tensor_pdm_basic_module
 !  end subroutine get_residence_of_tile48484
 !  subroutine get_residence_of_tile48488(arr,globaltilenumber,rank,pos,idx,widx)
 !     implicit none
-!     type(tensor), intent(in) :: arr
+!     type(tensor_new), intent(in) :: arr
 !     integer(kind=tensor_standard_int), intent(in)  :: globaltilenumber
 !     integer(kind=tensor_long_int), intent(out) :: rank
 !     integer(kind=tensor_standard_int), intent(out) :: pos
@@ -569,7 +570,7 @@ module tensor_pdm_basic_module
 !  end subroutine get_residence_of_tile48488
 !  subroutine get_residence_of_tile48844(arr,globaltilenumber,rank,pos,idx,widx)
 !     implicit none
-!     type(tensor), intent(in) :: arr
+!     type(tensor_new), intent(in) :: arr
 !     integer(kind=tensor_standard_int), intent(in)  :: globaltilenumber
 !     integer(kind=tensor_long_int), intent(out) :: rank
 !     integer(kind=tensor_long_int), intent(out) :: pos
@@ -579,7 +580,7 @@ module tensor_pdm_basic_module
 !  end subroutine get_residence_of_tile48844
 !  subroutine get_residence_of_tile48848(arr,globaltilenumber,rank,pos,idx,widx)
 !     implicit none
-!     type(tensor), intent(in) :: arr
+!     type(tensor_new), intent(in) :: arr
 !     integer(kind=tensor_standard_int), intent(in)  :: globaltilenumber
 !     integer(kind=tensor_long_int), intent(out) :: rank
 !     integer(kind=tensor_long_int), intent(out) :: pos
@@ -589,7 +590,7 @@ module tensor_pdm_basic_module
 !  end subroutine get_residence_of_tile48848
 !  subroutine get_residence_of_tile48884(arr,globaltilenumber,rank,pos,idx,widx)
 !     implicit none
-!     type(tensor), intent(in) :: arr
+!     type(tensor_new), intent(in) :: arr
 !     integer(kind=tensor_standard_int), intent(in)  :: globaltilenumber
 !     integer(kind=tensor_long_int), intent(out) :: rank
 !     integer(kind=tensor_long_int), intent(out) :: pos
@@ -599,7 +600,7 @@ module tensor_pdm_basic_module
 !  end subroutine get_residence_of_tile48884
 !  subroutine get_residence_of_tile48888(arr,globaltilenumber,rank,pos,idx,widx)
 !     implicit none
-!     type(tensor), intent(in) :: arr
+!     type(tensor_new), intent(in) :: arr
 !     integer(kind=tensor_standard_int), intent(in)  :: globaltilenumber
 !     integer(kind=tensor_long_int), intent(out) :: rank
 !     integer(kind=tensor_long_int), intent(out) :: pos
@@ -609,7 +610,7 @@ module tensor_pdm_basic_module
 !  end subroutine get_residence_of_tile48888
 !  subroutine get_residence_of_tile84444(arr,globaltilenumber,rank,pos,idx,widx)
 !     implicit none
-!     type(tensor), intent(in) :: arr
+!     type(tensor_new), intent(in) :: arr
 !     integer(kind=tensor_long_int), intent(in)  :: globaltilenumber
 !     integer(kind=tensor_standard_int), intent(out) :: rank
 !     integer(kind=tensor_standard_int), intent(out) :: pos
@@ -619,7 +620,7 @@ module tensor_pdm_basic_module
 !  end subroutine get_residence_of_tile84444
 !  subroutine get_residence_of_tile84448(arr,globaltilenumber,rank,pos,idx,widx)
 !     implicit none
-!     type(tensor), intent(in) :: arr
+!     type(tensor_new), intent(in) :: arr
 !     integer(kind=tensor_long_int), intent(in)  :: globaltilenumber
 !     integer(kind=tensor_standard_int), intent(out) :: rank
 !     integer(kind=tensor_standard_int), intent(out) :: pos
@@ -629,7 +630,7 @@ module tensor_pdm_basic_module
 !  end subroutine get_residence_of_tile84448
 !  subroutine get_residence_of_tile84484(arr,globaltilenumber,rank,pos,idx,widx)
 !     implicit none
-!     type(tensor), intent(in) :: arr
+!     type(tensor_new), intent(in) :: arr
 !     integer(kind=tensor_long_int), intent(in)  :: globaltilenumber
 !     integer(kind=tensor_standard_int), intent(out) :: rank
 !     integer(kind=tensor_standard_int), intent(out) :: pos
@@ -639,7 +640,7 @@ module tensor_pdm_basic_module
 !  end subroutine get_residence_of_tile84484
 !  subroutine get_residence_of_tile84488(arr,globaltilenumber,rank,pos,idx,widx)
 !     implicit none
-!     type(tensor), intent(in) :: arr
+!     type(tensor_new), intent(in) :: arr
 !     integer(kind=tensor_long_int), intent(in)  :: globaltilenumber
 !     integer(kind=tensor_standard_int), intent(out) :: rank
 !     integer(kind=tensor_standard_int), intent(out) :: pos
@@ -649,7 +650,7 @@ module tensor_pdm_basic_module
 !  end subroutine get_residence_of_tile84488
 !  subroutine get_residence_of_tile84844(arr,globaltilenumber,rank,pos,idx,widx)
 !     implicit none
-!     type(tensor), intent(in) :: arr
+!     type(tensor_new), intent(in) :: arr
 !     integer(kind=tensor_long_int), intent(in)  :: globaltilenumber
 !     integer(kind=tensor_standard_int), intent(out) :: rank
 !     integer(kind=tensor_long_int), intent(out) :: pos
@@ -659,7 +660,7 @@ module tensor_pdm_basic_module
 !  end subroutine get_residence_of_tile84844
 !  subroutine get_residence_of_tile84848(arr,globaltilenumber,rank,pos,idx,widx)
 !     implicit none
-!     type(tensor), intent(in) :: arr
+!     type(tensor_new), intent(in) :: arr
 !     integer(kind=tensor_long_int), intent(in)  :: globaltilenumber
 !     integer(kind=tensor_standard_int), intent(out) :: rank
 !     integer(kind=tensor_long_int), intent(out) :: pos
@@ -669,7 +670,7 @@ module tensor_pdm_basic_module
 !  end subroutine get_residence_of_tile84848
 !  subroutine get_residence_of_tile84884(arr,globaltilenumber,rank,pos,idx,widx)
 !     implicit none
-!     type(tensor), intent(in) :: arr
+!     type(tensor_new), intent(in) :: arr
 !     integer(kind=tensor_long_int), intent(in)  :: globaltilenumber
 !     integer(kind=tensor_standard_int), intent(out) :: rank
 !     integer(kind=tensor_long_int), intent(out) :: pos
@@ -679,7 +680,7 @@ module tensor_pdm_basic_module
 !  end subroutine get_residence_of_tile84884
 !  subroutine get_residence_of_tile84888(arr,globaltilenumber,rank,pos,idx,widx)
 !     implicit none
-!     type(tensor), intent(in) :: arr
+!     type(tensor_new), intent(in) :: arr
 !     integer(kind=tensor_long_int), intent(in)  :: globaltilenumber
 !     integer(kind=tensor_standard_int), intent(out) :: rank
 !     integer(kind=tensor_long_int), intent(out) :: pos
@@ -689,7 +690,7 @@ module tensor_pdm_basic_module
 !  end subroutine get_residence_of_tile84888
 !  subroutine get_residence_of_tile88444(arr,globaltilenumber,rank,pos,idx,widx)
 !     implicit none
-!     type(tensor), intent(in) :: arr
+!     type(tensor_new), intent(in) :: arr
 !     integer(kind=tensor_long_int), intent(in)  :: globaltilenumber
 !     integer(kind=tensor_long_int), intent(out) :: rank
 !     integer(kind=tensor_standard_int), intent(out) :: pos
@@ -699,7 +700,7 @@ module tensor_pdm_basic_module
 !  end subroutine get_residence_of_tile88444
 !  subroutine get_residence_of_tile88448(arr,globaltilenumber,rank,pos,idx,widx)
 !     implicit none
-!     type(tensor), intent(in) :: arr
+!     type(tensor_new), intent(in) :: arr
 !     integer(kind=tensor_long_int), intent(in)  :: globaltilenumber
 !     integer(kind=tensor_long_int), intent(out) :: rank
 !     integer(kind=tensor_standard_int), intent(out) :: pos
@@ -709,7 +710,7 @@ module tensor_pdm_basic_module
 !  end subroutine get_residence_of_tile88448
 !  subroutine get_residence_of_tile88484(arr,globaltilenumber,rank,pos,idx,widx)
 !     implicit none
-!     type(tensor), intent(in) :: arr
+!     type(tensor_new), intent(in) :: arr
 !     integer(kind=tensor_long_int), intent(in)  :: globaltilenumber
 !     integer(kind=tensor_long_int), intent(out) :: rank
 !     integer(kind=tensor_standard_int), intent(out) :: pos
@@ -719,7 +720,7 @@ module tensor_pdm_basic_module
 !  end subroutine get_residence_of_tile88484
 !  subroutine get_residence_of_tile88488(arr,globaltilenumber,rank,pos,idx,widx)
 !     implicit none
-!     type(tensor), intent(in) :: arr
+!     type(tensor_new), intent(in) :: arr
 !     integer(kind=tensor_long_int), intent(in)  :: globaltilenumber
 !     integer(kind=tensor_long_int), intent(out) :: rank
 !     integer(kind=tensor_standard_int), intent(out) :: pos
@@ -729,7 +730,7 @@ module tensor_pdm_basic_module
 !  end subroutine get_residence_of_tile88488
 !  subroutine get_residence_of_tile88844(arr,globaltilenumber,rank,pos,idx,widx)
 !     implicit none
-!     type(tensor), intent(in) :: arr
+!     type(tensor_new), intent(in) :: arr
 !     integer(kind=tensor_long_int), intent(in)  :: globaltilenumber
 !     integer(kind=tensor_long_int), intent(out) :: rank
 !     integer(kind=tensor_long_int), intent(out) :: pos
@@ -739,7 +740,7 @@ module tensor_pdm_basic_module
 !  end subroutine get_residence_of_tile88844
 !  subroutine get_residence_of_tile88848(arr,globaltilenumber,rank,pos,idx,widx)
 !     implicit none
-!     type(tensor), intent(in) :: arr
+!     type(tensor_new), intent(in) :: arr
 !     integer(kind=tensor_long_int), intent(in)  :: globaltilenumber
 !     integer(kind=tensor_long_int), intent(out) :: rank
 !     integer(kind=tensor_long_int), intent(out) :: pos
@@ -749,7 +750,7 @@ module tensor_pdm_basic_module
 !  end subroutine get_residence_of_tile88848
 !  subroutine get_residence_of_tile88884(arr,globaltilenumber,rank,pos,idx,widx)
 !     implicit none
-!     type(tensor), intent(in) :: arr
+!     type(tensor_new), intent(in) :: arr
 !     integer(kind=tensor_long_int), intent(in)  :: globaltilenumber
 !     integer(kind=tensor_long_int), intent(out) :: rank
 !     integer(kind=tensor_long_int), intent(out) :: pos
@@ -759,7 +760,7 @@ module tensor_pdm_basic_module
 !  end subroutine get_residence_of_tile88884
 !  subroutine get_residence_of_tile88888(arr,globaltilenumber,rank,pos,idx,widx)
 !     implicit none
-!     type(tensor), intent(in) :: arr
+!     type(tensor_new), intent(in) :: arr
 !     integer(kind=tensor_long_int), intent(in)  :: globaltilenumber
 !     integer(kind=tensor_long_int), intent(out) :: rank
 !     integer(kind=tensor_long_int), intent(out) :: pos

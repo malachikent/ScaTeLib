@@ -20,15 +20,13 @@ use tensor_mpi_interface_module
 use reorder_frontend_module
 use tensor_pdm_operations_simple_module
 
-#ifdef VAR_TENSOR_CLASS
 use tensor_blas1_like_module
 use tensor_DenseTensor_type_module
 use tensor_TiledTensor_type_module
-#endif
 
-use tensor_get_tile_module
-use tensor_put_tile_module
-use tensor_acc_tile_module
+!use tensor_get_tile_module
+!use tensor_put_tile_module
+!use tensor_acc_tile_module
 
 type, extends(BasicWorkingTypeTensor) :: tensor_new
    character :: void
@@ -132,7 +130,7 @@ public :: tensor_new_acctile_combidx_c
 public :: tensor_new_puttile_combidx_c
 public :: tensor_new_gettile_combidx_c
 public :: tensor_new_sync_replicated
-public :: tensor_get_mpi_offset
+public :: tensor_new_get_offset
 public :: tensor_ainit_tiled_replicated_type
 public :: tensor_minit_tiled_replicated_type
 public :: tensor_ainit_tiled_distributed_type
@@ -2459,4 +2457,68 @@ contains
      character(tensor_name_length)      :: label
      label=self%label
   end function BasicTensor_get_label
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   February, 2016
+  !Intent: Get the mpi offset
+  !Input:
+  !       - T:      the tensor
+  !Output:
+  !       - offset: the mpi offset
+  pure function tensor_new_get_offset(T) result(offset)
+     implicit none
+     class(tensor_new), intent(in) :: T
+     integer                       :: offset
+     offset = BasicTensor_get_mpi_offset(T%p)
+  end function tensor_new_get_offset
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   February, 2016
+  !Intent: Get the mpi offset
+  !Input:
+  !       - T:      the tensor
+  !Output:
+  !       - offset: the mpi offset
+  pure function BasicTensor_get_mpi_offset(T) result(offset)
+     implicit none
+     class(BasicTensor), intent(in) :: T
+     integer                        :: offset
+     select type(T)
+     type is (TiledDistributedTensor)
+        offset = T%mpi%offset
+     class default
+        offset = 0
+     end select
+  end function BasicTensor_get_mpi_offset
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   February, 2016
+  !Intent: Get the mpi offset
+  !Input:
+  !       - T:    the tensor
+  !Output:
+  !       - nnod: the number of nodes the tensor is distributed on
+  pure function tensor_new_get_nnod(T) result(nnod)
+     implicit none
+     class(tensor_new), intent(in) :: T
+     integer                       :: nnod
+     nnod = BasicTensor_get_mpi_nnod(T%p)
+  end function tensor_new_get_nnod
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   February, 2016
+  !Intent: Get the mpi offset
+  !Input:
+  !       - T:    the BasicTensor
+  !Output:
+  !       - nnod: the number of nodes the tensor is distributed on
+  pure function BasicTensor_get_mpi_nnod(T) result(nnod)
+     implicit none
+     class(BasicTensor), intent(in) :: T
+     integer                        :: nnod
+     select type(T)
+     type is (TiledDistributedTensor)
+        nnod = T%mpi%nnod
+     class default
+        nnod = 1
+     end select
+  end function BasicTensor_get_mpi_nnod
 end module tensor_WorkingType_module

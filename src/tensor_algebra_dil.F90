@@ -4440,7 +4440,7 @@
           if(associated(larg%tens_distr_p)) then
            do i=1,nl; if(cspec%lbase(i).lt.0) then; j=1; exit; endif; enddo
            if(j.ne.0) then; call cleanup(20_INTD); return; endif
-           do i=1,nl; if(cspec%lbase(i)+cspec%ldims(i)-1.gt.tensor_new_get_dims_idx(larg%tens_distr_p,i)) then; &
+           do i=1,nl; if(cspec%lbase(i)+cspec%ldims(i)-1.gt.tensor_new_get_dims_idx(larg%tens_distr_p,i)) then;&
                  &j=2; exit; endif; enddo
            if(j.ne.0) then; call cleanup(21_INTD); return; endif
           else
