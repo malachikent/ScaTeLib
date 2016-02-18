@@ -15,64 +15,64 @@ module tensor_type_def_module
   ! -> always compare with the sizeof function, note that this may change at runtime
   integer :: tensor_bytes_per_tensor = 120
 
-  type :: tensor
-     !mode=number of modes of the array or order of the corresponding tensor,
-     !nelms=number of elements in the array
-     !atype= format or distribution in which the array is stored --> dense, distributed --> see parameters in tensor_operations.f90
-     integer(kind=tensor_standard_int)  :: mode
-     integer(kind=tensor_long_int)      :: nelms
-     integer(kind=tensor_standard_int)  :: itype                                              !integer type specification
-     character(tensor_char_4)           :: atype                                              !more precise character type specification
-     character(tensor_name_length), pointer  :: label                                         ! label
-
-     !> Dimensions
-     integer(kind=tensor_int), pointer :: dims(:)                   => null ()
-
-     !> Data, only allocate the first for the elements and use the others just
-     !to reference the data in the first pointer
-     integer(kind=tensor_mpi_kind) :: w1                         ! windows for local chunk of memory
-     type(c_ptr)                   :: e1c        =  c_null_ptr   ! cpointer for local chunk, maily as fail-check
-     real(tensor_dp), pointer      :: elm1(:)    => null()       ! local chunk of memory
-
-#ifdef VAR_PTR_RESHAPE
-     real(tensor_dp), contiguous, pointer :: elm2(:,:)             => null() ! all point to elm 1
-     real(tensor_dp), contiguous, pointer :: elm3(:,:,:)           => null()
-     real(tensor_dp), contiguous, pointer :: elm4(:,:,:,:)         => null()
-     real(tensor_dp), contiguous, pointer :: elm5(:,:,:,:,:)       => null()
-     real(tensor_dp), contiguous, pointer :: elm6(:,:,:,:,:,:)     => null()
-     real(tensor_dp), contiguous, pointer :: elm7(:,:,:,:,:,:,:)   => null()
-#else
-     real(tensor_dp), pointer :: elm2(:,:)             => null()
-     real(tensor_dp), pointer :: elm3(:,:,:)           => null()
-     real(tensor_dp), pointer :: elm4(:,:,:,:)         => null()
-     real(tensor_dp), pointer :: elm5(:,:,:,:,:)       => null()
-     real(tensor_dp), pointer :: elm6(:,:,:,:,:,:)     => null()
-     real(tensor_dp), pointer :: elm7(:,:,:,:,:,:,:)   => null()
-#endif
-
-     !in order to have only one array type the tile information is always there
-     integer(kind=tensor_mpi_kind) :: dummyw
-     type(c_ptr)                   :: dummyc   =  c_null_ptr
-     real(tensor_dp),pointer     :: dummy(:) => null()       !for the creation of mpi windows a dummy is required
-     type(tile),pointer    :: ti(:)   => null()       !tiles, if matrix should be distributed
-     integer(kind=tensor_mpi_kind),pointer  :: wi(:)     => null()       !windows for tiles, if matrix should be distributed, there are ntiles windows to be inited
-     integer(kind=tensor_int)               :: nwins                = 0             !number of windows allocated
-     integer(kind=tensor_standard_int),pointer       :: ntpm(:)              => null()       !dimensions in the modes, number of tiles per mode, 
-     integer(kind=tensor_standard_int),pointer       :: tdim(:)              => null()       !dimension of the tiles per mode(per def symmetric, but needed)
-     integer(kind=tensor_standard_int),pointer       :: addr_p_arr(:)        => null()       !address of array in persistent array "p_arr" on each compute node
-     logical(kind=tensor_standard_log),pointer       :: lock_set(:)          => null()
-     integer(kind=tensor_standard_int)               :: local_addr           = -1            !local address in p_arr
-     !global tile information
-     integer(kind=tensor_standard_int) :: ntiles,tsize                         !batching of tiles in one mode, number of tiles, tilesize (ts^mode), amount of modes of the array
-     integer(kind=tensor_standard_int) :: nlti                                 !number of local tiles
-     integer(kind=tensor_standard_int) :: offset                               !use offset in nodes for the distribution of arrays
-     integer(kind=tensor_mpi_kind) :: nnod,comm                            !number of nodes and communicator
-     integer(kind=tensor_standard_int),pointer :: access_type              !type of access to the array
-     logical(kind=tensor_standard_log) :: zeros=.false.                    !use zeros in tiles --> it is at the moment not recommended to use .true. here
-     logical(kind=tensor_standard_log)         :: initialized   = .false.  !check variable if array is initialized
-     logical :: bg_alloc                                                   ! logical for background allocation
-
-  end type tensor
+!  type :: tensor
+!     !mode=number of modes of the array or order of the corresponding tensor,
+!     !nelms=number of elements in the array
+!     !atype= format or distribution in which the array is stored --> dense, distributed --> see parameters in tensor_operations.f90
+!     integer(kind=tensor_standard_int)  :: mode
+!     integer(kind=tensor_long_int)      :: nelms
+!     integer(kind=tensor_standard_int)  :: itype                                              !integer type specification
+!     character(tensor_char_4)           :: atype                                              !more precise character type specification
+!     character(tensor_name_length), pointer  :: label                                         ! label
+!
+!     !> Dimensions
+!     integer(kind=tensor_int), pointer :: dims(:)                   => null ()
+!
+!     !> Data, only allocate the first for the elements and use the others just
+!     !to reference the data in the first pointer
+!     integer(kind=tensor_mpi_kind) :: w1                         ! windows for local chunk of memory
+!     type(c_ptr)                   :: e1c        =  c_null_ptr   ! cpointer for local chunk, maily as fail-check
+!     real(tensor_dp), pointer      :: elm1(:)    => null()       ! local chunk of memory
+!
+!#ifdef VAR_PTR_RESHAPE
+!     real(tensor_dp), contiguous, pointer :: elm2(:,:)             => null() ! all point to elm 1
+!     real(tensor_dp), contiguous, pointer :: elm3(:,:,:)           => null()
+!     real(tensor_dp), contiguous, pointer :: elm4(:,:,:,:)         => null()
+!     real(tensor_dp), contiguous, pointer :: elm5(:,:,:,:,:)       => null()
+!     real(tensor_dp), contiguous, pointer :: elm6(:,:,:,:,:,:)     => null()
+!     real(tensor_dp), contiguous, pointer :: elm7(:,:,:,:,:,:,:)   => null()
+!#else
+!     real(tensor_dp), pointer :: elm2(:,:)             => null()
+!     real(tensor_dp), pointer :: elm3(:,:,:)           => null()
+!     real(tensor_dp), pointer :: elm4(:,:,:,:)         => null()
+!     real(tensor_dp), pointer :: elm5(:,:,:,:,:)       => null()
+!     real(tensor_dp), pointer :: elm6(:,:,:,:,:,:)     => null()
+!     real(tensor_dp), pointer :: elm7(:,:,:,:,:,:,:)   => null()
+!#endif
+!
+!     !in order to have only one array type the tile information is always there
+!     integer(kind=tensor_mpi_kind) :: dummyw
+!     type(c_ptr)                   :: dummyc   =  c_null_ptr
+!     real(tensor_dp),pointer     :: dummy(:) => null()       !for the creation of mpi windows a dummy is required
+!     type(tile),pointer    :: ti(:)   => null()       !tiles, if matrix should be distributed
+!     integer(kind=tensor_mpi_kind),pointer  :: wi(:)     => null()       !windows for tiles, if matrix should be distributed, there are ntiles windows to be inited
+!     integer(kind=tensor_int)               :: nwins                = 0             !number of windows allocated
+!     integer(kind=tensor_standard_int),pointer       :: ntpm(:)              => null()       !dimensions in the modes, number of tiles per mode, 
+!     integer(kind=tensor_standard_int),pointer       :: tdim(:)              => null()       !dimension of the tiles per mode(per def symmetric, but needed)
+!     integer(kind=tensor_standard_int),pointer       :: addr_p_arr(:)        => null()       !address of array in persistent array "p_arr" on each compute node
+!     logical(kind=tensor_standard_log),pointer       :: lock_set(:)          => null()
+!     integer(kind=tensor_standard_int)               :: local_addr           = -1            !local address in p_arr
+!     !global tile information
+!     integer(kind=tensor_standard_int) :: ntiles,tsize                         !batching of tiles in one mode, number of tiles, tilesize (ts^mode), amount of modes of the array
+!     integer(kind=tensor_standard_int) :: nlti                                 !number of local tiles
+!     integer(kind=tensor_standard_int) :: offset                               !use offset in nodes for the distribution of arrays
+!     integer(kind=tensor_mpi_kind) :: nnod,comm                            !number of nodes and communicator
+!     integer(kind=tensor_standard_int),pointer :: access_type              !type of access to the array
+!     logical(kind=tensor_standard_log) :: zeros=.false.                    !use zeros in tiles --> it is at the moment not recommended to use .true. here
+!     logical(kind=tensor_standard_log)         :: initialized   = .false.  !check variable if array is initialized
+!     logical :: bg_alloc                                                   ! logical for background allocation
+!
+!  end type tensor
 
 
   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -157,6 +157,7 @@ module tensor_type_def_module
      type(c_ptr)                               :: c             =  c_null_ptr ! cpointer for local chunk, maily as fail-check
      real(tensor_dp), pointer                  :: p(:)          => null()     ! local chunk of memory
      logical, pointer                          :: bg_alloc      => null()     ! logical for background allocation
+     character(tensor_name_length), pointer    :: label         => null()     ! label
      contains
      procedure :: BasicTensorInit => BasicTensor_init_all
      !procedure :: free => BasicTensor_free_all
@@ -283,10 +284,8 @@ module tensor_type_def_module
   !> persistent array type-def
   type persistent_array
      !> collection of arrays
-     type(tensor),pointer :: a(:)
-#ifdef VAR_TENSOR_CLASS
-     type(BasicWorkingTypeTensor),pointer :: b(:)
-#endif
+     !type(tensor),pointer :: a(:)
+     type(BasicWorkingTypeTensor),pointer :: a(:)
      !> current address on node
      integer :: curr_addr_on_node  = 1
      !> counter for how many arrays were allocated in the persisten array
@@ -347,9 +346,9 @@ module tensor_type_def_module
   !> definition of the persistent array 
   type(persistent_array), save :: p_arr
 
-  interface tensor_set_dims
-     module procedure tensor_set_dims88,tensor_set_dims44
-  end interface tensor_set_dims
+!  interface tensor_set_dims
+!     module procedure tensor_set_dims88,tensor_set_dims44
+!  end interface tensor_set_dims
 
 
   contains
@@ -367,11 +366,15 @@ module tensor_type_def_module
      logical, optional, intent(in) :: bg
      class(BasicTensor) :: self
 
-     allocate(self%bg_alloc)
+     allocate( self%bg_alloc )
+     allocate( self%label    )
 
      ! set if another buffer space is used for the allocation
      self%bg_alloc =.false.
      if(present(bg))self%bg_alloc = bg
+
+     ! Set initial label empty
+     write(self%label, *) ""
 
 #ifdef VAR_MPI
 
@@ -391,7 +394,8 @@ module tensor_type_def_module
      implicit none
      class(BasicTensor) :: self
 
-     deallocate(self%bg_alloc)
+     deallocate( self%bg_alloc )
+     deallocate( self%label    )
 
      self%bg_alloc   => null()
 
@@ -535,504 +539,504 @@ module tensor_type_def_module
 #endif
 
 
-  pure function  tensor_get_nelms(self) result(nelms)
-     implicit none
-     !> the tensor to free
-     class(tensor), intent(in) :: self
-     integer(kind=tensor_long_int) :: nelms
-     nelms = self%nelms
-  end function tensor_get_nelms
-  pure function  tensor_get_mode(self) result(mode)
-     implicit none
-     !> the tensor to free
-     class(tensor), intent(in) :: self
-     integer :: mode
-     mode = self%mode
-  end function tensor_get_mode
-  pure function  tensor_get_nlti(self) result(nlti)
-     implicit none
-     class(tensor), intent(in) :: self
-     integer                   :: nlti
-     select case(self%itype)
-     case(TT_TILED,TT_TILED_DIST)
-        nlti = self%nlti
-     case default
-        nlti = 1
-     end select
-  end function tensor_get_nlti
-  pure function  tensor_get_dims(self) result(dims)
-     implicit none
-     !> the tensor to free
-     class(tensor), intent(in) :: self
-     integer                   :: dims(tensor_get_mode(self))
-     dims = self%dims
-  end function tensor_get_dims
-  pure function  tensor_get_tdim(self) result(tdim)
-     implicit none
-     !> the tensor to free
-     class(tensor), intent(in) :: self
-     integer                   :: tdim(tensor_get_mode(self))
-     select case(self%itype)
-     case(TT_TILED,TT_TILED_DIST)
-        tdim = self%tdim
-     case default
-        tdim = -1
-     end select
-  end function tensor_get_tdim
-  pure function  tensor_get_ntpm(self) result(ntpm)
-     implicit none
-     class(tensor), intent(in) :: self
-     integer                   :: ntpm(tensor_get_mode(self))
-     select case(self%itype)
-     case(TT_TILED,TT_TILED_DIST)
-        ntpm = self%ntpm
-     case default
-        ntpm = -1
-     end select
-  end function tensor_get_ntpm
-  pure function  tensor_get_dims_idx(self,idx) result(dims)
-     implicit none
-     !> the tensor to free
-     class(tensor), intent(in) :: self
-     integer, intent(in)       :: idx
-     integer                   :: dims
-     dims = self%dims(idx)
-  end function tensor_get_dims_idx
-  pure function  tensor_get_tdim_idx(self,idx) result(tdim)
-     implicit none
-     !> the tensor to free
-     class(tensor), intent(in) :: self
-     integer, intent(in)       :: idx
-     integer                   :: tdim
-     select case(self%itype)
-     case(TT_TILED,TT_TILED_DIST)
-        tdim = self%tdim(idx)
-     case default
-        tdim = -1
-     end select
-  end function tensor_get_tdim_idx
-  pure function  tensor_get_ntpm_idx(self,idx) result(ntpm)
-     implicit none
-     class(tensor), intent(in) :: self
-     integer, intent(in)       :: idx
-     integer                   :: ntpm
-     select case(self%itype)
-     case(TT_TILED,TT_TILED_DIST)
-        ntpm = self%ntpm(idx)
-     case default
-        ntpm = -1
-     end select
-  end function tensor_get_ntpm_idx
+!  pure function  tensor_get_nelms(self) result(nelms)
+!     implicit none
+!     !> the tensor to free
+!     class(tensor), intent(in) :: self
+!     integer(kind=tensor_long_int) :: nelms
+!     nelms = self%nelms
+!  end function tensor_get_nelms
+!  pure function  tensor_get_mode(self) result(mode)
+!     implicit none
+!     !> the tensor to free
+!     class(tensor), intent(in) :: self
+!     integer :: mode
+!     mode = self%mode
+!  end function tensor_get_mode
+!  pure function  tensor_get_nlti(self) result(nlti)
+!     implicit none
+!     class(tensor), intent(in) :: self
+!     integer                   :: nlti
+!     select case(self%itype)
+!     case(TT_TILED,TT_TILED_DIST)
+!        nlti = self%nlti
+!     case default
+!        nlti = 1
+!     end select
+!  end function tensor_get_nlti
+!  pure function  tensor_get_dims(self) result(dims)
+!     implicit none
+!     !> the tensor to free
+!     class(tensor), intent(in) :: self
+!     integer                   :: dims(tensor_get_mode(self))
+!     dims = self%dims
+!  end function tensor_get_dims
+!  pure function  tensor_get_tdim(self) result(tdim)
+!     implicit none
+!     !> the tensor to free
+!     class(tensor), intent(in) :: self
+!     integer                   :: tdim(tensor_get_mode(self))
+!     select case(self%itype)
+!     case(TT_TILED,TT_TILED_DIST)
+!        tdim = self%tdim
+!     case default
+!        tdim = -1
+!     end select
+!  end function tensor_get_tdim
+!  pure function  tensor_get_ntpm(self) result(ntpm)
+!     implicit none
+!     class(tensor), intent(in) :: self
+!     integer                   :: ntpm(tensor_get_mode(self))
+!     select case(self%itype)
+!     case(TT_TILED,TT_TILED_DIST)
+!        ntpm = self%ntpm
+!     case default
+!        ntpm = -1
+!     end select
+!  end function tensor_get_ntpm
+!  pure function  tensor_get_dims_idx(self,idx) result(dims)
+!     implicit none
+!     !> the tensor to free
+!     class(tensor), intent(in) :: self
+!     integer, intent(in)       :: idx
+!     integer                   :: dims
+!     dims = self%dims(idx)
+!  end function tensor_get_dims_idx
+!  pure function  tensor_get_tdim_idx(self,idx) result(tdim)
+!     implicit none
+!     !> the tensor to free
+!     class(tensor), intent(in) :: self
+!     integer, intent(in)       :: idx
+!     integer                   :: tdim
+!     select case(self%itype)
+!     case(TT_TILED,TT_TILED_DIST)
+!        tdim = self%tdim(idx)
+!     case default
+!        tdim = -1
+!     end select
+!  end function tensor_get_tdim_idx
+!  pure function  tensor_get_ntpm_idx(self,idx) result(ntpm)
+!     implicit none
+!     class(tensor), intent(in) :: self
+!     integer, intent(in)       :: idx
+!     integer                   :: ntpm
+!     select case(self%itype)
+!     case(TT_TILED,TT_TILED_DIST)
+!        ntpm = self%ntpm(idx)
+!     case default
+!        ntpm = -1
+!     end select
+!  end function tensor_get_ntpm_idx
+!
+!  subroutine tensor_assoc(self,fort,dims)
+!    implicit none
+!    !> output  tensor
+!    class(tensor)           :: self
+!    integer, intent(in)     :: dims(:)
+!    real(tensor_dp), target :: fort(product(dims))
+!
+!    self%mode  = size(dims); self%nelms = product(dims)
+!    call tensor_set_dims(self,dims,product(dims))
+!    self%elm1(1:self%nelms) => fort
+!    call assoc_ptr_arr(self)
+!
+!  end subroutine tensor_assoc
+!  !> \author Patrick Ettenhuber
+!  !> \date October 2015
+!  !> \brief deassociate a fortan dense type from tensor
+!  subroutine tensor_deassoc(self)
+!    implicit none
+!    !> output  tensor
+!    class(tensor) :: self
+!
+!    self%mode  = -1; self%nelms = 0
+!    call deassoc_ptr_arr(self)
+!    self%elm1 => null()
+!    call tensor_free_aux(self)
+!
+!  end subroutine tensor_deassoc
+!  pure subroutine tensor_get_address(self,addr)
+!     implicit none
+!     class(tensor), intent(in)  :: self
+!     integer, intent(out)       :: addr(:)
+!     if(associated(self%addr_p_arr))then
+!        addr = self%addr_p_arr
+!     else
+!        addr = -1
+!     endif
+!  end subroutine tensor_get_address
+!  !> \author Patrick Ettenhuber
+!  !> \date October 2015
+!  !> \brief check if tensor is tiled distributed
+!  pure function tensor_is_TiledDistributed(self) result(is_type)
+!    implicit none
+!    class(tensor),intent(in) :: self
+!    logical :: is_type
+!    is_type = (self%itype==TT_TILED_DIST)
+!  end function tensor_is_TiledDistributed
+!  !> \author Patrick Ettenhuber
+!  !> \date October 2015
+!  !> \brief check if tensor is tiled replicated
+!  pure function tensor_is_TiledReplicated(self) result(is_type)
+!    implicit none
+!    class(tensor),intent(in) :: self
+!    logical :: is_type
+!    is_type = (self%itype==TT_TILED_REPL)
+!  end function tensor_is_TiledReplicated
+!  !> \author Patrick Ettenhuber
+!  !> \date October 2015
+!  !> \brief check if tensor is of class Dense
+!  pure function tensor_is_Dense(self) result(is_type)
+!    implicit none
+!    !> output  tensor
+!    class(tensor),intent(in) :: self
+!    logical :: is_type
+!    is_type = (self%itype==TT_DENSE.or.self%itype==TT_REPLICATED)
+!  end function tensor_is_Dense
+!  !> \author Patrick Ettenhuber
+!  !> \date October 2015
+!  !> \brief check if tensor is dense replicated
+!  pure function tensor_is_DenseReplicated(self) result(is_type)
+!    implicit none
+!    !> output  tensor
+!    class(tensor),intent(in) :: self
+!    logical :: is_type
+!    is_type = (self%itype==TT_REPLICATED)
+!  end function tensor_is_DenseReplicated
 
-  subroutine tensor_assoc(self,fort,dims)
-    implicit none
-    !> output  tensor
-    class(tensor)           :: self
-    integer, intent(in)     :: dims(:)
-    real(tensor_dp), target :: fort(product(dims))
-
-    self%mode  = size(dims); self%nelms = product(dims)
-    call tensor_set_dims(self,dims,product(dims))
-    self%elm1(1:self%nelms) => fort
-    call assoc_ptr_arr(self)
-
-  end subroutine tensor_assoc
-  !> \author Patrick Ettenhuber
-  !> \date October 2015
-  !> \brief deassociate a fortan dense type from tensor
-  subroutine tensor_deassoc(self)
-    implicit none
-    !> output  tensor
-    class(tensor) :: self
-
-    self%mode  = -1; self%nelms = 0
-    call deassoc_ptr_arr(self)
-    self%elm1 => null()
-    call tensor_free_aux(self)
-
-  end subroutine tensor_deassoc
-  pure subroutine tensor_get_address(self,addr)
-     implicit none
-     class(tensor), intent(in)  :: self
-     integer, intent(out)       :: addr(:)
-     if(associated(self%addr_p_arr))then
-        addr = self%addr_p_arr
-     else
-        addr = -1
-     endif
-  end subroutine tensor_get_address
-  !> \author Patrick Ettenhuber
-  !> \date October 2015
-  !> \brief check if tensor is tiled distributed
-  pure function tensor_is_TiledDistributed(self) result(is_type)
-    implicit none
-    class(tensor),intent(in) :: self
-    logical :: is_type
-    is_type = (self%itype==TT_TILED_DIST)
-  end function tensor_is_TiledDistributed
-  !> \author Patrick Ettenhuber
-  !> \date October 2015
-  !> \brief check if tensor is tiled replicated
-  pure function tensor_is_TiledReplicated(self) result(is_type)
-    implicit none
-    class(tensor),intent(in) :: self
-    logical :: is_type
-    is_type = (self%itype==TT_TILED_REPL)
-  end function tensor_is_TiledReplicated
-  !> \author Patrick Ettenhuber
-  !> \date October 2015
-  !> \brief check if tensor is of class Dense
-  pure function tensor_is_Dense(self) result(is_type)
-    implicit none
-    !> output  tensor
-    class(tensor),intent(in) :: self
-    logical :: is_type
-    is_type = (self%itype==TT_DENSE.or.self%itype==TT_REPLICATED)
-  end function tensor_is_Dense
-  !> \author Patrick Ettenhuber
-  !> \date October 2015
-  !> \brief check if tensor is dense replicated
-  pure function tensor_is_DenseReplicated(self) result(is_type)
-    implicit none
-    !> output  tensor
-    class(tensor),intent(in) :: self
-    logical :: is_type
-    is_type = (self%itype==TT_REPLICATED)
-  end function tensor_is_DenseReplicated
-
-  subroutine tensor_switch_access(self)
-    implicit none
-    !> output  tensor
-    type(tensor) :: self
-    integer(kind=tensor_mpi_kind), parameter :: root = 0
-    integer(kind=tensor_mpi_kind) :: me,nnod
-    logical :: master
-    integer(kind=tensor_standard_int), pointer :: addr(:)
-
-#ifdef VAR_MPI
-    call tensor_get_rank(me,master)
-    call tensor_get_size(nnod)
-
-    call tensor_alloc_mem(addr,nnod)
-
-    if(master)then
-
-       if(associated(self%access_type).and.associated(self%addr_p_arr))then
-          !On master switch from master to all access
-          if(self%access_type == AT_MASTER_ACCESS)then
-
-             if( tensor_buffer_is_init() ) then
-                call tensor_buffer( self%addr_p_arr, nnod )
-             else
-                call tensor_mpi_bcast( self%addr_p_arr, nnod, root, tensor_work_comm)
-             endif
-
-             self%access_type = AT_ALL_ACCESS
-
-          !On master switch from all access to master access
-          else if(self%access_type == AT_ALL_ACCESS)then
-
-             self%access_type = AT_MASTER_ACCESS
-
-          else
-             call tensor_status_quit("ERROR(BasicTensor_switch_access): wrong access type",373)
-          endif
-
-       end if
-
-    else
-
-       if(.not.self%initialized)then
-
-          !On slave switch from master to all access
-          if( tensor_buffer_is_init() ) then
-             call tensor_buffer( addr, nnod )
-          else
-             call tensor_mpi_bcast( addr, nnod, root, tensor_work_comm)
-          endif
-
-          self = p_arr%a(addr(me+1))
-
-          if(.not. associated(self%access_type))then
-             call tensor_status_quit("ERROR(tensor_switch_access): access type not associtated on slave",3939)
-          endif
-
-          self%access_type = AT_ALL_ACCESS
-
-       else
-
-          !On slave switch from all access to master access
-          self%access_type = AT_ALL_ACCESS
-
-       endif
-
-    endif
-
-    call tensor_free_mem(addr)
-#endif
-
-  end subroutine tensor_switch_access
+!  subroutine tensor_switch_access(self)
+!    implicit none
+!    !> output  tensor
+!    type(tensor) :: self
+!    integer(kind=tensor_mpi_kind), parameter :: root = 0
+!    integer(kind=tensor_mpi_kind) :: me,nnod
+!    logical :: master
+!    integer(kind=tensor_standard_int), pointer :: addr(:)
+!
+!#ifdef VAR_MPI
+!    call tensor_get_rank(me,master)
+!    call tensor_get_size(nnod)
+!
+!    call tensor_alloc_mem(addr,nnod)
+!
+!    if(master)then
+!
+!       if(associated(self%access_type).and.associated(self%addr_p_arr))then
+!          !On master switch from master to all access
+!          if(self%access_type == AT_MASTER_ACCESS)then
+!
+!             if( tensor_buffer_is_init() ) then
+!                call tensor_buffer( self%addr_p_arr, nnod )
+!             else
+!                call tensor_mpi_bcast( self%addr_p_arr, nnod, root, tensor_work_comm)
+!             endif
+!
+!             self%access_type = AT_ALL_ACCESS
+!
+!          !On master switch from all access to master access
+!          else if(self%access_type == AT_ALL_ACCESS)then
+!
+!             self%access_type = AT_MASTER_ACCESS
+!
+!          else
+!             call tensor_status_quit("ERROR(BasicTensor_switch_access): wrong access type",373)
+!          endif
+!
+!       end if
+!
+!    else
+!
+!       if(.not.self%initialized)then
+!
+!          !On slave switch from master to all access
+!          if( tensor_buffer_is_init() ) then
+!             call tensor_buffer( addr, nnod )
+!          else
+!             call tensor_mpi_bcast( addr, nnod, root, tensor_work_comm)
+!          endif
+!
+!          self = p_arr%a(addr(me+1))
+!
+!          if(.not. associated(self%access_type))then
+!             call tensor_status_quit("ERROR(tensor_switch_access): access type not associtated on slave",3939)
+!          endif
+!
+!          self%access_type = AT_ALL_ACCESS
+!
+!       else
+!
+!          !On slave switch from all access to master access
+!          self%access_type = AT_ALL_ACCESS
+!
+!       endif
+!
+!    endif
+!
+!    call tensor_free_mem(addr)
+!#endif
+!
+!  end subroutine tensor_switch_access
 
 
-  pure function  tensor_local_tile_gt(self,lt_idx) result(gt)
-     implicit none
-     !> the tensor to free
-     class(tensor), intent(in) :: self
-     integer,intent(in) :: lt_idx
-     integer :: gt
-     if(tensor_is_TiledDistributed(self))then
-        gt = self%ti(lt_idx)%gt
-     else
-        gt = 0
-     endif
-  end function tensor_local_tile_gt
-
-  pure function  tensor_local_tile_dims(self,lt_idx) result(dims)
-     implicit none
-     !> the tensor to free
-     class(tensor), intent(in) :: self
-     integer,intent(in) :: lt_idx
-     integer :: dims(tensor_get_mode(self))
-     if(tensor_is_TiledDistributed(self))then
-        dims = self%ti(lt_idx)%d
-     else
-        dims =1
-     endif
-  end function tensor_local_tile_dims
-  pure function  tensor_local_tile_dims_idx(self,lt_idx,idx) result(dims)
-     implicit none
-     !> the tensor to free
-     class(tensor), intent(in) :: self
-     integer,intent(in) :: lt_idx,idx
-     integer :: dims
-     if(tensor_is_TiledDistributed(self))then
-        dims = self%ti(lt_idx)%d(idx)
-     else
-        dims =1
-     endif
-  end function tensor_local_tile_dims_idx
-  subroutine tensor_free_aux(arr)
-     implicit none
-     type(tensor),intent(inout) :: arr
-     integer(kind=tensor_long_int) :: vector_size
-     if (associated(arr%dims))then
-        !$OMP CRITICAL
-        vector_size = int(size(arr%dims)*tensor_int,kind=tensor_long_int)
-        tensor_counter_aux_f_mem     = tensor_counter_aux_f_mem     + vector_size
-        tensor_counter_memory_in_use = tensor_counter_memory_in_use - vector_size
-        !$OMP END CRITICAL
-        call tensor_free_mem(arr%dims)
-     endif
-     if (associated(arr%tdim))then
-        !$OMP CRITICAL
-        vector_size = int(size(arr%tdim)*tensor_standard_int,kind=tensor_long_int)
-        tensor_counter_aux_f_mem     = tensor_counter_aux_f_mem     + vector_size
-        tensor_counter_memory_in_use = tensor_counter_memory_in_use - vector_size
-        !$OMP END CRITICAL
-        call tensor_free_mem(arr%tdim)
-     endif
-     if (associated(arr%ntpm))then
-        !$OMP CRITICAL
-        vector_size = int(size(arr%ntpm)*tensor_standard_int,kind=tensor_long_int)
-        tensor_counter_aux_f_mem     = tensor_counter_aux_f_mem     + vector_size
-        tensor_counter_memory_in_use = tensor_counter_memory_in_use - vector_size
-        !$OMP END CRITICAL
-        call tensor_free_mem(arr%ntpm)
-     endif
-     if (associated(arr%addr_p_arr))then
-        !$OMP CRITICAL
-        vector_size = int(size(arr%addr_p_arr)*tensor_standard_int,kind=tensor_long_int)
-        tensor_counter_aux_f_mem     = tensor_counter_aux_f_mem     + vector_size
-        tensor_counter_memory_in_use = tensor_counter_memory_in_use - vector_size
-        !$OMP END CRITICAL
-        call tensor_free_mem(arr%addr_p_arr)
-     endif
-     if (associated(arr%lock_set))then
-        !$OMP CRITICAL
-        vector_size = int(size(arr%lock_set)*tensor_standard_log,kind=tensor_long_int)
-        tensor_counter_aux_f_mem     = tensor_counter_aux_f_mem     + vector_size
-        tensor_counter_memory_in_use = tensor_counter_memory_in_use - vector_size
-        !$OMP END CRITICAL
-        call tensor_free_mem(arr%lock_set)
-     endif
-     if(tensor_counter_aux_f_mem > tensor_counter_aux_a_mem) &
-        &print *,"WARNING(tensor_free_aux)more memory deallocated than allocated"
-     call tensor_pdm_free_special_aux(arr)
-  end subroutine tensor_free_aux
+!  pure function  tensor_local_tile_gt(self,lt_idx) result(gt)
+!     implicit none
+!     !> the tensor to free
+!     class(tensor), intent(in) :: self
+!     integer,intent(in) :: lt_idx
+!     integer :: gt
+!     if(tensor_is_TiledDistributed(self))then
+!        gt = self%ti(lt_idx)%gt
+!     else
+!        gt = 0
+!     endif
+!  end function tensor_local_tile_gt
+!
+!  pure function  tensor_local_tile_dims(self,lt_idx) result(dims)
+!     implicit none
+!     !> the tensor to free
+!     class(tensor), intent(in) :: self
+!     integer,intent(in) :: lt_idx
+!     integer :: dims(tensor_get_mode(self))
+!     if(tensor_is_TiledDistributed(self))then
+!        dims = self%ti(lt_idx)%d
+!     else
+!        dims =1
+!     endif
+!  end function tensor_local_tile_dims
+!  pure function  tensor_local_tile_dims_idx(self,lt_idx,idx) result(dims)
+!     implicit none
+!     !> the tensor to free
+!     class(tensor), intent(in) :: self
+!     integer,intent(in) :: lt_idx,idx
+!     integer :: dims
+!     if(tensor_is_TiledDistributed(self))then
+!        dims = self%ti(lt_idx)%d(idx)
+!     else
+!        dims =1
+!     endif
+!  end function tensor_local_tile_dims_idx
+!  subroutine tensor_free_aux(arr)
+!     implicit none
+!     type(tensor),intent(inout) :: arr
+!     integer(kind=tensor_long_int) :: vector_size
+!     if (associated(arr%dims))then
+!        !$OMP CRITICAL
+!        vector_size = int(size(arr%dims)*tensor_int,kind=tensor_long_int)
+!        tensor_counter_aux_f_mem     = tensor_counter_aux_f_mem     + vector_size
+!        tensor_counter_memory_in_use = tensor_counter_memory_in_use - vector_size
+!        !$OMP END CRITICAL
+!        call tensor_free_mem(arr%dims)
+!     endif
+!     if (associated(arr%tdim))then
+!        !$OMP CRITICAL
+!        vector_size = int(size(arr%tdim)*tensor_standard_int,kind=tensor_long_int)
+!        tensor_counter_aux_f_mem     = tensor_counter_aux_f_mem     + vector_size
+!        tensor_counter_memory_in_use = tensor_counter_memory_in_use - vector_size
+!        !$OMP END CRITICAL
+!        call tensor_free_mem(arr%tdim)
+!     endif
+!     if (associated(arr%ntpm))then
+!        !$OMP CRITICAL
+!        vector_size = int(size(arr%ntpm)*tensor_standard_int,kind=tensor_long_int)
+!        tensor_counter_aux_f_mem     = tensor_counter_aux_f_mem     + vector_size
+!        tensor_counter_memory_in_use = tensor_counter_memory_in_use - vector_size
+!        !$OMP END CRITICAL
+!        call tensor_free_mem(arr%ntpm)
+!     endif
+!     if (associated(arr%addr_p_arr))then
+!        !$OMP CRITICAL
+!        vector_size = int(size(arr%addr_p_arr)*tensor_standard_int,kind=tensor_long_int)
+!        tensor_counter_aux_f_mem     = tensor_counter_aux_f_mem     + vector_size
+!        tensor_counter_memory_in_use = tensor_counter_memory_in_use - vector_size
+!        !$OMP END CRITICAL
+!        call tensor_free_mem(arr%addr_p_arr)
+!     endif
+!     if (associated(arr%lock_set))then
+!        !$OMP CRITICAL
+!        vector_size = int(size(arr%lock_set)*tensor_standard_log,kind=tensor_long_int)
+!        tensor_counter_aux_f_mem     = tensor_counter_aux_f_mem     + vector_size
+!        tensor_counter_memory_in_use = tensor_counter_memory_in_use - vector_size
+!        !$OMP END CRITICAL
+!        call tensor_free_mem(arr%lock_set)
+!     endif
+!     if(tensor_counter_aux_f_mem > tensor_counter_aux_a_mem) &
+!        &print *,"WARNING(tensor_free_aux)more memory deallocated than allocated"
+!     call tensor_pdm_free_special_aux(arr)
+!  end subroutine tensor_free_aux
     !> \brief the following collection of routines is a workaround the internal
     !fortran routines to be able to associate a one dimensional array with a
     !multidimensional pointer
     !> \author Patrick Ettenhuber
     !> \date September 2012
-    subroutine assoc_ptr_arr(arr)
-       implicit none
-       type(tensor)::arr
-       select case(arr%mode)
-       case(2)
-#ifdef VAR_PTR_RESHAPE
-          arr%elm2(1:arr%dims(1),1:arr%dims(2)) => arr%elm1
-#else
-          call c_f_pointer(c_loc(arr%elm1(1)),arr%elm2,arr%dims)
-#endif
-       case(3)
-#ifdef VAR_PTR_RESHAPE
-          arr%elm3(1:arr%dims(1),1:arr%dims(2),1:arr%dims(3)) => arr%elm1
-#else
-          call c_f_pointer(c_loc(arr%elm1(1)),arr%elm3,arr%dims)
-#endif
-       case(4)
-#ifdef VAR_PTR_RESHAPE
-          arr%elm4(1:arr%dims(1),1:arr%dims(2),1:arr%dims(3),1:arr%dims(4)) => arr%elm1
-#else
-          call c_f_pointer(c_loc(arr%elm1(1)),arr%elm4,arr%dims)
-#endif
-       case(5)
-#ifdef VAR_PTR_RESHAPE
-          arr%elm5(1:arr%dims(1),1:arr%dims(2),1:arr%dims(3),1:arr%dims(4),1:arr%dims(5)) => arr%elm1
-#else
-          call c_f_pointer(c_loc(arr%elm1(1)),arr%elm5,arr%dims)
-#endif
-       case(6)
-#ifdef VAR_PTR_RESHAPE
-          arr%elm6(1:arr%dims(1),1:arr%dims(2),1:arr%dims(3),1:arr%dims(4),1:arr%dims(5),1:arr%dims(6)) => arr%elm1
-#else
-          call c_f_pointer(c_loc(arr%elm1(1)),arr%elm6,arr%dims)
-#endif
-       case(7)
-#ifdef VAR_PTR_RESHAPE
-          arr%elm7(1:arr%dims(1),1:arr%dims(2),1:arr%dims(3),1:arr%dims(4),1:arr%dims(5),1:arr%dims(6),1:arr%dims(7)) => arr%elm1
-#else
-          call c_f_pointer(c_loc(arr%elm1(1)),arr%elm7,arr%dims)
-#endif
-       case default
-          return
-       end select
-    end subroutine assoc_ptr_arr
+!    subroutine assoc_ptr_arr(arr)
+!       implicit none
+!       type(tensor)::arr
+!       select case(arr%mode)
+!       case(2)
+!#ifdef VAR_PTR_RESHAPE
+!          arr%elm2(1:arr%dims(1),1:arr%dims(2)) => arr%elm1
+!#else
+!          call c_f_pointer(c_loc(arr%elm1(1)),arr%elm2,arr%dims)
+!#endif
+!       case(3)
+!#ifdef VAR_PTR_RESHAPE
+!          arr%elm3(1:arr%dims(1),1:arr%dims(2),1:arr%dims(3)) => arr%elm1
+!#else
+!          call c_f_pointer(c_loc(arr%elm1(1)),arr%elm3,arr%dims)
+!#endif
+!       case(4)
+!#ifdef VAR_PTR_RESHAPE
+!          arr%elm4(1:arr%dims(1),1:arr%dims(2),1:arr%dims(3),1:arr%dims(4)) => arr%elm1
+!#else
+!          call c_f_pointer(c_loc(arr%elm1(1)),arr%elm4,arr%dims)
+!#endif
+!       case(5)
+!#ifdef VAR_PTR_RESHAPE
+!          arr%elm5(1:arr%dims(1),1:arr%dims(2),1:arr%dims(3),1:arr%dims(4),1:arr%dims(5)) => arr%elm1
+!#else
+!          call c_f_pointer(c_loc(arr%elm1(1)),arr%elm5,arr%dims)
+!#endif
+!       case(6)
+!#ifdef VAR_PTR_RESHAPE
+!          arr%elm6(1:arr%dims(1),1:arr%dims(2),1:arr%dims(3),1:arr%dims(4),1:arr%dims(5),1:arr%dims(6)) => arr%elm1
+!#else
+!          call c_f_pointer(c_loc(arr%elm1(1)),arr%elm6,arr%dims)
+!#endif
+!       case(7)
+!#ifdef VAR_PTR_RESHAPE
+!          arr%elm7(1:arr%dims(1),1:arr%dims(2),1:arr%dims(3),1:arr%dims(4),1:arr%dims(5),1:arr%dims(6),1:arr%dims(7)) => arr%elm1
+!#else
+!          call c_f_pointer(c_loc(arr%elm1(1)),arr%elm7,arr%dims)
+!#endif
+!       case default
+!          return
+!       end select
+!    end subroutine assoc_ptr_arr
     
     !\brief deassociate all pointers again
     !\author Patrick Ettenhuber
     !\date September 2012
-    subroutine deassoc_ptr_arr(arr)
-      implicit none
-      type(tensor)::arr
-      arr%elm2 => null()
-      arr%elm3 => null()
-      arr%elm4 => null()
-      arr%elm5 => null()
-      arr%elm6 => null()
-      arr%elm7 => null()
-    end subroutine deassoc_ptr_arr
-    !> \brief to accurately account for mem on each node
-    ! count mem allocated in each of the arrays many pointers
-    !> \author Patrick Ettenhuber
-    subroutine tensor_set_dims88(arr,dims,mode)
-      implicit none
-      type(tensor),intent(inout) :: arr
-      integer(kind=tensor_long_int),intent(in) :: dims(*)
-      integer(kind=tensor_long_int), optional :: mode
-      include "tensor_set_dims.inc"
-    end subroutine tensor_set_dims88
-    !subroutine tensor_set_dims84(arr,dims,mode)
-    !  implicit none
-    !  type(tensor),intent(inout) :: arr
-    !  integer(kind=tensor_long_int),intent(in) :: dims(*)
-    !  integer(kind=tensor_standard_int), optional :: mode
-    !  include "tensor_set_dims.inc"
-    !end subroutine tensor_set_dims84
-    subroutine tensor_set_dims44(arr,dims,mode)
-      implicit none
-      type(tensor),intent(inout) :: arr
-      integer(kind=tensor_standard_int),intent(in) :: dims(*)
-      integer(kind=tensor_standard_int), optional :: mode
-      include "tensor_set_dims.inc"
-    end subroutine tensor_set_dims44
-  subroutine tensor_pdm_free_special_aux(arr)
-     implicit none
-     type(tensor), intent(inout) :: arr
-#ifdef VAR_MPI
-     call memory_deallocate_window(arr)
-#endif
-     call memory_deallocate_dummy(arr)
-  end subroutine tensor_pdm_free_special_aux
-  subroutine memory_deallocate_window(arr)
-     implicit none
-     type(tensor),intent(inout) :: arr
-     integer(kind=tensor_long_int) :: vector_size
-     real(tensor_dp) :: tcpu1,twall1,tcpu2,twall2
-     integer :: i,ierr
+!    subroutine deassoc_ptr_arr(arr)
+!      implicit none
+!      type(tensor)::arr
+!      arr%elm2 => null()
+!      arr%elm3 => null()
+!      arr%elm4 => null()
+!      arr%elm5 => null()
+!      arr%elm6 => null()
+!      arr%elm7 => null()
+!    end subroutine deassoc_ptr_arr
+!    !> \brief to accurately account for mem on each node
+!    ! count mem allocated in each of the arrays many pointers
+!    !> \author Patrick Ettenhuber
+!    subroutine tensor_set_dims88(arr,dims,mode)
+!      implicit none
+!      type(tensor),intent(inout) :: arr
+!      integer(kind=tensor_long_int),intent(in) :: dims(*)
+!      integer(kind=tensor_long_int), optional :: mode
+!      include "tensor_set_dims.inc"
+!    end subroutine tensor_set_dims88
+!    !subroutine tensor_set_dims84(arr,dims,mode)
+!    !  implicit none
+!    !  type(tensor),intent(inout) :: arr
+!    !  integer(kind=tensor_long_int),intent(in) :: dims(*)
+!    !  integer(kind=tensor_standard_int), optional :: mode
+!    !  include "tensor_set_dims.inc"
+!    !end subroutine tensor_set_dims84
+!    subroutine tensor_set_dims44(arr,dims,mode)
+!      implicit none
+!      type(tensor),intent(inout) :: arr
+!      integer(kind=tensor_standard_int),intent(in) :: dims(*)
+!      integer(kind=tensor_standard_int), optional :: mode
+!      include "tensor_set_dims.inc"
+!    end subroutine tensor_set_dims44
+!  subroutine tensor_pdm_free_special_aux(arr)
+!     implicit none
+!     type(tensor), intent(inout) :: arr
+!#ifdef VAR_MPI
+!     call memory_deallocate_window(arr)
+!#endif
+!     call memory_deallocate_dummy(arr)
+!  end subroutine tensor_pdm_free_special_aux
+!  subroutine memory_deallocate_window(arr)
+!     implicit none
+!     type(tensor),intent(inout) :: arr
+!     integer(kind=tensor_long_int) :: vector_size
+!     real(tensor_dp) :: tcpu1,twall1,tcpu2,twall2
+!     integer :: i,ierr
+!
+!     !call memory_deallocate_array(arr)
+!     if(associated(arr%wi)) then
+!
+!#ifdef VAR_MPI
+!        if(arr%access_type/=AT_NO_PDM_ACCESS)then
+!           do i=1,arr%nwins
+!              call tensor_mpi_win_free(arr%wi(i))
+!           enddo
+!        endif
+!#else
+!        print *,"THIS MESSAGE SHOULD NEVER APPEAR,WHY ARE MPI_WINs ALLOCD?"
+!#endif
+!
+!        vector_size = int(arr%nwins*tensor_mpi_kind,kind=tensor_long_int)
+!        call tensor_free_mem(arr%wi)
+!        !$OMP CRITICAL
+!        tensor_counter_aux_f_mem     = tensor_counter_aux_f_mem     + vector_size
+!        tensor_counter_memory_in_use = tensor_counter_memory_in_use - vector_size
+!        !$OMP END CRITICAL
+!
+!        arr%nwins = 0
+!
+!     endif
+!
+!
+!  end subroutine memory_deallocate_window
+!  subroutine memory_deallocate_dummy(arr)
+!     implicit none
+!     type(tensor) :: arr
+!     integer(kind=tensor_long_int) :: vector_size,dim1
+!     real(tensor_dp) :: tcpu1,twall1,tcpu2,twall2
+!     logical :: bg
+!
+!     if(associated(arr%dummy)) then
+!
+!        vector_size = int(size(arr%dummy)*tensor_dp,kind=tensor_long_int)
+!
+!        bg = arr%bg_alloc
+!#ifdef VAR_MPI
+!        call tensor_free_mem(arr%dummy,arr%dummyc,bg=bg)
+!#else
+!        call tensor_free_mem(arr%dummy,bg=bg)
+!#endif
+!
+!        !$OMP CRITICAL
+!        tensor_counter_aux_f_mem     = tensor_counter_aux_f_mem     + vector_size
+!        tensor_counter_memory_in_use = tensor_counter_memory_in_use - vector_size
+!        !$OMP END CRITICAL
+!     end if
+!
+!
+!
+!  end subroutine memory_deallocate_dummy
 
-     !call memory_deallocate_array(arr)
-     if(associated(arr%wi)) then
-
-#ifdef VAR_MPI
-        if(arr%access_type/=AT_NO_PDM_ACCESS)then
-           do i=1,arr%nwins
-              call tensor_mpi_win_free(arr%wi(i))
-           enddo
-        endif
-#else
-        print *,"THIS MESSAGE SHOULD NEVER APPEAR,WHY ARE MPI_WINs ALLOCD?"
-#endif
-
-        vector_size = int(arr%nwins*tensor_mpi_kind,kind=tensor_long_int)
-        call tensor_free_mem(arr%wi)
-        !$OMP CRITICAL
-        tensor_counter_aux_f_mem     = tensor_counter_aux_f_mem     + vector_size
-        tensor_counter_memory_in_use = tensor_counter_memory_in_use - vector_size
-        !$OMP END CRITICAL
-
-        arr%nwins = 0
-
-     endif
-
-
-  end subroutine memory_deallocate_window
-  subroutine memory_deallocate_dummy(arr)
-     implicit none
-     type(tensor) :: arr
-     integer(kind=tensor_long_int) :: vector_size,dim1
-     real(tensor_dp) :: tcpu1,twall1,tcpu2,twall2
-     logical :: bg
-
-     if(associated(arr%dummy)) then
-
-        vector_size = int(size(arr%dummy)*tensor_dp,kind=tensor_long_int)
-
-        bg = arr%bg_alloc
-#ifdef VAR_MPI
-        call tensor_free_mem(arr%dummy,arr%dummyc,bg=bg)
-#else
-        call tensor_free_mem(arr%dummy,bg=bg)
-#endif
-
-        !$OMP CRITICAL
-        tensor_counter_aux_f_mem     = tensor_counter_aux_f_mem     + vector_size
-        tensor_counter_memory_in_use = tensor_counter_memory_in_use - vector_size
-        !$OMP END CRITICAL
-     end if
-
-
-
-  end subroutine memory_deallocate_dummy
-
-  function tensor_get_label(T) result(label)
-     class(tensor), intent(in)  :: T
-     character(tensor_name_length) :: label
-
-     label = adjustl(trim(T%label))
-
-  end function tensor_get_label
-
-
-   ! This function returns the filename for a given tensor
-  function tensor_get_filename(T) result(fname)
-     implicit none
-     class(tensor), intent(in) :: T
-     character(tensor_name_length) :: fname
-
-     fname=label_get_filename(tensor_get_label(T))
-
-  end function tensor_get_filename
+!  function tensor_get_label(T) result(label)
+!     class(tensor), intent(in)  :: T
+!     character(tensor_name_length) :: label
+!
+!     label = adjustl(trim(T%label))
+!
+!  end function tensor_get_label
+!
+!
+!   ! This function returns the filename for a given tensor
+!  function tensor_get_filename(T) result(fname)
+!     implicit none
+!     class(tensor), intent(in) :: T
+!     character(tensor_name_length) :: fname
+!
+!     fname=label_get_filename(tensor_get_label(T))
+!
+!  end function tensor_get_filename
 
    ! This function returns the filename for a given label
   function label_get_filename(label) result(fname)

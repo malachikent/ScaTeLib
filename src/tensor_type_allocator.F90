@@ -9,24 +9,24 @@ module tensor_type_allocator_module
    use tensor_type_def_module
    use tensor_allocator_module
 
-   public :: tensor_alloc_mem_type
-   public :: tensor_free_mem_type
+!   public :: tensor_alloc_mem_type
+!   public :: tensor_free_mem_type
    public :: tensor_init_counters
 
    !This is a workaround for an interal compiler error with ifort
-   public :: tensor_free_tensor_1d
-   public :: tensor_allocate_tensor_1d
+!   public :: tensor_free_tensor_1d
+!   public :: tensor_allocate_tensor_1d
 
    private
 
-   interface tensor_alloc_mem_type
-      module procedure tensor_allocate_tensor_1d,&
-                      &tensor_allocate_tensor_1d_std
-   end interface tensor_alloc_mem_type
-
-   interface tensor_free_mem_type
-      module procedure tensor_free_tensor_1d
-   end interface tensor_free_mem_type
+!   interface tensor_alloc_mem_type
+!      module procedure tensor_allocate_tensor_1d,&
+!                      &tensor_allocate_tensor_1d_std
+!   end interface tensor_alloc_mem_type
+!
+!   interface tensor_free_mem_type
+!      module procedure tensor_free_tensor_1d
+!   end interface tensor_free_mem_type
 
 
    contains
@@ -34,7 +34,7 @@ module tensor_type_allocator_module
    subroutine tensor_init_counters()
       implicit none
       type(tile)   :: ref_tile
-      type(tensor) :: ref_tensor
+      !type(tensor) :: ref_tensor
 
 #ifdef VAR_SIZEOF_DEFINED
       tensor_bytes_per_tile   = sizeof(ref_tile)
@@ -106,54 +106,54 @@ end subroutine tensor_init_specific_counter
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!             DERIVED TYPE: tensor               !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!                                      
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !ALLOCATION INTERFACES
-subroutine tensor_allocate_tensor_1d_std(p,n1,stat)
-   implicit none
-   type(tensor), pointer, intent(inout) :: p(:)
-   integer(kind=tensor_standard_int), intent(in)   :: n1
-   integer, intent(out), optional         :: stat
-   integer(kind=tensor_long_int ) :: n
-
-   n = n1
-   call tensor_allocate_tensor_basic(p,n,tensor_mem_idx_tensor,stat=stat)
-
-end subroutine tensor_allocate_tensor_1d_std
-subroutine tensor_allocate_tensor_1d(p,n1,stat)
-   implicit none
-   type(tensor),pointer, intent(inout) :: p(:)
-   integer(kind=tensor_long_int), intent(in)   :: n1
-   integer, intent(out), optional         :: stat
-   integer(kind=tensor_long_int ) :: n
-
-   n = n1
-   call tensor_allocate_tensor_basic(p,n,tensor_mem_idx_tensor,stat=stat)
-
-end subroutine tensor_allocate_tensor_1d
-
-
-!DEALLOCATION
-subroutine tensor_free_tensor_1d(p,stat)
-   implicit none
-   type(tensor),pointer, intent(inout) :: p(:)
-   integer, intent(out), optional         :: stat
-
-   call tensor_free_tensor_basic(p,tensor_mem_idx_tensor,stat=stat)
-
-end subroutine tensor_free_tensor_1d
-
-!BASIC ALLOCATOR
-subroutine tensor_allocate_tensor_basic(p,n,idx,stat)
-   implicit none
-   type(tensor),pointer, intent(inout) :: p(:)
-
-   include "standard_allocation.inc"
-
-end subroutine tensor_allocate_tensor_basic
-!BASIC DEALLOCATOR
-subroutine tensor_free_tensor_basic(p,idx,stat)
-   implicit none
-   type(tensor),pointer, intent(inout) :: p(:)
-
-   include "standard_deallocation.inc"
-
-end subroutine tensor_free_tensor_basic
+!subroutine tensor_allocate_tensor_1d_std(p,n1,stat)
+!   implicit none
+!   type(tensor), pointer, intent(inout) :: p(:)
+!   integer(kind=tensor_standard_int), intent(in)   :: n1
+!   integer, intent(out), optional         :: stat
+!   integer(kind=tensor_long_int ) :: n
+!
+!   n = n1
+!   call tensor_allocate_tensor_basic(p,n,tensor_mem_idx_tensor,stat=stat)
+!
+!end subroutine tensor_allocate_tensor_1d_std
+!subroutine tensor_allocate_tensor_1d(p,n1,stat)
+!   implicit none
+!   type(tensor),pointer, intent(inout) :: p(:)
+!   integer(kind=tensor_long_int), intent(in)   :: n1
+!   integer, intent(out), optional         :: stat
+!   integer(kind=tensor_long_int ) :: n
+!
+!   n = n1
+!   call tensor_allocate_tensor_basic(p,n,tensor_mem_idx_tensor,stat=stat)
+!
+!end subroutine tensor_allocate_tensor_1d
+!
+!
+!!DEALLOCATION
+!subroutine tensor_free_tensor_1d(p,stat)
+!   implicit none
+!   type(tensor),pointer, intent(inout) :: p(:)
+!   integer, intent(out), optional         :: stat
+!
+!   call tensor_free_tensor_basic(p,tensor_mem_idx_tensor,stat=stat)
+!
+!end subroutine tensor_free_tensor_1d
+!
+!!BASIC ALLOCATOR
+!subroutine tensor_allocate_tensor_basic(p,n,idx,stat)
+!   implicit none
+!   type(tensor),pointer, intent(inout) :: p(:)
+!
+!   include "standard_allocation.inc"
+!
+!end subroutine tensor_allocate_tensor_basic
+!!BASIC DEALLOCATOR
+!subroutine tensor_free_tensor_basic(p,idx,stat)
+!   implicit none
+!   type(tensor),pointer, intent(inout) :: p(:)
+!
+!   include "standard_deallocation.inc"
+!
+!end subroutine tensor_free_tensor_basic
 end module tensor_type_allocator_module

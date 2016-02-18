@@ -36,18 +36,11 @@ use tensor_type_def_module
   !Intent: this interface provides a simple access to the necessary rouines for
   !        tile accumulation for the new and old tensor types
   interface tensor_acc_tile
-     module procedure tensor_acct44_t,&
-                     &tensor_acct48_t,&
-                     &tensor_acct84_t,&
-                     &tensor_acct88_t,&
-                     &tensor_acctile_modeidx_t
-#ifdef VAR_TENSOR_CLASS
      module procedure tensor_acct44_c,&
                      &tensor_acct48_c,&
                      &tensor_acct84_c,&
                      &tensor_acct88_c,&
                      &tensor_acctile_modeidx_c
-#endif
   end interface tensor_acc_tile
 
   ! Time used for the accumulation operation
@@ -60,8 +53,10 @@ use tensor_type_def_module
 
   public :: tensor_acc_tile
   public :: bytes_transferred_acc,time_pdm_acc,nmsg_acc
-  public :: tensor_acct88_c, tensor_acct88_t
+  public :: tensor_acct88_c !, tensor_acct88_t
+
   private
+
   contains
 
 #ifdef VAR_MPI
@@ -83,197 +78,196 @@ use tensor_type_def_module
   !                   MPI_ACCUMULATE
   !Output:
   !       - arr:      the tensor
-  subroutine tensor_acctile_modeidx_t(arr,modidx,fort,nelms,flush_it,req)
-     implicit none
-     !> input array for which a tile should be accumulated
-     type(tensor),intent(in) :: arr
-     !> input, the index of the tile in modular form and the number of elements
-     integer,intent(in)  :: modidx(:),nelms
-     !> input the fortan array which should be transferred to the tile
-     real(tensor_dp),intent(inout) :: fort(nelms)
-     logical, optional, intent(in) :: flush_it
-     integer(kind=tensor_mpi_kind),intent(inout), optional :: req
-     integer(kind=tensor_long_int) :: gt
-     integer(kind=tensor_long_int) :: n
-     gt = get_cidx(modidx,arr%ntpm,arr%mode)
-     n  = nelms
-     call tensor_accumulate_tile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
-  end subroutine tensor_acctile_modeidx_t
+!  subroutine tensor_acctile_modeidx_t(arr,modidx,fort,nelms,flush_it,req)
+!     implicit none
+!     !> input array for which a tile should be accumulated
+!     type(tensor),intent(in) :: arr
+!     !> input, the index of the tile in modular form and the number of elements
+!     integer,intent(in)  :: modidx(:),nelms
+!     !> input the fortan array which should be transferred to the tile
+!     real(tensor_dp),intent(inout) :: fort(nelms)
+!     logical, optional, intent(in) :: flush_it
+!     integer(kind=tensor_mpi_kind),intent(inout), optional :: req
+!     integer(kind=tensor_long_int) :: gt
+!     integer(kind=tensor_long_int) :: n
+!     gt = get_cidx(modidx,arr%ntpm,arr%mode)
+!     n  = nelms
+!     call tensor_accumulate_tile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
+!  end subroutine tensor_acctile_modeidx_t
+!
+!  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+!  !Date:   October 2015
+!  !Intent: Accumulate a tile for a tensor. The tile data is given as a fortran
+!  !        array and a remote update of the tensor is performed with this data
+!  !Input:
+!  !       - glbtilenr: the combined (column major) index of the tile
+!  !       - fort:      the input data for the accumulation
+!  !       - nelms:     number of elements in the tile
+!  !       - flush_it:  flush the window after the call to accumulate
+!  !       - req:       request handle for MPI_RACCUMULATE rater than
+!  !                    MPI_ACCUMULATE
+!  !Output:
+!  !       - arr:       the tensor
+!  subroutine tensor_acct44_t(arr,globtilenr,fort,nelms,flush_it,req)
+!     implicit none
+!     type(tensor),intent(in) :: arr
+!     integer(kind=tensor_standard_int),intent(in) :: globtilenr
+!     integer(kind=tensor_standard_int),intent(in) :: nelms
+!     real(tensor_dp),intent(inout) :: fort(nelms)
+!     logical, optional, intent(in) :: flush_it
+!     integer(kind=tensor_mpi_kind),intent(inout), optional :: req
+!     integer(kind=tensor_long_int) :: gt
+!     integer(kind=tensor_long_int) :: n
+!     gt = globtilenr
+!     n  = nelms
+!     call tensor_accumulate_tile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
+!  end subroutine tensor_acct44_t
+!
+!  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+!  !Date:   October 2015
+!  !Intent: Accumulate a tile for a tensor. The tile data is given as a fortran
+!  !        array and a remote update of the tensor is performed with this data
+!  !Input:
+!  !       - glbtilenr: the combined (column major) index of the tile
+!  !       - fort:      the input data for the accumulation
+!  !       - nelms:     number of elements in the tile
+!  !       - flush_it:  flush the window after the call to accumulate
+!  !       - req:       request handle for MPI_RACCUMULATE rater than
+!  !                    MPI_ACCUMULATE
+!  !Output:
+!  !       - arr:       the tensor
+!  subroutine tensor_acct48_t(arr,globtilenr,fort,nelms,flush_it,req)
+!     implicit none
+!     type(tensor),intent(in) :: arr
+!     integer(kind=tensor_standard_int),intent(in) :: globtilenr
+!     integer(kind=tensor_long_int),intent(in) :: nelms
+!     real(tensor_dp),intent(inout) :: fort(nelms)
+!     logical, optional, intent(in) :: flush_it
+!     integer(kind=tensor_mpi_kind),intent(inout), optional :: req
+!     integer(kind=tensor_long_int) :: gt
+!     integer(kind=tensor_long_int) :: n
+!     gt = globtilenr
+!     n  = nelms
+!     call tensor_accumulate_tile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
+!  end subroutine tensor_acct48_t
+!
+!  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+!  !Date:   October 2015
+!  !Intent: Accumulate a tile for a tensor. The tile data is given as a fortran
+!  !        array and a remote update of the tensor is performed with this data
+!  !Input:
+!  !       - glbtilenr: the combined (column major) index of the tile
+!  !       - fort:      the input data for the accumulation
+!  !       - nelms:     number of elements in the tile
+!  !       - flush_it:  flush the window after the call to accumulate
+!  !       - req:       request handle for MPI_RACCUMULATE rater than
+!  !                    MPI_ACCUMULATE
+!  !Output:
+!  !       - arr:       the tensor
+!  subroutine tensor_acct84_t(arr,globtilenr,fort,nelms,flush_it,req)
+!     implicit none
+!     type(tensor),intent(in) :: arr
+!     integer(kind=tensor_long_int),intent(in) :: globtilenr
+!     integer(kind=tensor_standard_int),intent(in) :: nelms
+!     real(tensor_dp),intent(inout) :: fort(nelms)
+!     logical, optional, intent(in) :: flush_it
+!     integer(kind=tensor_mpi_kind),intent(inout), optional :: req
+!     integer(kind=tensor_long_int) :: gt
+!     integer(kind=tensor_long_int) :: n
+!     gt = globtilenr
+!     n  = nelms
+!     call tensor_accumulate_tile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
+!  end subroutine tensor_acct84_t
+!
+!  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+!  !Date:   October 2015
+!  !Intent: Accumulate a tile for a tensor. The tile data is given as a fortran
+!  !        array and a remote update of the tensor is performed with this data
+!  !Input:
+!  !       - glbtilenr: the combined (column major) index of the tile
+!  !       - fort:      the input data for the accumulation
+!  !       - nelms:     number of elements in the tile
+!  !       - flush_it:  flush the window after the call to accumulate
+!  !       - req:       request handle for MPI_RACCUMULATE rater than
+!  !                    MPI_ACCUMULATE
+!  !Output:
+!  !       - arr:       the tensor
+!  subroutine tensor_acct88_t(arr,globtilenr,fort,nelms,flush_it,req)
+!     implicit none
+!     type(tensor),intent(in) :: arr
+!     integer(kind=tensor_long_int),intent(in) :: globtilenr
+!     integer(kind=tensor_long_int),intent(in) :: nelms
+!     real(tensor_dp),intent(inout) :: fort(nelms)
+!     logical, optional, intent(in) :: flush_it
+!     integer(kind=tensor_mpi_kind),intent(inout), optional :: req
+!     integer(kind=tensor_long_int) :: gt
+!     integer(kind=tensor_long_int) :: n
+!     gt = globtilenr
+!     n  = nelms
+!     call tensor_accumulate_tile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
+!  end subroutine tensor_acct88_t
+!
+!  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+!  !Date:   October 2015
+!  !Intent: Accumulate a tile for a tensor. The tile data is given as a fortran
+!  !        array and a remote update of the tensor is performed with this data
+!  !Input:
+!  !       - gt:       the combined (column major) index of the tile
+!  !       - fort:     the input data for the accumulation
+!  !       - nelms:    number of elements in the tile
+!  !       - flush_it: flush the window after the call to accumulate
+!  !       - req:      request handle for MPI_RACCUMULATE rater than
+!  !                   MPI_ACCUMULATE
+!  !Output:
+!  !       - arr:      the tensor
+!  subroutine tensor_accumulate_tile_combidx(arr,gt,fort,nelms,flush_it,req)
+!     implicit none
+!     type(tensor),intent(in) :: arr
+!     integer(kind=tensor_long_int),intent(in) :: gt
+!     integer(kind=tensor_long_int),intent(in) :: nelms
+!     !> input the fortan array which should be transferred to the tile
+!     real(tensor_dp),intent(inout) :: fort(nelms)
+!     logical, optional, intent(in) :: flush_it
+!     integer(kind=tensor_mpi_kind),intent(inout), optional :: req
+!     integer(kind=tensor_mpi_kind) :: dest
+!     logical :: ls
+!     integer(kind=tensor_standard_int) :: dpos
+!#ifdef VAR_MPI
+!     integer(kind=tensor_long_int) :: p,pos,widx
+!#ifdef TENSORS_IN_LSDALTON
+!     call time_start_phase( PHASE_COMM )
+!#endif
+!
+!     call get_residence_of_tile( arr, gt, dest, dpos, p, widx)
+!
+!     ls = arr%lock_set(widx)
+!
+!     time_pdm_acc = time_pdm_acc - mpi_wtime()
+!
+!     if(.not.ls)call tensor_mpi_win_lock(dest,arr%wi(widx),'s')
+!
+!     if(present(req))then
+!        call tensor_mpi_acc(fort,nelms,p,dest,arr%wi(widx),req, fl = flush_it)
+!     else
+!        call tensor_mpi_acc(fort,nelms,p,dest,arr%wi(widx), fl = flush_it)
+!     endif
+!
+!     if(present(flush_it))then
+!        if(flush_it) call tensor_mpi_win_flush(arr%wi(widx), rank=dest, local=.false.)
+!     endif
+!
+!     if(.not.ls)call tensor_mpi_win_unlock(dest, arr%wi(widx))
+!
+!     time_pdm_acc = time_pdm_acc + mpi_wtime()
+!     bytes_transferred_acc = bytes_transferred_acc + nelms * tensor_dp
+!     nmsg_acc     = nmsg_acc + 1
+!
+!#ifdef TENSORS_IN_LSDALTON
+!     call time_start_phase( PHASE_WORK )
+!#endif
+!#endif
+!  end subroutine tensor_accumulate_tile_combidx
 
-  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
-  !Date:   October 2015
-  !Intent: Accumulate a tile for a tensor. The tile data is given as a fortran
-  !        array and a remote update of the tensor is performed with this data
-  !Input:
-  !       - glbtilenr: the combined (column major) index of the tile
-  !       - fort:      the input data for the accumulation
-  !       - nelms:     number of elements in the tile
-  !       - flush_it:  flush the window after the call to accumulate
-  !       - req:       request handle for MPI_RACCUMULATE rater than
-  !                    MPI_ACCUMULATE
-  !Output:
-  !       - arr:       the tensor
-  subroutine tensor_acct44_t(arr,globtilenr,fort,nelms,flush_it,req)
-     implicit none
-     type(tensor),intent(in) :: arr
-     integer(kind=tensor_standard_int),intent(in) :: globtilenr
-     integer(kind=tensor_standard_int),intent(in) :: nelms
-     real(tensor_dp),intent(inout) :: fort(nelms)
-     logical, optional, intent(in) :: flush_it
-     integer(kind=tensor_mpi_kind),intent(inout), optional :: req
-     integer(kind=tensor_long_int) :: gt
-     integer(kind=tensor_long_int) :: n
-     gt = globtilenr
-     n  = nelms
-     call tensor_accumulate_tile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
-  end subroutine tensor_acct44_t
-
-  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
-  !Date:   October 2015
-  !Intent: Accumulate a tile for a tensor. The tile data is given as a fortran
-  !        array and a remote update of the tensor is performed with this data
-  !Input:
-  !       - glbtilenr: the combined (column major) index of the tile
-  !       - fort:      the input data for the accumulation
-  !       - nelms:     number of elements in the tile
-  !       - flush_it:  flush the window after the call to accumulate
-  !       - req:       request handle for MPI_RACCUMULATE rater than
-  !                    MPI_ACCUMULATE
-  !Output:
-  !       - arr:       the tensor
-  subroutine tensor_acct48_t(arr,globtilenr,fort,nelms,flush_it,req)
-     implicit none
-     type(tensor),intent(in) :: arr
-     integer(kind=tensor_standard_int),intent(in) :: globtilenr
-     integer(kind=tensor_long_int),intent(in) :: nelms
-     real(tensor_dp),intent(inout) :: fort(nelms)
-     logical, optional, intent(in) :: flush_it
-     integer(kind=tensor_mpi_kind),intent(inout), optional :: req
-     integer(kind=tensor_long_int) :: gt
-     integer(kind=tensor_long_int) :: n
-     gt = globtilenr
-     n  = nelms
-     call tensor_accumulate_tile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
-  end subroutine tensor_acct48_t
-
-  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
-  !Date:   October 2015
-  !Intent: Accumulate a tile for a tensor. The tile data is given as a fortran
-  !        array and a remote update of the tensor is performed with this data
-  !Input:
-  !       - glbtilenr: the combined (column major) index of the tile
-  !       - fort:      the input data for the accumulation
-  !       - nelms:     number of elements in the tile
-  !       - flush_it:  flush the window after the call to accumulate
-  !       - req:       request handle for MPI_RACCUMULATE rater than
-  !                    MPI_ACCUMULATE
-  !Output:
-  !       - arr:       the tensor
-  subroutine tensor_acct84_t(arr,globtilenr,fort,nelms,flush_it,req)
-     implicit none
-     type(tensor),intent(in) :: arr
-     integer(kind=tensor_long_int),intent(in) :: globtilenr
-     integer(kind=tensor_standard_int),intent(in) :: nelms
-     real(tensor_dp),intent(inout) :: fort(nelms)
-     logical, optional, intent(in) :: flush_it
-     integer(kind=tensor_mpi_kind),intent(inout), optional :: req
-     integer(kind=tensor_long_int) :: gt
-     integer(kind=tensor_long_int) :: n
-     gt = globtilenr
-     n  = nelms
-     call tensor_accumulate_tile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
-  end subroutine tensor_acct84_t
-
-  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
-  !Date:   October 2015
-  !Intent: Accumulate a tile for a tensor. The tile data is given as a fortran
-  !        array and a remote update of the tensor is performed with this data
-  !Input:
-  !       - glbtilenr: the combined (column major) index of the tile
-  !       - fort:      the input data for the accumulation
-  !       - nelms:     number of elements in the tile
-  !       - flush_it:  flush the window after the call to accumulate
-  !       - req:       request handle for MPI_RACCUMULATE rater than
-  !                    MPI_ACCUMULATE
-  !Output:
-  !       - arr:       the tensor
-  subroutine tensor_acct88_t(arr,globtilenr,fort,nelms,flush_it,req)
-     implicit none
-     type(tensor),intent(in) :: arr
-     integer(kind=tensor_long_int),intent(in) :: globtilenr
-     integer(kind=tensor_long_int),intent(in) :: nelms
-     real(tensor_dp),intent(inout) :: fort(nelms)
-     logical, optional, intent(in) :: flush_it
-     integer(kind=tensor_mpi_kind),intent(inout), optional :: req
-     integer(kind=tensor_long_int) :: gt
-     integer(kind=tensor_long_int) :: n
-     gt = globtilenr
-     n  = nelms
-     call tensor_accumulate_tile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
-  end subroutine tensor_acct88_t
-
-  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
-  !Date:   October 2015
-  !Intent: Accumulate a tile for a tensor. The tile data is given as a fortran
-  !        array and a remote update of the tensor is performed with this data
-  !Input:
-  !       - gt:       the combined (column major) index of the tile
-  !       - fort:     the input data for the accumulation
-  !       - nelms:    number of elements in the tile
-  !       - flush_it: flush the window after the call to accumulate
-  !       - req:      request handle for MPI_RACCUMULATE rater than
-  !                   MPI_ACCUMULATE
-  !Output:
-  !       - arr:      the tensor
-  subroutine tensor_accumulate_tile_combidx(arr,gt,fort,nelms,flush_it,req)
-     implicit none
-     type(tensor),intent(in) :: arr
-     integer(kind=tensor_long_int),intent(in) :: gt
-     integer(kind=tensor_long_int),intent(in) :: nelms
-     !> input the fortan array which should be transferred to the tile
-     real(tensor_dp),intent(inout) :: fort(nelms)
-     logical, optional, intent(in) :: flush_it
-     integer(kind=tensor_mpi_kind),intent(inout), optional :: req
-     integer(kind=tensor_mpi_kind) :: dest
-     logical :: ls
-     integer(kind=tensor_standard_int) :: dpos
-#ifdef VAR_MPI
-     integer(kind=tensor_long_int) :: p,pos,widx
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_COMM )
-#endif
-
-     call get_residence_of_tile( arr, gt, dest, dpos, p, widx)
-
-     ls = arr%lock_set(widx)
-
-     time_pdm_acc = time_pdm_acc - mpi_wtime()
-
-     if(.not.ls)call tensor_mpi_win_lock(dest,arr%wi(widx),'s')
-
-     if(present(req))then
-        call tensor_mpi_acc(fort,nelms,p,dest,arr%wi(widx),req, fl = flush_it)
-     else
-        call tensor_mpi_acc(fort,nelms,p,dest,arr%wi(widx), fl = flush_it)
-     endif
-
-     if(present(flush_it))then
-        if(flush_it) call tensor_mpi_win_flush(arr%wi(widx), rank=dest, local=.false.)
-     endif
-
-     if(.not.ls)call tensor_mpi_win_unlock(dest, arr%wi(widx))
-
-     time_pdm_acc = time_pdm_acc + mpi_wtime()
-     bytes_transferred_acc = bytes_transferred_acc + nelms * tensor_dp
-     nmsg_acc     = nmsg_acc + 1
-
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_WORK )
-#endif
-#endif
-  end subroutine tensor_accumulate_tile_combidx
-
-#ifdef VAR_TENSOR_CLASS
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   October 2015
   !Intent: Accumulate a tile for a Tiled Distributedensor. The tile data is 
@@ -494,7 +488,6 @@ use tensor_type_def_module
 #endif
 #endif
   end subroutine TiledDistributedTensor_accumulate_tile_combidx
-#endif
 
 #else
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)

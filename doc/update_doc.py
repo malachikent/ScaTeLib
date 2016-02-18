@@ -480,7 +480,7 @@ while ilin < len(slins):
    line = slins[ilin]
 
    # if an update is found, perform the update and write the result, also increment ilin respectively
-   if "%UPDATE_" in line:
+   if line.strip().startswith("%UPDATE_"):
 
 
       #analyze
@@ -524,7 +524,7 @@ while ilin < len(slins):
       ofile.write(line)
 
    # check public parameters and counters
-   elif "\paramcounter{" in line:
+   elif line.strip().startswith("\paramcounter{"):
       b_var = line.find("\paramcounter{")+len("\paramcounter{")
       e_var = line.find("}",b_var)
       if( e_var == -1 ):
@@ -534,7 +534,7 @@ while ilin < len(slins):
       ofile.write(line)
 
    # check whether a function has been documented in the doc.tex
-   elif "\subfuncint{" in line:
+   elif line.strip().startswith("\subfuncint{"):
       b_var = line.find("\subfuncint{")+len("\subfuncint{")
       e_var = line.find("}",b_var)
       if( e_var == -1 ):
@@ -550,7 +550,7 @@ while ilin < len(slins):
             break
 
    # check whether a function has been documented in the doc.tex
-   elif "\interfacedto{" in line:
+   elif line.strip().startswith("\interfacedto{"):
       b_var = line.find("\interfacedto{")+len("\interfacedto{")
       e_var = line.find("}",b_var)
       if( e_var == -1 ):
