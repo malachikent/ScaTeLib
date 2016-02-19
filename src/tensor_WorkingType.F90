@@ -729,13 +729,13 @@ contains
   !Intent: automatically switch the access type of a tensor. This routine needs
   !        to be called collectively by all nodes at the same time. If the
   !        tensor is at the beginning:
-  !        AT_MASTER_ACCESS: the master will send information to the slaves
+  !        AT_Master: the master will send information to the slaves
   !                          where the tensor will be identified from the
-  !                          persistent array, all will set AT_ALL_ACCESS for
+  !                          persistent array, all will set AT_All for
   !                          the tensor at the exit of this routine
-  !        AT_ALL_ACCESS:    The slaves will nullify the tensor pointer in the
+  !        AT_All:    The slaves will nullify the tensor pointer in the
   !                          tensor structure and before exit the access
-  !                          type AT_MASTER_ACCESS will be set on all nodes
+  !                          type AT_Master will be set on all nodes
   !        Note that this routine is tensor_buffer aware, i.e. if a buffer is
   !        initialized when the routine is called, it will just utilize the
   !        tensor_buffer for all necessary communication purposes
@@ -1640,7 +1640,7 @@ contains
        endif
     endif
 
-    call BasicTensor_ainit_TiledReplicated(self%p,dims,mode,int(AT_ALL_ACCESS),tdim=tdim,bg=bg)
+    call BasicTensor_ainit_TiledReplicated(self%p,dims,mode,int(AT_All),tdim=tdim,bg=bg)
 
   end subroutine tensor_ainit_TiledReplicated
 
@@ -1706,7 +1706,7 @@ contains
        endif
     endif
 
-    call BasicTensor_ainit_TiledDistributed(self%p,dims,mode,int(AT_ALL_ACCESS),tdim=tdim,bg=bg,fo=fo)
+    call BasicTensor_ainit_TiledDistributed(self%p,dims,mode,int(AT_All),tdim=tdim,bg=bg,fo=fo)
 
   end subroutine tensor_ainit_TiledDistributed
 
@@ -1749,8 +1749,8 @@ contains
   !Date:   October 2015
   !Intent: set the access type of a tensor
   !Input:
-  !       - at: access type, allowed values are AT_ALL_ACCESS, AT_MASTER_ACCESS
-  !             and AT_NO_PDM_ACCESS
+  !       - at: access type, allowed values are AT_All, AT_Master
+  !             and AT_None
   !Output:
   !       - self: the tensor
   subroutine tensor_set_access_type(self,at)
@@ -1771,8 +1771,8 @@ contains
   !Date:   October 2015
   !Intent: set the access type of a BasicTensor
   !Input:
-  !       - at: access type, allowed values are AT_ALL_ACCESS, AT_MASTER_ACCESS
-  !             and AT_NO_PDM_ACCESS
+  !       - at: access type, allowed values are AT_All, AT_Master
+  !             and AT_None
   !Output:
   !       - self: the BasicTensor
   subroutine tensor_set_access_type_p(self,at)
@@ -1801,8 +1801,8 @@ contains
   !Input:
   !       - self: the tensor
   !Output:
-  !       - at: access type, possible values are AT_ALL_ACCESS, AT_MASTER_ACCESS
-  !             and AT_NO_PDM_ACCESS
+  !       - at: access type, possible values are AT_All, AT_Master
+  !             and AT_None
   function tensor_get_access_type(self) result(at)
     implicit none
     !> output  tensor
@@ -1812,7 +1812,7 @@ contains
 #ifdef VAR_TENSOR_CLASS
     at = tensor_get_access_type_p(self%p)
 #else 
-    at = AT_NO_PDM_ACCESS 
+    at = AT_None 
 #endif
 
   end function tensor_get_access_type
@@ -1825,8 +1825,8 @@ contains
   !Input:
   !       - self: the BasicTensor
   !Output:
-  !       - at: access type, possible values are AT_ALL_ACCESS, AT_MASTER_ACCESS
-  !             and AT_NO_PDM_ACCESS
+  !       - at: access type, possible values are AT_All, AT_Master
+  !             and AT_None
   function tensor_get_access_type_p(self) result(at)
     implicit none
     !> output  tensor
@@ -1866,11 +1866,11 @@ contains
     at = tensor_get_access_type_p(self%p)
 
     select case(at)
-    case(AT_NO_PDM_ACCESS)
+    case(AT_None)
        ats = "NO PDM ACCESS"
-    case(AT_MASTER_ACCESS)
+    case(AT_Master)
        ats = "MASTER ACCESS"
-    case(AT_ALL_ACCESS)
+    case(AT_All)
        ats = "ALL ACCESS   "
     case default
        call tensor_status_quit("ERROR(tensor_get_access_type_str): wrong access type",4886)

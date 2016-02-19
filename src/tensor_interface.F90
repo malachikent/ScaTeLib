@@ -73,9 +73,9 @@ module tensor_interface_module
   public TT_TiledDistributedTensor                       ! tiled distributed on all nodes
 
   !The different access types in order to swith between master mediated and all at the same time accesses
-  public AT_NO_PDM_ACCESS                    ! no pdm access
-  public AT_MASTER_ACCESS                    ! master directed access to tensor routines
-  public AT_ALL_ACCESS                       ! concerted access to tensor routines
+  public AT_None                    ! no pdm access
+  public AT_Master                    ! master directed access to tensor routines
+  public AT_All                       ! concerted access to tensor routines
 
   public TENSOR_SLAVES_TO_SLAVE_ROUTINE_STD  ! public signal to direct slaves to the tensor specific slave routine
 
@@ -112,8 +112,8 @@ module tensor_interface_module
 
   ! User-level subroutines for the tensor allocation and deallocation
   public tensor_init                         ! standard initialization should only be used without MPI or by experts
-  public tensor_minit                        ! master directed initialization; sets the master directed flag AT_MASTER_ACCESS
-  public tensor_ainit                        ! concerted initialization; sets the concerted flag AT_ALL_ACCESS
+  public tensor_minit                        ! master directed initialization; sets the master directed flag AT_Master
+  public tensor_ainit                        ! concerted initialization; sets the concerted flag AT_All
   public tensor_free                         ! free the tensor
   public tensor_free_tf                      ! free the tensor
   public tensor_free_all                     ! free all types of tensors
@@ -148,7 +148,7 @@ module tensor_interface_module
   public tensor_hmul                         ! calculate the hadamard-product of two tensors
   public tensor_dmul                         ! if the tensors are matrices, multiply a matrix with a diagonal matrix
   public tensor_print_norm_nrm               ! specific norm printing routine for a tensor
-  public tensor_barrier                      ! a barrier that is carried out in both modes AT_MASTER_ACCESS and AT_ALL_ACCESS
+  public tensor_barrier                      ! a barrier that is carried out in both modes AT_Master and AT_All
 #ifdef VAR_MPI
   public dil_tens_contr_t                    ! tensor contraction specification
   public subtens_t                           ! subtensor (tensor slice) specification
@@ -209,7 +209,7 @@ module tensor_interface_module
   public tensor_Ext_Fhandle_init             ! initalize the external file handle TODO: remve this once PGI supports class functions
 
   ! PDM interface to the tensor structure
-  public pdm_tensor_sync                     ! synchronize the tensors in AT_MASTER_ACCESS mode
+  public pdm_tensor_sync                     ! synchronize the tensors in AT_Master mode
   public new_group_reset_persistent_array    ! reset persistent array where the tensors are stored
 #ifdef VAR_MPI
   public tensor_get_tile                     ! get a tile of a tensor
@@ -3471,7 +3471,7 @@ contains
        type is(TiledDistributedTensor)
 
           dest = -1
-          if(T2%mpi%access_type==AT_MASTER_ACCESS)dest=0
+          if(T2%mpi%access_type==AT_Master)dest=0
           if(present(opt_par))dest=opt_par
 
           do i =1, T1%mode
@@ -3495,7 +3495,7 @@ contains
        class is (DenseTensor)
 
           dest = -1
-          if(T1%mpi%access_type==AT_MASTER_ACCESS)dest=0
+          if(T1%mpi%access_type==AT_Master)dest=0
           if(present(opt_par))dest=opt_par
 
           res = PDMTensor_dot_par( T1, T2, dest, o)
@@ -3503,7 +3503,7 @@ contains
        type is(TiledDistributedTensor)
 
           dest = -1
-          if(T1%mpi%access_type==AT_MASTER_ACCESS)dest=0
+          if(T1%mpi%access_type==AT_Master)dest=0
           if(present(opt_par))dest=opt_par
 
           res = PDMTensor_dot_par( T1,T2,dest, o)
@@ -3545,7 +3545,7 @@ contains
 !
 !    !get the destination of the contraction
 !    dest = -1
-!    if(arr1%access_type==AT_MASTER_ACCESS)dest=0
+!    if(arr1%access_type==AT_Master)dest=0
 !    if(present(opt_par))dest=opt_par
 !
 !    select case(arr1%itype)
@@ -3767,10 +3767,10 @@ contains
 !    if(loc) then
 !      select case(at)
 !      case('LDAR','REAR','REPD','TDAR','TDPD','RTAR')
-!        call tensor_init_standard(arr,dims,nmodes,AT_NO_PDM_ACCESS,bg_int)
+!        call tensor_init_standard(arr,dims,nmodes,AT_None,bg_int)
 !        arr%atype='LDAR'
 !      !case('TDAR','TDPD')
-!      !  arr=tensor_init_tiled(dims,nmodes,pdm=AT_NO_PDM_ACCESS)
+!      !  arr=tensor_init_tiled(dims,nmodes,pdm=AT_None)
 !      !  arr%atype='LTAR'
 !      case default
 !        call tensor_status_quit("ERROR(tensor_minit): atype not known",-1)
@@ -3779,33 +3779,33 @@ contains
 !      select case(at)
 !      case('LDAR')
 !        !INITIALIZE a Local Dense ARray
-!        call tensor_init_standard(arr,dims,nmodes,AT_MASTER_ACCESS,bg_int)
+!        call tensor_init_standard(arr,dims,nmodes,AT_Master,bg_int)
 !        arr%atype        = 'LDAR'
 !      case('TDAR')
 !        !INITIALIZE a Tiled Distributed ARray
 !        it               = TT_TiledDistributedTensor
-!        call tensor_init_tiled(arr, dims,nmodes,at,it,AT_MASTER_ACCESS,bg_int,tdims=tdims,force_offset = fo)
+!        call tensor_init_tiled(arr, dims,nmodes,at,it,AT_Master,bg_int,tdims=tdims,force_offset = fo)
 !        CreatedPDMArrays = CreatedPDMArrays+1
 !      case('RTAR')
 !        !INITIALIZE a Replicated Tiled ARray (all nodes have all tiles)
 !        it               = TT_TiledReplicatedTensor
-!        call tensor_init_tiled(arr,dims,nmodes,at,it,AT_MASTER_ACCESS,bg_int,tdims=tdims,force_offset = fo)
+!        call tensor_init_tiled(arr,dims,nmodes,at,it,AT_Master,bg_int,tdims=tdims,force_offset = fo)
 !        CreatedPDMArrays = CreatedPDMArrays+1
 !      case('REAR')
 !        !INITIALIZE a REplicated ARray
-!        call tensor_init_replicated(arr,dims,nmodes,AT_MASTER_ACCESS,bg_int)
+!        call tensor_init_replicated(arr,dims,nmodes,AT_Master,bg_int)
 !        CreatedPDMArrays = CreatedPDMArrays+1
 !        arr%itype        = TT_DenseReplicatedTensor
 !        arr%atype        = 'REAR'
 !      case('TDPD')
 !        !INITIALIZE a Tiled Distributed Pseudo Dense array
 !        it               = TT_TiledDistributedTensor ! for tensor_init_tiled routine
-!        call tensor_init_tiled(arr,dims,nmodes,at,it,AT_MASTER_ACCESS,bg_int,tdims=tdims,ps_d=.true.,force_offset=fo)
+!        call tensor_init_tiled(arr,dims,nmodes,at,it,AT_Master,bg_int,tdims=tdims,ps_d=.true.,force_offset=fo)
 !        arr%itype        = TT_DenseTensor ! back to dense after init
 !        CreatedPDMArrays = CreatedPDMArrays+1
 !      case('REPD')
 !        !INITIALIZE a REplicated Pseudo Dense array
-!        call tensor_init_replicated(arr,dims,nmodes,AT_MASTER_ACCESS,bg_int)
+!        call tensor_init_replicated(arr,dims,nmodes,AT_Master,bg_int)
 !        CreatedPDMArrays = CreatedPDMArrays+1
 !        arr%itype        = TT_DenseTensor
 !        arr%atype        = 'REPD'
@@ -3943,10 +3943,10 @@ contains
 !      select case(at)
 !      case('LDAR','REAR','REPD','TDAR','TDPD')
 !        !if local recast to a local dense array
-!        call tensor_init_standard(arr,int(dims),int(nmodes),AT_NO_PDM_ACCESS,bg_int)
+!        call tensor_init_standard(arr,int(dims),int(nmodes),AT_None,bg_int)
 !        arr%atype='LDAR'
 !      !case('TDAR','TDPD')
-!      !  arr=tensor_init_tiled(dims,nmodes,pdm=AT_NO_PDM_ACCESS)
+!      !  arr=tensor_init_tiled(dims,nmodes,pdm=AT_None)
 !      !  arr%atype='LTAR'
 !      case default
 !        call tensor_status_quit("ERROR(tensor_minit): atype not known",-1)
@@ -3955,28 +3955,28 @@ contains
 !      select case(at)
 !      case('LDAR')
 !        !INITIALIZE a Local Dense ARray
-!        call tensor_init_standard(arr,dims,nmodes,AT_ALL_ACCESS,bg_int)
+!        call tensor_init_standard(arr,dims,nmodes,AT_All,bg_int)
 !        arr%atype        = 'LDAR'
 !      case('TDAR')
 !        !INITIALIZE a Tiled Distributed Array
 !        it               = TT_TiledDistributedTensor
-!        call tensor_init_tiled(arr,dims,nmodes,at,it,AT_ALL_ACCESS,bg_int,tdims=tdims,force_offset=fo)
+!        call tensor_init_tiled(arr,dims,nmodes,at,it,AT_All,bg_int,tdims=tdims,force_offset=fo)
 !        CreatedPDMArrays = CreatedPDMArrays+1
 !      case('REAR')
 !        !INITIALIZE a REplicated ARray
-!        call tensor_init_replicated(arr,dims,nmodes,AT_ALL_ACCESS,bg_int)
+!        call tensor_init_replicated(arr,dims,nmodes,AT_All,bg_int)
 !        CreatedPDMArrays = CreatedPDMArrays+1
 !        arr%itype        = TT_DenseReplicatedTensor
 !        arr%atype        = 'REAR'
 !      case('TDPD')
 !        !INITIALIZE a Tiled Distributed Pseudo Dense array
 !        it               = TT_TiledDistributedTensor ! for tensor_init_tiled routine
-!        call tensor_init_tiled(arr,dims,nmodes,at,it,AT_ALL_ACCESS,bg_int,tdims=tdims,ps_d=.true.,force_offset=fo)
+!        call tensor_init_tiled(arr,dims,nmodes,at,it,AT_All,bg_int,tdims=tdims,ps_d=.true.,force_offset=fo)
 !        arr%itype        = TT_DenseTensor ! back to dense after init
 !        CreatedPDMArrays = CreatedPDMArrays+1
 !      case('REPD')
 !        !INITIALIZE a REplicated Pseudo Dense array
-!        call tensor_init_replicated(arr,dims,nmodes,AT_ALL_ACCESS,bg_int)
+!        call tensor_init_replicated(arr,dims,nmodes,AT_All,bg_int)
 !        CreatedPDMArrays = CreatedPDMArrays+1
 !        arr%itype        = TT_DenseTensor
 !        arr%atype        = 'REPD'
@@ -3985,7 +3985,7 @@ contains
 !      end select
 !    endif
 !#else
-!    call tensor_init_standard(arr,dims,nmodes,AT_NO_PDM_ACCESS,bg_int)
+!    call tensor_init_standard(arr,dims,nmodes,AT_None,bg_int)
 !    arr%atype='LDAR'
 !#endif
 !    arr%initialized=.true.
@@ -4003,8 +4003,8 @@ contains
   !       - dims:   the dimensions
   !       - nmodes: the tensor mode (number of dimensions)
   !       - tensor_type: the integer type TT_<something> (see doc)
-  !       - access_type: the access type AT_MASTER_ACCESS or 
-  !                 AT_ALL_ACCESS (see doc)
+  !       - access_type: the access type AT_Master or 
+  !                 AT_All (see doc)
   !       - tdims:  enforce a specific tiling pattern (requiested tile 
   !                 dimensions)
   !       - fo:     specify the node which holds the first tile
@@ -4033,7 +4033,7 @@ contains
      ! Defaults to dense and no access type specified
      it = TT_DenseTensor
      if(present(tensor_type)) it = tensor_type
-     at = AT_NO_PDM_ACCESS
+     at = AT_None
      if(present(access_type)) at = access_type
 
      !select corresponding routine
@@ -4045,9 +4045,9 @@ contains
 #ifdef VAR_MPI
      case(TT_DenseReplicatedTensor)
         select case(at)
-        case (AT_MASTER_ACCESS)
+        case (AT_Master)
            call tensor_minit_DenseReplicated(T,dims,bg=bg)
-        case(AT_ALL_ACCESS)
+        case(AT_All)
            call tensor_ainit_DenseReplicated(T,dims,bg=bg)
         case default
            call tensor_status_quit("ERROR(tensor_init_normal): for MPI tensors&
@@ -4055,9 +4055,9 @@ contains
         end select
      case(TT_TiledDistributedTensor)
         select case(at)
-        case (AT_MASTER_ACCESS)
+        case (AT_Master)
            call tensor_minit_TiledDistributed(T,dims,tdim=tdim,bg=bg)
-        case(AT_ALL_ACCESS)
+        case(AT_All)
            call tensor_ainit_TiledDistributed(T,dims,tdim=tdim,bg=bg)
         case default
            call tensor_status_quit("ERROR(tensor_init_normal): for MPI tensors&
@@ -4116,23 +4116,23 @@ contains
 #ifdef VAR_MPI
     !type is (DenseReplicatedTensor)
     !   select case(template%mpi%access_type)
-    !   case( AT_ALL_ACCESS )
-    !      call BasicTensor_ainit_DenseReplicated(self%p,dims,%mode,int(AT_ALL_ACCESS),tdim=int(template%tdim),bg=bg)
-    !   case( AT_MASTER_ACCESS )
+    !   case( AT_All )
+    !      call BasicTensor_ainit_DenseReplicated(self%p,dims,%mode,int(AT_All),tdim=int(template%tdim),bg=bg)
+    !   case( AT_Master )
     !      call BasicTensor_minit_DenseReplicated(self%p,dims,mode,tdim=int(template%tdim),bg=bg)
     !   endif
     !type is (TiledReplicatedTensor)
     !   select case(template%mpi%access_type)
-    !   case( AT_ALL_ACCESS )
-    !      call BasicTensor_ainit_TiledReplicated(self%p,dims,%mode,int(AT_ALL_ACCESS),tdim=int(template%tdim),bg=bg)
-    !   case( AT_MASTER_ACCESS )
+    !   case( AT_All )
+    !      call BasicTensor_ainit_TiledReplicated(self%p,dims,%mode,int(AT_All),tdim=int(template%tdim),bg=bg)
+    !   case( AT_Master )
     !      call BasicTensor_minit_TiledReplicated(self%p,dims,mode,tdim=int(template%tdim),bg=bg)
     !   endif
     type is (TiledDistributedTensor)
        select case(template%mpi%access_type)
-       case( AT_ALL_ACCESS )
-          call BasicTensor_ainit_TiledDistributed(self%p,dims,mode,int(AT_ALL_ACCESS),tdim=int(template%tdim),bg=bg)
-       case( AT_MASTER_ACCESS )
+       case( AT_All )
+          call BasicTensor_ainit_TiledDistributed(self%p,dims,mode,int(AT_All),tdim=int(template%tdim),bg=bg)
+       case( AT_Master )
           call BasicTensor_minit_TiledDistributed(self%p,dims,mode,tdim=int(template%tdim),bg=bg)
        end select
 #endif
@@ -4194,15 +4194,15 @@ contains
 !    !SET INIT TYPE
 !    !default
 !    allocate( p_arr%a(addr)%access_type )
-!    p_arr%a(addr)%access_type = AT_NO_PDM_ACCESS
+!    p_arr%a(addr)%access_type = AT_None
 !    allocate( p_arr%a(addr)%label )
 !    write(p_arr%a(addr)%label, *) ""
 !
 !    !if one uses comm threads the following replace the access_type
-!    !if( pdm == AT_MASTER_ACCESS .and. lspdm_use_comm_proc )&
-!    !& p_arr%a(addr)%access_type = AT_MASTER_ACCESS
-!    !if( pdm == AT_ALL_ACCESS .and. lspdm_use_comm_proc )&
-!    !& p_arr%a(addr)%access_type = AT_ALL_ACCESS
+!    !if( pdm == AT_Master .and. lspdm_use_comm_proc )&
+!    !& p_arr%a(addr)%access_type = AT_Master
+!    !if( pdm == AT_All .and. lspdm_use_comm_proc )&
+!    !& p_arr%a(addr)%access_type = AT_All
 !
 !    !SET IF ALLOCATED WITH COMM PROCS
 !    !p_arr%a(addr)%allocd_w_c_p = lspdm_use_comm_proc
@@ -4570,7 +4570,7 @@ contains
 !    case(TT_TiledDistributedTensor)
 !
 !#ifdef VAR_MPI
-!       if(arr%access_type==AT_ALL_ACCESS)then
+!       if(arr%access_type==AT_All)then
 !          do i=1,arr%nlti
 !             t => arr%ti(i)%t
 !             gt = int(arr%ti(i)%gt)
@@ -4768,7 +4768,7 @@ contains
 #ifdef VAR_MPI
     type is(TiledDistributedTensor)
 
-       if(T%mpi%access_type==AT_ALL_ACCESS)then
+       if(T%mpi%access_type==AT_All)then
           do i=1,T%nlti
              tt => T%ti(i)%t
              gt = int(T%ti(i)%gt)
@@ -4995,7 +4995,7 @@ contains
 !       case(TT_TiledDistributedTensor)
 !
 !#ifdef VAR_MPI
-!          if(to_arr%access_type==AT_ALL_ACCESS)then
+!          if(to_arr%access_type==AT_All)then
 !             do i=1,to_arr%nlti
 !                call tile_from_fort(1.0E0_tensor_dp,from_arr%elm1,from_arr%dims,int(to_arr%mode),&
 !                   &0.0E0_tensor_dp,to_arr%ti(i)%t,int(to_arr%ti(i)%gt),int(to_arr%tdim),o)
@@ -5098,7 +5098,7 @@ contains
 #ifdef VAR_MPI
        type is (TiledDistributedTensor)
 
-          if(t_T%mpi%access_type==AT_ALL_ACCESS)then
+          if(t_T%mpi%access_type==AT_All)then
 
              do i=1,t_T%nlti
                 call tile_from_fort(1.0E0_tensor_dp,f_T%p,f_T%dims,int(t_T%mode),&

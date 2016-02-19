@@ -170,13 +170,13 @@ module tensor_pdm_operations_advanced_module
 !
 !     !check if the destination to collet the resut makes sense in connection with
 !     !the access_type
-!     if(arr1%access_type==AT_MASTER_ACCESS.and.dest/=0)then
+!     if(arr1%access_type==AT_Master.and.dest/=0)then
 !        call tensor_status_quit("ERROR(tensor_ddot_par): the choice of destnation is&
 !           & useless",lspdm_stdout)
 !     endif
 !
 !     !get the slaves to this routine
-!     if(arr1%access_type==AT_MASTER_ACCESS.and.me==root)then
+!     if(arr1%access_type==AT_Master.and.me==root)then
 !#ifdef TENSORS_IN_LSDALTON
 !        call time_start_phase( PHASE_COMM )
 !#endif
@@ -298,9 +298,9 @@ module tensor_pdm_operations_advanced_module
 !           & impossible",lspdm_stdout)
 !     endif
 !
-!     !IF NOT AT_MASTER_ACCESS all processes should know b on call-time, else b is
+!     !IF NOT AT_Master all processes should know b on call-time, else b is
 !     !broadcasted here
-!     if(x%access_type==AT_MASTER_ACCESS.and.me==root)then
+!     if(x%access_type==AT_Master.and.me==root)then
 !        call pdm_tensor_sync(JOB_ADD_PAR,x,y)
 !#ifdef TENSORS_IN_LSDALTON
 !        call time_start_phase(PHASE_COMM)
@@ -820,9 +820,9 @@ module tensor_pdm_operations_advanced_module
 !        ro(o(i)) = i
 !     enddo
 !
-!     !IF AT_MASTER_ACCESS all processes should know b on call-time, else b is
+!     !IF AT_Master all processes should know b on call-time, else b is
 !     !broadcasted here
-!     if(A%access_type==AT_MASTER_ACCESS.and.me==root)then
+!     if(A%access_type==AT_Master.and.me==root)then
 !        call pdm_tensor_sync(JOB_HMUL_PAR,A,B)
 !
 !        call tensor_buffer(alpha,root=root,comm=tensor_work_comm)
@@ -934,7 +934,7 @@ module tensor_pdm_operations_advanced_module
 !     enddo
 !
 !     !get the slaves
-!     if(from%access_type==AT_MASTER_ACCESS.and.me==root)then
+!     if(from%access_type==AT_Master.and.me==root)then
 !        call pdm_tensor_sync(JOB_CP_ARR,from,to_ar)
 !#ifdef TENSORS_IN_LSDALTON
 !        call time_start_phase(PHASE_COMM)
@@ -1137,7 +1137,7 @@ module tensor_pdm_operations_advanced_module
 !
 !     call tensor_get_rank(me)
 !     !get the slaves here
-!     if(a%access_type==AT_MASTER_ACCESS.and.me==root)then
+!     if(a%access_type==AT_Master.and.me==root)then
 !        call pdm_tensor_sync(JOB_tensor_ZERO,a)
 !     endif
 !
@@ -1168,7 +1168,7 @@ module tensor_pdm_operations_advanced_module
 !
 !     call tensor_get_rank(me)
 !     !get the slaves here
-!     if(a%access_type==AT_MASTER_ACCESS.and.me==root)then
+!     if(a%access_type==AT_Master.and.me==root)then
 !        call pdm_tensor_sync(JOB_TENSOR_RAND,a)
 !     endif
 !
@@ -1265,15 +1265,15 @@ module tensor_pdm_operations_advanced_module
 !
 !     !if master init only master has to init the addresses addresses before
 !     !pdm syncronization
-!     if(master .and. p_arr%a(addr)%access_type==AT_MASTER_ACCESS)then
+!     if(master .and. p_arr%a(addr)%access_type==AT_Master)then
 !        call tensor_set_addr(p_arr%a(addr),lg_buf,nnod)
 !#ifdef VAR_MPI
 !        call pdm_tensor_sync(JOB_INIT_TENSOR_REPLICATED,p_arr%a(addr))
 !#endif
 !     endif
 !
-!     !if AT_ALL_ACCESS all have to have the addresses allocated
-!     if(p_arr%a(addr)%access_type==AT_ALL_ACCESS)then
+!     !if AT_All all have to have the addresses allocated
+!     if(p_arr%a(addr)%access_type==AT_All)then
 !        call tensor_set_addr(p_arr%a(addr),lg_buf,nnod)
 !        !if(lspdm_use_comm_proc)call tensor_set_addr(p_arr%a(addr),pc_buf,pc_nnodes,.true.)
 !     endif
@@ -1283,7 +1283,7 @@ module tensor_pdm_operations_advanced_module
 !     lg_buf(me+1)=addr 
 !     call tensor_mpi_allreduce(lg_buf,nnod,tensor_work_comm)
 !
-!     if( p_arr%a(addr)%access_type==AT_MASTER_ACCESS)then
+!     if( p_arr%a(addr)%access_type==AT_Master)then
 !        call tensor_mpi_bcast(bg_int,root,tensor_work_comm)
 !     endif
 !
@@ -1324,7 +1324,7 @@ module tensor_pdm_operations_advanced_module
 !     call tensor_get_size(nnod)
 !
 !     !get the slaves
-!     if(me==root.and.arr%access_type==AT_MASTER_ACCESS)then
+!     if(me==root.and.arr%access_type==AT_Master)then
 !        call pdm_tensor_sync(JOB_GET_NORM_REPLICATED,arr)
 !     endif
 !
@@ -1362,16 +1362,16 @@ module tensor_pdm_operations_advanced_module
 !     call tensor_get_size(nnod)
 !
 !     !give meaningful quit statement for useless input
-!     if(present(fromnode).and.arr%access_type==AT_MASTER_ACCESS)then
+!     if(present(fromnode).and.arr%access_type==AT_Master)then
 !        call tensor_status_quit("ERROR(tensor_sync_replicated): This combintion of input&
 !           &elements does not give sense",lspdm_stdout)
 !        ! why would you want to collect the data on a node you cannot direcly
 !        ! access, or if you can access the data in the calling subroutine on the
-!        ! specified node, why is the init_tyep AT_MASTER_ACCESS?
+!        ! specified node, why is the init_tyep AT_Master?
 !     endif
 !
 !     ! get slaves
-!     if(me==root.and.arr%access_type==AT_MASTER_ACCESS)then
+!     if(me==root.and.arr%access_type==AT_Master)then
 !        call pdm_tensor_sync(JOB_SYNC_REPLICATED,arr)
 !     endif
 !
@@ -1449,12 +1449,12 @@ module tensor_pdm_operations_advanced_module
 !#ifdef VAR_MPI
 !     master = (me == root)
 !
-!     test_all_master_access = (A%access_type == AT_MASTER_ACCESS).and.&
-!        &((B%access_type == AT_MASTER_ACCESS) .or. (B%itype == TT_DenseTensor)).and.&
-!        &(C%access_type == AT_MASTER_ACCESS)
-!     test_all_all_access = (A%access_type == AT_ALL_ACCESS).and.&
-!        &((B%access_type == AT_ALL_ACCESS) .or. (B%itype == TT_DenseTensor)).and.&
-!        &(C%access_type == AT_ALL_ACCESS)
+!     test_all_master_access = (A%access_type == AT_Master).and.&
+!        &((B%access_type == AT_Master) .or. (B%itype == TT_DenseTensor)).and.&
+!        &(C%access_type == AT_Master)
+!     test_all_all_access = (A%access_type == AT_All).and.&
+!        &((B%access_type == AT_All) .or. (B%itype == TT_DenseTensor)).and.&
+!        &(C%access_type == AT_All)
 !
 !     if(  (.not.test_all_master_access.and..not.test_all_all_access) .or. &
 !        & (     test_all_master_access.and.     test_all_all_access)  )then
@@ -3165,7 +3165,7 @@ module tensor_pdm_operations_advanced_module
 !     call tensor_get_rank(me)
 !     call tensor_get_size(nnod)
 !
-!     if( arr%access_type==AT_MASTER_ACCESS .and. me==root )then
+!     if( arr%access_type==AT_Master .and. me==root )then
 !
 !     call pdm_tensor_sync(JOB_FREE_tensor_PDM,arr)
 !
@@ -3212,7 +3212,7 @@ module tensor_pdm_operations_advanced_module
 !
 !#ifdef VAR_MPI
 !     gtnr=globtinr
-!     if(arr%access_type==AT_MASTER_ACCESS.and.me==root)then
+!     if(arr%access_type==AT_Master.and.me==root)then
 !#ifdef TENSORS_IN_LSDALTON
 !        call time_start_phase( PHASE_COMM )
 !#endif
@@ -3280,7 +3280,7 @@ module tensor_pdm_operations_advanced_module
 !     call tensor_get_rank(me)
 !     call tensor_get_size(nnod)
 !#ifdef VAR_MPI
-!     if(me==root.and.arr%access_type==AT_MASTER_ACCESS) then
+!     if(me==root.and.arr%access_type==AT_Master) then
 !        call pdm_tensor_sync(JOB_GET_NRM2_TILED,arr)
 !     endif
 !
@@ -3293,8 +3293,8 @@ module tensor_pdm_operations_advanced_module
 !        enddo
 !     enddo
 !
-!     if(arr%access_type==AT_MASTER_ACCESS) call tensor_mpi_reduce(nrm,root,tensor_work_comm)
-!     if(arr%access_type==AT_ALL_ACCESS)    call tensor_mpi_allreduce(nrm,tensor_work_comm)
+!     if(arr%access_type==AT_Master) call tensor_mpi_reduce(nrm,root,tensor_work_comm)
+!     if(arr%access_type==AT_All)    call tensor_mpi_allreduce(nrm,tensor_work_comm)
 !
 !#else
 !     nrm = 0.0E0_tensor_dp
@@ -3320,7 +3320,7 @@ module tensor_pdm_operations_advanced_module
 !     if(totype/=TT_DenseReplicatedTensor.and.totype/=TT_DenseTensor.and.totype/=TT_TiledDistributedTensor.and.totype/=TT_TiledTensor)then
 !        call tensor_status_quit("ERROR(change_access_type_td): wrong type given",-1)
 !     endif
-!     if(me==root.and.arr%access_type==AT_MASTER_ACCESS) then
+!     if(me==root.and.arr%access_type==AT_Master) then
 !#ifdef TENSORS_IN_LSDALTON
 !        call time_start_phase( PHASE_COMM )
 !#endif
@@ -3352,7 +3352,7 @@ module tensor_pdm_operations_advanced_module
 !
 !     call tensor_get_rank(me)
 !
-!     if(arr%access_type==AT_MASTER_ACCESS.and.me==root)then
+!     if(arr%access_type==AT_Master.and.me==root)then
 !#ifdef TENSORS_IN_LSDALTON
 !        call time_start_phase( PHASE_COMM )
 !#endif
@@ -3584,8 +3584,8 @@ module tensor_pdm_operations_advanced_module
 !  !       - nmodes: the tensor mode (number of dimensions)
 !  !       - at:     the character type "TDAR", "TRAR" or "TIAR"
 !  !       - it:     the integer type TT_<something> (see doc)
-!  !       - pdm:    the access type AT_MASTER_ACCESS or 
-!  !                 AT_ALL_ACCESS (see doc)
+!  !       - pdm:    the access type AT_Master or 
+!  !                 AT_All (see doc)
 !  !       - bg:     allocation on the background buffer
 !  !       - tdims:  enforce a specific tiling pattern (requiested tile 
 !  !                 dimensions)
@@ -3720,7 +3720,7 @@ module tensor_pdm_operations_advanced_module
 !     lg_buf = 0
 !
 !     !if master init only master has to get addresses
-!     if(master .and. p_arr%a(addr)%access_type==AT_MASTER_ACCESS)then
+!     if(master .and. p_arr%a(addr)%access_type==AT_Master)then
 !        call tensor_set_addr(p_arr%a(addr),lg_buf,nnod)
 !#ifdef VAR_MPI
 !        call pdm_tensor_sync(JOB_INIT_TENSOR_TILED,p_arr%a(addr))
@@ -3728,7 +3728,7 @@ module tensor_pdm_operations_advanced_module
 !     endif
 !
 !#ifdef VAR_MPI
-!     if(p_arr%a(addr)%access_type/=AT_NO_PDM_ACCESS)then
+!     if(p_arr%a(addr)%access_type/=AT_None)then
 !        call tensor_buffer(p_arr%a(addr)%itype,&
 !           & init_size = tensor_int + tensor_standard_int + len(p_arr%a(addr)%atype)*tensor_char_size + tensor_log,&
 !           & root = root, comm = tensor_work_comm)
@@ -3738,8 +3738,8 @@ module tensor_pdm_operations_advanced_module
 !     endif
 !#endif
 !
-!     !if AT_ALL_ACCESS only all have to know the addresses
-!     if(p_arr%a(addr)%access_type==AT_ALL_ACCESS)call tensor_set_addr(p_arr%a(addr),lg_buf,nnod)
+!     !if AT_All only all have to know the addresses
+!     if(p_arr%a(addr)%access_type==AT_All)call tensor_set_addr(p_arr%a(addr),lg_buf,nnod)
 !
 !     if(fo==-1)then
 !        call get_distribution_info(p_arr%a(addr))
@@ -3751,7 +3751,7 @@ module tensor_pdm_operations_advanced_module
 !     lg_buf(me+1)=addr 
 !     lg_buf(nnod+me+1)=p_arr%a(addr)%offset
 !
-!     if(p_arr%a(addr)%access_type/=AT_NO_PDM_ACCESS)then
+!     if(p_arr%a(addr)%access_type/=AT_None)then
 !        call tensor_mpi_allreduce(lg_buf,2*nnod,tensor_work_comm)
 !     endif
 !
@@ -3770,7 +3770,7 @@ module tensor_pdm_operations_advanced_module
 !     call tensor_init_lock_set(p_arr%a(addr))
 !     call memory_allocate_tiles(p_arr%a(addr),p_arr%a(addr)%bg_alloc)
 !
-!     if(pseudo_dense .and. (master.or.p_arr%a(addr)%access_type==AT_ALL_ACCESS))then
+!     if(pseudo_dense .and. (master.or.p_arr%a(addr)%access_type==AT_All))then
 !        call memory_allocate_tensor_dense(p_arr%a(addr),p_arr%a(addr)%bg_alloc)
 !     endif
 !
@@ -3794,7 +3794,7 @@ module tensor_pdm_operations_advanced_module
 !     call tensor_get_rank(me)
 !     call tensor_get_size(nnod)
 !
-!     if(arr%access_type==AT_NO_PDM_ACCESS)then
+!     if(arr%access_type==AT_None)then
 !
 !        arr%offset       = 0
 !        p_arr%new_offset = 0
@@ -4326,7 +4326,7 @@ module tensor_pdm_operations_advanced_module
 !
 !#ifdef VAR_MPI
 !     if(T%itype==TT_TiledDistributedTensor.or.T%itype==TT_TiledReplicatedTensor.or.T%itype==TT_DenseReplicatedTensor)then
-!        if(T%access_type==AT_MASTER_ACCESS.and.me==root)then
+!        if(T%access_type==AT_Master.and.me==root)then
 !           call pdm_tensor_sync(JOB_TENSOR_SET_LABEL,T)
 !           call tensor_buffer(lab,init_size=tensor_name_length, root=root, comm=tensor_work_comm)
 !           call tensor_buffer_finalize()

@@ -56,9 +56,9 @@ module tensor_parameters_module
    integer(kind=tensor_standard_int), parameter :: TT_TiledReplicatedTensor  = 5
    
    !parameters for ACCESS TYPE:
-   integer(kind=tensor_standard_int),parameter :: AT_NO_PDM_ACCESS = 0
-   integer(kind=tensor_standard_int),parameter :: AT_MASTER_ACCESS = 1
-   integer(kind=tensor_standard_int),parameter :: AT_ALL_ACCESS    = 2
+   integer(kind=tensor_standard_int),parameter :: AT_None = 0
+   integer(kind=tensor_standard_int),parameter :: AT_Master = 1
+   integer(kind=tensor_standard_int),parameter :: AT_All    = 2
    
    !other parameters
    integer,parameter :: TENSOR_MSG_LEN = 30

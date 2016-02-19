@@ -723,7 +723,7 @@ module tensor_type_def_module
 !
 !       if(associated(self%access_type).and.associated(self%addr_p_arr))then
 !          !On master switch from master to all access
-!          if(self%access_type == AT_MASTER_ACCESS)then
+!          if(self%access_type == AT_Master)then
 !
 !             if( tensor_buffer_is_init() ) then
 !                call tensor_buffer( self%addr_p_arr, nnod )
@@ -731,12 +731,12 @@ module tensor_type_def_module
 !                call tensor_mpi_bcast( self%addr_p_arr, nnod, root, tensor_work_comm)
 !             endif
 !
-!             self%access_type = AT_ALL_ACCESS
+!             self%access_type = AT_All
 !
 !          !On master switch from all access to master access
-!          else if(self%access_type == AT_ALL_ACCESS)then
+!          else if(self%access_type == AT_All)then
 !
-!             self%access_type = AT_MASTER_ACCESS
+!             self%access_type = AT_Master
 !
 !          else
 !             call tensor_status_quit("ERROR(BasicTensor_switch_access): wrong access type",373)
@@ -761,12 +761,12 @@ module tensor_type_def_module
 !             call tensor_status_quit("ERROR(tensor_switch_access): access type not associtated on slave",3939)
 !          endif
 !
-!          self%access_type = AT_ALL_ACCESS
+!          self%access_type = AT_All
 !
 !       else
 !
 !          !On slave switch from all access to master access
-!          self%access_type = AT_ALL_ACCESS
+!          self%access_type = AT_All
 !
 !       endif
 !
@@ -969,7 +969,7 @@ module tensor_type_def_module
 !     if(associated(arr%wi)) then
 !
 !#ifdef VAR_MPI
-!        if(arr%access_type/=AT_NO_PDM_ACCESS)then
+!        if(arr%access_type/=AT_None)then
 !           do i=1,arr%nwins
 !              call tensor_mpi_win_free(arr%wi(i))
 !           enddo

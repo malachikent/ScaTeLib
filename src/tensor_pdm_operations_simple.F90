@@ -1162,9 +1162,9 @@ module tensor_pdm_operations_simple_module
      endif
 
 
-     !IF NOT AT_MASTER_ACCESS all processes should know b on call-time, else b is
+     !IF NOT AT_Master all processes should know b on call-time, else b is
      !broadcasted here
-     if(x%mpi%access_type==AT_MASTER_ACCESS.and.me==root)then
+     if(x%mpi%access_type==AT_Master.and.me==root)then
 #ifdef TENSORS_IN_LSDALTON
         call time_start_phase(PHASE_COMM)
 #endif
@@ -1448,12 +1448,12 @@ module tensor_pdm_operations_simple_module
      call time_start_phase(PHASE_WORK)
 #endif
      !give meaningful quit statement for useless input
-     if(present(fromnode).and.arr%mpi%access_type==AT_MASTER_ACCESS)then
+     if(present(fromnode).and.arr%mpi%access_type==AT_Master)then
         call tensor_status_quit("ERROR(tensor_sync_replicated): This combintion of input&
            &elements does not give sense",lspdm_stdout)
         ! why would you want to collect the data on a node you cannot direcly
         ! access, or if you can access the data in the calling subroutine on the
-        ! specified node, why is the init_tyep AT_MASTER_ACCESS?
+        ! specified node, why is the init_tyep AT_Master?
      endif
 
      ! get slaves
@@ -1531,10 +1531,10 @@ module tensor_pdm_operations_simple_module
         ntens_to_get_from = 2
      endif
 
-     test_all_master_access = (A%mpi%access_type == AT_MASTER_ACCESS).and.&
-        &(C%mpi%access_type == AT_MASTER_ACCESS)
-     test_all_all_access = (A%mpi%access_type == AT_ALL_ACCESS).and.&
-        &(C%mpi%access_type == AT_ALL_ACCESS)
+     test_all_master_access = (A%mpi%access_type == AT_Master).and.&
+        &(C%mpi%access_type == AT_Master)
+     test_all_all_access = (A%mpi%access_type == AT_All).and.&
+        &(C%mpi%access_type == AT_All)
 
      if(  (.not.test_all_master_access.and..not.test_all_all_access) .or. &
         & (     test_all_master_access.and.     test_all_all_access)  )then
@@ -1600,7 +1600,7 @@ module tensor_pdm_operations_simple_module
 
 
      if(master.and.test_all_master_access)then
-       call tensor_status_quit("ERROR(lspdm_tensor_contract_class): AT_MASTER_ACCESS not implemented ",-1)
+       call tensor_status_quit("ERROR(lspdm_tensor_contract_class): AT_Master not implemented ",-1)
         if(.not. B_dense)then
            call pdm_tensor_sync(JOB_TENSOR_CONTRACT_CLASS,A,B,C)
 
@@ -2706,7 +2706,7 @@ module tensor_pdm_operations_simple_module
      call tensor_buffer(dims,mode)
      call tensor_buffer(bg_int,finalize=.true.)
      
-     call BasicTensor_ainit_DenseReplicated(T,dims,mode,at=int(AT_MASTER_ACCESS),bg=bg_int)
+     call BasicTensor_ainit_DenseReplicated(T,dims,mode,at=int(AT_Master),bg=bg_int)
 
   end subroutine BasicTensor_minit_DenseReplicated
   subroutine BasicTensor_ainit_DenseReplicated(T,dims,mode,at,bg)
@@ -2726,7 +2726,7 @@ module tensor_pdm_operations_simple_module
 
      call tensor_get_rank(me, master)
 
-     access_type=AT_ALL_ACCESS
+     access_type=AT_All
      if(present(at)) access_type = at
 
      if(associated(T))then
@@ -2743,8 +2743,8 @@ module tensor_pdm_operations_simple_module
      !This call is a workaround for an incomprehensible compiler bug, in principle there should not be a call!!
      call init_base(p_arr%a(addr)%p,dims,mode,at,addr,bg=bg)
 
-     if(access_type == AT_ALL_ACCESS)                 T => p_arr%a(addr)%p
-     if(access_type == AT_MASTER_ACCESS .and. master) T => p_arr%a(addr)%p
+     if(access_type == AT_All)                 T => p_arr%a(addr)%p
+     if(access_type == AT_Master .and. master) T => p_arr%a(addr)%p
 
      contains
         subroutine init_base(T,dims,mode,at,addr,tdim,bg,fo)
@@ -2794,7 +2794,7 @@ module tensor_pdm_operations_simple_module
         call tensor_buffer(tdim, mode, finalize=.true.)
      endif
      
-     call BasicTensor_ainit_TiledReplicated(T,dims,mode,at=int(AT_MASTER_ACCESS),tdim=tdim,bg=bg_int)
+     call BasicTensor_ainit_TiledReplicated(T,dims,mode,at=int(AT_Master),tdim=tdim,bg=bg_int)
 
   end subroutine BasicTensor_minit_TiledReplicated
   subroutine BasicTensor_ainit_TiledReplicated(T,dims,mode,at,tdim,bg)
@@ -2815,7 +2815,7 @@ module tensor_pdm_operations_simple_module
 
      call tensor_get_rank(me, master)
 
-     access_type=AT_ALL_ACCESS
+     access_type=AT_All
      if(present(at)) access_type = at
 
      if(associated(T))then
@@ -2832,8 +2832,8 @@ module tensor_pdm_operations_simple_module
      !This call is a workaround for an incomprehensible compiler bug, in principle there should not be a call!!
      call init_base(p_arr%a(addr)%p,dims,mode,at,addr,tdim=tdim,bg=bg)
 
-     if(access_type == AT_ALL_ACCESS)                 T => p_arr%a(addr)%p
-     if(access_type == AT_MASTER_ACCESS .and. master) T => p_arr%a(addr)%p
+     if(access_type == AT_All)                 T => p_arr%a(addr)%p
+     if(access_type == AT_Master .and. master) T => p_arr%a(addr)%p
 
      contains
         subroutine init_base(T,dims,mode,at,addr,tdim,bg,fo)
@@ -2888,7 +2888,7 @@ module tensor_pdm_operations_simple_module
         call tensor_buffer(tdim, mode, finalize=.true.)
      endif
      
-     call BasicTensor_ainit_TiledDistributed(T,dims,mode,at=int(AT_MASTER_ACCESS),tdim=tdim,bg=bg_int,fo=fo_int)
+     call BasicTensor_ainit_TiledDistributed(T,dims,mode,at=int(AT_Master),tdim=tdim,bg=bg_int,fo=fo_int)
 
   end subroutine BasicTensor_minit_TiledDistributed
 
@@ -2914,7 +2914,7 @@ module tensor_pdm_operations_simple_module
 
      call tensor_get_rank(me, master)
 
-     access_type=AT_ALL_ACCESS
+     access_type=AT_All
      if(present(at)) access_type = at
 
      if(associated(T))then
@@ -2935,8 +2935,8 @@ module tensor_pdm_operations_simple_module
         call init_base(p_arr%a(addr)%p,dims,mode,at,addr,tdim=tdim,bg=bg,fo=fo_int)
      endif
 
-     if(access_type == AT_ALL_ACCESS)                 T => p_arr%a(addr)%p
-     if(access_type == AT_MASTER_ACCESS .and. master) T => p_arr%a(addr)%p
+     if(access_type == AT_All)                 T => p_arr%a(addr)%p
+     if(access_type == AT_Master .and. master) T => p_arr%a(addr)%p
 
      contains
         subroutine init_base(T,dims,mode,at,addr,tdim,bg,fo)
@@ -2980,7 +2980,7 @@ module tensor_pdm_operations_simple_module
        class is (TiledDistributedTensor)
 
           !On master switch from master to all access
-          if(self%mpi%access_type == AT_MASTER_ACCESS)then
+          if(self%mpi%access_type == AT_Master)then
 
              if( tensor_buffer_is_init() ) then
                 call tensor_buffer( self%mpi%addr, nnod )
@@ -2988,12 +2988,12 @@ module tensor_pdm_operations_simple_module
                 call tensor_mpi_bcast( self%mpi%addr, nnod, root, tensor_work_comm)
              endif
 
-             self%mpi%access_type = AT_ALL_ACCESS
+             self%mpi%access_type = AT_All
 
           !On master switch from all access to master access
-          else if(self%mpi%access_type == AT_ALL_ACCESS)then
+          else if(self%mpi%access_type == AT_All)then
 
-             self%mpi%access_type = AT_MASTER_ACCESS
+             self%mpi%access_type = AT_Master
 
           else
              call tensor_status_quit("ERROR(BasicTensor_switch_access): wrong access type",373)
@@ -3002,7 +3002,7 @@ module tensor_pdm_operations_simple_module
        class is (DenseReplicatedTensor)
 
           !On master switch from master to all access
-          if(self%mpi%access_type == AT_MASTER_ACCESS)then
+          if(self%mpi%access_type == AT_Master)then
 
              if( tensor_buffer_is_init() ) then
                 call tensor_buffer( self%mpi%addr, nnod )
@@ -3010,12 +3010,12 @@ module tensor_pdm_operations_simple_module
                 call tensor_mpi_bcast( self%mpi%addr, nnod, root, tensor_work_comm)
              endif
 
-             self%mpi%access_type = AT_ALL_ACCESS
+             self%mpi%access_type = AT_All
 
           !On master switch from all access to master access
-          else if(self%mpi%access_type == AT_ALL_ACCESS)then
+          else if(self%mpi%access_type == AT_All)then
 
-             self%mpi%access_type = AT_MASTER_ACCESS
+             self%mpi%access_type = AT_Master
 
           else
              call tensor_status_quit("ERROR(BasicTensor_switch_access): wrong access type",373)
@@ -3040,7 +3040,7 @@ module tensor_pdm_operations_simple_module
 
           select type(self)
           class is (TiledDistributedTensor)
-             self%mpi%access_type = AT_ALL_ACCESS
+             self%mpi%access_type = AT_All
           class default
              call tensor_status_quit("ERROR(BasicTensor_switch_access): wrong tensor class",4885)
           end select
@@ -3050,9 +3050,9 @@ module tensor_pdm_operations_simple_module
           !On slave switch from all access to master access
           select type(self)
           class is (TiledDistributedTensor)
-             self%mpi%access_type = AT_MASTER_ACCESS
+             self%mpi%access_type = AT_Master
           type is (DenseReplicatedTensor)
-             self%mpi%access_type = AT_MASTER_ACCESS
+             self%mpi%access_type = AT_Master
           class default
              call tensor_status_quit("ERROR(BasicTensor_switch_access): wrong tensor class",4886)
           end select
@@ -3137,7 +3137,7 @@ module tensor_pdm_operations_simple_module
      if(master .and. nn>1)then
         select type(T)
         type is (TiledDistributedTensor)
-           cs = (T%mpi%access_type==AT_MASTER_ACCESS)
+           cs = (T%mpi%access_type==AT_Master)
         class default
            if(ign)then
               cs =.false.
@@ -3513,7 +3513,7 @@ module tensor_pdm_operations_simple_module
      integer(kind=tensor_mpi_kind) :: me
      call tensor_get_rank(me)
      call tensor_get_size(nnod)
-     if(me==root.and.T%mpi%access_type==AT_MASTER_ACCESS) then
+     if(me==root.and.T%mpi%access_type==AT_Master) then
         call pdm_tensor_sync(JOB_GET_NRM2_TILED,T)
         send_x = x
         call tensor_buffer(send_x,root=root,comm=tensor_work_comm)
@@ -3537,8 +3537,8 @@ module tensor_pdm_operations_simple_module
      enddo
      !$omp end parallel do
 
-     if(T%mpi%access_type==AT_MASTER_ACCESS) call tensor_mpi_reduce(nrm,root,tensor_work_comm)
-     if(T%mpi%access_type==AT_ALL_ACCESS   ) call tensor_mpi_allreduce(nrm,tensor_work_comm)
+     if(T%mpi%access_type==AT_Master) call tensor_mpi_reduce(nrm,root,tensor_work_comm)
+     if(T%mpi%access_type==AT_All   ) call tensor_mpi_allreduce(nrm,tensor_work_comm)
 
      nrm = nrm**(1.0_tensor_dp/x)
 

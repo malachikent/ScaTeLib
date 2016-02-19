@@ -1002,7 +1002,7 @@ module tensor_IO_module
       call tensor_get_rank(me,master)
       call tensor_get_size(nn)
 
-      if(T%mpi%access_type==AT_MASTER_ACCESS.and.master)then
+      if(T%mpi%access_type==AT_Master.and.master)then
          call pdm_tensor_sync(JOB_TENSOR_WRITE_MPI,T)
 
          call tensor_buffer(present(fname),root=root,comm=tensor_work_comm)
@@ -1148,7 +1148,7 @@ module tensor_IO_module
       call tensor_get_rank(me,master)
       call tensor_get_size(nn)
 
-      if(T%mpi%access_type==AT_MASTER_ACCESS.and.master)then
+      if(T%mpi%access_type==AT_Master.and.master)then
          call pdm_tensor_sync(JOB_TENSOR_READ_MPI,T)
 
          call tensor_buffer(present(fname),root=root,comm=tensor_work_comm)

@@ -64,7 +64,7 @@
 !      call tensor_free_aux(A)
 !      SIN1    = -1
 !
-!      call tensor_init_tiled(A,intarr1,int(A%mode),at,SIN1,AT_MASTER_ACCESS,.false.,tdims=intarr2) 
+!      call tensor_init_tiled(A,intarr1,int(A%mode),at,SIN1,AT_Master,.false.,tdims=intarr2) 
 !
 !      call tensor_free_mem(intarr2)
 !      call tensor_free_mem(intarr1)
@@ -77,7 +77,7 @@
 !      call tensor_alloc_mem(intarr1,A%mode)
 !      intarr1 =A%dims
 !      call tensor_free_aux(A)
-!      call tensor_init_replicated(A,intarr1,int(A%mode),AT_MASTER_ACCESS,.false.) 
+!      call tensor_init_replicated(A,intarr1,int(A%mode),AT_Master,.false.) 
 !      call tensor_free_mem(intarr1)
 !   CASE(JOB_GET_NRM2_TILED)
 !      REAL1 = tensor_tiled_pdm_get_nrm2(A)
@@ -880,11 +880,11 @@ subroutine pdm_tensor_slave_tens_void()
       if(LOG2)then
          call tensor_alloc_mem(intarr2,INT1)
          call tensor_buffer(intarr2, INT1, finalize=.true.)
-         call BasicTensor_ainit_TiledDistributed(T,intarr1,INT1,at=int(AT_MASTER_ACCESS),tdim=intarr2,bg=LOG1, fo=INT2)
+         call BasicTensor_ainit_TiledDistributed(T,intarr1,INT1,at=int(AT_Master),tdim=intarr2,bg=LOG1, fo=INT2)
          call tensor_free_mem(intarr2)
       else
          call tensor_buffer_finalize()
-         call BasicTensor_ainit_TiledDistributed(T,intarr1,INT1,at=int(AT_MASTER_ACCESS),bg=LOG1,fo=INT2)
+         call BasicTensor_ainit_TiledDistributed(T,intarr1,INT1,at=int(AT_Master),bg=LOG1,fo=INT2)
       endif
       call tensor_free_mem(intarr1)
 
@@ -898,11 +898,11 @@ subroutine pdm_tensor_slave_tens_void()
       if(LOG2)then
          call tensor_alloc_mem(intarr2,INT1)
          call tensor_buffer(intarr2, INT1, finalize=.true.)
-         call BasicTensor_ainit_TiledReplicated(T,intarr1,INT1,at=int(AT_MASTER_ACCESS),tdim=intarr2,bg=LOG1 )
+         call BasicTensor_ainit_TiledReplicated(T,intarr1,INT1,at=int(AT_Master),tdim=intarr2,bg=LOG1 )
          call tensor_free_mem(intarr2)
       else
          call tensor_buffer_finalize()
-         call BasicTensor_ainit_TiledReplicated(T,intarr1,INT1,at=int(AT_MASTER_ACCESS),bg=LOG1)
+         call BasicTensor_ainit_TiledReplicated(T,intarr1,INT1,at=int(AT_Master),bg=LOG1)
       endif
       call tensor_free_mem(intarr1)
 

@@ -138,16 +138,16 @@ module tensor_tester_module
 !      write (output,*) ""
 !      write (output,*)"ALLOC-DEALLOC TESTS"
 !      teststatus="SUCCESS"
-!      call tensor_init(test1,[nv,na,nv,nb],4,TT_TiledDistributedTensor,AT_MASTER_ACCESS,[nv,no-1,1,2])
-!      call tensor_init(test2,[na,nb,nv,no],4,TT_TiledDistributedTensor,AT_MASTER_ACCESS,[nv,no-1,1,2])
+!      call tensor_init(test1,[nv,na,nv,nb],4,TT_TiledDistributedTensor,AT_Master,[nv,no-1,1,2])
+!      call tensor_init(test2,[na,nb,nv,no],4,TT_TiledDistributedTensor,AT_Master,[nv,no-1,1,2])
 !      call tensor_free(test2)
-!      call tensor_init(test2,[no,no+1,no-1,no+1],4,TT_TiledDistributedTensor,AT_MASTER_ACCESS,[no,no-1,nv,nb])
+!      call tensor_init(test2,[no,no+1,no-1,no+1],4,TT_TiledDistributedTensor,AT_Master,[no,no-1,nv,nb])
 !      call tensor_free(test1)
 !      call tensor_free(test2)
 !      call tensor_print_mem_info(output,.true.,.false.,succ)
 !      if(succ/=0)teststatus=" FAILED"
 !      success = success .and. (succ==0)
-!      call tensor_init(test2,[nb,no,nv,no+1],4,TT_TiledDistributedTensor,AT_MASTER_ACCESS,[nb,2,3,4])
+!      call tensor_init(test2,[nb,no,nv,no+1],4,TT_TiledDistributedTensor,AT_Master,[nb,2,3,4])
 !      write (output,'(" ALLOC-DEALLOC TESTS: ",A7)')teststatus  
 !      print *,"DIFFERENT ALLOCATION AND DEALLOCATION STEPS: ",teststatus
 !
@@ -157,7 +157,7 @@ module tensor_tester_module
 !      write(output,*)""
 !      print *,"conversion test 1"
 !      teststatus="SUCCESS"
-!      call tensor_init(test1,[nb,na,nv,no],4,TT_TiledDistributedTensor,AT_MASTER_ACCESS,[nb,na-1,3,no/2])
+!      call tensor_init(test1,[nb,na,nv,no],4,TT_TiledDistributedTensor,AT_Master,[nb,na-1,3,no/2])
 !      write (output,*) "CONVERT PREVIOUS ARRAY TO PDM TT_TiledTensor" 
 !      call tensor_convert(dummy1,test1,[1,2,3,4])
 !      call print_norm(test1,normher)
@@ -284,7 +284,7 @@ module tensor_tester_module
 !      print *,"conversion test foo"
 !
 !      call tensor_free(test1)
-!      call tensor_init(test1,[nb,na,nv,no],4,TT_TiledDistributedTensor,AT_MASTER_ACCESS)
+!      call tensor_init(test1,[nb,na,nv,no],4,TT_TiledDistributedTensor,AT_Master)
 !      write(output,*)""
 !      write(output,*)""
 !      write(output,*)"TESTING CONVERSION TO FORT"
@@ -348,16 +348,16 @@ module tensor_tester_module
 !    !initialize a matrix
 !    teststatus="SUCCESS"
 !    if(master) write (output,*)"ALLOC-DEALLOC TESTS:"
-!    call tensor_init(test1,[nb,nb+2,nb+3,nb+4],4,TT_TiledDistributedTensor,AT_ALL_ACCESS,[nb,nb+2,40,2])
-!    call tensor_init(test2,[no+3,no+2,no+1,no],4,TT_TiledDistributedTensor,AT_ALL_ACCESS,[no,40,40,10])
+!    call tensor_init(test1,[nb,nb+2,nb+3,nb+4],4,TT_TiledDistributedTensor,AT_All,[nb,nb+2,40,2])
+!    call tensor_init(test2,[no+3,no+2,no+1,no],4,TT_TiledDistributedTensor,AT_All,[no,40,40,10])
 !    call tensor_free(test1)
 !    call tensor_free(test2)
-!    call tensor_init(test2,[nb,na,nv,no],4,TT_TiledDistributedTensor,AT_ALL_ACCESS,[nb,nv-1,1,2])
+!    call tensor_init(test2,[nb,na,nv,no],4,TT_TiledDistributedTensor,AT_All,[nb,nv-1,1,2])
 !    call tensor_free(test2)
 !    call tensor_print_mem_info(output,.true.,.true.,succ)
 !    if(succ/=0)teststatus=" FAILED"
 !    success = success .and. (succ==0)
-!    call tensor_init(test2,[nb,no,nv,no+1],4,TT_TiledDistributedTensor,AT_ALL_ACCESS,[nb,2,3,4])
+!    call tensor_init(test2,[nb,no,nv,no+1],4,TT_TiledDistributedTensor,AT_All,[nb,2,3,4])
 !    if(master) write (output,'(" ALLOC-DEALLOC TESTS: ",A7)')teststatus  
 !    if(master) write (output,*)"DONE -- NOW COMMUNICATION"
 !    if(master) write(output,*)""
@@ -462,8 +462,8 @@ module tensor_tester_module
 !    !reordering back into the full array, check norms and order
 !    teststatus="SUCCESS"
 !    call tensor_mpi_barrier(tensor_work_comm)
-!    call tensor_init(test2,[no-4,nv+3,nv/7,no],4,TT_TiledDistributedTensor,AT_ALL_ACCESS,[no-4,nv+3,5,2])
-!    call tensor_init(test1,[nv/7,nv+3,no,no-4],4,TT_TiledDistributedTensor,AT_ALL_ACCESS)
+!    call tensor_init(test2,[no-4,nv+3,nv/7,no],4,TT_TiledDistributedTensor,AT_All,[no-4,nv+3,5,2])
+!    call tensor_init(test1,[nv/7,nv+3,no,no-4],4,TT_TiledDistributedTensor,AT_All)
 !    call memory_allocate_tensor_dense(test1,.false.)
 !    call random_number(test1%elm1)
 !    call tensor_mpi_allreduce(test1%elm1,test1%nelms,tensor_work_comm)
@@ -1856,7 +1856,7 @@ module tensor_tester_module
     call tensor_free_tf(TA)
 
 #ifdef VAR_MPI
-    call tensor_init(TA,[d1,d2,d3,d4],tdim=[7,3,2,4],tensor_type=TT_TiledTensor,access_type=AT_MASTER_ACCESS)
+    call tensor_init(TA,[d1,d2,d3,d4],tdim=[7,3,2,4],tensor_type=TT_TiledTensor,access_type=AT_Master)
     ierr = tensor_read(TA,label=label); success = success .and. (ierr==0)
     if(ierr/=0) print *,"reading tiled distributed failed"
 
@@ -1869,7 +1869,7 @@ module tensor_tester_module
 
     call tensor_free_tf(TA)
 
-    call tensor_init(TA,[d1,d2,d3,d4],tdim=[2,8,1,5],tensor_type=TT_TiledTensor,access_type=AT_MASTER_ACCESS)
+    call tensor_init(TA,[d1,d2,d3,d4],tdim=[2,8,1,5],tensor_type=TT_TiledTensor,access_type=AT_Master)
     ierr = tensor_read(TA,ext_file=fh); success = success .and. (ierr==0)
     if(ierr/=0) print *,"reading tiled ext_fh distributed failed"
 

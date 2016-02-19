@@ -4690,7 +4690,7 @@
         endif
         tm=thread_wtime(tmb)
         if(DIL_DEBUG) write(CONS_OUT,'("#DEBUG(tensor_algebra_dil::dil_tensor_contract_pipe)[",i2,"]: Done in ",F10.4'&
-        &//'," s ( ",F15.4," VS MM ",F15.4," GFlop/s: ",F4.2 " Eff). Ok")') impir,tm,tc_flops/(tm*1024d0*1024d0*1024d0),&
+        &//'," s ( ",F15.4," VS MM ",F15.4," GFlop/s: ",F5.2 " Eff). Ok")') impir,tm,tc_flops/(tm*1024d0*1024d0*1024d0),&
         &mm_flops/(tmm*1024d0*1024d0*1024d0),tc_flops*tmm/(mm_flops*tm) !debug
         call cleanup(0_INTD)
         return
@@ -5473,7 +5473,7 @@
         if(present(barrier)) then; barre=barrier; else; barre=.false.; endif
  !Get slaves here:
         me=my_mpi_rank(tensor_work_comm)
-        if(tensor_get_access_type(a)==AT_MASTER_ACCESS.and.me==0) call pdm_tensor_sync(JOB_tensor_ZERO,a%p)
+        if(tensor_get_access_type(a)==AT_Master.and.me==0) call pdm_tensor_sync(JOB_tensor_ZERO,a%p)
         if(barre) call tensor_mpi_barrier(tensor_work_comm)
  !Loop over local tiles and zero them individually:
         vlu=0E0_tensor_dp; if(present(val)) vlu=val

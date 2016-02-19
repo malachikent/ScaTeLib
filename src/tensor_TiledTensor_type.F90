@@ -549,7 +549,7 @@ module tensor_TiledTensor_type_module
   !Input :
   !       - dims:        the dimensions
   !       - mode:        the tensor mode (number of dimensions)
-  !       - access_type: AT_MASTER_ACCESS or AT_ALL_ACCESS (see doc)
+  !       - access_type: AT_Master or AT_All (see doc)
   !       - address:     address in the persistent array
   !       - tdim:        enforce a specific tiling pattern (requiested tile dimensions)
   !       - bg:          allocation on the background buffer
@@ -580,7 +580,7 @@ module tensor_TiledTensor_type_module
   !Input :
   !       - dims:        the dimensions
   !       - mode:        the tensor mode (number of dimensions)
-  !       - access_type: AT_MASTER_ACCESS or AT_ALL_ACCESS (see doc)
+  !       - access_type: AT_Master or AT_All (see doc)
   !       - address:     address in the persistent array
   !       - tdim:        enforce a specific tiling pattern (requiested tile dimensions)
   !       - bg:          allocation on the background buffer
@@ -716,7 +716,7 @@ module tensor_TiledTensor_type_module
 #ifdef VAR_MPI
   !   type is(TiledDistributedTensor)
 
-  !      if( self%mpi%access_type == AT_ALL_ACCESS )then
+  !      if( self%mpi%access_type == AT_All )then
 
   !         do i=1,self%nlti
 

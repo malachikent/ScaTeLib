@@ -41,8 +41,8 @@
         ordB(i)  = i
      enddo
 
-     test_all_master_access = (A%mpi%access_type == AT_MASTER_ACCESS)
-     test_all_all_access    = (A%mpi%access_type == AT_ALL_ACCESS)
+     test_all_master_access = (A%mpi%access_type == AT_Master)
+     test_all_all_access    = (A%mpi%access_type == AT_All)
 
      if(  (.not.test_all_master_access.and..not.test_all_all_access) .or. &
         & (     test_all_master_access.and.     test_all_all_access)  )then

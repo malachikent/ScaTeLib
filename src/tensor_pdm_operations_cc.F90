@@ -1088,7 +1088,7 @@ module tensor_pdm_operations_cc_module
 !     nvirt    = tensor_full%dims(1)  ! Total number of virtual orbitals
 !     new_dims = [nEOS,nocc,nEOS,nocc] ! nEOS=Number of occupied EOS orbitals
 !#ifdef VAR_MPI
-!     if(me == root.and.tensor_full%access_type==AT_MASTER_ACCESS)then
+!     if(me == root.and.tensor_full%access_type==AT_Master)then
 !
 !#ifdef TENSORS_IN_LSDALTON
 !     call time_start_phase( PHASE_COMM )
@@ -1174,9 +1174,9 @@ module tensor_pdm_operations_cc_module
 !#ifdef TENSORS_IN_LSDALTON
 !  call time_start_phase( PHASE_COMM )
 !#endif
-!  if(tensor_full%access_type==AT_MASTER_ACCESS)then
+!  if(tensor_full%access_type==AT_Master)then
 !     call tensor_mpi_reduce(Arr%elm1,Arr%nelms,root,tensor_work_comm)
-!  else if(tensor_full%access_type==AT_ALL_ACCESS)then
+!  else if(tensor_full%access_type==AT_All)then
 !     call tensor_mpi_allreduce(Arr%elm1,Arr%nelms,tensor_work_comm)
 !  endif
 !#ifdef TENSORS_IN_LSDALTON
@@ -1218,7 +1218,7 @@ module tensor_pdm_operations_cc_module
 !     new_dims = [nvirt,nEOS,nvirt,nEOS] ! nEOS=Number of occupied EOS orbitals
 !
 !#ifdef VAR_MPI
-!     if(me == root.and.tensor_full%access_type==AT_MASTER_ACCESS)then
+!     if(me == root.and.tensor_full%access_type==AT_Master)then
 !#ifdef TENSORS_IN_LSDALTON
 !     call time_start_phase( PHASE_COMM )
 !#endif
@@ -1303,9 +1303,9 @@ module tensor_pdm_operations_cc_module
 !#ifdef TENSORS_IN_LSDALTON
 !  call time_start_phase( PHASE_COMM )
 !#endif
-!  if(tensor_full%access_type==AT_MASTER_ACCESS)then
+!  if(tensor_full%access_type==AT_Master)then
 !     call tensor_mpi_reduce(Arr%elm1,Arr%nelms,root,tensor_work_comm)
-!  else if(tensor_full%access_type==AT_ALL_ACCESS)then
+!  else if(tensor_full%access_type==AT_All)then
 !     call tensor_mpi_allreduce(Arr%elm1,Arr%nelms,tensor_work_comm)
 !  endif
 !#ifdef TENSORS_IN_LSDALTON
@@ -1358,7 +1358,7 @@ module tensor_pdm_operations_cc_module
      endif
 
 #ifdef VAR_MPI
-     if(me == root.and.tensor_full%mpi%access_type==AT_MASTER_ACCESS)then
+     if(me == root.and.tensor_full%mpi%access_type==AT_Master)then
 
 #ifdef TENSORS_IN_LSDALTON
         call time_start_phase( PHASE_COMM )
@@ -1493,9 +1493,9 @@ module tensor_pdm_operations_cc_module
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_COMM )
 #endif
-     if(tensor_full%mpi%access_type==AT_MASTER_ACCESS)then
+     if(tensor_full%mpi%access_type==AT_Master)then
         call tensor_mpi_reduce(Arr%p,Arr%nelms,root,tensor_work_comm)
-     else if(tensor_full%mpi%access_type==AT_ALL_ACCESS)then
+     else if(tensor_full%mpi%access_type==AT_All)then
         call tensor_mpi_allreduce(Arr%p,Arr%nelms,tensor_work_comm)
      endif
 #ifdef TENSORS_IN_LSDALTON
@@ -1546,7 +1546,7 @@ module tensor_pdm_operations_cc_module
      endif
 
 #ifdef VAR_MPI
-     if(me == root.and.tensor_full%mpi%access_type==AT_MASTER_ACCESS)then
+     if(me == root.and.tensor_full%mpi%access_type==AT_Master)then
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_COMM )
 #endif
@@ -1674,9 +1674,9 @@ module tensor_pdm_operations_cc_module
 #ifdef TENSORS_IN_LSDALTON
   call time_start_phase( PHASE_COMM )
 #endif
-  if(tensor_full%mpi%access_type==AT_MASTER_ACCESS)then
+  if(tensor_full%mpi%access_type==AT_Master)then
      call tensor_mpi_reduce(Arr%p,Arr%nelms,root,tensor_work_comm)
-  else if(tensor_full%mpi%access_type==AT_ALL_ACCESS)then
+  else if(tensor_full%mpi%access_type==AT_All)then
      call tensor_mpi_allreduce(Arr%p,Arr%nelms,tensor_work_comm)
   endif
 #ifdef TENSORS_IN_LSDALTON
@@ -1719,7 +1719,7 @@ module tensor_pdm_operations_cc_module
 !     new_dims = [nEOS,nocc,nvirt,nocc] ! nEOS=Number of occupied EOS orbitals
 !
 !#ifdef VAR_MPI
-!     if(me == root.and. tensor_full%access_type==AT_MASTER_ACCESS)then
+!     if(me == root.and. tensor_full%access_type==AT_Master)then
 !
 !#ifdef TENSORS_IN_LSDALTON
 !     call time_start_phase( PHASE_COMM )
@@ -1793,9 +1793,9 @@ module tensor_pdm_operations_cc_module
 !#ifdef TENSORS_IN_LSDALTON
 !  call time_start_phase( PHASE_COMM )
 !#endif
-!  if(tensor_full%access_type==AT_MASTER_ACCESS)then
+!  if(tensor_full%access_type==AT_Master)then
 !     call tensor_mpi_reduce(Arr%elm1,Arr%nelms,root,tensor_work_comm)
-!  else if(tensor_full%access_type==AT_ALL_ACCESS)then
+!  else if(tensor_full%access_type==AT_All)then
 !     call tensor_mpi_allreduce(Arr%elm1,Arr%nelms,tensor_work_comm)
 !  endif
 !#ifdef TENSORS_IN_LSDALTON
@@ -1838,7 +1838,7 @@ module tensor_pdm_operations_cc_module
 !     new_dims = [nvirt,nEOS,nvirt,nocc] ! nEOS=Number of occupied EOS orbitals
 !
 !#ifdef VAR_MPI
-!     if(me == root.and.tensor_full%access_type==AT_MASTER_ACCESS)then
+!     if(me == root.and.tensor_full%access_type==AT_Master)then
 !
 !#ifdef TENSORS_IN_LSDALTON
 !     call time_start_phase( PHASE_COMM )
@@ -1912,9 +1912,9 @@ module tensor_pdm_operations_cc_module
 !#ifdef TENSORS_IN_LSDALTON
 !  call time_start_phase( PHASE_COMM )
 !#endif
-!  if(tensor_full%access_type==AT_MASTER_ACCESS)then
+!  if(tensor_full%access_type==AT_Master)then
 !     call tensor_mpi_reduce(Arr%elm1,Arr%nelms,root,tensor_work_comm)
-!  else if(tensor_full%access_type==AT_ALL_ACCESS)then
+!  else if(tensor_full%access_type==AT_All)then
 !     call tensor_mpi_allreduce(Arr%elm1,Arr%nelms,tensor_work_comm)
 !  endif
 !#ifdef TENSORS_IN_LSDALTON
@@ -2201,7 +2201,7 @@ module tensor_pdm_operations_cc_module
 !        endif
 !     enddo
 !
-!     if(t2%access_type == AT_MASTER_ACCESS .and. me == root)then
+!     if(t2%access_type == AT_Master .and. me == root)then
 !#ifdef TENSORS_IN_LSDALTON
 !        call time_start_phase(PHASE_COMM)
 !#endif
@@ -2937,7 +2937,7 @@ module tensor_pdm_operations_cc_module
 !#ifdef TENSORS_IN_LSDALTON
 !     call time_start_phase( PHASE_COMM )
 !#endif
-!     if( t2%access_type == AT_MASTER_ACCESS .and. me == root)then
+!     if( t2%access_type == AT_Master .and. me == root)then
 !        if(t1%itype == TT_DenseReplicatedTensor.or.t1%itype==TT_TiledDistributedTensor)then
 !           call pdm_tensor_sync(JOB_GET_COMBINEDT1T2_1,t1,t2,u)
 !        else if(t1%itype == TT_DenseTensor)then
