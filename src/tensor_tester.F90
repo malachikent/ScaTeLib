@@ -119,7 +119,7 @@ module tensor_tester_module
 !
 !      !call tensor_print_mem_info(output,.true.,.false.,succ)
 !
-!      write(output,*)"TESTING PDM TT_TILED ARRAY ALLOCATIONS"
+!      write(output,*)"TESTING PDM TT_TiledTensor ARRAY ALLOCATIONS"
 !      write(output,'(" Using",f8.3," GB of mem for the testarray")')&
 !      &(nv*no*(nv+nb)*8.0E0_tensor_dp)/(1024.E0_tensor_dp*1024.E0_tensor_dp*1024.E0_tensor_dp)
 !      testint=2
@@ -138,16 +138,16 @@ module tensor_tester_module
 !      write (output,*) ""
 !      write (output,*)"ALLOC-DEALLOC TESTS"
 !      teststatus="SUCCESS"
-!      call tensor_init(test1,[nv,na,nv,nb],4,TT_TILED_DIST,AT_MASTER_ACCESS,[nv,no-1,1,2])
-!      call tensor_init(test2,[na,nb,nv,no],4,TT_TILED_DIST,AT_MASTER_ACCESS,[nv,no-1,1,2])
+!      call tensor_init(test1,[nv,na,nv,nb],4,TT_TiledDistributedTensor,AT_MASTER_ACCESS,[nv,no-1,1,2])
+!      call tensor_init(test2,[na,nb,nv,no],4,TT_TiledDistributedTensor,AT_MASTER_ACCESS,[nv,no-1,1,2])
 !      call tensor_free(test2)
-!      call tensor_init(test2,[no,no+1,no-1,no+1],4,TT_TILED_DIST,AT_MASTER_ACCESS,[no,no-1,nv,nb])
+!      call tensor_init(test2,[no,no+1,no-1,no+1],4,TT_TiledDistributedTensor,AT_MASTER_ACCESS,[no,no-1,nv,nb])
 !      call tensor_free(test1)
 !      call tensor_free(test2)
 !      call tensor_print_mem_info(output,.true.,.false.,succ)
 !      if(succ/=0)teststatus=" FAILED"
 !      success = success .and. (succ==0)
-!      call tensor_init(test2,[nb,no,nv,no+1],4,TT_TILED_DIST,AT_MASTER_ACCESS,[nb,2,3,4])
+!      call tensor_init(test2,[nb,no,nv,no+1],4,TT_TiledDistributedTensor,AT_MASTER_ACCESS,[nb,2,3,4])
 !      write (output,'(" ALLOC-DEALLOC TESTS: ",A7)')teststatus  
 !      print *,"DIFFERENT ALLOCATION AND DEALLOCATION STEPS: ",teststatus
 !
@@ -157,8 +157,8 @@ module tensor_tester_module
 !      write(output,*)""
 !      print *,"conversion test 1"
 !      teststatus="SUCCESS"
-!      call tensor_init(test1,[nb,na,nv,no],4,TT_TILED_DIST,AT_MASTER_ACCESS,[nb,na-1,3,no/2])
-!      write (output,*) "CONVERT PREVIOUS ARRAY TO PDM TT_TILED" 
+!      call tensor_init(test1,[nb,na,nv,no],4,TT_TiledDistributedTensor,AT_MASTER_ACCESS,[nb,na-1,3,no/2])
+!      write (output,*) "CONVERT PREVIOUS ARRAY TO PDM TT_TiledTensor" 
 !      call tensor_convert(dummy1,test1,[1,2,3,4])
 !      call print_norm(test1,normher)
 !      write(output,'("NORM OF PDM ARRAY  : ",f20.15)')normher
@@ -284,14 +284,14 @@ module tensor_tester_module
 !      print *,"conversion test foo"
 !
 !      call tensor_free(test1)
-!      call tensor_init(test1,[nb,na,nv,no],4,TT_TILED_DIST,AT_MASTER_ACCESS)
+!      call tensor_init(test1,[nb,na,nv,no],4,TT_TiledDistributedTensor,AT_MASTER_ACCESS)
 !      write(output,*)""
 !      write(output,*)""
 !      write(output,*)"TESTING CONVERSION TO FORT"
 !      call tensor_convert(dummy1,test1)
 !      teststatus="SUCCESS"
 !      call print_norm(dummy1,int(nb*na*nv*no,kind=8),ref)
-!      write(output,'("NORM OF TT_DENSE ARRAY:      ",f20.15)')ref
+!      write(output,'("NORM OF TT_DenseTensor ARRAY:      ",f20.15)')ref
 !      call print_norm(dummy1,int(no*nv*na*nb,kind=8),normher)
 !      write(output,'("NORM OF PDM ARRAY :       ",f20.15)')normher
 !      dummy2=1.0E13_tensor_dp
@@ -348,16 +348,16 @@ module tensor_tester_module
 !    !initialize a matrix
 !    teststatus="SUCCESS"
 !    if(master) write (output,*)"ALLOC-DEALLOC TESTS:"
-!    call tensor_init(test1,[nb,nb+2,nb+3,nb+4],4,TT_TILED_DIST,AT_ALL_ACCESS,[nb,nb+2,40,2])
-!    call tensor_init(test2,[no+3,no+2,no+1,no],4,TT_TILED_DIST,AT_ALL_ACCESS,[no,40,40,10])
+!    call tensor_init(test1,[nb,nb+2,nb+3,nb+4],4,TT_TiledDistributedTensor,AT_ALL_ACCESS,[nb,nb+2,40,2])
+!    call tensor_init(test2,[no+3,no+2,no+1,no],4,TT_TiledDistributedTensor,AT_ALL_ACCESS,[no,40,40,10])
 !    call tensor_free(test1)
 !    call tensor_free(test2)
-!    call tensor_init(test2,[nb,na,nv,no],4,TT_TILED_DIST,AT_ALL_ACCESS,[nb,nv-1,1,2])
+!    call tensor_init(test2,[nb,na,nv,no],4,TT_TiledDistributedTensor,AT_ALL_ACCESS,[nb,nv-1,1,2])
 !    call tensor_free(test2)
 !    call tensor_print_mem_info(output,.true.,.true.,succ)
 !    if(succ/=0)teststatus=" FAILED"
 !    success = success .and. (succ==0)
-!    call tensor_init(test2,[nb,no,nv,no+1],4,TT_TILED_DIST,AT_ALL_ACCESS,[nb,2,3,4])
+!    call tensor_init(test2,[nb,no,nv,no+1],4,TT_TiledDistributedTensor,AT_ALL_ACCESS,[nb,2,3,4])
 !    if(master) write (output,'(" ALLOC-DEALLOC TESTS: ",A7)')teststatus  
 !    if(master) write (output,*)"DONE -- NOW COMMUNICATION"
 !    if(master) write(output,*)""
@@ -462,8 +462,8 @@ module tensor_tester_module
 !    !reordering back into the full array, check norms and order
 !    teststatus="SUCCESS"
 !    call tensor_mpi_barrier(tensor_work_comm)
-!    call tensor_init(test2,[no-4,nv+3,nv/7,no],4,TT_TILED_DIST,AT_ALL_ACCESS,[no-4,nv+3,5,2])
-!    call tensor_init(test1,[nv/7,nv+3,no,no-4],4,TT_TILED_DIST,AT_ALL_ACCESS)
+!    call tensor_init(test2,[no-4,nv+3,nv/7,no],4,TT_TiledDistributedTensor,AT_ALL_ACCESS,[no-4,nv+3,5,2])
+!    call tensor_init(test1,[nv/7,nv+3,no,no-4],4,TT_TiledDistributedTensor,AT_ALL_ACCESS)
 !    call memory_allocate_tensor_dense(test1,.false.)
 !    call random_number(test1%elm1)
 !    call tensor_mpi_allreduce(test1%elm1,test1%nelms,tensor_work_comm)
@@ -516,8 +516,8 @@ module tensor_tester_module
 !    enddo
 !    call tensor_deallocate_dense(test1)
 !    call tensor_deallocate_dense(test2)
-!    test1%itype=TT_TILED_DIST
-!    test2%itype=TT_TILED_DIST
+!    test1%itype=TT_TiledDistributedTensor
+!    test2%itype=TT_TiledDistributedTensor
 !    call tensor_free(test1)
 !    call tensor_free(test2)
 !    if(master)then
@@ -889,7 +889,7 @@ module tensor_tester_module
 #endif
 
     !Test DenseTensor allocation and element setting
-    call tensor_init_dense(T1,[d1,d2,d3],mode)
+    call tensor_init_dense(T1,[d1,d2,d3])
     c = 0.0d0
     do k = 1, d3
        do j = 1, d2
@@ -911,7 +911,7 @@ module tensor_tester_module
     call tensor_free_tf(T1)
 
     !Test TiledTensor allocation and element setting
-    call tensor_init_tiled_type(T1,[d1,d2,d3],mode)
+    call tensor_init_Tiled(T1,[d1,d2,d3])
     c = 0.0d0
     do k = 1, d3
        do j = 1, d2
@@ -933,7 +933,7 @@ module tensor_tester_module
 #ifdef VAR_MPI
     !Test TiledReplicatedTensor allocation and element setting, master
     if( rank == 0 )then
-       call tensor_minit_tiled_distributed_type(T1,[d1,d2,d3],mode,tdim=[d1/2+1,d2/3+1,d3/4+1])
+       call tensor_minit_TiledDistributed(T1,[d1,d2,d3],tdim=[d1/2+1,d2/3+1,d3/4+1])
        c = 0.0d0
        do k = 1, d3
           do j = 1, d2
@@ -966,7 +966,7 @@ module tensor_tester_module
     print *,rank,"TiledDistributedTensor: all1 Have an element",check1,check2,tensor_calc_norm_x(T1),success
     call tensor_free_tf(T1)
 
-    call tensor_ainit_tiled_distributed_type(T1,[d1,d2,d3],mode,tdim=[1,1,1])
+    call tensor_ainit_TiledDistributed(T1,[d1,d2,d3],tdim=[1,1,1])
     call mpi_barrier(MPI_COMM_WORLD, ierr)
     if( rank == 0 )then
        c = 0.0d0
@@ -991,7 +991,7 @@ module tensor_tester_module
 
 
     !Now try a tiled tiled multiplication
-    call tensor_ainit_tiled_distributed_type(T2,[d3,d1,d2],mode,tdim=[1,1,1])
+    call tensor_ainit_TiledDistributed(T2,[d3,d1,d2],tdim=[1,1,1])
     call mpi_barrier(MPI_COMM_WORLD, ierr)
     if( rank == 0 )then
        do k = 1, d3
@@ -1007,7 +1007,7 @@ module tensor_tester_module
        enddo
     endif
 
-    call tensor_ainit_tiled_distributed_type(T3,[d1,d1],2,tdim=[1,1])
+    call tensor_ainit_TiledDistributed(T3,[d1,d1],tdim=[1,1])
     call mpi_barrier(MPI_COMM_WORLD, ierr)
     print *,"global copy of T2",tensor_calc_norm_x(T2)
 
@@ -1020,7 +1020,7 @@ module tensor_tester_module
     reference3 = tensor_calc_norm_x(T3)
 
     !Now try a tiled tiled multiplication
-    call tensor_init_dense(T4,[d3,d1,d2],mode)
+    call tensor_init_dense(T4,[d3,d1,d2])
     do k = 1, d3
        do j = 1, d2
           do i = 1,d1
@@ -1041,7 +1041,7 @@ module tensor_tester_module
     success = success .and. (abs(check3-reference3)/abs(reference3)<1.0d-12)
     print *,rank,"TiledDistributedTensor: contract 1",reference3,check3, success
 
-    call tensor_ainit_tiled_distributed_type(T5,[d1,d1],2,tdim=[1,1])
+    call tensor_ainit_TiledDistributed(T5,[d1,d1],tdim=[1,1])
     call mpi_barrier(MPI_COMM_WORLD, ierr)
 
     call tensor_contract(T5,'T5(ji) = T4(ljk) T1(ikl) ',T4,T1,force_sync=.true.)
@@ -1112,8 +1112,8 @@ module tensor_tester_module
     if( rank == root ) call mpi_bcast(TESTJOB_DDOT,1_tensor_mpi_kind,TMPII,root,MPI_COMM_WORLD,ierr)
 #endif
 
-    call tensor_init_dense(T1,[d1,d2,d3,d4],mode)
-    call tensor_init_dense(T2,[d3,d2,d4,d1],mode)
+    call tensor_init_Dense(T1,[d1,d2,d3,d4])
+    call tensor_init_Dense(T2,[d3,d2,d4,d1])
 
     call tensor_zero_new(T1)
     call tensor_zero_new(T2)
@@ -1144,8 +1144,8 @@ module tensor_tester_module
     print *,rank,"DenseTensor: ddot           ",check1
 
 #ifdef VAR_MPI
-    call tensor_ainit_tiled_distributed_type(T3,[d1,d2,d3,d4],mode,tdim=[5,6,7,8])
-    call tensor_ainit_tiled_distributed_type(T4,[d3,d2,d4,d1],mode,tdim=[7,6,8,5])
+    call tensor_ainit_TiledDistributed(T3,[d1,d2,d3,d4],tdim=[5,6,7,8])
+    call tensor_ainit_TiledDistributed(T4,[d3,d2,d4,d1],tdim=[7,6,8,5])
 
     call tensor_convert(T1%p%p,T3)
     call tensor_convert(T2%p%p,T4)
@@ -1224,8 +1224,8 @@ module tensor_tester_module
     comm = tensor_comm_null
     success = .true.
 
-    call tensor_init_dense(T1,[d1,d2,d3,d4],mode)
-    call tensor_init_dense(T2,[d3,d2,d4,d1],mode)
+    call tensor_init_Dense(T1,[d1,d2,d3,d4])
+    call tensor_init_Dense(T2,[d3,d2,d4,d1])
 
     call tensor_zero_new(T1)
     call tensor_zero_new(T2)
@@ -1256,8 +1256,8 @@ module tensor_tester_module
     print *,rank,"DenseTensor: ddot           ",check1
 
 #ifdef VAR_MPI
-    call tensor_minit_tiled_distributed_type(T3,[d1,d2,d3,d4],mode,tdim=[5,6,7,8])
-    call tensor_minit_tiled_distributed_type(T4,[d3,d2,d4,d1],mode,tdim=[7,6,8,5])
+    call tensor_minit_TiledDistributed(T3,[d1,d2,d3,d4],tdim=[5,6,7,8])
+    call tensor_minit_TiledDistributed(T4,[d3,d2,d4,d1],tdim=[7,6,8,5])
 
     call tensor_zero_new(T3)
     call tensor_zero_new(T4)
@@ -1356,8 +1356,8 @@ module tensor_tester_module
     call mpi_allreduce(x,MPI_IN_PLACE,1_tensor_mpi_kind,MPI_DOUBLE_PRECISION,MPI_SUM,comm,ierr)
 #endif
 
-    call tensor_init_dense(T1,[d1,d2,d3,d4],mode)
-    call tensor_init_dense(T2,[d3,d2,d4,d1],mode)
+    call tensor_init_dense(T1,[d1,d2,d3,d4])
+    call tensor_init_dense(T2,[d3,d2,d4,d1])
 
     call tensor_zero_new(T1)
     call tensor_zero_new(T2)
@@ -1390,7 +1390,7 @@ module tensor_tester_module
     print *,rank,"Reference:                  ",reference1
     deallocate(buf)
 
-    call tensor_init_dense(TT,[d1,d2,d3,d4],mode)
+    call tensor_init_dense(TT,[d1,d2,d3,d4])
     call tensor_convert(T1%p%p,TT)
 
     call tensor_add(TT,pre2,T2,a=pre1,order=[3,2,4,1])
@@ -1401,11 +1401,11 @@ module tensor_tester_module
     print *,rank,"DenseTensor: add            ",check1
 
 #ifdef VAR_MPI
-    call tensor_ainit_tiled_distributed_type(T4,[d3,d2,d4,d1],mode,tdim=[7,6,8,5])
+    call tensor_ainit_TiledDistributed(T4,[d3,d2,d4,d1],tdim=[7,6,8,5])
     call tensor_convert(T2%p%p,T4)
     call tensor_barrier(.false.)
 
-    call tensor_init_dense(TT,[d1,d2,d3,d4],mode)
+    call tensor_init_dense(TT,[d1,d2,d3,d4])
     call tensor_convert(T1%p%p,TT)
 
     call tensor_add(TT,pre2,T4,a=pre1,order=[3,2,4,1])
@@ -1415,7 +1415,7 @@ module tensor_tester_module
     success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
     print *,rank,"Mixed 1: add                ",check1
 
-    call tensor_ainit_tiled_distributed_type(TT,[d1,d2,d3,d4],mode,tdim=[5,6,7,8])
+    call tensor_ainit_TiledDistributed(TT,[d1,d2,d3,d4],tdim=[5,6,7,8])
     call tensor_convert(T1%p%p,TT)
     call tensor_barrier(.false.)
 
@@ -1426,7 +1426,7 @@ module tensor_tester_module
     success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
     print *,rank,"Mixed 2: add                ",check1
 
-    call tensor_ainit_tiled_distributed_type(TT,[d1,d2,d3,d4],mode,tdim=[5,6,7,8])
+    call tensor_ainit_TiledDistributed(TT,[d1,d2,d3,d4],tdim=[5,6,7,8])
     call tensor_convert(T1%p%p,TT)
     call tensor_barrier(.false.)
 
@@ -1477,8 +1477,8 @@ module tensor_tester_module
     call random_number(pre2)
     call random_number(x)
 
-    call tensor_init_dense(T1,[d1,d2,d3,d4],mode)
-    call tensor_init_dense(T2,[d3,d2,d4,d1],mode)
+    call tensor_init_dense(T1,[d1,d2,d3,d4])
+    call tensor_init_dense(T2,[d3,d2,d4,d1])
 
     call tensor_random_new(T1)
     call tensor_random_new(T2)
@@ -1497,7 +1497,7 @@ module tensor_tester_module
     print *,rank,"Reference:                  ",reference1
     deallocate(buf)
 
-    call tensor_init_dense(TT,[d1,d2,d3,d4],mode)
+    call tensor_init_dense(TT,[d1,d2,d3,d4])
     call tensor_convert(T1%p%p,TT)
 
     call tensor_add(TT,pre2,T2,a=pre1,order=[3,2,4,1])
@@ -1508,11 +1508,11 @@ module tensor_tester_module
     print *,rank,"DenseTensor: add            ",check1
 
 #ifdef VAR_MPI
-    call tensor_minit_tiled_distributed_type(T4,[d3,d2,d4,d1],mode,tdim=[7,6,8,5])
+    call tensor_minit_TiledDistributed(T4,[d3,d2,d4,d1],tdim=[7,6,8,5])
     call tensor_convert(T2%p%p,T4)
     call tensor_barrier(.true.)
 
-    call tensor_init_dense(TT,[d1,d2,d3,d4],mode)
+    call tensor_init_dense(TT,[d1,d2,d3,d4])
     call tensor_convert(T1%p%p,TT)
 
     call tensor_add(TT,pre2,T4,a=pre1,order=[3,2,4,1])
@@ -1522,7 +1522,7 @@ module tensor_tester_module
     success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
     print *,rank,"Mixed 1: add                ",check1
 
-    call tensor_minit_tiled_distributed_type(TT,[d1,d2,d3,d4],mode,tdim=[5,6,7,8])
+    call tensor_minit_TiledDistributed(TT,[d1,d2,d3,d4],tdim=[5,6,7,8])
     call tensor_convert(T1%p%p,TT)
     call tensor_barrier(.true.)
 
@@ -1533,7 +1533,7 @@ module tensor_tester_module
     success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
     print *,rank,"Mixed 2: add                ",check1
 
-    call tensor_minit_tiled_distributed_type(TT,[d1,d2,d3,d4],mode,tdim=[5,6,7,8])
+    call tensor_minit_TiledDistributed(TT,[d1,d2,d3,d4],tdim=[5,6,7,8])
     call tensor_convert(T1%p%p,TT)
     call tensor_barrier(.true.)
 
@@ -1592,8 +1592,8 @@ module tensor_tester_module
     call mpi_allreduce(pre1,MPI_IN_PLACE,1_tensor_mpi_kind,MPI_DOUBLE_PRECISION,MPI_SUM,comm,ierr)
 #endif
 
-    call tensor_init_dense(T1,[d1,d2,d3,d4],mode)
-    call tensor_init_dense(T2,[d3,d2,d4,d1],mode)
+    call tensor_init_dense(T1,[d1,d2,d3,d4])
+    call tensor_init_dense(T2,[d3,d2,d4,d1])
 
     call tensor_zero_new(T1)
     call tensor_zero_new(T2)
@@ -1623,7 +1623,7 @@ module tensor_tester_module
     print *,rank,"Reference:                  ",reference1
     deallocate(buf)
 
-    call tensor_init_dense(TT,[d1,d2,d3,d4],mode)
+    call tensor_init_dense(TT,[d1,d2,d3,d4])
     call tensor_convert(T1%p%p,TT)
 
     call tensor_hmul(pre1,TT,T2,order=[3,2,4,1])
@@ -1634,11 +1634,11 @@ module tensor_tester_module
     print *,rank,"DenseTensor: hmul            ",check1
 
 #ifdef VAR_MPI
-    call tensor_ainit_tiled_distributed_type(T4,[d3,d2,d4,d1],mode,tdim=[7,6,8,5])
+    call tensor_ainit_TiledDistributed(T4,[d3,d2,d4,d1],tdim=[7,6,8,5])
     call tensor_convert(T2%p%p,T4)
     call tensor_barrier(.false.)
 
-    call tensor_init_dense(TT,[d1,d2,d3,d4],mode)
+    call tensor_init_dense(TT,[d1,d2,d3,d4])
     call tensor_convert(T1%p%p,TT)
 
     call tensor_hmul(pre1,TT,T2,order=[3,2,4,1])
@@ -1648,7 +1648,7 @@ module tensor_tester_module
     success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
     print *,rank,"Mixed 1: hmul                ",check1
 
-    call tensor_ainit_tiled_distributed_type(TT,[d1,d2,d3,d4],mode,tdim=[5,6,7,8])
+    call tensor_ainit_TiledDistributed(TT,[d1,d2,d3,d4],tdim=[5,6,7,8])
     call tensor_convert(T1%p%p,TT)
     call tensor_barrier(.false.)
 
@@ -1659,7 +1659,7 @@ module tensor_tester_module
     success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
     print *,rank,"Mixed 2: hmul               ",check1
 
-    call tensor_ainit_tiled_distributed_type(TT,[d1,d2,d3,d4],mode,tdim=[5,6,7,8])
+    call tensor_ainit_TiledDistributed(TT,[d1,d2,d3,d4],tdim=[5,6,7,8])
     call tensor_convert(T1%p%p,TT)
     call tensor_barrier(.false.)
 
@@ -1708,8 +1708,8 @@ module tensor_tester_module
     success = .true.
     call random_number(pre1)
 
-    call tensor_init_dense(T1,[d1,d2,d3,d4],mode)
-    call tensor_init_dense(T2,[d3,d2,d4,d1],mode)
+    call tensor_init_dense(T1,[d1,d2,d3,d4])
+    call tensor_init_dense(T2,[d3,d2,d4,d1])
 
     call tensor_random_new(T1)
     call tensor_random_new(T2)
@@ -1725,7 +1725,7 @@ module tensor_tester_module
     print *,rank,"Reference:                  ",reference1
     deallocate(buf)
 
-    call tensor_init_dense(TT,[d1,d2,d3,d4],mode)
+    call tensor_init_dense(TT,[d1,d2,d3,d4])
     call tensor_convert(T1%p%p,TT)
 
     call tensor_hmul(pre1,TT,T2,order=[3,2,4,1])
@@ -1736,11 +1736,11 @@ module tensor_tester_module
     print *,rank,"DenseTensor: hmul            ",check1
 
 #ifdef VAR_MPI
-    call tensor_minit_tiled_distributed_type(T4,[d3,d2,d4,d1],mode,tdim=[7,6,8,5])
+    call tensor_minit_TiledDistributed(T4,[d3,d2,d4,d1],tdim=[7,6,8,5])
     call tensor_convert(T2%p%p,T4)
     call tensor_barrier(.true.)
 
-    call tensor_init_dense(TT,[d1,d2,d3,d4],mode)
+    call tensor_init_dense(TT,[d1,d2,d3,d4])
     call tensor_convert(T1%p%p,TT)
 
     call tensor_hmul(pre1,TT,T2,order=[3,2,4,1])
@@ -1750,7 +1750,7 @@ module tensor_tester_module
     success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
     print *,rank,"Mixed 1: hmul                ",check1
 
-    call tensor_minit_tiled_distributed_type(TT,[d1,d2,d3,d4],mode,tdim=[5,6,7,8])
+    call tensor_minit_TiledDistributed(TT,[d1,d2,d3,d4],tdim=[5,6,7,8])
     call tensor_convert(T1%p%p,TT)
     call tensor_barrier(.true.)
 
@@ -1761,7 +1761,7 @@ module tensor_tester_module
     success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
     print *,rank,"Mixed 2: hmul               ",check1
 
-    call tensor_minit_tiled_distributed_type(TT,[d1,d2,d3,d4],mode,tdim=[5,6,7,8])
+    call tensor_minit_TiledDistributed(TT,[d1,d2,d3,d4],tdim=[5,6,7,8])
     call tensor_convert(T1%p%p,TT)
     call tensor_barrier(.true.)
 
@@ -1810,86 +1810,86 @@ module tensor_tester_module
 
     write(label,*)"This Is My IÅTest Tensor"
     ! Dense tensor read write
-    call tensor_init(TA,[d1,d2,d3,d4],mode)
+    call tensor_init(TA,[d1,d2,d3,d4])
     call tensor_set_label(TA,label)
-    call tensor_random(TA)
-    call print_norm(TA,reference1)
+    call tensor_random_new(TA)
+    reference1 = tensor_calc_norm_x(TA)
     fname = tensor_get_filename(TA)
     print *,"TEST:",reference1,"  in Tensor : ",trim(tensor_get_label(TA))," with filename:",trim(fname)
 
     ierr = tensor_write(TA); success = success .and. (ierr==0)
     if(ierr/=0) print *,"writing dense failed"
 
-    call tensor_zero(TA)
+    call tensor_zero_new(TA)
 
     ierr = tensor_read(TA); success = success .and. (ierr==0)
     if(ierr/=0) print *,"reading dense failed"
 
-    call print_norm(TA,check1); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
-    if(.not.success) print *,"dense norm wrong"
+    check1 = tensor_calc_norm_x(TA); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
+    if(.not.success) print *,"dense norm wrong",check1
 
-    call tensor_free(TA)
+    call tensor_free_tf(TA)
 
     ! Read the file of the original tensor into a tiled format
-    call tensor_init(TA,[d1,d2,d3,d4],mode,tdims=[4,5,6,7],tensor_type=TT_TILED)
+    call tensor_init(TA,[d1,d2,d3,d4],tdim=[4,5,6,7],tensor_type=TT_TiledTensor)
+    call tensor_zero_new(TA)
 
     ierr = tensor_read(TA,fname=fname); success = success .and. (ierr==0)
     if(ierr/=0) print *,"reading tiled failed"
 
-
-    call print_norm(TA,check1); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
-    if(.not.success) print *,"tiled norm wrong"
+    !check1 = tensor_calc_norm_x(TA); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
+    !if(.not.success) print *,"tiled norm wrong", check1
 
     ierr = tensor_write(TA); success = success .and. (ierr==0)
     if(ierr/=0) print *,"writing tiled failed"
 
-    call tensor_free(TA)
+    call tensor_free_tf(TA)
 
     ! Use an external file handle for reading the info
     call tensor_Ext_Fhandle_init(fh,fname,tensor_name_length+(mode+1)*8,label=label)
 
-    call tensor_init(TA,[d1,d2,d3,d4],mode,tdims=[5,4,3,2],tensor_type=TT_TILED)
+    call tensor_init(TA,[d1,d2,d3,d4],tdim=[5,4,3,2],tensor_type=TT_TiledTensor)
     ierr = tensor_read(TA,fname=fname); success = success .and. (ierr==0)
     if(ierr/=0) print *,"reading tiled ext_fh failed"
-    call print_norm(TA,check1); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
+    !check1 = tensor_calc_norm_x(TA); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
     if(.not.success) print *,"tiled ext_fh norm wrong"
-    call tensor_free(TA)
+    call tensor_free_tf(TA)
 
 #ifdef VAR_MPI
-    call tensor_minit(TA,[d1,d2,d3,d4],mode,tdims=[7,3,2,4],atype="TDAR")
+    call tensor_init(TA,[d1,d2,d3,d4],tdim=[7,3,2,4],tensor_type=TT_TiledTensor,access_type=AT_MASTER_ACCESS)
     ierr = tensor_read(TA,label=label); success = success .and. (ierr==0)
     if(ierr/=0) print *,"reading tiled distributed failed"
 
-    call print_norm(TA,check1); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
+    check1 = tensor_calc_norm_x(TA); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
     if(.not.success) print *,"tiled distributed norm wrong"
 
     ! Overwrite the file with MPI IO
     ierr = tensor_write(TA); success = success .and. (ierr==0)
     if(ierr/=0) print *,"writing tiled distributed failed"
 
-    call tensor_free(TA)
+    call tensor_free_tf(TA)
 
-    call tensor_minit(TA,[d1,d2,d3,d4],mode,tdims=[2,8,1,5],atype="TDAR")
+    call tensor_init(TA,[d1,d2,d3,d4],tdim=[2,8,1,5],tensor_type=TT_TiledTensor,access_type=AT_MASTER_ACCESS)
     ierr = tensor_read(TA,ext_file=fh); success = success .and. (ierr==0)
     if(ierr/=0) print *,"reading tiled ext_fh distributed failed"
 
-    call print_norm(TA,check1); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
+    check1 = tensor_calc_norm_x(TA); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
     if(.not.success) print *,"tiled ext_fh distributed norm wrong"
 
-    call tensor_free(TA)
+    call tensor_free_tf(TA)
 #endif
 
     ! READ the file one last time to check the format and then delete it
-    call tensor_init(TA,[d1,d2,d3,d4],mode)
+    call tensor_init(TA,[d1,d2,d3,d4])
     call tensor_set_label(TA,label)
     ierr = tensor_read(TA); success = success .and. (ierr==0)
     if(ierr/=0) print *,"reading dense final failed"
-    call print_norm(TA,check1); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
+    check1 = tensor_calc_norm_x(TA); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
     if(.not.success) print *,"dense norm final wrong"
     ! Delete file before freeing the tensor
     ierr = tensor_delete_file(TA); success = success .and. (ierr==0)
     if(ierr/=0) print *,"delete file failed"
-    call tensor_free(TA)
+    call tensor_free_tf(TA)
 
     call tensor_Ext_Fhandle_free(fh)
 
@@ -1930,8 +1930,8 @@ module tensor_tester_module
      case(TESTJOB_HMUL_MASTER)
         success = test_tensor_hmul_master(6)
 #endif
-!     case(TESTJOB_READ_WRITE)
-!        success = test_tensor_read_write_master(6)
+     case(TESTJOB_READ_WRITE)
+        success = test_tensor_read_write_master(6)
 
      case(MAINTENANCE_JOB_INIT)
         call test_init_tensor(comm)

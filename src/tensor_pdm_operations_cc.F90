@@ -2215,7 +2215,7 @@ module tensor_pdm_operations_cc_module
 !        call tensor_mpi_bcast(bcast_prec,root,tensor_work_comm)
 !     endif
 !
-!     if( oof%itype == TT_DENSE .or. oof%itype == TT_REPLICATED )then
+!     if( oof%itype == TT_DenseTensor .or. oof%itype == TT_DenseReplicatedTensor )then
 !
 !        !TODO: introduce prefetching of tiles and adapt to alloc_in_dummy
 !        call tensor_alloc_mem(buf_c,iajb%tsize)
@@ -2549,9 +2549,9 @@ module tensor_pdm_operations_cc_module
 
        if(present(tensor_virtEOS))then
           if( decnp )then
-             call BasicTensor_init_dense(tensor_virtEOS%p,[nvEOS,no,nv,no],4)
+             call BasicTensor_init_Dense(tensor_virtEOS%p,[nvEOS,no,nv,no])
           else
-             call BasicTensor_init_dense(tensor_virtEOS%p,[nvEOS,no,nvEOS,no],4)
+             call BasicTensor_init_Dense(tensor_virtEOS%p,[nvEOS,no,nvEOS,no])
           endif
 
           V=>tensor_virtEOS%p
@@ -2570,9 +2570,9 @@ module tensor_pdm_operations_cc_module
 
        if(present(tensor_occEOS))then
           if( decnp )then
-             call BasicTensor_init_dense(tensor_occEOS%p,[nv,noEOS,nv,no],4)
+             call BasicTensor_init_Dense(tensor_occEOS%p,[nv,noEOS,nv,no])
           else
-             call BasicTensor_init_dense(tensor_occEOS%p,[nv,noEOS,nv,noEOS],4)
+             call BasicTensor_init_Dense(tensor_occEOS%p,[nv,noEOS,nv,noEOS])
           endif
 
           O=>tensor_occEOS%p
@@ -2938,9 +2938,9 @@ module tensor_pdm_operations_cc_module
 !     call time_start_phase( PHASE_COMM )
 !#endif
 !     if( t2%access_type == AT_MASTER_ACCESS .and. me == root)then
-!        if(t1%itype == TT_REPLICATED.or.t1%itype==TT_TILED_DIST)then
+!        if(t1%itype == TT_DenseReplicatedTensor.or.t1%itype==TT_TiledDistributedTensor)then
 !           call pdm_tensor_sync(JOB_GET_COMBINEDT1T2_1,t1,t2,u)
-!        else if(t1%itype == TT_DENSE)then
+!        else if(t1%itype == TT_DenseTensor)then
 !           call pdm_tensor_sync(JOB_GET_COMBINEDT1T2_2,t2,u)
 !           call tensor_buffer(t1%dims,2,root=root,comm=tensor_work_comm)
 !           call tensor_buffer(t1%elm1,t1%nelms,finalize=.true.)
@@ -2953,7 +2953,7 @@ module tensor_pdm_operations_cc_module
 !#endif
 !
 !     select case(t1%itype)
-!     case(TT_DENSE,TT_REPLICATED)
+!     case(TT_DenseTensor,TT_DenseReplicatedTensor)
 !
 !        call tensor_alloc_mem(ttile,u%tsize)
 !

@@ -279,12 +279,12 @@ module tensor_pdm_basic_module
 !           doit=.true.
 !           call get_residence_of_tile(arr,tidx,res,pos,from,widx)
 !#ifdef VAR_MPI
-!           if(arr%itype==TT_TILED_DIST.and.res/=lg_me) doit = .false.
+!           if(arr%itype==TT_TiledDistributedTensor.and.res/=lg_me) doit = .false.
 !#endif
 !           !convert global tile index i to local tile index loc_idx
 !           loc_idx=((i-1)/lg_nnod) + 1
 !
-!           if (arr%itype==TT_TILED_REPL.or.arr%itype==TT_TILED)then
+!           if (arr%itype==TT_TiledReplicatedTensor.or.arr%itype==TT_TiledTensor)then
 !              loc_idx = i 
 !              from    = 1 + ( loc_idx - 1 ) * arr%tsize
 !           endif

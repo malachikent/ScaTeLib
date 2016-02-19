@@ -67,10 +67,10 @@ module tensor_interface_module
   public get_midx
 
   !The different integer values for the implemented types of tensors 
-  public TT_DENSE                            ! local dense
-  public TT_REPLICATED                       ! dense replicated on all nodes
-  public TT_TILED                            ! local tiled
-  public TT_TILED_DIST                       ! tiled distributed on all nodes
+  public TT_DenseTensor                            ! local dense
+  public TT_DenseReplicatedTensor                       ! dense replicated on all nodes
+  public TT_TiledTensor                            ! local tiled
+  public TT_TiledDistributedTensor                       ! tiled distributed on all nodes
 
   !The different access types in order to swith between master mediated and all at the same time accesses
   public AT_NO_PDM_ACCESS                    ! no pdm access
@@ -448,11 +448,9 @@ module tensor_interface_module
   !Intent: Interface to tensor initializations for the old and 
   !        the new types
   interface tensor_init
-!     module procedure tensor_init_normal
-!#ifdef VAR_TENSOR_CLASS
-     module procedure tensor_init_from_tensor, &
-                    & tensor_init_from_tensor_p
-!#endif
+     module procedure tensor_init_normal,&
+                    & tensor_init_from_tensor, &
+                    & tensor_init_from_BasicTensor
   end interface tensor_init
 
   !Author: Patrick Ettenhuber
@@ -665,7 +663,7 @@ contains
   !Input:
   !       -T: Tensor
   !       -bg: allocate the dense portion on the background buffer (LSDALTON)
-  !       -change: change the tensor type to TT_DENSE
+  !       -change: change the tensor type to TT_DenseTensor
 !  subroutine tensor_allocate_dense(T,bg,change)
 !     implicit none
 !     type(tensor), intent(inout) :: T
@@ -679,7 +677,7 @@ contains
 !
 !     call memory_allocate_tensor_dense(T, bg_int)
 !
-!     if(change_int)T%itype=TT_DENSE
+!     if(change_int)T%itype=TT_DenseTensor
 !
 !  end subroutine tensor_allocate_dense
 
@@ -733,10 +731,10 @@ contains
 !
 !     select case(x%itype)
 !
-!     case(TT_DENSE,TT_REPLICATED)
+!     case(TT_DenseTensor,TT_DenseReplicatedTensor)
 !
 !        select case(y%itype)
-!        case(TT_DENSE,TT_REPLICATED)
+!        case(TT_DenseTensor,TT_DenseReplicatedTensor)
 !
 !           if( x%mode == 1 .or. .not.present(order))then
 !              if(present(a))then
@@ -752,10 +750,10 @@ contains
 !           end if
 !
 !#ifdef VAR_MPI
-!           if(x%itype==TT_REPLICATED)call tensor_sync_replicated(x)
+!           if(x%itype==TT_DenseReplicatedTensor)call tensor_sync_replicated(x)
 !#endif
 !
-!        case(TT_TILED_DIST)
+!        case(TT_TiledDistributedTensor)
 !#ifdef VAR_MPI
 !
 !           call tensor_alloc_mem(buffer,y%tsize)
@@ -778,7 +776,7 @@ contains
 !#ifdef TENSORS_IN_LSDALTON
 !           call time_start_phase( PHASE_COMM )
 !#endif
-!           if(x%itype==TT_REPLICATED)call tensor_sync_replicated(x)
+!           if(x%itype==TT_DenseReplicatedTensor)call tensor_sync_replicated(x)
 !#ifdef TENSORS_IN_LSDALTON
 !           call time_start_phase( PHASE_WORK )
 !#endif
@@ -791,10 +789,10 @@ contains
 !        end select
 !
 !#ifdef VAR_MPI
-!     case(TT_TILED_DIST)
+!     case(TT_TiledDistributedTensor)
 !
 !        select case(y%itype)
-!        case(TT_TILED_DIST)
+!        case(TT_TiledDistributedTensor)
 !
 !           call tensor_add_par(pre2,x,b,y,ro)
 !
@@ -1028,10 +1026,10 @@ contains
 !
 !     select case(x%itype)
 !
-!     case(TT_DENSE,TT_REPLICATED)
+!     case(TT_DenseTensor,TT_DenseReplicatedTensor)
 !
 !        select case(y%itype)
-!        case(TT_DENSE,TT_REPLICATED)
+!        case(TT_DenseTensor,TT_DenseReplicatedTensor)
 !
 !           n = x%dims(1)
 !           m = x%dims(2)
@@ -1058,7 +1056,7 @@ contains
 !           end if
 !
 !#ifdef VAR_MPI
-!           if(x%itype==TT_REPLICATED)call tensor_sync_replicated(x)
+!           if(x%itype==TT_DenseReplicatedTensor)call tensor_sync_replicated(x)
 !#endif
 !
 !        case default
@@ -1066,11 +1064,11 @@ contains
 !           call tensor_status_quit("ERROR(tensor_add):not yet implemented y%itype 1",lspdm_stdout)
 !        end select
 !
-!     case(TT_TILED_DIST)
+!     case(TT_TiledDistributedTensor)
 !
 !        select case(y%itype)
 !#ifdef VAR_MPI
-!        case(TT_TILED_DIST)
+!        case(TT_TiledDistributedTensor)
 !
 !           call tensor_dmul_normal_par(pre2,x,b,d,y,o)
 !#endif
@@ -1343,15 +1341,15 @@ contains
 !    enddo
 !    if(present(order))o=order
 !    select case(arrx%itype)
-!      case(TT_DENSE)
+!      case(TT_DenseTensor)
 !        if(.not.present(order))then
 !          call daxpy(int(arrx%nelms),b,fortarry,1,arrx%elm1,1)
 !        else
 !          call tensor_status_quit("ERROR(tensor_add_fullfort2arr1):not implemented",-1)
 !        endif
-!      case(TT_TILED)
+!      case(TT_TiledTensor)
 !        call tensor_status_quit("ERROR(tensor_add_fullfort2arr):not implemented",-1)
-!      case(TT_TILED_DIST)
+!      case(TT_TiledDistributedTensor)
 !#ifdef VAR_MPI
 !        call tensor_scatter(b,fortarry,1.0E0_tensor_dp,arrx,arrx%nelms,oo=order,wrk=wrk,iwrk=iwrk)
 !#endif
@@ -1393,11 +1391,11 @@ contains
 !#endif
 !
 !    select case(arry%itype)
-!      case(TT_DENSE)
+!      case(TT_DenseTensor)
 !        call daxpy(int(arry%nelms),b,arry%elm1,1,fortarrx,1)
-!      case(TT_TILED)
+!      case(TT_TiledTensor)
 !        call tensor_status_quit("ERROR(tensor_add_fullfort2arr):not implemented",-1)
-!      !case(TT_TILED_DIST)
+!      !case(TT_TiledDistributedTensor)
 !      !  !call add_tileddata2fort(arry,b,fortarrx,arry%nelms,.true.,order = order)
 !      !  call tensor_gather(b,arry,1.0E0_tensor_dp,fortarrx,arry%nelms,oo=order,wrk=wrk,iwrk=iwrk)
 !     case default
@@ -1456,11 +1454,11 @@ contains
 !        
 !     select case(A%itype)
 !
-!     case(TT_DENSE)
+!     case(TT_DenseTensor)
 !        
 !        select case(B%itype)
 !
-!        case(TT_DENSE)
+!        case(TT_DenseTensor)
 !
 !           xp => A%elm1
 !           yp => B%elm1
@@ -1520,11 +1518,11 @@ contains
 !        end select
 !
 !#ifdef VAR_MPI
-!     case(TT_TILED_DIST)
+!     case(TT_TiledDistributedTensor)
 !        
 !        select case(B%itype)
 !
-!        case(TT_TILED_DIST)
+!        case(TT_TiledDistributedTensor)
 !
 !           call tensor_hmul_par(A,B,pre1=pre1)
 !        case default
@@ -2990,22 +2988,22 @@ contains
 !     if(.not.tensor_contract_dil_backend) then !PETT backend
 !
 !      select case(A%itype)
-!      case(TT_DENSE,TT_REPLICATED)
+!      case(TT_DenseTensor,TT_DenseReplicatedTensor)
 !        select case(B%itype)
-!        case(TT_DENSE,TT_REPLICATED)
+!        case(TT_DenseTensor,TT_DenseReplicatedTensor)
 !           select case(C%itype)
-!           case(TT_DENSE,TT_REPLICATED)
+!           case(TT_DenseTensor,TT_DenseReplicatedTensor)
 !              call tensor_contract_dense_simple(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,order,&
 !                 &mem=mem,wrk=wrk,iwrk=iwrk)
 !#ifdef VAR_MPI
-!              if(C%itype==TT_REPLICATED)call tensor_sync_replicated(C)
+!              if(C%itype==TT_DenseReplicatedTensor)call tensor_sync_replicated(C)
 !#endif
 !           case default
 !              call tensor_status_quit("ERROR(tensor_contract_simple): C%itype not implemented",-1)
 !           end select
-!        case(TT_TILED_DIST)
+!        case(TT_TiledDistributedTensor)
 !           select case(C%itype)
-!           case(TT_TILED_DIST)
+!           case(TT_TiledDistributedTensor)
 !              do i=1,A%mode-nmodes2c
 !                 do j=1,C%mode
 !                    if(order(j) == i)then
@@ -3030,15 +3028,15 @@ contains
 !        case default
 !           call tensor_status_quit("ERROR(tensor_contract_simple): B%itype not implemented",-1)
 !        end select
-!      case(TT_TILED_DIST)
+!      case(TT_TiledDistributedTensor)
 !
 !        select case(B%itype)
 !
-!        case(TT_DENSE,TT_REPLICATED)
+!        case(TT_DenseTensor,TT_DenseReplicatedTensor)
 !
 !           select case(C%itype)
 !#ifdef VAR_MPI
-!           case(TT_TILED_DIST)
+!           case(TT_TiledDistributedTensor)
 !
 !              call lspdm_tensor_contract_simple(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,order,&
 !                 & mem=mem,wrk=wrk,iwrk=iwrk,force_sync=force_sync)
@@ -3047,10 +3045,10 @@ contains
 !              call tensor_status_quit("error(tensor_contract_simple): c%itype not implemented",-1)
 !           end select
 !
-!        case(TT_TILED_DIST)
+!        case(TT_TiledDistributedTensor)
 !           select case(C%itype)
 !#ifdef VAR_MPI
-!           case(TT_TILED_DIST)
+!           case(TT_TiledDistributedTensor)
 !              call lspdm_tensor_contract_simple(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,order,&
 !                 & mem=mem,wrk=wrk,iwrk=iwrk,force_sync=force_sync)
 !#endif
@@ -3551,19 +3549,19 @@ contains
 !    if(present(opt_par))dest=opt_par
 !
 !    select case(arr1%itype)
-!    case(TT_DENSE)
+!    case(TT_DenseTensor)
 !      select case(arr2%itype)
-!      case(TT_DENSE)
+!      case(TT_DenseTensor)
 !        res=ddot(int(arr1%nelms),arr1%elm1,1,arr2%elm1,1)
 !      case default
 !        call tensor_status_quit("ERROR(tensor_ddot_old):operation not yet&
 !        & implemented",lspdm_stdout)
 !      end select
 !            
-!    case(TT_TILED_DIST)
+!    case(TT_TiledDistributedTensor)
 !      select case(arr2%itype)
 !#ifdef VAR_MPI
-!      case(TT_TILED_DIST)
+!      case(TT_TiledDistributedTensor)
 !        res=tensor_ddot_par(arr1,arr2,dest)
 !#endif
 !      case default
@@ -3607,7 +3605,7 @@ contains
 !     end do
 !     bg=(tensor_bg_init().and.nelms<=tensor_bg_free())
 !
-!     if( arr%itype == TT_DENSE )then
+!     if( arr%itype == TT_DenseTensor )then
 !
 !        ! Allocate space for reordered data
 !
@@ -3785,31 +3783,31 @@ contains
 !        arr%atype        = 'LDAR'
 !      case('TDAR')
 !        !INITIALIZE a Tiled Distributed ARray
-!        it               = TT_TILED_DIST
+!        it               = TT_TiledDistributedTensor
 !        call tensor_init_tiled(arr, dims,nmodes,at,it,AT_MASTER_ACCESS,bg_int,tdims=tdims,force_offset = fo)
 !        CreatedPDMArrays = CreatedPDMArrays+1
 !      case('RTAR')
 !        !INITIALIZE a Replicated Tiled ARray (all nodes have all tiles)
-!        it               = TT_TILED_REPL
+!        it               = TT_TiledReplicatedTensor
 !        call tensor_init_tiled(arr,dims,nmodes,at,it,AT_MASTER_ACCESS,bg_int,tdims=tdims,force_offset = fo)
 !        CreatedPDMArrays = CreatedPDMArrays+1
 !      case('REAR')
 !        !INITIALIZE a REplicated ARray
 !        call tensor_init_replicated(arr,dims,nmodes,AT_MASTER_ACCESS,bg_int)
 !        CreatedPDMArrays = CreatedPDMArrays+1
-!        arr%itype        = TT_REPLICATED
+!        arr%itype        = TT_DenseReplicatedTensor
 !        arr%atype        = 'REAR'
 !      case('TDPD')
 !        !INITIALIZE a Tiled Distributed Pseudo Dense array
-!        it               = TT_TILED_DIST ! for tensor_init_tiled routine
+!        it               = TT_TiledDistributedTensor ! for tensor_init_tiled routine
 !        call tensor_init_tiled(arr,dims,nmodes,at,it,AT_MASTER_ACCESS,bg_int,tdims=tdims,ps_d=.true.,force_offset=fo)
-!        arr%itype        = TT_DENSE ! back to dense after init
+!        arr%itype        = TT_DenseTensor ! back to dense after init
 !        CreatedPDMArrays = CreatedPDMArrays+1
 !      case('REPD')
 !        !INITIALIZE a REplicated Pseudo Dense array
 !        call tensor_init_replicated(arr,dims,nmodes,AT_MASTER_ACCESS,bg_int)
 !        CreatedPDMArrays = CreatedPDMArrays+1
-!        arr%itype        = TT_DENSE
+!        arr%itype        = TT_DenseTensor
 !        arr%atype        = 'REPD'
 !      case default 
 !        call tensor_status_quit("ERROR(tensor_minit): atype not known",-1)
@@ -3961,26 +3959,26 @@ contains
 !        arr%atype        = 'LDAR'
 !      case('TDAR')
 !        !INITIALIZE a Tiled Distributed Array
-!        it               = TT_TILED_DIST
+!        it               = TT_TiledDistributedTensor
 !        call tensor_init_tiled(arr,dims,nmodes,at,it,AT_ALL_ACCESS,bg_int,tdims=tdims,force_offset=fo)
 !        CreatedPDMArrays = CreatedPDMArrays+1
 !      case('REAR')
 !        !INITIALIZE a REplicated ARray
 !        call tensor_init_replicated(arr,dims,nmodes,AT_ALL_ACCESS,bg_int)
 !        CreatedPDMArrays = CreatedPDMArrays+1
-!        arr%itype        = TT_REPLICATED
+!        arr%itype        = TT_DenseReplicatedTensor
 !        arr%atype        = 'REAR'
 !      case('TDPD')
 !        !INITIALIZE a Tiled Distributed Pseudo Dense array
-!        it               = TT_TILED_DIST ! for tensor_init_tiled routine
+!        it               = TT_TiledDistributedTensor ! for tensor_init_tiled routine
 !        call tensor_init_tiled(arr,dims,nmodes,at,it,AT_ALL_ACCESS,bg_int,tdims=tdims,ps_d=.true.,force_offset=fo)
-!        arr%itype        = TT_DENSE ! back to dense after init
+!        arr%itype        = TT_DenseTensor ! back to dense after init
 !        CreatedPDMArrays = CreatedPDMArrays+1
 !      case('REPD')
 !        !INITIALIZE a REplicated Pseudo Dense array
 !        call tensor_init_replicated(arr,dims,nmodes,AT_ALL_ACCESS,bg_int)
 !        CreatedPDMArrays = CreatedPDMArrays+1
-!        arr%itype        = TT_DENSE
+!        arr%itype        = TT_DenseTensor
 !        arr%atype        = 'REPD'
 !      case default 
 !        call tensor_status_quit("ERROR(tensor_ainit_central): atype not known",-1)
@@ -4012,42 +4010,61 @@ contains
   !       - fo:     specify the node which holds the first tile
   !       - bg:     allocation on the background buffer
   !Output:
-  !       - arr:    the tensor to initialize
-  subroutine tensor_init_normal(arr,dims,tensor_type,access_type,tdim,fo,bg)
-    implicit none
-    type(tensor), intent(inout)  :: T
-    integer,      intent(in)     :: nmodes, dims(:)
-    integer, intent(in),optional :: tensor_type
-    integer, intent(in),optional :: tdims(:)
-    integer, intent(in),optional :: access_type
-    integer, intent(in),optional :: fo
-    logical, intent(in),optional :: bg 
+  !       - T:      the tensor to initialize
+  subroutine tensor_init_normal(T,dims,tensor_type,access_type,tdim,fo,bg)
+     implicit none
+     type(tensor), intent(inout)  :: T
+     integer,      intent(in)     :: dims(:)
+     integer(kind=tensor_standard_int), intent(in),optional :: tensor_type
+     integer, intent(in),optional :: tdim(:)
+     integer(kind=tensor_standard_int), intent(in),optional :: access_type
+     integer, intent(in),optional :: fo
+     logical, intent(in),optional :: bg 
 
-    integer :: it
+     integer :: it, at
 
-    if(present(tdim))then
-       if( size(tdim) /= size(dims) )then
-          call tensor_status_quit("ERROR(tensor_init_normal): tdim and dims &
-             &need to have the same size",7353)
-       endif
-    endif
+     if(present(tdim))then
+        if( size(tdim) /= size(dims) )then
+           call tensor_status_quit("ERROR(tensor_init_normal): tdim and dims &
+              &need to have the same size",7353)
+        endif
+     endif
 
-    it = TT_DenseTensor
-    if(present(tensor_type)) it = tensor_type
+     ! Defaults to dense and no access type specified
+     it = TT_DenseTensor
+     if(present(tensor_type)) it = tensor_type
+     at = AT_NO_PDM_ACCESS
+     if(present(access_type)) at = access_type
 
-    !select corresponding routine
-    select case(it)
-      case(TT_DenseTensor)
-        call tensor_init_dense(T,dims,bg=bg)
-      case(TT_TILED)
-        call tensor_init_tiled(arr,dims,nmodes,'TIAR',it,AT_NO_PDM_ACCESS,bg_int,tdims=tdims,force_offset=fo)
+     !select corresponding routine
+     select case(it)
+     case(TT_DenseTensor)
+        call tensor_init_Dense(T,dims,bg=bg)
+     case(TT_TiledTensor)
+        call tensor_init_Tiled(T,dims,tdim=tdim,bg=bg)
 #ifdef VAR_MPI
-      case(TT_DenseReplicatedTensor)
-        call tensor_init_replicated(arr,dims,nmodes,pdmtype,bg_int)
-      case(TT_TILED_DIST)
-        call tensor_init_tiled(arr,dims,nmodes,'TDAR',it,pdmtype,bg_int,tdims=tdims,force_offset=fo)
+     case(TT_DenseReplicatedTensor)
+        select case(at)
+        case (AT_MASTER_ACCESS)
+           call tensor_minit_DenseReplicated(T,dims,bg=bg)
+        case(AT_ALL_ACCESS)
+           call tensor_ainit_DenseReplicated(T,dims,bg=bg)
+        case default
+           call tensor_status_quit("ERROR(tensor_init_normal): for MPI tensors&
+           & you need to specify an access_type",7353)
+        end select
+     case(TT_TiledDistributedTensor)
+        select case(at)
+        case (AT_MASTER_ACCESS)
+           call tensor_minit_TiledDistributed(T,dims,tdim=tdim,bg=bg)
+        case(AT_ALL_ACCESS)
+           call tensor_ainit_TiledDistributed(T,dims,tdim=tdim,bg=bg)
+        case default
+           call tensor_status_quit("ERROR(tensor_init_normal): for MPI tensors&
+           & you need to specify an access_type",7353)
+        end select
 #endif
-    end select
+     end select
 
   end subroutine tensor_init_normal
 
@@ -4066,12 +4083,10 @@ contains
     class(tensor), intent(in) :: template
     logical, intent(in), optional :: bg 
 
-#ifdef VAR_TENSOR_CLASS
-    call tensor_init_from_tensor_p(self,template%p,bg=bg)
-#endif
+    call tensor_init_from_BasicTensor(self,template%p,tensor_get_dims(template),bg=bg)
 
   end subroutine tensor_init_from_tensor
-#ifdef VAR_TENSOR_CLASS
+
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   September, 2015
   !Intent: initialization for dense tensors from a tensor
@@ -4081,28 +4096,45 @@ contains
   !                   background buffer
   !Output:
   !       - self:    the tensor to initialize
-  subroutine tensor_init_from_tensor_p(self,template,bg)
+  subroutine tensor_init_from_BasicTensor(self,template,dims,bg)
     implicit none
-    class(tensor)                       :: self
+    class(tensor)                           :: self
     class(BasicTensor), pointer, intent(in) :: template
+    integer, intent(in)                     :: dims(:)
     logical, intent(in), optional :: bg 
 
     class(BasicTensor), pointer :: S
+    integer                     :: mode
 
+    mode = size(dims)
 
     select type(template)
     class is (DenseTensor)
-       call BasicTensor_init_dense(self%p,int(template%dims),int(template%mode),bg=bg)
+       call BasicTensor_init_Dense(self%p,dims,bg=bg)
     type is (TiledTensor)
-       call tensor_init_tiled_type_p(self%p,int(template%dims),int(template%mode),bg=bg)
+       call BasicTensor_init_Tiled(self%p,dims,tdim=int(template%tdim),bg=bg)
 #ifdef VAR_MPI
+    !type is (DenseReplicatedTensor)
+    !   select case(template%mpi%access_type)
+    !   case( AT_ALL_ACCESS )
+    !      call BasicTensor_ainit_DenseReplicated(self%p,dims,%mode,int(AT_ALL_ACCESS),tdim=int(template%tdim),bg=bg)
+    !   case( AT_MASTER_ACCESS )
+    !      call BasicTensor_minit_DenseReplicated(self%p,dims,mode,tdim=int(template%tdim),bg=bg)
+    !   endif
+    !type is (TiledReplicatedTensor)
+    !   select case(template%mpi%access_type)
+    !   case( AT_ALL_ACCESS )
+    !      call BasicTensor_ainit_TiledReplicated(self%p,dims,%mode,int(AT_ALL_ACCESS),tdim=int(template%tdim),bg=bg)
+    !   case( AT_MASTER_ACCESS )
+    !      call BasicTensor_minit_TiledReplicated(self%p,dims,mode,tdim=int(template%tdim),bg=bg)
+    !   endif
     type is (TiledDistributedTensor)
-       if(template%mpi%access_type == AT_ALL_ACCESS )then
-          call tensor_ainit_tiled_distributed_type_p(self%p,template%dims,int(template%mode),&
-                &int(AT_ALL_ACCESS),tdim=int(template%tdim),bg=bg)
-       else
-          call tensor_minit_tiled_distributed_type_p(self%p,template%dims,int(template%mode),tdim=int(template%tdim),bg=bg)
-       endif
+       select case(template%mpi%access_type)
+       case( AT_ALL_ACCESS )
+          call BasicTensor_ainit_TiledDistributed(self%p,dims,mode,int(AT_ALL_ACCESS),tdim=int(template%tdim),bg=bg)
+       case( AT_MASTER_ACCESS )
+          call BasicTensor_minit_TiledDistributed(self%p,dims,mode,tdim=int(template%tdim),bg=bg)
+       end select
 #endif
     class default
        call tensor_status_quit("ERROR(tensor_init_from_tensor_p): template type not implemented",38848)
@@ -4118,8 +4150,7 @@ contains
     end select
     end select
 
-  end subroutine tensor_init_from_tensor_p
-#endif
+  end subroutine tensor_init_from_BasicTensor
 
 
   !> \author Patrick Ettenhuber
@@ -4158,7 +4189,7 @@ contains
 !    call tensor_set_dims(p_arr%a(addr),dims,nmodes)
 !
 !    !SET ARRAY TYPE
-!    p_arr%a(addr)%itype     = TT_DENSE
+!    p_arr%a(addr)%itype     = TT_DenseTensor
 !
 !    !SET INIT TYPE
 !    !default
@@ -4224,7 +4255,7 @@ contains
 !    logical, intent(in) :: local
 !#ifdef VAR_MPI
 !    if(.not.local)then
-!      arr%itype=TT_REPLICATED
+!      arr%itype=TT_DenseReplicatedTensor
 !    endif
 !#endif
 !    call tensor_free(arr)
@@ -4241,7 +4272,7 @@ contains
 !    logical, intent(in) :: local
 !#ifdef VAR_MPI
 !    if( .not. local ) then
-!      arr%itype=TT_TILED_DIST
+!      arr%itype=TT_TiledDistributedTensor
 !    endif
 !#endif
 !    call tensor_free(arr)
@@ -4289,7 +4320,7 @@ contains
 !    logical, intent(in) :: local
 !#ifdef VAR_MPI
 !    if( .not. local )then
-!      arr%itype=TT_TILED_DIST
+!      arr%itype=TT_TiledDistributedTensor
 !      if(associated(arr%elm1))then
 !        call tensor_deallocate_dense(arr)
 !      endif
@@ -4310,7 +4341,7 @@ contains
 !    logical, intent(in) :: local
 !#ifdef VAR_MPI
 !    if(.not.local)then
-!      arr%itype=TT_REPLICATED
+!      arr%itype=TT_DenseReplicatedTensor
 !    endif
 !#else
 !    return
@@ -4326,14 +4357,14 @@ contains
 !    !> array to change the array type
 !    type(tensor),intent(inout) :: arr
 !#ifdef VAR_MPI
-!    arr%itype=TT_DENSE
+!    arr%itype=TT_DenseTensor
 !#else
 !    return
 !#endif
 !  end subroutine tensor_change_atype_to_d
 !
 !  !> \brief copy the tiled data of an array to its dense part, if change is
-!  !true, also change the %itype to TT_DENSE, but NO deallocation of the tiled
+!  !true, also change the %itype to TT_DenseTensor, but NO deallocation of the tiled
 !  !distributed part
 !  !> \author Patrick Ettenhuber
 !  !> \date January 2012
@@ -4353,7 +4384,7 @@ contains
 !    bg_int = .false.
 !    if(present(bg)) bg_int = bg
 !
-!    if(arr%itype/=TT_DENSE.and.arr%itype/=TT_REPLICATED)then
+!    if(arr%itype/=TT_DenseTensor.and.arr%itype/=TT_DenseReplicatedTensor)then
 !      if(.not.associated(arr%elm1))then
 !        call memory_allocate_tensor_dense(arr,bg_int)
 !      else
@@ -4363,7 +4394,7 @@ contains
 !      if(arr%access_type>0)pdm=.true.
 !      if(.not.present(order))call cp_tileddata2fort(arr,arr%elm1,arr%nelms,pdm)
 !      if(present(order))call cp_tileddata2fort(arr,arr%elm1,arr%nelms,pdm,order)
-!      if(change)arr%itype=TT_DENSE
+!      if(change)arr%itype=TT_DenseTensor
 !    endif
 !#endif
 !  end subroutine tensor_cp_tiled2dense
@@ -4391,7 +4422,7 @@ contains
 !    if(present(dealloc_local))dl = dealloc_local
 !
 !    if(arr%access_type>0)pdm=.true.
-!    if(change)arr%itype=TT_TILED_DIST
+!    if(change)arr%itype=TT_TiledDistributedTensor
 !    call tensor_convert_fort2arr(arr%elm1,arr,arr%nelms)
 !    if(dl)call tensor_deallocate_dense(arr)
 !#else
@@ -4521,7 +4552,7 @@ contains
 !       &dimensions are not the same",-1)
 !
 !    select case(arr%itype)
-!    case(TT_DENSE,TT_REPLICATED)
+!    case(TT_DenseTensor,TT_DenseReplicatedTensor)
 !       if(simpleord)then
 !          call dcopy(int(nelms),fortarr,1,arr%elm1,1)
 !       else
@@ -4529,14 +4560,14 @@ contains
 !       endif
 !
 !#ifdef VAR_MPI
-!       if(arr%itype==TT_REPLICATED)call tensor_sync_replicated(arr)
+!       if(arr%itype==TT_DenseReplicatedTensor)call tensor_sync_replicated(arr)
 !#endif
 !
-!    case(TT_TILED)
+!    case(TT_TiledTensor)
 !
 !       call cp_data2tiled_lowmem(arr,fortarr,arr%dims,int(arr%mode))
 !
-!    case(TT_TILED_DIST)
+!    case(TT_TiledDistributedTensor)
 !
 !#ifdef VAR_MPI
 !       if(arr%access_type==AT_ALL_ACCESS)then
@@ -4776,8 +4807,8 @@ contains
 !    !> type to change it to
 !    integer,intent(in) :: totype
 !#ifdef VAR_MPI
-!    if(arr%itype==TT_TILED_DIST.or.arr%itype==TT_REPLICATED.or. &
-!       & totype==TT_TILED_DIST.or.totype==TT_REPLICATED)then
+!    if(arr%itype==TT_TiledDistributedTensor.or.arr%itype==TT_DenseReplicatedTensor.or. &
+!       & totype==TT_TiledDistributedTensor.or.totype==TT_DenseReplicatedTensor)then
 !       call change_access_type_td(arr,totype)
 !    else
 !       call tensor_status_quit("ERROR(change_access_type): what you want to do is not implemented",-1)
@@ -4905,7 +4936,7 @@ contains
 !
 !    select case(arr%itype)
 !
-!    case(TT_DENSE,TT_REPLICATED)
+!    case(TT_DenseTensor,TT_DenseReplicatedTensor)
 !
 !       if(simpleord)then
 !          call dcopy(int(nelms),arr%elm1,1,fort,1)
@@ -4913,9 +4944,9 @@ contains
 !          call array_reorder(1.0E0_tensor_dp,arr%elm1,arr%dims,o,0.0E0_tensor_dp,fort)
 !       endif
 !
-!    case(TT_TILED)
+!    case(TT_TiledTensor)
 !       call cp_tileddata2fort(arr,fort,nelms,.false.,order=order)
-!    case(TT_TILED_DIST)
+!    case(TT_TiledDistributedTensor)
 !#ifdef VAR_MPI
 !       call tensor_gather(1.0E0_tensor_dp,arr,0.0E0_tensor_dp,fort,nelms,oo=order,wrk=wrk,iwrk=iwrk)
 !#endif
@@ -4951,17 +4982,17 @@ contains
 !    select case(from_arr%itype)
 !
 !
-!    case(TT_DENSE,TT_REPLICATED)
+!    case(TT_DenseTensor,TT_DenseReplicatedTensor)
 !       select case(to_arr%itype)
 !
-!       case(TT_DENSE,TT_REPLICATED)
+!       case(TT_DenseTensor,TT_DenseReplicatedTensor)
 !
 !          call tensor_convert(from_arr, to_arr%elm1, order = o)
 !#ifdef VAR_MPI
-!          if(to_arr%itype == TT_REPLICATED)call tensor_sync_replicated(to_arr)
+!          if(to_arr%itype == TT_DenseReplicatedTensor)call tensor_sync_replicated(to_arr)
 !#endif
 !
-!       case(TT_TILED_DIST)
+!       case(TT_TiledDistributedTensor)
 !
 !#ifdef VAR_MPI
 !          if(to_arr%access_type==AT_ALL_ACCESS)then
@@ -4980,15 +5011,15 @@ contains
 !
 !
 !
-!    case(TT_TILED_DIST)
+!    case(TT_TiledDistributedTensor)
 !
 !       select case(to_arr%itype)
-!       case(TT_DENSE)
+!       case(TT_DenseTensor)
 !
 !          call cp_tileddata2fort(from_arr,to_arr%elm1,from_arr%nelms,.true.,order = o)
 !
 !#ifdef VAR_MPI
-!       case(TT_TILED_DIST)
+!       case(TT_TiledDistributedTensor)
 !
 !          call tensor_cp_tiled(from_arr,to_arr,o)
 !#endif
@@ -5129,14 +5160,14 @@ contains
 !
 !      
 !     select case(zeroed%itype)
-!     case(TT_DENSE)
+!     case(TT_DenseTensor)
 !        zeroed%elm1=0.0E0_tensor_dp
-!     case(TT_REPLICATED)
+!     case(TT_DenseReplicatedTensor)
 !        zeroed%elm1=0.0E0_tensor_dp
 !#ifdef VAR_MPI
 !        call tensor_sync_replicated(zeroed)
 !#endif
-!     case(TT_TILED)
+!     case(TT_TiledTensor)
 !        if (zeroed%atype=='RTAR') then
 !#ifdef VAR_MPI
 !           call tensor_zero_tiled_dist(zeroed)
@@ -5146,7 +5177,7 @@ contains
 !              zeroed%ti(i)%t=0.0E0_tensor_dp
 !           enddo
 !        end if
-!     case(TT_TILED_DIST,TT_TILED_REPL)
+!     case(TT_TiledDistributedTensor,TT_TiledReplicatedTensor)
 !#ifdef VAR_MPI
 !        call tensor_zero_tiled_dist(zeroed)
 !#endif
@@ -5169,16 +5200,16 @@ contains
 !     integer :: i
 !
 !     select case(T%itype)
-!     case(TT_DENSE)
+!     case(TT_DenseTensor)
 !        call random_seed()
 !        call random_number(T%elm1)
-!     case(TT_REPLICATED)
+!     case(TT_DenseReplicatedTensor)
 !        call random_seed()
 !        call random_number(T%elm1)
 !#ifdef VAR_MPI
 !        call tensor_sync_replicated(T)
 !#endif
-!     case(TT_TILED)
+!     case(TT_TiledTensor)
 !        if (T%atype=='RTAR') then
 !#ifdef VAR_MPI
 !           call tensor_rand_tiled_dist(T)
@@ -5189,7 +5220,7 @@ contains
 !              call random_number(T%ti(i)%t)
 !           enddo
 !        end if
-!     case(TT_TILED_DIST,TT_TILED_REPL)
+!     case(TT_TiledDistributedTensor,TT_TiledReplicatedTensor)
 !#ifdef VAR_MPI
 !        call tensor_rand_tiled_dist(T)
 !#endif
@@ -5216,19 +5247,19 @@ contains
 !      call tensor_status_quit("ERROR(tensor_print_tile_norm):tile does not exist",lspdm_stdout)
 !    endif 
 !    select case(arr%itype)
-!      case(TT_DENSE)
+!      case(TT_DenseTensor)
 !        print *,"WARNING INVALID OPTION(tensor_print_tile_norm):no tiles in dense array"     
 !        do i=1,arr%nelms
 !          norm=norm+arr%elm1(i)*arr%elm1(i)
 !        enddo
 !        on = 1
-!      case(TT_TILED)
+!      case(TT_TiledTensor)
 !        do j=1,arr%ti(globtinr)%e
 !          norm=norm + arr%ti(globtinr)%t(j) * arr%ti(globtinr)%t(j)
 !        enddo
 !        on = 1
 !#ifdef VAR_MPI
-!      case(TT_TILED_DIST)
+!      case(TT_TiledDistributedTensor)
 !        call tensor_tiled_pdm_print_ti_nrm(arr,globtinr,on,norm)
 !#endif
 !    end select
@@ -5252,15 +5283,15 @@ contains
 !    if(present(returnsquared))squareback=returnsquared
 !    norm=0.0d0
 !    select case(arr%itype)
-!      case(TT_DENSE)
+!      case(TT_DenseTensor)
 !        do i=1,arr%nelms
 !          norm=norm+arr%elm1(i)*arr%elm1(i)
 !        enddo
-!      case(TT_REPLICATED)
+!      case(TT_DenseReplicatedTensor)
 !#ifdef VAR_MPI
 !        norm = tensor_print_norm_repl(arr)
 !#endif
-!      case(TT_TILED)
+!      case(TT_TiledTensor)
 !        do i=1,arr%nlti
 !          do j=1,arr%ti(i)%e
 !            !ISNAN is gfort intrinsic, so this options should be commented out in
@@ -5272,7 +5303,7 @@ contains
 !            norm=norm + arr%ti(i)%t(j) * arr%ti(i)%t(j)
 !          enddo
 !        enddo
-!      case(TT_TILED_DIST)
+!      case(TT_TiledDistributedTensor)
 !#ifdef VAR_MPI
 !        norm=tensor_tiled_pdm_get_nrm2(arr)
 !#endif
@@ -5301,21 +5332,21 @@ contains
 !
 !    norm=0.0d0
 !    select case(arr%itype)
-!    case(TT_DENSE)
+!    case(TT_DenseTensor)
 !       do i=1,arr%nelms
 !          norm=norm+arr%elm1(i)*arr%elm1(i)
 !       enddo
-!    case(TT_REPLICATED)
+!    case(TT_DenseReplicatedTensor)
 !#ifdef VAR_MPI
 !       norm = tensor_print_norm_repl(arr)
 !#endif
-!    case(TT_TILED)
+!    case(TT_TiledTensor)
 !       do i=1,arr%nlti
 !          do j=1,arr%ti(i)%e
 !             norm=norm + arr%ti(i)%t(j) * arr%ti(i)%t(j)
 !          enddo
 !       enddo
-!    case(TT_TILED_DIST,TT_TILED_REPL)
+!    case(TT_TiledDistributedTensor,TT_TiledReplicatedTensor)
 !#ifdef VAR_MPI
 !       norm=tensor_tiled_pdm_get_nrm2(arr)
 !#endif
@@ -5562,14 +5593,14 @@ contains
 !    real(tensor_dp), intent(in) :: sc
 !    
 !    select case(arr%itype)
-!    case(TT_DENSE)
+!    case(TT_DenseTensor)
 !      call dscal(int(arr%nelms),sc,arr%elm1,1)
-!    case(TT_REPLICATED)
+!    case(TT_DenseReplicatedTensor)
 !      call dscal(int(arr%nelms),sc,arr%elm1,1)
 !#ifdef VAR_MPI
 !      call tensor_sync_replicated(arr)
 !#endif
-!    case(TT_TILED_DIST)
+!    case(TT_TiledDistributedTensor)
 !#ifdef VAR_MPI
 !      call tensor_scale_td(arr,sc)
 !#endif
@@ -5898,7 +5929,7 @@ contains
 !     !call tensor_init(Arr,new_dims,4)
 !
 !     select case ( tensor_full%itype )
-!     case( TT_DENSE, TT_REPLICATED )
+!     case( TT_DenseTensor, TT_DenseReplicatedTensor )
 !
 !        ! Set Arr equal to the EOS indices of the original Arr array (tensor_full)
 !        do j=1,nocc
@@ -5913,7 +5944,7 @@ contains
 !           end do
 !        end do
 !
-!     case( TT_TILED_DIST )
+!     case( TT_TiledDistributedTensor )
 !
 !        Arr%elm1 = 0.0E0_tensor_dp
 !
@@ -5999,7 +6030,7 @@ contains
 !     !call tensor_init(Arr,new_dims,4)
 !
 !     select case( tensor_full%itype )
-!     case( TT_DENSE, TT_REPLICATED )
+!     case( TT_DenseTensor, TT_DenseReplicatedTensor )
 !
 !        ! Set Arr equal to the EOS indices of the original Arr array (tensor_full)
 !        do j=1,nEOS
@@ -6014,7 +6045,7 @@ contains
 !           end do
 !        end do
 !
-!     case( TT_TILED_DIST )
+!     case( TT_TiledDistributedTensor )
 !
 !        Arr%elm1 = 0.0E0_tensor_dp
 !
@@ -6113,7 +6144,7 @@ contains
 !     call tensor_init(ArrOcc,new_dims,4)
 !
 !     select case( tensor_full%itype )
-!     case( TT_DENSE, TT_REPLICATED )
+!     case( TT_DenseTensor, TT_DenseReplicatedTensor )
 !
 !        ! Set ArrOcc equal to the EOS indices of the original ArrOcc array (tensor_full)
 !        do j=1,nocc
@@ -6127,7 +6158,7 @@ contains
 !           end do
 !        end do
 !
-!     case( TT_TILED_DIST )
+!     case( TT_TiledDistributedTensor )
 !
 !        ArrOcc%elm1 = 0.0E0_tensor_dp
 !
@@ -6179,7 +6210,7 @@ contains
 !     call tensor_init(ArrVir,new_dims,4)
 !
 !     select case ( tensor_full%itype )
-!     case( TT_DENSE, TT_REPLICATED )
+!     case( TT_DenseTensor, TT_DenseReplicatedTensor )
 !
 !        ! Set ArrVir equal to the EOS indices of the original ArrVir array (tensor_full)
 !        do j=1,nocc
@@ -6193,7 +6224,7 @@ contains
 !           end do
 !        end do
 !
-!     case( TT_TILED_DIST )
+!     case( TT_TiledDistributedTensor )
 !
 !        ArrVir%elm1 = 0.0E0_tensor_dp
 !
@@ -6238,7 +6269,7 @@ contains
 !#endif
 !
 !     select case (self%itype )
-!     case (TT_DENSE, TT_REPLICATED)
+!     case (TT_DenseTensor, TT_DenseReplicatedTensor)
 !        select case (size(idx))
 !        case (1)
 !           elm = self%elm1(idx(1))
@@ -6259,7 +6290,7 @@ contains
 !           elm  = self%elm1(cidx)
 !        end select
 !
-!     case( TT_TILED,TT_TILED_DIST,TT_TILED_REPL)
+!     case( TT_TiledTensor,TT_TiledDistributedTensor,TT_TiledReplicatedTensor)
 !        elm = tensor_get_element_tiled(self,idx)
 !     case default
 !        call tensor_status_quit("ERROR(tensor_get_element): Tensor itype unknown ",7353)
@@ -6297,7 +6328,7 @@ contains
 !#endif
 !
 !     select case (self%itype )
-!     case (TT_DENSE, TT_REPLICATED)
+!     case (TT_DenseTensor, TT_DenseReplicatedTensor)
 !        select case (size(idx))
 !        case(1)
 !           self%elm1(idx(1)) = elm
@@ -6317,7 +6348,7 @@ contains
 !           cidx = get_cidx(idx,self%dims,self%mode)
 !           self%elm1(cidx) = elm
 !        end select
-!    case( TT_TILED,TT_TILED_DIST,TT_TILED_REPL)
+!    case( TT_TiledTensor,TT_TiledDistributedTensor,TT_TiledReplicatedTensor)
 !       call tensor_set_element_tiled(self,idx,elm)
 !    case default
 !       call tensor_status_quit("ERROR(tensor_set_element): Tensor itype unknown ",7353)

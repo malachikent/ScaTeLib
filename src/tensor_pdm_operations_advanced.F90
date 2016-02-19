@@ -261,7 +261,7 @@ module tensor_pdm_operations_advanced_module
 !
 !
 !  !> x = a * x + b * y
-!  !> \brief array addition routine for TT_TILED_DIST arrays
+!  !> \brief array addition routine for TT_TiledDistributedTensor arrays
 !  !> \author Patrick Ettenhuber
 !  !> \date January 2013
 !  subroutine tensor_add_par(a,x,b,y,order)
@@ -771,7 +771,7 @@ module tensor_pdm_operations_advanced_module
 !#endif
 !  end subroutine tensor_dmul_normal_par
 !
-!  !> \brief Hadamard product Aij = alpha*Aij*Bij for TT_TILED_DIST arrays
+!  !> \brief Hadamard product Aij = alpha*Aij*Bij for TT_TiledDistributedTensor arrays
 !  !> \author Thomas Kjærgaard and Patrick Ettenhuber
 !  !> \date 2015
 !  subroutine tensor_hmul_par(A,B,pre1,order)
@@ -873,7 +873,7 @@ module tensor_pdm_operations_advanced_module
 !     endif
 !  end subroutine HMULSUB
 !
-!  !> \brief array copying routine for TT_TILED_DIST arrays
+!  !> \brief array copying routine for TT_TiledDistributedTensor arrays
 !  !> \author Patrick Ettenhuber
 !  !> \date January 2013
 !  subroutine tensor_cp_tiled(from,to_ar, order )
@@ -1244,7 +1244,7 @@ module tensor_pdm_operations_advanced_module
 !     call tensor_set_dims(p_arr%a(addr),dims,nmodes)
 !
 !     !SET ARRAY TYPE
-!     p_arr%a(addr)%itype=TT_REPLICATED
+!     p_arr%a(addr)%itype=TT_DenseReplicatedTensor
 !
 !     !SET NELMS
 !     nelms=1
@@ -1438,7 +1438,7 @@ module tensor_pdm_operations_advanced_module
 !     sync = .false.
 !     if(present(force_sync))sync = force_sync
 !
-!     B_dense = (B%itype == TT_DENSE) .or. (B%itype == TT_REPLICATED)
+!     B_dense = (B%itype == TT_DenseTensor) .or. (B%itype == TT_DenseReplicatedTensor)
 !
 !     if(B_dense)then
 !        ntens_to_get_from = 1
@@ -1450,10 +1450,10 @@ module tensor_pdm_operations_advanced_module
 !     master = (me == root)
 !
 !     test_all_master_access = (A%access_type == AT_MASTER_ACCESS).and.&
-!        &((B%access_type == AT_MASTER_ACCESS) .or. (B%itype == TT_DENSE)).and.&
+!        &((B%access_type == AT_MASTER_ACCESS) .or. (B%itype == TT_DenseTensor)).and.&
 !        &(C%access_type == AT_MASTER_ACCESS)
 !     test_all_all_access = (A%access_type == AT_ALL_ACCESS).and.&
-!        &((B%access_type == AT_ALL_ACCESS) .or. (B%itype == TT_DENSE)).and.&
+!        &((B%access_type == AT_ALL_ACCESS) .or. (B%itype == TT_DenseTensor)).and.&
 !        &(C%access_type == AT_ALL_ACCESS)
 !
 !     if(  (.not.test_all_master_access.and..not.test_all_all_access) .or. &
@@ -1518,7 +1518,7 @@ module tensor_pdm_operations_advanced_module
 !  call time_start_phase( PHASE_COMM )
 !#endif
 !  if(master.and.test_all_master_access)then
-!     if(B%itype == TT_TILED_DIST .or. B%itype == TT_REPLICATED)then
+!     if(B%itype == TT_TiledDistributedTensor .or. B%itype == TT_DenseReplicatedTensor)then
 !#ifdef TENSORS_IN_LSDALTON
 !        call time_start_phase(PHASE_COMM)
 !#endif
@@ -1992,7 +1992,7 @@ module tensor_pdm_operations_advanced_module
 !#ifdef VAR_MPI
 !     ! find the identity of T
 !     TisA   = ( A%addr_p_arr(me+1) == T%addr_p_arr(me+1) )
-!     BDense = (B%itype == TT_DENSE) .or. (B%itype == TT_REPLICATED)
+!     BDense = (B%itype == TT_DenseTensor) .or. (B%itype == TT_DenseReplicatedTensor)
 !
 !
 !     if( Bdense )then
@@ -3062,7 +3062,7 @@ module tensor_pdm_operations_advanced_module
 !        &needs a preceding MPI_LOCK_ALL",-1)
 !
 !
-!     if(arr%itype/=TT_DENSE.or.arr%atype=="TDAR".or.arr%atype=="TDPD")then
+!     if(arr%itype/=TT_DenseTensor.or.arr%atype=="TDAR".or.arr%atype=="TDPD")then
 !
 !        if(an)then
 !           !UNLOCK ALL WINDOWS ON ALL NODES
@@ -3317,7 +3317,7 @@ module tensor_pdm_operations_advanced_module
 !     call tensor_get_rank(me)
 !     call tensor_get_size(nnod)
 !
-!     if(totype/=TT_REPLICATED.and.totype/=TT_DENSE.and.totype/=TT_TILED_DIST.and.totype/=TT_TILED)then
+!     if(totype/=TT_DenseReplicatedTensor.and.totype/=TT_DenseTensor.and.totype/=TT_TiledDistributedTensor.and.totype/=TT_TiledTensor)then
 !        call tensor_status_quit("ERROR(change_access_type_td): wrong type given",-1)
 !     endif
 !     if(me==root.and.arr%access_type==AT_MASTER_ACCESS) then
@@ -3804,13 +3804,13 @@ module tensor_pdm_operations_advanced_module
 !#ifdef VAR_MPI
 !
 !        select case(arr%itype)
-!        case(TT_TILED, TT_TILED_REPL)
+!        case(TT_TiledTensor, TT_TiledReplicatedTensor)
 !
 !           arr%offset       = 0
 !           p_arr%new_offset = 0
 !           arr%nlti         = arr%ntiles
 !
-!        case(TT_TILED_DIST)
+!        case(TT_TiledDistributedTensor)
 !
 !           if(present(force_offset))then
 !              arr%offset       = force_offset
@@ -3858,7 +3858,7 @@ module tensor_pdm_operations_advanced_module
 !     call tensor_get_rank(me)
 !     call tensor_get_size(nnod)
 !
-!     pdm=(arr%itype==TT_TILED_DIST)
+!     pdm=(arr%itype==TT_TiledDistributedTensor)
 !
 !     !TRY TO INCLUDE MPI_PUT FOR THAT OPERATION,SO MAYBE MASTER_SLAVE DEPENDENCE
 !     !IN THIS ROUTINE IS GONE
@@ -4325,7 +4325,7 @@ module tensor_pdm_operations_advanced_module
 !     write(lab,*) trim(label)
 !
 !#ifdef VAR_MPI
-!     if(T%itype==TT_TILED_DIST.or.T%itype==TT_TILED_REPL.or.T%itype==TT_REPLICATED)then
+!     if(T%itype==TT_TiledDistributedTensor.or.T%itype==TT_TiledReplicatedTensor.or.T%itype==TT_DenseReplicatedTensor)then
 !        if(T%access_type==AT_MASTER_ACCESS.and.me==root)then
 !           call pdm_tensor_sync(JOB_TENSOR_SET_LABEL,T)
 !           call tensor_buffer(lab,init_size=tensor_name_length, root=root, comm=tensor_work_comm)

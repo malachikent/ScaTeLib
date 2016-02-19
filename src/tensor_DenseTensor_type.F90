@@ -140,13 +140,14 @@ module tensor_DenseTensor_type_module
   ! Is a tensor that is allocated on all of the nodes and should always be in
   ! sync, such that the nodes can use a local portion
 #ifdef VAR_MPI
-  type, extends(DenseTensor) :: DenseReplicatedTensor
-     type(tensor_mpi_info) :: mpi
+  type, extends(DenseTensorND) :: DenseReplicatedTensor
+     type(tensor_mpi_info), pointer :: mpi
   end type DenseReplicatedTensor
 #endif
 
 
   contains
+
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   August 2015
@@ -317,7 +318,7 @@ module tensor_DenseTensor_type_module
         elm = self%elm(idx(1),idx(2),idx(3),idx(4),idx(5),idx(6))
      type is(DenseTensor7D)
         elm = self%elm(idx(1),idx(2),idx(3),idx(4),idx(5),idx(6),idx(7))
-     type is(DenseTensorND)
+     class is(DenseTensorND)
         cidx = get_cidx(idx,self%dims,self%mode)
         elm  = self%elm(cidx)
      class default
@@ -361,7 +362,7 @@ module tensor_DenseTensor_type_module
         self%elm(idx(1),idx(2),idx(3),idx(4),idx(5),idx(6)) = elm
      type is(DenseTensor7D)
         self%elm(idx(1),idx(2),idx(3),idx(4),idx(5),idx(6),idx(7)) = elm
-     type is(DenseTensorND)
+     class is(DenseTensorND)
         cidx = get_cidx(idx,self%dims,self%mode)
         self%elm(cidx) = elm
      class default
@@ -427,5 +428,50 @@ module tensor_DenseTensor_type_module
   !   endif
 
   !end subroutine DenseTensor_get_data
+
+#ifdef VAR_MPI
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   January, 2016
+  !Intent: Initialize a DenseReplicatedTensor
+  !Input :
+  !       - dims: full dimensions in each mode (dimensions)
+  !       - mode: number of modes (dimensions)
+  !       - bg:   allocated on the background buffer
+  !Output :
+  !       - self: intialized DenseTensor
+  subroutine DenseReplicatedTensor_init_all(self,dims,mode,access_type,address,bg)
+     implicit none
+     integer, intent(in) :: mode
+     integer, intent(in) :: dims(mode)
+     integer, intent(in) :: address
+     integer, intent(in) :: access_type
+     logical, optional, intent(in) :: bg
+     class(DenseReplicatedTensor)  :: self
+     integer(kind=tensor_long_int) :: n
+
+     allocate(self%mpi)
+     call self%mpi%init_basic(access_type,address)
+
+     call DenseTensor_init_all(self,dims,mode)
+
+  end subroutine DenseReplicatedTensor_init_all
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   January, 2016
+  !Intent: Free a DenseReplicatedTensor
+  !Input :
+  !       - self: uninitialized DenseTensor
+  subroutine DenseReplicatedTensor_free_all(self)
+     implicit none
+     class(DenseReplicatedTensor)  :: self
+
+     call DenseTensor_free_all(self)
+
+     call self%mpi%free()
+     deallocate(self%mpi)
+
+     self%mpi=> null()
+
+  end subroutine DenseReplicatedTensor_free_all
+#endif
 
 end module tensor_DenseTensor_type_module

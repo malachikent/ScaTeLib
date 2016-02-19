@@ -469,6 +469,7 @@ subroutine pdm_tensor_slave_tens_class()
    use tensor_pdm_jobs_module
    use tensor_interface_module
    use tensor_blas1_like_module
+   use tensor_WorkingType_module
 
    IMPLICIT NONE
    INTEGER(kind=tensor_mpi_kind) :: comm
@@ -565,7 +566,7 @@ subroutine pdm_tensor_slave_tens_class()
       call tensor_buffer(REAL2)
       call tensor_alloc_mem(intarr2,SIN1)
       call tensor_buffer(intarr2,SIN1)
-      call BasicTensor_init_dense(B,intarr2,int(SIN1),bg=bg)
+      call BasicTensor_init_Dense(B,intarr2,bg=bg)
       call tensor_free_mem(intarr2)
       select type(B)
       class is (SweetTensor)
@@ -621,7 +622,7 @@ subroutine pdm_tensor_slave_tens_class()
       call tensor_buffer(REAL2)
       call tensor_alloc_mem(intarr2,SIN1)
       call tensor_buffer(intarr2,SIN1)
-      call BasicTensor_init_dense(B,intarr2,int(SIN1),bg=bg)
+      call BasicTensor_init_Dense(B,intarr2,bg=bg)
       call tensor_free_mem(intarr2)
       select type(B)
       class is (SweetTensor)
@@ -677,7 +678,7 @@ subroutine pdm_tensor_slave_tens_class()
       call tensor_buffer(REAL2)
       call tensor_alloc_mem(intarr2,SIN1)
       call tensor_buffer(intarr2,SIN1)
-      call BasicTensor_init_dense(B,intarr2,int(SIN1),bg=bg)
+      call BasicTensor_init_Dense(B,intarr2,bg=bg)
       call tensor_free_mem(intarr2)
       select type(B)
       class is (SweetTensor)
@@ -762,7 +763,7 @@ subroutine pdm_tensor_slave_tens_class()
       call tensor_alloc_mem(intarr2,INT2)
       call tensor_buffer(intarr2,INT2,finalize=.true.)
 
-      call BasicTensor_init_dense(B,intarr2,INT2)
+      call BasicTensor_init_Dense(B,intarr2)
 
       call tensor_free_mem(intarr2)
 
@@ -791,7 +792,7 @@ subroutine pdm_tensor_slave_tens_class()
       call tensor_alloc_mem(intarr2,INT2)
       call tensor_buffer(intarr2,INT2,finalize=.true.)
 
-      call BasicTensor_init_dense(B,intarr2,INT2)
+      call BasicTensor_init_Dense(B,intarr2)
 
       call tensor_free_mem(intarr2)
 
@@ -879,11 +880,11 @@ subroutine pdm_tensor_slave_tens_void()
       if(LOG2)then
          call tensor_alloc_mem(intarr2,INT1)
          call tensor_buffer(intarr2, INT1, finalize=.true.)
-         call tensor_ainit_tiled_distributed_type_p(T,intarr1,INT1,at=int(AT_MASTER_ACCESS),tdim=intarr2,bg=LOG1, fo=INT2)
+         call BasicTensor_ainit_TiledDistributed(T,intarr1,INT1,at=int(AT_MASTER_ACCESS),tdim=intarr2,bg=LOG1, fo=INT2)
          call tensor_free_mem(intarr2)
       else
          call tensor_buffer_finalize()
-         call tensor_ainit_tiled_distributed_type_p(T,intarr1,INT1,at=int(AT_MASTER_ACCESS),bg=LOG1,fo=INT2)
+         call BasicTensor_ainit_TiledDistributed(T,intarr1,INT1,at=int(AT_MASTER_ACCESS),bg=LOG1,fo=INT2)
       endif
       call tensor_free_mem(intarr1)
 
@@ -897,11 +898,11 @@ subroutine pdm_tensor_slave_tens_void()
       if(LOG2)then
          call tensor_alloc_mem(intarr2,INT1)
          call tensor_buffer(intarr2, INT1, finalize=.true.)
-         call tensor_ainit_tiled_replicated_type_p(T,intarr1,INT1,at=int(AT_MASTER_ACCESS),tdim=intarr2,bg=LOG1 )
+         call BasicTensor_ainit_TiledReplicated(T,intarr1,INT1,at=int(AT_MASTER_ACCESS),tdim=intarr2,bg=LOG1 )
          call tensor_free_mem(intarr2)
       else
          call tensor_buffer_finalize()
-         call tensor_ainit_tiled_replicated_type_p(T,intarr1,INT1,at=int(AT_MASTER_ACCESS),bg=LOG1)
+         call BasicTensor_ainit_TiledReplicated(T,intarr1,INT1,at=int(AT_MASTER_ACCESS),bg=LOG1)
       endif
       call tensor_free_mem(intarr1)
 

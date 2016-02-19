@@ -558,7 +558,7 @@ module tensor_type_def_module
 !     class(tensor), intent(in) :: self
 !     integer                   :: nlti
 !     select case(self%itype)
-!     case(TT_TILED,TT_TILED_DIST)
+!     case(TT_TiledTensor,TT_TiledDistributedTensor)
 !        nlti = self%nlti
 !     case default
 !        nlti = 1
@@ -577,7 +577,7 @@ module tensor_type_def_module
 !     class(tensor), intent(in) :: self
 !     integer                   :: tdim(tensor_get_mode(self))
 !     select case(self%itype)
-!     case(TT_TILED,TT_TILED_DIST)
+!     case(TT_TiledTensor,TT_TiledDistributedTensor)
 !        tdim = self%tdim
 !     case default
 !        tdim = -1
@@ -588,7 +588,7 @@ module tensor_type_def_module
 !     class(tensor), intent(in) :: self
 !     integer                   :: ntpm(tensor_get_mode(self))
 !     select case(self%itype)
-!     case(TT_TILED,TT_TILED_DIST)
+!     case(TT_TiledTensor,TT_TiledDistributedTensor)
 !        ntpm = self%ntpm
 !     case default
 !        ntpm = -1
@@ -609,7 +609,7 @@ module tensor_type_def_module
 !     integer, intent(in)       :: idx
 !     integer                   :: tdim
 !     select case(self%itype)
-!     case(TT_TILED,TT_TILED_DIST)
+!     case(TT_TiledTensor,TT_TiledDistributedTensor)
 !        tdim = self%tdim(idx)
 !     case default
 !        tdim = -1
@@ -621,7 +621,7 @@ module tensor_type_def_module
 !     integer, intent(in)       :: idx
 !     integer                   :: ntpm
 !     select case(self%itype)
-!     case(TT_TILED,TT_TILED_DIST)
+!     case(TT_TiledTensor,TT_TiledDistributedTensor)
 !        ntpm = self%ntpm(idx)
 !     case default
 !        ntpm = -1
@@ -672,7 +672,7 @@ module tensor_type_def_module
 !    implicit none
 !    class(tensor),intent(in) :: self
 !    logical :: is_type
-!    is_type = (self%itype==TT_TILED_DIST)
+!    is_type = (self%itype==TT_TiledDistributedTensor)
 !  end function tensor_is_TiledDistributed
 !  !> \author Patrick Ettenhuber
 !  !> \date October 2015
@@ -681,7 +681,7 @@ module tensor_type_def_module
 !    implicit none
 !    class(tensor),intent(in) :: self
 !    logical :: is_type
-!    is_type = (self%itype==TT_TILED_REPL)
+!    is_type = (self%itype==TT_TiledReplicatedTensor)
 !  end function tensor_is_TiledReplicated
 !  !> \author Patrick Ettenhuber
 !  !> \date October 2015
@@ -691,7 +691,7 @@ module tensor_type_def_module
 !    !> output  tensor
 !    class(tensor),intent(in) :: self
 !    logical :: is_type
-!    is_type = (self%itype==TT_DENSE.or.self%itype==TT_REPLICATED)
+!    is_type = (self%itype==TT_DenseTensor.or.self%itype==TT_DenseReplicatedTensor)
 !  end function tensor_is_Dense
 !  !> \author Patrick Ettenhuber
 !  !> \date October 2015
@@ -701,7 +701,7 @@ module tensor_type_def_module
 !    !> output  tensor
 !    class(tensor),intent(in) :: self
 !    logical :: is_type
-!    is_type = (self%itype==TT_REPLICATED)
+!    is_type = (self%itype==TT_DenseReplicatedTensor)
 !  end function tensor_is_DenseReplicated
 
 !  subroutine tensor_switch_access(self)

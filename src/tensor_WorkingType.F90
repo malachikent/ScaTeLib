@@ -43,8 +43,8 @@ type, extends(BasicWorkingTypeTensor) :: tensor
 !   procedure :: get_elm                 => tensor_get_elm
 !   procedure :: set_elm                 => tensor_set_elm
 !   !procedure :: set_data                => tensor_set_data
-!   procedure :: init_dense              => tensor_init_dense_type
-!   procedure :: init_tiled              => tensor_init_tiled_type
+!   procedure :: init_dense              => tensor_init_Dense
+!   procedure :: init_tiled              => tensor_init_Tiled
 !   procedure :: print_tiles             => tensor_print_tiles
 !   procedure :: norm                    => tensor_calc_norm_x
 !   procedure :: zero                    => tensor_zero_new
@@ -63,10 +63,10 @@ type, extends(BasicWorkingTypeTensor) :: tensor
 !   procedure :: sync_replicated         => tensor_sync_replicated
 !#ifdef VAR_MPI
 !!   procedure :: get_mpi_offset          => tensor_get_mpi_offset
-!   procedure :: ainit_tiled_replicated  => tensor_ainit_tiled_replicated_type
-!   procedure :: minit_tiled_replicated  => tensor_minit_tiled_replicated_type
-!   procedure :: ainit_tiled_distributed => tensor_ainit_tiled_distributed_type
-!   procedure :: minit_tiled_distributed => tensor_minit_tiled_distributed_type
+!   procedure :: ainit_tiled_replicated  => tensor_ainit_TiledReplicated
+!   procedure :: minit_tiled_replicated  => tensor_minit_TiledReplicated
+!   procedure :: ainit_tiled_distributed => tensor_ainit_TiledDistributed
+!   procedure :: minit_tiled_distributed => tensor_minit_TiledDistributed
 !   procedure :: switch_access           => tensor_switch_access_type
 !   procedure :: identify                => tensor_identify
 !   procedure :: set_access_type         => tensor_set_access_type
@@ -91,11 +91,22 @@ type, extends(BasicWorkingTypeTensor) :: tensor
 end type tensor
 
 
-public :: tensor_free_tf
 public :: tensor
-public :: tensor_init_dense_type
-public :: tensor_init_dense
-public :: tensor_init_tiled_type_p
+public :: tensor_init_Dense
+public :: tensor_init_Tiled
+public :: tensor_minit_DenseReplicated
+public :: tensor_ainit_DenseReplicated
+public :: tensor_ainit_TiledReplicated
+public :: tensor_minit_TiledReplicated
+public :: tensor_ainit_TiledDistributed
+public :: tensor_minit_TiledDistributed
+public :: BasicTensor_init_Dense
+public :: BasicTensor_init_Tiled
+public :: BasicTensor_ainit_TiledReplicated
+public :: BasicTensor_minit_TiledReplicated
+public :: BasicTensor_ainit_TiledDistributed
+public :: BasicTensor_minit_TiledDistributed
+public :: tensor_free_tf
 public :: tensor_get_nelms
 public :: tensor_get_mode
 public :: tensor_get_dims
@@ -113,7 +124,6 @@ public :: tensor_get_win
 public :: tensor_set_win_locked
 public :: tensor_get_win_locked
 public :: tensor_set_data
-public :: tensor_init_tiled_type
 public :: tensor_print_tiles
 public :: tensor_calc_norm_x
 public :: tensor_zero_new
@@ -131,10 +141,6 @@ public :: tensor_puttile_combidx_c
 public :: tensor_gettile_combidx_c
 public :: tensor_sync_replicated
 public :: tensor_get_offset
-public :: tensor_ainit_tiled_replicated_type
-public :: tensor_minit_tiled_replicated_type
-public :: tensor_ainit_tiled_distributed_type
-public :: tensor_minit_tiled_distributed_type
 public :: tensor_switch_access_type
 public :: tensor_identify
 public :: tensor_set_access_type
@@ -159,6 +165,7 @@ public :: tensor_put_tile
 public :: tensor_acc_tile
 public :: tensor_get_filename
 public :: tensor_get_label
+public :: tensor_set_label
 public :: BasicTensor_get_filename
 public :: BasicTensor_get_label
 public :: get_residence_of_tile
@@ -292,9 +299,9 @@ contains
   subroutine tensor_get_address(self,addr)
      implicit none
      !> the tensor to free
-     class(tensor), intent(in)  :: self
-     integer, intent(out)           :: addr(:)
-     class(BasicTensor), pointer    :: T
+     class(tensor), intent(in)   :: self
+     integer, intent(out)        :: addr(:)
+     class(BasicTensor), pointer :: T
 
 #ifdef VAR_TENSOR_CLASS
      T => self%p
@@ -556,9 +563,7 @@ contains
      class(tensor) :: self
      integer, intent(in) :: idx(:)
      real(tensor_dp), intent(in) :: elm
-#ifdef VAR_TENSOR_CLASS
      call tensor_set_element_basic(self%p,idx,elm)
-#endif
   end subroutine tensor_set_elm
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -566,41 +571,78 @@ contains
   !Intent: initialize the tensor as dense
   !Input:
   !       - dims: full dimensions in each mode (dimensions)
-  !       - mode: number of modes (dimensions)
   !       - bg:   allocated on the background buffer
   !Output:
   !       - self: the tensor
-  subroutine tensor_init_dense(self,dims,bg)
+  subroutine tensor_init_Dense(self,dims,bg)
     implicit none
     class(tensor)             :: self
     integer, intent(in)           :: dims(:)
     logical, intent(in), optional :: bg 
 
-    call BasicTensor_init_dense(self%p,dims,bg=bg)
+    call BasicTensor_init_Dense(self%p,dims,bg=bg)
 
-  end subroutine tensor_init_dense
+  end subroutine tensor_init_Dense
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   February, 2016
+  !Intent: initialize the tensor as Dense Replicated
+  !Input:
+  !       - dims: full dimensions in each mode (dimensions)
+  !       - bg:   allocated on the background buffer
+  !Output:
+  !       - self: the tensor
+  subroutine tensor_ainit_DenseReplicated(self,dims,bg)
+    implicit none
+    class(tensor)                 :: self
+    integer, intent(in)           :: dims(:)
+    logical, intent(in), optional :: bg 
+
+    integer :: mode
+    
+    mode = size(dims)
+
+#ifdef VAR_MPI
+    call BasicTensor_ainit_DenseReplicated(self%p,dims,mode,bg=bg)
+#endif
+
+  end subroutine tensor_ainit_DenseReplicated
+  subroutine tensor_minit_DenseReplicated(self,dims,bg)
+    implicit none
+    class(tensor)                 :: self
+    integer, intent(in)           :: dims(:)
+    logical, intent(in), optional :: bg 
+
+    integer :: mode
+    
+    mode = size(dims)
+
+#ifdef VAR_MPI
+    call BasicTensor_minit_DenseReplicated(self%p,dims,mode,bg=bg)
+#endif
+
+  end subroutine tensor_minit_DenseReplicated
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   September 2015
   !Intent: initialize the tensor as tiled
   !Input:
   !       - dims: full dimensions in each mode (dimensions)
-  !       - mode: number of modes (dimensions)
+  !       - tdim: segment length of the tiles in each 
+  !               mode (tile dimensions)
   !       - bg:   allocated on the background buffer
   !Output:
   !       - self: the tensor
-  subroutine  tensor_init_tiled_type(self,dims,mode,bg)
+  subroutine  tensor_init_Tiled(self,dims,tdim,bg)
     implicit none
-    class(tensor)             :: self
-    integer, intent(in)           :: mode
-    integer, intent(in)           :: dims(mode)
+    class(tensor)                 :: self
+    integer, intent(in)           :: dims(:)
+    integer, intent(in), optional :: tdim(:)
     logical, intent(in), optional :: bg 
 
-#ifdef VAR_TENSOR_CLASS
-    call tensor_init_tiled_type_p(self%p,dims,mode,bg=bg)
-#endif
+    call BasicTensor_init_Tiled(self%p,dims,tdim=tdim,bg=bg)
 
-  end subroutine tensor_init_tiled_type
+  end subroutine tensor_init_Tiled
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   September 2015
@@ -612,9 +654,7 @@ contains
     !> the tensor to free
     class(tensor) :: self
 
-#ifdef VAR_TENSOR_CLASS
     call tensor_free_tf_p(self%p)
-#endif
 
   end subroutine tensor_free_tf
 
@@ -1211,7 +1251,7 @@ contains
   !       - bg:   allocated on the background buffer
   !Output:
   !       - T:    The BasicTensor pointer to be allocated as DenseTensor
-  subroutine  BasicTensor_init_dense(T,dims,bg)
+  subroutine  BasicTensor_init_Dense(T,dims,bg)
     implicit none
     class(BasicTensor), pointer   :: T
     integer, intent(in)           :: dims(:)
@@ -1231,7 +1271,7 @@ contains
     mode = size(dims)
 
     if(associated(T))then
-       call tensor_status_quit("ERROR(BasicTensor_init_dense): tensor is already initialized",83)
+       call tensor_status_quit("ERROR(BasicTensor_init_Dense): tensor is already initialized",83)
     endif
 
     select case(mode)
@@ -1257,10 +1297,11 @@ contains
     class is(DenseTensor)
        call DenseTensor_init_all(T,dims,mode,bg=bg)
     class default
-       call tensor_status_quit("ERROR(BasicTensor_init_dense): wrong class",8484)
+       call tensor_status_quit("ERROR(BasicTensor_init_Dense): wrong class",8484)
     end select
 
-  end subroutine BasicTensor_init_dense
+  end subroutine BasicTensor_init_Dense
+
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   September 2015
@@ -1271,30 +1312,40 @@ contains
   !       - bg:   allocated on the background buffer
   !Output:
   !       - T:    The BasicTensor pointer to be allocated as TiledTensor
-  subroutine tensor_init_tiled_type_p(T,dims,mode,bg)
+  subroutine BasicTensor_init_Tiled(T,dims,tdim,bg)
     implicit none
-    !> output  tensor
-    class(BasicTensor), pointer :: T
-    type(TiledTensor) :: Temp
-    !> nmodes=order of the array, dims=dimensions in each mode
-    integer, intent(in) :: mode
-    integer, intent(in) :: dims(mode)
+    class(BasicTensor), pointer   :: T
+    integer, intent(in)           :: dims(:)
+    integer, intent(in), optional :: tdim(:)
     logical, intent(in), optional :: bg 
 
+    type(TiledTensor) :: Temp
+
+    integer :: mode
+
     if(associated(T))then
-       call tensor_status_quit("ERROR(tensor_init_tiled_type): tensor is already initialized",83)
+       call tensor_status_quit("ERROR(BasicTensor_init_Tiled): tensor is already initialized",83)
+    endif
+
+    mode = size(dims)
+
+    if(present(tdim))then
+       if( size(tdim) /= mode )then
+          call tensor_status_quit("ERROR(BasicTensor_init_Tiled): tdim and dims &
+             &need to be of the same length",7353)
+       endif
     endif
 
     allocate(T, source = Temp)
 
     select type(T)
     class is(TiledTensor)
-       call TiledTensor_init_all(T,dims,mode,bg=bg)
+       call TiledTensor_init_all(T,dims,mode,tdim=tdim,bg=bg)
     class default
-       call tensor_status_quit("ERROR(tensor_init_tiled_type): wrong class",83)
+       call tensor_status_quit("ERROR(BasicTensor_init_Tiled): wrong class",83)
     end select
 
-  end subroutine tensor_init_tiled_type_p
+  end subroutine BasicTensor_init_Tiled
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   September 2015
@@ -1571,21 +1622,27 @@ contains
   !       - bg:   allocated on the background buffer
   !Output:
   !       - self: the tensor
-  subroutine  tensor_ainit_tiled_replicated_type(self,dims,mode,tdim,bg)
+  subroutine  tensor_ainit_TiledReplicated(self,dims,tdim,bg)
     implicit none
-    !> output  tensor
-    class(tensor) :: self
-    !> nmodes=order of the array, dims=dimensions in each mode
-    integer, intent(in) :: mode
-    integer, intent(in) :: dims(mode)
-    integer, intent(in), optional :: tdim(mode)
+    class(tensor)                 :: self
+    integer, intent(in)           :: dims(:)
+    integer, intent(in), optional :: tdim(:)
     logical, intent(in), optional :: bg 
 
-#ifdef VAR_TENSOR_CLASS
-    call tensor_ainit_tiled_replicated_type_p(self%p,dims,mode,int(AT_ALL_ACCESS),tdim=tdim,bg=bg)
-#endif
+    integer :: mode
 
-  end subroutine tensor_ainit_tiled_replicated_type
+    mode = size(dims)
+
+    if(present(tdim))then
+       if( size(tdim) /= mode )then
+          call tensor_status_quit("ERROR(BasicTensor_ainit_TiledReplicated): tdim and dims &
+             &need to be of the same length",7353)
+       endif
+    endif
+
+    call BasicTensor_ainit_TiledReplicated(self%p,dims,mode,int(AT_ALL_ACCESS),tdim=tdim,bg=bg)
+
+  end subroutine tensor_ainit_TiledReplicated
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   November 2015
@@ -1593,26 +1650,31 @@ contains
   !        node which will wake up all the slaves for the operation
   !Input:
   !       - dims: full dimensions in each mode (dimensions)
-  !       - mode: number of modes (dimensions)
   !       - tdim: (requested) tile dimensions
   !       - bg:   allocated on the background buffer
   !Output:
   !       - self: the tensor
-  subroutine  tensor_minit_tiled_replicated_type(self,dims,mode,tdim,bg)
+  subroutine  tensor_minit_TiledReplicated(self,dims,tdim,bg)
     implicit none
-    !> output  tensor
-    class(tensor) :: self
-    !> nmodes=order of the array, dims=dimensions in each mode
-    integer, intent(in) :: mode
-    integer, intent(in) :: dims(mode)
-    integer, intent(in), optional :: tdim(mode)
+    class(tensor)                 :: self
+    integer, intent(in)           :: dims(:)
+    integer, intent(in), optional :: tdim(:)
     logical, intent(in), optional :: bg 
 
-#ifdef VAR_TENSOR_CLASS
-    call tensor_minit_tiled_replicated_type_p(self%p,dims,mode,tdim=tdim,bg=bg)
-#endif
+    integer :: mode
 
-  end subroutine tensor_minit_tiled_replicated_type
+    mode = size(dims)
+
+    if(present(tdim))then
+       if( size(tdim) /= mode )then
+          call tensor_status_quit("ERROR(BasicTensor_minit_TiledReplicated): tdim and dims &
+             &need to be of the same length",7353)
+       endif
+    endif
+
+    call BasicTensor_minit_TiledReplicated(self%p,dims,mode,tdim=tdim,bg=bg)
+
+  end subroutine tensor_minit_TiledReplicated
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   September 2015
@@ -1620,28 +1682,33 @@ contains
   !        \emph{all} nodes at the same time
   !Input:
   !       - dims: full dimensions in each mode (dimensions)
-  !       - mode: number of modes (dimensions)
   !       - tdim: (requested) tile dimensions
   !       - bg:   allocated on the background buffer
   !       - fo:   force a specific offset for the first tile to store
   !Output:
   !       - self: the tensor
-  subroutine  tensor_ainit_tiled_distributed_type(self,dims,mode,tdim,bg,fo)
+  subroutine  tensor_ainit_TiledDistributed(self,dims,tdim,bg,fo)
     implicit none
-    !> output  tensor
-    class(tensor) :: self
-    !> nmodes=order of the array, dims=dimensions in each mode
-    integer, intent(in) :: mode
-    integer, intent(in) :: dims(mode)
-    integer, intent(in), optional :: tdim(mode)
+    class(tensor)                 :: self
+    integer, intent(in)           :: dims(:)
+    integer, intent(in), optional :: tdim(:)
     logical, intent(in), optional :: bg 
     integer, intent(in), optional :: fo
 
-#ifdef VAR_TENSOR_CLASS
-    call tensor_ainit_tiled_distributed_type_p(self%p,dims,mode,int(AT_ALL_ACCESS),tdim=tdim,bg=bg,fo=fo)
-#endif
+    integer :: mode
 
-  end subroutine tensor_ainit_tiled_distributed_type
+    mode = size(dims)
+
+    if(present(tdim))then
+       if( size(tdim) /= mode )then
+          call tensor_status_quit("ERROR(BasicTensor_ainit_TiledDistributed): tdim and dims &
+             &need to be of the same length",7353)
+       endif
+    endif
+
+    call BasicTensor_ainit_TiledDistributed(self%p,dims,mode,int(AT_ALL_ACCESS),tdim=tdim,bg=bg,fo=fo)
+
+  end subroutine tensor_ainit_TiledDistributed
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   September 2015
@@ -1655,22 +1722,28 @@ contains
   !       - fo:   force a specific offset for the first tile to store
   !Output:
   !       - self: the tensor
-  subroutine  tensor_minit_tiled_distributed_type(self,dims,mode,tdim,bg,fo)
+  subroutine  tensor_minit_TiledDistributed(self,dims,tdim,bg,fo)
     implicit none
-    !> output  tensor
-    class(tensor) :: self
-    !> nmodes=order of the array, dims=dimensions in each mode
-    integer, intent(in) :: mode
-    integer, intent(in) :: dims(mode)
-    integer, intent(in), optional :: tdim(mode)
+    class(tensor)                 :: self
+    integer, intent(in)           :: dims(:)
+    integer, intent(in), optional :: tdim(:)
     logical, intent(in), optional :: bg 
     integer, intent(in), optional :: fo
 
-#ifdef VAR_TENSOR_CLASS
-    call tensor_minit_tiled_distributed_type_p(self%p,dims,mode,tdim=tdim,bg=bg,fo=fo)
-#endif
+    integer :: mode
 
-  end subroutine tensor_minit_tiled_distributed_type
+    mode = size(dims)
+
+    if(present(tdim))then
+       if( size(tdim) /= mode )then
+          call tensor_status_quit("ERROR(BasicTensor_minit_TiledDistributed): tdim and dims &
+             &need to be of the same length",7353)
+       endif
+    endif
+
+    call BasicTensor_minit_TiledDistributed(self%p,dims,mode,tdim=tdim,bg=bg,fo=fo)
+
+  end subroutine tensor_minit_TiledDistributed
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   October 2015
@@ -2464,13 +2537,26 @@ contains
   !Input:
   !       - self: The tensor
   !Output:
-  !       - fname: the label
-  function tensor_get_label(self) result(label)
+  !       - label: the label
+  pure function tensor_get_label(self) result(label)
      implicit none
      class(tensor), intent(in) :: self
      character(tensor_name_length) :: label
      label=BasicTensor_get_label(self%p)
   end function tensor_get_label
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   February, 2016
+  !Intent: Get the file name for a tensor
+  !Input:
+  !       - label: the label
+  !Output:
+  !       - self: The tensor
+  pure subroutine tensor_set_label(self,label)
+     implicit none
+     class(tensor), intent(inout) :: self
+     character*(*),intent(in)     :: label
+     call BasicTensor_set_label(self%p, label)
+  end subroutine tensor_set_label
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   February, 2016
@@ -2492,12 +2578,26 @@ contains
   !       - self:  The BasicTensor
   !Output:
   !       - label: the tensor label
-  function BasicTensor_get_label(self) result(label)
+  pure function BasicTensor_get_label(self) result(label)
      implicit none
-     class(BasicTensor), intent(in)  :: self
-     character(tensor_name_length)      :: label
-     label=self%label
+     class(BasicTensor), intent(in) :: self
+     character(tensor_name_length)  :: label
+     label=adjustl(trim(self%label))
   end function BasicTensor_get_label
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   February, 2016
+  !Intent: Get the label of a tensor
+  !Input:
+  !       - label: the tensor label
+  !Output:
+  !       - self:  The BasicTensor
+  pure subroutine BasicTensor_set_label(self,label)
+     implicit none
+     class(BasicTensor), intent(inout) :: self
+     character*(*),intent(in)          :: label
+     write(self%label,*) trim(label)
+     self%label = adjustl(self%label)
+  end subroutine BasicTensor_set_label
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   February, 2016

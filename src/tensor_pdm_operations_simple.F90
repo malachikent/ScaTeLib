@@ -422,7 +422,7 @@ module tensor_pdm_operations_simple_module
      LoopAllAllocd: do i=1,n_arrays
 
         if(.not.p_arr%free_addr_on_node(i))then
-           !if(p_arr%a(i)%itype==TT_TILED_DIST.or.p_arr%a(i)%itype==TT_TILED_REPL)then
+           !if(p_arr%a(i)%itype==TT_TiledDistributedTensor.or.p_arr%a(i)%itype==TT_TiledReplicatedTensor)then
 
               !nelms = max(nelms,long1*2*p_arr%a(i)%tsize)
 
@@ -2684,7 +2684,120 @@ module tensor_pdm_operations_simple_module
 #endif 
 
   end subroutine TiledDistributedTensor_flush_win
-  subroutine tensor_ainit_tiled_replicated_type_p(T,dims,mode,at,tdim,bg)
+  !> \author Patrick Ettenhuber
+  !> \date September 2015
+  !> \brief initialization for tiled replicated tensors
+  subroutine BasicTensor_minit_DenseReplicated(T,dims,mode,bg)
+     implicit none
+     !> output  tensor
+     class(BasicTensor), pointer :: T
+     !> nmodes=order of the array, dims=dimensions in each mode
+     integer, intent(in) :: mode
+     integer, intent(in) :: dims(mode)
+     logical, intent(in), optional :: bg 
+     logical :: bg_int
+
+     bg_int = .false.
+     if(present(bg))bg_int = bg
+
+     call pdm_tensor_sync_jobonly(JOB_INIT_TENSOR_DENSE)
+
+     call tensor_buffer(mode,root=0_tensor_mpi_kind,comm=tensor_work_comm)
+     call tensor_buffer(dims,mode)
+     call tensor_buffer(bg_int,finalize=.true.)
+     
+     call BasicTensor_ainit_DenseReplicated(T,dims,mode,at=int(AT_MASTER_ACCESS),bg=bg_int)
+
+  end subroutine BasicTensor_minit_DenseReplicated
+  subroutine BasicTensor_ainit_DenseReplicated(T,dims,mode,at,bg)
+     implicit none
+     !> output  tensor
+     class(BasicTensor), pointer :: T
+     type(DenseReplicatedTensor) :: Temp
+     !> nmodes=order of the array, dims=dimensions in each mode
+     integer, intent(in) :: mode
+     integer, intent(in) :: dims(mode)
+     integer, intent(in), optional :: at
+     logical, intent(in), optional :: bg 
+     integer :: access_type
+     integer :: addr
+     integer(kind=tensor_mpi_kind) :: me
+     logical :: master
+
+     call tensor_get_rank(me, master)
+
+     access_type=AT_ALL_ACCESS
+     if(present(at)) access_type = at
+
+     if(associated(T))then
+        call tensor_status_quit("ERROR(BasicTensor_ainit_DenseReplicated): tensor is already initialized",83,rank=int(me))
+     endif
+
+     !Find a free position in the persisitent array.
+     p_arr%curr_addr_on_node = get_free_address(.true.)
+     addr                    = p_arr%curr_addr_on_node
+     p_arr%arrays_in_use     = p_arr%arrays_in_use + 1
+
+     ! allocate and init the tensor
+     allocate(p_arr%a(addr)%p, source = Temp)
+     !This call is a workaround for an incomprehensible compiler bug, in principle there should not be a call!!
+     call init_base(p_arr%a(addr)%p,dims,mode,at,addr,bg=bg)
+
+     if(access_type == AT_ALL_ACCESS)                 T => p_arr%a(addr)%p
+     if(access_type == AT_MASTER_ACCESS .and. master) T => p_arr%a(addr)%p
+
+     contains
+        subroutine init_base(T,dims,mode,at,addr,tdim,bg,fo)
+           implicit none
+           !> output  tensor
+           class(BasicTensor), pointer :: T
+           !> nmodes=order of the array, dims=dimensions in each mode
+           integer, intent(in) :: mode
+           integer, intent(in) :: dims(mode)
+           integer, intent(in) :: at, addr
+           integer, intent(in), optional :: tdim(mode)
+           logical, intent(in), optional :: bg 
+           integer, intent(in), optional :: fo
+           select type(T)
+           class is(DenseReplicatedTensor)
+              call DenseReplicatedTensor_init_all(T,dims,mode,at,addr,bg=bg)
+           class default
+              call tensor_status_quit("ERROR(BasicTensor_ainit_DenseReplicated): wrong class",83)
+           end select
+        end subroutine init_base
+  end subroutine BasicTensor_ainit_DenseReplicated
+  !> \author Patrick Ettenhuber
+  !> \date September 2015
+  !> \brief initialization for tiled replicated tensors
+  subroutine BasicTensor_minit_TiledReplicated(T,dims,mode,tdim,bg)
+     implicit none
+     !> output  tensor
+     class(BasicTensor), pointer :: T
+     !> nmodes=order of the array, dims=dimensions in each mode
+     integer, intent(in) :: mode
+     integer, intent(in) :: dims(mode)
+     integer, intent(in), optional :: tdim(mode)
+     logical, intent(in), optional :: bg 
+     logical :: bg_int, tdim_present
+     integer :: tdim_int(mode)
+     bg_int = .false.
+     if(present(bg))bg_int = bg
+     tdim_present = present(tdim)
+
+     call pdm_tensor_sync_jobonly(JOB_INIT_TENSOR_TILED)
+
+     call tensor_buffer(mode,root=0_tensor_mpi_kind,comm=tensor_work_comm)
+     call tensor_buffer(dims,mode)
+     call tensor_buffer(bg_int)
+     call tensor_buffer(tdim_present, finalize=.not.tdim_present)
+     if(tdim_present)then
+        call tensor_buffer(tdim, mode, finalize=.true.)
+     endif
+     
+     call BasicTensor_ainit_TiledReplicated(T,dims,mode,at=int(AT_MASTER_ACCESS),tdim=tdim,bg=bg_int)
+
+  end subroutine BasicTensor_minit_TiledReplicated
+  subroutine BasicTensor_ainit_TiledReplicated(T,dims,mode,at,tdim,bg)
      implicit none
      !> output  tensor
      class(BasicTensor), pointer :: T
@@ -2706,7 +2819,7 @@ module tensor_pdm_operations_simple_module
      if(present(at)) access_type = at
 
      if(associated(T))then
-        call tensor_status_quit("ERROR(tensor_ainit_tiled_replicated_type): tensor is already initialized",83,rank=int(me))
+        call tensor_status_quit("ERROR(BasicTensor_ainit_TiledReplicated): tensor is already initialized",83,rank=int(me))
      endif
 
      !Find a free position in the persisitent array.
@@ -2738,15 +2851,15 @@ module tensor_pdm_operations_simple_module
            class is(TiledReplicatedTensor)
               call TiledReplicatedTensor_init_all(T,dims,mode,at,addr,tdim=tdim,bg=bg)
            class default
-              call tensor_status_quit("ERROR(tensor_ainit_tiled_replicated_type): wrong class",83)
+              call tensor_status_quit("ERROR(BasicTensor_ainit_TiledReplicated): wrong class",83)
            end select
         end subroutine init_base
-  end subroutine tensor_ainit_tiled_replicated_type_p
+  end subroutine BasicTensor_ainit_TiledReplicated
 
   !> \author Patrick Ettenhuber
   !> \date September 2015
   !> \brief initialization for tiled distributed tensors
-  subroutine tensor_minit_tiled_distributed_type_p(T,dims,mode,tdim,bg,fo)
+  subroutine BasicTensor_minit_TiledDistributed(T,dims,mode,tdim,bg,fo)
      implicit none
      !> output  tensor
      class(BasicTensor), pointer :: T
@@ -2775,11 +2888,11 @@ module tensor_pdm_operations_simple_module
         call tensor_buffer(tdim, mode, finalize=.true.)
      endif
      
-     call tensor_ainit_tiled_distributed_type_p(T,dims,mode,at=int(AT_MASTER_ACCESS),tdim=tdim,bg=bg_int,fo=fo_int)
+     call BasicTensor_ainit_TiledDistributed(T,dims,mode,at=int(AT_MASTER_ACCESS),tdim=tdim,bg=bg_int,fo=fo_int)
 
-  end subroutine tensor_minit_tiled_distributed_type_p
+  end subroutine BasicTensor_minit_TiledDistributed
 
-  subroutine tensor_ainit_tiled_distributed_type_p(T,dims,mode,at,tdim,bg,fo)
+  subroutine BasicTensor_ainit_TiledDistributed(T,dims,mode,at,tdim,bg,fo)
      implicit none
      !> output  tensor
      class(BasicTensor), pointer :: T
@@ -2805,7 +2918,7 @@ module tensor_pdm_operations_simple_module
      if(present(at)) access_type = at
 
      if(associated(T))then
-        call tensor_status_quit("ERROR(tensor_ainit_tiled_distributed_type): tensor is already initialized",83,rank=int(me))
+        call tensor_status_quit("ERROR(BasicTensor_ainit_TiledDistributed): tensor is already initialized",83,rank=int(me))
      endif
 
      !Find a free position in the persisitent array.
@@ -2841,10 +2954,10 @@ module tensor_pdm_operations_simple_module
            class is(TiledDistributedTensor)
               call TiledDistributedTensor_init_all(T,dims,mode,at,addr,tdim=tdim,bg=bg,fo=fo)
            class default
-              call tensor_status_quit("ERROR(tensor_ainit_tiled_distributed_type): wrong class",83)
+              call tensor_status_quit("ERROR(BasicTensor_ainit_TiledDistributed): wrong class",83)
            end select
         end subroutine init_base
-  end subroutine tensor_ainit_tiled_distributed_type_p
+  end subroutine BasicTensor_ainit_TiledDistributed
 
   subroutine BasicTensor_switch_access(self)
     implicit none
@@ -3038,37 +3151,6 @@ module tensor_pdm_operations_simple_module
 
   end function call_slaves
 
-  !> \author Patrick Ettenhuber
-  !> \date September 2015
-  !> \brief initialization for tiled replicated tensors
-  subroutine tensor_minit_tiled_replicated_type_p(T,dims,mode,tdim,bg)
-     implicit none
-     !> output  tensor
-     class(BasicTensor), pointer :: T
-     !> nmodes=order of the array, dims=dimensions in each mode
-     integer, intent(in) :: mode
-     integer, intent(in) :: dims(mode)
-     integer, intent(in), optional :: tdim(mode)
-     logical, intent(in), optional :: bg 
-     logical :: bg_int, tdim_present
-     integer :: tdim_int(mode)
-     bg_int = .false.
-     if(present(bg))bg_int = bg
-     tdim_present = present(tdim)
-
-     call pdm_tensor_sync_jobonly(JOB_INIT_TENSOR_TILED)
-
-     call tensor_buffer(mode,root=0_tensor_mpi_kind,comm=tensor_work_comm)
-     call tensor_buffer(dims,mode)
-     call tensor_buffer(bg_int)
-     call tensor_buffer(tdim_present, finalize=.not.tdim_present)
-     if(tdim_present)then
-        call tensor_buffer(tdim, mode, finalize=.true.)
-     endif
-     
-     call tensor_ainit_tiled_replicated_type_p(T,dims,mode,at=int(AT_MASTER_ACCESS),tdim=tdim,bg=bg_int)
-
-  end subroutine tensor_minit_tiled_replicated_type_p
 
   subroutine tensor_class_lock_win8(T,ti_idx,locktype,assert)
      implicit none
@@ -3743,11 +3825,11 @@ module tensor_pdm_operations_simple_module
 !     post_comb = get_cidx(post_mode,tile_dims,self%mode)
 !
 !     select case (self%itype)
-!     case(TT_TILED,TT_TILED_REPL)
+!     case(TT_TiledTensor,TT_TiledReplicatedTensor)
 !        self%ti(tile_comb)%t(post_comb) = elm
 !
 !#ifdef VAR_MPI
-!     case(TT_TILED_DIST)
+!     case(TT_TiledDistributedTensor)
 !
 !       call get_residence_of_tile_basic(&
 !          &int(self%nnod,  kind=tensor_long_int),&
@@ -3806,10 +3888,10 @@ module tensor_pdm_operations_simple_module
 !   post_comb = get_cidx(post_mode,tile_dims,self%mode)
 !
 !   select case(self%itype)
-!   case(TT_TILED, TT_TILED_REPL)
+!   case(TT_TiledTensor, TT_TiledReplicatedTensor)
 !      elm = self%ti(tile_comb)%t(post_comb)
 !#ifdef VAR_MPI
-!   case(TT_TILED_DIST )
+!   case(TT_TiledDistributedTensor )
 !
 !      call get_residence_of_tile_basic(&
 !         &int(self%nnod,  kind=tensor_long_int),&
