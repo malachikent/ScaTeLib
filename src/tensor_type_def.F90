@@ -107,10 +107,10 @@ module tensor_type_def_module
      !procedure :: is_Dense                => tensor_is_Dense
      !procedure :: is_DenseReplicated      => tensor_is_DenseReplicated
 !     procedure :: data_ptr                => tensor_get_data_ptr
-!     procedure :: tile_acc                => tensor_new_acctile_combidx_c
-!     procedure :: tile_put                => tensor_new_puttile_combidx_c
-!     procedure :: tile_get                => tensor_new_gettile_combidx_c
-!     procedure :: sync_replicated         => tensor_new_sync_replicated
+!     procedure :: tile_acc                => tensor_acctile_combidx_c
+!     procedure :: tile_put                => tensor_puttile_combidx_c
+!     procedure :: tile_get                => tensor_gettile_combidx_c
+!     procedure :: sync_replicated         => tensor_sync_replicated
 #ifdef VAR_MPI
 !     procedure :: ainit_tiled_replicated  => tensor_ainit_tiled_replicated_type
 !     procedure :: minit_tiled_replicated  => tensor_minit_tiled_replicated_type
@@ -121,12 +121,12 @@ module tensor_type_def_module
 !     procedure :: set_access_type         => tensor_set_access_type
 !     procedure :: get_access_type         => tensor_get_access_type
 !     procedure :: get_access_type_str     => tensor_get_access_type_str
-!     procedure :: scatter                 => tensor_new_scatter
-!     procedure :: gather                  => tensor_new_gather
-!     procedure :: flush_win               => tensor_new_flush_win
-!     procedure :: lock_wins               => tensor_new_lock_wins
-!     procedure :: unlock_wins             => tensor_new_unlock_wins
-!     procedure :: tile_loc                => tensor_new_get_residence_of_tile
+!     procedure :: scatter                 => tensor_scatter
+!     procedure :: gather                  => tensor_gather
+!     procedure :: flush_win               => tensor_flush_win
+!     procedure :: lock_wins               => tensor_lock_wins
+!     procedure :: unlock_wins             => tensor_unlock_wins
+!     procedure :: tile_loc                => tensor_get_residence_of_tile
      !procedure :: local_tile_gt           => tensor_local_tile_gt
      !procedure :: local_tile_dims         => tensor_local_tile_dims
      !procedure :: local_tile_dims_idx     => tensor_local_tile_dims_idx
@@ -302,7 +302,7 @@ module tensor_type_def_module
   end type persistent_array
 
   public :: tensor_bytes_per_tensor
-  public :: tensor
+  !public :: tensor
   public :: basictensor
   public :: BasicWorkingTypeTensor
   public :: sweettensor
@@ -315,31 +315,31 @@ module tensor_type_def_module
   public :: SweetTensor_assoc
   public :: SweetTensor_free_all
   public :: SweetTensor_deassoc
-  public :: tensor_get_nelms
-  public :: tensor_get_mode
-  public :: tensor_get_nlti
-  public :: tensor_get_dims
-  public :: tensor_get_tdim
-  public :: tensor_get_ntpm
-  public :: tensor_get_dims_idx
-  public :: tensor_get_tdim_idx
-  public :: tensor_get_ntpm_idx
-  public :: tensor_assoc
-  public :: tensor_deassoc
-  public :: tensor_get_address
-  public :: tensor_is_TiledDistributed
-  public :: tensor_is_TiledReplicated
-  public :: tensor_is_Dense
-  public :: tensor_is_DenseReplicated
-  public :: tensor_switch_access
-  public :: tensor_local_tile_gt
-  public :: tensor_local_tile_dims
-  public :: tensor_local_tile_dims_idx
-  public :: tensor_free_aux
-  public :: assoc_ptr_arr
-  public :: deassoc_ptr_arr
-  public :: tensor_get_label
-  public :: tensor_get_filename
+  !public :: tensor_get_nelms
+  !public :: tensor_get_mode
+  !public :: tensor_get_nlti
+  !public :: tensor_get_dims
+  !public :: tensor_get_tdim
+  !public :: tensor_get_ntpm
+  !public :: tensor_get_dims_idx
+  !public :: tensor_get_tdim_idx
+  !public :: tensor_get_ntpm_idx
+  !public :: tensor_assoc
+  !public :: tensor_deassoc
+  !public :: tensor_get_address
+  !public :: tensor_is_TiledDistributed
+  !public :: tensor_is_TiledReplicated
+  !public :: tensor_is_Dense
+  !public :: tensor_is_DenseReplicated
+  !public :: tensor_switch_access
+  !public :: tensor_local_tile_gt
+  !public :: tensor_local_tile_dims
+  !public :: tensor_local_tile_dims_idx
+  !public :: tensor_free_aux
+  !public :: assoc_ptr_arr
+  !public :: deassoc_ptr_arr
+  !public :: tensor_get_label
+  !public :: tensor_get_filename
   public :: label_get_filename
   private
 

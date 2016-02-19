@@ -9,9 +9,9 @@
      integer(kind=tensor_long_int) :: tsze8
 
      globaltilenumber8 = globaltilenumber
-     nnod8             = tensor_new_get_nnod(arr)
-     offs8             = tensor_new_get_offset(arr)
-     tsze8             = tensor_new_get_tsze(arr)
+     nnod8             = tensor_get_nnod(arr)
+     offs8             = tensor_get_offset(arr)
+     tsze8             = tensor_get_tsze(arr)
 
      call get_residence_of_tile_basic(nnod8,offs8,tsze8,globaltilenumber8,rank8,pos8,idx8,widx8)
 

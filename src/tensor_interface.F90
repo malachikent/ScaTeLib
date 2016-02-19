@@ -44,8 +44,6 @@ module tensor_interface_module
 
   public tensor                              ! The tensor type itself
   public tile                                ! The tile type
-#ifdef VAR_TENSOR_CLASS
-  public tensor_new                          ! The tensor type itself
   public BasicTensor                         ! The basic tensor type
   public SweetTensor                         ! The abstract sweet tensor type which categorizes all derived types with mode and dims(mode)
   public DenseTensor                         ! The dense tensor type
@@ -61,7 +59,6 @@ module tensor_interface_module
 #ifdef VAR_MPI
   public TiledDistributedTensor              ! The tiled distributed tensor type
   public DenseReplicatedTensor               ! The dense replicated tensor type
-#endif
 #endif
 
 
@@ -123,8 +120,6 @@ module tensor_interface_module
   public tensor_init_dense
   public tensor_init_tiled_type
   public lspdm_get_combined_SingleDouble_amplitudes
-  public tensor_new_get_elm
-  public tensor_new_set_elm
 
   ! modify the behaviour of the tensor lib
   public tensor_set_mpi_msg_len              ! set the maximum message length of a call to MPI
@@ -325,14 +320,14 @@ module tensor_interface_module
   !        to a fortran array depending on the order of the input 
   !        arguments
   interface tensor_convert
-     module procedure tensor_new_conv_fort2tensor_wrapper1, &
-                    & tensor_new_conv_fort2tensor_wrapper2, &
-                    & tensor_new_conv_fort2tensor_wrapper3, &
-                    & tensor_new_conv_fort2tensor_wrapper4, &
-                    & tensor_new_conv_tensor2fort_wrapper1, &
-                    & tensor_new_conv_tensor2fort_wrapper2, &
-                    & tensor_new_conv_tensor2fort_wrapper3, &
-                    & tensor_new_conv_tensor2fort_wrapper4
+     module procedure tensor_conv_fort2tensor_wrapper1, &
+                    & tensor_conv_fort2tensor_wrapper2, &
+                    & tensor_conv_fort2tensor_wrapper3, &
+                    & tensor_conv_fort2tensor_wrapper4, &
+                    & tensor_conv_tensor2fort_wrapper1, &
+                    & tensor_conv_tensor2fort_wrapper2, &
+                    & tensor_conv_tensor2fort_wrapper3, &
+                    & tensor_conv_tensor2fort_wrapper4
   end interface tensor_convert
   
   !Author: Patrick Ettenhuber
@@ -476,7 +471,7 @@ module tensor_interface_module
   !        (Divide-expand-consolidate coupled cluster specific)
 !  interface tensor_extract_eos_indices
 !     module procedure tensor_extract_eos_indices_tensor
-!     !module procedure tensor_extract_eos_indices_tensor_new
+!     !module procedure tensor_extract_eos_indices_tensor
 !  end interface tensor_extract_eos_indices
 contains
 
@@ -833,8 +828,8 @@ contains
   !       -buf: buffer information
   subroutine tensor_add_class(x,b,y,a,order,buf)
      implicit none
-     type(tensor_new), intent(inout)        :: x
-     type(tensor_new), intent(in)           :: y
+     type(tensor), intent(inout)        :: x
+     type(tensor), intent(in)           :: y
      real(tensor_dp),  intent(in)           :: b
      integer,          intent(in),    optional :: order(:)
      real(tensor_dp),  intent(in),    optional :: a
@@ -1109,9 +1104,9 @@ contains
   subroutine tensor_dmul_class(x,b,d,y,a,order)
      implicit none
      !> array input, this is the result array with overwritten data
-     type(tensor_new),intent(inout) :: x
+     type(tensor),intent(inout) :: x
      !> array to add
-     type(tensor_new),intent(in) :: y
+     type(tensor),intent(in) :: y
      !> scaling factor for array y
      real(tensor_dp),intent(in) :: b,d(:)
      !> order the second array such that it fits the first
@@ -1559,8 +1554,8 @@ contains
   subroutine tensor_hmul_class(alpha,A,B,order)
      implicit none
      real(tensor_dp),intent(in)     :: alpha
-     type(tensor_new),intent(inout) :: A
-     type(tensor_new),intent(in)    :: B
+     type(tensor),intent(inout) :: A
+     type(tensor),intent(in)    :: B
      integer, intent(in), optional  :: order(:)
      !Internal
 #ifdef VAR_TENSOR_CLASS
@@ -1749,8 +1744,8 @@ contains
   subroutine tensor_contract_class(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,&
         &order,mem,wrk,iwrk,force_sync)
      implicit none
-     type(tensor_new), intent(in)    :: A,B
-     type(tensor_new), intent(inout) :: C
+     type(tensor), intent(in)    :: A,B
+     type(tensor), intent(inout) :: C
      real(tensor_dp),  intent(in)    :: pre1,pre2
      integer,          intent(in)             :: nmodes2c
      integer,          intent(in):: m2cA(nmodes2c), m2cB(nmodes2c)
@@ -1863,9 +1858,9 @@ contains
   subroutine tensor_contract_symbolic_class(C,contract_spec,A,B,&
      &alpha,beta,err,force_sync,buf)
      implicit none
-     type(tensor_new), intent(inout):: C
+     type(tensor), intent(inout):: C
      character*(*),    intent(in)   :: contract_spec
-     type(tensor_new), intent(in)   :: A,B
+     type(tensor), intent(in)   :: A,B
      integer,           intent(out),   optional :: err
      real(tensor_dp),   intent(in),    optional :: alpha,beta
      logical,           intent(in),    optional :: force_sync
@@ -2049,14 +2044,14 @@ contains
            lcontr_par(ncontr) = left_par_pos(i)
            rcontr_par(ncontr) = right_par_pos(i)
            if( ncontr == 1) then
-              if( idxs /= tensor_new_get_mode(A) )then
+              if( idxs /= tensor_get_mode(A) )then
                  call tensor_status_quit("ERROR(tensor_contract_symbolic_class): the argument and the&
                     & input tensor for A have different modes",488)
               endif
               maxcharlenA = maxcharlen
               comm_sA     = comm_s
            else
-              if( idxs /= tensor_new_get_mode(B) )then
+              if( idxs /= tensor_get_mode(B) )then
                  call tensor_status_quit("ERROR(tensor_contract_symbolic_class): the argument and the&
                     & input tensor for B have different modes",488)
               endif
@@ -2074,7 +2069,7 @@ contains
            endif
            lfree_par(nfree) = left_par_pos(i)
            rfree_par(nfree) = right_par_pos(i)
-           if( idxs /= tensor_new_get_mode(C) )then
+           if( idxs /= tensor_get_mode(C) )then
               call tensor_status_quit("ERROR(tensor_contract_symbolic_class): the argument and the&
                  & input tensor for C have different modes",488)
            endif
@@ -2096,12 +2091,12 @@ contains
      endif
 
      ! get the index strings
-     call tensor_alloc_mem(left1_order,  maxcharlenC*tensor_new_get_mode(C))
-     call get_internal_order(spec(lfree_par(1)+1:rfree_par(1)-1),left1_order, maxcharlenC, int(tensor_new_get_mode(C)))
+     call tensor_alloc_mem(left1_order,  maxcharlenC*tensor_get_mode(C))
+     call get_internal_order(spec(lfree_par(1)+1:rfree_par(1)-1),left1_order, maxcharlenC, int(tensor_get_mode(C)))
      ! check whether the orders of C coincide
      if( nfree == 2 )then
-        call tensor_alloc_mem(left2_order,  maxcharlenC*tensor_new_get_mode(C))
-        call get_internal_order(spec(lfree_par(2)+1:rfree_par(2)-1),left2_order, maxcharlenC, int(tensor_new_get_mode(C)))
+        call tensor_alloc_mem(left2_order,  maxcharlenC*tensor_get_mode(C))
+        call get_internal_order(spec(lfree_par(2)+1:rfree_par(2)-1),left2_order, maxcharlenC, int(tensor_get_mode(C)))
         write(cstr,*)left1_order
         write(dstr,*)left2_order
         if( trim(cstr) /= trim(dstr) )then
@@ -2171,11 +2166,11 @@ contains
      maxcharlen = max(maxcharlenA,maxcharlenB,maxcharlenC)
 
      ! get the right index strings
-     call tensor_alloc_mem(right1_order,maxcharlenA*tensor_new_get_mode(A))
-     call tensor_alloc_mem(right2_order,maxcharlenB*tensor_new_get_mode(B))
+     call tensor_alloc_mem(right1_order,maxcharlenA*tensor_get_mode(A))
+     call tensor_alloc_mem(right2_order,maxcharlenB*tensor_get_mode(B))
 
-     call get_internal_order(spec(lcontr_par(1)+1:rcontr_par(1)-1),right1_order, maxcharlenA, int(tensor_new_get_mode(A)))
-     call get_internal_order(spec(lcontr_par(2)+1:rcontr_par(2)-1),right2_order, maxcharlenB, int(tensor_new_get_mode(B)))
+     call get_internal_order(spec(lcontr_par(1)+1:rcontr_par(1)-1),right1_order, maxcharlenA, int(tensor_get_mode(A)))
+     call get_internal_order(spec(lcontr_par(2)+1:rcontr_par(2)-1),right2_order, maxcharlenB, int(tensor_get_mode(B)))
 
      ! Find scaling factor for A*B
      pre1 = 1.0E0_tensor_dp
@@ -2198,11 +2193,11 @@ contains
      endif
 
      nm2c = 0
-     do j = 1, tensor_new_get_mode(B)
+     do j = 1, tensor_get_mode(B)
 
         write( dstr, * ) right2_order(1+(j-1)*maxcharlenB:maxcharlenB+(j-1)*maxcharlenB)
 
-        do i = 1, tensor_new_get_mode(A)
+        do i = 1, tensor_get_mode(A)
 
            write( cstr, * ) right1_order(1+(i-1)*maxcharlenA:maxcharlenA+(i-1)*maxcharlenA)
 
@@ -2212,15 +2207,15 @@ contains
 
      call tensor_alloc_mem(cmA,nm2c)
      call tensor_alloc_mem(cmB,nm2c)
-     call tensor_alloc_mem(ordC,tensor_new_get_mode(C))
+     call tensor_alloc_mem(ordC,tensor_get_mode(C))
      k = 0; m = 0; r = 1; s = 1
 
-     do j = 1, tensor_new_get_mode(B)
+     do j = 1, tensor_get_mode(B)
 
         ! Convert the string from B
         write( dstr, * ) right2_order(1+(j-1)*maxcharlenB:maxcharlenB+(j-1)*maxcharlenB)
 
-        do i = 1, tensor_new_get_mode(A)
+        do i = 1, tensor_get_mode(A)
 
            ! convert the string from A
            write( cstr, * ) right1_order(1+(i-1)*maxcharlenA:maxcharlenA+(i-1)*maxcharlenA)
@@ -2235,12 +2230,12 @@ contains
      enddo
 
      k = 0
-     do i = 1, tensor_new_get_mode(A)
+     do i = 1, tensor_get_mode(A)
         if( .not. any( cmA == i ) )then
 
            write( cstr, * ) right1_order(1+(i-1)*maxcharlenA:maxcharlenA+(i-1)*maxcharlenA)
 
-           CloopA: do j = 1, tensor_new_get_mode(C)
+           CloopA: do j = 1, tensor_get_mode(C)
 
               write( estr, * ) left1_order(1+(j-1)*maxcharlenC:maxcharlenC+(j-1)*maxcharlenC)
 
@@ -2253,12 +2248,12 @@ contains
            enddo CloopA
         endif
      enddo
-     do i = 1, tensor_new_get_mode(B)
+     do i = 1, tensor_get_mode(B)
         if( .not. any( cmB == i ) )then
 
            write( cstr, * ) right2_order(1+(i-1)*maxcharlenB:maxcharlenB+(i-1)*maxcharlenB)
 
-           CloopB: do j = 1, tensor_new_get_mode(C)
+           CloopB: do j = 1, tensor_get_mode(C)
 
               write( estr, * ) left1_order(1+(j-1)*maxcharlenC:maxcharlenC+(j-1)*maxcharlenC)
 
@@ -3367,7 +3362,7 @@ contains
   function tensor_dot_new(T1,T2,opt_par,order) result(res)
     implicit none
     !> the two arrays to calculate the dotproduct from
-    type(tensor_new), intent(in)  :: T1, T2
+    type(tensor), intent(in)  :: T1, T2
     !> optional integer specifying on which node the result should be stored
     integer, optional, intent(in) :: opt_par
     !> optional, T1 -[order]-> T2
@@ -3641,7 +3636,7 @@ contains
   subroutine tensor_reorder_new(arr,order)
 
      implicit none
-     type(tensor_new), intent(inout) :: arr
+     type(tensor), intent(inout) :: arr
      integer,  intent(in) :: order(:)
 #ifdef VAR_TENSOR_CLASS
      class(BasicTensor), pointer :: T
@@ -4002,92 +3997,59 @@ contains
 !    tensor_time_init = tensor_time_init + time_ainit
 !#endif
 !  end subroutine tensor_ainit_central
-!
-!  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
-!  !Date:   September, 2012
-!  !Intent: Main initialization routine
-!  !Input:
-!  !       - dims:   the dimensions
-!  !       - nmodes: the tensor mode (number of dimensions)
-!  !       - tensor_type: the integer type TT_<something> (see doc)
-!  !       - pdm:    the access type AT_MASTER_ACCESS or 
-!  !                 AT_ALL_ACCESS (see doc)
-!  !       - tdims:  enforce a specific tiling pattern (requiested tile 
-!  !                 dimensions)
-!  !       - fo:     specify the node which holds the first tile
-!  !       - bg:     allocation on the background buffer
-!  !Output:
-!  !       - arr:    the tensor to initialize
-!  subroutine tensor_init_normal(arr,dims,nmodes,tensor_type,pdm,&
-!        &tdims,fo,bg)
-!    implicit none
-!    type(tensor), intent(inout) :: arr
-!    integer,      intent(in)    :: nmodes, dims(nmodes)
-!    integer(kind=tensor_standard_int),intent(in),optional :: tensor_type
-!    integer,                          intent(in),optional :: tdims(nmodes)
-!    integer(kind=tensor_standard_int),intent(in),optional :: pdm
-!    integer,                          intent(in),optional :: fo
-!    logical,                          intent(in),optional :: bg 
-!
-!    integer :: sel_type
-!    integer(kind=tensor_standard_int) :: pdmtype,it
-!    logical :: zeros_in_tiles,wcps, bg_int
-!    real(tensor_dp) :: time_init
-!
-!    bg_int = .false.
-!    if(present(bg))bg_int = bg
-!
-!    !choose which kind of array
-!#ifdef TENSORS_IN_LSDALTON
-!    call time_start_phase(PHASE_WORK, twall = time_init )
-!#endif
-!
-!    !if(arr%initialized)call tensor_status_quit("ERROR(tensor_init):array already initialized",-1) 
-!
-!    !DEFAULTS
-!    it      = TT_DENSE
-!    pdmtype = AT_NO_PDM_ACCESS !NO PDM
-!
-!    !OPTIONAL SPECIFICATIONS
-!    if(present(tensor_type)) it      = tensor_type
-!    if(present(pdm))         pdmtype = pdm
-!
-!    !CHECK INPUT
-!    if(pdmtype>=3)call tensor_status_quit("ERROR(tensor_init):WRONG CHOICE IN PDMTYPE",lspdm_stdout)
-!
-!    !EXPERIMENTAL, THIS IS NOT RECOMMENDED!!!!!!!!!!!!!!:
-!    !instead of modulo dimensions in the rims of an array
-!    !use the same dimensions as in full tiles and fill with
-!    !zeros
-!    zeros_in_tiles = .false.
-!    ArraysCreated = ArraysCreated+1
-!    
-!    !select corresponding routine
-!    select case(it)
-!      case(TT_DENSE)
-!        call tensor_init_standard(arr,dims,nmodes,AT_NO_PDM_ACCESS,bg_int)
-!        arr%atype = 'LDAR'
-!#ifdef VAR_MPI
-!      case(TT_REPLICATED)
-!        call tensor_init_replicated(arr,dims,nmodes,pdmtype,bg_int)
-!        arr%atype = 'REAR'
-!        CreatedPDMArrays = CreatedPDMArrays+1
-!#endif
-!      case(TT_TILED)
-!        call tensor_init_tiled(arr,dims,nmodes,'TIAR',it,AT_NO_PDM_ACCESS,bg_int,tdims=tdims,force_offset=fo)
-!      case(TT_TILED_DIST)
-!        call tensor_init_tiled(arr,dims,nmodes,'TDAR',it,pdmtype,bg_int,tdims=tdims,force_offset=fo)
-!        CreatedPDMArrays = CreatedPDMArrays+1
-!    end select
-!    arr%access_type   = pdmtype
-!    arr%itype         = it
-!    arr%initialized   = .true.
-!
-!#ifdef TENSORS_IN_LSDALTON
-!    call time_start_phase(PHASE_WORK, ttot = time_init )
-!    tensor_time_init = tensor_time_init + time_init
-!#endif
-!  end subroutine tensor_init_normal
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   September, 2012
+  !Intent: Main initialization routine
+  !Input:
+  !       - dims:   the dimensions
+  !       - nmodes: the tensor mode (number of dimensions)
+  !       - tensor_type: the integer type TT_<something> (see doc)
+  !       - access_type: the access type AT_MASTER_ACCESS or 
+  !                 AT_ALL_ACCESS (see doc)
+  !       - tdims:  enforce a specific tiling pattern (requiested tile 
+  !                 dimensions)
+  !       - fo:     specify the node which holds the first tile
+  !       - bg:     allocation on the background buffer
+  !Output:
+  !       - arr:    the tensor to initialize
+  subroutine tensor_init_normal(arr,dims,tensor_type,access_type,tdim,fo,bg)
+    implicit none
+    type(tensor), intent(inout)  :: T
+    integer,      intent(in)     :: nmodes, dims(:)
+    integer, intent(in),optional :: tensor_type
+    integer, intent(in),optional :: tdims(:)
+    integer, intent(in),optional :: access_type
+    integer, intent(in),optional :: fo
+    logical, intent(in),optional :: bg 
+
+    integer :: it
+
+    if(present(tdim))then
+       if( size(tdim) /= size(dims) )then
+          call tensor_status_quit("ERROR(tensor_init_normal): tdim and dims &
+             &need to have the same size",7353)
+       endif
+    endif
+
+    it = TT_DenseTensor
+    if(present(tensor_type)) it = tensor_type
+
+    !select corresponding routine
+    select case(it)
+      case(TT_DenseTensor)
+        call tensor_init_dense(T,dims,bg=bg)
+      case(TT_TILED)
+        call tensor_init_tiled(arr,dims,nmodes,'TIAR',it,AT_NO_PDM_ACCESS,bg_int,tdims=tdims,force_offset=fo)
+#ifdef VAR_MPI
+      case(TT_DenseReplicatedTensor)
+        call tensor_init_replicated(arr,dims,nmodes,pdmtype,bg_int)
+      case(TT_TILED_DIST)
+        call tensor_init_tiled(arr,dims,nmodes,'TDAR',it,pdmtype,bg_int,tdims=tdims,force_offset=fo)
+#endif
+    end select
+
+  end subroutine tensor_init_normal
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   September, 2015
@@ -4100,8 +4062,8 @@ contains
   !       - self:    the tensor to initialize
   subroutine tensor_init_from_tensor(self,template,bg)
     implicit none
-    class(tensor_new)             :: self
-    class(tensor_new), intent(in) :: template
+    class(tensor)             :: self
+    class(tensor), intent(in) :: template
     logical, intent(in), optional :: bg 
 
 #ifdef VAR_TENSOR_CLASS
@@ -4121,7 +4083,7 @@ contains
   !       - self:    the tensor to initialize
   subroutine tensor_init_from_tensor_p(self,template,bg)
     implicit none
-    class(tensor_new)                       :: self
+    class(tensor)                       :: self
     class(BasicTensor), pointer, intent(in) :: template
     logical, intent(in), optional :: bg 
 
@@ -4130,7 +4092,7 @@ contains
 
     select type(template)
     class is (DenseTensor)
-       call tensor_init_dense(self%p,int(template%dims),int(template%mode),bg=bg)
+       call BasicTensor_init_dense(self%p,int(template%dims),int(template%mode),bg=bg)
     type is (TiledTensor)
        call tensor_init_tiled_type_p(self%p,int(template%dims),int(template%mode),bg=bg)
 #ifdef VAR_MPI
@@ -4597,9 +4559,9 @@ contains
 
   !\brief all the following wrappers are necessary to use the conversion routine
   !in an interface for different shapes of the fortran Tay  
-  subroutine tensor_new_conv_tensor2fort_wrapper1(T,fort,order,buf)
+  subroutine tensor_conv_tensor2fort_wrapper1(T,fort,order,buf)
     implicit none
-    type(tensor_new), intent(inout) :: T
+    type(tensor), intent(inout) :: T
     real(tensor_dp), intent(inout) :: fort(:)
     integer, intent(in), optional :: order(:)
     type(buffer_spec), intent(inout), optional :: buf
@@ -4608,13 +4570,13 @@ contains
     p=>T%p
     select type(p)
     class is (SweetTensor)
-       call tensor_new_conv_tensor2fort(p,fort,p%nelms,order=order,buf=buf)
+       call tensor_conv_tensor2fort(p,fort,p%nelms,order=order,buf=buf)
     end select
 #endif
-  end subroutine tensor_new_conv_tensor2fort_wrapper1
-  subroutine tensor_new_conv_tensor2fort_wrapper2(T,fort,order,buf)
+  end subroutine tensor_conv_tensor2fort_wrapper1
+  subroutine tensor_conv_tensor2fort_wrapper2(T,fort,order,buf)
     implicit none
-    type(tensor_new), intent(inout) :: T
+    type(tensor), intent(inout) :: T
     real(tensor_dp), intent(inout) :: fort(:,:)
     integer, intent(in), optional :: order(:)
     type(buffer_spec), intent(inout), optional :: buf
@@ -4623,13 +4585,13 @@ contains
     p=>T%p
     select type(p)
     class is (SweetTensor)
-       call tensor_new_conv_tensor2fort(p,fort,p%nelms,order=order,buf=buf)
+       call tensor_conv_tensor2fort(p,fort,p%nelms,order=order,buf=buf)
     end select
 #endif
-  end subroutine tensor_new_conv_tensor2fort_wrapper2
-  subroutine tensor_new_conv_tensor2fort_wrapper3(T,fort,order,buf)
+  end subroutine tensor_conv_tensor2fort_wrapper2
+  subroutine tensor_conv_tensor2fort_wrapper3(T,fort,order,buf)
     implicit none
-    type(tensor_new), intent(inout) :: T
+    type(tensor), intent(inout) :: T
     real(tensor_dp), intent(inout) :: fort(:,:,:)
     integer, intent(in), optional :: order(:)
     type(buffer_spec), intent(inout), optional :: buf
@@ -4638,13 +4600,13 @@ contains
     p=>T%p
     select type(p)
     class is (SweetTensor)
-       call tensor_new_conv_tensor2fort(p,fort,p%nelms,order=order,buf=buf)
+       call tensor_conv_tensor2fort(p,fort,p%nelms,order=order,buf=buf)
     end select
 #endif
-  end subroutine tensor_new_conv_tensor2fort_wrapper3
-  subroutine tensor_new_conv_tensor2fort_wrapper4(T,fort,order,buf)
+  end subroutine tensor_conv_tensor2fort_wrapper3
+  subroutine tensor_conv_tensor2fort_wrapper4(T,fort,order,buf)
     implicit none
-    type(tensor_new), intent(inout) :: T
+    type(tensor), intent(inout) :: T
     real(tensor_dp), intent(inout) :: fort(:,:,:,:)
     integer, intent(in), optional :: order(:)
     type(buffer_spec), intent(inout), optional :: buf
@@ -4653,16 +4615,16 @@ contains
     p=>T%p
     select type(p)
     class is (SweetTensor)
-       call tensor_new_conv_tensor2fort(p,fort,p%nelms,order=order,buf=buf)
+       call tensor_conv_tensor2fort(p,fort,p%nelms,order=order,buf=buf)
     end select
 #endif
-  end subroutine tensor_new_conv_tensor2fort_wrapper4
+  end subroutine tensor_conv_tensor2fort_wrapper4
 
   !\brief all the following wrappers are necessary to use the conversion routine
   !in an interface for different shapes of the fortran Tay  
-  subroutine tensor_new_conv_fort2tensor_wrapper1(fortA,T,order,buf)
+  subroutine tensor_conv_fort2tensor_wrapper1(fortA,T,order,buf)
     implicit none
-    type(tensor_new), intent(inout) :: T
+    type(tensor), intent(inout) :: T
     real(tensor_dp), intent(in) :: fortA(*)
     integer, intent(in),optional :: order(:)
     type(buffer_spec), intent(inout), optional :: buf
@@ -4671,14 +4633,14 @@ contains
     p=>T%p
     select type(p)
     class is (SweetTensor)
-       call tensor_new_conv_fort2T(fortA,p,p%nelms,order=order,buf=buf)
+       call tensor_conv_fort2T(fortA,p,p%nelms,order=order,buf=buf)
     end select
 #endif
-  end subroutine tensor_new_conv_fort2tensor_wrapper1
-  subroutine tensor_new_conv_fort2tensor_wrapper2(fortA,T,order,buf)
+  end subroutine tensor_conv_fort2tensor_wrapper1
+  subroutine tensor_conv_fort2tensor_wrapper2(fortA,T,order,buf)
     implicit none
     real(tensor_dp), intent(in) :: fortA(:,:)
-    type(tensor_new), intent(inout) :: T
+    type(tensor), intent(inout) :: T
     type(buffer_spec), intent(inout), optional :: buf
     integer, intent(in),optional :: order(:)
 #ifdef VAR_TENSOR_CLASS
@@ -4686,14 +4648,14 @@ contains
     p=>T%p
     select type(p)
     class is (SweetTensor)
-       call tensor_new_conv_fort2T(fortA,p,p%nelms,order=order,buf=buf)
+       call tensor_conv_fort2T(fortA,p,p%nelms,order=order,buf=buf)
     end select
 #endif
-  end subroutine tensor_new_conv_fort2tensor_wrapper2
-  subroutine tensor_new_conv_fort2tensor_wrapper3(fortA,T,order,buf)
+  end subroutine tensor_conv_fort2tensor_wrapper2
+  subroutine tensor_conv_fort2tensor_wrapper3(fortA,T,order,buf)
     implicit none
     real(tensor_dp), intent(in) :: fortA(:,:,:)
-    type(tensor_new), intent(inout) :: T
+    type(tensor), intent(inout) :: T
     integer, intent(in),optional :: order(:)
     type(buffer_spec), intent(inout), optional :: buf
 #ifdef VAR_TENSOR_CLASS
@@ -4701,14 +4663,14 @@ contains
     p=>T%p
     select type(p)
     class is (SweetTensor)
-       call tensor_new_conv_fort2T(fortA,p,p%nelms,order=order,buf=buf)
+       call tensor_conv_fort2T(fortA,p,p%nelms,order=order,buf=buf)
     end select
 #endif
-  end subroutine tensor_new_conv_fort2tensor_wrapper3
-  subroutine tensor_new_conv_fort2tensor_wrapper4(fortA,T,order,buf)
+  end subroutine tensor_conv_fort2tensor_wrapper3
+  subroutine tensor_conv_fort2tensor_wrapper4(fortA,T,order,buf)
     implicit none
     real(tensor_dp), intent(in) :: fortA(:,:,:,:)
-    type(tensor_new), intent(inout) :: T
+    type(tensor), intent(inout) :: T
     integer, intent(in),optional :: order(:)
     type(buffer_spec), intent(inout), optional :: buf
 #ifdef VAR_TENSOR_CLASS
@@ -4716,16 +4678,16 @@ contains
     p=>T%p
     select type(p)
     class is (SweetTensor)
-       call tensor_new_conv_fort2T(fortA,p,p%nelms,order=order,buf=buf)
+       call tensor_conv_fort2T(fortA,p,p%nelms,order=order,buf=buf)
     end select
 #endif
-  end subroutine tensor_new_conv_fort2tensor_wrapper4
+  end subroutine tensor_conv_fort2tensor_wrapper4
 
 #ifdef VAR_TENSOR_CLASS
   !> \brief put data of a fortan array into an arbitrary array
   !> \author Patrick Ettenhuber
   !> \date late 2012
-  subroutine tensor_new_conv_fort2T(fortA,T,nelms,order,buf)
+  subroutine tensor_conv_fort2T(fortA,T,nelms,order,buf)
     implicit none
     !> number of elements to copy from the fortan Tay to the Tay
     integer(kind=8), intent(in) :: nelms
@@ -4756,7 +4718,7 @@ contains
        simpleord = simpleord.and.(o(i)==i)
     enddo
 
-    if(nelms/=T%nelms)call tensor_status_quit("ERROR(tensor_new_conv_fort2T): dimensions are not the same",-1)
+    if(nelms/=T%nelms)call tensor_status_quit("ERROR(tensor_conv_fort2T): dimensions are not the same",-1)
 
     select type(T)
     class is (DenseTensor)
@@ -4770,7 +4732,7 @@ contains
     type is (TiledTensor)
 
        !call cp_data2tiled_lowmem(T,fortA,T%dims,int(T%mode))
-       call tensor_status_quit("ERROR(tensor_new_conv_fort2T): type not implemented",-1)
+       call tensor_status_quit("ERROR(tensor_conv_fort2T): type not implemented",-1)
 
 #ifdef VAR_MPI
     type is(TiledDistributedTensor)
@@ -4790,7 +4752,7 @@ contains
 
 #endif
     class default
-       call tensor_status_quit("ERROR(tensor_new_conv_fort2T) the Tay type is not implemented",-1)
+       call tensor_status_quit("ERROR(tensor_conv_fort2T) the Tay type is not implemented",-1)
     end select
 
 
@@ -4801,7 +4763,7 @@ contains
     end select
 #endif
 
- end subroutine tensor_new_conv_fort2T
+ end subroutine tensor_conv_fort2T
 #endif
 
  !> \brief change the init type for a fortan array
@@ -4828,7 +4790,7 @@ contains
   !> \brief put data of an arbitrary array into a basic fortan type array
   !> \author Patrick Ettenhuber
   !> \date October 2015
-  subroutine tensor_new_conv_tensor2fort(T,fort,nelms,order,buf)
+  subroutine tensor_conv_tensor2fort(T,fort,nelms,order,buf)
     implicit none
     !> array with the data at the beginning
     class(SweetTensor), intent(inout) :: T
@@ -4859,7 +4821,7 @@ contains
     enddo
 
 
-    if(nelms/=T%nelms)call tensor_status_quit("ERROR(tensor_new_convert_tensor2fort):array&
+    if(nelms/=T%nelms)call tensor_status_quit("ERROR(tensor_convert_tensor2fort):array&
        &dimensions are not the same",lspdm_stdout)
 
 
@@ -4895,7 +4857,7 @@ contains
        call TiledDistributedTensor_gather(1.0E0_tensor_dp,T,0.0E0_tensor_dp,fort,nelms,order=order,buf=buf)
 #endif
     end select
-  end subroutine tensor_new_conv_tensor2fort
+  end subroutine tensor_conv_tensor2fort
 #endif
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -5045,8 +5007,8 @@ contains
 !  end subroutine tensor_cp_data_normal
   subroutine tensor_cp_data_class(f_T,t_T,order,buf)
     implicit none
-    type(tensor_new),intent(inout) :: f_T
-    type(tensor_new),intent(inout) :: t_T
+    type(tensor),intent(inout) :: f_T
+    type(tensor),intent(inout) :: t_T
     integer, intent(in),optional :: order(:)
     type(buffer_spec), intent(inout), optional :: buf
 #ifdef VAR_TENSOR_CLASS
@@ -5579,7 +5541,7 @@ contains
   !       - T :  the scaled tensor
   subroutine tensor_scale_new(T,sc)
     implicit none
-    type(tensor_new)             :: T
+    type(tensor)             :: T
     real(tensor_dp), intent(in)  :: sc
     
 #ifdef VAR_TENSOR_CLASS
@@ -5799,7 +5761,7 @@ contains
   !subroutine tensor_set_data(self,dat,order)
   !   implicit none
   !   !> the tensor to free
-  !   class(tensor_new) :: self
+  !   class(tensor) :: self
   !   real(tensor_dp), intent(in) :: idx(size(self%p%p))
   !   integer, optional, intent(in) :: order(:)
   !   class(BasicTensor), pointer :: T

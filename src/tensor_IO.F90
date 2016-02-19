@@ -135,10 +135,10 @@ module tensor_IO_module
    !       - errc: error code
    function tensor_delete_file(T) result(errc)
       implicit none
-      type(tensor_new), intent(in) :: T
+      type(tensor), intent(in) :: T
       integer      :: errc
 
-      errc = fname_delete_file(tensor_new_get_filename(T))
+      errc = fname_delete_file(tensor_get_filename(T))
 
    end function tensor_delete_file
 
@@ -177,7 +177,7 @@ module tensor_IO_module
    !       - errc:     error code
    function tensor_write(T,fname,label,ext_file) result(errc)
       implicit none
-      type(tensor_new), intent(in) :: T
+      type(tensor), intent(in) :: T
       character*(*), intent(in), optional :: fname, label
       type(tensor_Ext_Fhandle), intent(in), optional :: ext_file
       integer                  :: errc
@@ -219,6 +219,7 @@ module tensor_IO_module
          else
             errc = 0
          endif
+#ifdef VAR_MPI
       type is(TiledReplicatedTensor)
          !TODO: make a special case for the replicated types to take advantage of MPI IO
          if( me == 0 )then
@@ -228,6 +229,7 @@ module tensor_IO_module
          endif
       type is(TiledDistributedTensor)
          errc = TiledTensor_write_mpi(T,fname=fname,label=label,ext_file=ext_file)
+#endif
       class default
          errc = 128
       end select
@@ -245,7 +247,7 @@ module tensor_IO_module
    !       - errc:     error code
    function tensor_read(T,fname,label,ext_file) result(errc)
       implicit none
-      type(tensor_new)   :: T
+      type(tensor)   :: T
       character*(*), intent(in), optional :: fname, label
       type(tensor_Ext_Fhandle), intent(in), optional :: ext_file
       integer        :: errc
@@ -286,6 +288,7 @@ module tensor_IO_module
          else
             errc = 0
          endif
+#ifdef VAR_MPI
       type is(TiledReplicatedTensor)
          !TODO: make a special case for the replicated types to take advantage of MPI IO
          if( me == 0 )then
@@ -295,6 +298,7 @@ module tensor_IO_module
          endif
       type is(TiledDistributedTensor)
          errc = TiledTensor_read_mpi(T,fname=fname,label=label,ext_file=ext_file)
+#endif
       class default
          errc = 128
       end select
@@ -959,6 +963,7 @@ module tensor_IO_module
       endif
    end function TiledTensor_read
 
+#ifdef VAR_MPI
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
    !Date:   January, 2016
    !Intent: write a .tns file for a tiled distributed tensor
@@ -991,7 +996,6 @@ module tensor_IO_module
       character(tensor_name_length)            :: trans
       logical :: master
       integer(kind=tensor_mpi_kind)            :: tile_type
-#ifdef VAR_MPI
       integer(kind=MPI_offset_kind) :: disp
       type(tensor_Ext_Fhandle) :: e_fh
 
@@ -1101,11 +1105,11 @@ module tensor_IO_module
       call MPI_File_close(U,errc)
       if(errc /= 0 )call tensor_status_quit("ERROR(TiledTensor_read_mpi): closing the file did not succeed",errc)
 
-#else
-      errc = 388
-#endif
    end function TiledTensor_write_mpi
+#endif
 
+
+#ifdef VAR_MPI
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
    !Date:   January, 2016
    !Intent: read a .tns file for a tiled distributed tensor
@@ -1138,7 +1142,6 @@ module tensor_IO_module
       character(tensor_name_length)            :: trans
       logical :: master
       integer(kind=tensor_mpi_kind)            :: tile_type
-#ifdef VAR_MPI
       integer(kind=MPI_offset_kind) :: disp
       type(tensor_Ext_Fhandle) :: e_fh
 
@@ -1248,10 +1251,8 @@ module tensor_IO_module
       call MPI_File_close(U,errc)
       if(errc /= 0 )call tensor_status_quit("ERROR(TiledTensor_read_mpi): closing the file did not succeed",errc)
 
-#else
-      errc = 388
-#endif
    end function TiledTensor_read_mpi
+#endif
 
 
 end module tensor_IO_module

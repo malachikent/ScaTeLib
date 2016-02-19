@@ -31,11 +31,11 @@ module tensor_pdm_operations_cc_module
   use tensor_pdm_operations_advanced_module
 
   interface get_cc_energy_parallel
-     module procedure get_cc_energy_parallel_tensor_new
+     module procedure get_cc_energy_parallel_tensor
   end interface get_cc_energy_parallel
 
   !interface tensor_extract_eos_indices
-  !   module procedure tensor_extract_eos_indices_tensor,tensor_extract_eos_indices_tensor_new
+  !   module procedure tensor_extract_eos_indices_tensor,tensor_extract_eos_indices_tensor
   !end interface tensor_extract_eos_indices
 
   public :: lspdm_extract_eos_indices_virt
@@ -606,14 +606,14 @@ module tensor_pdm_operations_cc_module
   !> \author Patrick Ettenhuber
   !> \date December 2012, modified several times afterwards
   !> \brief calculate aos cc energy in parallel (PDM)
-  function get_cc_energy_parallel_tensor_new(t2,gmo,t1,buf) result(Ec)
+  function get_cc_energy_parallel_tensor(t2,gmo,t1,buf) result(Ec)
      implicit none
      !> two electron integrals in the mo-basis
-     type(tensor_new), intent(inout) :: gmo
+     type(tensor), intent(inout) :: gmo
      !> doubles amplitudes
-     type(tensor_new), intent(in) :: t2
+     type(tensor), intent(in) :: t2
      !> singles amplitudes, optional so that an MP2 contribution can be calculated
-     type(tensor_new), intent(inout),optional :: t1
+     type(tensor), intent(inout),optional :: t1
      type(buffer_spec), intent(inout), optional :: buf
      real(tensor_dp) :: Ec
 #if defined(VAR_TENSOR_CLASS) && defined(VAR_MPI)
@@ -637,7 +637,7 @@ module tensor_pdm_operations_cc_module
               class is (DenseTensor)
                  Ec = PDMget_cc_energy_parallel(T,g,t1=O,buf=buf)
               class default
-                 print *,"WARNING(get_cc_energy_parallel_tensor_new): singles&
+                 print *,"WARNING(get_cc_energy_parallel_tensor): singles&
                  & have the wrong type, your cc energy will be zero"
               end select
            else
@@ -648,7 +648,7 @@ module tensor_pdm_operations_cc_module
 #endif
 
 
-  end function get_cc_energy_parallel_tensor_new
+  end function get_cc_energy_parallel_tensor
 
 #if defined(VAR_TENSOR_CLASS) && defined(VAR_MPI)
   !> \author Patrick Ettenhuber
@@ -2511,19 +2511,19 @@ module tensor_pdm_operations_cc_module
   !>                 the occupied indices are unchanged.
   !> \author Patristensen
   !> \date August 2014
-  subroutine tensor_extract_eos_indices_tensor_new(tensor_orig,noEOS,nvEOS,idxo,idxv,tensor_occEOS,tensor_virtEOS,decnp)
+  subroutine tensor_extract_eos_indices_tensor(tensor_orig,noEOS,nvEOS,idxo,idxv,tensor_occEOS,tensor_virtEOS,decnp)
 
     implicit none
     !> Original array with AOS fragment indices for both occ and virt spaces
-    type(tensor_new),intent(in) :: tensor_orig
+    type(tensor),intent(in) :: tensor_orig
     !number of occupied and virtual EOS indices
     integer, intent(in) :: noEOS, nvEOS
     !mapping arrays
     integer, intent(in) :: idxo(noEOS), idxv(nvEOS)
     !> Array where occupied EOS indices are extracted
-    type(tensor_new),intent(inout),optional :: tensor_occEOS
+    type(tensor),intent(inout),optional :: tensor_occEOS
     !> Array where virtual EOS indices are extracted
-    type(tensor_new),intent(inout),optional :: tensor_virtEOS
+    type(tensor),intent(inout),optional :: tensor_virtEOS
     ! decnp indices?
     logical, intent(in), optional :: decnp
 
@@ -2537,7 +2537,7 @@ module tensor_pdm_operations_cc_module
     decnp_int = .false.
     if(present(decnp)) decnp_int = decnp
 
-    dims = tensor_new_get_dims(tensor_orig)
+    dims = tensor_get_dims(tensor_orig)
     nv   = dims(1)
     no   = dims(2)
 
@@ -2549,9 +2549,9 @@ module tensor_pdm_operations_cc_module
 
        if(present(tensor_virtEOS))then
           if( decnp )then
-             call tensor_init_dense(tensor_virtEOS%p,[nvEOS,no,nv,no],4)
+             call BasicTensor_init_dense(tensor_virtEOS%p,[nvEOS,no,nv,no],4)
           else
-             call tensor_init_dense(tensor_virtEOS%p,[nvEOS,no,nvEOS,no],4)
+             call BasicTensor_init_dense(tensor_virtEOS%p,[nvEOS,no,nvEOS,no],4)
           endif
 
           V=>tensor_virtEOS%p
@@ -2570,9 +2570,9 @@ module tensor_pdm_operations_cc_module
 
        if(present(tensor_occEOS))then
           if( decnp )then
-             call tensor_init_dense(tensor_occEOS%p,[nv,noEOS,nv,no],4)
+             call BasicTensor_init_dense(tensor_occEOS%p,[nv,noEOS,nv,no],4)
           else
-             call tensor_init_dense(tensor_occEOS%p,[nv,noEOS,nv,noEOS],4)
+             call BasicTensor_init_dense(tensor_occEOS%p,[nv,noEOS,nv,noEOS],4)
           endif
 
           O=>tensor_occEOS%p
@@ -2588,7 +2588,7 @@ module tensor_pdm_operations_cc_module
     end select
 #endif
 
-  end subroutine tensor_extract_eos_indices_tensor_new
+  end subroutine tensor_extract_eos_indices_tensor
 #ifdef VAR_TENSOR_CLASS
   subroutine SweetTensor_extract_eos_virt(Arr,tensor_full,nEOS,EOS_idx,decnp)
 

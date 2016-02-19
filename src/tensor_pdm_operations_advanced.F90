@@ -2887,7 +2887,7 @@ module tensor_pdm_operations_advanced_module
 !  end subroutine tensor_unlock_win_type
   subroutine tensor_unlock_win_class(arr,ti_idx)
      implicit none
-     type(tensor_new) :: arr
+     type(tensor) :: arr
      integer,intent(in) :: ti_idx
 #if defined(VAR_MPI)
      call BasicTensor_unlock_win(arr%p,ti_idx)
@@ -2948,11 +2948,13 @@ module tensor_pdm_operations_advanced_module
 !  end subroutine tensor_lock_wins_type
   subroutine tensor_lock_wins_class(arr,locktype,assert,all_nodes,check)
      implicit none
-     type(tensor_new) :: arr
+     type(tensor) :: arr
      character, intent(in) :: locktype
      integer(tensor_mpi_kind), optional,intent(in) :: assert
      logical, optional,intent(in) :: all_nodes, check
+#ifdef VAR_MPI
      call BasicTensor_lock_wins(arr%p,locktype,assert=assert,all_nodes=all_nodes,check=check)
+#endif
   end subroutine tensor_lock_wins_class
 !
 !  subroutine tensor_lock_local_wins_type(arr,locktype,assert)
@@ -2990,12 +2992,14 @@ module tensor_pdm_operations_advanced_module
 !  end subroutine tensor_lock_local_wins_type
   subroutine tensor_lock_local_wins_class(arr,locktype,assert)
      implicit none
-     type(tensor_new) :: arr
+     type(tensor) :: arr
      character, intent(in) :: locktype
      integer(tensor_mpi_kind), optional,intent(in) :: assert
      integer(tensor_mpi_kind) :: node
      integer :: i,gt
+#ifdef VAR_MPI
      call BasicTensor_lock_local_wins(arr%p,locktype,assert=assert)
+#endif
   end subroutine tensor_lock_local_wins_class
 !  subroutine tensor_unlock_local_wins_type(arr)
 !     implicit none
@@ -3029,8 +3033,10 @@ module tensor_pdm_operations_advanced_module
 !  end subroutine tensor_unlock_local_wins_type
   subroutine tensor_unlock_local_wins_class(arr)
      implicit none
-     type(tensor_new) :: arr
+     type(tensor) :: arr
+#ifdef VAR_MPI
      call BasicTensor_unlock_local_wins(arr%p)
+#endif
   end subroutine tensor_unlock_local_wins_class
 !
 !  !\> \brief unlock all windows of a tensor 
@@ -3099,10 +3105,12 @@ module tensor_pdm_operations_advanced_module
   !\> \date July 2013
   subroutine tensor_unlock_wins_class(arr,check,all_nodes)
      implicit none
-     type(tensor_new) :: arr
+     type(tensor) :: arr
      logical, intent(in),optional:: check
      logical, optional,intent(in) :: all_nodes
+#ifdef VAR_MPI
      call BasicTensor_unlock_wins(arr%p,check=check,all_nodes=all_nodes)
+#endif
   end subroutine tensor_unlock_wins_class
 !
 !  subroutine tensor_deallocate_dense(arr, change)

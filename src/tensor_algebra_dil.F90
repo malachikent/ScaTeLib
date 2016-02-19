@@ -196,7 +196,7 @@
  !Tensor argument:
         type, private:: tens_arg_t
          type(tens_loc_t), private:: tens_loc                  !description of a local tensor
-         type(tensor_new), pointer, private:: tens_distr_p=>NULL() !description of a distributed tensor (pointer)
+         type(tensor), pointer, private:: tens_distr_p=>NULL() !description of a distributed tensor (pointer)
          character(1), private:: store_type=' '                !tensor argument storage type: {"L":local; "D":distributed}
         end type tens_arg_t
  !User-level complete tensor contraction specification:
@@ -566,7 +566,7 @@
         integer(INTD), intent(in), optional:: tens_dims(1:*)            !in: tensor dimension extents (for local tensors only)
         real(tensor_dp), intent(in), target, optional:: tens_elems(1:*) !in: tensor elements (for local tensors only)
         integer(INTD), intent(in), optional:: tens_bases(1:*)           !in: base offsets (if a subtensor): defaults to zeros
-        type(tensor_new), intent(in), target, optional:: tens_distr         !in: distributed tensor instance (for distributed tensors only)
+        type(tensor), intent(in), target, optional:: tens_distr         !in: distributed tensor instance (for distributed tensors only)
         integer(INTD):: i
         integer(INTL):: vol
 
@@ -647,7 +647,7 @@
         integer(INTD), intent(in), optional:: tens_dims(1:*)        !in: tensor dimension extents (for local tensors only)
         real(tensor_dp), intent(in), target, optional:: tens_elems(1:*) !in: tensor elements (for local tensors only)
         integer(INTD), intent(in), optional:: tens_bases(1:*)       !in: base offsets (if a subtensor)
-        type(tensor_new), intent(in), target, optional:: tens_distr     !in: distributed tensor instance (for distributed tensors only)
+        type(tensor), intent(in), target, optional:: tens_distr     !in: distributed tensor instance (for distributed tensors only)
         type(tens_arg_t), pointer:: targ
 
         ierr=0
@@ -694,8 +694,8 @@
          enddo
         case('d','D')
          if(associated(targ%tens_distr_p)) then
-          do i=1,tensor_new_get_mode(targ%tens_distr_p)
-           dil_get_arg_tile_vol=dil_get_arg_tile_vol*tensor_new_get_tdim_idx(targ%tens_distr_p,i)
+          do i=1,tensor_get_mode(targ%tens_distr_p)
+           dil_get_arg_tile_vol=dil_get_arg_tile_vol*tensor_get_tdim_idx(targ%tens_distr_p,i)
           enddo
          else
           errc=1
@@ -835,7 +835,7 @@
              ddim(1:nd)=tcontr%dest_arg%tens_loc%dims(1:nd)
              dbas(1:nd)=tcontr%dest_arg%tens_loc%base(1:nd)
             case('d','D')
-             ddim(1:nd)=tensor_new_get_dims(tcontr%dest_arg%tens_distr_p)
+             ddim(1:nd)=tensor_get_dims(tcontr%dest_arg%tens_distr_p)
              dbas(1:nd)=0_INTD
             case default
              ierr=3; return
@@ -866,7 +866,7 @@
              ldim(1:nl)=tcontr%left_arg%tens_loc%dims(1:nl)
              lbas(1:nl)=tcontr%left_arg%tens_loc%base(1:nl)
             case('d','D')
-             ldim(1:nl)=tensor_new_get_dims(tcontr%left_arg%tens_distr_p)
+             ldim(1:nl)=tensor_get_dims(tcontr%left_arg%tens_distr_p)
              lbas(1:nl)=0_INTD
             case default
              ierr=6; return
@@ -897,7 +897,7 @@
              rdim(1:nr)=tcontr%right_arg%tens_loc%dims(1:nr)
              rbas(1:nr)=tcontr%right_arg%tens_loc%base(1:nr)
             case('d','D')
-             rdim(1:nr)=tensor_new_get_dims(tcontr%right_arg%tens_distr_p)
+             rdim(1:nr)=tensor_get_dims(tcontr%right_arg%tens_distr_p)
              rbas(1:nr)=0_INTD
             case default
              ierr=9; return
@@ -1033,24 +1033,24 @@
 !the original subtensor will be replaced by the aligned one.
         implicit none
         type(subtens_t), intent(inout):: obji           !inout: original subtensor (updated if in-place)
-        type(tensor_new), intent(in):: tens_tiled           !in: (parental) tiled tensor
+        type(tensor), intent(in):: tens_tiled           !in: (parental) tiled tensor
         integer(INTD), intent(inout), optional:: ierr   !out: error code (0:success)
         type(subtens_t), intent(inout), optional:: objo !out: destination subtensor, if not in-place
         integer(INTD):: errc,i,j
         logical:: in_place
 
         errc=0
-        if(obji%rank.gt.0.and.obji%rank.eq.tensor_new_get_mode(tens_tiled)) then
+        if(obji%rank.gt.0.and.obji%rank.eq.tensor_get_mode(tens_tiled)) then
          do i=1,obji%rank
           if(obji%lbnd(i).lt.IND_NUM_START.or.obji%lbnd(i)+obji%dims(i).gt.&
-             &IND_NUM_START+tensor_new_get_dims_idx(tens_tiled,i)) then
+             &IND_NUM_START+tensor_get_dims_idx(tens_tiled,i)) then
            errc=1; exit
           endif
          enddo
          if(errc.eq.0) then
           in_place=.true.; if(present(objo)) in_place=.false.
           do i=1,obji%rank
-           j=mod(obji%lbnd(i)-IND_NUM_START,int(tensor_new_get_tdim_idx(tens_tiled,i),INTD))
+           j=mod(obji%lbnd(i)-IND_NUM_START,int(tensor_get_tdim_idx(tens_tiled,i),INTD))
            if(in_place) then
             obji%lbnd(i)=obji%lbnd(i)-j
             obji%dims(i)=obji%dims(i)+j
@@ -1058,15 +1058,15 @@
             objo%lbnd(i)=obji%lbnd(i)-j
             objo%dims(i)=obji%dims(i)+j
            endif
-           j=mod(obji%lbnd(i)+obji%dims(i)-IND_NUM_START,int(tensor_new_get_tdim_idx(tens_tiled,i),INTD))
+           j=mod(obji%lbnd(i)+obji%dims(i)-IND_NUM_START,int(tensor_get_tdim_idx(tens_tiled,i),INTD))
            if(in_place) then
-            obji%dims(i)=obji%dims(i)+(int(tensor_new_get_tdim_idx(tens_tiled,i),INTD)-j)
-            if(obji%lbnd(i)+obji%dims(i).gt.IND_NUM_START+int(tensor_new_get_dims_idx(tens_tiled,i),INTD))&
-             &obji%dims(i)=(IND_NUM_START+int(tensor_new_get_dims_idx(tens_tiled,i),INTD))-obji%lbnd(i)
+            obji%dims(i)=obji%dims(i)+(int(tensor_get_tdim_idx(tens_tiled,i),INTD)-j)
+            if(obji%lbnd(i)+obji%dims(i).gt.IND_NUM_START+int(tensor_get_dims_idx(tens_tiled,i),INTD))&
+             &obji%dims(i)=(IND_NUM_START+int(tensor_get_dims_idx(tens_tiled,i),INTD))-obji%lbnd(i)
            else
-            objo%dims(i)=obji%dims(i)+(int(tensor_new_get_tdim_idx(tens_tiled,i),INTD)-j)
-            if(objo%lbnd(i)+objo%dims(i).gt.IND_NUM_START+int(tensor_new_get_dims_idx(tens_tiled,i),INTD))&
-             &objo%dims(i)=(IND_NUM_START+int(tensor_new_get_dims_idx(tens_tiled,i),INTD))-objo%lbnd(i)
+            objo%dims(i)=obji%dims(i)+(int(tensor_get_tdim_idx(tens_tiled,i),INTD)-j)
+            if(objo%lbnd(i)+objo%dims(i).gt.IND_NUM_START+int(tensor_get_dims_idx(tens_tiled,i),INTD))&
+             &objo%dims(i)=(IND_NUM_START+int(tensor_get_dims_idx(tens_tiled,i),INTD))-objo%lbnd(i)
            endif
           enddo
          endif
@@ -2832,7 +2832,7 @@
 !each subsequent iteration will return ierr=0 (on success). At the end, ierr=-1 will be
 !returned, meaning that the iterations are over. Positive ierr on return means an error.
         implicit none
-        type(tensor_new), intent(in):: tens_full        !in: full tensor specification
+        type(tensor), intent(in):: tens_full        !in: full tensor specification
         type(subtens_t), intent(in):: subtens       !in: tensor part specification
         integer(INTD), intent(inout):: signa(1:*)   !inout: current tile signature (dimension bases)
         integer(INTD), intent(out):: sdims(1:*)     !out: current tile dimension extents
@@ -2844,12 +2844,12 @@
         integer(INTD):: i,m,n
 
 !Get tile signature:
-        n=tensor_new_get_mode(tens_full)
+        n=tensor_get_mode(tens_full)
         if(n.ge.0) then
          if(ierr.eq.0) then !subsequent iterations
           i=1
           do while(i.le.n)
-           signa(i)=signa(i)+tensor_new_get_tdim_idx(tens_full,i)
+           signa(i)=signa(i)+tensor_get_tdim_idx(tens_full,i)
            if(signa(i).lt.subtens%lbnd(i)+subtens%dims(i)) then
             exit
            else
@@ -2862,10 +2862,10 @@
           if(.not.NO_CHECK) then
            if(subtens%rank.eq.n.and.n.le.MAX_TENSOR_RANK) then
             do i=1,n
-             if(subtens%lbnd(i).lt.1.or.subtens%lbnd(i).gt.tensor_new_get_dims_idx(tens_full,i)) then; ierr=1; return; endif
+             if(subtens%lbnd(i).lt.1.or.subtens%lbnd(i).gt.tensor_get_dims_idx(tens_full,i)) then; ierr=1; return; endif
              if(subtens%dims(i).lt.1) then; ierr=2; return; endif
-             if(subtens%lbnd(i)+subtens%dims(i)-1_INTD.gt.tensor_new_get_dims_idx(tens_full,i)) then; ierr=3; return; endif
-             if(tensor_new_get_ntpm_idx(tens_full,i).le.0) then; ierr=4; return; endif
+             if(subtens%lbnd(i)+subtens%dims(i)-1_INTD.gt.tensor_get_dims_idx(tens_full,i)) then; ierr=3; return; endif
+             if(tensor_get_ntpm_idx(tens_full,i).le.0) then; ierr=4; return; endif
             enddo
            else
             ierr=5; return
@@ -2876,12 +2876,12 @@
           return
          endif
 !Get tile dimensions:
-         do i=1,n; sdims(i)=min(tensor_new_get_dims_idx(tens_full,i)-signa(i)+1,tensor_new_get_tdim_idx(tens_full,i)); enddo
+         do i=1,n; sdims(i)=min(tensor_get_dims_idx(tens_full,i)-signa(i)+1,tensor_get_tdim_idx(tens_full,i)); enddo
 !Get the global tile number (`Keep consistent with get_cidx):
          tile_num=1; m=1 !Assumes that Global Tile Numeration starts from 1
          do i=1,n
-          tile_num=tile_num+((signa(i)-1_INTD)/tensor_new_get_tdim_idx(tens_full,i))*m
-          m=m*tensor_new_get_ntpm_idx(tens_full,i)
+          tile_num=tile_num+((signa(i)-1_INTD)/tensor_get_tdim_idx(tens_full,i))*m
+          m=m*tensor_get_ntpm_idx(tens_full,i)
          enddo
         else
          ierr=6
@@ -2892,7 +2892,7 @@
         subroutine dil_tensor_prefetch_start(tens_arr,tens_part,buf,ierr,locked) !SERIAL (MPI)
 !This subroutine starts collection of all tiles necessary for constructing a given tensor part.
         implicit none
-        type(tensor_new), intent(inout):: tens_arr     !in: tensor stored distributively in terms of tiles
+        type(tensor), intent(inout):: tens_arr     !in: tensor stored distributively in terms of tiles
         type(subtens_t), intent(in):: tens_part !in: tensor part specification
         type(arg_buf_t), intent(inout):: buf    !out: local buffer where the tiles will be put in
         integer(INTD), intent(inout):: ierr     !out: error code (0:success)
@@ -2906,22 +2906,22 @@
         ierr=0; call dil_rank_window_clean(rwc)
         if(present(locked)) then; win_lck=locked; else; win_lck=.false.; endif
         if(DIL_DEBUG) write(CONS_OUT,'(2x,"#DEBUG(DIL): Prefetching (",16(1x,i6,":",i6,","),")")')&
-        &(/(tens_part%lbnd(i),tens_part%lbnd(i)+tens_part%dims(i)-1_INTD,i=1,tensor_new_get_mode(tens_arr))/) !debug
+        &(/(tens_part%lbnd(i),tens_part%lbnd(i)+tens_part%dims(i)-1_INTD,i=1,tensor_get_mode(tens_arr))/) !debug
         buf_end=0_INTL; k=DIL_FIRST_CALL
         do while(k.ge.0) !k<0: iterations are over
          call dil_get_next_tile_signa(tens_arr,tens_part,signa,tile_dims,tile_num,k)
          if(k.eq.0) then
           call get_residence_of_tile(tens_arr,tile_num,tile_host,dpos,didx,tile_win)
-          tile_vol=1_INTL; do i=1,tensor_new_get_mode(tens_arr); tile_vol=tile_vol*tile_dims(i); enddo
+          tile_vol=1_INTL; do i=1,tensor_get_mode(tens_arr); tile_vol=tile_vol*tile_dims(i); enddo
           new_rw=dil_rank_window_new(rwc,tile_host,tile_win,i); if(i.ne.0) ierr=ierr+1
           if(DIL_DEBUG) write(CONS_OUT,'(3x,"#DEBUG(DIL): Lock+Get on ",i9,"(",l1,"): ",i7,"/",i11)',ADVANCE='NO')&
-           &tile_num,new_rw,tile_host,tensor_new_get_win(tens_arr,tile_win)
+           &tile_num,new_rw,tile_host,tensor_get_win(tens_arr,tile_win)
           if((.not.win_lck).and.new_rw)then
-             call tensor_mpi_win_lock(int(tile_host,tensor_mpi_kind),tensor_new_get_win(tens_arr,tile_win),'s')
-             call tensor_new_set_win_locked(tens_arr,tile_win,.true.)
+             call tensor_mpi_win_lock(int(tile_host,tensor_mpi_kind),tensor_get_win(tens_arr,tile_win),'s')
+             call tensor_set_win_locked(tens_arr,tile_win,.true.)
           endif
-          call tensor_new_get_tile(tens_arr,int(tile_num,tensor_standard_int),buf%buf_ptr(buf_end+1_INTL:))
-          if(DIL_DEBUG) write(CONS_OUT,'(" [Ok]:",16(1x,i6))') signa(1:tensor_new_get_mode(tens_arr))
+          call tensor_get_tile(tens_arr,int(tile_num,tensor_standard_int),buf%buf_ptr(buf_end+1_INTL:))
+          if(DIL_DEBUG) write(CONS_OUT,'(" [Ok]:",16(1x,i6))') signa(1:tensor_get_mode(tens_arr))
           buf_end=buf_end+tile_vol
          elseif(k.gt.0) then
           ierr=-1; return
@@ -2933,7 +2933,7 @@
         subroutine dil_tensor_prefetch_complete(tens_arr,tens_part,buf,ierr,locked) !SERIAL (MPI)
 !This subroutine completes collection of all tiles necessary for constructing a given tensor part.
         implicit none
-        type(tensor_new), intent(inout):: tens_arr     !in: tensor stored distributively in terms of tiles
+        type(tensor), intent(inout):: tens_arr     !in: tensor stored distributively in terms of tiles
         type(subtens_t), intent(in):: tens_part !in: tensor part specification
         type(arg_buf_t), intent(inout):: buf    !out: local buffer where the tiles will be put in
         integer(INTD), intent(inout):: ierr     !out: error code (0:success)
@@ -2946,7 +2946,7 @@
         ierr=0; call dil_rank_window_clean(rwc)
         if(present(locked)) then; win_lck=locked; else; win_lck=.false.; endif
         if(DIL_DEBUG) write(CONS_OUT,'(2x,"#DEBUG(DIL): Prefetching (",16(1x,i6,":",i6,","),")")')&
-        &(/(tens_part%lbnd(i),tens_part%lbnd(i)+tens_part%dims(i)-1_INTD,i=1,tensor_new_get_mode(tens_arr))/) !debug
+        &(/(tens_part%lbnd(i),tens_part%lbnd(i)+tens_part%dims(i)-1_INTD,i=1,tensor_get_mode(tens_arr))/) !debug
         k=DIL_FIRST_CALL
         do while(k.ge.0) !k<0: iterations are over
          call dil_get_next_tile_signa(tens_arr,tens_part,signa,tile_dims,tile_num,k)
@@ -2954,16 +2954,16 @@
           call get_residence_of_tile(tens_arr,tile_num,tile_host,dpos,didx,tile_win)
           new_rw=dil_rank_window_new(rwc,tile_host,tile_win,i); if(i.ne.0) ierr=ierr+1
           if(DIL_DEBUG) write(CONS_OUT,'(3x,"#DEBUG(DIL): Unlock(Get) on ",i9,"(",l1,"): ",i7,"/",i11)',ADVANCE='NO')&
-          &tile_num,new_rw,tile_host,tensor_new_get_win(tens_arr,tile_win)
+          &tile_num,new_rw,tile_host,tensor_get_win(tens_arr,tile_win)
           if(new_rw) then
            if(win_lck) then
-            call tensor_mpi_win_flush(tensor_new_get_win(tens_arr,tile_win),int(tile_host,tensor_mpi_kind))
+            call tensor_mpi_win_flush(tensor_get_win(tens_arr,tile_win),int(tile_host,tensor_mpi_kind))
            else
-            call tensor_mpi_win_unlock(int(tile_host,tensor_mpi_kind),tensor_new_get_win(tens_arr,tile_win))
-            call tensor_new_set_win_locked(tens_arr,tile_win,.false.)
+            call tensor_mpi_win_unlock(int(tile_host,tensor_mpi_kind),tensor_get_win(tens_arr,tile_win))
+            call tensor_set_win_locked(tens_arr,tile_win,.false.)
            endif
           endif
-          if(DIL_DEBUG) write(CONS_OUT,'(" [Ok]",16(1x,i6))') signa(1:tensor_new_get_mode(tens_arr))
+          if(DIL_DEBUG) write(CONS_OUT,'(" [Ok]",16(1x,i6))') signa(1:tensor_get_mode(tens_arr))
          elseif(k.gt.0) then
           ierr=-1; return
          endif
@@ -2974,7 +2974,7 @@
         subroutine dil_tensor_upload_start(tens_arr,tens_part,buf,ierr,locked) !SERIAL (MPI)
 !This subroutine starts upload of all tiles constituting a given tensor part.
         implicit none
-        type(tensor_new), intent(inout):: tens_arr     !in: tensor stored distributively in terms of tiles
+        type(tensor), intent(inout):: tens_arr     !in: tensor stored distributively in terms of tiles
         type(subtens_t), intent(in):: tens_part !in: tensor part specification
         type(arg_buf_t), intent(inout):: buf    !in: local buffer containing the tiles to upload
         integer(INTD), intent(inout):: ierr     !out: error code (0:success)
@@ -2988,22 +2988,22 @@
         ierr=0; call dil_rank_window_clean(rwc)
         if(present(locked)) then; win_lck=locked; else; win_lck=.false.; endif
         if(DIL_DEBUG) write(CONS_OUT,'(2x,"#DEBUG(DIL): Uploading (",16(1x,i6,":",i6,","),")")')&
-        &(/(tens_part%lbnd(i),tens_part%lbnd(i)+tens_part%dims(i)-1_INTD,i=1,tensor_new_get_mode(tens_arr))/) !debug
+        &(/(tens_part%lbnd(i),tens_part%lbnd(i)+tens_part%dims(i)-1_INTD,i=1,tensor_get_mode(tens_arr))/) !debug
         buf_end=0_INTL; k=DIL_FIRST_CALL
         do while(k.ge.0)
          call dil_get_next_tile_signa(tens_arr,tens_part,signa,tile_dims,tile_num,k)
          if(k.eq.0) then
           call get_residence_of_tile(tens_arr,tile_num,tile_host,dpos,didx,tile_win)
-          tile_vol=1_INTL; do i=1,tensor_new_get_mode(tens_arr); tile_vol=tile_vol*tile_dims(i); enddo
+          tile_vol=1_INTL; do i=1,tensor_get_mode(tens_arr); tile_vol=tile_vol*tile_dims(i); enddo
           new_rw=dil_rank_window_new(rwc,tile_host,tile_win,i); if(i.ne.0) ierr=ierr+1
           if(DIL_DEBUG) write(CONS_OUT,'(3x,"#DEBUG(DIL): Lock+Accumulate on ",i9,"(",l1,"): ",i7,"/",i11)',ADVANCE='NO')&
-          &tile_num,new_rw,tile_host,tensor_new_get_win(tens_arr,tile_win)
+          &tile_num,new_rw,tile_host,tensor_get_win(tens_arr,tile_win)
           if((.not.win_lck).and.new_rw)then
-            call tensor_mpi_win_lock(int(tile_host,tensor_mpi_kind),tensor_new_get_win(tens_arr,tile_win) ,'s')
-            call tensor_new_set_win_locked(tens_arr,tile_win,.true.)
+            call tensor_mpi_win_lock(int(tile_host,tensor_mpi_kind),tensor_get_win(tens_arr,tile_win) ,'s')
+            call tensor_set_win_locked(tens_arr,tile_win,.true.)
           endif
-          call tensor_new_acc_tile(tens_arr,tile_num,buf%buf_ptr(buf_end+1_INTL:))
-          if(DIL_DEBUG) write(CONS_OUT,'(" [Ok]",16(1x,i6))') signa(1:tensor_new_get_mode(tens_arr))
+          call tensor_acc_tile(tens_arr,tile_num,buf%buf_ptr(buf_end+1_INTL:))
+          if(DIL_DEBUG) write(CONS_OUT,'(" [Ok]",16(1x,i6))') signa(1:tensor_get_mode(tens_arr))
           buf_end=buf_end+tile_vol
          elseif(k.gt.0) then
           ierr=-1; return
@@ -3017,7 +3017,7 @@
 !If both <num_async> and <list_async> are present, no MPI passive synchronization will be done.
 !Instead, the list of outstanding MPI uploads will be returned for later finalization.
         implicit none
-        type(tensor_new), intent(inout):: tens_arr                     !inout: tensor stored distributively in terms of tiles
+        type(tensor), intent(inout):: tens_arr                     !inout: tensor stored distributively in terms of tiles
         type(subtens_t), intent(in):: tens_part                    !in: tensor part specification
         type(arg_buf_t), intent(in):: buf                          !in: local buffer containing the tiles to upload
         integer(INTD), intent(inout):: ierr                        !out: error code (0:success)
@@ -3037,7 +3037,7 @@
         endif
         if(present(locked)) then; win_lck=locked; else; win_lck=.false.; endif
         if(DIL_DEBUG) write(CONS_OUT,'(2x,"#DEBUG(DIL): Uploading (",16(1x,i6,":",i6,","),")")')&
-        &(/(tens_part%lbnd(i),tens_part%lbnd(i)+tens_part%dims(i)-1_INTD,i=1,tensor_new_get_mode(tens_arr))/) !debug
+        &(/(tens_part%lbnd(i),tens_part%lbnd(i)+tens_part%dims(i)-1_INTD,i=1,tensor_get_mode(tens_arr))/) !debug
         k=DIL_FIRST_CALL
         do while(k.ge.0)
          call dil_get_next_tile_signa(tens_arr,tens_part,signa,tile_dims,tile_num,k)
@@ -3045,26 +3045,26 @@
           call get_residence_of_tile(tens_arr,tile_num,tile_host,dpos,didx,tile_win)
           new_rw=dil_rank_window_new(rwc,tile_host,tile_win,i); if(i.ne.0) ierr=ierr+1
           if(DIL_DEBUG) write(CONS_OUT,'(3x,"#DEBUG(DIL): Unlock(Accumulate) on ",i9,"(",l1,"): ",i7,"/",i11)',ADVANCE='NO')&
-          &tile_num,new_rw,tile_host,tensor_new_get_win(tens_arr,tile_win)
+          &tile_num,new_rw,tile_host,tensor_get_win(tens_arr,tile_win)
           if(new_rw) then
            if(.not.async) then
             if(win_lck) then
-             call tensor_mpi_win_flush(tensor_new_get_win(tens_arr,tile_win),int(tile_host,tensor_mpi_kind))
+             call tensor_mpi_win_flush(tensor_get_win(tens_arr,tile_win),int(tile_host,tensor_mpi_kind))
             else
-            call tensor_mpi_win_unlock(int(tile_host,tensor_mpi_kind),tensor_new_get_win(tens_arr,tile_win))
-            call tensor_new_set_win_locked(tens_arr,tile_win,.false.)
+            call tensor_mpi_win_unlock(int(tile_host,tensor_mpi_kind),tensor_get_win(tens_arr,tile_win))
+            call tensor_set_win_locked(tens_arr,tile_win,.false.)
             endif
            else
             num_async=num_async+1
             if(num_async.le.max_async) then
              list_async(num_async)%rank=tile_host
-             list_async(num_async)%window=tensor_new_get_win(tens_arr,tile_win)
+             list_async(num_async)%window=tensor_get_win(tens_arr,tile_win)
             else
              ierr=1000
             endif
            endif
           endif
-          if(DIL_DEBUG) write(CONS_OUT,'(" [Ok]",16(1x,i6))') signa(1:tensor_new_get_mode(tens_arr))
+          if(DIL_DEBUG) write(CONS_OUT,'(" [Ok]",16(1x,i6))') signa(1:tensor_get_mode(tens_arr))
          elseif(k.gt.0) then
           ierr=-1; return
          endif
@@ -3076,7 +3076,7 @@
         subroutine dil_tens_unpack_from_tiles(tens_arr,tens_part,bufi,bufo,ierr) !PARALLEL (OMP)
 !This subroutine unpacks tiles into a dense tensor slice.
         implicit none
-        type(tensor_new), intent(in):: tens_arr     !in: tensor stored distributively in terms of tiles
+        type(tensor), intent(in):: tens_arr     !in: tensor stored distributively in terms of tiles
         type(subtens_t), intent(in):: tens_part !in: tensor part specification
         type(arg_buf_t), intent(in):: bufi      !in: local buffer containing the tiles
         type(arg_buf_t), intent(inout):: bufo   !out: local buffer that will contain the tensor slice
@@ -3087,7 +3087,7 @@
         real(8):: time_beg,tm
 
         ierr=0
-        buf_end=0_INTL; n=tensor_new_get_mode(tens_arr); k=DIL_FIRST_CALL
+        buf_end=0_INTL; n=tensor_get_mode(tens_arr); k=DIL_FIRST_CALL
         do while(k.ge.0)
          call dil_get_next_tile_signa(tens_arr,tens_part,signa,tile_dims,tile_num,k)
          if(k.eq.0) then
@@ -3111,7 +3111,7 @@
         subroutine dil_tens_pack_into_tiles(tens_arr,tens_part,bufi,bufo,ierr) !PARALLEL (OMP)
 !This subroutine packs a dense tensor slice into tiles.
         implicit none
-        type(tensor_new), intent(in):: tens_arr     !in: tensor stored distributively in terms of tiles
+        type(tensor), intent(in):: tens_arr     !in: tensor stored distributively in terms of tiles
         type(subtens_t), intent(in):: tens_part !in: tensor part specification
         type(arg_buf_t), intent(in):: bufi      !in: local buffer containing the tensor slice
         type(arg_buf_t), intent(inout):: bufo   !out: local buffer that will contain the tiles
@@ -3122,7 +3122,7 @@
         real(8):: time_beg,tm
 
         ierr=0
-        buf_end=0_INTL; n=tensor_new_get_mode(tens_arr); k=DIL_FIRST_CALL
+        buf_end=0_INTL; n=tensor_get_mode(tens_arr); k=DIL_FIRST_CALL
         do while(k.ge.0)
          call dil_get_next_tile_signa(tens_arr,tens_part,signa,tile_dims,tile_num,k)
          if(k.eq.0) then
@@ -3146,7 +3146,7 @@
         subroutine dil_tens_fetch_start(tens_arr,tens_part,bufi,ierr,locked) !SERIAL (MPI)
 !This subroutine starts fetching all tiles necessary for constructing a given tensor part.
         implicit none
-        type(tensor_new), intent(inout):: tens_arr     !in: tensor stored distributively in terms of tiles
+        type(tensor), intent(inout):: tens_arr     !in: tensor stored distributively in terms of tiles
         type(subtens_t), intent(in):: tens_part !in: tensor part specification
         real(tensor_dp), intent(inout):: bufi(1:*)  !out: local buffer where the tiles will be put in
         integer(INTD), intent(inout):: ierr     !out: error code (0:success)
@@ -3166,15 +3166,15 @@
          call dil_get_next_tile_signa(tens_arr,tens_part,signa,tile_dims,tile_num,k)
          if(k.eq.0) then
           call get_residence_of_tile(tens_arr,tile_num,tile_host,dpos,didx,tile_win)
-          tile_vol=1_INTL; do i=1,tensor_new_get_mode(tens_arr); tile_vol=tile_vol*tile_dims(i); enddo
+          tile_vol=1_INTL; do i=1,tensor_get_mode(tens_arr); tile_vol=tile_vol*tile_dims(i); enddo
           new_rw=dil_rank_window_new(rwc,tile_host,tile_win,i); if(i.ne.0) ierr=ierr+1
 !          if(DIL_DEBUG) write(CONS_OUT,'(3x,"#DEBUG(DIL): Lock+Get on ",i9,"(",l1,"): ",i7,"/",i11)',ADVANCE='NO')&
 !           &tile_num,new_rw,tile_host,tens_arr%wi(tile_win)
           if((.not.win_lck).and.new_rw)then
-            call tensor_mpi_win_lock(int(tile_host,tensor_mpi_kind),tensor_new_get_win(tens_arr,tile_win) ,'s')
-            call tensor_new_set_win_locked(tens_arr,tile_win,.true.)
+            call tensor_mpi_win_lock(int(tile_host,tensor_mpi_kind),tensor_get_win(tens_arr,tile_win) ,'s')
+            call tensor_set_win_locked(tens_arr,tile_win,.true.)
           endif
-          call tensor_new_get_tile(tens_arr,int(tile_num,tensor_standard_int),bufi(buf_end+1_INTL:buf_end+tile_vol))
+          call tensor_get_tile(tens_arr,int(tile_num,tensor_standard_int),bufi(buf_end+1_INTL:buf_end+tile_vol))
 !          if(DIL_DEBUG) write(CONS_OUT,'(" [Ok]:",16(1x,i6))') signa(1:tens_arr%mode)
           buf_end=buf_end+tile_vol
          elseif(k.gt.0) then
@@ -3187,7 +3187,7 @@
         subroutine dil_tens_fetch_finish_prep(tens_arr,tens_part,bufi,bufo,ierr,locked) !PARALLEL (OMP)
 !This subroutine finishes tile fetching and unpacks the tiles into a dense tensor slice.
         implicit none
-        type(tensor_new), intent(inout):: tens_arr     !in: tensor stored distributively in terms of tiles
+        type(tensor), intent(inout):: tens_arr     !in: tensor stored distributively in terms of tiles
         type(subtens_t), intent(in):: tens_part !in: tensor part specification
         real(tensor_dp), intent(inout):: bufi(1:*)  !in: local buffer containing the tiles
         real(tensor_dp), intent(inout):: bufo(1:*)  !out: local buffer that will contain the dense tensor slice
@@ -3201,7 +3201,7 @@
 
         ierr=0; call dil_rank_window_clean(rwc)
         if(present(locked)) then; win_lck=locked; else; win_lck=.false.; endif
-        buf_end=0_INTL; n=tensor_new_get_mode(tens_arr); k=DIL_FIRST_CALL
+        buf_end=0_INTL; n=tensor_get_mode(tens_arr); k=DIL_FIRST_CALL
         do while(k.ge.0) !k<0: iterations are over
          call dil_get_next_tile_signa(tens_arr,tens_part,signa,tile_dims,tile_num,k)
          if(k.eq.0) then
@@ -3212,10 +3212,10 @@
 !           &tile_num,new_rw,tile_host,tens_arr%wi(tile_win)
           if(new_rw) then
            if(win_lck) then
-            call tensor_mpi_win_flush(tensor_new_get_win(tens_arr,tile_win),int(tile_host,tensor_mpi_kind))
+            call tensor_mpi_win_flush(tensor_get_win(tens_arr,tile_win),int(tile_host,tensor_mpi_kind))
            else
-            call tensor_mpi_win_unlock(int(tile_host,tensor_mpi_kind),tensor_new_get_win(tens_arr,tile_win))
-            call tensor_new_set_win_locked(tens_arr,tile_win,.false.)
+            call tensor_mpi_win_unlock(int(tile_host,tensor_mpi_kind),tensor_get_win(tens_arr,tile_win))
+            call tensor_set_win_locked(tens_arr,tile_win,.false.)
            endif
           endif
 !          if(DIL_DEBUG) write(CONS_OUT,'(" [Ok]",16(1x,i6))') signa(1:n)
@@ -3235,7 +3235,7 @@
         subroutine dil_tens_prep_upload_start(tens_arr,tens_part,bufi,bufo,ierr,locked) !SERIAL (MPI)
 !This subroutine packs a dense tensor slice into tiles and starts uploading them.
         implicit none
-        type(tensor_new), intent(inout):: tens_arr  !inout: tensor stored distributively in terms of tiles
+        type(tensor), intent(inout):: tens_arr  !inout: tensor stored distributively in terms of tiles
         type(subtens_t), intent(in):: tens_part !in: tensor part specification
         real(tensor_dp), intent(in):: bufi(1:*)     !in: local buffer containing the dense tensor slice
         real(tensor_dp), intent(inout):: bufo(1:*)  !tmp: temporary buffer from where the tiles will be uploaded
@@ -3248,7 +3248,7 @@
         logical:: new_rw,win_lck
         real(8):: time_beg,tm
 
-        ierr=0; call dil_rank_window_clean(rwc); n=tensor_new_get_mode(tens_arr)
+        ierr=0; call dil_rank_window_clean(rwc); n=tensor_get_mode(tens_arr)
         if(present(locked)) then; win_lck=locked; else; win_lck=.false.; endif
 !        if(DIL_DEBUG) write(CONS_OUT,'(2x,"#DEBUG(DIL): Uploading (",16(1x,i6,":",i6,","),")")')&
 !         &(/(tens_part%lbnd(i),tens_part%lbnd(i)+tens_part%dims(i)-1_INTD,i=1,n)/) !debug
@@ -3270,10 +3270,10 @@
 !          if(DIL_DEBUG) write(CONS_OUT,'(3x,"#DEBUG(DIL): Lock+Accumulate on ",i9,"(",l1,"): ",i7,"/",i11)',ADVANCE='NO')&
 !           &tile_num,new_rw,tile_host,tens_arr%wi(tile_win)
           if((.not.win_lck).and.new_rw)then
-            call tensor_mpi_win_lock(int(tile_host,tensor_mpi_kind),tensor_new_get_win(tens_arr,tile_win),'s')
-            call tensor_new_set_win_locked(tens_arr,tile_win,.true.)
+            call tensor_mpi_win_lock(int(tile_host,tensor_mpi_kind),tensor_get_win(tens_arr,tile_win),'s')
+            call tensor_set_win_locked(tens_arr,tile_win,.true.)
           endif
-          call tensor_new_acc_tile(tens_arr,tile_num,bufo(buf_end+1_INTL:buf_end+tile_vol))
+          call tensor_acc_tile(tens_arr,tile_num,bufo(buf_end+1_INTL:buf_end+tile_vol))
 !          if(DIL_DEBUG) write(CONS_OUT,'(" [Ok]:",16(1x,i6))') signa(1:tens_arr%mode)
           buf_end=buf_end+tile_vol
          elseif(k.gt.0) then
@@ -3286,7 +3286,7 @@
         subroutine dil_tens_upload_finish(tens_arr,tens_part,bufo,ierr,locked) !SERIAL (MPI)
 !This subroutine completes upload of all tiles constituting a given dense tensor slice.
         implicit none
-        type(tensor_new), intent(inout):: tens_arr  !inout: tensor stored distributively in terms of tiles
+        type(tensor), intent(inout):: tens_arr  !inout: tensor stored distributively in terms of tiles
         type(subtens_t), intent(in):: tens_part !in: tensor part specification
         real(tensor_dp), intent(inout):: bufo(1:*)  !in: local buffer containing the tiles to upload
         integer(INTD), intent(inout):: ierr     !out: error code (0:success)
@@ -3308,10 +3308,10 @@
 !           &tile_num,new_rw,tile_host,tens_arr%wi(tile_win)
           if(new_rw) then
            if(win_lck) then
-            call tensor_mpi_win_flush(tensor_new_get_win(tens_arr,tile_win),int(tile_host,tensor_mpi_kind))
+            call tensor_mpi_win_flush(tensor_get_win(tens_arr,tile_win),int(tile_host,tensor_mpi_kind))
            else
-            call tensor_mpi_win_unlock(int(tile_host,tensor_mpi_kind),tensor_new_get_win(tens_arr,tile_win))
-            call tensor_new_set_win_locked(tens_arr,tile_win,.false.)
+            call tensor_mpi_win_unlock(int(tile_host,tensor_mpi_kind),tensor_get_win(tens_arr,tile_win))
+            call tensor_set_win_locked(tens_arr,tile_win,.false.)
            endif
           endif
 !          if(DIL_DEBUG) write(CONS_OUT,'(" [Ok]",16(1x,i6))') signa(1:tens_arr%mode)
@@ -3325,7 +3325,7 @@
         subroutine dil_tens_fetch(tens_arr,tens_part,bufo,ierr,locked,bufe) !BLOCKING
 !Fetches a tensor slice from a distributed tensor.
         implicit none
-        type(tensor_new), intent(inout):: tens_arr                  !in: tensor stored distributively in terms of tiles
+        type(tensor), intent(inout):: tens_arr                  !in: tensor stored distributively in terms of tiles
         type(subtens_t), intent(in):: tens_part              !in: tensor slice specification
         real(tensor_dp), intent(inout):: bufo(1:*)           !out: local buffer that will contain the dense tensor slice
         integer(INTD), intent(inout):: ierr                  !out: error code (0:success)
@@ -3346,13 +3346,13 @@
         ierr=0; call dil_rank_window_clean(rwc); nullify(bufi)
         if(present(locked)) then; win_lck=locked; else; win_lck=.false.; endif
         if(present(bufe)) then
-         if(size(bufe).lt.tensor_new_get_tsze(tens_arr)) then; call proc_clean(-4_INTD); return; endif
+         if(size(bufe).lt.tensor_get_tsze(tens_arr)) then; call proc_clean(-4_INTD); return; endif
          bufi=>bufe !use an externally provided buffer
         else
-         call cpu_ptr_alloc(bufi,int(tensor_new_get_tsze(tens_arr),INTL),i) !allocate buffer here
+         call cpu_ptr_alloc(bufi,int(tensor_get_tsze(tens_arr),INTL),i) !allocate buffer here
          if(i.ne.0) then; call proc_clean(-3_INTD); return; endif
         endif
-        n=tensor_new_get_mode(tens_arr); k=DIL_FIRST_CALL
+        n=tensor_get_mode(tens_arr); k=DIL_FIRST_CALL
         do while(k.ge.0.and.ierr.eq.0) !k<0: iterations are over
          call dil_get_next_tile_signa(tens_arr,tens_part,signa,tile_dims,tile_num,k)
          if(k.eq.0) then
@@ -3360,20 +3360,20 @@
           call get_residence_of_tile(tens_arr,tile_num,tile_host,dpos,didx,tile_win)
           new_rw=dil_rank_window_new(rwc,tile_host,tile_win,i); if(i.ne.0) ierr=ierr+1
           if(DIL_DEBUG) write(CONS_OUT,'(3x,"#DEBUG(DIL): Lock+Get on ",i9,"(",l1,"): ",i7,"/",i11)',ADVANCE='NO')&
-           &tile_num,new_rw,tile_host,tensor_new_get_win(tens_arr,tile_win)
+           &tile_num,new_rw,tile_host,tensor_get_win(tens_arr,tile_win)
           if(.not.win_lck)then
-            call tensor_mpi_win_lock(int(tile_host,tensor_mpi_kind),tensor_new_get_win(tens_arr,tile_win) ,'s')
-            call tensor_new_set_win_locked(tens_arr,tile_win,.true.)
+            call tensor_mpi_win_lock(int(tile_host,tensor_mpi_kind),tensor_get_win(tens_arr,tile_win) ,'s')
+            call tensor_set_win_locked(tens_arr,tile_win,.true.)
           endif
-          call tensor_new_get_tile(tens_arr,int(tile_num,tensor_standard_int),bufi)
+          call tensor_get_tile(tens_arr,int(tile_num,tensor_standard_int),bufi)
           if(DIL_DEBUG) write(CONS_OUT,'(" [Ok]:",16(1x,i6))') signa(1:n)
           if(DIL_DEBUG) write(CONS_OUT,'(3x,"#DEBUG(DIL): Unlock(Get) on ",i9,"(",l1,"): ",i7,"/",i11)',ADVANCE='NO')&
-           &tile_num,new_rw,tile_host,tensor_new_get_win(tens_arr,tile_win)
+           &tile_num,new_rw,tile_host,tensor_get_win(tens_arr,tile_win)
           if(win_lck) then
-           call tensor_mpi_win_flush(tensor_new_get_win(tens_arr,tile_win) ,int(tile_host,tensor_mpi_kind))
+           call tensor_mpi_win_flush(tensor_get_win(tens_arr,tile_win) ,int(tile_host,tensor_mpi_kind))
           else
-           call tensor_mpi_win_unlock(int(tile_host,tensor_mpi_kind),tensor_new_get_win(tens_arr,tile_win))
-           call tensor_new_set_win_locked(tens_arr,tile_win,.false.)
+           call tensor_mpi_win_unlock(int(tile_host,tensor_mpi_kind),tensor_get_win(tens_arr,tile_win))
+           call tensor_set_win_locked(tens_arr,tile_win,.false.)
           endif
           if(DIL_DEBUG) write(CONS_OUT,'(" [Ok]",16(1x,i6))') signa(1:n)
           if(DIL_DEBUG) write(CONS_OUT,'(3x,"#DEBUG(DIL): Unpacking:",16(1x,i6))',ADVANCE='NO') signa(1:n)
@@ -3574,14 +3574,14 @@
           if(j.le.tcontr%contr_spec%ndims_contr) then !contracted position
            if(tcontr%left_arg%store_type.eq.'d'.or.tcontr%left_arg%store_type.eq.'D') then
             if(associated(tcontr%left_arg%tens_distr_p)) then
-             tct(j)=tensor_new_get_tdim_idx(tcontr%left_arg%tens_distr_p,i); tiled=.true.
+             tct(j)=tensor_get_tdim_idx(tcontr%left_arg%tens_distr_p,i); tiled=.true.
             else
              ierr=7; return
             endif
            endif
            if(tcontr%right_arg%store_type.eq.'d'.or.tcontr%right_arg%store_type.eq.'D') then
             if(associated(tcontr%right_arg%tens_distr_p)) then
-             k=tensor_new_get_tdim_idx(tcontr%right_arg%tens_distr_p,rn2o(j))
+             k=tensor_get_tdim_idx(tcontr%right_arg%tens_distr_p,rn2o(j))
              if(tiled.and.k.ne.tct(j)) then; ierr=8; return; endif !trap: corresponding dimensions have different tiling
              tct(j)=k; tiled=.true.
             else
@@ -3591,14 +3591,14 @@
           else !left position
            if(tcontr%left_arg%store_type.eq.'d'.or.tcontr%left_arg%store_type.eq.'D') then
             if(associated(tcontr%left_arg%tens_distr_p)) then
-             tct(j)=tensor_new_get_tdim_idx(tcontr%left_arg%tens_distr_p,i); tiled=.true.
+             tct(j)=tensor_get_tdim_idx(tcontr%left_arg%tens_distr_p,i); tiled=.true.
             else
              ierr=10; return
             endif
            endif
            if(tcontr%dest_arg%store_type.eq.'d'.or.tcontr%dest_arg%store_type.eq.'D') then
             if(associated(tcontr%dest_arg%tens_distr_p)) then
-             k=tensor_new_get_tdim_idx(tcontr%dest_arg%tens_distr_p,dn2o(j-tcontr%contr_spec%ndims_contr))
+             k=tensor_get_tdim_idx(tcontr%dest_arg%tens_distr_p,dn2o(j-tcontr%contr_spec%ndims_contr))
              if(tiled.and.k.ne.tct(j)) then; ierr=11; return; endif !trap: corresponding dimensions have different tiling
              tct(j)=k; tiled=.true.
             else
@@ -3616,14 +3616,14 @@
            tcu(nl+j)=IND_NUM_START+tcontr%contr_spec%rbase(i)+tcontr%contr_spec%rdims(i)-1_INTD
            if(tcontr%right_arg%store_type.eq.'d'.or.tcontr%right_arg%store_type.eq.'D') then
             if(associated(tcontr%right_arg%tens_distr_p)) then
-             tct(nl+j)=tensor_new_get_tdim_idx(tcontr%right_arg%tens_distr_p,i); tiled=.true.
+             tct(nl+j)=tensor_get_tdim_idx(tcontr%right_arg%tens_distr_p,i); tiled=.true.
             else
              ierr=13; return
             endif
            endif
            if(tcontr%dest_arg%store_type.eq.'d'.or.tcontr%dest_arg%store_type.eq.'D') then
             if(associated(tcontr%dest_arg%tens_distr_p)) then
-             k=tensor_new_get_tdim_idx(tcontr%dest_arg%tens_distr_p,dn2o(tcontr%contr_spec%ndims_left+j))
+             k=tensor_get_tdim_idx(tcontr%dest_arg%tens_distr_p,dn2o(tcontr%contr_spec%ndims_left+j))
              if(tiled.and.k.ne.tct(nl+j)) then; ierr=14; return; endif !trap: corresponding dimensions have different tiling
              tct(nl+j)=k; tiled=.true.
             else
@@ -3894,9 +3894,9 @@
         character(3), intent(in):: contr_case              !in: tensor contraction case: {lll,lld,dll,ldd,dld,ddd}
         type(contr_task_list_t), intent(inout):: task_list !out: task list
         integer(INTD), intent(inout):: ierr                !out: error code (0:success)
-        type(tensor_new), optional, intent(in):: darr          !in: destination tensor argument (if distributed tiled)
-        type(tensor_new), optional, intent(in):: larr          !in: left tensor argument (if distributed tiled)
-        type(tensor_new), optional, intent(in):: rarr          !in: right tensor argument (if distributed tiled)
+        type(tensor), optional, intent(in):: darr          !in: destination tensor argument (if distributed tiled)
+        type(tensor), optional, intent(in):: larr          !in: left tensor argument (if distributed tiled)
+        type(tensor), optional, intent(in):: rarr          !in: right tensor argument (if distributed tiled)
 !------------------------------------------------
         logical, parameter:: NO_CHECK=.false. !argument check
 !------------------------------------------------
@@ -3950,11 +3950,11 @@
          if(j.le.cspec%ndims_contr) then !contracted multi-index
           l=l+1; lb(l)=IND_NUM_START+cspec%lbase(i); ub(l)=lb(l)+cspec%ldims(i)-1; ip(l)=j
           if(.not.arg_loc(1)) then
-           sb(l)=tensor_new_get_tdim_idx(larr,i) !segmented dim
+           sb(l)=tensor_get_tdim_idx(larr,i) !segmented dim
            mc=mc*min(sb(l),cspec%ldims(i))
           else
            if(.not.arg_loc(2)) then
-            sb(l)=tensor_new_get_tdim_idx(rarr,prmn(j,2)) !segmented dim
+            sb(l)=tensor_get_tdim_idx(rarr,prmn(j,2)) !segmented dim
             mc=mc*min(sb(l),cspec%ldims(i))
            else
             sb(l)=-cspec%ldims(i) !non-segmented dim (mark it negative)
@@ -3970,11 +3970,11 @@
          if(j.le.cspec%ndims_left) then !left multi-index
           k=k+1; lb(k)=IND_NUM_START+cspec%dbase(i); ub(k)=lb(k)+cspec%ddims(i)-1; ip(k)=j
           if(.not.arg_loc(0)) then
-           sb(k)=tensor_new_get_tdim_idx(darr,i) !segmented dim
+           sb(k)=tensor_get_tdim_idx(darr,i) !segmented dim
            ml=ml*min(sb(k),cspec%ddims(i))
           else
            if(.not.arg_loc(1)) then
-            sb(k)=tensor_new_get_tdim_idx(larr,prmn(cspec%ndims_contr+ip(k),1)) !segmented dim
+            sb(k)=tensor_get_tdim_idx(larr,prmn(cspec%ndims_contr+ip(k),1)) !segmented dim
             ml=ml*min(sb(k),cspec%ddims(i))
            else
             sb(k)=-cspec%ddims(i) !non-segmented dim (mark it negative)
@@ -3985,11 +3985,11 @@
          else !right multi-index
           l=l+1; lb(l)=IND_NUM_START+cspec%dbase(i); ub(l)=lb(l)+cspec%ddims(i)-1; ip(l)=j-cspec%ndims_left
           if(.not.arg_loc(0)) then
-           sb(l)=tensor_new_get_tdim_idx(darr,i) !segmented dim
+           sb(l)=tensor_get_tdim_idx(darr,i) !segmented dim
            mr=mr*min(sb(l),cspec%ddims(i))
           else
            if(.not.arg_loc(2)) then
-            sb(l)=tensor_new_get_tdim_idx(rarr,prmn(cspec%ndims_contr+ip(l),2)) !segmented dim
+            sb(l)=tensor_get_tdim_idx(rarr,prmn(cspec%ndims_contr+ip(l),2)) !segmented dim
             mr=mr*min(sb(l),cspec%ddims(i))
            else
             sb(l)=-cspec%ddims(i) !non-segmented dim (mark it negative)
@@ -4324,21 +4324,21 @@
         endif
         if(darg%store_type.eq.'d'.or.darg%store_type.eq.'D') then
          if(associated(darg%tens_distr_p)) then
-          if(tensor_new_get_tsze(darg%tens_distr_p).le.0) then; call cleanup(5_INTD); return; endif
+          if(tensor_get_tsze(darg%tens_distr_p).le.0) then; call cleanup(5_INTD); return; endif
          else
           call cleanup(6_INTD); return
          endif
         endif
         if(larg%store_type.eq.'d'.or.larg%store_type.eq.'D') then
          if(associated(larg%tens_distr_p)) then
-          if(tensor_new_get_tsze(larg%tens_distr_p).le.0) then; call cleanup(7_INTD); return; endif
+          if(tensor_get_tsze(larg%tens_distr_p).le.0) then; call cleanup(7_INTD); return; endif
          else
           call cleanup(8_INTD); return
          endif
         endif
         if(rarg%store_type.eq.'d'.or.rarg%store_type.eq.'D') then
          if(associated(rarg%tens_distr_p)) then
-          if(tensor_new_get_tsze(rarg%tens_distr_p).le.0) then; call cleanup(9_INTD); return; endif
+          if(tensor_get_tsze(rarg%tens_distr_p).le.0) then; call cleanup(9_INTD); return; endif
          else
           call cleanup(10_INTD); return
          endif
@@ -4369,7 +4369,7 @@
          case('d','D')
           if(associated(darg%tens_distr_p)) then
            write(CONS_OUT,'("#DEBUG(DIL): DISTR DEST STORED LBND:",16(1x,i6))') (/(IND_NUM_START,i=1,nd)/)
-           write(CONS_OUT,'("#DEBUG(DIL): DISTR DEST STORED UBND:",16(1x,i6))') tensor_new_get_dims(darg%tens_distr_p)&
+           write(CONS_OUT,'("#DEBUG(DIL): DISTR DEST STORED UBND:",16(1x,i6))') tensor_get_dims(darg%tens_distr_p)&
               &+IND_NUM_START-1
           endif
          end select
@@ -4383,7 +4383,7 @@
          case('d','D')
           if(associated(larg%tens_distr_p)) then
            write(CONS_OUT,'("#DEBUG(DIL): DISTR LEFT STORED LBND:",16(1x,i6))') (/(IND_NUM_START,i=1,nl)/)
-           write(CONS_OUT,'("#DEBUG(DIL): DISTR LEFT STORED UBND:",16(1x,i6))') tensor_new_get_dims(larg%tens_distr_p)&
+           write(CONS_OUT,'("#DEBUG(DIL): DISTR LEFT STORED UBND:",16(1x,i6))') tensor_get_dims(larg%tens_distr_p)&
               &+IND_NUM_START-1
           endif
          end select
@@ -4397,7 +4397,7 @@
          case('d','D')
           if(associated(rarg%tens_distr_p)) then
            write(CONS_OUT,'("#DEBUG(DIL): DISTR RIGT STORED LBND:",16(1x,i6))') (/(IND_NUM_START,i=1,nr)/)
-           write(CONS_OUT,'("#DEBUG(DIL): DISTR RIGT STORED UBND:",16(1x,i6))') tensor_new_get_dims(rarg%tens_distr_p)&
+           write(CONS_OUT,'("#DEBUG(DIL): DISTR RIGT STORED UBND:",16(1x,i6))') tensor_get_dims(rarg%tens_distr_p)&
               &+IND_NUM_START-1
           endif
          end select
@@ -4417,7 +4417,7 @@
           if(associated(darg%tens_distr_p)) then
            do i=1,nd; if(cspec%dbase(i).lt.0) then; j=1; exit; endif; enddo
            if(j.ne.0) then; call cleanup(14_INTD); return; endif
-           do i=1,nd; if(cspec%dbase(i)+cspec%ddims(i)-1.gt.tensor_new_get_dims_idx(darg%tens_distr_p,i)) then;&
+           do i=1,nd; if(cspec%dbase(i)+cspec%ddims(i)-1.gt.tensor_get_dims_idx(darg%tens_distr_p,i)) then;&
                  & j=2; exit; endif; enddo
            if(j.ne.0) then; call cleanup(15_INTD); return; endif
           else
@@ -4440,7 +4440,7 @@
           if(associated(larg%tens_distr_p)) then
            do i=1,nl; if(cspec%lbase(i).lt.0) then; j=1; exit; endif; enddo
            if(j.ne.0) then; call cleanup(20_INTD); return; endif
-           do i=1,nl; if(cspec%lbase(i)+cspec%ldims(i)-1.gt.tensor_new_get_dims_idx(larg%tens_distr_p,i)) then;&
+           do i=1,nl; if(cspec%lbase(i)+cspec%ldims(i)-1.gt.tensor_get_dims_idx(larg%tens_distr_p,i)) then;&
                  &j=2; exit; endif; enddo
            if(j.ne.0) then; call cleanup(21_INTD); return; endif
           else
@@ -4463,7 +4463,7 @@
           if(associated(rarg%tens_distr_p)) then
            do i=1,nr; if(cspec%rbase(i).lt.0) then; j=1; exit; endif; enddo
            if(j.ne.0) then; call cleanup(26_INTD); return; endif
-           do i=1,nr; if(cspec%rbase(i)+cspec%rdims(i)-1.gt.tensor_new_get_dims_idx(rarg%tens_distr_p,i)) then;&
+           do i=1,nr; if(cspec%rbase(i)+cspec%rdims(i)-1.gt.tensor_get_dims_idx(rarg%tens_distr_p,i)) then;&
                  & j=2; exit; endif; enddo
            if(j.ne.0) then; call cleanup(27_INTD); return; endif
           else
@@ -5019,13 +5019,13 @@
 
          !TODO: Document
          function one_tile_only(tdistr,tslice) result(oto)
-         type(tensor_new), intent(in):: tdistr    !in: distributed tensor
+         type(tensor), intent(in):: tdistr    !in: distributed tensor
          type(subtens_t), intent(in):: tslice !in: tensor slice specification
          logical:: oto                        !out: result (?the slice consists only of one tile?)
          integer(INTD):: j0
          oto=.true.
-         do j0=1,tensor_new_get_mode(tdistr)
-          if(tslice%dims(j0).gt.tensor_new_get_tdim_idx(tdistr,j0)) then; oto=.false.; exit; endif
+         do j0=1,tensor_get_mode(tdistr)
+          if(tslice%dims(j0).gt.tensor_get_tdim_idx(tdistr,j0)) then; oto=.false.; exit; endif
          enddo
          return
          end function one_tile_only
@@ -5306,8 +5306,8 @@
 !-----------------------------------------------------
         integer(INTD), parameter:: real_kind=tensor_dp
 !-----------------------------------------------------
-        type(tensor_new), intent(inout):: tens_in             !in: input distributed tensor
-        type(tensor_new), intent(inout):: tens_out         !inout: output distributed tensor
+        type(tensor), intent(inout):: tens_in             !in: input distributed tensor
+        type(tensor), intent(inout):: tens_out         !inout: output distributed tensor
         integer(INTD), intent(inout), optional:: ierr  !out: error code (0:success)
         integer(INTD), intent(in), optional:: o2n(1:*) !in: signless O2N permutation (tens_in --> tens_out)
         logical, intent(in), optional:: locked         !in: if .TRUE., MPI windows of <tens_in> are assumed locked
@@ -5325,8 +5325,8 @@
 
         errc=0; nullify(slice_tmp); nullify(tile_tmp); nullify(tl)
         if(present(locked)) then; win_lck=locked; else; win_lck=.false.; endif !by default MPI windows are assumed unlocked
-        if(tensor_new_get_mode(tens_in).gt.0.and.tensor_new_get_mode(tens_out).eq.tensor_new_get_mode(tens_in)) then
-         n=tensor_new_get_mode(tens_in)
+        if(tensor_get_mode(tens_in).gt.0.and.tensor_get_mode(tens_out).eq.tensor_get_mode(tens_in)) then
+         n=tensor_get_mode(tens_in)
          if(present(o2n)) then
           trivial=permutation_trivial(n,o2n,errc)
          else
@@ -5335,25 +5335,25 @@
          if(errc.eq.0) then
           if(trivial) then
            do i=1,n
-            if(tensor_new_get_dims_idx(tens_in,i).ne.tensor_new_get_dims_idx(tens_out,i)) then; errc=1; exit; endif
+            if(tensor_get_dims_idx(tens_in,i).ne.tensor_get_dims_idx(tens_out,i)) then; errc=1; exit; endif
            enddo
           else
            do i=1,n
-            if(tensor_new_get_dims_idx(tens_in,i).ne.tensor_new_get_dims_idx(tens_out,o2n(i))) then; errc=2; exit; endif
+            if(tensor_get_dims_idx(tens_in,i).ne.tensor_get_dims_idx(tens_out,o2n(i))) then; errc=2; exit; endif
            enddo
            if(errc.eq.0) call permutation_invert(n,o2n,n2o,errc)
           endif
           if(errc.eq.0) then
            par_slice_vol=0_INTL; out_slice_vol=0_INTL
-           in_tile_vol=1_INTL; do i=1,n; in_tile_vol=in_tile_vol*tensor_new_get_tdim_idx(tens_in,i); enddo
+           in_tile_vol=1_INTL; do i=1,n; in_tile_vol=in_tile_vol*tensor_get_tdim_idx(tens_in,i); enddo
            call cpu_ptr_alloc(tl,in_tile_vol,errc) !temporary buffer for "dil_tens_fetch()"
            if(errc.eq.0) then
-            tloop: do l=1,tensor_new_get_nlti(tens_out) !loop over local tiles of the destination tensor
-             call get_midx(tensor_new_local_tile_gt(tens_out,l),mlndx_out,&
-                &tensor_new_get_ntpm(tens_out),tensor_new_get_mode(tens_out))
-             do i=1,n; mlndx_in(i)=IND_NUM_START+(mlndx_out(i)-1)*tensor_new_get_tdim_idx(tens_out,i); enddo !dimension lower bounds
-             do i=1,n; mlndx_out(i)=min(mlndx_in(i)+tensor_new_get_tdim_idx(tens_out,i)-1,&
-                   &IND_NUM_START+tensor_new_get_dims_idx(tens_out,i)-1); enddo !upper bounds
+            tloop: do l=1,tensor_get_nlti(tens_out) !loop over local tiles of the destination tensor
+             call get_midx(tensor_local_tile_gt(tens_out,l),mlndx_out,&
+                &tensor_get_ntpm(tens_out),tensor_get_mode(tens_out))
+             do i=1,n; mlndx_in(i)=IND_NUM_START+(mlndx_out(i)-1)*tensor_get_tdim_idx(tens_out,i); enddo !dimension lower bounds
+             do i=1,n; mlndx_out(i)=min(mlndx_in(i)+tensor_get_tdim_idx(tens_out,i)-1,&
+                   &IND_NUM_START+tensor_get_dims_idx(tens_out,i)-1); enddo !upper bounds
              call dil_subtensor_set(out_subtens,n,mlndx_in,mlndx_out,errc); if(errc.ne.0) then; errc=3; exit tloop; endif
              if(.not.trivial) then
               call dil_subtensor_permute(out_subtens,n2o,errc); if(errc.ne.0) then; errc=4; exit tloop; endif
@@ -5384,12 +5384,12 @@
               if(volp.gt.volc) then !slicing
                call dil_tens_fetch(tens_in,in_subtens,slice_tmp,errc,win_lck,tl)
                if(errc.ne.0) then; errc=10; exit tloop; endif
-               ltp => tensor_new_local_tile_ptr(tens_out,l)
+               ltp => tensor_local_tile_ptr(tens_out,l)
                call dil_tensor_slice(n,slice_tmp,in_subtens%dims,ltp,out_subtens%dims,&
                                     &(out_subtens%lbnd(1:n)-in_subtens%lbnd(1:n)),errc)
                if(errc.ne.0) then; errc=11; exit tloop; endif
               else !no slicing
-               ltp => tensor_new_local_tile_ptr(tens_out,l)
+               ltp => tensor_local_tile_ptr(tens_out,l)
                call dil_tens_fetch(tens_in,in_subtens,ltp,errc,win_lck,tl)
                if(errc.ne.0) then; errc=12; exit tloop; endif
               endif
@@ -5400,13 +5400,13 @@
                call dil_tensor_slice(n,slice_tmp,in_subtens%dims,tile_tmp,out_subtens%dims,&
                                     &(out_subtens%lbnd(1:n)-in_subtens%lbnd(1:n)),errc)
                if(errc.ne.0) then; errc=14; exit tloop; endif
-               ltp => tensor_new_local_tile_ptr(tens_out,l)
+               ltp => tensor_local_tile_ptr(tens_out,l)
                call dil_tensor_transpose(n,out_subtens%dims,o2n,tile_tmp,ltp,errc)
                if(errc.ne.0) then; errc=15; exit tloop; endif
               else !no slicing
                call dil_tens_fetch(tens_in,in_subtens,slice_tmp,errc,win_lck,tl)
                if(errc.ne.0) then; errc=16; exit tloop; endif
-               ltp => tensor_new_local_tile_ptr(tens_out,l)
+               ltp => tensor_local_tile_ptr(tens_out,l)
                call dil_tensor_transpose(n,in_subtens%dims,o2n,slice_tmp,ltp,errc)
                if(errc.ne.0) then; errc=17; exit tloop; endif
               endif
@@ -5433,7 +5433,7 @@
         if(present(ierr).and.errc.ne.0) then; if(ierr.eq.0) ierr=24; endif
         call tensor_mpi_barrier(tensor_work_comm)
 #ifdef VAR_HAVE_MPI3
-        call MPI_WIN_SYNC(tensor_new_get_win(tens_out,1),errc) !`This will only work with a single MPI window per tensor (alloc_in_dummy=.true.)
+        call MPI_WIN_SYNC(tensor_get_win(tens_out,1),errc) !`This will only work with a single MPI window per tensor (alloc_in_dummy=.true.)
         if(present(ierr).and.errc.ne.0) then; if(ierr.eq.0) ierr=25; endif
 #else
         call tensor_status_quit('ERROR(dil_tensor_redistribute): no MPI3',383)
@@ -5462,7 +5462,7 @@
         subroutine dil_tensor_init(a,val,barrier) !SERIAL
 !Each MPI process initializes its own tiles.
         implicit none
-        type(tensor_new), intent(inout):: a             !out: distributed tensor
+        type(tensor), intent(inout):: a             !out: distributed tensor
         real(tensor_dp), intent(in), optional:: val !in: initialization value
         logical, intent(in), optional:: barrier     !in: MPI barrier request
         integer(INTD):: lti,me
@@ -5477,8 +5477,8 @@
         if(barre) call tensor_mpi_barrier(tensor_work_comm)
  !Loop over local tiles and zero them individually:
         vlu=0E0_tensor_dp; if(present(val)) vlu=val
-        do lti=1,tensor_new_get_nlti(a)
-         ltp => tensor_new_local_tile_ptr(a,lti)
+        do lti=1,tensor_get_nlti(a)
+         ltp => tensor_local_tile_ptr(a,lti)
 !$OMP WORKSHARE
          ltp = vlu
 !$OMP END WORKSHARE
@@ -5649,7 +5649,7 @@
 !This function computes 1-norm of a tensor.
         real(tensor_dp) function dil_tensor_norm1(tens,ierr) !PARALLEL (MPI+OMP)
         implicit none
-        type(tensor_new), intent(in):: tens               !in: tensor
+        type(tensor), intent(in):: tens               !in: tensor
         integer(INTD), intent(inout), optional:: ierr !out: error code (0:success)
         integer(INTL):: i,l
         real(tensor_dp):: nrm1
@@ -5659,10 +5659,10 @@
         errc=0; dil_tensor_norm1=0E0_tensor_dp; nrm1=0E0_tensor_dp
         call tensor_mpi_barrier(tensor_work_comm) !complete all outstanding communications
 !$OMP PARALLEL DEFAULT(SHARED) PRIVATE(i,l) REDUCTION(+:nrm1)
-        do i=1,tensor_new_get_nlti(tens)
-         ltp => tensor_new_local_tile_ptr(tens,int(i))
+        do i=1,tensor_get_nlti(tens)
+         ltp => tensor_local_tile_ptr(tens,int(i))
 !$OMP DO SCHEDULE(GUIDED)
-         do l=1,tensor_new_local_tile_nelms(tens,int(i))
+         do l=1,tensor_local_tile_nelms(tens,int(i))
           nrm1=nrm1+abs(ltp(l))
          enddo
 !$OMP END DO
@@ -5685,7 +5685,7 @@
         function dil_tensor_sym_norm1(tens,deps,ierr) result(nrm1) !PARALLEL (MPI)
         implicit none
         real(tensor_dp):: nrm1                        !out: 1-norm
-        type(tensor_new), intent(in):: tens               !in: distributed tensor
+        type(tensor), intent(in):: tens               !in: distributed tensor
         integer(INTD), intent(in):: deps(1:)          !in: index dependencies (see <dil_array_sym_norm1>)
         integer(INTD), intent(inout), optional:: ierr !out: error code (0:succes)
         integer(INTD):: dps(1:MAX_TENSOR_RANK),dims(1:MAX_TENSOR_RANK),i,j,mpi_dtyp,errc
@@ -5695,16 +5695,16 @@
 
         errc=0; nrm1=0E0_tensor_dp; nrm=0E0_tensor_dp
         call tensor_mpi_barrier(tensor_work_comm) !complete all outstanding communications
-        if(tensor_new_get_mode(tens).gt.0) then
-         do i=1,tensor_new_get_mode(tens)
-          if(deps(i).lt.0.or.deps(i).gt.tensor_new_get_mode(tens).or.&
+        if(tensor_get_mode(tens).gt.0) then
+         do i=1,tensor_get_mode(tens)
+          if(deps(i).lt.0.or.deps(i).gt.tensor_get_mode(tens).or.&
              &(deps(i).ne.0.and.deps(i).le.i)) then; errc=1; exit; endif
          enddo
          if(errc.eq.0) then
-          tloop: do i=1,tensor_new_get_nlti(tens)
-           call get_midx(tensor_new_local_tile_gt(tens,i),mlndx,&
-              &tensor_new_get_ntpm(tens),tensor_new_get_mode(tens))
-           do j=1,tensor_new_get_mode(tens)
+          tloop: do i=1,tensor_get_nlti(tens)
+           call get_midx(tensor_local_tile_gt(tens,i),mlndx,&
+              &tensor_get_ntpm(tens),tensor_get_mode(tens))
+           do j=1,tensor_get_mode(tens)
             if(deps(j).ne.0) then
              if(mlndx(j).lt.mlndx(deps(j))) then
               dps(j)=0
@@ -5717,9 +5717,9 @@
              dps(j)=0
             endif
            enddo
-           dims(1:tensor_new_get_mode(tens) )=tensor_new_local_tile_dims(tens,i)
-           ltp => tensor_new_local_tile_ptr(tens,i)
-           nrm=nrm+dil_array_sym_norm1(ltp,int(tensor_new_get_mode(tens),INTD),dims,dps,errc)
+           dims(1:tensor_get_mode(tens) )=tensor_local_tile_dims(tens,i)
+           ltp => tensor_local_tile_ptr(tens,i)
+           nrm=nrm+dil_array_sym_norm1(ltp,int(tensor_get_mode(tens),INTD),dims,dps,errc)
            if(errc.ne.0) then; errc=2; exit tloop; endif
           enddo tloop
           if(tensor_dp.eq.8) then
@@ -5744,7 +5744,7 @@
         function dil_tensor_sym_hash(tens,deps,ierr) result(hsh) !PARALLEL (MPI)
         implicit none
         real(tensor_dp):: hsh                         !out: hash
-        type(tensor_new), intent(in):: tens               !in: distributed tensor
+        type(tensor), intent(in):: tens               !in: distributed tensor
         integer(INTD), intent(in):: deps(1:)          !in: index dependencies (see <dil_array_sym_hash>)
         integer(INTD), intent(inout), optional:: ierr !out: error code (0:success)
         integer(INTD):: dps(1:MAX_TENSOR_RANK),dims(1:MAX_TENSOR_RANK)
@@ -5755,14 +5755,14 @@
 
         errc=0; hsh=0E0_tensor_dp; hs=0E0_tensor_dp
         call tensor_mpi_barrier(tensor_work_comm) !complete all outstanding communications
-        if(tensor_new_get_mode(tens).gt.0) then !positive rank tensors only
-         do i=1,tensor_new_get_mode(tens)
-          if(deps(i).lt.0.or.deps(i).gt.tensor_new_get_mode(tens) .or.(deps(i).ne.0.and.deps(i).le.i)) then; errc=1; exit; endif
+        if(tensor_get_mode(tens).gt.0) then !positive rank tensors only
+         do i=1,tensor_get_mode(tens)
+          if(deps(i).lt.0.or.deps(i).gt.tensor_get_mode(tens) .or.(deps(i).ne.0.and.deps(i).le.i)) then; errc=1; exit; endif
          enddo
          if(errc.eq.0) then
-          tloop: do i=1,tensor_new_get_nlti(tens)
-           call get_midx(tensor_new_local_tile_gt(tens,i),mlndx,tensor_new_get_ntpm(tens),tensor_new_get_mode(tens))
-           do j=1,tensor_new_get_mode(tens)
+          tloop: do i=1,tensor_get_nlti(tens)
+           call get_midx(tensor_local_tile_gt(tens,i),mlndx,tensor_get_ntpm(tens),tensor_get_mode(tens))
+           do j=1,tensor_get_mode(tens)
             if(deps(j).ne.0) then
              if(mlndx(j).lt.mlndx(deps(j))) then
               dps(j)=0
@@ -5775,10 +5775,10 @@
              dps(j)=0
             endif
            enddo
-           do j=1,tensor_new_get_mode(tens); bss(j)=(mlndx(j)-1)*tensor_new_get_tdim_idx(tens,j)+IND_NUM_START; enddo
-           dims(1:tensor_new_get_mode(tens))=tensor_new_local_tile_dims(tens,i)
-           ltp => tensor_new_local_tile_ptr(tens,i)
-           val=dil_array_sym_hash(ltp,int(tensor_new_get_mode(tens),INTD),dims,dps,errc,bss)
+           do j=1,tensor_get_mode(tens); bss(j)=(mlndx(j)-1)*tensor_get_tdim_idx(tens,j)+IND_NUM_START; enddo
+           dims(1:tensor_get_mode(tens))=tensor_local_tile_dims(tens,i)
+           ltp => tensor_local_tile_ptr(tens,i)
+           val=dil_array_sym_hash(ltp,int(tensor_get_mode(tens),INTD),dims,dps,errc,bss)
            if(errc.ne.0) then; errc=2; exit tloop; endif
            hs=hs+val
           enddo tloop
@@ -5928,7 +5928,7 @@
 !This subroutine prints a distributed tensor.
         subroutine dil_tensor_print(tens,tname,ierr,min_val) !MPI
         implicit none
-        type(tensor_new), intent(in):: tens               !in: distributed tensor
+        type(tensor), intent(in):: tens               !in: distributed tensor
         character(*), intent(in):: tname              !in: tensor name
         integer(INTD), intent(inout), optional:: ierr !out: error code (0:success)
         real(8), intent(in), optional:: min_val       !in: lower bound for the absolute value to be printed
@@ -5942,20 +5942,20 @@
         errc=0; if(present(min_val)) then; mval=min_val; else; mval=0d0; endif
         call tensor_mpi_barrier(tensor_work_comm) !complete all outstanding communications
         fh=DIL_TMP_FILE2
-        if(tensor_new_get_mode(tens).gt.0) then
-         tloop: do i=1,tensor_new_get_nlti(tens)
+        if(tensor_get_mode(tens).gt.0) then
+         tloop: do i=1,tensor_get_nlti(tens)
           l=len_trim(tname); fname(1:l+5)=tname(1:l)//'_tile'; l=l+5
-          call get_midx(tensor_new_local_tile_gt(tens,i),mlndx,tensor_new_get_ntpm(tens),tensor_new_get_mode(tens))
-          do j=1,tensor_new_get_mode(tens); signa(j)=(mlndx(j)-1)*tensor_new_get_tdim_idx(tens,j)+IND_NUM_START; enddo
-          vol=1; do j=1,tensor_new_get_mode(tens); base(j)=vol; vol=vol*tensor_new_local_tile_dims_idx(tens,i,j); enddo
-          if(vol.eq.tensor_new_local_tile_nelms(tens,i)) then
-           do j=1,tensor_new_get_mode(tens); call int2str(signa(j),fname(l+1:),k); l=l+k+1; fname(l:l)='.'; enddo
+          call get_midx(tensor_local_tile_gt(tens,i),mlndx,tensor_get_ntpm(tens),tensor_get_mode(tens))
+          do j=1,tensor_get_mode(tens); signa(j)=(mlndx(j)-1)*tensor_get_tdim_idx(tens,j)+IND_NUM_START; enddo
+          vol=1; do j=1,tensor_get_mode(tens); base(j)=vol; vol=vol*tensor_local_tile_dims_idx(tens,i,j); enddo
+          if(vol.eq.tensor_local_tile_nelms(tens,i)) then
+           do j=1,tensor_get_mode(tens); call int2str(signa(j),fname(l+1:),k); l=l+k+1; fname(l:l)='.'; enddo
            open(fh,file=fname(1:l)//'dat',form='FORMATTED',status='unknown')
-           ltp => tensor_new_local_tile_ptr(tens,i)
+           ltp => tensor_local_tile_ptr(tens,i)
            do l0=1,vol
             if(abs(ltp(l0)).ge.mval) then
-             l1=l0-1; do k=tensor_new_get_mode(tens),1,-1; mlndx(k)=l1/base(k)+IND_NUM_START; l1=mod(l1,base(k)); enddo
-             write(fh,'(D22.13,3x,16(1x,i4))') ltp(l0),mlndx(1:tensor_new_get_mode(tens))
+             l1=l0-1; do k=tensor_get_mode(tens),1,-1; mlndx(k)=l1/base(k)+IND_NUM_START; l1=mod(l1,base(k)); enddo
+             write(fh,'(D22.13,3x,16(1x,i4))') ltp(l0),mlndx(1:tensor_get_mode(tens))
             endif
            enddo
            close(fh)
@@ -6251,8 +6251,8 @@
 !and/or the composite index (r<=s) is the leading (first) index in <stens>.
         subroutine dil_distr_tens_insert_sym2(dtens,stens,ud1,ud2,fd,ierr,locked,antisym) !PARALLEL
         implicit none
-        type(tensor_new), intent(inout):: dtens     !inout: destination tensor (rank>=2)
-        type(tensor_new), intent(inout):: stens        !in: source tensor (rank one less than <dtens>)
+        type(tensor), intent(inout):: dtens     !inout: destination tensor (rank>=2)
+        type(tensor), intent(inout):: stens        !in: source tensor (rank one less than <dtens>)
         integer(INTD), intent(in):: ud1,ud2     !in: unfolded dimension positions in <dtens> (positions of r and s)
         integer(INTD), intent(in):: fd          !in: folded dimension position in <stens> (position of [r<=s])
         integer(INTD), intent(inout):: ierr     !out: error code (0:success)
@@ -6277,31 +6277,31 @@
         ierr=0; nullify(slice); nullify(tle)
         impir=my_mpi_rank(tensor_work_comm)
 !        if(DIL_DEBUG) write(CONS_OUT,'("#DEBUG(DIL::dil_distr_tens_insert_sym2): Entered process ",i7,":")') impir !debug
-        if(tensor_new_get_mode(stens).lt.1.or.tensor_new_get_mode(dtens).ne.tensor_new_get_mode(stens)+1) &
+        if(tensor_get_mode(stens).lt.1.or.tensor_get_mode(dtens).ne.tensor_get_mode(stens)+1) &
            &then; call proc_clean(1_INTD); return; endif
-        n=tensor_new_get_mode(dtens) !n: destination tensor rank, (n-1): source tensor rank
-        if(ud1.le.0.or.ud1.gt.n.or.ud2.le.0.or.ud2.gt.n.or.ud1.eq.ud2.or.fd.le.0.or.fd.gt.tensor_new_get_mode(stens)) then
+        n=tensor_get_mode(dtens) !n: destination tensor rank, (n-1): source tensor rank
+        if(ud1.le.0.or.ud1.gt.n.or.ud2.le.0.or.ud2.gt.n.or.ud1.eq.ud2.or.fd.le.0.or.fd.gt.tensor_get_mode(stens)) then
          call proc_clean(2_INTD); return
         endif
         asgn=1E0_tensor_dp; if(present(antisym)) then; if(antisym) asgn=-1E0_tensor_dp; endif !symmetry/antisymmetry choice
 !Determine sorting parameters:
-        ntb=0; do i=1,n; ntb=max(ntb,int(tensor_new_get_ntpm_idx(dtens,i),INTD)); enddo !ntb: max number of segments per dimension in <dtens>
+        ntb=0; do i=1,n; ntb=max(ntb,int(tensor_get_ntpm_idx(dtens,i),INTD)); enddo !ntb: max number of segments per dimension in <dtens>
         if(ntb.le.0) then; call proc_clean(3_INTD); return; endif
-        ntl=tensor_new_get_nlti(dtens) !ntl: number of local tiles of <dtens>
+        ntl=tensor_get_nlti(dtens) !ntl: number of local tiles of <dtens>
         if(ntl.le.0) then; call proc_clean(0_INTD); return; endif !no local tiles --> no work
-        if(ntl.gt.tensor_new_get_nti(dtens)) then; call proc_clean(4_INTD); return; endif
+        if(ntl.gt.tensor_get_nti(dtens)) then; call proc_clean(4_INTD); return; endif
         allocate(tkey(n,ntl),tnum(ntl),STAT=ierr); if(ierr.ne.0) then; call proc_clean(5_INTD); return; endif
 !        if(DIL_DEBUG) write(CONS_OUT,'("#DEBUG(DIL::dil_distr_tens_insert_sym2)[",i4,"]: List length/height = ",i5,1x,i5,1x,i2)')&
 !         &impir,ntl,ntb,n !debug
 !Create a list of local tiles of <dtens>:
         do i=1,ntl
          tnum(i)=i !local tile number is the value
-         call get_midx(tensor_new_local_tile_gt(dtens,i),mlndx,tensor_new_get_ntpm(dtens),tensor_new_get_mode(dtens))
+         call get_midx(tensor_local_tile_gt(dtens,i),mlndx,tensor_get_ntpm(dtens),tensor_get_mode(dtens))
          do j=1,n; tkey(j,i)=int(mlndx(j),INTD); enddo !tile multi-index is the key
         enddo
 !Set dimension priorities for sorting (external dimensions, common between <dtens> and <stens>):
-        j=0; do i=1,tensor_new_get_mode(stens); if(i.ne.fd) then; j=j+1; ip2(j)=i; endif; enddo
-        ip2(j+1:tensor_new_get_mode(stens))=0
+        j=0; do i=1,tensor_get_mode(stens); if(i.ne.fd) then; j=j+1; ip2(j)=i; endif; enddo
+        ip2(j+1:tensor_get_mode(stens))=0
         if(j.ne.n-2) then; call proc_clean(6_INTD); return; endif !(n-2) is the number of external dimensions
         j=0; do i=1,n; if(i.ne.ud1.and.i.ne.ud2) then; j=j+1; ip1(j)=i; endif; enddo
         ip1(j+1:n)=0 !two internal dimensions (ud1,ud2) do not participate in sorting
@@ -6309,7 +6309,7 @@
 !        if(DIL_DEBUG) write(CONS_OUT,'("#DEBUG(DIL::dil_distr_tens_insert_sym2)[",i4,"]: ip1 = ",16(1x,i2))')&
 !         &impir,ip1(1:n) !debug
 !        if(DIL_DEBUG) write(CONS_OUT,'("#DEBUG(DIL::dil_distr_tens_insert_sym2)[",i4,"]: ip2 = ",16(1x,i2))')&
-!         &impir,ip2(1:tensor_new_get_mode(stens)) !debug
+!         &impir,ip2(1:tensor_get_mode(stens)) !debug
 !Sort the list of local tiles:
 !        if(DIL_DEBUG) then !debug begin
 !         write(CONS_OUT,'("#DEBUG(DIL::dil_distr_tens_insert_sym2)[",i4,"]: Unordered tile list: ",i5)') impir,ntl
@@ -6322,13 +6322,13 @@
 !         do i=1,ntl; write(CONS_OUT,'(1x,i7,3x,16(1x,i3))') tnum(i),tkey(1:n,i); enddo
 !        endif !debug end
 !Allocate temporary buffers:
-        max_slice_vol=tensor_new_get_dims_idx(stens,fd) !the composite dimension (r<=s) is taken fully
-        do i=1,tensor_new_get_mode(stens)
-         if(i.ne.fd) max_slice_vol=max_slice_vol*tensor_new_get_tdim_idx(stens,i) !other source dimensions are segmented
+        max_slice_vol=tensor_get_dims_idx(stens,fd) !the composite dimension (r<=s) is taken fully
+        do i=1,tensor_get_mode(stens)
+         if(i.ne.fd) max_slice_vol=max_slice_vol*tensor_get_tdim_idx(stens,i) !other source dimensions are segmented
         enddo
         call cpu_ptr_alloc(slice,max_slice_vol,ierr)
         if(ierr.ne.0) then; call proc_clean(9_INTD); return; endif
-           call cpu_ptr_alloc(tle,int(tensor_new_get_tsze(stens),INTL),ierr)
+           call cpu_ptr_alloc(tle,int(tensor_get_tsze(stens),INTL),ierr)
         if(ierr.ne.0) then; call proc_clean(10_INTD); return; endif
 !        if(DIL_DEBUG) write(CONS_OUT,'("#DEBUG(DIL::dil_distr_tens_insert_sym2)[",i4,"]: max_slice/tile_size = ",i11,1x,i11)')&
 !         &impir,max_slice_vol,stens%tsize !debug
@@ -6342,21 +6342,21 @@
  !Fetch a new <stens> slice (gather and prepare):
   !Set slice bounds:
           sbas(fd)=1              !sbas(1:n-1): slice bases (dimension #fd starts from the beginning)
-          sdim(fd)=tensor_new_get_dims_idx(stens,fd) !sdim(1:n-1): slice dimension extents (dimension #fd is full)
+          sdim(fd)=tensor_get_dims_idx(stens,fd) !sdim(1:n-1): slice dimension extents (dimension #fd is full)
           do i=1,n-2 !loop over the external dimensions
            k=ip1(i) !k: position in <dtens>
            j=ip2(i) !j: corresponding position in <stens>
-           sbas(j)=(tkey(k,l)-1)*tensor_new_get_tdim_idx(dtens,k)+1 !dimension base offset (numeration from 1)
-           sdim(j)=tensor_new_local_tile_dims_idx(dtens,tnum(l),k)        !dimension extent
+           sbas(j)=(tkey(k,l)-1)*tensor_get_tdim_idx(dtens,k)+1 !dimension base offset (numeration from 1)
+           sdim(j)=tensor_local_tile_dims_idx(dtens,tnum(l),k)        !dimension extent
           enddo
-          ll=1; do i=1,tensor_new_get_mode(stens); sb(i)=ll; ll=ll*sdim(i); enddo !addressing bases for the current <stens> slice
-          call dil_subtensor_set(subt,int(tensor_new_get_mode(stens),INTD),sbas(1:tensor_new_get_mode(stens)),&
-             &sbas(1:tensor_new_get_mode(stens))+sdim(1:tensor_new_get_mode(stens))-1_INTD,ierr)
+          ll=1; do i=1,tensor_get_mode(stens); sb(i)=ll; ll=ll*sdim(i); enddo !addressing bases for the current <stens> slice
+          call dil_subtensor_set(subt,int(tensor_get_mode(stens),INTD),sbas(1:tensor_get_mode(stens)),&
+             &sbas(1:tensor_get_mode(stens))+sdim(1:tensor_get_mode(stens))-1_INTD,ierr)
           if(ierr.ne.0) exit tloop
 !          if(DIL_DEBUG) then !debug begin
 !           write(CONS_OUT,'("#DEBUG(DIL::dil_distr_tens_insert_sym2)[",i4,"]: New tensor slice:")') impir
-!           write(CONS_OUT,'(i7,3x,16(1x,i4))') impir,sbas(1:tensor_new_get_mode(stens))
-!           write(CONS_OUT,'(i7,3x,16(1x,i4))') impir,sdim(1:tensor_new_get_mode(stens))
+!           write(CONS_OUT,'(i7,3x,16(1x,i4))') impir,sbas(1:tensor_get_mode(stens))
+!           write(CONS_OUT,'(i7,3x,16(1x,i4))') impir,sdim(1:tensor_get_mode(stens))
 !          endif !debug end
   !Fetch/prepare the slice:
           if(present(locked)) then
@@ -6370,16 +6370,16 @@
 !         if(DIL_DEBUG) write(CONS_OUT,'("#DEBUG(DIL::dil_distr_tens_insert_sym2)[",i4,"]: Slice vol/norm = ",i13,1x,D22.14)')&
 !          &impir,dil_subtensor_vol(subt),dil_array_norm1(slice,dil_subtensor_vol(subt)) !debug
  !Set addressing arithmetic:
-         bd1=(tkey(ud1,l)-1)*tensor_new_get_tdim_idx(dtens,ud1)+1 !base orbital for index r (numeration from 1)
-         bd2=(tkey(ud2,l)-1)*tensor_new_get_tdim_idx(dtens,ud2)+1 !base orbital for index s (numeration from 1)
-         ll=1; do i=1,n; db(i)=ll; ll=ll*tensor_new_local_tile_dims_idx(dtens,tnum(l),i); enddo !addressing bases for the current <dtens> tile
+         bd1=(tkey(ud1,l)-1)*tensor_get_tdim_idx(dtens,ud1)+1 !base orbital for index r (numeration from 1)
+         bd2=(tkey(ud2,l)-1)*tensor_get_tdim_idx(dtens,ud2)+1 !base orbital for index s (numeration from 1)
+         ll=1; do i=1,n; db(i)=ll; ll=ll*tensor_local_tile_dims_idx(dtens,tnum(l),i); enddo !addressing bases for the current <dtens> tile
  !Accumulate:
          ld=1; ls=1 !destination/source addresses (start from 1)
   !Loop over symmetric indices:
-         do i2=0,tensor_new_local_tile_dims_idx(dtens,tnum(l),ud2)-1 !tile offset for index s
+         do i2=0,tensor_local_tile_dims_idx(dtens,tnum(l),ud2)-1 !tile offset for index s
           l2=bd2+i2 !absolute value of index s
           ld=ld+i2*db(ud2) !mount into the destination address
-          do i1=0,tensor_new_local_tile_dims_idx(dtens,tnum(l),ud1)-1 !tile offset for index r
+          do i1=0,tensor_local_tile_dims_idx(dtens,tnum(l),ud1)-1 !tile offset for index r
            l1=bd1+i1 !absolute value of index r
            ld=ld+i1*db(ud1) !mount into the destination address
            if(l1.le.l2) then
@@ -6393,7 +6393,7 @@
   !Loop over external indices:
            if(n-2.gt.0) then !non-empty external multi-index
             mlndx(1:n-2)=0; m=tnum(l); i=1
-            ltp => tensor_new_local_tile_ptr(dtens,m)
+            ltp => tensor_local_tile_ptr(dtens,m)
             do while(i.le.n-2)
              if(i.eq.1) then
               ltp(ld)=ltp(ld)+slice(ls)*dsgn
@@ -6413,7 +6413,7 @@
              endif
             enddo
            else !empty external multi-index
-            ltp => tensor_new_local_tile_ptr(dtens,tnum(l))
+            ltp => tensor_local_tile_ptr(dtens,tnum(l))
             ltp(ld)=ltp(ld)+slice(ls)*dsgn
            endif
            ls=ls-l12*sb(fd) !unmount
@@ -6425,7 +6425,7 @@
         enddo tloop
         if(ierr.eq.0) then; call proc_clean(0_INTD); else; call proc_clean(11_INTD); return; endif
 #ifdef VAR_HAVE_MPI3
-        call MPI_WIN_SYNC(tensor_new_get_win(dtens,1),errc) !`This will only work with a single MPI window per tensor (alloc_in_dummy=.true.)
+        call MPI_WIN_SYNC(tensor_get_win(dtens,1),errc) !`This will only work with a single MPI window per tensor (alloc_in_dummy=.true.)
 #else
         call tensor_status_quit("ERROR(dil_distr_tens_insert_sym2): no MPI3",383)
 #endif
@@ -6453,8 +6453,8 @@
 !It is specifically tailored for the CCSD code of LSDALTON (not generic at all).
         subroutine dil_update_abij_with_abc(dtens,stens,ierr,locked) !PARALLEL
         implicit none
-        type(tensor_new), intent(inout):: dtens     !inout: destination tensor (omega2)
-        type(tensor_new), intent(inout):: stens        !in: source tensor (o2ilej)
+        type(tensor), intent(inout):: dtens     !inout: destination tensor (omega2)
+        type(tensor), intent(inout):: stens        !in: source tensor (o2ilej)
         integer(INTD), intent(inout):: ierr     !out: error code (0:success)
         logical, intent(in), optional:: locked  !in: if .true., <stens> MPI windows are assumed already locked
         integer(INTD):: a,b,i,j,k,l,m,n,ntb,ntl,nlp,li,lj,ij,cml(2),sbas(3),sdim(3),impir
@@ -6474,16 +6474,16 @@
         ierr=0; nullify(slice); nullify(tle) !work buffers
         impir=my_mpi_rank(tensor_work_comm)
 !        if(DIL_DEBUG) write(CONS_OUT,'("#DEBUG(DIL::dil_update_abij_with_abc): Entered process ",i7,":")') impir !debug
-        if(tensor_new_get_mode(dtens).ne.4.or.tensor_new_get_mode(stens).ne.3) then; call proc_clean(1_INTD); return; endif
-        if(tensor_new_get_dims_idx(dtens,3).ne.tensor_new_get_dims_idx(dtens,4).or.tensor_new_get_dims_idx(dtens,3)&
-           &*(tensor_new_get_dims_idx(dtens,3)+1)/2.ne.tensor_new_get_dims_idx(stens,3)) then
+        if(tensor_get_mode(dtens).ne.4.or.tensor_get_mode(stens).ne.3) then; call proc_clean(1_INTD); return; endif
+        if(tensor_get_dims_idx(dtens,3).ne.tensor_get_dims_idx(dtens,4).or.tensor_get_dims_idx(dtens,3)&
+           &*(tensor_get_dims_idx(dtens,3)+1)/2.ne.tensor_get_dims_idx(stens,3)) then
          call proc_clean(2_INTD); return
         endif
 !Determine sorting parameters:
-        ntb=max(tensor_new_get_ntpm_idx(dtens,1),tensor_new_get_ntpm_idx(dtens,2))
+        ntb=max(tensor_get_ntpm_idx(dtens,1),tensor_get_ntpm_idx(dtens,2))
         if(ntb.le.0) then; call proc_clean(3_INTD); return; endif
-        ntl=tensor_new_get_nlti(dtens); if(ntl.le.0) then; call proc_clean(0_INTD); return; endif !no local tiles --> no work
-        if(ntl.gt.tensor_new_get_nti(dtens)) then; call proc_clean(4_INTD); return; endif
+        ntl=tensor_get_nlti(dtens); if(ntl.le.0) then; call proc_clean(0_INTD); return; endif !no local tiles --> no work
+        if(ntl.gt.tensor_get_nti(dtens)) then; call proc_clean(4_INTD); return; endif
         allocate(tkey(2,2*ntl),tnum(2*ntl),STAT=ierr); if(ierr.ne.0) then; call proc_clean(5_INTD); return; endif
 !        if(DIL_DEBUG)&
 !         &write(CONS_OUT,'("#DEBUG(DIL::dil_update_abij_with_abc)[",i4,"]: List allocated half-length/height = ",i5,1x,i5)')&
@@ -6491,7 +6491,7 @@
 !Create a list of unique (a,b) pairs needed:
         nlp=0 !will be the actual list length
         do i=1,ntl
-         call get_midx(tensor_new_local_tile_gt(dtens,i),mlndx,tensor_new_get_ntpm(dtens),tensor_new_get_mode(dtens))
+         call get_midx(tensor_local_tile_gt(dtens,i),mlndx,tensor_get_ntpm(dtens),tensor_get_mode(dtens))
          if(mlndx(3).lt.mlndx(4)) then
           nlp=nlp+1; tkey(1:2,nlp)=mlndx(2:1:-1); tnum(nlp)=-i
          elseif(mlndx(3).gt.mlndx(4)) then
@@ -6507,12 +6507,12 @@
          if(ierr.ne.0) then; call proc_clean(6_INTD); return; endif
         endif
 !Allocate temporary buffers:
-        max_slice_vol=tensor_new_get_tdim_idx(stens,1)*tensor_new_get_tdim_idx(stens,2)*tensor_new_get_dims_idx(stens,3) !the 3rd slice dimension is full [i<=j]
+        max_slice_vol=tensor_get_tdim_idx(stens,1)*tensor_get_tdim_idx(stens,2)*tensor_get_dims_idx(stens,3) !the 3rd slice dimension is full [i<=j]
         call cpu_ptr_alloc(slice,max_slice_vol,ierr); if(ierr.ne.0) then; call proc_clean(7_INTD); return; endif
-        call cpu_ptr_alloc(tle,int(tensor_new_get_tsze(stens),INTL),ierr)
+        call cpu_ptr_alloc(tle,int(tensor_get_tsze(stens),INTL),ierr)
         if(ierr.ne.0) then; call proc_clean(8_INTD); return; endif
 !        if(DIL_DEBUG) write(CONS_OUT,'("#DEBUG(DIL::dil_update_abij_with_abc)[",i4,"]: max_slice/tile_size = ",i11,1x,i11)')&
-!         &impir,max_slice_vol,tensor_new_get_tsze(stens) !debug
+!         &impir,max_slice_vol,tensor_get_tsze(stens) !debug
 !Process local tiles:
         cml(1:2)=-1
         tloop: do l=1,nlp !loop over the (a,b) pairs from the sorted list
@@ -6521,13 +6521,13 @@
           cml(1:2)=tkey(1:2,l)
  !Fetch a new <stens> slice (gather and prepare):
   !Set slice bounds:
-          sbas(3)=1; sdim(3)=tensor_new_get_dims_idx(stens,3) !3rd dimension is full [i<=j]
+          sbas(3)=1; sdim(3)=tensor_get_dims_idx(stens,3) !3rd dimension is full [i<=j]
           if(tnum(l).lt.0) then !(a,b) --> (b,a)
-           sbas(1)=(cml(1)-1)*tensor_new_get_tdim_idx(dtens,2)+1; sdim(1)=tensor_new_local_tile_dims_idx(dtens,abs(tnum(l)),2)
-           sbas(2)=(cml(2)-1)*tensor_new_get_tdim_idx(dtens,1)+1; sdim(2)=tensor_new_local_tile_dims_idx(dtens,abs(tnum(l)),1)
+           sbas(1)=(cml(1)-1)*tensor_get_tdim_idx(dtens,2)+1; sdim(1)=tensor_local_tile_dims_idx(dtens,abs(tnum(l)),2)
+           sbas(2)=(cml(2)-1)*tensor_get_tdim_idx(dtens,1)+1; sdim(2)=tensor_local_tile_dims_idx(dtens,abs(tnum(l)),1)
           else !(a,b) --> (a,b)
-           sbas(1)=(cml(1)-1)*tensor_new_get_tdim_idx(dtens,1)+1; sdim(1)=tensor_new_local_tile_dims_idx(dtens,abs(tnum(l)),1)
-           sbas(2)=(cml(2)-1)*tensor_new_get_tdim_idx(dtens,2)+1; sdim(2)=tensor_new_local_tile_dims_idx(dtens,abs(tnum(l)),2)
+           sbas(1)=(cml(1)-1)*tensor_get_tdim_idx(dtens,1)+1; sdim(1)=tensor_local_tile_dims_idx(dtens,abs(tnum(l)),1)
+           sbas(2)=(cml(2)-1)*tensor_get_tdim_idx(dtens,2)+1; sdim(2)=tensor_local_tile_dims_idx(dtens,abs(tnum(l)),2)
           endif
           ll=1; do i=1,3; sb(i)=ll; ll=ll*sdim(i); enddo !addressing bases for the current <stens> slice
           call dil_subtensor_set(subt,3_INTD,sbas(1:3),sbas(1:3)+sdim(1:3)-1_INTD,ierr); if(ierr.ne.0) exit tloop
@@ -6549,21 +6549,21 @@
 !          &impir,dil_subtensor_vol(subt),dil_array_norm1(slice,dil_subtensor_vol(subt)) !debug
  !Set the addressing arithmetic:
          m=abs(tnum(l)); if(tnum(l).lt.0) then; invrs=.true.; else; invrs=.false.; endif !m: local tile number
-         ltp => tensor_new_local_tile_ptr(dtens,m)
-         call get_midx(tensor_new_local_tile_gt(dtens,m),mlndx,tensor_new_get_ntpm(dtens),tensor_new_get_mode(dtens))
-         do i=1,4; mlndx(i)=(mlndx(i)-1)*tensor_new_get_tdim_idx(dtens,i)+1; enddo !beginning offsets for the <dtens> tile
-         ll=1; do i=1,4; db(i)=ll; ll=ll*tensor_new_local_tile_dims_idx(dtens,m,i); enddo !addressing bases for the <dtens> tile
+         ltp => tensor_local_tile_ptr(dtens,m)
+         call get_midx(tensor_local_tile_gt(dtens,m),mlndx,tensor_get_ntpm(dtens),tensor_get_mode(dtens))
+         do i=1,4; mlndx(i)=(mlndx(i)-1)*tensor_get_tdim_idx(dtens,i)+1; enddo !beginning offsets for the <dtens> tile
+         ll=1; do i=1,4; db(i)=ll; ll=ll*tensor_local_tile_dims_idx(dtens,m,i); enddo !addressing bases for the <dtens> tile
  !Accumulate:
          ld=1; ls=1 !array indexing starts from 1
          if(invrs) then !dtens(a,b,i<=j)+=stens(b,a,[i<=j])
-          do j=mlndx(4),mlndx(4)+tensor_new_local_tile_dims_idx(dtens,m,4)-1
+          do j=mlndx(4),mlndx(4)+tensor_local_tile_dims_idx(dtens,m,4)-1
            lj=j-mlndx(4); ld=ld+lj*db(4)
-           do i=mlndx(3),min(j,mlndx(3)+tensor_new_local_tile_dims_idx(dtens,m,3)-1)
+           do i=mlndx(3),min(j,mlndx(3)+tensor_local_tile_dims_idx(dtens,m,3)-1)
             li=i-mlndx(3); ld=ld+li*db(3)
             ij=(i-1_INTD)+(j-1_INTD)*j/2_INTD; ls=ls+ij*sb(3)
-            do b=0,tensor_new_local_tile_dims_idx(dtens,m,2)-1
+            do b=0,tensor_local_tile_dims_idx(dtens,m,2)-1
              ld=ld+b*db(2); ls=ls+b
-             do a=0,tensor_new_local_tile_dims_idx(dtens,m,1)-1
+             do a=0,tensor_local_tile_dims_idx(dtens,m,1)-1
               ld=ld+a; ls=ls+a*sb(2)
               ltp(ld)=ltp(ld)+slice(ls)
               ls=ls-a*sb(2); ld=ld-a
@@ -6576,14 +6576,14 @@
            ld=ld-lj*db(4)
           enddo !j
          else !dtens(a,b,j>i)+=stens(a,b,[i<j])
-          do i=mlndx(4),mlndx(4)+tensor_new_local_tile_dims_idx(dtens,m,4)-1
+          do i=mlndx(4),mlndx(4)+tensor_local_tile_dims_idx(dtens,m,4)-1
            li=i-mlndx(4); ld=ld+li*db(4)
-           do j=max(mlndx(3),i+1),mlndx(3)+tensor_new_local_tile_dims_idx(dtens,m,3)-1
+           do j=max(mlndx(3),i+1),mlndx(3)+tensor_local_tile_dims_idx(dtens,m,3)-1
             lj=j-mlndx(3); ld=ld+lj*db(3)
             ij=(i-1_INTD)+(j-1_INTD)*j/2_INTD; ls=ls+ij*sb(3)
-            do b=0,tensor_new_local_tile_dims_idx(dtens,m,2)-1
+            do b=0,tensor_local_tile_dims_idx(dtens,m,2)-1
              ld=ld+b*db(2); ls=ls+b*sb(2)
-             do a=0,tensor_new_local_tile_dims_idx(dtens,m,1)-1
+             do a=0,tensor_local_tile_dims_idx(dtens,m,1)-1
               ltp(ld+a)=ltp(ld+a)+slice(ls+a)
              enddo !a
              ls=ls-b*sb(2); ld=ld-b*db(2)
@@ -6597,7 +6597,7 @@
         enddo tloop !next (a,b) pair from the sorted list
         if(ierr.eq.0) then; call proc_clean(0_INTD); else; call proc_clean(9_INTD); return; endif
 #ifdef VAR_HAVE_MPI3
-        call MPI_WIN_SYNC(tensor_new_get_win(dtens,1),errc) !`This will only work with a single MPI window per tensor (alloc_in_dummy=.true.)
+        call MPI_WIN_SYNC(tensor_get_win(dtens,1),errc) !`This will only work with a single MPI window per tensor (alloc_in_dummy=.true.)
 #else
         call tensor_status_quit("ERROR(dil_update_abij_with_abc): no MPI3",383)
 #endif
