@@ -1491,6 +1491,23 @@ module tensor_pdm_operations_advanced_module
   do i = 1, C%mode
      ro(order(i)) = i
   enddo
+  k=1
+  do i = 1, A%mode
+     if(.not.any(m2cA == i))then
+        if(A%dims(i)/=C%dims(ro(k)))then
+           call tensor_status_quit("ERROR(lspdm_tensor_contract_simple): Uncontracted modes in A and C do not match",-1)
+        endif
+        k = k + 1
+     endif
+  enddo
+  do i = 1, B%mode
+     if(.not.any(m2cB == i))then
+        if(B%dims(i)/=C%dims(ro(k)))then
+           call tensor_status_quit("ERROR(lspdm_tensor_contract_simple): Uncontracted modes in B and C do not match",-1)
+        endif
+        k = k + 1
+     endif
+  enddo
 
   if(A_dense)then
 
@@ -1511,7 +1528,7 @@ module tensor_pdm_operations_advanced_module
         contraction_mode= any(m2cA == i)
 
         if(.not.contraction_mode)then
-           fAtdim(i) = C%tdim(ro(k))
+           fAtdim(i) = min(C%tdim(ro(k)),C%dims(ro(k)))
            k = k + 1
         endif
      enddo
@@ -1545,7 +1562,7 @@ module tensor_pdm_operations_advanced_module
         contraction_mode= any(m2cB == i)
 
         if(.not.contraction_mode)then
-           fBtdim(i) = C%tdim(ro(k))
+           fBtdim(i) = min(C%tdim(ro(k)),C%dims(ro(k)))
            k = k + 1
         endif
      enddo
