@@ -1786,10 +1786,14 @@ module tensor_tester_module
     type(tensor) :: T1
     type(tensor)     :: TA
     integer, parameter :: mode = 4
+    !integer, parameter :: d1   = 20
+    !integer, parameter :: d2   = 23
+    !integer, parameter :: d3   = 24
+    !integer, parameter :: d4   = 15
     integer, parameter :: d1   = 20
-    integer, parameter :: d2   = 23
-    integer, parameter :: d3   = 24
-    integer, parameter :: d4   = 15
+    integer, parameter :: d2   = 3
+    integer, parameter :: d3   = 4
+    integer, parameter :: d4   = 5
     integer :: i,j,k,l
     real(tensor_dp)    :: reference1, check1, check2
     integer(kind=tensor_mpi_kind) :: ierr,comm,rank,nnod
@@ -1814,7 +1818,7 @@ module tensor_tester_module
     fname = tensor_get_filename(TA)
     print *,"TEST:",reference1,"  in Tensor : ",trim(tensor_get_label(TA))," with filename:",trim(fname)
 
-    ierr = tensor_write(TA); success = success .and. (ierr==0)
+    !ierr = tensor_write(TA); success = success .and. (ierr==0)
     if(ierr/=0) print *,"writing dense failed"
 
     call tensor_zero(TA)
@@ -1834,8 +1838,13 @@ module tensor_tester_module
     ierr = tensor_read(TA,fname=fname); success = success .and. (ierr==0)
     if(ierr/=0) print *,"reading tiled failed"
 
-    !check1 = tensor_norm(TA); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
-    !if(.not.success) print *,"tiled norm wrong", check1
+    print *,"READING DONE"
+    print*,TA%p%p
+    print *,"Printing DONE"
+    check1 = tensor_norm(TA); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
+    !if(.not.success) 
+    print *,"FAILED! tiled norm: ", check1
+    stop 0
 
     ierr = tensor_write(TA); success = success .and. (ierr==0)
     if(ierr/=0) print *,"writing tiled failed"

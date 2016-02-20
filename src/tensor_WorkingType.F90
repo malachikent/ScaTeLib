@@ -686,7 +686,7 @@ contains
      real(tensor_dp), intent(in), optional :: x
      real(tensor_dp) :: elm
 #ifdef VAR_TENSOR_CLASS
-     elm = tensor_norm_p(self%p,x=x)
+     elm = BasicTensor_norm(self%p,x=x)
 #else
      elm = 0.0E0_tensor_dp
 #endif
@@ -1385,7 +1385,7 @@ contains
   !       - x:    the factor describe above, optional, standard x=2
   !Output:
   !       - elm: the norm
-  function tensor_norm_p(self,x) result(elm)
+  function BasicTensor_norm(self,x) result(elm)
      implicit none
      class(BasicTensor), pointer :: self
      real(tensor_dp), intent(in), optional :: x
@@ -1407,6 +1407,7 @@ contains
         do t = 1, self%ntiles
            do i = 1, self%ti(t)%e
               elm = elm + abs(self%ti(t)%t(i))**x_int
+              print *,elm
            end do
         end do
         elm = elm**(1.0_tensor_dp/x_int)
@@ -1416,11 +1417,11 @@ contains
 #endif
      class default
         stop 1
-        call tensor_status_quit("ERROR(tensor_norm_p): wrong type",38)
+        call tensor_status_quit("ERROR(BasicTensor_norm): wrong type",38)
      end select
 
 
-  end function tensor_norm_p
+  end function BasicTensor_norm
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   September 2015
