@@ -2,8 +2,8 @@
      enddo LocalTiles
 
      if(.not.B_dense)then
-        call asyncB%check_l()
-        call asyncB%free()
+        call tensor_async_buffer_check_no_l(asyncB)
+        call tensor_async_buffer_free(asyncB)
      endif
 
      call tensor_buffer_spec_unset(buf_)

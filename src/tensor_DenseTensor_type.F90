@@ -33,11 +33,11 @@ module tensor_DenseTensor_type_module
   !  - free frees all of the structures in the SweetTensor and parent class(es)
   type, abstract, extends(SweetTensor) :: DenseTensor
      contains
-     procedure :: get_elm  => DenseTensor_get_element
-     procedure :: set_elm  => DenseTensor_set_element
+     !procedure :: get_elm  => DenseTensor_get_element
+     !procedure :: set_elm  => DenseTensor_set_element
      !procedure :: set_data => DenseTensor_set_data
      !procedure :: get_data => DenseTensor_get_data
-     procedure :: DenseTensorInit => DenseTensor_init_all
+     !procedure :: DenseTensorInit => DenseTensor_init_all
      !procedure :: free => DenseTensor_free_all
   end type DenseTensor
 
@@ -47,9 +47,9 @@ module tensor_DenseTensor_type_module
   ! The DenseTensor1D type is a vector type tensor
   type, extends(DenseTensor) :: DenseTensor1D
 #ifdef VAR_PTR_RESHAPE
-     real(tensor_dp), contiguous, pointer :: elm(:)   => null()
+     real(tensor_dp), contiguous, pointer, public :: elm(:)   => null()
 #else
-     real(tensor_dp), pointer             :: elm(:)   => null()
+     real(tensor_dp), pointer, public             :: elm(:)   => null()
 #endif
   end type DenseTensor1D
 
@@ -59,9 +59,9 @@ module tensor_DenseTensor_type_module
   ! The DenseTensor2D type is a matrix type tensor
   type, extends(DenseTensor) :: DenseTensor2D
 #ifdef VAR_PTR_RESHAPE
-     real(tensor_dp), contiguous, pointer :: elm(:,:)   => null()
+     real(tensor_dp), contiguous, pointer, public :: elm(:,:)   => null()
 #else
-     real(tensor_dp), pointer             :: elm(:,:)   => null()
+     real(tensor_dp), pointer, public             :: elm(:,:)   => null()
 #endif
   end type DenseTensor2D
 
@@ -70,9 +70,9 @@ module tensor_DenseTensor_type_module
   ! Child to DenseTensor
   type, extends(DenseTensor) :: DenseTensor3D
 #ifdef VAR_PTR_RESHAPE
-     real(tensor_dp), contiguous, pointer :: elm(:,:,:)   => null()
+     real(tensor_dp), contiguous, pointer, public :: elm(:,:,:)   => null()
 #else
-     real(tensor_dp), pointer             :: elm(:,:,:)   => null()
+     real(tensor_dp), pointer, public             :: elm(:,:,:)   => null()
 #endif
   end type DenseTensor3D
 
@@ -81,9 +81,9 @@ module tensor_DenseTensor_type_module
   ! Child to DenseTensor
   type, extends(DenseTensor) :: DenseTensor4D
 #ifdef VAR_PTR_RESHAPE
-     real(tensor_dp), contiguous, pointer :: elm(:,:,:,:)   => null()
+     real(tensor_dp), contiguous, pointer, public :: elm(:,:,:,:)   => null()
 #else
-     real(tensor_dp), pointer             :: elm(:,:,:,:)   => null()
+     real(tensor_dp), pointer, public             :: elm(:,:,:,:)   => null()
 #endif
   end type DenseTensor4D
 
@@ -92,9 +92,9 @@ module tensor_DenseTensor_type_module
   ! Child to DenseTensor
   type, extends(DenseTensor) :: DenseTensor5D
 #ifdef VAR_PTR_RESHAPE
-     real(tensor_dp), contiguous, pointer :: elm(:,:,:,:,:)   => null()
+     real(tensor_dp), contiguous, pointer, public :: elm(:,:,:,:,:)   => null()
 #else
-     real(tensor_dp), pointer             :: elm(:,:,:,:,:)   => null()
+     real(tensor_dp), pointer, public             :: elm(:,:,:,:,:)   => null()
 #endif
   end type DenseTensor5D
 
@@ -103,9 +103,9 @@ module tensor_DenseTensor_type_module
   ! Child to DenseTensor
   type, extends(DenseTensor) :: DenseTensor6D
 #ifdef VAR_PTR_RESHAPE
-     real(tensor_dp), contiguous, pointer :: elm(:,:,:,:,:,:)   => null()
+     real(tensor_dp), contiguous, pointer, public :: elm(:,:,:,:,:,:)   => null()
 #else
-     real(tensor_dp), pointer             :: elm(:,:,:,:,:,:)   => null()
+     real(tensor_dp), pointer, public             :: elm(:,:,:,:,:,:)   => null()
 #endif
   end type DenseTensor6D
 
@@ -114,9 +114,9 @@ module tensor_DenseTensor_type_module
   ! Child to DenseTensor
   type, extends(DenseTensor) :: DenseTensor7D
 #ifdef VAR_PTR_RESHAPE
-     real(tensor_dp), contiguous, pointer :: elm(:,:,:,:,:,:,:)   => null()
+     real(tensor_dp), contiguous, pointer, public :: elm(:,:,:,:,:,:,:)   => null()
 #else
-     real(tensor_dp), pointer             :: elm(:,:,:,:,:,:,:)   => null()
+     real(tensor_dp), pointer, public             :: elm(:,:,:,:,:,:,:)   => null()
 #endif
   end type DenseTensor7D
 
@@ -128,9 +128,9 @@ module tensor_DenseTensor_type_module
   type, extends(DenseTensor) :: DenseTensorND
      private
 #ifdef VAR_PTR_RESHAPE
-     real(tensor_dp), contiguous, pointer :: elm(:)   => null()
+     real(tensor_dp), contiguous, pointer, public :: elm(:)   => null()
 #else
-     real(tensor_dp), pointer             :: elm(:)   => null()
+     real(tensor_dp), pointer, public             :: elm(:)   => null()
 #endif
   end type DenseTensorND
 
@@ -141,7 +141,7 @@ module tensor_DenseTensor_type_module
   ! sync, such that the nodes can use a local portion
 #ifdef VAR_MPI
   type, extends(DenseTensorND) :: DenseReplicatedTensor
-     type(tensor_mpi_info), pointer :: mpi
+     type(tensor_mpi_info), pointer, public :: mpi
   end type DenseReplicatedTensor
 #endif
 

@@ -154,12 +154,12 @@ module tensor_type_def_module
   ! necessary for saving the tensor data. all other tensors will have more
   ! structure
   type :: BasicTensor
-     type(c_ptr)                               :: c             =  c_null_ptr ! cpointer for local chunk, maily as fail-check
-     real(tensor_dp), pointer                  :: p(:)          => null()     ! local chunk of memory
-     logical, pointer                          :: bg_alloc      => null()     ! logical for background allocation
-     character(tensor_name_length), pointer    :: label         => null()     ! label
-     contains
-     procedure :: BasicTensorInit => BasicTensor_init_all
+     type(c_ptr)                                    :: c        =  c_null_ptr ! cpointer for local chunk, maily as fail-check
+     real(tensor_dp),               pointer, public :: p(:)     => null()     ! local chunk of memory
+     logical,                       pointer, public :: bg_alloc => null()     ! logical for background allocation
+     character(tensor_name_length), pointer, public :: label    => null()     ! label
+     !contains
+     !procedure :: BasicTensorInit => BasicTensor_init_all
      !procedure :: free => BasicTensor_free_all
   end type BasicTensor
 
@@ -186,16 +186,16 @@ module tensor_type_def_module
   !  - set_elm is a subroutine which should set a specified element in the tensor
   !  - free frees all of the structures in the SweetTensor and parent class(es)
   type, abstract, extends(BasicTensor) :: SweetTensor
-     integer(kind=tensor_standard_int), pointer :: mode => null()     ! tensor mode (in other words the number of dimensions)
-     integer(kind=tensor_long_int), pointer     :: nelms => null()    ! number of elements in the tensor
-     integer(kind=tensor_int), pointer          :: dims(:) => null () ! Dimensions, this will be allocated as dims(mode)
-     contains
+     integer(kind=tensor_standard_int), pointer, public :: mode    => null()  ! tensor mode (in other words the number of dimensions)
+     integer(kind=tensor_long_int),     pointer, public :: nelms   => null()  ! number of elements in the tensor
+     integer(kind=tensor_int),          pointer, public :: dims(:) => null () ! Dimensions, this will be allocated as dims(mode)
+     !contains
      !This is going to be a function to get a specific element
-     procedure(SweetTensor_get_element), deferred :: get_elm 
-     procedure(SweetTensor_set_element), deferred :: set_elm  
+     !procedure(SweetTensor_get_element), deferred :: get_elm 
+     !procedure(SweetTensor_set_element), deferred :: set_elm  
      !procedure(SweetTensor_set_data_i),  deferred :: set_data  
      !procedure(SweetTensor_get_data_i),  deferred :: get_data  
-     procedure :: SweetTensorInit => SweetTensor_init_all
+     !procedure :: SweetTensorInit => SweetTensor_init_all
      !procedure :: free            => SweetTensor_free_all
   end type SweetTensor
 

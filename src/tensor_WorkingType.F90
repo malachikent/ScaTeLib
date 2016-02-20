@@ -102,10 +102,6 @@ public :: tensor_ainit_TiledDistributed
 public :: tensor_minit_TiledDistributed
 public :: BasicTensor_init_Dense
 public :: BasicTensor_init_Tiled
-public :: BasicTensor_ainit_TiledReplicated
-public :: BasicTensor_minit_TiledReplicated
-public :: BasicTensor_ainit_TiledDistributed
-public :: BasicTensor_minit_TiledDistributed
 public :: tensor_free_tf
 public :: tensor_get_nelms
 public :: tensor_get_mode
@@ -1210,9 +1206,15 @@ contains
         if(size(idx)/=self%mode)then
            call tensor_status_quit("ERROR(tensor_get_element_basic): wrong number of elements in idx",7464)
         endif
-        elm = self%get_elm(idx)
      class default
         call tensor_status_quit("ERROR(tensor_get_element_basic): wrong tensor class",4884)
+     end select
+
+     select type(self)
+     class is (DenseTensor)
+        elm = DenseTensor_get_element(self,idx)
+     class is (TiledTensor)
+        elm = TiledTensor_get_element(self,idx)
      end select
   end function tensor_get_element_basic
 
@@ -1236,9 +1238,15 @@ contains
         if(size(idx)/=self%mode)then
            call tensor_status_quit("ERROR(tensor_set_element_basic): wrong number of elements in idx",7464)
         endif
-        call self%set_elm(idx,elm)
      class default
         call tensor_status_quit("ERROR(tensor_set_element_basic): wrong tensor class",4884)
+     end select
+
+     select type(self)
+     class is (DenseTensor)
+        call DenseTensor_set_element(self,idx,elm)
+     class is (TiledTensor)
+        call TiledTensor_set_element(self,idx,elm)
      end select
   end subroutine tensor_set_element_basic
 
@@ -2008,7 +2016,7 @@ contains
      integer(kind=tensor_mpi_kind), optional,intent(in) :: assert
      logical, optional,intent(in) :: all_nodes, check
 #ifdef VAR_TENSOR_CLASS
-     call BasicTensor_lock_wins_class(T%p,locktype,assert=assert,all_nodes=all_nodes,check=check)
+     call BasicTensor_lock_wins(T%p,locktype,assert=assert,all_nodes=all_nodes,check=check)
 #endif
   end subroutine tensor_lock_wins
 
@@ -2026,7 +2034,7 @@ contains
      logical, intent(in),optional:: check
      logical, optional,intent(in) :: all_nodes
 #ifdef VAR_TENSOR_CLASS
-     call BasicTensor_unlock_wins_class(T%p,check=check,all_nodes=all_nodes)
+     call BasicTensor_unlock_wins(T%p,check=check,all_nodes=all_nodes)
 #endif
   end subroutine tensor_unlock_wins
 
@@ -2044,7 +2052,7 @@ contains
      character, intent(in) :: locktype
      integer(kind=tensor_mpi_kind), optional,intent(in) :: assert
 #ifdef VAR_TENSOR_CLASS
-     call BasicTensor_lock_local_wins_class(T%p,locktype,assert=assert)
+     call BasicTensor_lock_local_wins(T%p,locktype,assert=assert)
 #endif
   end subroutine tensor_lock_local_wins
 
@@ -2057,7 +2065,7 @@ contains
      implicit none
      class(tensor) :: T
 #ifdef VAR_TENSOR_CLASS
-     call BasicTensor_unlock_local_wins_class(T%p)
+     call BasicTensor_unlock_local_wins(T%p)
 #endif
   end subroutine tensor_unlock_local_wins
 

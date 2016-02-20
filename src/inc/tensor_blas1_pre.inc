@@ -148,7 +148,7 @@
      endif
 
      if(.not.B_dense)then
-        call asyncB%init(nbuffsB)
+        call tensor_async_buffer_initialize(asyncB,nbuffsB)
      endif
 
      select type(B)
@@ -198,10 +198,10 @@
               dummy => B%ti(ltA)%t
            else
               ! find tile in buffer
-              call asyncB%find(int(cmidB),ibufB,found)
+              call tensor_async_buf_find_tile_pos_in_buf(asyncB,int(cmidB),ibufB,found)
               if( .not. found) call tensor_status_quit("ERROR(tensor_blas1_like): B tile must be present",-1)  
               ! flush the window
-              call asyncB%tile_here(B,cmidB)
+              call tensor_async_buf_make_sure_tile_is_here(asyncB,B,cmidB)
               ! load new tiles
               call fill_buffer_for_blas1_like(asyncB,ltA,A,B,buffB,o,.true.)
 

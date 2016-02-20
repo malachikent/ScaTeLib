@@ -36,11 +36,6 @@ module tensor_pdm_operations_advanced_module
 
   use tensor_WorkingType_module
 
-  public :: tensor_lock_win
-  public :: tensor_lock_wins
-  public :: tensor_unlock_wins
-  public :: tensor_flush_win
-  public :: tensor_unlock_win
   public :: tensor_lock_local_wins
   public :: tensor_unlock_local_wins
   public :: put_acc_tile_t
@@ -78,55 +73,6 @@ module tensor_pdm_operations_advanced_module
   !INTERFACES
   !**********
 #ifdef VAR_MPI
-  interface tensor_lock_win
-     module procedure tensor_class_lock_win8, &
-                    & tensor_class_lock_win4
-  end interface tensor_lock_win
-
-  interface tensor_lock_wins
-     module procedure tensor_lock_wins_class
-  end interface tensor_lock_wins
-
-  interface tensor_unlock_wins
-     module procedure tensor_unlock_wins_class
-  end interface tensor_unlock_wins
-
-  interface tensor_flush_win
-     module procedure TiledDistributedTensor_flush_win
-  end interface tensor_flush_win
-
-  interface tensor_unlock_win
-     module procedure tensor_unlock_win_class
-  end interface tensor_unlock_win
-
-  !interface tensor_scatter
-  !   module procedure tensor_scatter_old, TiledDistributedTensor_scatter
-  !end interface tensor_scatter
-
-  !interface tensor_gather
-  !   module procedure tensor_gather_old, TiledDistributedTensor_gather
-  !end interface tensor_gather
-
-  interface tensor_lock_local_wins
-     module procedure tensor_lock_local_wins_class
-  end interface tensor_lock_local_wins
-
-  interface tensor_unlock_local_wins
-     module procedure tensor_unlock_local_wins_class
-  end interface tensor_unlock_local_wins
-
-!  abstract interface
-!     subroutine put_acc_tile_t(arr,globtilenr,fort,nelms,flush_it,req)
-!        import tensor,tensor_long_int, tensor_dp, tensor_mpi_kind
-!        implicit none
-!        type(tensor),intent(in) :: arr
-!        integer(tensor_long_int),intent(in) :: globtilenr
-!        integer(tensor_long_int),intent(in) :: nelms
-!        real(tensor_dp),intent(inout) :: fort(nelms)
-!        logical, optional, intent(in) :: flush_it
-!        integer(tensor_mpi_kind),intent(inout), optional :: req
-!     end subroutine put_acc_tile_t
-!  end interface
 
 #endif
   contains

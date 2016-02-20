@@ -33,23 +33,23 @@ module tensor_TiledTensor_type_module
   ! that makes it possible to operate on tiles rather than the full tensor
   type, extends(SweetTensor) :: TiledTensor
 
-     type(tile),pointer                         :: ti(:) => null()       ! tiles, associated to the respective slot of local memory
+     type(tile), pointer, public                        :: ti(:) => null()       ! tiles, associated to the respective slot of local memory
 
-     integer(kind=tensor_standard_int), pointer :: ntpm(:) => null() ! dimensions in the modes, number of tiles per mode, 
-     integer(kind=tensor_standard_int), pointer :: tdim(:) => null() ! dimension of the tiles per mode(per def symmetric, but needed)
+     integer(kind=tensor_standard_int), pointer, public :: ntpm(:) => null() ! dimensions in the modes, number of tiles per mode, 
+     integer(kind=tensor_standard_int), pointer, public :: tdim(:) => null() ! dimension of the tiles per mode(per def symmetric, but needed)
 
-     integer(kind=tensor_standard_int), pointer :: tsize => null()  ! tilesize (ts^mode), amount of modes of the array
-     integer(kind=tensor_standard_int), pointer :: ntiles => null() ! number of tiles, 
-     contains
-     procedure :: get_elm => TiledTensor_get_element
-     procedure :: set_elm => TiledTensor_set_element 
+     integer(kind=tensor_standard_int), pointer, public :: tsize => null()  ! tilesize (ts^mode), amount of modes of the array
+     integer(kind=tensor_standard_int), pointer, public :: ntiles => null() ! number of tiles, 
+     !contains
+     !procedure :: get_elm => TiledTensor_get_element
+     !procedure :: set_elm => TiledTensor_set_element 
      !procedure :: get_data => TiledTensor_get_data
      !procedure :: set_data => TiledTensor_set_data
 
-     procedure :: TiledTensorInit => TiledTensor_init_all
+     !procedure :: TiledTensorInit => TiledTensor_init_all
      !procedure :: free => TiledTensor_free_all
 
-     procedure :: print_tiles => TiledTensor_print_local_tiles
+     !procedure :: print_tiles => TiledTensor_print_local_tiles
   end type TiledTensor
 
 
@@ -60,10 +60,10 @@ module tensor_TiledTensor_type_module
   ! All of the information is stored as in the TiledTensor type, however the
   ! object is allocated and synchronized among all the nodes of the communicator
   type, extends(TiledTensor) :: TiledReplicatedTensor
-     type(tensor_mpi_info), pointer             :: mpi   => null()
-     integer(kind=tensor_mpi_kind),pointer      :: Wi(:) => null() ! windows for tiles, if matrix should be distributed, there are ntiles windows to be inited
-     integer(kind=tensor_int), pointer          :: nWins => null() ! number of windows allocated
-     logical(kind=tensor_standard_log),pointer  :: lock_set(:) => null()
+     type(tensor_mpi_info),             pointer, public :: mpi   => null()
+     integer(kind=tensor_mpi_kind),     pointer, public :: Wi(:) => null() ! windows for tiles, if matrix should be distributed, there are ntiles windows to be inited
+     integer(kind=tensor_int),          pointer, public :: nWins => null() ! number of windows allocated
+     logical(kind=tensor_standard_log), pointer, public :: lock_set(:) => null()
      !contains
      !procedure :: free => TiledDistributedTensor_free_all
   end type TiledReplicatedTensor
@@ -74,14 +74,14 @@ module tensor_TiledTensor_type_module
   ! The tile of the tiled tensor are distributed among all nodes of the
   ! communicator
   type, extends(TiledTensor) :: TiledDistributedTensor
-     type(tensor_mpi_info), pointer             :: mpi   => null()
-     integer(kind=tensor_standard_int), pointer :: nlti  => null()  ! number of local tiles
-     integer(kind=tensor_mpi_kind),pointer      :: Wi(:) => null()  ! windows for tiles, if matrix should be distributed, there are ntiles windows to be inited
-     integer(kind=tensor_int), pointer          :: nWins => null () ! number of windows allocated
-     logical(kind=tensor_standard_log),pointer  :: lock_set(:) => null()
-     contains
-     procedure :: TiledDistributedTensorInit => TiledDistributedTensor_init_all
-     procedure :: free => TiledDistributedTensor_free_all
+     type(tensor_mpi_info),             pointer, public :: mpi   => null()
+     integer(kind=tensor_standard_int), pointer, public :: nlti  => null()  ! number of local tiles
+     integer(kind=tensor_mpi_kind),     pointer, public :: Wi(:) => null()  ! windows for tiles, if matrix should be distributed, there are ntiles windows to be inited
+     integer(kind=tensor_int),          pointer, public :: nWins => null () ! number of windows allocated
+     logical(kind=tensor_standard_log), pointer, public :: lock_set(:) => null()
+     !contains
+     !procedure :: TiledDistributedTensorInit => TiledDistributedTensor_init_all
+     !procedure :: free => TiledDistributedTensor_free_all
   end type TiledDistributedTensor
 #endif
 
@@ -403,15 +403,14 @@ module tensor_TiledTensor_type_module
 
      call tensor_alloc_mem(idx,self%mode)
 
+     nlti = self%ntiles
+     os   = 0
      select type(self)
 #ifdef VAR_MPI
      type is(TiledDistributedTensor)
         nlti = self%nlti
         os   = self%mpi%offset
 #endif
-    class default
-       nlti = self%ntiles
-       os   = 0
     end select
 
     call tensor_alloc_mem(self%ti,nlti)
@@ -506,14 +505,13 @@ module tensor_TiledTensor_type_module
     class(TiledTensor) :: self
     integer :: i,nlti
 
-    select type(self)
+    nlti = self%ntiles
 #ifdef VAR_MPI
+    select type(self)
     type is(TiledDistributedTensor)
         nlti = self%nlti
-#endif
-    class default
-       nlti = self%ntiles
     end select
+#endif
 
 
 #ifdef VAR_MPI
@@ -655,14 +653,13 @@ module tensor_TiledTensor_type_module
 
      call tensor_get_rank( me )
 
-     select type(self)
+     nlti = self%ntiles
 #ifdef VAR_MPI
+     select type(self)
      type is(TiledDistributedTensor)
         nlti = self%nlti
-#endif
-     class default
-        nlti = self%ntiles
      end select
+#endif
 
 
      do i=1,nlti

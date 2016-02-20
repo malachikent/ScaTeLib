@@ -25,10 +25,8 @@ module tensor_pdm_operations_simple_module
   use tensor_pdm_basic_module
   use tensor_pdm_jobs_module
 
-#ifdef VAR_TENSOR_CLASS
   use tensor_DenseTensor_type_module
   use tensor_TiledTensor_type_module
-#endif
 
   use tensor_get_tile_module
   use tensor_put_tile_module
@@ -42,40 +40,18 @@ module tensor_pdm_operations_simple_module
                     & tensor_class_lock_win4
   end interface BasicTensor_lock_win
 
-
-  interface BasicTensor_lock_wins
-     module procedure BasicTensor_lock_wins_class
-  end interface BasicTensor_lock_wins
-
-  interface BasicTensor_unlock_wins
-     module procedure BasicTensor_unlock_wins_class
-  end interface BasicTensor_unlock_wins
-
   interface BasicTensor_flush_win
      module procedure TiledDistributedTensor_flush_win
   end interface BasicTensor_flush_win
 
-  interface BasicTensor_unlock_win
-     module procedure BasicTensor_unlock_win_class
-  end interface BasicTensor_unlock_win
-
-  !interface tensor_scatter
-  !   module procedure tensor_scatter_old, TiledDistributedTensor_scatter
-  !end interface tensor_scatter
-
-  !interface tensor_gather
-  !   module procedure tensor_gather_old, TiledDistributedTensor_gather
-  !end interface tensor_gather
-
-  interface BasicTensor_lock_local_wins
-     module procedure BasicTensor_lock_local_wins_class
-  end interface BasicTensor_lock_local_wins
-
-  interface BasicTensor_unlock_local_wins
-     module procedure BasicTensor_unlock_local_wins_class
-  end interface BasicTensor_unlock_local_wins
-
-#if defined(COMPILER_UNDERSTANDS_FORTRAN_2003)
+!!!  !interface tensor_scatter
+!!!  !   module procedure tensor_scatter_old, TiledDistributedTensor_scatter
+!!!  !end interface tensor_scatter
+!!!
+!!!  !interface tensor_gather
+!!!  !   module procedure tensor_gather_old, TiledDistributedTensor_gather
+!!!  !end interface tensor_gather
+#ifdef COMPILER_UNDERSTANDS_FORTRAN_2003
   abstract interface
      subroutine put_acc_tile_c(arr,globtilenr,fort,nelms,flush_it,req)
         import TiledDistributedTensor,tensor_long_int, tensor_dp, tensor_mpi_kind
@@ -97,14 +73,14 @@ module tensor_pdm_operations_simple_module
      integer, pointer :: i(:) => null()
      logical, pointer :: l(:) => null()
      logical, pointer :: f(:) => null()
-     contains
-     procedure :: init       => tensor_async_buffer_initialize
-     procedure :: free       => tensor_async_buffer_free
-     procedure :: check_l    => tensor_async_buffer_check_no_l
-     procedure :: find       => tensor_async_buf_find_tile_pos_in_buf
-#if defined(VAR_TENSOR_CLASS) && defined(VAR_MPI)
-     procedure :: tile_here  => tensor_async_buf_make_sure_tile_is_here
-#endif
+!     contains
+!     procedure :: init       => tensor_async_buffer_initialize
+!     procedure :: free       => tensor_async_buffer_free
+!     procedure :: check_l    => tensor_async_buffer_check_no_l
+!     procedure :: find       => tensor_async_buf_find_tile_pos_in_buf
+!#if defined(VAR_TENSOR_CLASS) && defined(VAR_MPI)
+!     procedure :: tile_here  => tensor_async_buf_make_sure_tile_is_here
+!#endif
   end type tensor_async_buffer
 
   interface pdm_tensor_sync
@@ -527,269 +503,6 @@ module tensor_pdm_operations_simple_module
 #endif
   end subroutine pdm_tensor_sync_jobonly
 
-  !> \brief main subroutine for the communication of nodes on grid handling 
-  !arr structures. this routine assumes, that always the process with rank 0 in
-  !the given communicator is the "manager"
-  !> \author Patrick Ettenhuber
-  !> \date May 2012
-!  subroutine pdm_tensor_sync_old(job,a,b,c,d)
-!     implicit none
-!     !> job is input for master and output for slaves, the arguments have to be
-!     !in the job paramenters list in top of this file
-!     integer                          :: job
-!     !> the communicator on which this routine should work
-!     !integer(kind=tensor_mpi_kind),intent(in) :: comm
-!     !the array(s) to be passed to the slaves for which the operation is
-!     !performed
-!     type(tensor)                      :: a
-!     type(tensor),optional             :: b,c,d
-!
-!     !> comm arrays
-!     integer,pointer                  :: TMPI(:), dims(:)
-!     !character :: TMPC(12)
-!     integer :: i, j, context,modes(3),counter, stat,ierr,basic
-!     integer(kind=tensor_mpi_kind)            :: sendctr,me,nn, comm
-!     integer(kind=tensor_mpi_kind), parameter :: root = 0
-!     logical                          :: loc
-!#ifdef TENSORS_IN_LSDALTON
-!     call time_start_phase( PHASE_WORK )
-!#endif
-!
-!     modes=0
-!#ifdef VAR_MPI
-!     comm = tensor_work_comm
-!
-!     call tensor_get_rank(me)
-!     call tensor_get_size(nn)
-!
-!     basic = 12
-!
-!     loc = .false.
-!     if(loc) call tensor_status_quit("ERROR(pdm_tensor_sync): this feature has been deactivated",-1)
-!
-!     if( me == root) then
-!        !**************************************************************************************
-!        !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!code for MASTER!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!        !**************************************************************************************
-!        !Wake up slaves
-!#ifdef TENSORS_IN_LSDALTON
-!        call time_start_phase( PHASE_COMM )
-!#endif
-!        call tensor_mpi_bcast( TENSOR_SLAVES_TO_SLAVE_ROUTINE, me, tensor_work_comm)
-!#ifdef TENSORS_IN_LSDALTON
-!        call time_start_phase( PHASE_WORK )
-!#endif
-!        !1     = JOB
-!        !2-5   = address in slot a-c
-!        !5-8   = modes a-c
-!        !9-13  = zero -> bool passed as integer for a-c
-!        !rest specifies dimensions
-!        counter = basic
-!        !if (present(A)) then
-!           counter     = counter+2*A%mode
-!        !endif
-!        if (present(B)) then
-!           counter     = counter+2*B%mode
-!        endif
-!        if (present(C)) then
-!           counter     = counter+2*C%mode
-!        endif
-!        if (present(D)) then
-!           counter     = counter+2*D%mode
-!        endif
-!
-!#ifdef TENSORS_IN_LSDALTON
-!        call time_start_phase( PHASE_COMM )
-!#endif
-!        call tensor_mpi_bcast(counter,root,comm)
-!#ifdef TENSORS_IN_LSDALTON
-!        call time_start_phase( PHASE_WORK )
-!#endif
-!
-!        call tensor_alloc_mem(TMPI,counter)
-!
-!        !change counter and basic for checking in the end
-!        TMPI(1) = counter
-!        counter = basic
-!        basic   = TMPI(1) 
-!
-!        !get comm vector done
-!        TMPI    = 0
-!        TMPI(1) = job
-!        !if (present(A)) then
-!           TMPI(6)                        = A%mode
-!           if(A%zeros) TMPI(10)           = 1
-!           TMPI(counter+1:counter+A%mode) = A%dims
-!           counter = counter + A%mode
-!           TMPI(counter+1:counter+A%mode) = A%tdim
-!           counter = counter + A%mode
-!        !endif
-!        if (present(B)) then
-!           TMPI(7)                        = B%mode
-!           if(B%zeros) TMPI(11)            = 1
-!           TMPI(counter+1:counter+B%mode) = B%dims
-!           counter = counter + B%mode
-!           TMPI(counter+1:counter+B%mode) = B%tdim
-!           counter = counter + B%mode
-!        endif
-!        if (present(C)) then
-!           TMPI(8)                        = C%mode
-!           if(C%zeros) TMPI(12)           = 1
-!           TMPI(counter+1:counter+C%mode) = C%dims
-!           counter = counter + C%mode
-!           TMPI(counter+1:counter+C%mode) = C%tdim
-!           counter = counter + C%mode
-!        endif
-!        if (present(D)) then
-!           TMPI(10)                       = D%mode
-!           if(D%zeros) TMPI(13)           = 1
-!           TMPI(counter+1:counter+D%mode) = D%dims
-!           counter = counter + D%mode
-!           TMPI(counter+1:counter+D%mode) = D%tdim
-!           counter = counter + D%mode
-!        endif
-!
-!        if(counter/=basic)call tensor_status_quit("ERROR(pdm_tensor_sync):different number of&
-!           & elements for MASTER",lspdm_stdout)
-!        !if(loc)then
-!        !if(nn>1.and.present(A).and..not.associated(A%addr_loc))&
-!        !&call tensor_status_quit("ERROR(pdm_tensor_sync):addr_loc for array A not associated",lspdm_stdout)
-!        !if(nn>1.and.present(B).and..not.associated(B%addr_loc))&
-!        !&call tensor_status_quit("ERROR(pdm_tensor_sync):addr_loc for array B not associated",lspdm_stdout)
-!        !if(nn>1.and.present(C).and..not.associated(C%addr_loc))&
-!        !&call tensor_status_quit("ERROR(pdm_tensor_sync):addr_loc for array C not associated",lspdm_stdout)
-!        !if(nn>1.and.present(D).and..not.associated(D%addr_loc))&
-!        !&call tensor_status_quit("ERROR(pdm_tensor_sync):addr_loc for array D not associated",lspdm_stdout)
-!        !else
-!        if(nn>1)then
-!           if(.not.associated(A%addr_p_arr))&
-!              &call tensor_status_quit("ERROR(pdm_tensor_sync):addr_p_arr for array A not associated",lspdm_stdout)
-!        endif
-!        if(nn>1.and.present(B))then
-!           if(.not.associated(B%addr_p_arr))&
-!              &call tensor_status_quit("ERROR(pdm_tensor_sync):addr_p_arr for array B not associated",lspdm_stdout)
-!        endif
-!        if(nn>1.and.present(C))then
-!           if(.not.associated(C%addr_p_arr))&
-!              &call tensor_status_quit("ERROR(pdm_tensor_sync):addr_p_arr for array C not associated",lspdm_stdout)
-!        endif
-!        if(nn>1.and.present(D))then
-!           if(.not.associated(D%addr_p_arr))&
-!              &call tensor_status_quit("ERROR(pdm_tensor_sync):addr_p_arr for array D not associated",lspdm_stdout)
-!        endif
-!        !endif
-!
-!
-!        do sendctr=1,nn-1
-!           TMPI(2)  = A%addr_p_arr(sendctr+1)
-!           if (present(B)) TMPI(3)  = B%addr_p_arr(sendctr+1)
-!           if (present(C)) TMPI(4)  = C%addr_p_arr(sendctr+1)
-!           if (present(D)) TMPI(5)  = D%addr_p_arr(sendctr+1)
-!
-!#ifdef TENSORS_IN_LSDALTON
-!           call time_start_phase( PHASE_COMM )
-!#endif
-!           call tensor_mpi_sendrecv( TMPI, counter, comm, root, sendctr)
-!#ifdef TENSORS_IN_LSDALTON
-!           call time_start_phase( PHASE_WORK )
-!#endif
-!        enddo
-!        call tensor_free_mem(TMPI)
-!
-!
-!     else  
-!
-!        !**************************************************************************************
-!        !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!code for SLAVES!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!        !**************************************************************************************
-!#ifdef TENSORS_IN_LSDALTON
-!        call time_start_phase( PHASE_COMM )
-!#endif
-!        call tensor_mpi_bcast( counter, root, comm )
-!        call tensor_alloc_mem( TMPI, counter )
-!        call tensor_mpi_sendrecv( TMPI, counter, comm, root, me)
-!#ifdef TENSORS_IN_LSDALTON
-!        call time_start_phase( PHASE_WORK )
-!#endif
-!
-!        !get data from info vector; THIS COUNTER CONSTRUCTION HAS TO BE REWRITTEN
-!        !if NEEDED FOR NOW IT IS CONVENIENT, BECAUSE IT IS SIMPLE
-!        counter = basic
-!        job = TMPI(1) !slaves needs to know what to do
-!        !1     = JOB
-!        !2-5   = address in slot a-c
-!        !6-9   = modes a-c
-!        !10-13 = zero -> bool passed as integer for a-c
-!        !rest specifies dimensions
-!        if (TMPI(2).gt.0) then
-!           A = p_arr%a(TMPI(2))
-!        else
-!           if(TMPI(6).gt.0)then
-!              A%mode                = TMPI(6)
-!              if(TMPI(10)==1) A%zeros= .true.
-!              call tensor_set_dims(A,TMPI(counter+1:counter+A%mode),int(A%mode))
-!              counter = counter + A%mode
-!              call tensor_set_tdims(A,TMPI(counter+1:counter+A%mode),int(A%mode))
-!              counter = counter + A%mode
-!           endif
-!        endif
-!        if (TMPI(3).gt.0) then
-!           B = p_arr%a(TMPI(3))
-!        else
-!           if(TMPI(7).gt.0)then
-!              B%mode                = TMPI(7)
-!              if(TMPI(11)==1)B%zeros= .true.
-!              call tensor_set_dims(B,TMPI(counter+1:counter+B%mode),int(B%mode))
-!              counter = counter + B%mode
-!              call tensor_set_tdims(B,TMPI(counter+1:counter+B%mode),int(B%mode))
-!              counter = counter + B%mode
-!           endif
-!        endif
-!        if (TMPI(4).gt. 0) then
-!           C = p_arr%a(TMPI(4))
-!        else
-!           if(TMPI(8).gt.0)then
-!              C%mode                = TMPI(8)
-!              if(TMPI(12)==1)C%zeros= .true.
-!              call tensor_set_dims(C,TMPI(counter+1:counter+C%mode),int(C%mode))
-!              counter = counter + C%mode
-!              call tensor_set_tdims(C,TMPI(counter+1:counter+C%mode),int(C%mode))
-!              counter = counter + C%mode
-!           endif
-!        endif
-!        if (TMPI(5).gt. 0) then
-!           !C = associate_to_p_arr(TMPI(4))
-!           D = p_arr%a(TMPI(5))
-!        else
-!           if(TMPI(9).gt.0)then
-!              D%mode                = TMPI(9)
-!              if(TMPI(13)==1)D%zeros= .true.
-!              call tensor_set_dims(D,TMPI(counter+1:counter+D%mode),int(D%mode))
-!              counter = counter + D%mode
-!              call tensor_set_tdims(D,TMPI(counter+1:counter+D%mode),int(D%mode))
-!              counter = counter + D%mode
-!           endif
-!        endif
-!        call tensor_free_mem(TMPI)
-!     endif
-!
-!#ifdef TENSORS_IN_LSDALTON
-!     call time_start_phase( PHASE_WORK )
-!#endif
-!#endif
-!  end subroutine pdm_tensor_sync_old
-
-  !> \author Patrick Ettenhuber
-  !> \date December 2012
-  !> \brief get an array from the persistent array by specifying its address
-!  function get_tensor_from_parr(addr) result(arr)
-!     implicit none
-!     !> the address of the array to extract
-!     integer,intent(in) :: addr
-!     !> array extracted from persisten array 
-!     type(tensor) :: arr
-!     arr=p_arr%a(addr)
-!  end function get_tensor_from_parr
 
   subroutine print_mem_per_node(output,allaccs,infoonmaster,narr_allocd)
      implicit none
@@ -1438,7 +1151,7 @@ module tensor_pdm_operations_simple_module
   subroutine DenseReplicatedTensor_sync(arr,fromnode)
      implicit none
      !> array to synchronize
-     type(DenseReplicatedTensor), intent(inout) :: arr
+     class(DenseReplicatedTensor), intent(inout) :: arr
      !> specify the node which holds the original data that should be
      !synchronized to all nodes
      integer,optional, intent(in) :: fromnode
@@ -1985,7 +1698,7 @@ module tensor_pdm_operations_simple_module
            tsze8 = T%tsize
            gt8   = intT(ibufT)
 
-           call BasicTensor_flush_win(T, gtidx=cmidT, only_owner=.true., local = .true.)
+           call TiledDistributedTensor_flush_win(T, gtidx=cmidT, only_owner=.true., local = .true.)
 
            call get_residence_of_tile_basic(nnod8,offs8,tsze8,gt8,node8,pos8,idx8,widx8)
            flushed_node = node8
@@ -3215,7 +2928,7 @@ module tensor_pdm_operations_simple_module
 #endif
   end subroutine tensor_class_lock_win4
 
-  subroutine BasicTensor_unlock_win_class(T,ti_idx)
+  subroutine BasicTensor_unlock_win(T,ti_idx)
      implicit none
      class(BasicTensor) :: T
      integer,intent(in) :: ti_idx
@@ -3248,8 +2961,8 @@ module tensor_pdm_operations_simple_module
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
 #endif
-  end subroutine BasicTensor_unlock_win_class
-  subroutine BasicTensor_lock_wins_class(T,locktype,assert,all_nodes,check)
+  end subroutine BasicTensor_unlock_win
+  subroutine BasicTensor_lock_wins(T,locktype,assert,all_nodes,check)
      implicit none
      class(BasicTensor) :: T
      character, intent(in) :: locktype
@@ -3297,12 +3010,12 @@ module tensor_pdm_operations_simple_module
         T%lock_set = .true.
      end select
 
-  end subroutine BasicTensor_lock_wins_class
+  end subroutine BasicTensor_lock_wins
 
   !\> \brief unlock all windows of a tensor 
   !\> \author Patrick Ettenhuber
   !\> \date July 2013
-  subroutine BasicTensor_unlock_wins_class(T,check,all_nodes)
+  subroutine BasicTensor_unlock_wins(T,check,all_nodes)
      implicit none
      class(BasicTensor) :: T
      logical, intent(in),optional:: check
@@ -3365,7 +3078,7 @@ module tensor_pdm_operations_simple_module
         endif
 
      end select
-  end subroutine BasicTensor_unlock_wins_class
+  end subroutine BasicTensor_unlock_wins
 
   subroutine tensor_async_buf_make_sure_tile_is_here(buf,T,cmidT)
      implicit none
@@ -3377,7 +3090,7 @@ module tensor_pdm_operations_simple_module
      logical :: found
      integer :: ibufT
 
-     call buf%find(cmidT,ibufT,found)
+     call tensor_async_buf_find_tile_pos_in_buf(buf,cmidT,ibufT,found)
 
      if( alloc_in_dummy )then
 
@@ -3388,7 +3101,7 @@ module tensor_pdm_operations_simple_module
            tsze8 = T%tsize
            gt8   = buf%i(ibufT)
 
-           call BasicTensor_flush_win(T, gtidx=cmidT, only_owner=.true., local = .true.)
+           call TiledDistributedTensor_flush_win(T, gtidx=cmidT, only_owner=.true., local = .true.)
 
            call get_residence_of_tile_basic(nnod8,offs8,tsze8,gt8,node8,pos8,idx8,widx8)
            flushed_node = node8
@@ -3544,7 +3257,7 @@ module tensor_pdm_operations_simple_module
 
   end function tensor_TiledDistributed_norm
 
-  subroutine BasicTensor_lock_local_wins_class(T,locktype,assert)
+  subroutine BasicTensor_lock_local_wins(T,locktype,assert)
      implicit none
      class(BasicTensor) :: T
      character, intent(in) :: locktype
@@ -3577,8 +3290,8 @@ module tensor_pdm_operations_simple_module
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
 #endif
-  end subroutine BasicTensor_lock_local_wins_class
-  subroutine BasicTensor_unlock_local_wins_class(T)
+  end subroutine BasicTensor_lock_local_wins
+  subroutine BasicTensor_unlock_local_wins(T)
      implicit none
      class(BasicTensor) :: T
      integer(kind=tensor_mpi_kind) :: node
@@ -3608,7 +3321,7 @@ module tensor_pdm_operations_simple_module
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
 #endif
-  end subroutine BasicTensor_unlock_local_wins_class
+  end subroutine BasicTensor_unlock_local_wins
 
 !ENDIF VAR_MPI
 #endif    
@@ -3656,7 +3369,7 @@ module tensor_pdm_operations_simple_module
         type is (TiledDistributedTensor)
            call tensor_get_tile(arr,int(i,kind=tensor_standard_int),tmp,nelintile)
 #endif
-        class default
+        class is (TiledTensor)
            tmp => arr%ti(i)%t
         end select
 
@@ -3791,6 +3504,19 @@ module tensor_pdm_operations_simple_module
 
 #endif
 
+
+
+
+
+
+
+
+
+
+
+
+
+
 !  subroutine tensor_set_element_tiled(self,idx,elm)
 !     implicit none
 !     type(tensor)  :: self
@@ -3919,4 +3645,267 @@ module tensor_pdm_operations_simple_module
 !
 !end function tensor_get_element_tiled
 
+  !> \brief main subroutine for the communication of nodes on grid handling 
+  !arr structures. this routine assumes, that always the process with rank 0 in
+  !the given communicator is the "manager"
+  !> \author Patrick Ettenhuber
+  !> \date May 2012
+!  subroutine pdm_tensor_sync_old(job,a,b,c,d)
+!     implicit none
+!     !> job is input for master and output for slaves, the arguments have to be
+!     !in the job paramenters list in top of this file
+!     integer                          :: job
+!     !> the communicator on which this routine should work
+!     !integer(kind=tensor_mpi_kind),intent(in) :: comm
+!     !the array(s) to be passed to the slaves for which the operation is
+!     !performed
+!     type(tensor)                      :: a
+!     type(tensor),optional             :: b,c,d
+!
+!     !> comm arrays
+!     integer,pointer                  :: TMPI(:), dims(:)
+!     !character :: TMPC(12)
+!     integer :: i, j, context,modes(3),counter, stat,ierr,basic
+!     integer(kind=tensor_mpi_kind)            :: sendctr,me,nn, comm
+!     integer(kind=tensor_mpi_kind), parameter :: root = 0
+!     logical                          :: loc
+!#ifdef TENSORS_IN_LSDALTON
+!     call time_start_phase( PHASE_WORK )
+!#endif
+!
+!     modes=0
+!#ifdef VAR_MPI
+!     comm = tensor_work_comm
+!
+!     call tensor_get_rank(me)
+!     call tensor_get_size(nn)
+!
+!     basic = 12
+!
+!     loc = .false.
+!     if(loc) call tensor_status_quit("ERROR(pdm_tensor_sync): this feature has been deactivated",-1)
+!
+!     if( me == root) then
+!        !**************************************************************************************
+!        !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!code for MASTER!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!        !**************************************************************************************
+!        !Wake up slaves
+!#ifdef TENSORS_IN_LSDALTON
+!        call time_start_phase( PHASE_COMM )
+!#endif
+!        call tensor_mpi_bcast( TENSOR_SLAVES_TO_SLAVE_ROUTINE, me, tensor_work_comm)
+!#ifdef TENSORS_IN_LSDALTON
+!        call time_start_phase( PHASE_WORK )
+!#endif
+!        !1     = JOB
+!        !2-5   = address in slot a-c
+!        !5-8   = modes a-c
+!        !9-13  = zero -> bool passed as integer for a-c
+!        !rest specifies dimensions
+!        counter = basic
+!        !if (present(A)) then
+!           counter     = counter+2*A%mode
+!        !endif
+!        if (present(B)) then
+!           counter     = counter+2*B%mode
+!        endif
+!        if (present(C)) then
+!           counter     = counter+2*C%mode
+!        endif
+!        if (present(D)) then
+!           counter     = counter+2*D%mode
+!        endif
+!
+!#ifdef TENSORS_IN_LSDALTON
+!        call time_start_phase( PHASE_COMM )
+!#endif
+!        call tensor_mpi_bcast(counter,root,comm)
+!#ifdef TENSORS_IN_LSDALTON
+!        call time_start_phase( PHASE_WORK )
+!#endif
+!
+!        call tensor_alloc_mem(TMPI,counter)
+!
+!        !change counter and basic for checking in the end
+!        TMPI(1) = counter
+!        counter = basic
+!        basic   = TMPI(1) 
+!
+!        !get comm vector done
+!        TMPI    = 0
+!        TMPI(1) = job
+!        !if (present(A)) then
+!           TMPI(6)                        = A%mode
+!           if(A%zeros) TMPI(10)           = 1
+!           TMPI(counter+1:counter+A%mode) = A%dims
+!           counter = counter + A%mode
+!           TMPI(counter+1:counter+A%mode) = A%tdim
+!           counter = counter + A%mode
+!        !endif
+!        if (present(B)) then
+!           TMPI(7)                        = B%mode
+!           if(B%zeros) TMPI(11)            = 1
+!           TMPI(counter+1:counter+B%mode) = B%dims
+!           counter = counter + B%mode
+!           TMPI(counter+1:counter+B%mode) = B%tdim
+!           counter = counter + B%mode
+!        endif
+!        if (present(C)) then
+!           TMPI(8)                        = C%mode
+!           if(C%zeros) TMPI(12)           = 1
+!           TMPI(counter+1:counter+C%mode) = C%dims
+!           counter = counter + C%mode
+!           TMPI(counter+1:counter+C%mode) = C%tdim
+!           counter = counter + C%mode
+!        endif
+!        if (present(D)) then
+!           TMPI(10)                       = D%mode
+!           if(D%zeros) TMPI(13)           = 1
+!           TMPI(counter+1:counter+D%mode) = D%dims
+!           counter = counter + D%mode
+!           TMPI(counter+1:counter+D%mode) = D%tdim
+!           counter = counter + D%mode
+!        endif
+!
+!        if(counter/=basic)call tensor_status_quit("ERROR(pdm_tensor_sync):different number of&
+!           & elements for MASTER",lspdm_stdout)
+!        !if(loc)then
+!        !if(nn>1.and.present(A).and..not.associated(A%addr_loc))&
+!        !&call tensor_status_quit("ERROR(pdm_tensor_sync):addr_loc for array A not associated",lspdm_stdout)
+!        !if(nn>1.and.present(B).and..not.associated(B%addr_loc))&
+!        !&call tensor_status_quit("ERROR(pdm_tensor_sync):addr_loc for array B not associated",lspdm_stdout)
+!        !if(nn>1.and.present(C).and..not.associated(C%addr_loc))&
+!        !&call tensor_status_quit("ERROR(pdm_tensor_sync):addr_loc for array C not associated",lspdm_stdout)
+!        !if(nn>1.and.present(D).and..not.associated(D%addr_loc))&
+!        !&call tensor_status_quit("ERROR(pdm_tensor_sync):addr_loc for array D not associated",lspdm_stdout)
+!        !else
+!        if(nn>1)then
+!           if(.not.associated(A%addr_p_arr))&
+!              &call tensor_status_quit("ERROR(pdm_tensor_sync):addr_p_arr for array A not associated",lspdm_stdout)
+!        endif
+!        if(nn>1.and.present(B))then
+!           if(.not.associated(B%addr_p_arr))&
+!              &call tensor_status_quit("ERROR(pdm_tensor_sync):addr_p_arr for array B not associated",lspdm_stdout)
+!        endif
+!        if(nn>1.and.present(C))then
+!           if(.not.associated(C%addr_p_arr))&
+!              &call tensor_status_quit("ERROR(pdm_tensor_sync):addr_p_arr for array C not associated",lspdm_stdout)
+!        endif
+!        if(nn>1.and.present(D))then
+!           if(.not.associated(D%addr_p_arr))&
+!              &call tensor_status_quit("ERROR(pdm_tensor_sync):addr_p_arr for array D not associated",lspdm_stdout)
+!        endif
+!        !endif
+!
+!
+!        do sendctr=1,nn-1
+!           TMPI(2)  = A%addr_p_arr(sendctr+1)
+!           if (present(B)) TMPI(3)  = B%addr_p_arr(sendctr+1)
+!           if (present(C)) TMPI(4)  = C%addr_p_arr(sendctr+1)
+!           if (present(D)) TMPI(5)  = D%addr_p_arr(sendctr+1)
+!
+!#ifdef TENSORS_IN_LSDALTON
+!           call time_start_phase( PHASE_COMM )
+!#endif
+!           call tensor_mpi_sendrecv( TMPI, counter, comm, root, sendctr)
+!#ifdef TENSORS_IN_LSDALTON
+!           call time_start_phase( PHASE_WORK )
+!#endif
+!        enddo
+!        call tensor_free_mem(TMPI)
+!
+!
+!     else  
+!
+!        !**************************************************************************************
+!        !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!code for SLAVES!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!        !**************************************************************************************
+!#ifdef TENSORS_IN_LSDALTON
+!        call time_start_phase( PHASE_COMM )
+!#endif
+!        call tensor_mpi_bcast( counter, root, comm )
+!        call tensor_alloc_mem( TMPI, counter )
+!        call tensor_mpi_sendrecv( TMPI, counter, comm, root, me)
+!#ifdef TENSORS_IN_LSDALTON
+!        call time_start_phase( PHASE_WORK )
+!#endif
+!
+!        !get data from info vector; THIS COUNTER CONSTRUCTION HAS TO BE REWRITTEN
+!        !if NEEDED FOR NOW IT IS CONVENIENT, BECAUSE IT IS SIMPLE
+!        counter = basic
+!        job = TMPI(1) !slaves needs to know what to do
+!        !1     = JOB
+!        !2-5   = address in slot a-c
+!        !6-9   = modes a-c
+!        !10-13 = zero -> bool passed as integer for a-c
+!        !rest specifies dimensions
+!        if (TMPI(2).gt.0) then
+!           A = p_arr%a(TMPI(2))
+!        else
+!           if(TMPI(6).gt.0)then
+!              A%mode                = TMPI(6)
+!              if(TMPI(10)==1) A%zeros= .true.
+!              call tensor_set_dims(A,TMPI(counter+1:counter+A%mode),int(A%mode))
+!              counter = counter + A%mode
+!              call tensor_set_tdims(A,TMPI(counter+1:counter+A%mode),int(A%mode))
+!              counter = counter + A%mode
+!           endif
+!        endif
+!        if (TMPI(3).gt.0) then
+!           B = p_arr%a(TMPI(3))
+!        else
+!           if(TMPI(7).gt.0)then
+!              B%mode                = TMPI(7)
+!              if(TMPI(11)==1)B%zeros= .true.
+!              call tensor_set_dims(B,TMPI(counter+1:counter+B%mode),int(B%mode))
+!              counter = counter + B%mode
+!              call tensor_set_tdims(B,TMPI(counter+1:counter+B%mode),int(B%mode))
+!              counter = counter + B%mode
+!           endif
+!        endif
+!        if (TMPI(4).gt. 0) then
+!           C = p_arr%a(TMPI(4))
+!        else
+!           if(TMPI(8).gt.0)then
+!              C%mode                = TMPI(8)
+!              if(TMPI(12)==1)C%zeros= .true.
+!              call tensor_set_dims(C,TMPI(counter+1:counter+C%mode),int(C%mode))
+!              counter = counter + C%mode
+!              call tensor_set_tdims(C,TMPI(counter+1:counter+C%mode),int(C%mode))
+!              counter = counter + C%mode
+!           endif
+!        endif
+!        if (TMPI(5).gt. 0) then
+!           !C = associate_to_p_arr(TMPI(4))
+!           D = p_arr%a(TMPI(5))
+!        else
+!           if(TMPI(9).gt.0)then
+!              D%mode                = TMPI(9)
+!              if(TMPI(13)==1)D%zeros= .true.
+!              call tensor_set_dims(D,TMPI(counter+1:counter+D%mode),int(D%mode))
+!              counter = counter + D%mode
+!              call tensor_set_tdims(D,TMPI(counter+1:counter+D%mode),int(D%mode))
+!              counter = counter + D%mode
+!           endif
+!        endif
+!        call tensor_free_mem(TMPI)
+!     endif
+!
+!#ifdef TENSORS_IN_LSDALTON
+!     call time_start_phase( PHASE_WORK )
+!#endif
+!#endif
+!  end subroutine pdm_tensor_sync_old
+
+  !> \author Patrick Ettenhuber
+  !> \date December 2012
+  !> \brief get an array from the persistent array by specifying its address
+!  function get_tensor_from_parr(addr) result(arr)
+!     implicit none
+!     !> the address of the array to extract
+!     integer,intent(in) :: addr
+!     !> array extracted from persisten array 
+!     type(tensor) :: arr
+!     arr=p_arr%a(addr)
+!  end function get_tensor_from_parr
 end module tensor_pdm_operations_simple_module
