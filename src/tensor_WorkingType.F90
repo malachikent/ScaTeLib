@@ -50,7 +50,7 @@ type, extends(BasicWorkingTypeTensor) :: tensor
 !   procedure :: print_tiles             => tensor_print_tiles
 !   procedure :: norm                    => tensor_norm
 !   procedure :: zero                    => tensor_zero
-!   procedure :: random                  => tensor_random_new
+!   procedure :: random                  => tensor_random
 !   procedure :: assoc                   => tensor_assoc
 !   procedure :: deassoc                 => tensor_deassoc
 !   procedure :: get_addr                => tensor_get_address
@@ -89,7 +89,7 @@ type, extends(BasicWorkingTypeTensor) :: tensor
 !   procedure :: tile_lock_win           => tensor_tile_lock_win
 !   procedure :: tile_unlock_win         => tensor_tile_unlock_win
 !#endif
-!   procedure :: free => tensor_free_tf
+!   procedure :: free => tensor_free
 end type tensor
 
 
@@ -104,7 +104,7 @@ public :: tensor_ainit_TiledDistributed
 public :: tensor_minit_TiledDistributed
 public :: BasicTensor_init_Dense
 public :: BasicTensor_init_Tiled
-public :: tensor_free_tf
+public :: tensor_free
 public :: tensor_get_nelms
 public :: tensor_get_mode
 public :: tensor_get_dims
@@ -125,7 +125,7 @@ public :: tensor_set_data
 public :: tensor_print_tiles
 public :: tensor_norm
 public :: tensor_zero
-public :: tensor_random_new
+public :: tensor_random
 public :: tensor_assoc
 public :: tensor_deassoc
 public :: tensor_get_address
@@ -647,14 +647,14 @@ contains
   !Intent: free all tensors types
   !Output:
   !       - self: the tensor
-  subroutine  tensor_free_tf(self)
+  subroutine  tensor_free(self)
     implicit none
     !> the tensor to free
     class(tensor) :: self
 
-    call tensor_free_tf_p(self%p)
+    call tensor_free_p(self%p)
 
-  end subroutine tensor_free_tf
+  end subroutine tensor_free
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   September 2015
@@ -712,7 +712,7 @@ contains
   !Intent: fill a tensor with random numbers
   !Output:
   !       - self: the tensor
-  subroutine tensor_random_new(self)
+  subroutine tensor_random(self)
      implicit none
      class(tensor) :: self
 
@@ -720,7 +720,7 @@ contains
      call BasicTensor_random(self%p)
 #endif
 
-  end subroutine tensor_random_new
+  end subroutine tensor_random
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   October 2015

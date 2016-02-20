@@ -511,7 +511,7 @@ subroutine pdm_tensor_slave_tens_class()
    case(JOB_BARRIER)
       call tensor_barrier(.false.)
    case(JOB_FREE_TENSOR_PDM)
-      if(n==1)call tensor_free_tf_p(TensorArray(1)%p)
+      if(n==1)call tensor_free_p(TensorArray(1)%p)
 
    CASE(JOB_GET_NRM2_TILED)
 

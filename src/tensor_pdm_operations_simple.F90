@@ -3445,13 +3445,13 @@ module tensor_pdm_operations_simple_module
   !> \author Patrick Ettenhuber
   !> \date September 2015
   !> \brief freeing routine for the hierarchical tensor type rather than the monolithic type
-  subroutine tensor_free_tf_p(T)
+  subroutine tensor_free_p(T)
     implicit none
     !> the tensor to free
     class(BasicTensor), pointer, intent(inout) :: T
 
     if(.not.associated(T))then
-       call tensor_status_quit("ERROR(tensor_free_tf): tensor is not initialized",84)
+       call tensor_status_quit("ERROR(tensor_free): tensor is not initialized",84)
     endif
         
 #ifdef VAR_MPI
@@ -3464,7 +3464,7 @@ module tensor_pdm_operations_simple_module
     deallocate(T)
     T => null()
 
-  end subroutine tensor_free_tf_p
+  end subroutine tensor_free_p
 
   subroutine tensor_free_all(T)
     implicit none

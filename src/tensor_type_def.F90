@@ -98,7 +98,7 @@ module tensor_type_def_module
 !     procedure :: print_tiles             => tensor_print_tiles
 !     procedure :: norm                    => tensor_norm
 !     procedure :: zero                    => tensor_zero
-!     procedure :: random                  => tensor_random_new
+!     procedure :: random                  => tensor_random
      !procedure :: assoc                   => tensor_assoc
      !procedure :: deassoc                 => tensor_deassoc
      !procedure :: get_addr                => tensor_get_address
@@ -136,7 +136,7 @@ module tensor_type_def_module
 !     procedure :: set_label               => tensor_set_label
      !procedure :: get_label               => tensor_get_label
 #endif
-!     procedure :: free => tensor_free_tf
+!     procedure :: free => tensor_free
 
 
 
