@@ -1,5 +1,5 @@
 !@file: this file contains the interfaces necessary for putting the tiles
-module tensor_put_tile_module
+module TiledDistributedTensor_put_tile_module
 use tensor_type_def_module
   use,intrinsic :: iso_c_binding,only:c_f_pointer,c_loc
 
@@ -23,22 +23,22 @@ use tensor_type_def_module
 #endif
 
 #ifdef VAR_MPI
-  interface tensor_put_tile
-     module procedure tensor_putt44_c,&
-                     &tensor_putt48_c,&
-                     &tensor_putt84_c,&
-                     &tensor_putt88_c,&
-                     &tensor_puttile_modeidx_c
-  end interface tensor_put_tile
+  interface TiledDistributedTensor_put_tile
+     module procedure TiledDistributedTensor_putt44_c,&
+                     &TiledDistributedTensor_putt48_c,&
+                     &TiledDistributedTensor_putt84_c,&
+                     &TiledDistributedTensor_putt88_c,&
+                     &TiledDistributedTensor_puttile_modeidx_c
+  end interface TiledDistributedTensor_put_tile
 
   real(tensor_dp), save :: time_pdm_put          = 0.0E0_tensor_dp
   integer(kind=tensor_long_int), save :: bytes_transferred_put = 0
   integer(kind=tensor_long_int), save :: nmsg_put = 0
 #endif
 
-  public :: tensor_put_tile
+  public :: TiledDistributedTensor_put_tile
   public :: bytes_transferred_put,time_pdm_put,nmsg_put
-  public :: tensor_putt88_c !, tensor_putt88_t
+  public :: TiledDistributedTensor_putt88_c !, TiledDistributedTensor_putt88_t
   private
   contains
 
@@ -46,7 +46,7 @@ use tensor_type_def_module
   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   !!!!!!!                   PUT TILES
   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!  subroutine tensor_puttile_modeidx_t(arr,modidx,fort,nelms,flush_it,req)
+!  subroutine TiledDistributedTensor_puttile_modeidx_t(arr,modidx,fort,nelms,flush_it,req)
 !     implicit none
 !     type(tensor),intent(in) :: arr
 !     integer,intent(in) :: modidx(:),nelms
@@ -57,10 +57,10 @@ use tensor_type_def_module
 !     integer(kind=tensor_long_int) :: n
 !        gt= get_cidx(modidx,arr%ntpm,arr%mode)
 !        n = nelms
-!        call tensor_puttile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
-!  end subroutine tensor_puttile_modeidx_t
+!        call TiledDistributedTensor_puttile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
+!  end subroutine TiledDistributedTensor_puttile_modeidx_t
 !
-!  subroutine tensor_putt88_t(arr,globtilenr,fort,nelms,flush_it,req)
+!  subroutine TiledDistributedTensor_putt88_t(arr,globtilenr,fort,nelms,flush_it,req)
 !     implicit none
 !     type(tensor),intent(in) :: arr
 !     integer(kind=tensor_long_int), intent(in) :: globtilenr
@@ -72,9 +72,9 @@ use tensor_type_def_module
 !     integer(kind=tensor_long_int) :: n
 !     gt = globtilenr
 !     n  = nelms
-!     call tensor_puttile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
-!  end subroutine tensor_putt88_t
-!  subroutine tensor_putt84_t(arr,globtilenr,fort,nelms,flush_it,req)
+!     call TiledDistributedTensor_puttile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
+!  end subroutine TiledDistributedTensor_putt88_t
+!  subroutine TiledDistributedTensor_putt84_t(arr,globtilenr,fort,nelms,flush_it,req)
 !     implicit none
 !     type(tensor),intent(in) :: arr
 !     integer(kind=tensor_long_int), intent(in) :: globtilenr
@@ -86,9 +86,9 @@ use tensor_type_def_module
 !     integer(kind=tensor_long_int) :: n
 !     gt = globtilenr
 !     n  = nelms
-!     call tensor_puttile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
-!  end subroutine tensor_putt84_t
-!  subroutine tensor_putt48_t(arr,globtilenr,fort,nelms,flush_it,req)
+!     call TiledDistributedTensor_puttile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
+!  end subroutine TiledDistributedTensor_putt84_t
+!  subroutine TiledDistributedTensor_putt48_t(arr,globtilenr,fort,nelms,flush_it,req)
 !     implicit none
 !     type(tensor),intent(in) :: arr
 !     integer(kind=tensor_standard_int), intent(in) :: globtilenr
@@ -100,9 +100,9 @@ use tensor_type_def_module
 !     integer(kind=tensor_long_int) :: n
 !     gt = globtilenr
 !     n  = nelms
-!     call tensor_puttile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
-!  end subroutine tensor_putt48_t
-!  subroutine tensor_putt44_t(arr,globtilenr,fort,nelms,flush_it,req)
+!     call TiledDistributedTensor_puttile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
+!  end subroutine TiledDistributedTensor_putt48_t
+!  subroutine TiledDistributedTensor_putt44_t(arr,globtilenr,fort,nelms,flush_it,req)
 !     implicit none
 !     type(tensor),intent(in) :: arr
 !     integer(kind=tensor_standard_int), intent(in) :: globtilenr
@@ -114,10 +114,10 @@ use tensor_type_def_module
 !     integer(kind=tensor_long_int) :: n
 !     gt = globtilenr
 !     n  = nelms
-!     call tensor_puttile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
-!  end subroutine tensor_putt44_t
+!     call TiledDistributedTensor_puttile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
+!  end subroutine TiledDistributedTensor_putt44_t
 !
-!  subroutine tensor_puttile_combidx(arr,globtilenr,fort,nelms,flush_it,req)
+!  subroutine TiledDistributedTensor_puttile_combidx(arr,globtilenr,fort,nelms,flush_it,req)
 !     implicit none
 !     type(tensor),intent(in) :: arr
 !     integer(kind=tensor_long_int),intent(in) :: globtilenr
@@ -165,9 +165,9 @@ use tensor_type_def_module
 !     call time_start_phase( PHASE_WORK )
 !#endif
 !#endif
-!  end subroutine tensor_puttile_combidx
+!  end subroutine TiledDistributedTensor_puttile_combidx
 
-  subroutine tensor_puttile_modeidx_c(T,modidx,fort,nelms,flush_it,req)
+  subroutine TiledDistributedTensor_puttile_modeidx_c(T,modidx,fort,nelms,flush_it,req)
      implicit none
      type(TiledDistributedTensor),intent(in) :: T
      integer,intent(in) :: modidx(:),nelms
@@ -179,9 +179,9 @@ use tensor_type_def_module
      gt= get_cidx(modidx,T%ntpm,T%mode)
      n = nelms
      call TiledDistributedTensor_puttile_combidx(T,gt,fort,n,flush_it=flush_it,req=req)
-  end subroutine tensor_puttile_modeidx_c
+  end subroutine TiledDistributedTensor_puttile_modeidx_c
 
-  subroutine tensor_putt88_c(T,globtilenr,fort,nelms,flush_it,req)
+  subroutine TiledDistributedTensor_putt88_c(T,globtilenr,fort,nelms,flush_it,req)
      implicit none
      type(TiledDistributedTensor),intent(in) :: T
      integer(kind=tensor_long_int), intent(in) :: globtilenr
@@ -194,8 +194,8 @@ use tensor_type_def_module
      gt = globtilenr
      n  = nelms
      call TiledDistributedTensor_puttile_combidx(T,gt,fort,n,flush_it=flush_it,req=req)
-  end subroutine tensor_putt88_c
-  subroutine tensor_putt84_c(T,globtilenr,fort,nelms,flush_it,req)
+  end subroutine TiledDistributedTensor_putt88_c
+  subroutine TiledDistributedTensor_putt84_c(T,globtilenr,fort,nelms,flush_it,req)
      implicit none
      type(TiledDistributedTensor),intent(in) :: T
      integer(kind=tensor_long_int), intent(in) :: globtilenr
@@ -208,8 +208,8 @@ use tensor_type_def_module
      gt = globtilenr
      n  = nelms
      call TiledDistributedTensor_puttile_combidx(T,gt,fort,n,flush_it=flush_it,req=req)
-  end subroutine tensor_putt84_c
-  subroutine tensor_putt48_c(T,globtilenr,fort,nelms,flush_it,req)
+  end subroutine TiledDistributedTensor_putt84_c
+  subroutine TiledDistributedTensor_putt48_c(T,globtilenr,fort,nelms,flush_it,req)
      implicit none
      type(TiledDistributedTensor),intent(in) :: T
      integer(kind=tensor_standard_int), intent(in) :: globtilenr
@@ -222,8 +222,8 @@ use tensor_type_def_module
      gt = globtilenr
      n  = nelms
      call TiledDistributedTensor_puttile_combidx(T,gt,fort,n,flush_it=flush_it,req=req)
-  end subroutine tensor_putt48_c
-  subroutine tensor_putt44_c(T,globtilenr,fort,nelms,flush_it,req)
+  end subroutine TiledDistributedTensor_putt48_c
+  subroutine TiledDistributedTensor_putt44_c(T,globtilenr,fort,nelms,flush_it,req)
      implicit none
      type(TiledDistributedTensor),intent(in) :: T
      integer(kind=tensor_standard_int), intent(in) :: globtilenr
@@ -236,7 +236,7 @@ use tensor_type_def_module
      gt = globtilenr
      n  = nelms
      call TiledDistributedTensor_puttile_combidx(T,gt,fort,n,flush_it=flush_it,req=req)
-  end subroutine tensor_putt44_c
+  end subroutine TiledDistributedTensor_putt44_c
   subroutine TiledDistributedTensor_puttile_combidx(T,globtilenr,fort,nelms,flush_it,req)
      implicit none
      type(TiledDistributedTensor), intent(in) :: T
@@ -300,9 +300,9 @@ use tensor_type_def_module
 
 
 #else
-   subroutine tensor_put_tile_dummy_non_mpi()
+   subroutine TiledDistributedTensor_put_tile_dummy_non_mpi()
       implicit none
-   end subroutine tensor_put_tile_dummy_non_mpi
+   end subroutine TiledDistributedTensor_put_tile_dummy_non_mpi
 #endif
 
-end module tensor_put_tile_module
+end module TiledDistributedTensor_put_tile_module

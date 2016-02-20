@@ -23,10 +23,6 @@ module tensor_pdm_operations_advanced_module
   use tensor_pdm_basic_module
   use tensor_pdm_jobs_module
 
-  use tensor_get_tile_module
-  use tensor_put_tile_module
-  use tensor_acc_tile_module
-
   use tensor_pdm_operations_simple_module
 #ifdef VAR_TENSOR_CLASS
   use tensor_TiledTensor_type_module

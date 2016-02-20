@@ -28,9 +28,11 @@ module tensor_pdm_operations_simple_module
   use tensor_DenseTensor_type_module
   use tensor_TiledTensor_type_module
 
-  use tensor_get_tile_module
-  use tensor_put_tile_module
-  use tensor_acc_tile_module
+#ifdef VAR_MPI
+  use TiledDistributedTensor_get_tile_module
+  use TiledDistributedTensor_put_tile_module
+  use TiledDistributedTensor_acc_tile_module
+#endif
 
   !INTERFACES
   !**********

@@ -20,10 +20,18 @@ use tensor_DenseTensor_type_module
 use tensor_TiledTensor_type_module
 use tensor_pdm_operations_simple_module
 
+#ifdef VAR_MPI
+  use TiledDistributedTensor_acc_tile_module, only: TiledDistributedTensor_acc_tile
+  use TiledDistributedTensor_put_tile_module, only: TiledDistributedTensor_put_tile
+  use TiledDistributedTensor_get_tile_module, only: TiledDistributedTensor_get_tile
+#endif
+
+#ifdef VAR_MPI
 public :: PDMTensor_add_par
 public :: PDMTensor_dot_par
 public :: PDMTensor_hmul_par
 public :: PDMTensor_cp
+#endif
 private
 contains
 

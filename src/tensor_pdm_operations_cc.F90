@@ -20,11 +20,6 @@ module tensor_pdm_operations_cc_module
   use tensor_basic_module
   use tensor_pdm_basic_module
   use tensor_pdm_jobs_module
-
-  use tensor_get_tile_module
-  use tensor_put_tile_module
-  use tensor_acc_tile_module
-
   
   use tensor_pdm_operations_simple_module
   use tensor_WorkingType_module

@@ -16,10 +16,7 @@ module tensor_tester_module
   !use tensor_type_def_module
   use tensor_error_handler
   use tensor_pdm_operations_advanced_module
-  use tensor_get_tile_module
-  use tensor_put_tile_module
-  use tensor_acc_tile_module
-  use tensor_workingtype_module
+  use tensor_WorkingType_module
 
   !use tensor_basic_module, only: memory_allocate_tensor_dense
   !use tensor_pdm_basic_module, only: get_residence_of_tile

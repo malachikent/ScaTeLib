@@ -25,9 +25,9 @@ module tensor_interface_module
   use tensor_TiledTensor_type_module
 #endif
 #ifdef VAR_MPI
-  use tensor_acc_tile_module, only: tensor_acc_tile
-  use tensor_put_tile_module, only: tensor_put_tile
-  use tensor_get_tile_module, only: tensor_get_tile
+  use TiledDistributedTensor_acc_tile_module, only: TiledDistributedTensor_acc_tile
+  use TiledDistributedTensor_put_tile_module, only: TiledDistributedTensor_put_tile
+  use TiledDistributedTensor_get_tile_module, only: TiledDistributedTensor_get_tile
   use tensor_algebra_dil   !`DIL: Tensor Algebra subroutines and definitions
 #endif
   use tensor_IO_module

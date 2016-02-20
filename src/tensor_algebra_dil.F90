@@ -65,8 +65,6 @@
         use get_idx_mod
         use tensor_pdm_jobs_module
         use tensor_pdm_basic_module
-        use tensor_get_tile_module
-        use tensor_acc_tile_module
         use tensor_type_def_module
         use tensor_WorkingType_module
         use tensor_error_handler

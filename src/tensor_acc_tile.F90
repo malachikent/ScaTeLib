@@ -7,7 +7,7 @@
 !           ScaTeLib is distributed
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-module tensor_acc_tile_module
+module TiledDistributedTensor_acc_tile_module
 use tensor_type_def_module
   use,intrinsic :: iso_c_binding,only:c_f_pointer,c_loc
 
@@ -35,13 +35,13 @@ use tensor_type_def_module
   !Date:   October 2015
   !Intent: this interface provides a simple access to the necessary rouines for
   !        tile accumulation for the new and old tensor types
-  interface tensor_acc_tile
-     module procedure tensor_acct44_c,&
-                     &tensor_acct48_c,&
-                     &tensor_acct84_c,&
-                     &tensor_acct88_c,&
-                     &tensor_acctile_modeidx_c
-  end interface tensor_acc_tile
+  interface TiledDistributedTensor_acc_tile
+     module procedure TiledDistributedTensor_acct44_c,&
+                     &TiledDistributedTensor_acct48_c,&
+                     &TiledDistributedTensor_acct84_c,&
+                     &TiledDistributedTensor_acct88_c,&
+                     &TiledDistributedTensor_acctile_modeidx_c
+  end interface TiledDistributedTensor_acc_tile
 
   ! Time used for the accumulation operation
   real(tensor_dp), save :: time_pdm_acc          = 0.0E0_tensor_dp
@@ -51,9 +51,9 @@ use tensor_type_def_module
   integer(kind=tensor_long_int), save :: nmsg_acc = 0
 #endif
 
-  public :: tensor_acc_tile
+  public :: TiledDistributedTensor_acc_tile
   public :: bytes_transferred_acc,time_pdm_acc,nmsg_acc
-  public :: tensor_acct88_c !, tensor_acct88_t
+  public :: TiledDistributedTensor_acct88_c !, TiledDistributedTensor_acct88_t
 
   private
 
@@ -78,7 +78,7 @@ use tensor_type_def_module
   !                   MPI_ACCUMULATE
   !Output:
   !       - arr:      the tensor
-!  subroutine tensor_acctile_modeidx_t(arr,modidx,fort,nelms,flush_it,req)
+!  subroutine TiledDistributedTensor_acctile_modeidx_t(arr,modidx,fort,nelms,flush_it,req)
 !     implicit none
 !     !> input array for which a tile should be accumulated
 !     type(tensor),intent(in) :: arr
@@ -92,8 +92,8 @@ use tensor_type_def_module
 !     integer(kind=tensor_long_int) :: n
 !     gt = get_cidx(modidx,arr%ntpm,arr%mode)
 !     n  = nelms
-!     call tensor_accumulate_tile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
-!  end subroutine tensor_acctile_modeidx_t
+!     call TiledDistributedTensor_accumulate_tile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
+!  end subroutine TiledDistributedTensor_acctile_modeidx_t
 !
 !  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
 !  !Date:   October 2015
@@ -108,7 +108,7 @@ use tensor_type_def_module
 !  !                    MPI_ACCUMULATE
 !  !Output:
 !  !       - arr:       the tensor
-!  subroutine tensor_acct44_t(arr,globtilenr,fort,nelms,flush_it,req)
+!  subroutine TiledDistributedTensor_acct44_t(arr,globtilenr,fort,nelms,flush_it,req)
 !     implicit none
 !     type(tensor),intent(in) :: arr
 !     integer(kind=tensor_standard_int),intent(in) :: globtilenr
@@ -120,8 +120,8 @@ use tensor_type_def_module
 !     integer(kind=tensor_long_int) :: n
 !     gt = globtilenr
 !     n  = nelms
-!     call tensor_accumulate_tile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
-!  end subroutine tensor_acct44_t
+!     call TiledDistributedTensor_accumulate_tile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
+!  end subroutine TiledDistributedTensor_acct44_t
 !
 !  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
 !  !Date:   October 2015
@@ -136,7 +136,7 @@ use tensor_type_def_module
 !  !                    MPI_ACCUMULATE
 !  !Output:
 !  !       - arr:       the tensor
-!  subroutine tensor_acct48_t(arr,globtilenr,fort,nelms,flush_it,req)
+!  subroutine TiledDistributedTensor_acct48_t(arr,globtilenr,fort,nelms,flush_it,req)
 !     implicit none
 !     type(tensor),intent(in) :: arr
 !     integer(kind=tensor_standard_int),intent(in) :: globtilenr
@@ -148,8 +148,8 @@ use tensor_type_def_module
 !     integer(kind=tensor_long_int) :: n
 !     gt = globtilenr
 !     n  = nelms
-!     call tensor_accumulate_tile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
-!  end subroutine tensor_acct48_t
+!     call TiledDistributedTensor_accumulate_tile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
+!  end subroutine TiledDistributedTensor_acct48_t
 !
 !  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
 !  !Date:   October 2015
@@ -164,7 +164,7 @@ use tensor_type_def_module
 !  !                    MPI_ACCUMULATE
 !  !Output:
 !  !       - arr:       the tensor
-!  subroutine tensor_acct84_t(arr,globtilenr,fort,nelms,flush_it,req)
+!  subroutine TiledDistributedTensor_acct84_t(arr,globtilenr,fort,nelms,flush_it,req)
 !     implicit none
 !     type(tensor),intent(in) :: arr
 !     integer(kind=tensor_long_int),intent(in) :: globtilenr
@@ -176,8 +176,8 @@ use tensor_type_def_module
 !     integer(kind=tensor_long_int) :: n
 !     gt = globtilenr
 !     n  = nelms
-!     call tensor_accumulate_tile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
-!  end subroutine tensor_acct84_t
+!     call TiledDistributedTensor_accumulate_tile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
+!  end subroutine TiledDistributedTensor_acct84_t
 !
 !  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
 !  !Date:   October 2015
@@ -192,7 +192,7 @@ use tensor_type_def_module
 !  !                    MPI_ACCUMULATE
 !  !Output:
 !  !       - arr:       the tensor
-!  subroutine tensor_acct88_t(arr,globtilenr,fort,nelms,flush_it,req)
+!  subroutine TiledDistributedTensor_acct88_t(arr,globtilenr,fort,nelms,flush_it,req)
 !     implicit none
 !     type(tensor),intent(in) :: arr
 !     integer(kind=tensor_long_int),intent(in) :: globtilenr
@@ -204,8 +204,8 @@ use tensor_type_def_module
 !     integer(kind=tensor_long_int) :: n
 !     gt = globtilenr
 !     n  = nelms
-!     call tensor_accumulate_tile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
-!  end subroutine tensor_acct88_t
+!     call TiledDistributedTensor_accumulate_tile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
+!  end subroutine TiledDistributedTensor_acct88_t
 !
 !  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
 !  !Date:   October 2015
@@ -220,7 +220,7 @@ use tensor_type_def_module
 !  !                   MPI_ACCUMULATE
 !  !Output:
 !  !       - arr:      the tensor
-!  subroutine tensor_accumulate_tile_combidx(arr,gt,fort,nelms,flush_it,req)
+!  subroutine TiledDistributedTensor_accumulate_tile_combidx(arr,gt,fort,nelms,flush_it,req)
 !     implicit none
 !     type(tensor),intent(in) :: arr
 !     integer(kind=tensor_long_int),intent(in) :: gt
@@ -266,7 +266,7 @@ use tensor_type_def_module
 !     call time_start_phase( PHASE_WORK )
 !#endif
 !#endif
-!  end subroutine tensor_accumulate_tile_combidx
+!  end subroutine TiledDistributedTensor_accumulate_tile_combidx
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   October 2015
@@ -282,7 +282,7 @@ use tensor_type_def_module
   !                   MPI_ACCUMULATE
   !Output:
   !       - T:      the TiledDistributedTensor
-  subroutine tensor_acctile_modeidx_c(T,modidx,fort,nelms,flush_it,req)
+  subroutine TiledDistributedTensor_acctile_modeidx_c(T,modidx,fort,nelms,flush_it,req)
      implicit none
      !> input array for which a tile should be accumulated
      type(TiledDistributedTensor),intent(in) :: T
@@ -297,7 +297,7 @@ use tensor_type_def_module
      gt = get_cidx(modidx,T%ntpm,T%mode)
      n  = nelms
      call TiledDistributedTensor_accumulate_tile_combidx(T,gt,fort,n,flush_it=flush_it,req=req)
-  end subroutine tensor_acctile_modeidx_c
+  end subroutine TiledDistributedTensor_acctile_modeidx_c
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   October 2015
@@ -313,7 +313,7 @@ use tensor_type_def_module
   !                     MPI_ACCUMULATE
   !Output:
   !       - T:          the TiledDistributedTensor
-  subroutine tensor_acct44_c(T,globtilenr,fort,nelms,flush_it,req)
+  subroutine TiledDistributedTensor_acct44_c(T,globtilenr,fort,nelms,flush_it,req)
      implicit none
      type(TiledDistributedTensor),intent(in) :: T
      integer(kind=tensor_standard_int),intent(in) :: globtilenr
@@ -326,7 +326,7 @@ use tensor_type_def_module
      gt = globtilenr
      n  = nelms
      call TiledDistributedTensor_accumulate_tile_combidx(T,gt,fort,n,flush_it=flush_it,req=req)
-  end subroutine tensor_acct44_c
+  end subroutine TiledDistributedTensor_acct44_c
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   October 2015
@@ -342,7 +342,7 @@ use tensor_type_def_module
   !                     MPI_ACCUMULATE
   !Output:
   !       - T:          the TiledDistributedTensor
-  subroutine tensor_acct48_c(T,globtilenr,fort,nelms,flush_it,req)
+  subroutine TiledDistributedTensor_acct48_c(T,globtilenr,fort,nelms,flush_it,req)
      implicit none
      type(TiledDistributedTensor),intent(in) :: T
      integer(kind=tensor_standard_int),intent(in) :: globtilenr
@@ -355,7 +355,7 @@ use tensor_type_def_module
      gt = globtilenr
      n  = nelms
      call TiledDistributedTensor_accumulate_tile_combidx(T,gt,fort,n,flush_it=flush_it,req=req)
-  end subroutine tensor_acct48_c
+  end subroutine TiledDistributedTensor_acct48_c
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   October 2015
@@ -371,7 +371,7 @@ use tensor_type_def_module
   !                     MPI_ACCUMULATE
   !Output:
   !       - T:          the TiledDistributedTensor
-  subroutine tensor_acct84_c(T,globtilenr,fort,nelms,flush_it,req)
+  subroutine TiledDistributedTensor_acct84_c(T,globtilenr,fort,nelms,flush_it,req)
      implicit none
      type(TiledDistributedTensor),intent(in) :: T
      integer(kind=tensor_long_int),intent(in) :: globtilenr
@@ -384,7 +384,7 @@ use tensor_type_def_module
      gt = globtilenr
      n  = nelms
      call TiledDistributedTensor_accumulate_tile_combidx(T,gt,fort,n,flush_it=flush_it,req=req)
-  end subroutine tensor_acct84_c
+  end subroutine TiledDistributedTensor_acct84_c
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   October 2015
@@ -400,7 +400,7 @@ use tensor_type_def_module
   !                     MPI_ACCUMULATE
   !Output:
   !       - T:          the TiledDistributedTensor
-  subroutine tensor_acct88_c(T,globtilenr,fort,nelms,flush_it,req)
+  subroutine TiledDistributedTensor_acct88_c(T,globtilenr,fort,nelms,flush_it,req)
      implicit none
      type(TiledDistributedTensor),intent(in) :: T
      integer(kind=tensor_long_int),intent(in) :: globtilenr
@@ -413,7 +413,7 @@ use tensor_type_def_module
      gt = globtilenr
      n  = nelms
      call TiledDistributedTensor_accumulate_tile_combidx(T,gt,fort,n,flush_it=flush_it,req=req)
-  end subroutine tensor_acct88_c
+  end subroutine TiledDistributedTensor_acct88_c
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   October 2015
@@ -493,9 +493,9 @@ use tensor_type_def_module
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   October 2015
   !Intent: Dummy routine for empty compilation
-   subroutine tensor_acc_tile_dummy_non_mpi()
+   subroutine TiledDistributedTensor_acc_tile_dummy_non_mpi()
       implicit none
-   end subroutine tensor_acc_tile_dummy_non_mpi
+   end subroutine TiledDistributedTensor_acc_tile_dummy_non_mpi
 #endif
 
-end module tensor_acc_tile_module
+end module TiledDistributedTensor_acc_tile_module

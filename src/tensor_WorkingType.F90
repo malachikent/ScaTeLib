@@ -24,9 +24,11 @@ use tensor_blas1_like_module
 use tensor_DenseTensor_type_module
 use tensor_TiledTensor_type_module
 
-!use tensor_get_tile_module
-!use tensor_put_tile_module
-!use tensor_acc_tile_module
+#ifdef VAR_MPI
+use TiledDistributedTensor_get_tile_module
+use TiledDistributedTensor_put_tile_module
+use TiledDistributedTensor_acc_tile_module
+#endif
 
 type, extends(BasicWorkingTypeTensor) :: tensor
    character :: void
@@ -132,9 +134,6 @@ public :: tensor_is_TiledReplicated
 public :: tensor_is_Dense
 public :: tensor_is_DenseReplicated
 public :: tensor_get_data_ptr
-public :: tensor_acctile_combidx_c
-public :: tensor_puttile_combidx_c
-public :: tensor_gettile_combidx_c
 public :: tensor_sync_replicated
 public :: tensor_get_offset
 public :: tensor_switch_access_type
@@ -167,6 +166,7 @@ public :: BasicTensor_get_label
 public :: get_residence_of_tile
 private
 
+#ifdef VAR_MPI
 interface tensor_get_tile
    module procedure tensor_gettile_modeidx_c,tensor_gettile_combidx_c 
 end interface tensor_get_tile
@@ -176,6 +176,8 @@ end interface tensor_put_tile
 interface tensor_acc_tile
    module procedure tensor_acctile_modeidx_c,tensor_acctile_combidx_c 
 end interface tensor_acc_tile
+#endif
+
 interface get_residence_of_tile
    module procedure get_residence_of_tile44444, &
                   & get_residence_of_tile44448, &
@@ -2150,7 +2152,7 @@ contains
      select type(Tp)
      class is (TiledTensor)
         cidx = get_cidx(modidx,Tp%ntpm,Tp%mode)
-        call tensor_acctile_combidx_c(T,cidx,fort,flush_it=flush_it,req=req,tdim=tdim)
+        call TiledDistributedTensor_acctile_combidx_c(T,cidx,fort,flush_it=flush_it,req=req,tdim=tdim)
      end select
 #endif
   end subroutine tensor_acctile_modeidx_c
@@ -2183,7 +2185,7 @@ contains
      select type(Tp)
      type is (TiledDistributedTensor)
         cidx = get_cidx(modidx,Tp%ntpm,Tp%mode)
-        call tensor_gettile_combidx_c(T,cidx,fort,flush_it=flush_it,req=req,tdim=tdim)
+        call TiledDistributedTensor_gettile_combidx_c(T,cidx,fort,flush_it=flush_it,req=req,tdim=tdim)
      end select
 #endif
   end subroutine tensor_gettile_modeidx_c
@@ -2216,7 +2218,7 @@ contains
      select type(Tp)
      type is (TiledDistributedTensor)
         cidx = get_cidx(modidx,Tp%ntpm,Tp%mode)
-        call tensor_puttile_combidx_c(T,cidx,fort,flush_it=flush_it,req=req,tdim=tdim)
+        call TiledDistributedTensor_puttile_combidx_c(T,cidx,fort,flush_it=flush_it,req=req,tdim=tdim)
      end select
 #endif
   end subroutine tensor_puttile_modeidx_c
@@ -2292,7 +2294,7 @@ contains
 #ifdef VAR_MPI
      type is (TiledDistributedTensor)
         cidx8  = cidx
-        call tensor_acct88_c(Tp,cidx8,fort,nelms,flush_it=flush_it,req=req)
+        call TiledDistributedTensor_acct88_c(Tp,cidx8,fort,nelms,flush_it=flush_it,req=req)
      type is (TiledReplicatedTensor)
         call daxpy(nelms,1.0E0_tensor_dp,fort,1,Tp%ti(cidx)%t,1)
 #endif
@@ -2340,7 +2342,7 @@ contains
 #ifdef VAR_MPI
      type is (TiledDistributedTensor)
         cidx8  = cidx
-        call tensor_gett88_c(Tp,cidx8,fort,nelms,flush_it=flush_it,req=req)
+        call TiledDistributedTensor_gett88_c(Tp,cidx8,fort,nelms,flush_it=flush_it,req=req)
      type is (TiledReplicatedTensor)
         call dcopy(nelms,Tp%ti(cidx)%t,1,fort,1)
 #endif
@@ -2388,7 +2390,7 @@ contains
 #ifdef VAR_MPI
      type is (TiledDistributedTensor)
         cidx8  = cidx
-        call tensor_putt88_c(Tp,cidx8,fort,nelms,flush_it=flush_it,req=req)
+        call TiledDistributedTensor_putt88_c(Tp,cidx8,fort,nelms,flush_it=flush_it,req=req)
      type is (TiledReplicatedTensor)
         call dcopy(nelms,fort,1,Tp%ti(cidx)%t,1)
 #endif
