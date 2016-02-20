@@ -1206,8 +1206,8 @@ module tensor_pdm_operations_simple_module
      integer :: cmidA, cmidB
      integer(kind=tensor_standard_int) :: fBtdim(B%mode), ntpmB(B%mode)
      integer(kind=tensor_standard_int) :: fAtdim(A%mode), ntpmA(A%mode)
-     integer :: tdim_oB(B%mode), dims_oB(B%mode), ntpm_oB(B%mode), mB_ord(B%mode), ATB
-     integer :: tdim_oA(A%mode), dims_oA(A%mode), ntpm_oA(A%mode), mA_ord(A%mode), ATA
+     integer :: tdim_oB(B%mode), dims_oB(B%mode), ntpm_oB(B%mode), mB_ord(B%mode)
+     integer :: tdim_oA(A%mode), dims_oA(A%mode), ntpm_oA(A%mode), mA_ord(A%mode)
      integer :: tdimC(C%mode),tdim_product(C%mode)
      integer :: nelmsTA, nelmsTB
      integer :: wake_up
@@ -1234,39 +1234,46 @@ module tensor_pdm_operations_simple_module
 
      order = o
 
+     test_all_master_access = (C%mpi%access_type == AT_Master)
+     test_all_all_access    = (C%mpi%access_type == AT_All   )
+
      select type(A) 
      class is (DenseTensor)
         A_dense = .true.
-        ATA     = AT_None
      type is (TiledDistributedTensor)
         A_dense = .false.
-        ATB     = A%mpi%access_type
      class default
         call tensor_status_quit("ERROR(lspdm_tensor_contract_class): A needs to be DenseTensor or TiledDistributedTensor",-1)
      end select
      select type(A) 
      type is (DenseReplicatedTensor)
         Apdmable = .true.
+        test_all_master_access = test_all_master_access.and.(A%mpi%access_type==AT_Master)
+        test_all_all_access    = test_all_all_access   .and.(A%mpi%access_type==AT_All   )
      type is (TiledDistributedTensor)
         Apdmable = .true.
+        test_all_master_access = test_all_master_access.and.(A%mpi%access_type==AT_Master)
+        test_all_all_access    = test_all_all_access   .and.(A%mpi%access_type==AT_All   )
      class default
         Apdmable = .false.
      end select
      select type(B) 
      class is (DenseTensor)
         B_dense = .true.
-        ATB     = AT_None
      type is (TiledDistributedTensor)
         B_dense = .false.
-        ATB     = B%mpi%access_type
      class default
         call tensor_status_quit("ERROR(lspdm_tensor_contract_class): B needs to be DenseTensor or TiledDistributedTensor",-1)
      end select
      select type(B) 
      type is (DenseReplicatedTensor)
         Bpdmable = .true.
+        test_all_master_access = test_all_master_access.and.(B%mpi%access_type==AT_Master)
+        test_all_all_access    = test_all_all_access   .and.(B%mpi%access_type==AT_All   )
      type is (TiledDistributedTensor)
         Bpdmable = .true.
+        test_all_master_access = test_all_master_access.and.(B%mpi%access_type==AT_Master)
+        test_all_all_access    = test_all_all_access   .and.(B%mpi%access_type==AT_All   )
      class default
         Bpdmable = .false.
      end select
@@ -1279,8 +1286,6 @@ module tensor_pdm_operations_simple_module
         ntens_to_get_from = ntens_to_get_from - 1
      endif
 
-     test_all_master_access = (ATA == AT_Master).and.(ATB == AT_Master) .and. (C%mpi%access_type == AT_Master)
-     test_all_master_access = (ATA == AT_All).and.(ATB == AT_All) .and. (C%mpi%access_type == AT_All)
 
      if(  (.not.test_all_master_access.and..not.test_all_all_access) .or. &
         & (     test_all_master_access.and.     test_all_all_access)  )then
@@ -1821,7 +1826,7 @@ module tensor_pdm_operations_simple_module
            if(.not.locA)call BasicTensor_unlock_wins(A,all_nodes=.true.)
         end select
 
-        select type(A)
+        select type(B)
         type is (TiledDistributedTensor)
            call tensor_free_mem(reqB)
            if(.not.locB)call BasicTensor_unlock_wins(B,all_nodes=.true.)
