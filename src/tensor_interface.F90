@@ -2903,11 +2903,23 @@ contains
               print *,"needs to be implemented"
            type is(TiledDistributedTensor)
               do i=1,A%mode-nmodes2c
-                 sw_order((B%mode-nmodes2c)+i) = o(i)
+                 do j=1,C%mode
+                    if(order(j) == i)then
+                       sw_order(j) = i + (B%mode-nmodes2c)
+                    endif
+                 enddo
               enddo
-              do i=1,B%mode-nmodes2c
-                 sw_order(i) = o((A%mode-nmodes2c)+i)
-              enddo
+              if( A%mode-nmodes2c == 0 )then
+                 sw_order = order
+              else
+                 do i=1,B%mode-nmodes2c
+                    do j=1,C%mode
+                       if(order(j)-(A%mode-nmodes2c) == i)then
+                          sw_order(j) = i + (A%mode-nmodes2c) - 1
+                       endif
+                    enddo
+                 enddo
+              endif
               call tensor_contract_class_sweet(pre1,B,A,m2cB,m2cA,nmodes2c,pre2,C,&
                     &order=sw_order,mem=mem,wrk=wrk,iwrk=iwrk,force_sync=force_sync)
            end select
@@ -3052,13 +3064,17 @@ contains
                     endif
                  enddo
               enddo
-              do i=1,B%mode-nmodes2c
-                 do j=1,C%mode
-                    if(order(j)-(A%mode-nmodes2c) == i)then
-                       sw_order(j) = i + (A%mode-nmodes2c) - 1
-                    endif
+              if( A%mode-nmodes2c == 0 )then
+                 sw_order = order
+              else
+                 do i=1,B%mode-nmodes2c
+                    do j=1,C%mode
+                       if(order(j)-(A%mode-nmodes2c) == i)then
+                          sw_order(j) = i + (A%mode-nmodes2c) - 1
+                       endif
+                    enddo
                  enddo
-              enddo
+              endif
 #ifdef VAR_MPI
               call lspdm_tensor_contract_simple(pre1,B,A,m2cB,m2cA,nmodes2c,pre2,C,sw_order,&
                  & mem=mem,wrk=wrk,iwrk=iwrk,force_sync=force_sync)

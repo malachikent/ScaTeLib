@@ -139,11 +139,11 @@ Using {\scate} a tensor may be initialize for a serial implementation using the 
 \begin{itemize}
 \subfuncint{tensor_init}{The interface to initialize general tensors contains the following subroutines:}{457}{461}{src/tensor_interface.F90}
 \begin{itemize}
-\subfuncint{tensor_init_normal}{}{4040}{4064}{src/tensor_interface.F90}
-\subfuncint{tensor_init_from_tensor}{}{4126}{4139}{src/tensor_interface.F90}
-\subfuncint{tensor_init_from_tensor_p}{}{4147}{4160}{src/tensor_interface.F90}
+\subfuncint{tensor_init_normal}{}{4056}{4080}{src/tensor_interface.F90}
+\subfuncint{tensor_init_from_tensor}{}{4142}{4155}{src/tensor_interface.F90}
+\subfuncint{tensor_init_from_tensor_p}{}{4163}{4176}{src/tensor_interface.F90}
 \end{itemize}
-\subfuncint{tensor_free}{Free a general tensor}{4322}{4329}{src/tensor_interface.F90}
+\subfuncint{tensor_free}{Free a general tensor}{4338}{4345}{src/tensor_interface.F90}
 \end{itemize}
 
 \subsection{Using tensor functions} \label{sec:UsingSerial}
@@ -152,7 +152,7 @@ After the initalization described in Sections~\ref{sec:InitFinalSerial} and~\ref
 After the initialization of a tensor with \refSFI{tensor_init} the tensor has to be populated with data. As already explained to zero a tensor, the function \refSFI{tensor_zero} is to be called. In order to populate a tensor with random numbers the function \refSFI{tensor_random} should be used. 
 \begin{itemize}
 \subfuncint{tensor_zero}{}{378}{381}{src/tensor_interface.F90}
-\subfuncint{tensor_random}{}{5233}{5240}{src/tensor_interface.F90}
+\subfuncint{tensor_random}{}{5249}{5256}{src/tensor_interface.F90}
 \end{itemize}
 
 However, in order to populate a tensor with more meaningful data different functionality provided by {\scate} may be used. Depending on the specific needs of the implementor it may be more appropriate to use one or another based on performance, memory and ease of use. For example if a fortran array with the data to be converted into the tensor format exists, then the function \refSFI{tensor_convert} may be used to copy the data from a fortran array to the tensor format, or the function \refSFI{tensor_cp_data} may be used to copy data from one tensor to another.
@@ -163,8 +163,8 @@ However, in order to populate a tensor with more meaningful data different funct
 
 If none of these functions meet the requirements of the host program, there is the (slow) possibility to put elements into a specific position in the tensor or get an element from a specific position of a tensor. For this pupose there exist the subroutine \refSFI{tensor_set_elm} and the function \refSFI{tensor_get_elm}, respectively.
 \begin{itemize}
-\subfuncint{tensor_set_elm}{}{6342}{6356}{src/tensor_interface.F90}
-\subfuncint{tensor_get_elm}{}{6282}{6296}{src/tensor_interface.F90}
+\subfuncint{tensor_set_elm}{}{6358}{6372}{src/tensor_interface.F90}
+\subfuncint{tensor_get_elm}{}{6298}{6312}{src/tensor_interface.F90}
 \end{itemize}
 
 
@@ -319,25 +319,25 @@ This section contains descriptions of all public subroutines, functions and inte
 \subfuncint{tensor_add_arr2fullfort}{}{1376}{1397}{src/tensor_interface.F90}
 \end{itemize}
 \begin{itemize}
-\subfuncint{tensor_convert_tensor2fort}{General tensor to fortran array conversion. This routine is interfaced by the following interfaces}{4935}{4953}{src/tensor_interface.F90}
+\subfuncint{tensor_convert_tensor2fort}{General tensor to fortran array conversion. This routine is interfaced by the following interfaces}{4951}{4969}{src/tensor_interface.F90}
 \begin{itemize}
-\interfacedto{tensor_convert_tensor2fort_wrapper1}{generated}{4475}{4483}{src/tensor_interface.F90}
-\interfacedto{tensor_convert_tensor2fort_wrapper2}{generated}{4486}{4492}{src/tensor_interface.F90}
-\interfacedto{tensor_convert_tensor2fort_wrapper3}{generated}{4495}{4501}{src/tensor_interface.F90}
-\interfacedto{tensor_convert_tensor2fort_wrapper4}{generated}{4504}{4510}{src/tensor_interface.F90}
+\interfacedto{tensor_convert_tensor2fort_wrapper1}{generated}{4491}{4499}{src/tensor_interface.F90}
+\interfacedto{tensor_convert_tensor2fort_wrapper2}{generated}{4502}{4508}{src/tensor_interface.F90}
+\interfacedto{tensor_convert_tensor2fort_wrapper3}{generated}{4511}{4517}{src/tensor_interface.F90}
+\interfacedto{tensor_convert_tensor2fort_wrapper4}{generated}{4520}{4526}{src/tensor_interface.F90}
 \end{itemize}
-\subfuncint{tensor_convert_fort2arr}{General fortran array to tensor conversion routine. This routine is interfaced by the following interfaces.}{4553}{4571}{src/tensor_interface.F90}
+\subfuncint{tensor_convert_fort2arr}{General fortran array to tensor conversion routine. This routine is interfaced by the following interfaces.}{4569}{4587}{src/tensor_interface.F90}
 \begin{itemize}
-\interfacedto{tensor_convert_fort2tensor_wrapper1}{generated}{4514}{4522}{src/tensor_interface.F90}
-\interfacedto{tensor_convert_fort2tensor_wrapper2}{generated}{4525}{4531}{src/tensor_interface.F90}
-\interfacedto{tensor_convert_fort2tensor_wrapper3}{generated}{4534}{4540}{src/tensor_interface.F90}
-\interfacedto{tensor_convert_fort2tensor_wrapper4}{generated}{4543}{4549}{src/tensor_interface.F90}
+\interfacedto{tensor_convert_fort2tensor_wrapper1}{generated}{4530}{4538}{src/tensor_interface.F90}
+\interfacedto{tensor_convert_fort2tensor_wrapper2}{generated}{4541}{4547}{src/tensor_interface.F90}
+\interfacedto{tensor_convert_fort2tensor_wrapper3}{generated}{4550}{4556}{src/tensor_interface.F90}
+\interfacedto{tensor_convert_fort2tensor_wrapper4}{generated}{4559}{4565}{src/tensor_interface.F90}
 \end{itemize}
 \end{itemize}
 \subfuncint{tensor_scale}{This interface refers to the following subtoutines:}{405}{408}{src/tensor_interface.F90}
 \begin{itemize}
-\subfuncint{tensor_scale_new}{}{5607}{5617}{src/tensor_interface.F90}
-\subfuncint{tensor_scale_old}{}{5624}{5634}{src/tensor_interface.F90}
+\subfuncint{tensor_scale_new}{}{5623}{5633}{src/tensor_interface.F90}
+\subfuncint{tensor_scale_old}{}{5640}{5650}{src/tensor_interface.F90}
 \end{itemize}
 \subfuncint{tensor_contract}{This generic interface has two basic members, one contraction routine with a numerical input pattern and one contraction routine with a symbolic input pattern:}{446}{450}{src/tensor_interface.F90}
 \begin{itemize}
@@ -748,67 +748,67 @@ This section contains descriptions of all private subroutines, functions and int
 \interfacedto{tensor_hmul_class}{generated}{1584}{1598}{src/tensor_interface.F90}
 \interfacedto{SweetTensor_hmul}{generated}{1618}{1627}{src/tensor_interface.F90}
 \interfacedto{get_internal_order}{generated}{2796}{2800}{src/tensor_interface.F90}
-\interfacedto{tensor_contract_normal}{generated}{2978}{2991}{src/tensor_interface.F90}
-\interfacedto{tensor_contract_dense_simple}{generated}{3204}{3214}{src/tensor_interface.F90}
-\interfacedto{tensor_dot_new}{generated}{3398}{3408}{src/tensor_interface.F90}
-\interfacedto{SweetTensor_dot}{generated}{3430}{3438}{src/tensor_interface.F90}
-\interfacedto{tensor_ddot_old}{generated}{3569}{3577}{src/tensor_interface.F90}
-\interfacedto{tensor_reorder_old}{generated}{3620}{3626}{src/tensor_interface.F90}
-\interfacedto{tensor_reorder_new}{generated}{3675}{3679}{src/tensor_interface.F90}
-\interfacedto{tensor_reorder_new_p}{generated}{3695}{3699}{src/tensor_interface.F90}
-\interfacedto{tensor_minit}{generated}{3757}{3770}{src/tensor_interface.F90}
-\interfacedto{tensor_ainit88}{generated}{3870}{3880}{src/tensor_interface.F90}
-\interfacedto{tensor_ainit84}{generated}{3886}{3896}{src/tensor_interface.F90}
-\interfacedto{tensor_ainit48}{generated}{3902}{3912}{src/tensor_interface.F90}
-\interfacedto{tensor_ainit44}{generated}{3918}{3928}{src/tensor_interface.F90}
-\interfacedto{tensor_ainit_central}{generated}{3935}{3944}{src/tensor_interface.F90}
-\interfacedto{tensor_init_standard}{generated}{4197}{4205}{src/tensor_interface.F90}
-\interfacedto{tensor_free_standard}{generated}{4272}{4274}{src/tensor_interface.F90}
-\interfacedto{tensor_free_rpseudo_dense}{generated}{4288}{4296}{src/tensor_interface.F90}
-\interfacedto{tensor_free_tdpseudo_dense}{generated}{4305}{4313}{src/tensor_interface.F90}
-\interfacedto{tensor_change_itype_to_td}{generated}{4352}{4361}{src/tensor_interface.F90}
-\interfacedto{tensor_change_atype_to_rep}{generated}{4374}{4382}{src/tensor_interface.F90}
-\interfacedto{tensor_change_atype_to_d}{generated}{4392}{4399}{src/tensor_interface.F90}
-\interfacedto{tensor_cp_tiled2dense}{generated}{4407}{4421}{src/tensor_interface.F90}
-\interfacedto{tensor_mv_dense2tiled}{generated}{4443}{4453}{src/tensor_interface.F90}
-\interfacedto{tensor_new_conv_tensor2fort_wrapper1}{generated}{4632}{4639}{src/tensor_interface.F90}
-\interfacedto{tensor_new_conv_tensor2fort_wrapper2}{generated}{4649}{4654}{src/tensor_interface.F90}
-\interfacedto{tensor_new_conv_tensor2fort_wrapper3}{generated}{4664}{4669}{src/tensor_interface.F90}
-\interfacedto{tensor_new_conv_tensor2fort_wrapper4}{generated}{4679}{4684}{src/tensor_interface.F90}
-\interfacedto{tensor_new_conv_fort2tensor_wrapper1}{generated}{4695}{4702}{src/tensor_interface.F90}
-\interfacedto{tensor_new_conv_fort2tensor_wrapper2}{generated}{4712}{4717}{src/tensor_interface.F90}
-\interfacedto{tensor_new_conv_fort2tensor_wrapper3}{generated}{4727}{4732}{src/tensor_interface.F90}
-\interfacedto{tensor_new_conv_fort2tensor_wrapper4}{generated}{4742}{4747}{src/tensor_interface.F90}
-\interfacedto{tensor_new_conv_fort2T}{generated}{4759}{4773}{src/tensor_interface.F90}
-\interfacedto{change_access_type}{generated}{4841}{4849}{src/tensor_interface.F90}
-\interfacedto{tensor_new_conv_tensor2fort}{generated}{4862}{4876}{src/tensor_interface.F90}
-\interfacedto{tensor_cp_data_normal}{generated}{5000}{5009}{src/tensor_interface.F90}
-\interfacedto{tensor_cp_data_class}{generated}{5080}{5085}{src/tensor_interface.F90}
-\interfacedto{SweetTensor_cp_data}{generated}{5105}{5110}{src/tensor_interface.F90}
-\interfacedto{tensor_zero_old}{generated}{5197}{5197}{src/tensor_interface.F90}
-\interfacedto{tensor_print_tile_norm}{generated}{5275}{5280}{src/tensor_interface.F90}
-\interfacedto{tensor_print_norm_nrm}{generated}{5315}{5319}{src/tensor_interface.F90}
-\interfacedto{tensor_print_norm_customprint}{generated}{5358}{5363}{src/tensor_interface.F90}
-\interfacedto{tensor_print_mem_info}{generated}{5403}{5414}{src/tensor_interface.F90}
-\interfacedto{print_norm_fort_wrapper1_nrm}{generated}{5458}{5463}{src/tensor_interface.F90}
-\interfacedto{print_norm_fort_wrapper2_nrm}{generated}{5468}{5473}{src/tensor_interface.F90}
-\interfacedto{print_norm_fort_wrapper3_nrm}{generated}{5478}{5483}{src/tensor_interface.F90}
-\interfacedto{print_norm_fort_wrapper4_nrm}{generated}{5488}{5493}{src/tensor_interface.F90}
-\interfacedto{print_norm_fort_nolen1_customprint}{generated}{5498}{5501}{src/tensor_interface.F90}
-\interfacedto{print_norm_fort_nolen2_customprint}{generated}{5506}{5509}{src/tensor_interface.F90}
-\interfacedto{print_norm_fort_nolen3_customprint}{generated}{5514}{5517}{src/tensor_interface.F90}
-\interfacedto{print_norm_fort_nolen4_customprint}{generated}{5522}{5525}{src/tensor_interface.F90}
-\interfacedto{print_norm_fort_wrapper1_customprint}{generated}{5530}{5535}{src/tensor_interface.F90}
-\interfacedto{print_norm_fort_wrapper2_customprint}{generated}{5539}{5544}{src/tensor_interface.F90}
-\interfacedto{print_norm_fort_wrapper3_customprint}{generated}{5548}{5553}{src/tensor_interface.F90}
-\interfacedto{print_norm_fort_wrapper4_customprint}{generated}{5557}{5562}{src/tensor_interface.F90}
-\interfacedto{print_norm_fort_nrm}{generated}{5567}{5572}{src/tensor_interface.F90}
-\interfacedto{print_norm_fort_customprint}{generated}{5587}{5592}{src/tensor_interface.F90}
-\interfacedto{get_symm_tensor_segmenting_simple}{generated}{5653}{5657}{src/tensor_interface.F90}
-\interfacedto{tensor_extract_eos_indices_tensor}{generated}{5862}{5883}{src/tensor_interface.F90}
-\interfacedto{tensor_extract_eos_indices_virt}{generated}{5902}{5912}{src/tensor_interface.F90}
-\interfacedto{tensor_extract_eos_indices_occ}{generated}{6001}{6010}{src/tensor_interface.F90}
-\interfacedto{tensor_extract_decnp_indices}{generated}{6102}{6115}{src/tensor_interface.F90}
+\interfacedto{tensor_contract_normal}{generated}{2990}{3003}{src/tensor_interface.F90}
+\interfacedto{tensor_contract_dense_simple}{generated}{3220}{3230}{src/tensor_interface.F90}
+\interfacedto{tensor_dot_new}{generated}{3414}{3424}{src/tensor_interface.F90}
+\interfacedto{SweetTensor_dot}{generated}{3446}{3454}{src/tensor_interface.F90}
+\interfacedto{tensor_ddot_old}{generated}{3585}{3593}{src/tensor_interface.F90}
+\interfacedto{tensor_reorder_old}{generated}{3636}{3642}{src/tensor_interface.F90}
+\interfacedto{tensor_reorder_new}{generated}{3691}{3695}{src/tensor_interface.F90}
+\interfacedto{tensor_reorder_new_p}{generated}{3711}{3715}{src/tensor_interface.F90}
+\interfacedto{tensor_minit}{generated}{3773}{3786}{src/tensor_interface.F90}
+\interfacedto{tensor_ainit88}{generated}{3886}{3896}{src/tensor_interface.F90}
+\interfacedto{tensor_ainit84}{generated}{3902}{3912}{src/tensor_interface.F90}
+\interfacedto{tensor_ainit48}{generated}{3918}{3928}{src/tensor_interface.F90}
+\interfacedto{tensor_ainit44}{generated}{3934}{3944}{src/tensor_interface.F90}
+\interfacedto{tensor_ainit_central}{generated}{3951}{3960}{src/tensor_interface.F90}
+\interfacedto{tensor_init_standard}{generated}{4213}{4221}{src/tensor_interface.F90}
+\interfacedto{tensor_free_standard}{generated}{4288}{4290}{src/tensor_interface.F90}
+\interfacedto{tensor_free_rpseudo_dense}{generated}{4304}{4312}{src/tensor_interface.F90}
+\interfacedto{tensor_free_tdpseudo_dense}{generated}{4321}{4329}{src/tensor_interface.F90}
+\interfacedto{tensor_change_itype_to_td}{generated}{4368}{4377}{src/tensor_interface.F90}
+\interfacedto{tensor_change_atype_to_rep}{generated}{4390}{4398}{src/tensor_interface.F90}
+\interfacedto{tensor_change_atype_to_d}{generated}{4408}{4415}{src/tensor_interface.F90}
+\interfacedto{tensor_cp_tiled2dense}{generated}{4423}{4437}{src/tensor_interface.F90}
+\interfacedto{tensor_mv_dense2tiled}{generated}{4459}{4469}{src/tensor_interface.F90}
+\interfacedto{tensor_new_conv_tensor2fort_wrapper1}{generated}{4648}{4655}{src/tensor_interface.F90}
+\interfacedto{tensor_new_conv_tensor2fort_wrapper2}{generated}{4665}{4670}{src/tensor_interface.F90}
+\interfacedto{tensor_new_conv_tensor2fort_wrapper3}{generated}{4680}{4685}{src/tensor_interface.F90}
+\interfacedto{tensor_new_conv_tensor2fort_wrapper4}{generated}{4695}{4700}{src/tensor_interface.F90}
+\interfacedto{tensor_new_conv_fort2tensor_wrapper1}{generated}{4711}{4718}{src/tensor_interface.F90}
+\interfacedto{tensor_new_conv_fort2tensor_wrapper2}{generated}{4728}{4733}{src/tensor_interface.F90}
+\interfacedto{tensor_new_conv_fort2tensor_wrapper3}{generated}{4743}{4748}{src/tensor_interface.F90}
+\interfacedto{tensor_new_conv_fort2tensor_wrapper4}{generated}{4758}{4763}{src/tensor_interface.F90}
+\interfacedto{tensor_new_conv_fort2T}{generated}{4775}{4789}{src/tensor_interface.F90}
+\interfacedto{change_access_type}{generated}{4857}{4865}{src/tensor_interface.F90}
+\interfacedto{tensor_new_conv_tensor2fort}{generated}{4878}{4892}{src/tensor_interface.F90}
+\interfacedto{tensor_cp_data_normal}{generated}{5016}{5025}{src/tensor_interface.F90}
+\interfacedto{tensor_cp_data_class}{generated}{5096}{5101}{src/tensor_interface.F90}
+\interfacedto{SweetTensor_cp_data}{generated}{5121}{5126}{src/tensor_interface.F90}
+\interfacedto{tensor_zero_old}{generated}{5213}{5213}{src/tensor_interface.F90}
+\interfacedto{tensor_print_tile_norm}{generated}{5291}{5296}{src/tensor_interface.F90}
+\interfacedto{tensor_print_norm_nrm}{generated}{5331}{5335}{src/tensor_interface.F90}
+\interfacedto{tensor_print_norm_customprint}{generated}{5374}{5379}{src/tensor_interface.F90}
+\interfacedto{tensor_print_mem_info}{generated}{5419}{5430}{src/tensor_interface.F90}
+\interfacedto{print_norm_fort_wrapper1_nrm}{generated}{5474}{5479}{src/tensor_interface.F90}
+\interfacedto{print_norm_fort_wrapper2_nrm}{generated}{5484}{5489}{src/tensor_interface.F90}
+\interfacedto{print_norm_fort_wrapper3_nrm}{generated}{5494}{5499}{src/tensor_interface.F90}
+\interfacedto{print_norm_fort_wrapper4_nrm}{generated}{5504}{5509}{src/tensor_interface.F90}
+\interfacedto{print_norm_fort_nolen1_customprint}{generated}{5514}{5517}{src/tensor_interface.F90}
+\interfacedto{print_norm_fort_nolen2_customprint}{generated}{5522}{5525}{src/tensor_interface.F90}
+\interfacedto{print_norm_fort_nolen3_customprint}{generated}{5530}{5533}{src/tensor_interface.F90}
+\interfacedto{print_norm_fort_nolen4_customprint}{generated}{5538}{5541}{src/tensor_interface.F90}
+\interfacedto{print_norm_fort_wrapper1_customprint}{generated}{5546}{5551}{src/tensor_interface.F90}
+\interfacedto{print_norm_fort_wrapper2_customprint}{generated}{5555}{5560}{src/tensor_interface.F90}
+\interfacedto{print_norm_fort_wrapper3_customprint}{generated}{5564}{5569}{src/tensor_interface.F90}
+\interfacedto{print_norm_fort_wrapper4_customprint}{generated}{5573}{5578}{src/tensor_interface.F90}
+\interfacedto{print_norm_fort_nrm}{generated}{5583}{5588}{src/tensor_interface.F90}
+\interfacedto{print_norm_fort_customprint}{generated}{5603}{5608}{src/tensor_interface.F90}
+\interfacedto{get_symm_tensor_segmenting_simple}{generated}{5669}{5673}{src/tensor_interface.F90}
+\interfacedto{tensor_extract_eos_indices_tensor}{generated}{5878}{5899}{src/tensor_interface.F90}
+\interfacedto{tensor_extract_eos_indices_virt}{generated}{5918}{5928}{src/tensor_interface.F90}
+\interfacedto{tensor_extract_eos_indices_occ}{generated}{6017}{6026}{src/tensor_interface.F90}
+\interfacedto{tensor_extract_decnp_indices}{generated}{6118}{6131}{src/tensor_interface.F90}
 \interfacedto{tensor_void_mpi}{generated}{59}{59}{src/tensor_mpi_binding.F90}
 \interfacedto{tensor_mpi_bcast}{generated}{34}{34}{src/tensor_mpi_interface.F90}
 \interfacedto{tensor_mpi_reduce}{generated}{58}{58}{src/tensor_mpi_interface.F90}
