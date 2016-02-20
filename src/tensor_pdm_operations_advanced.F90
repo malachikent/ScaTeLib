@@ -2892,16 +2892,6 @@ module tensor_pdm_operations_advanced_module
 !     call time_start_phase( PHASE_WORK )
 !#endif
 !  end subroutine tensor_lock_wins_type
-  subroutine tensor_lock_wins_class(arr,locktype,assert,all_nodes,check)
-     implicit none
-     type(tensor) :: arr
-     character, intent(in) :: locktype
-     integer(tensor_mpi_kind), optional,intent(in) :: assert
-     logical, optional,intent(in) :: all_nodes, check
-#ifdef VAR_MPI
-     call BasicTensor_lock_wins(arr%p,locktype,assert=assert,all_nodes=all_nodes,check=check)
-#endif
-  end subroutine tensor_lock_wins_class
 !
 !  subroutine tensor_lock_local_wins_type(arr,locktype,assert)
 !     implicit none
@@ -3046,18 +3036,6 @@ module tensor_pdm_operations_advanced_module
 !
 !#endif
 !  end subroutine tensor_unlock_wins_type
-  !\> \brief unlock all windows of a tensor 
-  !\> \author Patrick Ettenhuber
-  !\> \date July 2013
-  subroutine tensor_unlock_wins_class(arr,check,all_nodes)
-     implicit none
-     type(tensor) :: arr
-     logical, intent(in),optional:: check
-     logical, optional,intent(in) :: all_nodes
-#ifdef VAR_MPI
-     call BasicTensor_unlock_wins(arr%p,check=check,all_nodes=all_nodes)
-#endif
-  end subroutine tensor_unlock_wins_class
 !
 !  subroutine tensor_deallocate_dense(arr, change)
 !     implicit none

@@ -1659,7 +1659,7 @@ contains
            if( simple_order )then
               do i = 1, x%nelms
                  call get_midx(i,my,x%dims,x%mode)
-                 x%p(i) = pre1*x%p(i)*y%get_elm(my)
+                 x%p(i) = pre1*x%p(i)*TiledTensor_get_element(y,my)
               end do
            else
 
@@ -1669,7 +1669,7 @@ contains
                     my(m)=mx(o(m))
                  enddo
 
-                 x%p(i) = pre1*x%p(i)*y%get_elm(my)
+                 x%p(i) = pre1*x%p(i)*TiledTensor_get_element(y,my)
               end do
            endif
 

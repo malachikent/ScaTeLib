@@ -791,7 +791,7 @@ module tensor_pdm_operations_cc_module
         call tensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts,req=reqC(cbuf))
 #else
         if( .not. alloc_in_dummy )then
-           call tensor_lock_win(gmo,gmo_ccidx,'s',assert = mode)
+           call BasicTensor_lock_win(gmo,gmo_ccidx,'s',assert = mode)
         endif
         call tensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts)
 #endif
@@ -809,7 +809,7 @@ module tensor_pdm_operations_cc_module
            call tensor_get_tile(gmo,gmo_ecidx,gmo_tile_buf(:,ebuf),gmo_ts,req=reqE(cbuf))
 #else
            if( .not. alloc_in_dummy )then
-              call tensor_lock_win(gmo,gmo_ecidx,'s',assert = mode)
+              call BasicTensor_lock_win(gmo,gmo_ecidx,'s',assert = mode)
            endif
            call tensor_get_tile(gmo,gmo_ecidx,gmo_tile_buf(:,ebuf),gmo_ts)
 #endif
@@ -864,7 +864,7 @@ module tensor_pdm_operations_cc_module
            call tensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts,req=reqC(cbuf))
 #else
            if( .not. alloc_in_dummy )then
-              call tensor_lock_win(gmo,gmo_ccidx,'s',assert = mode)
+              call BasicTensor_lock_win(gmo,gmo_ccidx,'s',assert = mode)
            endif
            call tensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts)
 #endif
@@ -882,7 +882,7 @@ module tensor_pdm_operations_cc_module
               call tensor_get_tile(gmo,gmo_ecidx,gmo_tile_buf(:,ebuf),gmo_ts,req=reqE(cbuf))
 #else
               if( .not. alloc_in_dummy )then
-                 call tensor_lock_win(gmo,gmo_ecidx,'s',assert = mode)
+                 call BasicTensor_lock_win(gmo,gmo_ecidx,'s',assert = mode)
               endif
               call tensor_get_tile(gmo,gmo_ecidx,gmo_tile_buf(:,ebuf),gmo_ts)
 #endif
