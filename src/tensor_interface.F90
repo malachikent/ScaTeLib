@@ -338,12 +338,12 @@ module tensor_interface_module
         &print_norm_fort_wrapper2_nrm,&
         &print_norm_fort_wrapper3_nrm,&
         &print_norm_fort_wrapper4_nrm,&
-        !&tensor_print_norm_nrm,&
+        &tensor_print_norm_nrm,&
         &print_norm_fort_wrapper1_customprint,&
         &print_norm_fort_wrapper2_customprint,&
         &print_norm_fort_wrapper3_customprint,&
         &print_norm_fort_wrapper4_customprint,&
-        !&tensor_print_norm_customprint,&
+        &tensor_print_norm_customprint,&
         &print_norm_fort_nolen1_customprint,&
         &print_norm_fort_nolen2_customprint,&
         &print_norm_fort_nolen3_customprint,&
@@ -489,13 +489,11 @@ contains
   !       -st: same as pdm_slaves_signal for the new tensor types
   !       -sv: same as pdm_slaves_signal for routines without input 
   !            argument
-  subroutine tensor_initialize_interface(comm,mem_ctr,pdm_slaves_signal&
-        &,st,sv)
+  subroutine tensor_initialize_interface(comm,mem_ctr,pdm_slaves_signal)
      implicit none
      integer(kind=tensor_mpi_kind), intent(in)                   :: comm
      integer(kind=tensor_long_int), target, intent(in), optional :: mem_ctr
-     integer, intent(in), optional :: pdm_slaves_signal
-     integer, intent(in), optional :: st,sv
+     integer,                               intent(in), optional :: pdm_slaves_signal
 
      !Set the communicator
      call tensor_set_comm(comm)
@@ -504,7 +502,7 @@ contains
      if(present(mem_ctr)) call set_external_mem_ctr(mem_ctr)
 
      !Set the slaves signal to go to pdm_tensor_sync
-     if(present(pdm_slaves_signal)) call set_signal_for_slaves(pdm_slaves_signal,st=st,sv=sv)
+     if(present(pdm_slaves_signal)) call set_signal_for_slaves(pdm_slaves_signal)
 
      !Initalize all counters
      call tensor_init_counters()
@@ -3691,113 +3689,58 @@ contains
   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   !> \author Patrick Ettenhuber
   !> \date January 2013
-!  subroutine tensor_minit(arr, dims, nmodes, local, atype, tdims, fo, bg)
-!    !> the output array
-!    type(tensor),intent(inout) :: arr
-!    !> nmodes=order of the array, dims=dimensions in each mode
-!    integer, intent(in)              :: nmodes, dims(nmodes)
-!    integer, intent(in),optional     :: tdims(nmodes)
-!    logical, intent(in),optional     :: local, bg
-!    character(4),intent(in),optional :: atype
-!    integer,intent(in),optional :: fo
-!    character(4)  :: at
-!    integer(kind=tensor_standard_int) :: it
-!    logical :: loc, bg_int
-!    real(tensor_dp) :: time_minit
-!#ifdef TENSORS_IN_LSDALTON
-!    call time_start_phase(PHASE_WORK, twall = time_minit )
-!#endif
-!
-!    bg_int = .false.
-!    if(present(bg))bg_int = bg
-!
-!    ! Sanity check
-!    if(arr%initialized)call tensor_status_quit("ERROR(tensor_minit):array already initialized",-1) 
-!
-!    do i=1, nmodes
-!      if (dims(i) == 0) call tensor_status_quit("ERROR(tensor_minit): 0 dimendion not allowed",-1)
-!    end do
-!
-!    !set defaults
-!    loc = .true.
-!    at  = 'LDAR'
-!    if(present(atype)) at  = atype
-!
-!
-!    !Default is to check at, but forcable with local
-!    if(present(local))then
-!       loc = local
-!    else
-!       select case(at)
-!       case('LDAR')
-!          loc = .true.
-!       case('REAR','REPD','TDAR','TDPD')
-!          loc = .false.
-!       end select
-!    endif
-!
-!#ifdef VAR_MPI
-!    if(loc) then
-!      select case(at)
-!      case('LDAR','REAR','REPD','TDAR','TDPD','RTAR')
-!        call tensor_init_standard(arr,dims,nmodes,AT_None,bg_int)
-!        arr%atype='LDAR'
-!      !case('TDAR','TDPD')
-!      !  arr=tensor_init_tiled(dims,nmodes,pdm=AT_None)
-!      !  arr%atype='LTAR'
-!      case default
-!        call tensor_status_quit("ERROR(tensor_minit): atype not known",-1)
-!      end select
-!    else
-!      select case(at)
-!      case('LDAR')
-!        !INITIALIZE a Local Dense ARray
-!        call tensor_init_standard(arr,dims,nmodes,AT_Master,bg_int)
-!        arr%atype        = 'LDAR'
-!      case('TDAR')
-!        !INITIALIZE a Tiled Distributed ARray
-!        it               = TT_TiledDistributedTensor
-!        call tensor_init_tiled(arr, dims,nmodes,at,it,AT_Master,bg_int,tdims=tdims,force_offset = fo)
-!        CreatedPDMArrays = CreatedPDMArrays+1
-!      case('RTAR')
-!        !INITIALIZE a Replicated Tiled ARray (all nodes have all tiles)
-!        it               = TT_TiledReplicatedTensor
-!        call tensor_init_tiled(arr,dims,nmodes,at,it,AT_Master,bg_int,tdims=tdims,force_offset = fo)
-!        CreatedPDMArrays = CreatedPDMArrays+1
-!      case('REAR')
-!        !INITIALIZE a REplicated ARray
-!        call tensor_init_replicated(arr,dims,nmodes,AT_Master,bg_int)
-!        CreatedPDMArrays = CreatedPDMArrays+1
-!        arr%itype        = TT_DenseReplicatedTensor
-!        arr%atype        = 'REAR'
-!      case('TDPD')
-!        !INITIALIZE a Tiled Distributed Pseudo Dense array
-!        it               = TT_TiledDistributedTensor ! for tensor_init_tiled routine
-!        call tensor_init_tiled(arr,dims,nmodes,at,it,AT_Master,bg_int,tdims=tdims,ps_d=.true.,force_offset=fo)
-!        arr%itype        = TT_DenseTensor ! back to dense after init
-!        CreatedPDMArrays = CreatedPDMArrays+1
-!      case('REPD')
-!        !INITIALIZE a REplicated Pseudo Dense array
-!        call tensor_init_replicated(arr,dims,nmodes,AT_Master,bg_int)
-!        CreatedPDMArrays = CreatedPDMArrays+1
-!        arr%itype        = TT_DenseTensor
-!        arr%atype        = 'REPD'
-!      case default 
-!        call tensor_status_quit("ERROR(tensor_minit): atype not known",-1)
-!      end select
-!    endif
-!#else
-!    call tensor_init(arr,dims,nmodes,bg=bg)
-!    arr%atype='LDAR'
-!#endif
-!    arr%initialized=.true.
-!
-!#ifdef TENSORS_IN_LSDALTON
-!    call time_start_phase(PHASE_WORK, ttot = time_minit )
-!    tensor_time_init = tensor_time_init + time_minit
-!#endif
-!
-!  end subroutine tensor_minit
+  subroutine tensor_minit(T, dims, Ttype, local, tdim, fo, bg)
+     type(tensor),                 intent(inout)        :: T
+     integer,                      intent(in)           :: dims(:)
+     integer(tensor_standard_int), intent(in), optional :: Ttype
+     integer,                      intent(in), optional :: tdim(:)
+     logical,                      intent(in), optional :: local, bg
+     integer,                      intent(in), optional :: fo
+     integer(kind=tensor_standard_int) :: tt
+     logical :: loc
+     real(tensor_dp) :: time_minit
+
+     !set defaults
+     tt  = TT_DenseTensor
+     if(present(Ttype)) tt  = Ttype
+     loc = .false.
+     if(present(local)) loc = local
+
+     do i=1, size(dims)
+        if (dims(i) == 0) call tensor_status_quit("ERROR(tensor_minit): 0 dimendion not allowed",-1)
+     end do
+
+     if(loc) tt = TT_DenseTensor
+
+     call tensor_init_normal(T,dims,tensor_type=tt,access_type=AT_Master,tdim=tdim,bg=bg)
+
+  end subroutine tensor_minit
+  subroutine tensor_ainit(T, dims, Ttype, local, tdim, fo, bg)
+     type(tensor),                 intent(inout)        :: T
+     integer,                      intent(in)           :: dims(:)
+     integer(tensor_standard_int), intent(in), optional :: Ttype
+     integer,                      intent(in), optional :: tdim(:)
+     logical,                      intent(in), optional :: local, bg
+     integer,                      intent(in), optional :: fo
+     integer(kind=tensor_standard_int) :: tt
+     logical :: loc
+     real(tensor_dp) :: time_minit
+
+     !set defaults
+     tt  = TT_DenseTensor
+     if(present(Ttype)) tt  = Ttype
+     loc = .false.
+     if(present(local)) loc = local
+
+     do i=1, size(dims)
+        if (dims(i) == 0) call tensor_status_quit("ERROR(tensor_minit): 0 dimendion not allowed",-1)
+     end do
+
+     if(loc) tt = TT_DenseTensor
+
+     call tensor_init_normal(T,dims,tensor_type=tt,access_type=AT_All,tdim=tdim,bg=bg)
+
+  end subroutine tensor_ainit
 !
 !  subroutine tensor_ainit88(arr, dims, nmodes, local, atype, tdims, fo, bg )
 !    !> the output array
@@ -5244,92 +5187,45 @@ contains
 !    endif
 !  end subroutine tensor_print_tile_norm
 !
-!  subroutine tensor_print_norm_nrm(arr,nrm,returnsquared)
-!    implicit none
-!    real(tensor_dp),intent(inout),optional :: nrm
-!    type(tensor),intent(in) :: arr
-!    logical,intent(in),optional :: returnsquared
-!    real(tensor_dp)::norm
-!    integer(kind=8) :: i,j
-!    logical :: squareback
-!    squareback=.false.
-!    if(present(returnsquared))squareback=returnsquared
-!    norm=0.0d0
-!    select case(arr%itype)
-!      case(TT_DenseTensor)
-!        do i=1,arr%nelms
-!          norm=norm+arr%elm1(i)*arr%elm1(i)
-!        enddo
-!      case(TT_DenseReplicatedTensor)
-!#ifdef VAR_MPI
-!        norm = tensor_print_norm_repl(arr)
-!#endif
-!      case(TT_TiledTensor)
-!        do i=1,arr%nlti
-!          do j=1,arr%ti(i)%e
-!            !ISNAN is gfort intrinsic, so this options should be commented out in
-!            !general
-!            !if(ISNAN(arr%ti(i)%t(j)))then
-!            !  write(*,'("NaN detected in norm_t, tile:",I5," element: ",I5)')i,j
-!            !  stop 1
-!            !endif
-!            norm=norm + arr%ti(i)%t(j) * arr%ti(i)%t(j)
-!          enddo
-!        enddo
-!      case(TT_TiledDistributedTensor)
-!#ifdef VAR_MPI
-!        norm=tensor_tiled_pdm_get_nrm2(arr)
-!#endif
-!    end select
-!    if(.not.squareback)norm = sqrt(norm)
-!    if(.not.squareback.and..not.present(nrm))print *,"NORM:",norm
-!    if(squareback.and..not.present(nrm))print *,"NORM^2:",norm
-!    if(present(nrm))nrm=norm
-!  end subroutine tensor_print_norm_nrm
-!
-!  subroutine tensor_print_norm_customprint(arr,msg,returnsquared,print_)
-!    implicit none
-!    character*(*),intent(in) :: msg
-!    type(tensor),intent(in) :: arr
-!    logical,intent(in),optional :: returnsquared
-!    logical,intent(in),optional :: print_
-!    real(tensor_dp)::norm
-!    integer(kind=8) :: i,j
-!    logical :: squareback, prnt
-!    prnt = .false.
-!    if(present(print_))prnt = print_
-!
-!    squareback=.false.
-!
-!    if(present(returnsquared))squareback=returnsquared
-!
-!    norm=0.0d0
-!    select case(arr%itype)
-!    case(TT_DenseTensor)
-!       do i=1,arr%nelms
-!          norm=norm+arr%elm1(i)*arr%elm1(i)
-!       enddo
-!    case(TT_DenseReplicatedTensor)
-!#ifdef VAR_MPI
-!       norm = tensor_print_norm_repl(arr)
-!#endif
-!    case(TT_TiledTensor)
-!       do i=1,arr%nlti
-!          do j=1,arr%ti(i)%e
-!             norm=norm + arr%ti(i)%t(j) * arr%ti(i)%t(j)
-!          enddo
-!       enddo
-!    case(TT_TiledDistributedTensor,TT_TiledReplicatedTensor)
-!#ifdef VAR_MPI
-!       norm=tensor_tiled_pdm_get_nrm2(arr)
-!#endif
-!    end select
-!
-!    if(.not.squareback)norm = sqrt(norm)
-!
-!    if(prnt)print *,msg,norm
-!
-!  end subroutine tensor_print_norm_customprint
+  subroutine tensor_print_norm_nrm(T,nrm,returnsquared)
+    implicit none
+    type(tensor),    intent(in) :: T
+    real(tensor_dp), intent(inout), optional :: nrm
+    logical,         intent(in),    optional :: returnsquared
+    real(tensor_dp)::norm
+    integer(kind=8) :: i,j
+    logical :: squareback
+    squareback=.false.
+    if(present(returnsquared))squareback=returnsquared
+    norm=tensor_norm(T)
+    if(.not.squareback.and..not.present(nrm)) print *,"NORM:",norm
+    if(     squareback.and..not.present(nrm)) print *,"NORM^2:",norm**2
+    if(                         present(nrm)) nrm=norm
+  end subroutine tensor_print_norm_nrm
+
+  subroutine tensor_print_norm_customprint(T,msg,returnsquared,print_)
+    implicit none
+    character*(*), intent(in) :: msg
+    type(tensor),  intent(in) :: T
+    logical,       intent(in), optional :: returnsquared
+    logical,       intent(in), optional :: print_
+    real(tensor_dp) ::norm
+    integer(kind=8) :: i,j
+    logical :: squareback, prnt
+
+    prnt = .false.
+    if(present(print_))prnt = print_
+
+    squareback=.false.
+    if(present(returnsquared))squareback=returnsquared
+
+    norm=tensor_norm(T)
+
+    if(squareback) norm = norm**2
+
+    if(prnt) print *,msg,norm
+
+  end subroutine tensor_print_norm_customprint
 
 
   !> \brief Master routine for getting memory information in different shapes

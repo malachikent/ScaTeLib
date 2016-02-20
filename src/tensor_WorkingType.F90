@@ -69,7 +69,7 @@ type, extends(BasicWorkingTypeTensor) :: tensor
 !   procedure :: minit_tiled_replicated  => tensor_minit_TiledReplicated
 !   procedure :: ainit_tiled_distributed => tensor_ainit_TiledDistributed
 !   procedure :: minit_tiled_distributed => tensor_minit_TiledDistributed
-!   procedure :: switch_access           => tensor_switch_access_type
+!   procedure :: switch_access           => tensor_switch_access
 !   procedure :: identify                => tensor_identify
 !   procedure :: set_access_type         => tensor_set_access_type
 !   procedure :: get_access_type         => tensor_get_access_type
@@ -136,7 +136,7 @@ public :: tensor_is_DenseReplicated
 public :: tensor_get_data_ptr
 public :: tensor_sync_replicated
 public :: tensor_get_offset
-public :: tensor_switch_access_type
+public :: tensor_switch_access
 public :: tensor_identify
 public :: tensor_set_access_type
 public :: tensor_get_access_type
@@ -739,18 +739,16 @@ contains
   !        tensor_buffer for all necessary communication purposes
   !Output:
   !       - self: the tensor
-  subroutine tensor_switch_access_type(self)
+  subroutine tensor_switch_access(self)
     implicit none
     !> output  tensor
     class(tensor) :: self
 
-#ifdef VAR_TENSOR_CLASS
 #ifdef VAR_MPI
     call BasicTensor_switch_access(self%p)
 #endif
-#endif
 
-  end subroutine tensor_switch_access_type
+  end subroutine tensor_switch_access
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   October 2015

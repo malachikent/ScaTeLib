@@ -448,8 +448,7 @@
 !#endif
 !end subroutine pdm_tensor_slave
 
-#ifdef VAR_TENSOR_CLASS
-subroutine pdm_tensor_slave_tens_class()
+subroutine pdm_tensor_slave()
 
    use tensor_parameters_module
    use tensor_error_handler
@@ -484,7 +483,7 @@ subroutine pdm_tensor_slave_tens_class()
    integer(kind=tensor_standard_int) :: SIN1
    integer                           :: INT1,       INT2,       INT3,       INT4
    real(tensor_dp)                   :: REAL1,      REAL2
-   logical                           :: LOG1
+   logical                           :: LOG1,       LOG2
    logical :: bg
    integer(kind=tensor_mpi_kind), parameter :: root = 0
    character (4) :: at 
@@ -503,13 +502,77 @@ subroutine pdm_tensor_slave_tens_class()
 
    select case(JOB)
    case(JOB_GENERIC_C)
-      if(.not. associated(slave_c)) call tensor_status_quit("ERROR(pdm_tensor_slave) slave_c not associated",484)
+      if(.not. associated(slave_c)) call tensor_status_quit("ERROR(pdm_tensor_slave_void) slave_c not associated",484)
       call slave_c(comm)
    case(JOB_GENERIC)
-      if(.not. associated(slave_r)) call tensor_status_quit("ERROR(pdm_tensor_slave) slave_r not associated",484)
+      if(.not. associated(slave_r)) call tensor_status_quit("ERROR(pdm_tensor_slave_void) slave_r not associated",484)
       call slave_r()
    case(JOB_BARRIER)
       call tensor_barrier(.false.)
+   case(JOB_INIT_TENSOR_TILED)
+
+      call tensor_buffer(INT1,root=0_tensor_mpi_kind,comm=tensor_work_comm)
+      call tensor_alloc_mem(intarr1,INT1)
+      call tensor_buffer(intarr1,INT1)
+      call tensor_buffer(LOG1)
+      call tensor_buffer(INT2)
+      call tensor_buffer(LOG2)
+      if(LOG2)then
+         call tensor_alloc_mem(intarr2,INT1)
+         call tensor_buffer(intarr2, INT1, finalize=.true.)
+         call BasicTensor_ainit_TiledDistributed(A,intarr1,INT1,at=int(AT_Master),tdim=intarr2,bg=LOG1, fo=INT2)
+         call tensor_free_mem(intarr2)
+      else
+         call tensor_buffer_finalize()
+         call BasicTensor_ainit_TiledDistributed(A,intarr1,INT1,at=int(AT_Master),bg=LOG1,fo=INT2)
+      endif
+      call tensor_free_mem(intarr1)
+
+      A => null()
+
+   case(JOB_INIT_TENSOR_TILED_REPL)
+
+      call tensor_buffer(INT1,root=0_tensor_mpi_kind,comm=tensor_work_comm)
+      call tensor_alloc_mem(intarr1,INT1)
+      call tensor_buffer(intarr1,INT1)
+      call tensor_buffer(LOG1)
+      call tensor_buffer(LOG2)
+      if(LOG2)then
+         call tensor_alloc_mem(intarr2,INT1)
+         call tensor_buffer(intarr2, INT1, finalize=.true.)
+         call BasicTensor_ainit_TiledReplicated(A,intarr1,INT1,at=int(AT_Master),tdim=intarr2,bg=LOG1 )
+         call tensor_free_mem(intarr2)
+      else
+         call tensor_buffer_finalize()
+         call BasicTensor_ainit_TiledReplicated(A,intarr1,INT1,at=int(AT_Master),bg=LOG1)
+      endif
+      call tensor_free_mem(intarr1)
+
+      A => null()
+
+   CASE(JOB_PRINT_MEM_INFO1)
+      call print_mem_per_node(lspdm_stdout,.false.)
+   CASE(JOB_PRINT_MEM_INFO2)
+      call tensor_get_size_for_comm(comm,MIT1)
+      call tensor_alloc_mem(lintar1,9*MIT1)
+      call tensor_alloc_mem(lintar2,MIT1)
+      lintar1 = 0
+      lintar2 = 0
+      call print_mem_per_node(lspdm_stdout,.false.,lintar1,lintar2)
+      call tensor_free_mem(lintar1)
+      call tensor_free_mem(lintar2)
+   case(JOB_LSPDM_INIT_GLOBAL_BUFFER)
+      call lspdm_init_global_buffer(.false.)
+   case(JOB_LSPDM_FREE_GLOBAL_BUFFER)
+      call lspdm_free_global_buffer(.false.)
+   case(JOB_SET_TENSOR_SEG_LENGTH)
+      call tensor_set_global_segment_length(LIN1)
+   case(JOB_SET_TENSOR_DEBUG_TRUE)
+      call tensor_set_debug_mode_true(.false.)
+   case(JOB_SET_TENSOR_ALWAYS_SYNC_TRUE)
+      call tensor_set_always_sync_true(.false.)
+   case(JOB_SET_TENSOR_BACKEND_TRUE)
+      call tensor_set_dil_backend_true(.false.)
    case(JOB_FREE_TENSOR_PDM)
       if(n==1)call tensor_free_p(TensorArray(1)%p)
 
@@ -849,122 +912,4 @@ subroutine pdm_tensor_slave_tens_class()
 
    if( associated(A) ) deallocate(A)
 #endif
-end subroutine pdm_tensor_slave_tens_class
-#endif
-
-subroutine pdm_tensor_slave_tens_void()
-
-   use tensor_parameters_module
-   use tensor_error_handler
-   use tensor_counters_module
-   use tensor_allocator_module
-#ifdef VAR_MPI
-   use tensor_mpi_interface_module
-#endif
-   use tensor_mpi_operations_module
-
-   !this is a special case since this slave routine is associated with the tensor
-   !structure it is allwed to use lspdm_tensor_operaions, otherwise this is not
-   !allowed
-   use tensor_pdm_operations_simple_module
-   use tensor_pdm_operations_advanced_module
-   use tensor_pdm_operations_cc_module
-   use tensor_pdm_jobs_module
-   use tensor_interface_module
-
-   IMPLICIT NONE
-   INTEGER(kind=tensor_mpi_kind) :: comm
-   INTEGER      :: JOB
-   integer(kind=tensor_mpi_kind), parameter :: master = 0
-   real(tensor_dp),pointer :: realar1(:)
-   integer(kind=tensor_long_int), pointer  :: lintar1(:), lintar2(:)
-   integer, pointer  :: intarr1(:), intarr2(:), intarr3(:), intarr4(:)
-   integer(kind=tensor_mpi_kind)     :: MIT1
-   integer(kind=tensor_long_int)     :: LIN1
-   integer(kind=tensor_standard_int) :: SIN1
-   integer                           :: INT1,       INT2,       INT3,       INT4
-   real(tensor_dp)                   :: REAL1,      REAL2
-   logical                           :: LOG1, LOG2
-   class(BasicTensor), pointer       :: T => null()
-#ifdef VAR_MPI
-
-   comm = tensor_work_comm
-
-   call PDM_TENSOR_SYNC(JOB) !Job is output
-
-   select case(JOB)
-   case(JOB_GENERIC_C)
-      if(.not. associated(slave_c)) call tensor_status_quit("ERROR(pdm_tensor_slave_void) slave_c not associated",484)
-      call slave_c(comm)
-   case(JOB_GENERIC)
-      if(.not. associated(slave_r)) call tensor_status_quit("ERROR(pdm_tensor_slave_void) slave_r not associated",484)
-      call slave_r()
-   case(JOB_BARRIER)
-      call tensor_barrier(.false.)
-#ifdef VAR_TENSOR_CLASS
-   case(JOB_INIT_TENSOR_TILED)
-
-      call tensor_buffer(INT1,root=0_tensor_mpi_kind,comm=tensor_work_comm)
-      call tensor_alloc_mem(intarr1,INT1)
-      call tensor_buffer(intarr1,INT1)
-      call tensor_buffer(LOG1)
-      call tensor_buffer(INT2)
-      call tensor_buffer(LOG2)
-      if(LOG2)then
-         call tensor_alloc_mem(intarr2,INT1)
-         call tensor_buffer(intarr2, INT1, finalize=.true.)
-         call BasicTensor_ainit_TiledDistributed(T,intarr1,INT1,at=int(AT_Master),tdim=intarr2,bg=LOG1, fo=INT2)
-         call tensor_free_mem(intarr2)
-      else
-         call tensor_buffer_finalize()
-         call BasicTensor_ainit_TiledDistributed(T,intarr1,INT1,at=int(AT_Master),bg=LOG1,fo=INT2)
-      endif
-      call tensor_free_mem(intarr1)
-
-   case(JOB_INIT_TENSOR_TILED_REPL)
-
-      call tensor_buffer(INT1,root=0_tensor_mpi_kind,comm=tensor_work_comm)
-      call tensor_alloc_mem(intarr1,INT1)
-      call tensor_buffer(intarr1,INT1)
-      call tensor_buffer(LOG1)
-      call tensor_buffer(LOG2)
-      if(LOG2)then
-         call tensor_alloc_mem(intarr2,INT1)
-         call tensor_buffer(intarr2, INT1, finalize=.true.)
-         call BasicTensor_ainit_TiledReplicated(T,intarr1,INT1,at=int(AT_Master),tdim=intarr2,bg=LOG1 )
-         call tensor_free_mem(intarr2)
-      else
-         call tensor_buffer_finalize()
-         call BasicTensor_ainit_TiledReplicated(T,intarr1,INT1,at=int(AT_Master),bg=LOG1)
-      endif
-      call tensor_free_mem(intarr1)
-
-#endif
-   CASE(JOB_PRINT_MEM_INFO1)
-      call print_mem_per_node(lspdm_stdout,.false.)
-   CASE(JOB_PRINT_MEM_INFO2)
-      call tensor_get_size_for_comm(comm,MIT1)
-      call tensor_alloc_mem(lintar1,9*MIT1)
-      call tensor_alloc_mem(lintar2,MIT1)
-      lintar1 = 0
-      lintar2 = 0
-      call print_mem_per_node(lspdm_stdout,.false.,lintar1,lintar2)
-      call tensor_free_mem(lintar1)
-      call tensor_free_mem(lintar2)
-   case(JOB_LSPDM_INIT_GLOBAL_BUFFER)
-      call lspdm_init_global_buffer(.false.)
-   case(JOB_LSPDM_FREE_GLOBAL_BUFFER)
-      call lspdm_free_global_buffer(.false.)
-   case(JOB_SET_TENSOR_SEG_LENGTH)
-      call tensor_set_global_segment_length(LIN1)
-   case(JOB_SET_TENSOR_DEBUG_TRUE)
-      call tensor_set_debug_mode_true(.false.)
-   case(JOB_SET_TENSOR_ALWAYS_SYNC_TRUE)
-      call tensor_set_always_sync_true(.false.)
-   case(JOB_SET_TENSOR_BACKEND_TRUE)
-      call tensor_set_dil_backend_true(.false.)
-   case default
-        call tensor_status_quit("ERROR(pdm_tensor_slave_tens_void): Unknown job",37)
-   end select
-#endif
-end subroutine pdm_tensor_slave_tens_void
+end subroutine pdm_tensor_slave

@@ -86,8 +86,8 @@ module tensor_pdm_operations_simple_module
   end type tensor_async_buffer
 
   interface pdm_tensor_sync
-     module procedure pdm_tensor_sync_jobonly,&
-                    & pdm_tensor_sync_new, &
+     module procedure pdm_tensor_sync_new, &
+                    & pdm_tensor_sync_wrapper0, &
                     & pdm_tensor_sync_wrapper1, &
                     & pdm_tensor_sync_wrapper2, &
                     & pdm_tensor_sync_wrapper3, &
@@ -470,13 +470,10 @@ module tensor_pdm_operations_simple_module
   end subroutine lspdm_free_global_buffer
 
 
-  subroutine set_signal_for_slaves(signal_idx,st,sv)
+  subroutine set_signal_for_slaves(signal_idx)
      implicit none
      integer, intent(in) :: signal_idx
-     integer, intent(in), optional :: st, sv
      TENSOR_SLAVES_TO_SLAVE_ROUTINE = signal_idx
-     if(present(st)) TENSOR_SLAVES_TO_SLAVE_ROUTINE_T = st
-     if(present(sv)) TENSOR_SLAVES_TO_SLAVE_ROUTINE_V = sv
   end subroutine set_signal_for_slaves
 
 
@@ -490,18 +487,20 @@ module tensor_pdm_operations_simple_module
 
      integer(kind=tensor_mpi_kind)            :: me,nn, comm
      integer(kind=tensor_mpi_kind), parameter :: root = 0
-     logical                          :: loc
+     logical                                  :: loc
 #ifdef VAR_MPI
 
      call tensor_get_rank(me)
      call tensor_get_size(nn)
 
+     print *,"print the tensor to slaves",TENSOR_SLAVES_TO_SLAVE_ROUTINE
      if( me == root) then
         !Wake up slaves
-        call tensor_mpi_bcast( TENSOR_SLAVES_TO_SLAVE_ROUTINE_V, me, tensor_work_comm)
+        call tensor_mpi_bcast( TENSOR_SLAVES_TO_SLAVE_ROUTINE, me, tensor_work_comm)
      endif
 
      call tensor_mpi_bcast(job,root,tensor_work_comm)
+     print *,"print the tensor to slaves",job
 #endif
   end subroutine pdm_tensor_sync_jobonly
 
@@ -644,6 +643,22 @@ module tensor_pdm_operations_simple_module
      T => p_arr%a(addr)%p
   end function get_tensor_from_parr_new
 
+  subroutine pdm_tensor_sync_wrapper0(job)
+     implicit none
+     integer                                  :: job
+     integer                                  :: i,n
+     integer(kind=tensor_mpi_kind)            :: me
+     logical                                  :: master
+     !performed
+     type(BasicWorkingTypeTensor), pointer :: W(:)
+     call tensor_get_rank(me,master)
+     if(.not.master) call tensor_status_quit("ERROR(pdm_tensor_sync_new_wrapper): need to be master",-1)
+
+     n = 0
+
+     call pdm_tensor_sync_new(job,W,n)
+
+  end subroutine pdm_tensor_sync_wrapper0
   subroutine pdm_tensor_sync_wrapper1(job,T)
      implicit none
      integer                                 :: job
@@ -804,7 +819,7 @@ module tensor_pdm_operations_simple_module
 
      if( master ) then
         !Wake up slaves
-        call tensor_mpi_bcast( TENSOR_SLAVES_TO_SLAVE_ROUTINE_T, me, tensor_work_comm)
+        call tensor_mpi_bcast( TENSOR_SLAVES_TO_SLAVE_ROUTINE, me, tensor_work_comm)
      end if
 
      call tensor_buffer(job,root=root,comm=tensor_work_comm)
@@ -2778,7 +2793,7 @@ module tensor_pdm_operations_simple_module
      if(present(fo))fo_int = fo
      tdim_present = present(tdim)
 
-     call pdm_tensor_sync_jobonly(JOB_INIT_TENSOR_TILED)
+     call pdm_tensor_sync(JOB_INIT_TENSOR_TILED)
 
      call tensor_buffer(mode,root=0_tensor_mpi_kind,comm=tensor_work_comm)
      call tensor_buffer(dims,mode)
