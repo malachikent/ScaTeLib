@@ -7,6 +7,9 @@ option(ENABLE_BRUTE_FORCE_FLUSH   "Brute force flush the window instead of being
 if(NOT CMAKE_Fortran_COMPILER_ID MATCHES GNU)
    string(REPLACE "-rdynamic" ""  CMAKE_SHARED_LIBRARY_LINK_Fortran_FLAGS "${CMAKE_SHARED_LIBRARY_LINK_Fortran_FLAGS}")
 endif()
+if(CMAKE_Fortran_COMPILER_ID MATCHES CRAY)
+   string(REPLACE "-lFALSE" ""  CMAKE_SHARED_LIBRARY_LINK_Fortran_FLAGS "${CMAKE_SHARED_LIBRARY_LINK_Fortran_FLAGS}")
+endif()
 
 # directories which hold included cmake modules
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${PROJECT_SOURCE_DIR}/cmake/downloaded ${PROJECT_SOURCE_DIR}/cmake)

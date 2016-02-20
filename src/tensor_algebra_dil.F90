@@ -2890,7 +2890,7 @@
         subroutine dil_tensor_prefetch_start(tens_arr,tens_part,buf,ierr,locked) !SERIAL (MPI)
 !This subroutine starts collection of all tiles necessary for constructing a given tensor part.
         implicit none
-        type(tensor), intent(inout):: tens_arr     !in: tensor stored distributively in terms of tiles
+        type(tensor)               :: tens_arr     !in: tensor stored distributively in terms of tiles
         type(subtens_t), intent(in):: tens_part !in: tensor part specification
         type(arg_buf_t), intent(inout):: buf    !out: local buffer where the tiles will be put in
         integer(INTD), intent(inout):: ierr     !out: error code (0:success)
@@ -2931,7 +2931,7 @@
         subroutine dil_tensor_prefetch_complete(tens_arr,tens_part,buf,ierr,locked) !SERIAL (MPI)
 !This subroutine completes collection of all tiles necessary for constructing a given tensor part.
         implicit none
-        type(tensor), intent(inout):: tens_arr     !in: tensor stored distributively in terms of tiles
+        type(tensor)               :: tens_arr  !in: tensor stored distributively in terms of tiles
         type(subtens_t), intent(in):: tens_part !in: tensor part specification
         type(arg_buf_t), intent(inout):: buf    !out: local buffer where the tiles will be put in
         integer(INTD), intent(inout):: ierr     !out: error code (0:success)
