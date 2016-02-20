@@ -1933,6 +1933,7 @@ contains
 
      if(present(err)) err = 0
 
+
      ! we assume that the order of tensors reference in the input string is C=1, A=2 and B=3
 
      ! Remove blank characters from input string and adjust l to new length
@@ -3051,34 +3052,43 @@ contains
 #ifdef VAR_MPI
               if(C%itype==TT_REPLICATED)call tensor_sync_replicated(C)
 #endif
+           case(TT_TILED_DIST)
+#ifdef VAR_MPI
+              call lspdm_tensor_contract_simple(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,order,&
+                 & mem=mem,wrk=wrk,iwrk=iwrk,force_sync=force_sync)
+#endif
            case default
               call tensor_status_quit("ERROR(tensor_contract_simple): C%itype not implemented",-1)
            end select
         case(TT_TILED_DIST)
            select case(C%itype)
            case(TT_TILED_DIST)
-              do i=1,A%mode-nmodes2c
-                 do j=1,C%mode
-                    if(order(j) == i)then
-                       sw_order(j) = i + (B%mode-nmodes2c)
-                    endif
-                 enddo
-              enddo
-              if( A%mode-nmodes2c == 0 )then
-                 sw_order = order
-              else
-                 do i=1,B%mode-nmodes2c
-                    do j=1,C%mode
-                       if(order(j)-(A%mode-nmodes2c) == i)then
-                          sw_order(j) = i + (A%mode-nmodes2c) - 1
-                       endif
-                    enddo
-                 enddo
-              endif
 #ifdef VAR_MPI
-              call lspdm_tensor_contract_simple(pre1,B,A,m2cB,m2cA,nmodes2c,pre2,C,sw_order,&
+              call lspdm_tensor_contract_simple(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,order,&
                  & mem=mem,wrk=wrk,iwrk=iwrk,force_sync=force_sync)
 #endif
+!!              do i=1,A%mode-nmodes2c
+!!                 do j=1,C%mode
+!!                    if(order(j) == i)then
+!!                       sw_order(j) = i + (B%mode-nmodes2c)
+!!                    endif
+!!                 enddo
+!!              enddo
+!!              if( A%mode-nmodes2c == 0 )then
+!!                 sw_order = order
+!!              else
+!!                 do i=1,B%mode-nmodes2c
+!!                    do j=1,C%mode
+!!                       if(order(j)-(A%mode-nmodes2c) == i)then
+!!                          sw_order(j) = i + (A%mode-nmodes2c) - 1
+!!                       endif
+!!                    enddo
+!!                 enddo
+!!              endif
+!!#ifdef VAR_MPI
+!!              call lspdm_tensor_contract_simple(pre1,B,A,m2cB,m2cA,nmodes2c,pre2,C,sw_order,&
+!!                 & mem=mem,wrk=wrk,iwrk=iwrk,force_sync=force_sync)
+!!#endif
            case default
               call tensor_status_quit("ERROR(tensor_contract_simple): C%itype not implemented",-1)
            end select

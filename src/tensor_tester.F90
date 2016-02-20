@@ -817,7 +817,6 @@ module tensor_tester_module
         call tensor_zero(c)
 
         order = [2,1,3]
-        !call tensor_contract(1.0D0,a,b,[2,3],[3,2],2,0.0D0,c,order,force_sync=.true.)
         call tensor_contract(c,"C(fim) = A(ijk) * B(fkjm)",a,b,force_sync=.true.)
 
         call print_norm(c,"NORM(c td4)",print_=(rank==0))
@@ -827,6 +826,34 @@ module tensor_tester_module
         endif
 
         !Now we free all the pdm tensors
+        call tensor_free(a)
+        call tensor_free(b)
+        call tensor_free(c)
+
+        call tensor_ainit(a, [i,k],     2, atype="REAR")
+        call tensor_ainit(b, [i,j,k,l], 4, atype="TDAR",tdims=[i/2,j/2,k/2,l/2])
+        call tensor_ainit(c, [l,j],     2, atype="TDAR",tdims=[l/2,j/2])
+
+        call tensor_random(a)
+        call tensor_random(b)
+        call tensor_random(c)
+
+        call tensor_contract(c,"C(lj) = A(ik) * B(ijkl)",a,b,force_sync=.true.)
+
+        call tensor_free(a)
+        call tensor_free(b)
+        call tensor_free(c)
+
+        call tensor_ainit(a, [i],   1, atype="LDAR")
+        call tensor_ainit(b, [j],   1, atype="LDAR")
+        call tensor_ainit(c, [i,j], 2, atype="TDAR",tdims=[i/2,j/2])
+
+        call tensor_random(a)
+        call tensor_random(b)
+        call tensor_random(c)
+
+        call tensor_contract(c,"C(ji) = A(i) * B(j)",a,b,force_sync=.true.)
+
         call tensor_free(a)
         call tensor_free(b)
         call tensor_free(c)

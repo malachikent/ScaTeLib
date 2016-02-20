@@ -22,7 +22,7 @@ subroutine pdm_tensor_slave()
 
    IMPLICIT NONE
    INTEGER(kind=tensor_mpi_kind) :: comm
-   type(tensor)  :: A, B, C, D, AUX
+   type(tensor)  :: A, B, C, D, AUX,AUX2
    CHARACTER    :: T(2)
    INTEGER      :: JOB
    real(tensor_dp),pointer :: realar1(:)
@@ -189,77 +189,66 @@ subroutine pdm_tensor_slave()
    CASE(JOB_GET_SOS_ENERGY)
       write(*,*) 'Johannes SOS ene'
       REAL1 = get_sosex_cont_parallel(A,B)
-   CASE(JOB_TENSOR_CONTRACT_SIMPLE)
+   CASE(  JOB_TENSOR_CONTRACT_SIMPLE,  &
+         &JOB_TENSOR_CONTRACT_ABDENSE, &
+         &JOB_TENSOR_CONTRACT_ADENSE,  &
+         &JOB_TENSOR_CONTRACT_BDENSE)
 #ifdef TENSORS_IN_LSDALTON
       call time_start_phase(PHASE_COMM)
 #endif
       call tensor_buffer(INT1,root=master,comm=comm)
+      call tensor_buffer(INT3)
 
       INT2 = INT1
-      INT3 = C%mode
       call tensor_alloc_mem(intarr1,INT1)
       call tensor_alloc_mem(intarr2,INT2)
       call tensor_alloc_mem(intarr3,INT3)
 
-      call tensor_buffer(intarr1,INT1)
-      call tensor_buffer(intarr2,INT2)
-      call tensor_buffer(intarr3,INT3)
-      call tensor_buffer(REAL1)
-      call tensor_buffer(REAL2)
-      call tensor_buffer(LOG1, finalize = .true.)
-#ifdef TENSORS_IN_LSDALTON
-      call time_start_phase(PHASE_WORK)
-#endif
-
-      if(LOG1)then
-         call lspdm_tensor_contract_simple(REAL1,A,B,intarr1,intarr2,INT1,REAL2,C,intarr3,force_sync=LOG1)
-      else
-         call lspdm_tensor_contract_simple(REAL1,A,B,intarr1,intarr2,INT1,REAL2,C,intarr3)
-      endif
-
-      call tensor_free_mem(intarr1)
-      call tensor_free_mem(intarr2)
-      call tensor_free_mem(intarr3)
-   CASE(JOB_TENSOR_CONTRACT_BDENSE)
-#ifdef TENSORS_IN_LSDALTON
-      call time_start_phase(PHASE_COMM)
-#endif
-      call tensor_buffer(INT1,root=master,comm=comm)
-      INT2 = INT1
-      INT3 = B%mode
-      call tensor_alloc_mem(intarr1,INT1)
-      call tensor_alloc_mem(intarr2,INT2)
-      call tensor_alloc_mem(intarr3,INT3)
       call tensor_buffer(intarr1,INT1)
       call tensor_buffer(intarr2,INT2)
       call tensor_buffer(intarr3,INT3)
       call tensor_buffer(REAL1)
       call tensor_buffer(REAL2)
       call tensor_buffer(LOG1)
-      call tensor_buffer(INT4)
-      call tensor_alloc_mem(intarr4,INT4)
-      call tensor_buffer(intarr4,INT4)
-
-      call tensor_init(AUX,intarr4,int4)
-
-      call tensor_buffer(AUX%elm1,AUX%nelms, finalize=.true.)
-
+      if(JOB == JOB_TENSOR_CONTRACT_ADENSE.or.JOB == JOB_TENSOR_CONTRACT_ABDENSE)then
+          call tensor_buffer(INT4)
+          call tensor_alloc_mem(intarr4,INT4)
+          call tensor_buffer(intarr4,INT4)
+          call tensor_init(AUX,intarr4,int4)
+          call tensor_buffer(AUX%elm1,AUX%nelms)
+          call tensor_free_mem(intarr4)
+      endif
+      if(JOB == JOB_TENSOR_CONTRACT_BDENSE.or.JOB == JOB_TENSOR_CONTRACT_ABDENSE)then
+          call tensor_buffer(INT4)
+          call tensor_alloc_mem(intarr4,INT4)
+          call tensor_buffer(intarr4,INT4)
+          call tensor_init(AUX2,intarr4,int4)
+          call tensor_buffer(AUX2%elm1,AUX2%nelms)
+          call tensor_free_mem(intarr4)
+      endif
+      call tensor_buffer_finalize()
 #ifdef TENSORS_IN_LSDALTON
       call time_start_phase(PHASE_WORK)
 #endif
 
-      if(LOG1)then
-         call lspdm_tensor_contract_simple(REAL1,A,AUX,intarr1,intarr2,INT1,REAL2,B,intarr3,force_sync=LOG1)
-      else
-         call lspdm_tensor_contract_simple(REAL1,A,AUX,intarr1,intarr2,INT1,REAL2,B,intarr3)
-      endif
-
-      call tensor_free(AUX)
+      select case(JOB)
+      case(JOB_TENSOR_CONTRACT_SIMPLE)
+         call lspdm_tensor_contract_simple(REAL1,A,B,intarr1,intarr2,INT1,REAL2,C,intarr3,force_sync=LOG1)
+      case(JOB_TENSOR_CONTRACT_ABDENSE)
+         call lspdm_tensor_contract_simple(REAL1,AUX,AUX2,intarr1,intarr2,INT1,REAL2,A,intarr3,force_sync=LOG1)
+         call tensor_free(AUX)
+         call tensor_free(AUX2)
+      case(JOB_TENSOR_CONTRACT_ADENSE)
+         call lspdm_tensor_contract_simple(REAL1,AUX,A,intarr1,intarr2,INT1,REAL2,B,intarr3,force_sync=LOG1)
+         call tensor_free(AUX)
+      case(JOB_TENSOR_CONTRACT_BDENSE)
+         call lspdm_tensor_contract_simple(REAL1,A,AUX2,intarr1,intarr2,INT1,REAL2,B,intarr3,force_sync=LOG1)
+         call tensor_free(AUX2)
+      end select
 
       call tensor_free_mem(intarr1)
       call tensor_free_mem(intarr2)
       call tensor_free_mem(intarr3)
-      call tensor_free_mem(intarr4)
    CASE(JOB_TENSOR_EXTRACT_VEOS)
       call tensor_buffer(INT1,root=master,comm=comm)
       call tensor_alloc_mem(intarr1,INT1)
