@@ -1407,7 +1407,6 @@ contains
         do t = 1, self%ntiles
            do i = 1, self%ti(t)%e
               elm = elm + abs(self%ti(t)%t(i))**x_int
-              print *,elm
            end do
         end do
         elm = elm**(1.0_tensor_dp/x_int)

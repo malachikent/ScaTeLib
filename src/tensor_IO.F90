@@ -887,9 +887,6 @@ module tensor_IO_module
       integer :: tile,i
       integer(kind=tensor_long_int) :: ibatch,nbatch, ielm, nfullbtch, nmodbtch, nrepbatch,b,e,nelm,modbtch,fullbtch
       integer :: melm(T%mode), mtle(T%mode), itle(T%mode)
-      integer(tensor_mpi_kind) :: me
-
-      call tensor_get_rank(me)
 
       if(present(ext_file))then
          errc = external_read_file_header(ext_file,U)
@@ -945,7 +942,6 @@ module tensor_IO_module
             do i = b,e
                read(U,iostat=errc) T%ti(tile)%t(i)
             enddo
-            print *,T%ti(tile)%t(b:e)
 
          enddo
          
