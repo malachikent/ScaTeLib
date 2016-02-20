@@ -2152,7 +2152,7 @@ contains
      select type(Tp)
      class is (TiledTensor)
         cidx = get_cidx(modidx,Tp%ntpm,Tp%mode)
-        call TiledDistributedTensor_acctile_combidx_c(T,cidx,fort,flush_it=flush_it,req=req,tdim=tdim)
+        call tensor_acctile_combidx_c(T,cidx,fort,flush_it=flush_it,req=req,tdim=tdim)
      end select
 #endif
   end subroutine tensor_acctile_modeidx_c
@@ -2185,7 +2185,7 @@ contains
      select type(Tp)
      type is (TiledDistributedTensor)
         cidx = get_cidx(modidx,Tp%ntpm,Tp%mode)
-        call TiledDistributedTensor_gettile_combidx_c(T,cidx,fort,flush_it=flush_it,req=req,tdim=tdim)
+        call tensor_gettile_combidx_c(T,cidx,fort,flush_it=flush_it,req=req,tdim=tdim)
      end select
 #endif
   end subroutine tensor_gettile_modeidx_c
@@ -2218,7 +2218,7 @@ contains
      select type(Tp)
      type is (TiledDistributedTensor)
         cidx = get_cidx(modidx,Tp%ntpm,Tp%mode)
-        call TiledDistributedTensor_puttile_combidx_c(T,cidx,fort,flush_it=flush_it,req=req,tdim=tdim)
+        call tensor_puttile_combidx_c(T,cidx,fort,flush_it=flush_it,req=req,tdim=tdim)
      end select
 #endif
   end subroutine tensor_puttile_modeidx_c

@@ -929,7 +929,7 @@ contains
 #ifdef TENSORS_IN_LSDALTON
               call time_start_phase( PHASE_COMM )
 #endif
-              call tensor_get_tile(y,int(ti,kind=tensor_standard_int),buffer,nel)
+              call TiledDistributedTensor_get_tile(y,int(ti,kind=tensor_standard_int),buffer,nel)
 #ifdef TENSORS_IN_LSDALTON
               call time_start_phase( PHASE_WORK )
 #endif

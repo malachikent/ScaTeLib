@@ -943,11 +943,11 @@ module tensor_pdm_operations_simple_module
 #endif
         if(alloc_in_dummy )then
 
-           call tensor_get_tile(y,ymidx,buffer(ibuf_idx:),ynels,req=req(ibuf+1))
+           call TiledDistributedTensor_get_tile(y,ymidx,buffer(ibuf_idx:),ynels,req=req(ibuf+1))
 
         else
            call BasicTensor_lock_win(y,cmidy,'s')
-           call tensor_get_tile(y,ymidx,buffer(ibuf_idx:),ynels)
+           call TiledDistributedTensor_get_tile(y,ymidx,buffer(ibuf_idx:),ynels)
         endif
 #ifdef TENSORS_IN_LSDALTON
         call time_start_phase( PHASE_WORK )
@@ -985,12 +985,12 @@ module tensor_pdm_operations_simple_module
 
            if(alloc_in_dummy )then
 
-              call tensor_get_tile(y,ymidx,buffer(ibuf_idx:),ynels,req=req(ibuf+1))
+              call TiledDistributedTensor_get_tile(y,ymidx,buffer(ibuf_idx:),ynels,req=req(ibuf+1))
 
            else
 
               call BasicTensor_lock_win(y,cmidy,'s')
-              call tensor_get_tile(y,ymidx,buffer(ibuf_idx:),ynels)
+              call TiledDistributedTensor_get_tile(y,ymidx,buffer(ibuf_idx:),ynels)
 
            endif
 
@@ -1884,12 +1884,12 @@ module tensor_pdm_operations_simple_module
 
               if( alloc_in_dummy )then
 
-                 !call tensor_get_tile(T,cmidT,buf(:,ibufT),nelmsTA,req=reqA(ibufA))
-                 call tensor_get_tile(T,cmidT,buf(:,ibufT),nelmsT)
+                 !call TiledDistributedTensor_get_tile(T,cmidT,buf(:,ibufT),nelmsTA,req=reqA(ibufA))
+                 call TiledDistributedTensor_get_tile(T,cmidT,buf(:,ibufT),nelmsT)
 
               else
                  call BasicTensor_lock_win(T,cmidT,'s')
-                 call tensor_get_tile(T,cmidT,buf(:,ibufT),nelmsT)
+                 call TiledDistributedTensor_get_tile(T,cmidT,buf(:,ibufT),nelmsT)
               endif
 
 #ifdef TENSORS_IN_LSDALTON
@@ -1960,9 +1960,9 @@ module tensor_pdm_operations_simple_module
      endif
 
      if(abs(pre2-0.0E0_tensor_dp) < 1.0E-13_tensor_dp)then
-        put_acc => tensor_putt88_c
+        put_acc => TiledDistributedTensor_putt88_c
      else
-        put_acc => tensor_acct88_c
+        put_acc => TiledDistributedTensor_acct88_c
      endif
 
 
@@ -2032,9 +2032,9 @@ module tensor_pdm_operations_simple_module
            ! Again a workaround for the PGI compiler
            !call put_acc(T,iti,tmp(b:e),nelintile,req=req(bidx))
            if(abs(pre2-0.0E0_tensor_dp) < 1.0E-13_tensor_dp)then
-              call tensor_putt88_c(T,iti,tmp(b:e),nelintile,req=req(bidx))
+              call TiledDistributedTensor_putt88_c(T,iti,tmp(b:e),nelintile,req=req(bidx))
            else
-              call tensor_acct88_c(T,iti,tmp(b:e),nelintile,req=req(bidx))
+              call TiledDistributedTensor_acct88_c(T,iti,tmp(b:e),nelintile,req=req(bidx))
            endif
         else
            ! Again a workaround for the PGI compiler
@@ -2171,7 +2171,7 @@ module tensor_pdm_operations_simple_module
               ls = T%lock_set(i)
            endif
 
-           call tensor_get_tile(T,i,fort(b:e),nelintile)
+           call TiledDistributedTensor_get_tile(T,i,fort(b:e),nelintile)
            b = e + 1
            elms_sent = elms_sent + nelintile
 
@@ -2222,9 +2222,9 @@ module tensor_pdm_operations_simple_module
            nelintile = get_Tsize_c(i,int(T%dims),int(T%tdim),int(T%mode))
 
            if( alloc_in_dummy) then
-              call tensor_get_tile(T,int(i,kind=tensor_standard_int),tmp(b:e),nelintile,req = req(bidx))
+              call TiledDistributedTensor_get_tile(T,int(i,kind=tensor_standard_int),tmp(b:e),nelintile,req = req(bidx))
            else
-              call tensor_get_tile(T,int(i,kind=tensor_standard_int),tmp(b:e),nelintile)
+              call TiledDistributedTensor_get_tile(T,int(i,kind=tensor_standard_int),tmp(b:e),nelintile)
            endif
 
            elms_sent = elms_sent + nelintile
@@ -3196,7 +3196,7 @@ module tensor_pdm_operations_simple_module
               call time_start_phase( PHASE_COMM )
 #endif
 
-              call tensor_get_tile(B,cmidB,bbuf(:,ibufB),nelmsTA)
+              call TiledDistributedTensor_get_tile(B,cmidB,bbuf(:,ibufB),nelmsTA)
 
 
 #ifdef TENSORS_IN_LSDALTON
@@ -3369,7 +3369,7 @@ module tensor_pdm_operations_simple_module
         select type(arr)
 #ifdef VAR_MPI
         type is (TiledDistributedTensor)
-           call tensor_get_tile(arr,int(i,kind=tensor_standard_int),tmp,nelintile)
+           call TiledDistributedTensor_get_tile(arr,int(i,kind=tensor_standard_int),tmp,nelintile)
 #endif
         class is (TiledTensor)
            tmp => arr%ti(i)%t

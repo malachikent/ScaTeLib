@@ -10,12 +10,14 @@ module tensor_pdm_operations_cc_module
   use tensor_mpi_interface_module
   use tensor_mpi_operations_module
   use tensor_type_allocator_module
-#ifdef VAR_TENSOR_CLASS
   use tensor_tiledtensor_type_module
   use tensor_densetensor_type_module
-#endif
   use tensor_type_def_module
   use tensor_error_handler
+
+#ifdef VAR_MPI
+  use TiledDistributedTensor_get_tile_module
+#endif
 
   use tensor_basic_module
   use tensor_pdm_basic_module
@@ -331,12 +333,12 @@ module tensor_pdm_operations_cc_module
 !        call time_start_phase( PHASE_COMM )
 !#endif
 !#ifdef USE_REQUEST_MPI3_ROUTINES
-!        call tensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts,req=reqC(cbuf))
+!        call TiledDistributedTensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts,req=reqC(cbuf))
 !#else
 !        if( .not. alloc_in_dummy )then
 !           call tensor_lock_win(gmo,gmo_ccidx,'s',assert = mode)
 !        endif
-!        call tensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts)
+!        call TiledDistributedTensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts)
 !#endif
 !#ifdef TENSORS_IN_LSDALTON
 !        call time_start_phase( PHASE_WORK )
@@ -349,12 +351,12 @@ module tensor_pdm_operations_cc_module
 !           call time_start_phase( PHASE_COMM )
 !#endif
 !#ifdef USE_REQUEST_MPI3_ROUTINES
-!           call tensor_get_tile(gmo,gmo_ecidx,gmo_tile_buf(:,ebuf),gmo_ts,req=reqE(cbuf))
+!           call TiledDistributedTensor_get_tile(gmo,gmo_ecidx,gmo_tile_buf(:,ebuf),gmo_ts,req=reqE(cbuf))
 !#else
 !           if( .not. alloc_in_dummy )then
 !              call tensor_lock_win(gmo,gmo_ecidx,'s',assert = mode)
 !           endif
-!           call tensor_get_tile(gmo,gmo_ecidx,gmo_tile_buf(:,ebuf),gmo_ts)
+!           call TiledDistributedTensor_get_tile(gmo,gmo_ecidx,gmo_tile_buf(:,ebuf),gmo_ts)
 !#endif
 !#ifdef TENSORS_IN_LSDALTON
 !           call time_start_phase( PHASE_WORK )
@@ -406,12 +408,12 @@ module tensor_pdm_operations_cc_module
 !           call time_start_phase( PHASE_COMM )
 !#endif
 !#ifdef USE_REQUEST_MPI3_ROUTINES
-!           call tensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts,req=reqC(cbuf))
+!           call TiledDistributedTensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts,req=reqC(cbuf))
 !#else
 !           if( .not. alloc_in_dummy )then
 !              call tensor_lock_win(gmo,gmo_ccidx,'s',assert = mode)
 !           endif
-!           call tensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts)
+!           call TiledDistributedTensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts)
 !#endif
 !#ifdef TENSORS_IN_LSDALTON
 !           call time_start_phase( PHASE_WORK )
@@ -424,12 +426,12 @@ module tensor_pdm_operations_cc_module
 !              call time_start_phase( PHASE_COMM )
 !#endif
 !#ifdef USE_REQUEST_MPI3_ROUTINES
-!              call tensor_get_tile(gmo,gmo_ecidx,gmo_tile_buf(:,ebuf),gmo_ts,req=reqE(cbuf))
+!              call TiledDistributedTensor_get_tile(gmo,gmo_ecidx,gmo_tile_buf(:,ebuf),gmo_ts,req=reqE(cbuf))
 !#else
 !              if( .not. alloc_in_dummy )then
 !                 call tensor_lock_win(gmo,gmo_ecidx,'s',assert = mode)
 !              endif
-!              call tensor_get_tile(gmo,gmo_ecidx,gmo_tile_buf(:,ebuf),gmo_ts)
+!              call TiledDistributedTensor_get_tile(gmo,gmo_ecidx,gmo_tile_buf(:,ebuf),gmo_ts)
 !#endif
 !#ifdef TENSORS_IN_LSDALTON
 !              call time_start_phase( PHASE_WORK )
@@ -783,12 +785,12 @@ module tensor_pdm_operations_cc_module
         call time_start_phase( PHASE_COMM )
 #endif
 #ifdef USE_REQUEST_MPI3_ROUTINES
-        call tensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts,req=reqC(cbuf))
+        call TiledDistributedTensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts,req=reqC(cbuf))
 #else
         if( .not. alloc_in_dummy )then
            call BasicTensor_lock_win(gmo,gmo_ccidx,'s',assert = mode)
         endif
-        call tensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts)
+        call TiledDistributedTensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts)
 #endif
 #ifdef TENSORS_IN_LSDALTON
         call time_start_phase( PHASE_WORK )
@@ -801,12 +803,12 @@ module tensor_pdm_operations_cc_module
            call time_start_phase( PHASE_COMM )
 #endif
 #ifdef USE_REQUEST_MPI3_ROUTINES
-           call tensor_get_tile(gmo,gmo_ecidx,gmo_tile_buf(:,ebuf),gmo_ts,req=reqE(cbuf))
+           call TiledDistributedTensor_get_tile(gmo,gmo_ecidx,gmo_tile_buf(:,ebuf),gmo_ts,req=reqE(cbuf))
 #else
            if( .not. alloc_in_dummy )then
               call BasicTensor_lock_win(gmo,gmo_ecidx,'s',assert = mode)
            endif
-           call tensor_get_tile(gmo,gmo_ecidx,gmo_tile_buf(:,ebuf),gmo_ts)
+           call TiledDistributedTensor_get_tile(gmo,gmo_ecidx,gmo_tile_buf(:,ebuf),gmo_ts)
 #endif
 #ifdef TENSORS_IN_LSDALTON
            call time_start_phase( PHASE_WORK )
@@ -856,12 +858,12 @@ module tensor_pdm_operations_cc_module
            call time_start_phase( PHASE_COMM )
 #endif
 #ifdef USE_REQUEST_MPI3_ROUTINES
-           call tensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts,req=reqC(cbuf))
+           call TiledDistributedTensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts,req=reqC(cbuf))
 #else
            if( .not. alloc_in_dummy )then
               call BasicTensor_lock_win(gmo,gmo_ccidx,'s',assert = mode)
            endif
-           call tensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts)
+           call TiledDistributedTensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts)
 #endif
 #ifdef TENSORS_IN_LSDALTON
            call time_start_phase( PHASE_WORK )
@@ -874,12 +876,12 @@ module tensor_pdm_operations_cc_module
               call time_start_phase( PHASE_COMM )
 #endif
 #ifdef USE_REQUEST_MPI3_ROUTINES
-              call tensor_get_tile(gmo,gmo_ecidx,gmo_tile_buf(:,ebuf),gmo_ts,req=reqE(cbuf))
+              call TiledDistributedTensor_get_tile(gmo,gmo_ecidx,gmo_tile_buf(:,ebuf),gmo_ts,req=reqE(cbuf))
 #else
               if( .not. alloc_in_dummy )then
                  call BasicTensor_lock_win(gmo,gmo_ecidx,'s',assert = mode)
               endif
-              call tensor_get_tile(gmo,gmo_ecidx,gmo_tile_buf(:,ebuf),gmo_ts)
+              call TiledDistributedTensor_get_tile(gmo,gmo_ecidx,gmo_tile_buf(:,ebuf),gmo_ts)
 #endif
 #ifdef TENSORS_IN_LSDALTON
               call time_start_phase( PHASE_WORK )
@@ -2242,9 +2244,9 @@ module tensor_pdm_operations_cc_module
 !#ifdef TENSORS_IN_LSDALTON
 !           call time_start_phase(PHASE_COMM)
 !#endif
-!           call tensor_get_tile(iajb,gmo_ccidx,buf_c,nelms)
+!           call TiledDistributedTensor_get_tile(iajb,gmo_ccidx,buf_c,nelms)
 !           if( spec == CCSD_LAG_RHS .and. gmo_ccidx/=gmo_ecidx)then
-!              call tensor_get_tile(iajb,gmo_ecidx,buf_e,nelms)
+!              call TiledDistributedTensor_get_tile(iajb,gmo_ecidx,buf_e,nelms)
 !           endif
 !#ifdef TENSORS_IN_LSDALTON
 !           call time_start_phase(PHASE_WORK)
@@ -2419,7 +2421,7 @@ module tensor_pdm_operations_cc_module
 !     call time_start_phase(PHASE_COMM)
 !#endif
 !
-!!     call tensor_get_tile(omega2,prec%ti(lt)%gt,prec%ti(lt)%t,prec%ti(lt)%e)
+!!     call TiledDistributedTensor_get_tile(omega2,prec%ti(lt)%gt,prec%ti(lt)%t,prec%ti(lt)%e)
 !     drain_p => prec%ti(lt)%t
 !     tilenel  = prec%ti(lt)%e
 !     gt       = prec%ti(lt)%gt
@@ -2434,7 +2436,7 @@ module tensor_pdm_operations_cc_module
 !        source_p => omega2%ti(lt)%t
 !     else
 !        source_p => prec%ti(lt)%t
-!        call tensor_get_tile(omega2,gt,source_p,tilenel,flush_it=.true.)
+!        call TiledDistributedTensor_get_tile(omega2,gt,source_p,tilenel,flush_it=.true.)
 !     endif
 !
 !
@@ -2966,7 +2968,7 @@ module tensor_pdm_operations_cc_module
 !#ifdef TENSORS_IN_LSDALTON
 !           call time_start_phase( PHASE_COMM )
 !#endif
-!           call tensor_get_tile(t2,int(gtnr,kind=tensor_standard_int),ttile,nelt)
+!           call TiledDistributedTensor_get_tile(t2,int(gtnr,kind=tensor_standard_int),ttile,nelt)
 !#ifdef TENSORS_IN_LSDALTON
 !           call time_start_phase( PHASE_WORK )
 !#endif

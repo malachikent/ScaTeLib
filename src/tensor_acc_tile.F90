@@ -51,9 +51,11 @@ use tensor_type_def_module
   integer(kind=tensor_long_int), save :: nmsg_acc = 0
 #endif
 
+#ifdef VAR_MPI
   public :: TiledDistributedTensor_acc_tile
   public :: bytes_transferred_acc,time_pdm_acc,nmsg_acc
   public :: TiledDistributedTensor_acct88_c !, TiledDistributedTensor_acct88_t
+#endif
 
   private
 

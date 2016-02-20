@@ -36,9 +36,12 @@ use tensor_type_def_module
   integer(kind=tensor_long_int), save :: nmsg_put = 0
 #endif
 
+#ifdef VAR_MPI
   public :: TiledDistributedTensor_put_tile
   public :: bytes_transferred_put,time_pdm_put,nmsg_put
   public :: TiledDistributedTensor_putt88_c !, TiledDistributedTensor_putt88_t
+#endif
+
   private
   contains
 
