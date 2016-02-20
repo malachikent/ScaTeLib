@@ -48,8 +48,8 @@ type, extends(BasicWorkingTypeTensor) :: tensor
 !   procedure :: init_dense              => tensor_init_Dense
 !   procedure :: init_tiled              => tensor_init_Tiled
 !   procedure :: print_tiles             => tensor_print_tiles
-!   procedure :: norm                    => tensor_calc_norm_x
-!   procedure :: zero                    => tensor_zero_new
+!   procedure :: norm                    => tensor_norm
+!   procedure :: zero                    => tensor_zero
 !   procedure :: random                  => tensor_random_new
 !   procedure :: assoc                   => tensor_assoc
 !   procedure :: deassoc                 => tensor_deassoc
@@ -123,8 +123,8 @@ public :: tensor_set_win_locked
 public :: tensor_get_win_locked
 public :: tensor_set_data
 public :: tensor_print_tiles
-public :: tensor_calc_norm_x
-public :: tensor_zero_new
+public :: tensor_norm
+public :: tensor_zero
 public :: tensor_random_new
 public :: tensor_assoc
 public :: tensor_deassoc
@@ -680,24 +680,24 @@ contains
   !       - x:    the factor describe above, optional, standard x=2
   !Output:
   !       - elm: the norm
-  function tensor_calc_norm_x(self,x) result(elm)
+  function tensor_norm(self,x) result(elm)
      implicit none
      class(tensor) :: self
      real(tensor_dp), intent(in), optional :: x
      real(tensor_dp) :: elm
 #ifdef VAR_TENSOR_CLASS
-     elm = tensor_calc_norm_x_p(self%p,x=x)
+     elm = tensor_norm_p(self%p,x=x)
 #else
      elm = 0.0E0_tensor_dp
 #endif
-  end function tensor_calc_norm_x
+  end function tensor_norm
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   September 2015
   !Intent: zero a tensor
   !Output:
   !       - self: the tensor
-  subroutine tensor_zero_new(self)
+  subroutine tensor_zero(self)
      implicit none
      class(tensor) :: self
 
@@ -705,7 +705,7 @@ contains
      call BasicTensor_zero(self%p)
 #endif
 
-  end subroutine tensor_zero_new
+  end subroutine tensor_zero
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   September 2015
@@ -1385,7 +1385,7 @@ contains
   !       - x:    the factor describe above, optional, standard x=2
   !Output:
   !       - elm: the norm
-  function tensor_calc_norm_x_p(self,x) result(elm)
+  function tensor_norm_p(self,x) result(elm)
      implicit none
      class(BasicTensor), pointer :: self
      real(tensor_dp), intent(in), optional :: x
@@ -1416,11 +1416,11 @@ contains
 #endif
      class default
         stop 1
-        call tensor_status_quit("ERROR(tensor_calc_norm_x_p): wrong type",38)
+        call tensor_status_quit("ERROR(tensor_norm_p): wrong type",38)
      end select
 
 
-  end function tensor_calc_norm_x_p
+  end function tensor_norm_p
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   September 2015

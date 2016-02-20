@@ -904,7 +904,7 @@ module tensor_tester_module
     check1  = tensor_get_elm(T1,[2,2,1])
     check2  = tensor_get_elm(T1,[1,2,3])
     success = (abs(check1-reference1)<1.0d-12) .and. (abs(check2-reference2)<1.0d-12)
-    print *,"DenseTensor: Have an element",check1,check2,tensor_calc_norm_x(T1)
+    print *,"DenseTensor: Have an element",check1,check2,tensor_norm(T1)
     call tensor_free_tf(T1)
 
     !Test TiledTensor allocation and element setting
@@ -924,7 +924,7 @@ module tensor_tester_module
     check1  = tensor_get_elm(T1,[2,2,1])
     check2  = tensor_get_elm(T1,[1,2,3])
     success = success .and. (abs(check1-reference1)<1.0d-12) .and. (abs(check2-reference2)<1.0d-12)
-    print *,"TiledTensor: Have an element",check1,check2,tensor_calc_norm_x(T1)
+    print *,"TiledTensor: Have an element",check1,check2,tensor_norm(T1)
     call tensor_free_tf(T1)
 
 #ifdef VAR_MPI
@@ -960,7 +960,7 @@ module tensor_tester_module
     check2  = tensor_get_elm(T1,[1,2,3])
     call mpi_barrier(MPI_COMM_WORLD, ierr)
     success = success .and. (abs(check1-reference1)<1.0d-12) .and. (abs(check2-reference2)<1.0d-12)
-    print *,rank,"TiledDistributedTensor: all1 Have an element",check1,check2,tensor_calc_norm_x(T1),success
+    print *,rank,"TiledDistributedTensor: all1 Have an element",check1,check2,tensor_norm(T1),success
     call tensor_free_tf(T1)
 
     call tensor_ainit_TiledDistributed(T1,[d1,d2,d3],tdim=[1,1,1])
@@ -1006,7 +1006,7 @@ module tensor_tester_module
 
     call tensor_ainit_TiledDistributed(T3,[d1,d1],tdim=[1,1])
     call mpi_barrier(MPI_COMM_WORLD, ierr)
-    print *,"global copy of T2",tensor_calc_norm_x(T2)
+    print *,"global copy of T2",tensor_norm(T2)
 
 
     !call tensor_contract(1.0E0_tensor_dp,T1,T2,[2,3],[3,1],2,0.0E0_tensor_dp,T3,force_sync=.true.)
@@ -1014,7 +1014,7 @@ module tensor_tester_module
 
     call tensor_print_tiles(T3)
 
-    reference3 = tensor_calc_norm_x(T3)
+    reference3 = tensor_norm(T3)
 
     !Now try a tiled tiled multiplication
     call tensor_init_dense(T4,[d3,d1,d2])
@@ -1033,7 +1033,7 @@ module tensor_tester_module
     call tensor_contract(T3,'T3(ij) = T1(ikl) * T4(ljk)',T1,T4,force_sync=.true.)
     !call tensor_contract(1.0E0_tensor_dp,T1,T4,[2,3],[3,1],2,0.0E0_tensor_dp,T3,force_sync=.true.)
 
-    check3 = tensor_calc_norm_x(T3)
+    check3 = tensor_norm(T3)
 
     success = success .and. (abs(check3-reference3)/abs(reference3)<1.0d-12)
     print *,rank,"TiledDistributedTensor: contract 1",reference3,check3, success
@@ -1051,7 +1051,7 @@ module tensor_tester_module
        enddo
     enddo
 
-    check3 = tensor_calc_norm_x(T5)
+    check3 = tensor_norm(T5)
 
     success = success .and. (abs(check3-reference3)/abs(reference3)<1.0d-12)
     print *,rank,"TiledDistributedTensor: contract 2",reference3,check3, success
@@ -1112,8 +1112,8 @@ module tensor_tester_module
     call tensor_init_Dense(T1,[d1,d2,d3,d4])
     call tensor_init_Dense(T2,[d3,d2,d4,d1])
 
-    call tensor_zero_new(T1)
-    call tensor_zero_new(T2)
+    call tensor_zero(T1)
+    call tensor_zero(T2)
     c = 0.0D0
     d = 0.0D0
     do l = 1, d4
@@ -1224,8 +1224,8 @@ module tensor_tester_module
     call tensor_init_Dense(T1,[d1,d2,d3,d4])
     call tensor_init_Dense(T2,[d3,d2,d4,d1])
 
-    call tensor_zero_new(T1)
-    call tensor_zero_new(T2)
+    call tensor_zero(T1)
+    call tensor_zero(T2)
     c = 0.0D0
     d = 0.0D0
     do l = 1, d4
@@ -1256,8 +1256,8 @@ module tensor_tester_module
     call tensor_minit_TiledDistributed(T3,[d1,d2,d3,d4],tdim=[5,6,7,8])
     call tensor_minit_TiledDistributed(T4,[d3,d2,d4,d1],tdim=[7,6,8,5])
 
-    call tensor_zero_new(T3)
-    call tensor_zero_new(T4)
+    call tensor_zero(T3)
+    call tensor_zero(T4)
 
     call tensor_convert(T1%p%p,T3)
     call tensor_convert(T2%p%p,T4)
@@ -1356,8 +1356,8 @@ module tensor_tester_module
     call tensor_init_dense(T1,[d1,d2,d3,d4])
     call tensor_init_dense(T2,[d3,d2,d4,d1])
 
-    call tensor_zero_new(T1)
-    call tensor_zero_new(T2)
+    call tensor_zero(T1)
+    call tensor_zero(T2)
     c = 0.0D0
     d = 0.0D0
     do l = 1, d4
@@ -1391,7 +1391,7 @@ module tensor_tester_module
     call tensor_convert(T1%p%p,TT)
 
     call tensor_add(TT,pre2,T2,a=pre1,order=[3,2,4,1])
-    check1 = tensor_calc_norm_x(TT,x=x)
+    check1 = tensor_norm(TT,x=x)
     call tensor_free_tf(TT)
 
     success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
@@ -1406,7 +1406,7 @@ module tensor_tester_module
     call tensor_convert(T1%p%p,TT)
 
     call tensor_add(TT,pre2,T4,a=pre1,order=[3,2,4,1])
-    check1 = tensor_calc_norm_x(TT,x=x)
+    check1 = tensor_norm(TT,x=x)
     call tensor_free_tf(TT)
 
     success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
@@ -1417,7 +1417,7 @@ module tensor_tester_module
     call tensor_barrier(.false.)
 
     call tensor_add(TT,pre2,T2,a=pre1,order=[3,2,4,1])
-    check1 = tensor_calc_norm_x(TT,x=x)
+    check1 = tensor_norm(TT,x=x)
     call tensor_free_tf(TT)
 
     success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
@@ -1428,7 +1428,7 @@ module tensor_tester_module
     call tensor_barrier(.false.)
 
     call tensor_add(TT,pre2,T4,a=pre1,order=[3,2,4,1])
-    check1 = tensor_calc_norm_x(TT,x=x)
+    check1 = tensor_norm(TT,x=x)
     call tensor_free_tf(TT)
 
     success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
@@ -1498,7 +1498,7 @@ module tensor_tester_module
     call tensor_convert(T1%p%p,TT)
 
     call tensor_add(TT,pre2,T2,a=pre1,order=[3,2,4,1])
-    check1 = tensor_calc_norm_x(TT,x=x)
+    check1 = tensor_norm(TT,x=x)
     call tensor_free_tf(TT)
 
     success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
@@ -1513,7 +1513,7 @@ module tensor_tester_module
     call tensor_convert(T1%p%p,TT)
 
     call tensor_add(TT,pre2,T4,a=pre1,order=[3,2,4,1])
-    check1 = tensor_calc_norm_x(TT,x=x)
+    check1 = tensor_norm(TT,x=x)
     call tensor_free_tf(TT)
 
     success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
@@ -1524,7 +1524,7 @@ module tensor_tester_module
     call tensor_barrier(.true.)
 
     call tensor_add(TT,pre2,T2,a=pre1,order=[3,2,4,1])
-    check1 = tensor_calc_norm_x(TT,x=x)
+    check1 = tensor_norm(TT,x=x)
     call tensor_free_tf(TT)
 
     success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
@@ -1535,7 +1535,7 @@ module tensor_tester_module
     call tensor_barrier(.true.)
 
     call tensor_add(TT,pre2,T4,a=pre1,order=[3,2,4,1])
-    check1 = tensor_calc_norm_x(TT,x=x)
+    check1 = tensor_norm(TT,x=x)
     call tensor_free_tf(TT)
 
     success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
@@ -1592,8 +1592,8 @@ module tensor_tester_module
     call tensor_init_dense(T1,[d1,d2,d3,d4])
     call tensor_init_dense(T2,[d3,d2,d4,d1])
 
-    call tensor_zero_new(T1)
-    call tensor_zero_new(T2)
+    call tensor_zero(T1)
+    call tensor_zero(T2)
     c = 0.0D0
     d = 0.0D0
     do l = 1, d4
@@ -1624,7 +1624,7 @@ module tensor_tester_module
     call tensor_convert(T1%p%p,TT)
 
     call tensor_hmul(pre1,TT,T2,order=[3,2,4,1])
-    check1 = tensor_calc_norm_x(TT)
+    check1 = tensor_norm(TT)
     call tensor_free_tf(TT)
 
     success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
@@ -1639,7 +1639,7 @@ module tensor_tester_module
     call tensor_convert(T1%p%p,TT)
 
     call tensor_hmul(pre1,TT,T2,order=[3,2,4,1])
-    check1 = tensor_calc_norm_x(TT)
+    check1 = tensor_norm(TT)
     call tensor_free_tf(TT)
 
     success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
@@ -1650,7 +1650,7 @@ module tensor_tester_module
     call tensor_barrier(.false.)
 
     call tensor_hmul(pre1,TT,T2,order=[3,2,4,1])
-    check1 = tensor_calc_norm_x(TT)
+    check1 = tensor_norm(TT)
     call tensor_free_tf(TT)
 
     success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
@@ -1661,7 +1661,7 @@ module tensor_tester_module
     call tensor_barrier(.false.)
 
     call tensor_hmul(pre1,TT,T2,order=[3,2,4,1])
-    check1 = tensor_calc_norm_x(TT)
+    check1 = tensor_norm(TT)
     call tensor_free_tf(TT)
 
     success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
@@ -1726,7 +1726,7 @@ module tensor_tester_module
     call tensor_convert(T1%p%p,TT)
 
     call tensor_hmul(pre1,TT,T2,order=[3,2,4,1])
-    check1 = tensor_calc_norm_x(TT)
+    check1 = tensor_norm(TT)
     call tensor_free_tf(TT)
 
     success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
@@ -1741,7 +1741,7 @@ module tensor_tester_module
     call tensor_convert(T1%p%p,TT)
 
     call tensor_hmul(pre1,TT,T2,order=[3,2,4,1])
-    check1 = tensor_calc_norm_x(TT)
+    check1 = tensor_norm(TT)
     call tensor_free_tf(TT)
 
     success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
@@ -1752,7 +1752,7 @@ module tensor_tester_module
     call tensor_barrier(.true.)
 
     call tensor_hmul(pre1,TT,T2,order=[3,2,4,1])
-    check1 = tensor_calc_norm_x(TT)
+    check1 = tensor_norm(TT)
     call tensor_free_tf(TT)
 
     success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
@@ -1763,7 +1763,7 @@ module tensor_tester_module
     call tensor_barrier(.true.)
 
     call tensor_hmul(pre1,TT,T2,order=[3,2,4,1])
-    check1 = tensor_calc_norm_x(TT)
+    check1 = tensor_norm(TT)
     call tensor_free_tf(TT)
 
     success = success .and. (abs(check1-reference1)/abs(check1)<1.0d-12)
@@ -1810,31 +1810,31 @@ module tensor_tester_module
     call tensor_init(TA,[d1,d2,d3,d4])
     call tensor_set_label(TA,label)
     call tensor_random_new(TA)
-    reference1 = tensor_calc_norm_x(TA)
+    reference1 = tensor_norm(TA)
     fname = tensor_get_filename(TA)
     print *,"TEST:",reference1,"  in Tensor : ",trim(tensor_get_label(TA))," with filename:",trim(fname)
 
     ierr = tensor_write(TA); success = success .and. (ierr==0)
     if(ierr/=0) print *,"writing dense failed"
 
-    call tensor_zero_new(TA)
+    call tensor_zero(TA)
 
     ierr = tensor_read(TA); success = success .and. (ierr==0)
     if(ierr/=0) print *,"reading dense failed"
 
-    check1 = tensor_calc_norm_x(TA); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
+    check1 = tensor_norm(TA); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
     if(.not.success) print *,"dense norm wrong",check1
 
     call tensor_free_tf(TA)
 
     ! Read the file of the original tensor into a tiled format
     call tensor_init(TA,[d1,d2,d3,d4],tdim=[4,5,6,7],tensor_type=TT_TiledTensor)
-    call tensor_zero_new(TA)
+    call tensor_zero(TA)
 
     ierr = tensor_read(TA,fname=fname); success = success .and. (ierr==0)
     if(ierr/=0) print *,"reading tiled failed"
 
-    !check1 = tensor_calc_norm_x(TA); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
+    !check1 = tensor_norm(TA); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
     !if(.not.success) print *,"tiled norm wrong", check1
 
     ierr = tensor_write(TA); success = success .and. (ierr==0)
@@ -1848,7 +1848,7 @@ module tensor_tester_module
     call tensor_init(TA,[d1,d2,d3,d4],tdim=[5,4,3,2],tensor_type=TT_TiledTensor)
     ierr = tensor_read(TA,fname=fname); success = success .and. (ierr==0)
     if(ierr/=0) print *,"reading tiled ext_fh failed"
-    !check1 = tensor_calc_norm_x(TA); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
+    !check1 = tensor_norm(TA); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
     if(.not.success) print *,"tiled ext_fh norm wrong"
     call tensor_free_tf(TA)
 
@@ -1857,7 +1857,7 @@ module tensor_tester_module
     ierr = tensor_read(TA,label=label); success = success .and. (ierr==0)
     if(ierr/=0) print *,"reading tiled distributed failed"
 
-    check1 = tensor_calc_norm_x(TA); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
+    check1 = tensor_norm(TA); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
     if(.not.success) print *,"tiled distributed norm wrong"
 
     ! Overwrite the file with MPI IO
@@ -1870,7 +1870,7 @@ module tensor_tester_module
     ierr = tensor_read(TA,ext_file=fh); success = success .and. (ierr==0)
     if(ierr/=0) print *,"reading tiled ext_fh distributed failed"
 
-    check1 = tensor_calc_norm_x(TA); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
+    check1 = tensor_norm(TA); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
     if(.not.success) print *,"tiled ext_fh distributed norm wrong"
 
     call tensor_free_tf(TA)
@@ -1881,7 +1881,7 @@ module tensor_tester_module
     call tensor_set_label(TA,label)
     ierr = tensor_read(TA); success = success .and. (ierr==0)
     if(ierr/=0) print *,"reading dense final failed"
-    check1 = tensor_calc_norm_x(TA); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
+    check1 = tensor_norm(TA); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
     if(.not.success) print *,"dense norm final wrong"
     ! Delete file before freeing the tensor
     ierr = tensor_delete_file(TA); success = success .and. (ierr==0)

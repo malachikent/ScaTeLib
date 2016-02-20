@@ -96,8 +96,8 @@ module tensor_type_def_module
 !     procedure :: init_dense              => tensor_init_dense_type
 !     procedure :: init_tiled              => tensor_init_tiled_type
 !     procedure :: print_tiles             => tensor_print_tiles
-!     procedure :: norm                    => tensor_calc_norm_x
-!     procedure :: zero                    => tensor_zero_new
+!     procedure :: norm                    => tensor_norm
+!     procedure :: zero                    => tensor_zero
 !     procedure :: random                  => tensor_random_new
      !procedure :: assoc                   => tensor_assoc
      !procedure :: deassoc                 => tensor_deassoc
