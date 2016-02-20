@@ -415,7 +415,7 @@ module tensor_TiledTensor_type_module
 
     call tensor_alloc_mem(self%ti,nlti)
 
-    counter = 1 
+    counter = 0
 
     ! Initialize all tiles of the local tensor strcuture
     do i=1,self%ntiles
@@ -427,18 +427,18 @@ module tensor_TiledTensor_type_module
        select type(self)
 #ifdef VAR_MPI
         type is(TiledDistributedTensor)
-           doit    = (res==me)
-           loc_idx = ((i-1)/nnod) + 1
            call get_residence_of_tile_basic(&
               &int(nnod,kind=tensor_long_int),int(os,kind=tensor_long_int),&
              &int(self%tsize,kind=tensor_long_int),i,res,pos,from,widx)
+           doit    = (res==me)
+           loc_idx = ((i-1)/nnod) + 1
 #endif
         class default
-           doit    = .true.
-           loc_idx = i 
            call get_residence_of_tile_basic(&
               & 1_tensor_long_int,0_tensor_long_int,&
               & int(self%tsize,kind=tensor_long_int),i,res,pos,from,widx)
+           doit    = .true.
+           loc_idx = i 
         end select
 
 
@@ -492,8 +492,8 @@ module tensor_TiledTensor_type_module
 
      call tensor_free_mem( idx )
 
-     if( counter-1 /= nlti )then
-        print*," counted wrong of node",me,nnod,counter-1,nlti,self%ntiles,os
+     if( counter /= nlti )then
+        print*," counted wrong of node",me,nnod,counter,nlti,self%ntiles,os
         call tensor_status_quit("something went wrong with the numbering of tiles on the nodes",lspdm_errout)
      endif
 

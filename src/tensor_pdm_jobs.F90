@@ -48,8 +48,8 @@ use tensor_counters_module
   integer,parameter :: JOB_SET_TENSOR_DEBUG_TRUE       = 43
   integer,parameter :: JOB_SET_TENSOR_ALWAYS_SYNC_TRUE = 44
   integer,parameter :: JOB_SET_TENSOR_BACKEND_TRUE     = 45
-  integer,parameter :: JOB_TENSOR_CONTRACT_CLASS       = 46
-  integer,parameter :: JOB_TENSOR_CONTRACT_CBDENSE     = 47
+  integer,parameter :: JOB_TENSOR_CONTRACT_ABDENSE     = 46
+  integer,parameter :: JOB_TENSOR_CONTRACT_ADENSE      = 47
   integer,parameter :: JOB_TENSOR_DDOT                 = 48
   integer,parameter :: JOB_TENSOR_DDOT_BDENSE          = 49
   integer,parameter :: JOB_ADD_PAR_BDENSE              = 50

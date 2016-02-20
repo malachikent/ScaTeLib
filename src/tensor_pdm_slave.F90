@@ -680,10 +680,7 @@ subroutine pdm_tensor_slave_tens_class()
       call tensor_buffer(intarr2,SIN1)
       call BasicTensor_init_Dense(B,intarr2,bg=bg)
       call tensor_free_mem(intarr2)
-      select type(B)
-      class is (SweetTensor)
-         call tensor_buffer(B%p,B%nelms,finalize=.true.)
-      end select
+      call tensor_buffer(B%p,product(intarr2),finalize=.true.)
 
       A=>TensorArray(1)%p
 
@@ -701,56 +698,92 @@ subroutine pdm_tensor_slave_tens_class()
       A=>null()
       B=>null()
 
-   !case(JOB_TENSOR_CONTRACT_CLASS)
-   !   call tensor_buffer(INT1,root=master,comm=comm)
-   !   INT2 = INT1
-   !   INT3 = C%mode
-   !   call tensor_alloc_mem(intarr1,INT1)
-   !   call tensor_alloc_mem(intarr2,INT2)
-   !   call tensor_alloc_mem(intarr3,INT3)
-!
-   !   call tensor_buffer(intarr1,INT1)
-   !   call tensor_buffer(intarr2,INT2)
-   !   call tensor_buffer(intarr3,INT3)
-   !   call tensor_buffer(REAL1)
-   !   call tensor_buffer(REAL2)
-   !   call tensor_buffer(LOG1, finalize = .true.)
-!
-   !   call lspdm_tensor_contract_class(REAL1,A,B,intarr1,intarr2,INT1,REAL2,C,intarr3,force_sync=LOG1)
-!
-   !   call tensor_free_mem(intarr1)
-   !   call tensor_free_mem(intarr2)
-   !   call tensor_free_mem(intarr3)
-!
-   !case(JOB_TENSOR_CONTRACT_CBDENSE)
-   !   call tensor_buffer(INT1,root=master,comm=comm)
-   !   INT2 = INT1
-   !   INT3 = B%mode
-   !   call tensor_alloc_mem(intarr1,INT1)
-   !   call tensor_alloc_mem(intarr2,INT2)
-   !   call tensor_alloc_mem(intarr3,INT3)
-   !   call tensor_buffer(intarr1,INT1)
-   !   call tensor_buffer(intarr2,INT2)
-   !   call tensor_buffer(intarr3,INT3)
-   !   call tensor_buffer(REAL1)
-   !   call tensor_buffer(REAL2)
-   !   call tensor_buffer(LOG1)
-   !   call tensor_buffer(INT4)
-   !   call tensor_alloc_mem(intarr4,INT4)
-   !   call tensor_buffer(intarr4,INT4)
-!
-   !   call AUX%init_dense(intarr4,int4)
-!
-   !   call tensor_buffer(AUX%elm1,AUX%nelms, finalize=.true.)
-!
-   !   call lspdm_tensor_contract_class(REAL1,A,AUX,intarr1,intarr2,INT1,REAL2,B,intarr3,force_sync=LOG1)
-!
-   !   call AUX%free()
-!
-   !   call tensor_free_mem(intarr1)
-   !   call tensor_free_mem(intarr2)
-   !   call tensor_free_mem(intarr3)
-   !   call tensor_free_mem(intarr4)
+   CASE(  JOB_TENSOR_CONTRACT_SIMPLE,  &
+         &JOB_TENSOR_CONTRACT_ABDENSE, &
+         &JOB_TENSOR_CONTRACT_ADENSE,  &
+         &JOB_TENSOR_CONTRACT_BDENSE)
+
+      call tensor_buffer(INT1,root=root,comm=comm)
+      call tensor_buffer(INT3)
+
+      INT2 = INT1
+      call tensor_alloc_mem(intarr1,INT1)
+      call tensor_alloc_mem(intarr2,INT2)
+      call tensor_alloc_mem(intarr3,INT3)
+
+      call tensor_buffer(intarr1,INT1)
+      call tensor_buffer(intarr2,INT2)
+      call tensor_buffer(intarr3,INT3)
+      call tensor_buffer(REAL1)
+      call tensor_buffer(REAL2)
+      call tensor_buffer(LOG1)
+      if(JOB == JOB_TENSOR_CONTRACT_ADENSE.or.JOB == JOB_TENSOR_CONTRACT_ABDENSE)then
+          call tensor_buffer(INT4)
+          call tensor_alloc_mem(intarr4,INT4)
+          call tensor_buffer(intarr4,INT4)
+          call BasicTensor_init_Dense(A,intarr4,bg=bg)
+          call tensor_buffer(A%p,product(intarr4))
+          call tensor_free_mem(intarr4)
+      endif
+      if(JOB == JOB_TENSOR_CONTRACT_BDENSE.or.JOB == JOB_TENSOR_CONTRACT_ABDENSE)then
+          call tensor_buffer(INT4)
+          call tensor_alloc_mem(intarr4,INT4)
+          call tensor_buffer(intarr4,INT4)
+          call BasicTensor_init_Dense(B,intarr4,bg=bg)
+          call tensor_buffer(B%p,product(intarr4))
+          call tensor_free_mem(intarr4)
+      endif
+      call tensor_buffer_finalize()
+#ifdef TENSORS_IN_LSDALTON
+      call time_start_phase(PHASE_WORK)
+#endif
+
+      select case(JOB)
+      case(JOB_TENSOR_CONTRACT_SIMPLE)
+         A=>TensorArray(1)%p
+         B=>TensorArray(2)%p
+         C=>TensorArray(3)%p
+      case(JOB_TENSOR_CONTRACT_ABDENSE)
+         C=>TensorArray(1)%p
+      case(JOB_TENSOR_CONTRACT_ADENSE)
+         B=>TensorArray(1)%p
+         C=>TensorArray(2)%p
+      case(JOB_TENSOR_CONTRACT_BDENSE)
+         A=>TensorArray(1)%p
+         C=>TensorArray(2)%p
+      end select
+
+      select type(A)
+      class is (SweetTensor)
+      select type(B)
+      class is (SweetTensor)
+      select type(C)
+      class is (TiledDistributedTensor)
+
+      call lspdm_tensor_contract_class(REAL1,A,B,intarr1,intarr2,INT1,REAL2,C,intarr3,force_sync=LOG1)
+
+      end select
+      end select
+      end select
+
+      select case(JOB)
+      case(JOB_TENSOR_CONTRACT_ABDENSE)
+         call tensor_free_all(A)
+         call tensor_free_all(B)
+      case(JOB_TENSOR_CONTRACT_ADENSE)
+         call tensor_free_all(A)
+      case(JOB_TENSOR_CONTRACT_BDENSE)
+         call tensor_free_all(B)
+      end select
+
+      call tensor_free_mem(intarr1)
+      call tensor_free_mem(intarr2)
+      call tensor_free_mem(intarr3)
+
+
+      A => null()
+      B => null()
+      C => null()
 
    CASE(JOB_TENSOR_EXTRACT_VEOS)
       A=>TensorArray(1)%p

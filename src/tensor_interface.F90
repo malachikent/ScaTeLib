@@ -439,7 +439,7 @@ module tensor_interface_module
   interface tensor_contract
 !     module procedure tensor_contract_symbolic, tensor_contract_normal
 !#ifdef VAR_TENSOR_CLASS
-     module procedure tensor_contract_symbolic_class
+     module procedure tensor_contract_symbolic_class,tensor_contract_class
 !#endif
   end interface tensor_contract
 
@@ -1753,10 +1753,8 @@ contains
      integer(kind=tensor_long_int), intent(in),    optional :: iwrk
      logical,                       intent(in),    optional :: force_sync
 
-#ifdef VAR_TENSOR_CLASS
      call tensor_contract_cp(pre1,A%p,B%p,m2cA,m2cB,nmodes2c,pre2,C%p,&
            &order=order,mem=mem,wrk=wrk,iwrk=iwrk,force_sync=force_sync)
-#endif
 
   end subroutine tensor_contract_class
 
@@ -2847,37 +2845,12 @@ contains
      select type(C)
      class is (DenseTensor)
      type is(TiledDistributedTensor)
+        call lspdm_tensor_contract_class(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,o,&
+           & mem=mem,wrk=wrk,iwrk=iwrk,force_sync=force_sync)
      class default
         call tensor_status_quit("ERROR(tensor_contract): Not implemented for type of C",-1)
      end select
       
-     select type(C)
-     type is(TiledDistributedTensor)
-        select type(A)
-        class is (DenseTensor)
-           select type(B)
-           class is (DenseTensor)
-              !call tensor_contract_dense_simple(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,o,&
-              !   &mem=mem,wrk=wrk,iwrk=iwrk)
-              print *,"needs to be implemented"
-           type is(TiledDistributedTensor)
-              do i=1,A%mode-nmodes2c
-                 sw_order((B%mode-nmodes2c)+i) = o(i)
-              enddo
-              do i=1,B%mode-nmodes2c
-                 sw_order(i) = o((A%mode-nmodes2c)+i)
-              enddo
-              call tensor_contract_class_sweet(pre1,B,A,m2cB,m2cA,nmodes2c,pre2,C,&
-                    &order=sw_order,mem=mem,wrk=wrk,iwrk=iwrk,force_sync=force_sync)
-           end select
-        type is(TiledDistributedTensor)
-           call lspdm_tensor_contract_class(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,o,&
-              & mem=mem,wrk=wrk,iwrk=iwrk,force_sync=force_sync)
-        end select
-     class default
-        call tensor_status_quit("ERROR(tensor_contract): Not implemented for type of C",-1)
-     end select
-
      !i0 = 0
      !i1 = 0
      !k = 1
