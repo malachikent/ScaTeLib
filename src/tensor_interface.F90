@@ -115,7 +115,6 @@ module tensor_interface_module
   public tensor_minit                        ! master directed initialization; sets the master directed flag AT_Master
   public tensor_ainit                        ! concerted initialization; sets the concerted flag AT_All
   public tensor_free                         ! free the tensor
-  public tensor_free                      ! free the tensor
   public tensor_free_all                     ! free all types of tensors
   public tensor_init_dense
   public tensor_init_tiled_type

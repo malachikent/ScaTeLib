@@ -2269,9 +2269,9 @@ module tensor_pdm_operations_simple_module
            ! Again a workaround for the PGI compiler
            !call put_acc(T,iti,tmp(b:e),nelintile)
            if(abs(pre2-0.0E0_tensor_dp) < 1.0E-13_tensor_dp)then
-              call tensor_putt88_c(T,iti,tmp(b:e),nelintile)
+              call TiledDistributedTensor_putt88_c(T,iti,tmp(b:e),nelintile)
            else
-              call tensor_acct88_c(T,iti,tmp(b:e),nelintile)
+              call TiledDistributedTensor_acct88_c(T,iti,tmp(b:e),nelintile)
            endif
         endif
 
