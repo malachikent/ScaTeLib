@@ -501,7 +501,11 @@ contains
 
      ! Set the error handler for rank "me". NOTE: tensor_get_rank can not be
      ! used here, since it uses the error handler
+#ifdef VAR_MPI
      call mpi_comm_rank(comm,me,ierr)
+#else
+     me = 0
+#endif
      call tensor_stack_init(me)
 
      !Set the memory counter
