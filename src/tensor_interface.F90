@@ -494,13 +494,14 @@ contains
      integer(kind=tensor_mpi_kind), intent(in)                   :: comm
      integer(kind=tensor_long_int), target, intent(in), optional :: mem_ctr
      integer,                               intent(in), optional :: pdm_slaves_signal
-     integer(kind=tensor_mpi_kind) :: me
+     integer(kind=tensor_mpi_kind) :: me,ierr
 
      !Set the communicator
      call tensor_set_comm(comm)
 
-     ! Set the error handler
-     call tensor_get_rank(me)
+     ! Set the error handler for rank "me". NOTE: tensor_get_rank can not be
+     ! used here, since it uses the error handler
+     call mpi_comm_rank(comm,me,ierr)
      call tensor_stack_init(me)
 
      !Set the memory counter
@@ -1561,9 +1562,8 @@ contains
      type(tensor),intent(inout) :: A
      type(tensor),intent(in)    :: B
      integer, intent(in), optional  :: order(:)
-     !Internal
-#ifdef VAR_TENSOR_CLASS
      class(BasicTensor), pointer :: T1, T2
+     call tensor_stack_push("tensor_hmul_class")
 
      T1 => A%p
      T2 => B%p
@@ -1573,14 +1573,13 @@ contains
         select type(T2)
         class is (SweetTensor)
 
-           print *,"Sweet Tensor HMUL"
            call SweetTensor_hmul(alpha,T1,T2,order=order)
 
         end select
      end select
-#endif
+
+     call tensor_stack_pop()
    end subroutine tensor_hmul_class
-#ifdef VAR_TENSOR_CLASS
   subroutine SweetTensor_hmul(alpha,x,y,order)
      implicit none
      !> scaling factor 
@@ -1598,6 +1597,7 @@ contains
      integer :: xd(x%mode), yd(y%mode), ym
      logical :: simple_order
      integer(tensor_long_int) :: nelms
+     call tensor_stack_push("SweetTensor_hmul")
 
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
@@ -1605,7 +1605,7 @@ contains
 
      pre1 = alpha
 
-     if(x%mode/=y%mode)call tensor_status_quit("ERROR(SweetTensor_hmul): modes of arrays not compatible",-1)
+     if(x%mode/=y%mode)call tensor_status_quit("modes of arrays not compatible",-1)
 
      simple_order = .true.
      do i=1,x%mode
@@ -1615,7 +1615,7 @@ contains
         else
            o(i) = i
         endif
-        if(x%dims(o(i)) /= y%dims(i))call tensor_status_quit("ERROR(SweetTensor_hmul): dims of arrays not &
+        if(x%dims(o(i)) /= y%dims(i))call tensor_status_quit("dims of arrays not &
            &compatible (with the given order)",-1)
      enddo
      do i = 1, x%mode
@@ -1661,7 +1661,7 @@ contains
 
         class is (TiledTensor)
 
-           print *,"WARNING(SweetTensor_hmul): needs to be implemented efficiently for tiled tensors"
+           call tensor_warning("needs to be implemented efficiently for tiled tensors")
 
            if( simple_order )then
               do i = 1, x%nelms
@@ -1681,7 +1681,7 @@ contains
            endif
 
         class default
-           call tensor_status_quit("ERROR(SweetTensor_hmul):not yet implemented y type",lspdm_stdout)
+           call tensor_status_quit("not yet implemented y type",lspdm_stdout)
         end select
 
 #ifdef VAR_MPI
@@ -1690,16 +1690,15 @@ contains
         select type(y)
         class is (SweetTensor)
 
-           print *,"Sweet Tensor HMUL par"
            call PDMTensor_hmul_par(pre1,x,y,o)
 
         class default
-           call tensor_status_quit("ERROR(SweetTensor_hmul):not yet implemented y%itype 2",lspdm_stdout)
+           call tensor_status_quit("not yet implemented y%itype 2",lspdm_stdout)
         end select
 
 #endif
      class default
-           call tensor_status_quit("ERROR(SweetTensor_hmul):not yet implemented x%itype",lspdm_stdout)
+           call tensor_status_quit("not yet implemented x%itype",lspdm_stdout)
      end select
 
 
@@ -1713,8 +1712,8 @@ contains
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
 #endif
+     call tensor_stack_pop()
   end subroutine SweetTensor_hmul
-#endif
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !        Dmitry I. Lyakh (MPI-3 DIL backend)

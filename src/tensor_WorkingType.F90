@@ -1739,18 +1739,20 @@ contains
     integer, intent(in), optional :: fo
 
     integer :: mode
+    call tensor_stack_push("tensor_minit_TiledDistributed")
 
     mode = size(dims)
 
     if(present(tdim))then
        if( size(tdim) /= mode )then
-          call tensor_status_quit("ERROR(BasicTensor_minit_TiledDistributed): tdim and dims &
+          call tensor_status_quit("tdim and dims &
              &need to be of the same length",7353)
        endif
     endif
 
     call BasicTensor_minit_TiledDistributed(self%p,dims,mode,tdim=tdim,bg=bg,fo=fo)
 
+    call tensor_stack_pop()
   end subroutine tensor_minit_TiledDistributed
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)

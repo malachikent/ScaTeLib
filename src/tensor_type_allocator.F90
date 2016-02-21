@@ -34,6 +34,7 @@ module tensor_type_allocator_module
    subroutine tensor_init_counters()
       implicit none
       type(tile)   :: ref_tile
+      call tensor_stack_push("tensor_init_counters")
       !type(tensor) :: ref_tensor
 
 #ifdef VAR_SIZEOF_DEFINED
@@ -46,6 +47,7 @@ module tensor_type_allocator_module
 #ifdef VAR_MPI
       call tensor_init_mpi_counter(tensor_mpi_stats,tensor_nmpi_idx,tensor_nmpi_dat)
 #endif
+      call tensor_stack_pop()
    end subroutine tensor_init_counters
 
 
@@ -58,6 +60,7 @@ module tensor_type_allocator_module
       integer(kind=MPI_ADDRESS_KIND) :: sze,lb
       integer(kind=tensor_mpi_kind)  :: ierr
 #endif
+      call tensor_stack_push("tensor_init_specific_counter")
       do i=1,l
 
          !DEFINE THE SIZE OF ONE UNIT
@@ -89,7 +92,7 @@ module tensor_type_allocator_module
       case(tensor_mem_idx_tensor)
          c(i)%size_ = tensor_bytes_per_tensor
       case default 
-         call tensor_status_quit("ERROR(tensor_init_basix): wrong index in&
+         call tensor_status_quit("wrong index in&
             & setting up the memory counters. This is a coding error in&
             & tensor_type_def_module",202)
       end select
@@ -99,6 +102,7 @@ module tensor_type_allocator_module
       c(i)%high_ = 0_tensor_long_int
 
    enddo
+   call tensor_stack_pop()
 end subroutine tensor_init_specific_counter
 
 

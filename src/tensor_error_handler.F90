@@ -11,13 +11,14 @@ module tensor_error_handler
    private
 
    type tensor_error_stack
+      logical                                :: i = .false.
       integer                                :: n
       integer                                :: c
       character(tensor_name_length), pointer :: s(:)
       integer(tensor_mpi_kind)               :: r 
    end type tensor_error_stack
 
-   type(tensor_error_stack) :: tensor_stack
+   type(tensor_error_stack), save :: tensor_stack
 
    character(8), parameter  :: warning_b = "WARNING("
    character(6), parameter  :: error_b   = "ERROR("
@@ -41,6 +42,10 @@ module tensor_error_handler
       implicit none
       integer(tensor_mpi_kind), intent(in) :: rank
       integer :: i
+      if( tensor_stack%i )then
+         print *, error_b//"tensor_stack_init"//error_e//" stack is already initialized"
+         stop 1
+      endif
       tensor_stack%r = rank
       tensor_stack%n = 10
       tensor_stack%c =  0
@@ -48,16 +53,22 @@ module tensor_error_handler
       do i = 1, tensor_stack%n
          write(tensor_stack%s(i),*)""
       enddo
+      tensor_stack%i = .true.
    end subroutine tensor_stack_init
    subroutine tensor_stack_free()
       implicit none
+      if( .not. tensor_stack%i )then
+         print *, error_b//"tensor_stack_free"//error_e//" stack is not initialized"
+         stop 1
+      endif
       if( tensor_stack%c > 0)then
          call tensor_error_preamble()
-         print *, error_b//"tensor_stack_free"//error_e//" stack counter not zero"
+         print *, error_b//"tensor_stack_free"//error_e//" stack counter not zero",tensor_stack%c
          stop 1
       endif
       deallocate(tensor_stack%s)
       tensor_stack%n = 0
+      tensor_stack%i = .false.
    end subroutine tensor_stack_free
    subroutine tensor_stack_push(msg)
       implicit none
@@ -75,6 +86,11 @@ module tensor_error_handler
       implicit none
       integer :: i, oldn
       character(tensor_name_length), pointer :: tmp(:)
+
+      if( .not. tensor_stack%i )then
+         print *, error_b//"tensor_stack_increase"//error_e//" stack is not initialized"
+         stop 1
+      endif
  
       ! Save old stack
       oldn = tensor_stack%n

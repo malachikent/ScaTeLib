@@ -630,11 +630,8 @@ subroutine pdm_tensor_slave()
       call tensor_alloc_mem(intarr2,SIN1)
       call tensor_buffer(intarr2,SIN1)
       call BasicTensor_init_Dense(B,intarr2,bg=bg)
+      call tensor_buffer(B%p,product(intarr2),finalize=.true.)
       call tensor_free_mem(intarr2)
-      select type(B)
-      class is (SweetTensor)
-         call tensor_buffer(B%p,B%nelms,finalize=.true.)
-      end select
 
       A=>TensorArray(1)%p
 
@@ -686,11 +683,8 @@ subroutine pdm_tensor_slave()
       call tensor_alloc_mem(intarr2,SIN1)
       call tensor_buffer(intarr2,SIN1)
       call BasicTensor_init_Dense(B,intarr2,bg=bg)
+      call tensor_buffer(B%p,product(intarr2),finalize=.true.)
       call tensor_free_mem(intarr2)
-      select type(B)
-      class is (SweetTensor)
-         call tensor_buffer(B%p,B%nelms,finalize=.true.)
-      end select
 
       A=>TensorArray(1)%p
 
@@ -710,17 +704,11 @@ subroutine pdm_tensor_slave()
 
    CASE(JOB_HMUL_PAR)
 
-      print *,"HMUL PAR SLAVE 1"
       call tensor_buffer(SIN1,root=root,comm=comm)
-      print *,"HMUL PAR SLAVE 2"
       call tensor_alloc_mem(intarr1,SIN1)
-      print *,"HMUL PAR SLAVE 3"
       call tensor_buffer(intarr1,SIN1)
-      print *,"HMUL PAR SLAVE 4"
       call tensor_buffer(REAL1)
-      print *,"HMUL PAR SLAVE 5"
       call tensor_buffer(REAL2,finalize=.true.)
-      print *,"HMUL PAR SLAVE 6"
 
       A=>TensorArray(1)%p
       B=>TensorArray(2)%p
@@ -729,7 +717,6 @@ subroutine pdm_tensor_slave()
       type is (TiledDistributedTensor)
          select type(B)
          class is (SweetTensor)
-      print *,"HMUL PAR SLAVE 7"
             call PDMTensor_hmul_par(REAL1,A,B,intarr1)
          end select
       end select
@@ -749,8 +736,8 @@ subroutine pdm_tensor_slave()
       call tensor_alloc_mem(intarr2,SIN1)
       call tensor_buffer(intarr2,SIN1)
       call BasicTensor_init_Dense(B,intarr2,bg=bg)
-      call tensor_free_mem(intarr2)
       call tensor_buffer(B%p,product(intarr2),finalize=.true.)
+      call tensor_free_mem(intarr2)
 
       A=>TensorArray(1)%p
 

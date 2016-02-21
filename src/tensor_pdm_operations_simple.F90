@@ -294,6 +294,7 @@ module tensor_pdm_operations_simple_module
      do addr=1,p_arr%arrays_in_use+1
         if(p_arr%free_addr_on_node(addr))then
            if(occ_addr)p_arr%free_addr_on_node(addr) = .false.
+           call tensor_stack_pop()
            return
         endif
      enddo
@@ -657,6 +658,7 @@ module tensor_pdm_operations_simple_module
      !performed
      type(BasicWorkingTypeTensor), pointer :: W(:)
      call tensor_stack_push("pdm_tensor_sync_wrapper0")
+
      call tensor_get_rank(me,master)
      if(.not.master) call tensor_status_quit("need to be master",-1)
 
@@ -777,6 +779,7 @@ module tensor_pdm_operations_simple_module
      !performed
      type(BasicWorkingTypeTensor), pointer :: W(:)
      call tensor_stack_push("pdm_tensor_sync_wrapper4")
+
 #ifdef VAR_MPI
      call tensor_get_rank(me,master)
 
@@ -825,6 +828,7 @@ module tensor_pdm_operations_simple_module
      integer(kind=tensor_mpi_kind), parameter :: root = 0
      logical                          :: master
      call tensor_stack_push("pdm_tensor_sync_new")
+
 #ifdef VAR_MPI
      comm = tensor_work_comm
 
@@ -850,6 +854,7 @@ module tensor_pdm_operations_simple_module
      call time_start_phase( PHASE_WORK )
 #endif
 #endif
+
      call tensor_stack_pop()
   end subroutine pdm_tensor_sync_new
 

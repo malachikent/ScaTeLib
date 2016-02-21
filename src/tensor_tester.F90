@@ -1745,14 +1745,10 @@ module tensor_tester_module
     print *,rank,"Mixed 1: hmul                ",check1
 
     call tensor_minit_TiledDistributed(TT,[d1,d2,d3,d4],tdim=[5,6,7,8])
-    print *,"Horst 1"
     call tensor_convert(T1%p%p,TT)
-    print *,"Horst 2"
     call tensor_barrier(.true.)
-    print *,"Horst 3"
 
     call tensor_hmul(pre1,TT,T2,order=[3,2,4,1])
-    print *,"Horst 4"
     check1 = tensor_norm(TT)
     call tensor_free(TT)
 
@@ -1898,11 +1894,11 @@ module tensor_tester_module
      integer :: nr
      integer(kind=tensor_mpi_kind), intent(in)  :: comm
      logical, intent(inout), optional :: opt_quit
-     integer(kind=tensor_mpi_kind) :: rank,nnod
+     integer(kind=tensor_mpi_kind) :: rank,nnod,ierr
      logical :: success
 #ifdef VAR_MPI
-     call tensor_get_rank_for_comm(comm,rank)
-     call tensor_get_size_for_comm(comm,nnod)
+     call mpi_comm_rank(comm,rank,ierr)
+     call mpi_comm_size(comm,nnod,ierr)
 #endif
 
      select case(nr)
@@ -1941,13 +1937,15 @@ module tensor_tester_module
 
      case(TESTJOB_QUIT)
         if(.not.present(opt_quit))then
-           call tensor_status_quit("ERROR(run_test_nr): invalid job ID for MASTER",238)
+           print *,"ERROR(run_test_nr): invalid job ID for MASTER"
+           stop 1
            success = .false.
         endif
         opt_quit = .true.
         success = .true.
      case default
-        call tensor_status_quit("ERROR(tensor_tester_slave): invalid job ID",nr)
+        print *,"ERROR(tensor_tester_slave): invalid job ID"
+        stop 1
         success = .false.
      end select
 
