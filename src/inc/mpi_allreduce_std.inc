@@ -31,6 +31,6 @@
 
       endif
 
-      if (ierr/= 0) call tensor_status_quit("ERROR(tensor_general_allreduce): mpi returns ierr=",ierr)
+      if (ierr/= 0) call tensor_status_quit("mpi returns ierr=",ierr)
 
       stats%time_ = stats%time_ + mpi_wtime()

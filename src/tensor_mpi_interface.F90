@@ -153,7 +153,9 @@ module tensor_mpi_interface_module
 
     subroutine tensor_mpi_dummy()
        implicit none
-       call tensor_status_quit("ERROR(tensor_mpi_no_mpi): you should not have been able to compile this!!",666)
+       call tensor_stack_push("tensor_mpi_dummy")
+       call tensor_status_quit("you should not have been able to compile this!!",666)
+       call tensor_stack_pop()
     end subroutine tensor_mpi_dummy
 
 #ifdef VAR_MPI
@@ -166,10 +168,12 @@ module tensor_mpi_interface_module
        integer(kind=tensor_mpi_kind),intent(in) :: comm
 #endif
        integer(kind=tensor_mpi_kind) :: ierr = 0
+       call tensor_stack_push("tensor_mpi_barrier")
 
        call mpi_barrier(comm, ierr)
 
-       if(ierr /= 0) call tensor_status_quit("ERROR(tensor_mpi_barrier): barrier failed",220)
+       if(ierr /= 0) call tensor_status_quit("barrier failed",220)
+       call tensor_stack_pop()
     end subroutine tensor_mpi_barrier
 
     subroutine tensor_get_rank_for_comm(comm,rank)
@@ -181,10 +185,12 @@ module tensor_mpi_interface_module
 #endif
        integer(kind=tensor_mpi_kind),intent(inout) :: rank
        integer(kind=tensor_mpi_kind) :: ierr = 0
+       call tensor_stack_push("tensor_get_rank_for_comm")
 
        call mpi_comm_rank(comm,rank,ierr)
 
-       if(ierr /= 0) call tensor_status_quit("ERROR(tensor_get_rank_for_comm): failed",220)
+       if(ierr /= 0) call tensor_status_quit("failed",220)
+       call tensor_stack_pop()
     end subroutine tensor_get_rank_for_comm
 
     subroutine tensor_get_size_for_comm(comm,nodtot)
@@ -195,10 +201,12 @@ module tensor_mpi_interface_module
 #endif
        integer(kind=tensor_mpi_kind),intent(inout) :: nodtot
        integer(kind=tensor_mpi_kind) :: ierr = 0
+       call tensor_stack_push("tensor_get_size_for_comm")
 
        call mpi_comm_size(comm,nodtot,ierr)
 
-       if(ierr /= 0) call tensor_status_quit("ERROR(tensor_get_size_for_comm): failed",220)
+       if(ierr /= 0) call tensor_status_quit("failed",220)
+       call tensor_stack_pop()
     end subroutine tensor_get_size_for_comm
 
     subroutine tensor_mpi_wait(request_handle)
@@ -209,10 +217,12 @@ module tensor_mpi_interface_module
        integer(kind=tensor_mpi_kind),intent(inout) :: request_handle
 #endif
        integer(kind=tensor_mpi_kind) :: ierr = 0
+       call tensor_stack_push("tensor_mpi_wait")
 
        call mpi_wait(request_handle,MPI_STATUS_IGNORE,ierr)
 
-       if(ierr /= 0) call tensor_status_quit("ERROR(tensor_mpi_wait): failed",220)
+       if(ierr /= 0) call tensor_status_quit("failed",220)
+       call tensor_stack_pop()
     end subroutine tensor_mpi_wait
 
     subroutine tensor_mpi_win_lock(dest,win,typeoflock,ass)
@@ -227,6 +237,7 @@ module tensor_mpi_interface_module
        character, intent(in) :: typeoflock
        integer(kind=tensor_mpi_kind) :: assert = 0
        integer(kind=tensor_mpi_kind) :: ierr   = 0
+       call tensor_stack_push("tensor_mpi_win_lock")
 
        if(present(ass))assert=ass
        if(typeoflock=='e')then
@@ -234,10 +245,11 @@ module tensor_mpi_interface_module
        else if(typeoflock=='s')then
           CALL mpi_win_lock(MPI_LOCK_SHARED,dest,assert,win,ierr)
        else
-          call tensor_status_quit("ERROR(tensor_mpi_win_lock): no valid lock type selected",636)
+          call tensor_status_quit("no valid lock type selected",636)
        endif
 
-       if(ierr /= 0) call tensor_status_quit("ERROR(tensor_mpi_win_lock): failed",220)
+       if(ierr /= 0) call tensor_status_quit("failed",220)
+       call tensor_stack_pop()
     end subroutine tensor_mpi_win_lock
 
     subroutine tensor_mpi_win_unlock(dest,win)
@@ -249,10 +261,12 @@ module tensor_mpi_interface_module
        integer(kind=tensor_mpi_kind), intent(in) :: win
 #endif
        integer(kind=tensor_mpi_kind) :: ierr = 0
+       call tensor_stack_push("tensor_mpi_win_unlock")
 
        call mpi_win_unlock(dest,win,ierr)     
 
-       if(ierr /= 0) call tensor_status_quit("ERROR(tensor_mpi_win_unlock): failed",220)
+       if(ierr /= 0) call tensor_status_quit("failed",220)
+       call tensor_stack_pop()
     end subroutine tensor_mpi_win_unlock
 
     subroutine tensor_mpi_win_flush(win,rank,local)
@@ -266,6 +280,7 @@ module tensor_mpi_interface_module
        logical, optional :: local
        integer(kind=tensor_mpi_kind) :: ierr=0
        logical :: loc
+       call tensor_stack_push("tensor_mpi_win_flush")
        loc  = .false.
 
        if(present(local))loc = local
@@ -285,11 +300,11 @@ module tensor_mpi_interface_module
           endif
        endif
 
-       if(ierr /= 0) call tensor_status_quit("ERROR(tensor_mpi_win_flush): failed",220)
+       if(ierr /= 0) call tensor_status_quit("failed",220)
 #else
-       print *,"WARNING(tensor_mpi_win_flush)called without MPI3, unlock should force&
-          & the sync"
+       call tensor_warning("called without MPI3, unlock should force the sync"
 #endif
+       call tensor_stack_pop()
     end subroutine tensor_mpi_win_flush
 
     subroutine tensor_mpi_win_lock_all(win,ass)
@@ -302,16 +317,18 @@ module tensor_mpi_interface_module
        integer(kind=tensor_mpi_kind),intent(in),optional :: ass
        integer(kind=tensor_mpi_kind) :: assert = 0
        integer(kind=tensor_mpi_kind) :: ierr   = 0
+       call tensor_stack_push("tensor_mpi_win_lock_all")
 
        if(present(ass))assert=ass
 
 #ifdef VAR_HAVE_MPI3
        CALL mpi_win_lock_all(assert,win,ierr)
 #else
-       call tensor_status_quit("ERROR(tensor_mpi_win_lock_all): this routine is MPI 3 only ",-1)
+       call tensor_status_quit("this routine is MPI 3 only ",-1)
 #endif
 
-       if(ierr /= 0) call tensor_status_quit("ERROR(tensor_mpi_win_lock_all): failed",220)
+       if(ierr /= 0) call tensor_status_quit("failed",220)
+       call tensor_stack_pop()
     end subroutine tensor_mpi_win_lock_all
 
     subroutine tensor_mpi_win_unlock_all(win)
@@ -322,14 +339,16 @@ module tensor_mpi_interface_module
        integer(kind=tensor_mpi_kind), intent(in) :: win
 #endif
        integer(kind=tensor_mpi_kind) :: ierr   = 0
+       call tensor_stack_push("tensor_mpi_win_unlock_all")
 
 #ifdef VAR_HAVE_MPI3
        CALL mpi_win_unlock_all(win,ierr)
 #else
-       call tensor_status_quit("ERROR(tensor_mpi_win_unlock_all): this routine is MPI 3 only ",636)
+       call tensor_status_quit("this routine is MPI 3 only ",636)
 #endif
 
-       if(ierr /= 0) call tensor_status_quit("ERROR(tensor_mpi_win_unlock_all): failed",220)
+       if(ierr /= 0) call tensor_status_quit("failed",220)
+       call tensor_stack_pop()
     end subroutine tensor_mpi_win_unlock_all
 
     subroutine tensor_mpi_win_free(win)
@@ -340,10 +359,12 @@ module tensor_mpi_interface_module
        integer(kind=tensor_mpi_kind), intent(inout) :: win
 #endif
        integer(kind=tensor_mpi_kind) :: ierr = 0
+       call tensor_stack_push("tensor_mpi_win_free")
 
        call mpi_win_free(win,ierr)
 
-       if(ierr /= 0) call tensor_status_quit("ERROR(tensor_mpi_win_free): failed",220)
+       if(ierr /= 0) call tensor_status_quit("failed",220)
+       call tensor_stack_pop()
     end subroutine tensor_mpi_win_free
 
     subroutine tensor_mpi_win_fence_simple(win,assert)
@@ -356,12 +377,14 @@ module tensor_mpi_interface_module
        integer(kind=tensor_mpi_kind),intent(in),optional :: assert
        integer(kind=tensor_mpi_kind) :: as   = 0
        integer(kind=tensor_mpi_kind) :: ierr = 0
+       call tensor_stack_push("tensor_mpi_win_fence_simple")
 
        if(present(assert)) as = assert
 
        call mpi_win_fence(as,win,ierr)
 
-       if(ierr /= 0) call tensor_status_quit("ERROR(tensor_mpi_win_fence): failed",220)
+       if(ierr /= 0) call tensor_status_quit("failed",220)
+       call tensor_stack_pop()
     end subroutine tensor_mpi_win_fence_simple
 
     subroutine tensor_mpi_win_fence_special(win,openwin)
@@ -373,13 +396,15 @@ module tensor_mpi_interface_module
 #endif
        logical,intent(in) :: openwin
        integer(kind=tensor_mpi_kind) :: ierr = 0
+       call tensor_stack_push("tensor_mpi_win_fence_special")
        if(openwin)then
           call mpi_win_fence(MPI_MODE_NOPRECEDE,win,ierr)
-          if(ierr /= 0) call tensor_status_quit("ERROR(tensor_mpi_win_fence_noprecede): failed",220)
+          if(ierr /= 0) call tensor_status_quit("failed",220)
        else
           call mpi_win_fence(MPI_MODE_NOSUCCEED,win,ierr)
-          if(ierr /= 0) call tensor_status_quit("ERROR(tensor_mpi_win_fence_noprecede): failed",220)
+          if(ierr /= 0) call tensor_status_quit("failed",221)
        endif
+       call tensor_stack_pop()
     end subroutine tensor_mpi_win_fence_special
 
     subroutine tensor_mpi_win_create_dp_s(darr,win,n1,comm)
@@ -391,9 +416,11 @@ module tensor_mpi_interface_module
 #else
        include "mpi_win_create_vars_std.inc"
 #endif
+       call tensor_stack_push("tensor_mpi_win_create_dp_s")
        datatype = MPI_DOUBLE_PRECISION
        n        = n1
        call tensor_mpi_win_create_dp_basic(darr,win,n,comm)
+       call tensor_stack_pop()
     end subroutine tensor_mpi_win_create_dp_s
     subroutine tensor_mpi_win_create_dp_l(darr,win,n1,comm)
        implicit none
@@ -404,9 +431,11 @@ module tensor_mpi_interface_module
 #else
        include "mpi_win_create_vars_std.inc"
 #endif
+       call tensor_stack_push("tensor_mpi_win_create_dp_l")
        datatype = MPI_DOUBLE_PRECISION
        n        = n1
        call tensor_mpi_win_create_dp_basic(darr,win,n,comm)
+       call tensor_stack_pop()
     end subroutine tensor_mpi_win_create_dp_l
     subroutine tensor_mpi_win_create_dp_basic(darr,win,n1,comm)
        implicit none
@@ -417,9 +446,11 @@ module tensor_mpi_interface_module
 #else
        include "mpi_win_create_vars_std.inc"
 #endif
+       call tensor_stack_push("tensor_mpi_win_create_dp_basic")
        datatype = MPI_DOUBLE_PRECISION
 
        include "mpi_win_create_generic.inc"
+       call tensor_stack_pop()
     end subroutine tensor_mpi_win_create_dp_basic
 
     subroutine tensor_mpi_probe(stat,comm,source,tag)
@@ -435,13 +466,15 @@ module tensor_mpi_interface_module
        integer(kind=tensor_mpi_kind) :: ierr = 0
        integer(kind=tensor_mpi_kind) :: s = MPI_ANY_SOURCE
        integer(kind=tensor_mpi_kind) :: t = MPI_ANY_TAG
+       call tensor_stack_push("tensor_mpi_probe")
        
        if(present(source))s = source
        if(present(tag))   t = tag
 
        call mpi_probe(s, t, comm, stat, ierr)
 
-       if(ierr /= 0) call tensor_status_quit("ERROR(tensor_mpi_probe): probe failed",220)
+       if(ierr /= 0) call tensor_status_quit("probe failed",220)
+       call tensor_stack_pop()
     end subroutine tensor_mpi_probe
 
     subroutine tensor_mpi_get_count(stat,dat,nelms)
@@ -455,10 +488,12 @@ module tensor_mpi_interface_module
 #endif
        integer(kind=tensor_mpi_kind),intent(out) :: nelms
        integer(kind=tensor_mpi_kind) :: ierr = 0
+       call tensor_stack_push("tensor_mpi_get_count")
 
        call mpi_get_count(stat, dat, nelms, ierr)
 
-       if(ierr /= 0) call tensor_status_quit("ERROR(tensor_mpi_get_count): failed",220)
+       if(ierr /= 0) call tensor_status_quit("failed",220)
+       call tensor_stack_pop()
     end subroutine tensor_mpi_get_count
 
     !STD INTEGER BCAST
@@ -467,29 +502,35 @@ module tensor_mpi_interface_module
       integer(kind=tensor_standard_int) :: b
       integer(kind=tensor_standard_int) :: buffer(1)
       include "mpi_collective_vars.inc"
+      call tensor_stack_push("tensor_mpi_bcast_std_int")
       n=1
       buffer(1) = b
       call tensor_mpi_bcast_std_int_basic(buffer,n,root,comm,&
          & tensor_mpi_stats(tensor_mpi_idx_bcast,tensor_mpi_idx_tensor_standard_int))
       if( rank /= root ) b = buffer(1)
+      call tensor_stack_pop()
     end subroutine tensor_mpi_bcast_std_int
     subroutine tensor_mpi_bcast_std_int_s(buffer,n1,root,comm)
       implicit none
       integer(kind=tensor_standard_int), intent(in)    :: n1
       integer(kind=tensor_standard_int), intent(inout) :: buffer(n1)
       include "mpi_collective_vars.inc"
+      call tensor_stack_push("tensor_mpi_bcast_std_int_s")
       n=n1
       call tensor_mpi_bcast_std_int_basic(buffer,n,root,comm,&
          & tensor_mpi_stats(tensor_mpi_idx_bcast,tensor_mpi_idx_tensor_standard_int))
+      call tensor_stack_pop()
     end subroutine tensor_mpi_bcast_std_int_s
     subroutine tensor_mpi_bcast_std_int_l(buffer,n1,root,comm)
       implicit none
       integer(kind=tensor_long_int), intent(in)    :: n1
       integer(kind=tensor_standard_int), intent(inout) :: buffer(n1)
       include "mpi_collective_vars.inc"
+      call tensor_stack_push("tensor_mpi_bcast_std_int_l")
       n=n1
       call tensor_mpi_bcast_std_int_basic(buffer,n,root,comm,&
          & tensor_mpi_stats(tensor_mpi_idx_bcast,tensor_mpi_idx_tensor_standard_int))
+      call tensor_stack_pop()
     end subroutine tensor_mpi_bcast_std_int_l
 
     subroutine tensor_mpi_bcast_std_int_basic(buffer,n1,root,comm,stats)
@@ -498,7 +539,9 @@ module tensor_mpi_interface_module
       integer(kind=tensor_standard_int), intent(inout) :: buffer(n1)
       type(tensor_mpi_stats_type),intent(inout)        :: stats
       include "mpi_collective_vars.inc"
+      call tensor_stack_push("tensor_mpi_bcast_std_int_basic")
       include "mpi_bcast_std.inc"
+      call tensor_stack_pop()
     end subroutine tensor_mpi_bcast_std_int_basic
 
     !LONG INTEGER BCAST
@@ -507,29 +550,35 @@ module tensor_mpi_interface_module
       integer(kind=tensor_long_int) :: b
       integer(kind=tensor_long_int) :: buffer(1)
       include "mpi_collective_vars.inc"
+      call tensor_stack_push("tensor_mpi_bcast_long_int")
       n=1
       buffer(1) = b
       call tensor_mpi_bcast_long_int_basic(buffer,n,root,comm,&
          & tensor_mpi_stats(tensor_mpi_idx_bcast,tensor_mpi_idx_tensor_long_int))
       if( rank /= root ) b = buffer(1)
+      call tensor_stack_pop()
     end subroutine tensor_mpi_bcast_long_int
     subroutine tensor_mpi_bcast_long_int_s(buffer,n1,root,comm)
       implicit none
       integer(kind=tensor_standard_int), intent(in) :: n1
       integer(kind=tensor_long_int), intent(inout)  :: buffer(n1)
       include "mpi_collective_vars.inc"
+      call tensor_stack_push("tensor_mpi_bcast_long_int_s")
       n=n1
       call tensor_mpi_bcast_long_int_basic(buffer,n,root,comm,&
          & tensor_mpi_stats(tensor_mpi_idx_bcast,tensor_mpi_idx_tensor_long_int))
+      call tensor_stack_pop()
     end subroutine tensor_mpi_bcast_long_int_s
     subroutine tensor_mpi_bcast_long_int_l(buffer,n1,root,comm)
       implicit none
       integer(kind=tensor_long_int), intent(in)    :: n1
       integer(kind=tensor_long_int), intent(inout) :: buffer(n1)
       include "mpi_collective_vars.inc"
+      call tensor_stack_push("tensor_mpi_bcast_long_int_l")
       n=n1
       call tensor_mpi_bcast_long_int_basic(buffer,n,root,comm,&
          & tensor_mpi_stats(tensor_mpi_idx_bcast,tensor_mpi_idx_tensor_long_int))
+      call tensor_stack_pop()
     end subroutine tensor_mpi_bcast_long_int_l
 
     subroutine tensor_mpi_bcast_long_int_basic(buffer,n1,root,comm,stats)
@@ -538,7 +587,9 @@ module tensor_mpi_interface_module
       integer(kind=tensor_long_int), intent(inout) :: buffer(n1)
       type(tensor_mpi_stats_type),intent(inout)    :: stats
       include "mpi_collective_vars.inc"
+      call tensor_stack_push("tensor_mpi_bcast_long_int_basic")
       include "mpi_bcast_std.inc"
+      call tensor_stack_pop()
     end subroutine tensor_mpi_bcast_long_int_basic
 
     !LOGICAL BCAST
@@ -547,29 +598,35 @@ module tensor_mpi_interface_module
       logical, intent(inout) :: b
       logical :: buffer(1)
       include "mpi_collective_vars.inc"
+      call tensor_stack_push("tensor_mpi_bcast_log")
       n=1
       buffer(1) = b
       call tensor_mpi_bcast_log_basic(buffer,n,root,comm,&
          & tensor_mpi_stats(tensor_mpi_idx_bcast,tensor_mpi_idx_tensor_log))
       if( rank /= root ) b = buffer(1)
+      call tensor_stack_pop()
     end subroutine tensor_mpi_bcast_log
     subroutine tensor_mpi_bcast_log_s(buffer,n1,root,comm)
       implicit none
       integer(kind=tensor_standard_int), intent(in)    :: n1
       logical, intent(inout) :: buffer(n1)
       include "mpi_collective_vars.inc"
+      call tensor_stack_push("tensor_mpi_bcast_log_s")
       n=n1
       call tensor_mpi_bcast_log_basic(buffer,n,root,comm,&
          & tensor_mpi_stats(tensor_mpi_idx_bcast,tensor_mpi_idx_tensor_log))
+      call tensor_stack_pop()
     end subroutine tensor_mpi_bcast_log_s
     subroutine tensor_mpi_bcast_log_l(buffer,n1,root,comm)
       implicit none
       integer(kind=tensor_long_int), intent(in)    :: n1
       logical, intent(inout) :: buffer(n1)
       include "mpi_collective_vars.inc"
+      call tensor_stack_push("tensor_mpi_bcast_log_l")
       n=n1
       call tensor_mpi_bcast_log_basic(buffer,n,root,comm,&
          & tensor_mpi_stats(tensor_mpi_idx_bcast,tensor_mpi_idx_tensor_log))
+      call tensor_stack_pop()
     end subroutine tensor_mpi_bcast_log_l
 
     subroutine tensor_mpi_bcast_log_basic(buffer,n1,root,comm,stats)
@@ -578,7 +635,9 @@ module tensor_mpi_interface_module
       logical, intent(inout)                       :: buffer(n1)
       type(tensor_mpi_stats_type),intent(inout)    :: stats
       include "mpi_collective_vars.inc"
+      call tensor_stack_push("tensor_mpi_bcast_log_basic")
       include "mpi_bcast_std.inc"
+      call tensor_stack_pop()
     end subroutine tensor_mpi_bcast_log_basic
 
     !DOUBLE PRECISION BCAST
@@ -587,29 +646,35 @@ module tensor_mpi_interface_module
       real(tensor_dp), intent(inout) :: b
       real(tensor_dp) :: buffer(1)
       include "mpi_collective_vars.inc"
+      call tensor_stack_push("tensor_mpi_bcast_tensor_dp")
       n=1
       buffer(1) = b
       call tensor_mpi_bcast_dp_basic(buffer,n,root,comm,&
          & tensor_mpi_stats(tensor_mpi_idx_bcast,tensor_mpi_idx_tensor_dp))
       if( rank /= root ) b = buffer(1)
+      call tensor_stack_pop()
     end subroutine tensor_mpi_bcast_tensor_dp
     subroutine tensor_mpi_bcast_tensor_dp_s(buffer,n1,root,comm)
       implicit none
       integer(kind=tensor_standard_int), intent(in) :: n1
       real(tensor_dp), intent(inout)                :: buffer(n1)
       include "mpi_collective_vars.inc"
+      call tensor_stack_push("tensor_mpi_bcast_tensor_dp_s")
       n=n1
       call tensor_mpi_bcast_dp_basic(buffer,n,root,comm,&
          & tensor_mpi_stats(tensor_mpi_idx_bcast,tensor_mpi_idx_tensor_dp))
+      call tensor_stack_pop()
     end subroutine tensor_mpi_bcast_tensor_dp_s
     subroutine tensor_mpi_bcast_tensor_dp_l(buffer,n1,root,comm)
       implicit none
       integer(kind=tensor_long_int), intent(in) :: n1
       real(tensor_dp), intent(inout)            :: buffer(n1)
       include "mpi_collective_vars.inc"
+      call tensor_stack_push("tensor_mpi_bcast_tensor_dp_l")
       n=n1
       call tensor_mpi_bcast_dp_basic(buffer,n,root,comm,&
          & tensor_mpi_stats(tensor_mpi_idx_bcast,tensor_mpi_idx_tensor_dp))
+      call tensor_stack_pop()
     end subroutine tensor_mpi_bcast_tensor_dp_l
     subroutine tensor_mpi_bcast_dp_basic(buffer,n1,root,comm,stats)
       implicit none
@@ -617,7 +682,9 @@ module tensor_mpi_interface_module
       real(tensor_dp), intent(inout)               :: buffer(n1)
       type(tensor_mpi_stats_type),intent(inout)    :: stats
       include "mpi_collective_vars.inc"
+      call tensor_stack_push("tensor_mpi_bcast_dp_basic")
       include "mpi_bcast_std.inc"
+      call tensor_stack_pop()
     end subroutine tensor_mpi_bcast_dp_basic
 
     !CHARACTER BCAST
@@ -625,45 +692,55 @@ module tensor_mpi_interface_module
       implicit none
       character*(*), intent(inout) :: buffer
       include "mpi_collective_vars.inc"
+      call tensor_stack_push("tensor_mpi_bcast_char")
       n=1
       call tensor_mpi_bcast_char_basic(buffer,n,root,comm,&
          & tensor_mpi_stats(tensor_mpi_idx_bcast,tensor_mpi_idx_char))
+      call tensor_stack_pop()
     end subroutine tensor_mpi_bcast_char
     subroutine tensor_mpi_bcast_char_s(buffer,n1,root,comm)
       implicit none
       integer(kind=tensor_standard_int), intent(in) :: n1
       character*(*), intent(inout)                  :: buffer
       include "mpi_collective_vars.inc"
+      call tensor_stack_push("tensor_mpi_bcast_char_s")
       n=n1
       call tensor_mpi_bcast_char_basic(buffer,n,root,comm,&
          & tensor_mpi_stats(tensor_mpi_idx_bcast,tensor_mpi_idx_char))
+      call tensor_stack_pop()
     end subroutine tensor_mpi_bcast_char_s
     subroutine tensor_mpi_bcast_char_l(buffer,n1,root,comm)
       implicit none
       integer(kind=tensor_long_int), intent(in) :: n1
       character*(*), intent(inout)              :: buffer
       include "mpi_collective_vars.inc"
+      call tensor_stack_push("tensor_mpi_bcast_char_l")
       n=n1
       call tensor_mpi_bcast_char_basic(buffer,n,root,comm,&
          & tensor_mpi_stats(tensor_mpi_idx_bcast,tensor_mpi_idx_char))
+      call tensor_stack_pop()
     end subroutine tensor_mpi_bcast_char_l
     subroutine tensor_mpi_bcast_char_vec_s(buffer,n1,root,comm)
       implicit none
       integer(kind=tensor_standard_int), intent(in) :: n1
       character, intent(inout)                      :: buffer(n1)
       include "mpi_collective_vars.inc"
+      call tensor_stack_push("tensor_mpi_bcast_char_vec_s")
       n=n1
       call tensor_mpi_bcast_char_vec_basic(buffer,n,root,comm,&
          & tensor_mpi_stats(tensor_mpi_idx_bcast,tensor_mpi_idx_char))
+      call tensor_stack_pop()
     end subroutine tensor_mpi_bcast_char_vec_s
     subroutine tensor_mpi_bcast_char_vec_l(buffer,n1,root,comm)
       implicit none
       integer(kind=tensor_long_int), intent(in) :: n1
       character, intent(inout)                  :: buffer(n1)
       include "mpi_collective_vars.inc"
+      call tensor_stack_push("tensor_mpi_bcast_char_vec_l")
       n=n1
       call tensor_mpi_bcast_char_vec_basic(buffer,n,root,comm,&
          & tensor_mpi_stats(tensor_mpi_idx_bcast,tensor_mpi_idx_char))
+      call tensor_stack_pop()
     end subroutine tensor_mpi_bcast_char_vec_l
     subroutine tensor_mpi_bcast_char_basic(buffer,n1,root,comm,stats)
       implicit none
@@ -671,7 +748,9 @@ module tensor_mpi_interface_module
       character*(*), intent(inout)              :: buffer
       type(tensor_mpi_stats_type),intent(inout) :: stats
       include "mpi_collective_vars.inc"
+      call tensor_stack_push("tensor_mpi_bcast_char_basic")
       include "mpi_bcast_std.inc"
+      call tensor_stack_pop()
     end subroutine tensor_mpi_bcast_char_basic
     subroutine tensor_mpi_bcast_char_vec_basic(buffer,n1,root,comm,stats)
       implicit none
@@ -679,7 +758,9 @@ module tensor_mpi_interface_module
       character, intent(inout)                  :: buffer(n1)
       type(tensor_mpi_stats_type),intent(inout) :: stats
       include "mpi_collective_vars.inc"
+      call tensor_stack_push("tensor_mpi_bcast_char_vec_basic")
       include "mpi_bcast_std.inc"
+      call tensor_stack_pop()
     end subroutine tensor_mpi_bcast_char_vec_basic
 
 
@@ -689,29 +770,35 @@ module tensor_mpi_interface_module
       real(tensor_dp), intent(inout) :: b
       real(tensor_dp) :: buffer(1)
       include "mpi_collective_vars.inc"
+      call tensor_stack_push("tensor_mpi_reduce_tensor_dp")
       n=1
       buffer(1) = b
       call tensor_mpi_reduce_dp_basic(buffer,n,root,comm,&
          & tensor_mpi_stats(tensor_mpi_idx_reduce,tensor_mpi_idx_tensor_dp))
       b = buffer(1)
+      call tensor_stack_pop()
     end subroutine tensor_mpi_reduce_tensor_dp
     subroutine tensor_mpi_reduce_tensor_dp_s(buffer,n1,root,comm)
       implicit none
       integer(kind=tensor_standard_int), intent(in) :: n1
       real(tensor_dp), intent(inout)                :: buffer(n1)
       include "mpi_collective_vars.inc"
+      call tensor_stack_push("tensor_mpi_reduce_tensor_dp_s")
       n=n1
       call tensor_mpi_reduce_dp_basic(buffer,n,root,comm,&
          & tensor_mpi_stats(tensor_mpi_idx_reduce,tensor_mpi_idx_tensor_dp))
+      call tensor_stack_pop()
     end subroutine tensor_mpi_reduce_tensor_dp_s
     subroutine tensor_mpi_reduce_tensor_dp_l(buffer,n1,root,comm)
       implicit none
       integer(kind=tensor_long_int), intent(in) :: n1
       real(tensor_dp), intent(inout)            :: buffer(n1)
       include "mpi_collective_vars.inc"
+      call tensor_stack_push("tensor_mpi_reduce_tensor_dp_l")
       n=n1
       call tensor_mpi_reduce_dp_basic(buffer,n,root,comm,&
          & tensor_mpi_stats(tensor_mpi_idx_reduce,tensor_mpi_idx_tensor_dp))
+      call tensor_stack_pop()
     end subroutine tensor_mpi_reduce_tensor_dp_l
     subroutine tensor_mpi_reduce_dp_basic(buffer,n1,root,comm,stats)
       implicit none
@@ -721,7 +808,9 @@ module tensor_mpi_interface_module
       !CHANGE THIS ACCORDING TO THE DATATYPE OF BUFFER
       real(tensor_dp) :: noelm = 0.0E0_tensor_dp
       include "mpi_collective_vars.inc"
+      call tensor_stack_push("tensor_mpi_reduce_dp_basic")
       include "mpi_reduce_std.inc"
+      call tensor_stack_pop()
     end subroutine tensor_mpi_reduce_dp_basic
 
     !STANDARD INTEGER ALLREDUCE
@@ -732,27 +821,33 @@ module tensor_mpi_interface_module
       integer(kind=tensor_standard_int) :: buffer(1)
       n=1
       buffer(1) = b
+      call tensor_stack_push("tensor_mpi_allreduce_std_int")
       call tensor_mpi_allreduce_std_int_basic(buffer,n,comm,&
          & tensor_mpi_stats(tensor_mpi_idx_allreduce,tensor_mpi_idx_tensor_standard_int))
       b = buffer(1)
+      call tensor_stack_pop()
     end subroutine tensor_mpi_allreduce_std_int
     subroutine tensor_mpi_allreduce_std_int_s(buffer,n1,comm)
       implicit none
       integer(kind=tensor_standard_int), intent(in)    :: n1
       integer(kind=tensor_standard_int), intent(inout) :: buffer(n1)
       include "mpi_collective_vars_noroot.inc"
+      call tensor_stack_push("tensor_mpi_allreduce_std_int_s")
       n=n1
       call tensor_mpi_allreduce_std_int_basic(buffer,n,comm,&
          & tensor_mpi_stats(tensor_mpi_idx_allreduce,tensor_mpi_idx_tensor_standard_int))
+      call tensor_stack_pop()
     end subroutine tensor_mpi_allreduce_std_int_s
     subroutine tensor_mpi_allreduce_std_int_l(buffer,n1,comm)
       implicit none
       integer(kind=tensor_long_int), intent(in)        :: n1
       integer(kind=tensor_standard_int), intent(inout) :: buffer(n1)
       include "mpi_collective_vars_noroot.inc"
+      call tensor_stack_push("tensor_mpi_allreduce_std_int_l")
       n=n1
       call tensor_mpi_allreduce_std_int_basic(buffer,n,comm,&
          & tensor_mpi_stats(tensor_mpi_idx_allreduce,tensor_mpi_idx_tensor_standard_int))
+      call tensor_stack_pop()
     end subroutine tensor_mpi_allreduce_std_int_l
     subroutine tensor_mpi_allreduce_std_int_basic(buffer,n1,comm,stats)
       implicit none
@@ -760,7 +855,9 @@ module tensor_mpi_interface_module
       integer(kind=tensor_standard_int), intent(inout) :: buffer(:)
       type(tensor_mpi_stats_type),intent(inout)    :: stats
       include "mpi_collective_vars_noroot.inc"
+      call tensor_stack_push("tensor_mpi_allreduce_std_int_basic")
       include "mpi_allreduce_std.inc"
+      call tensor_stack_pop()
     end subroutine tensor_mpi_allreduce_std_int_basic
 
     !LONG INTEGER ALLREDUCE
@@ -769,29 +866,35 @@ module tensor_mpi_interface_module
       integer(kind=tensor_long_int), intent(inout) :: b
       include "mpi_collective_vars_noroot.inc"
       integer(kind=tensor_long_int) :: buffer(1)
+      call tensor_stack_push("tensor_mpi_allreduce_long_int")
       n=1
       buffer(1) = b
       call tensor_mpi_allreduce_long_int_basic(buffer,n,comm,&
          & tensor_mpi_stats(tensor_mpi_idx_allreduce,tensor_mpi_idx_tensor_long_int))
       b = buffer(1)
+      call tensor_stack_pop()
     end subroutine tensor_mpi_allreduce_long_int
     subroutine tensor_mpi_allreduce_long_int_s(buffer,n1,comm)
       implicit none
       integer(kind=tensor_standard_int), intent(in) :: n1
       integer(kind=tensor_long_int), intent(inout)  :: buffer(n1)
       include "mpi_collective_vars_noroot.inc"
+      call tensor_stack_push("tensor_mpi_allreduce_long_int_s")
       n=n1
       call tensor_mpi_allreduce_long_int_basic(buffer,n,comm,&
          & tensor_mpi_stats(tensor_mpi_idx_allreduce,tensor_mpi_idx_tensor_long_int))
+      call tensor_stack_pop()
     end subroutine tensor_mpi_allreduce_long_int_s
     subroutine tensor_mpi_allreduce_long_int_l(buffer,n1,comm)
       implicit none
       integer(kind=tensor_long_int), intent(in)    :: n1
       integer(kind=tensor_long_int), intent(inout) :: buffer(n1)
       include "mpi_collective_vars_noroot.inc"
+      call tensor_stack_push("tensor_mpi_allreduce_long_int_l")
       n=n1
       call tensor_mpi_allreduce_long_int_basic(buffer,n,comm,&
          & tensor_mpi_stats(tensor_mpi_idx_allreduce,tensor_mpi_idx_tensor_long_int))
+      call tensor_stack_pop()
     end subroutine tensor_mpi_allreduce_long_int_l
     subroutine tensor_mpi_allreduce_long_int_basic(buffer,n1,comm,stats)
       implicit none
@@ -799,7 +902,9 @@ module tensor_mpi_interface_module
       integer(kind=tensor_long_int), intent(inout) :: buffer(:)
       type(tensor_mpi_stats_type),intent(inout)    :: stats
       include "mpi_collective_vars_noroot.inc"
+      call tensor_stack_push("tensor_mpi_allreduce_long_int_basic")
       include "mpi_allreduce_std.inc"
+      call tensor_stack_pop()
     end subroutine tensor_mpi_allreduce_long_int_basic
 
     !DOUBLE PRECISION ALLREDUCE
@@ -808,29 +913,35 @@ module tensor_mpi_interface_module
       real(tensor_dp), intent(inout) :: b
       include "mpi_collective_vars_noroot.inc"
       real(tensor_dp) :: buffer(1)
+      call tensor_stack_push("tensor_mpi_allreduce_tensor_dp")
       n=1
       buffer(1) = b
       call tensor_mpi_allreduce_dp_basic(buffer,n,comm,&
          & tensor_mpi_stats(tensor_mpi_idx_allreduce,tensor_mpi_idx_tensor_dp))
       b = buffer(1)
+      call tensor_stack_pop()
     end subroutine tensor_mpi_allreduce_tensor_dp
     subroutine tensor_mpi_allreduce_tensor_dp_s(buffer,n1,comm)
       implicit none
       integer(kind=tensor_standard_int), intent(in) :: n1
       real(tensor_dp), intent(inout)                :: buffer(n1)
       include "mpi_collective_vars_noroot.inc"
+      call tensor_stack_push("tensor_mpi_allreduce_tensor_dp_s")
       n=n1
       call tensor_mpi_allreduce_dp_basic(buffer,n,comm,&
          & tensor_mpi_stats(tensor_mpi_idx_allreduce,tensor_mpi_idx_tensor_dp))
+      call tensor_stack_pop()
     end subroutine tensor_mpi_allreduce_tensor_dp_s
     subroutine tensor_mpi_allreduce_tensor_dp_l(buffer,n1,comm)
       implicit none
       integer(kind=tensor_long_int), intent(in) :: n1
       real(tensor_dp), intent(inout)            :: buffer(n1)
       include "mpi_collective_vars_noroot.inc"
+      call tensor_stack_push("tensor_mpi_allreduce_tensor_dp_l")
       n=n1
       call tensor_mpi_allreduce_dp_basic(buffer,n,comm,&
          & tensor_mpi_stats(tensor_mpi_idx_allreduce,tensor_mpi_idx_tensor_dp))
+      call tensor_stack_pop()
     end subroutine tensor_mpi_allreduce_tensor_dp_l
     subroutine tensor_mpi_allreduce_dp_basic(buffer,n1,comm,stats)
       implicit none
@@ -838,7 +949,9 @@ module tensor_mpi_interface_module
       real(tensor_dp), intent(inout)               :: buffer(:)
       type(tensor_mpi_stats_type),intent(inout)    :: stats
       include "mpi_collective_vars_noroot.inc"
+      call tensor_stack_push("tensor_mpi_allreduce_dp_basic")
       include "mpi_allreduce_std.inc"
+      call tensor_stack_pop()
     end subroutine tensor_mpi_allreduce_dp_basic
 
     !DOUBLE PRECISION SENDRCV
@@ -847,29 +960,35 @@ module tensor_mpi_interface_module
       real(tensor_dp) :: b
       real(tensor_dp) :: buffer(1)
       include "mpi_sendrecv_vars.inc"
+      call tensor_stack_push("tensor_mpi_sendrecv_tensor_dp")
       n=1
       buffer(1) = b
       call tensor_mpi_sendrecv_tensor_dp_basic(buffer,n,comm,sender,receiver,&
          & tensor_mpi_stats(tensor_mpi_idx_sendrecv,tensor_mpi_idx_tensor_dp))
       if( rank == receiver) b = buffer(1)
+      call tensor_stack_pop()
     end subroutine tensor_mpi_sendrecv_tensor_dp
     subroutine tensor_mpi_sendrecv_tensor_dp_s(buffer,n1,comm,sender,receiver)
       implicit none
       integer(kind=tensor_standard_int), intent(in) :: n1
       real(tensor_dp), intent(inout)            :: buffer(n1)
       include "mpi_sendrecv_vars.inc"
+      call tensor_stack_push("tensor_mpi_sendrecv_tensor_dp_s")
       n=n1
       call tensor_mpi_sendrecv_tensor_dp_basic(buffer,n,comm,sender,receiver,&
          & tensor_mpi_stats(tensor_mpi_idx_sendrecv,tensor_mpi_idx_tensor_dp))
+      call tensor_stack_pop()
     end subroutine tensor_mpi_sendrecv_tensor_dp_s
     subroutine tensor_mpi_sendrecv_tensor_dp_l(buffer,n1,comm,sender,receiver)
       implicit none
       integer(kind=tensor_long_int), intent(in) :: n1
       real(tensor_dp), intent(inout)            :: buffer(n1)
       include "mpi_sendrecv_vars.inc"
+      call tensor_stack_push("tensor_mpi_sendrecv_tensor_dp_l")
       n=n1
       call tensor_mpi_sendrecv_tensor_dp_basic(buffer,n,comm,sender,receiver,&
          & tensor_mpi_stats(tensor_mpi_idx_sendrecv,tensor_mpi_idx_tensor_dp))
+      call tensor_stack_pop()
     end subroutine tensor_mpi_sendrecv_tensor_dp_l
     subroutine tensor_mpi_sendrecv_tensor_dp_basic(buffer,n1,comm,sender,receiver,stats)
       implicit none
@@ -877,7 +996,9 @@ module tensor_mpi_interface_module
       real(tensor_dp), intent(inout) :: buffer(n1)
       type(tensor_mpi_stats_type),intent(inout)    :: stats
       include "mpi_sendrecv_vars.inc"
+      call tensor_stack_push("tensor_mpi_sendrecv_tensor_dp_basic")
       include "mpi_sendrecv_std.inc"
+      call tensor_stack_pop()
     end subroutine tensor_mpi_sendrecv_tensor_dp_basic
 
     !STANDARD INTEGER SENDRCV
@@ -886,29 +1007,35 @@ module tensor_mpi_interface_module
       integer(kind=tensor_standard_int) :: b
       integer(kind=tensor_standard_int) :: buffer(1)
       include "mpi_sendrecv_vars.inc"
+      call tensor_stack_push("tensor_mpi_sendrecv_tensor_standard_int")
       n=1
       buffer(1) = b
       call tensor_mpi_sendrecv_tensor_standard_int_basic(buffer,n,comm,sender,receiver,&
          & tensor_mpi_stats(tensor_mpi_idx_sendrecv,tensor_mpi_idx_tensor_standard_int))
       if( rank == receiver ) b = buffer(1)
+      call tensor_stack_pop()
     end subroutine tensor_mpi_sendrecv_tensor_standard_int
     subroutine tensor_mpi_sendrecv_tensor_standard_int_s(buffer,n1,comm,sender,receiver)
       implicit none
       integer(kind=tensor_standard_int), intent(in) :: n1
       integer(kind=tensor_standard_int), intent(inout) :: buffer(n1)
       include "mpi_sendrecv_vars.inc"
+      call tensor_stack_push("tensor_mpi_sendrecv_tensor_standard_int_s")
       n=n1
       call tensor_mpi_sendrecv_tensor_standard_int_basic(buffer,n,comm,sender,receiver,&
          & tensor_mpi_stats(tensor_mpi_idx_sendrecv,tensor_mpi_idx_tensor_standard_int))
+      call tensor_stack_pop()
     end subroutine tensor_mpi_sendrecv_tensor_standard_int_s
     subroutine tensor_mpi_sendrecv_tensor_standard_int_l(buffer,n1,comm,sender,receiver)
       implicit none
       integer(kind=tensor_long_int), intent(in) :: n1
       integer(kind=tensor_standard_int), intent(inout) :: buffer(n1)
       include "mpi_sendrecv_vars.inc"
+      call tensor_stack_push("tensor_mpi_sendrecv_tensor_standard_int_l")
       n=n1
       call tensor_mpi_sendrecv_tensor_standard_int_basic(buffer,n,comm,sender,receiver,&
          & tensor_mpi_stats(tensor_mpi_idx_sendrecv,tensor_mpi_idx_tensor_standard_int))
+      call tensor_stack_pop()
     end subroutine tensor_mpi_sendrecv_tensor_standard_int_l
     subroutine tensor_mpi_sendrecv_tensor_standard_int_basic(buffer,n1,comm,sender,receiver,stats)
       implicit none
@@ -916,7 +1043,9 @@ module tensor_mpi_interface_module
       integer(kind=tensor_standard_int), intent(inout) :: buffer(n1)
       type(tensor_mpi_stats_type),intent(inout)    :: stats
       include "mpi_sendrecv_vars.inc"
+      call tensor_stack_push("tensor_mpi_sendrecv_tensor_standard_int_basic")
       include "mpi_sendrecv_std.inc"
+      call tensor_stack_pop()
     end subroutine tensor_mpi_sendrecv_tensor_standard_int_basic
 
     !LONG INTEGER SENDRCV
@@ -925,29 +1054,35 @@ module tensor_mpi_interface_module
       integer(kind=tensor_long_int) :: b
       integer(kind=tensor_long_int) :: buffer(1)
       include "mpi_sendrecv_vars.inc"
+      call tensor_stack_push("tensor_mpi_sendrecv_tensor_long_int")
       n=1
       buffer(1) = b
       call tensor_mpi_sendrecv_tensor_long_int_basic(buffer,n,comm,sender,receiver,&
          & tensor_mpi_stats(tensor_mpi_idx_sendrecv,tensor_mpi_idx_tensor_long_int))
       if( rank == receiver ) b = buffer(1)
+      call tensor_stack_pop()
     end subroutine tensor_mpi_sendrecv_tensor_long_int
     subroutine tensor_mpi_sendrecv_tensor_long_int_s(buffer,n1,comm,sender,receiver)
       implicit none
       integer(kind=tensor_standard_int), intent(in) :: n1
       integer(kind=tensor_long_int), intent(inout)            :: buffer(n1)
       include "mpi_sendrecv_vars.inc"
+      call tensor_stack_push("tensor_mpi_sendrecv_tensor_long_int_s")
       n=n1
       call tensor_mpi_sendrecv_tensor_long_int_basic(buffer,n,comm,sender,receiver,&
          & tensor_mpi_stats(tensor_mpi_idx_sendrecv,tensor_mpi_idx_tensor_long_int))
+      call tensor_stack_pop()
     end subroutine tensor_mpi_sendrecv_tensor_long_int_s
     subroutine tensor_mpi_sendrecv_tensor_long_int_l(buffer,n1,comm,sender,receiver)
       implicit none
       integer(kind=tensor_long_int), intent(in) :: n1
       integer(kind=tensor_long_int), intent(inout)            :: buffer(n1)
       include "mpi_sendrecv_vars.inc"
+      call tensor_stack_push("tensor_mpi_sendrecv_tensor_long_int_l")
       n=n1
       call tensor_mpi_sendrecv_tensor_long_int_basic(buffer,n,comm,sender,receiver,&
          & tensor_mpi_stats(tensor_mpi_idx_sendrecv,tensor_mpi_idx_tensor_long_int))
+      call tensor_stack_pop()
     end subroutine tensor_mpi_sendrecv_tensor_long_int_l
     subroutine tensor_mpi_sendrecv_tensor_long_int_basic(buffer,n1,comm,sender,receiver,stats)
       implicit none
@@ -955,7 +1090,9 @@ module tensor_mpi_interface_module
       integer(kind=tensor_long_int), intent(inout) :: buffer(n1)
       type(tensor_mpi_stats_type),intent(inout)    :: stats
       include "mpi_sendrecv_vars.inc"
+      call tensor_stack_push("tensor_mpi_sendrecv_tensor_long_int_basic")
       include "mpi_sendrecv_std.inc"
+      call tensor_stack_pop()
     end subroutine tensor_mpi_sendrecv_tensor_long_int_basic
 
     !DOUBLE PRECISION PUT/RPUT
@@ -964,26 +1101,32 @@ module tensor_mpi_interface_module
        real(tensor_dp), intent(in) :: buffer
        include "mpi_one_sided_vars.inc"
        type(tensor_mpi_stats_type) :: stats
+       call tensor_stack_push("tensor_mpi_put_dp")
        stats = tensor_mpi_stats(tensor_mpi_idx_put,tensor_mpi_idx_tensor_dp)
        include "mpi_put_sing.inc"
+       call tensor_stack_pop()
     end subroutine tensor_mpi_put_dp
     subroutine tensor_mpi_put_dp_s(buffer,n1,pos,dest,win,fl)
        implicit none
        integer(kind=tensor_standard_int), intent(in)         :: n1
        real(tensor_dp), intent(in)                           :: buffer(n1)
        include "mpi_one_sided_vars.inc"
+       call tensor_stack_push("tensor_mpi_put_dp_s")
        n=n1
        call tensor_mpi_put_dp_basic(buffer,n,pos,dest,win, &
           & tensor_mpi_stats(tensor_mpi_idx_put,tensor_mpi_idx_tensor_dp),fl=fl)
+       call tensor_stack_pop()
     end subroutine tensor_mpi_put_dp_s
     subroutine tensor_mpi_put_dp_l(buffer,n1,pos,dest,win,fl)
        implicit none
        integer(kind=tensor_long_int), intent(in)             :: n1
        real(tensor_dp), intent(in)                           :: buffer(n1)
        include "mpi_one_sided_vars.inc"
+       call tensor_stack_push("tensor_mpi_put_dp_l")
        n=n1
        call tensor_mpi_put_dp_basic(buffer,n,pos,dest,win,&
           & tensor_mpi_stats(tensor_mpi_idx_put,tensor_mpi_idx_tensor_dp),fl=fl)
+       call tensor_stack_pop()
     end subroutine tensor_mpi_put_dp_l
     subroutine tensor_mpi_put_dp_basic(buffer,n1,pos,dest,win,stats,fl)
        implicit none
@@ -991,7 +1134,9 @@ module tensor_mpi_interface_module
        real(tensor_dp), intent(in)                           :: buffer(n1)
        type(tensor_mpi_stats_type),intent(inout) :: stats
        include "mpi_one_sided_vars.inc"
+       call tensor_stack_push("tensor_mpi_put_dp_basic")
        include "mpi_put_std.inc"
+       call tensor_stack_pop()
     end subroutine tensor_mpi_put_dp_basic
 
     subroutine tensor_mpi_rput_dp_s(buffer,n1,pos,dest,win,req,fl)
@@ -1000,9 +1145,11 @@ module tensor_mpi_interface_module
        real(tensor_dp), intent(in)                              :: buffer(n1)
        integer(kind=tensor_mpi_kind), intent(inout) :: req
        include "mpi_one_sided_vars.inc"
+       call tensor_stack_push("tensor_mpi_rput_dp_s")
        n=n1
        call tensor_mpi_rput_dp_basic(buffer,n,pos,dest,win,req,&
           & tensor_mpi_stats(tensor_mpi_idx_put,tensor_mpi_idx_tensor_dp),fl=fl)
+       call tensor_stack_pop()
     end subroutine tensor_mpi_rput_dp_s
     subroutine tensor_mpi_rput_dp_l(buffer,n1,pos,dest,win,req,fl)
        implicit none
@@ -1010,9 +1157,11 @@ module tensor_mpi_interface_module
        real(tensor_dp), intent(in)                              :: buffer(n1)
        integer(kind=tensor_mpi_kind), intent(inout) :: req
        include "mpi_one_sided_vars.inc"
+       call tensor_stack_push("tensor_mpi_rput_dp_l")
        n=n1
        call tensor_mpi_rput_dp_basic(buffer,n,pos,dest,win,req,&
           & tensor_mpi_stats(tensor_mpi_idx_put,tensor_mpi_idx_tensor_dp),fl=fl)
+       call tensor_stack_pop()
     end subroutine tensor_mpi_rput_dp_l
     subroutine tensor_mpi_rput_dp_basic(buffer,n1,pos,dest,win,req,stats,fl)
        implicit none
@@ -1021,11 +1170,13 @@ module tensor_mpi_interface_module
        integer(kind=tensor_mpi_kind), intent(inout) :: req
        type(tensor_mpi_stats_type),intent(inout)    :: stats
        include "mpi_one_sided_vars.inc"
+       call tensor_stack_push("tensor_mpi_rput_dp_basic")
 #ifdef VAR_HAVE_MPI3
        include "mpi_rput_std.inc"
 #else
-       call tensor_status_quit("ERROR(tensor_mpi_rput_dp_basic): MPI_RPUT can only be used with MPI 3.0+ ",-1)
+       call tensor_status_quit("MPI_RPUT can only be used with MPI 3.0+ ",-1)
 #endif
+       call tensor_stack_pop()
     end subroutine tensor_mpi_rput_dp_basic
 
     !DOUBLE PRECISION GET/RGET
@@ -1034,26 +1185,32 @@ module tensor_mpi_interface_module
        real(tensor_dp), intent(out) :: buffer
        include "mpi_one_sided_vars.inc"
        type(tensor_mpi_stats_type) :: stats
+       call tensor_stack_push("tensor_mpi_get_dp")
        stats = tensor_mpi_stats(tensor_mpi_idx_get,tensor_mpi_idx_tensor_dp)
        include "mpi_get_sing.inc"
+       call tensor_stack_pop()
     end subroutine tensor_mpi_get_dp
     subroutine tensor_mpi_get_dp_s(buffer,n1,pos,dest,win,fl)
        implicit none
        integer(kind=tensor_standard_int), intent(in) :: n1
        real(tensor_dp), intent(out)                   :: buffer(n1)
        include "mpi_one_sided_vars.inc"
+       call tensor_stack_push("tensor_mpi_get_dp_s")
        n=n1
        call tensor_mpi_get_dp_basic(buffer,n,pos,dest,win, &
           & tensor_mpi_stats(tensor_mpi_idx_get,tensor_mpi_idx_tensor_dp),fl=fl)
+       call tensor_stack_pop()
     end subroutine tensor_mpi_get_dp_s
     subroutine tensor_mpi_get_dp_l(buffer,n1,pos,dest,win,fl)
        implicit none
        integer(kind=tensor_long_int), intent(in) :: n1
        real(tensor_dp), intent(out)               :: buffer(n1)
        include "mpi_one_sided_vars.inc"
+       call tensor_stack_push("tensor_mpi_get_dp_l")
        n=n1
        call tensor_mpi_get_dp_basic(buffer,n,pos,dest,win,&
           & tensor_mpi_stats(tensor_mpi_idx_get,tensor_mpi_idx_tensor_dp),fl=fl)
+       call tensor_stack_pop()
     end subroutine tensor_mpi_get_dp_l
     subroutine tensor_mpi_get_dp_basic(buffer,n1,pos,dest,win,stats,fl)
        implicit none
@@ -1061,7 +1218,9 @@ module tensor_mpi_interface_module
        real(tensor_dp), intent(out)                          :: buffer(n1)
        type(tensor_mpi_stats_type),intent(inout) :: stats
        include "mpi_one_sided_vars.inc"
+       call tensor_stack_push("tensor_mpi_get_dp_basic")
        include "mpi_get_std.inc"
+       call tensor_stack_pop()
     end subroutine tensor_mpi_get_dp_basic
 
     subroutine tensor_mpi_rget_dp_s(buffer,n1,pos,dest,win,req,fl)
@@ -1070,9 +1229,11 @@ module tensor_mpi_interface_module
        real(tensor_dp), intent(out)                             :: buffer(n1)
        integer(kind=tensor_mpi_kind), intent(inout) :: req
        include "mpi_one_sided_vars.inc"
+       call tensor_stack_push("tensor_mpi_rget_dp_s")
        n=n1
        call tensor_mpi_rget_dp_basic(buffer,n,pos,dest,win,req,&
           & tensor_mpi_stats(tensor_mpi_idx_get,tensor_mpi_idx_tensor_dp),fl=fl)
+       call tensor_stack_pop()
     end subroutine tensor_mpi_rget_dp_s
     subroutine tensor_mpi_rget_dp_l(buffer,n1,pos,dest,win,req,fl)
        implicit none
@@ -1080,9 +1241,11 @@ module tensor_mpi_interface_module
        real(tensor_dp), intent(out)                             :: buffer(n1)
        integer(kind=tensor_mpi_kind), intent(inout) :: req
        include "mpi_one_sided_vars.inc"
+       call tensor_stack_push("tensor_mpi_rget_dp_l")
        n=n1
        call tensor_mpi_rget_dp_basic(buffer,n,pos,dest,win,req,&
           & tensor_mpi_stats(tensor_mpi_idx_get,tensor_mpi_idx_tensor_dp),fl=fl)
+       call tensor_stack_pop()
     end subroutine tensor_mpi_rget_dp_l
     subroutine tensor_mpi_rget_dp_basic(buffer,n1,pos,dest,win,req,stats,fl)
        implicit none
@@ -1091,31 +1254,37 @@ module tensor_mpi_interface_module
        integer(kind=tensor_mpi_kind), intent(inout) :: req
        type(tensor_mpi_stats_type),intent(inout)    :: stats
        include "mpi_one_sided_vars.inc"
+       call tensor_stack_push("tensor_mpi_rget_dp_basic")
 #ifdef VAR_HAVE_MPI3
        include "mpi_rget_std.inc"
 #else
-       call tensor_status_quit("ERROR(tensor_mpi_rget_dp_basic): MPI_RPUT can only be used with MPI 3.0+ ",-1)
+       call tensor_status_quit("MPI_RPUT can only be used with MPI 3.0+ ",-1)
 #endif
+       call tensor_stack_pop()
     end subroutine tensor_mpi_rget_dp_basic
 
-    !DOUBLE PRECISION PUT/RPUT
+    !DOUBLE PRECISION ACCUMULATE/RACCUMULATE
     subroutine tensor_mpi_acc_dp_s(buffer,n1,pos,dest,win,fl)
        implicit none
        integer(kind=tensor_standard_int), intent(in) :: n1
        real(tensor_dp), intent(in)                   :: buffer(n1)
        include "mpi_one_sided_vars.inc"
+       call tensor_stack_push("tensor_mpi_acc_dp_s")
        n=n1
        call tensor_mpi_acc_dp_basic(buffer,n,pos,dest,win, &
           & tensor_mpi_stats(tensor_mpi_idx_acc,tensor_mpi_idx_tensor_dp),fl=fl)
+       call tensor_stack_pop()
     end subroutine tensor_mpi_acc_dp_s
     subroutine tensor_mpi_acc_dp_l(buffer,n1,pos,dest,win,fl)
        implicit none
        integer(kind=tensor_long_int), intent(in)             :: n1
        real(tensor_dp), intent(in)                           :: buffer(n1)
        include "mpi_one_sided_vars.inc"
+       call tensor_stack_push("tensor_mpi_acc_dp_l")
        n=n1
        call tensor_mpi_acc_dp_basic(buffer,n,pos,dest,win,&
           & tensor_mpi_stats(tensor_mpi_idx_acc,tensor_mpi_idx_tensor_dp),fl=fl)
+       call tensor_stack_pop()
     end subroutine tensor_mpi_acc_dp_l
     subroutine tensor_mpi_acc_dp_basic(buffer,n1,pos,dest,win,stats,fl)
        implicit none
@@ -1123,7 +1292,9 @@ module tensor_mpi_interface_module
        real(tensor_dp), intent(in)                           :: buffer(n1)
        type(tensor_mpi_stats_type),intent(inout) :: stats
        include "mpi_one_sided_vars.inc"
+       call tensor_stack_push("tensor_mpi_acc_dp_basic")
        include "mpi_acc_std.inc"
+       call tensor_stack_pop()
     end subroutine tensor_mpi_acc_dp_basic
 
     subroutine tensor_mpi_racc_dp_s(buffer,n1,pos,dest,win,req,fl)
@@ -1132,9 +1303,11 @@ module tensor_mpi_interface_module
        real(tensor_dp), intent(in)                              :: buffer(n1)
        integer(kind=tensor_mpi_kind), intent(inout) :: req
        include "mpi_one_sided_vars.inc"
+       call tensor_stack_push("tensor_mpi_racc_dp_s")
        n=n1
        call tensor_mpi_racc_dp_basic(buffer,n,pos,dest,win,req,&
           & tensor_mpi_stats(tensor_mpi_idx_acc,tensor_mpi_idx_tensor_dp),fl=fl)
+       call tensor_stack_pop()
     end subroutine tensor_mpi_racc_dp_s
     subroutine tensor_mpi_racc_dp_l(buffer,n1,pos,dest,win,req,fl)
        implicit none
@@ -1142,9 +1315,11 @@ module tensor_mpi_interface_module
        real(tensor_dp), intent(in)                              :: buffer(n1)
        integer(kind=tensor_mpi_kind), intent(inout) :: req
        include "mpi_one_sided_vars.inc"
+       call tensor_stack_push("tensor_mpi_racc_dp_l")
        n=n1
        call tensor_mpi_racc_dp_basic(buffer,n,pos,dest,win,req,&
           & tensor_mpi_stats(tensor_mpi_idx_acc,tensor_mpi_idx_tensor_dp),fl=fl)
+       call tensor_stack_pop()
     end subroutine tensor_mpi_racc_dp_l
     subroutine tensor_mpi_racc_dp_basic(buffer,n1,pos,dest,win,req,stats,fl)
        implicit none
@@ -1153,11 +1328,13 @@ module tensor_mpi_interface_module
        integer(kind=tensor_mpi_kind), intent(inout) :: req
        type(tensor_mpi_stats_type),intent(inout)    :: stats
        include "mpi_one_sided_vars.inc"
+       call tensor_stack_push("tensor_mpi_racc_dp_basic")
 #ifdef VAR_HAVE_MPI3
        include "mpi_racc_std.inc"
 #else
-       call tensor_status_quit("ERROR(tensor_mpi_racc_dp_basic): MPI_RPUT can only be used with MPI 3.0+ ",-1)
+       call tensor_status_quit("MPI_RACC can only be used with MPI 3.0+ ",-1)
 #endif
+       call tensor_stack_pop()
     end subroutine tensor_mpi_racc_dp_basic
 
 

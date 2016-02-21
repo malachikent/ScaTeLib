@@ -21,7 +21,7 @@
 
           call mpi_accumulate(buffer(first_el:first_el+nMPI-1),nMPI,datatype,dest,offset,nMPI,datatype,MPI_SUM,win,ierr)
 
-          if (ierr/= 0) call tensor_status_quit("ERROR(tensor_general_put): mpi returns ierr=",ierr)
+          if (ierr/= 0) call tensor_status_quit("mpi returns ierr=",ierr)
 
           if( f ) call tensor_mpi_win_flush(win,local=.true.)
        enddo

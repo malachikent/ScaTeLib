@@ -18,7 +18,7 @@
          else if( rank == receiver )then
             call mpi_recv(buffer,nMPI,datatype,sender, tag, comm,stat,ierr)
          else
-            call tensor_status_quit("ERROR(mpi_sendrecv_generic): wrong MPI rank in sendrecv",233)
+            call tensor_status_quit("wrong MPI rank in sendrecv",233)
          endif
 
       else
@@ -42,13 +42,13 @@
             else if( rank == receiver )then
                call mpi_recv(buffer(first_el:first_el+nMPI-1),nMPI,datatype,sender, tag, comm,stat,ierr)
             else
-               call tensor_status_quit("ERROR(mpi_sendrecv_generic): wrong MPI rank in sendrecv",233)
+               call tensor_status_quit("wrong MPI rank in sendrecv",233)
             endif
 
 
 
          enddo
       endif
-      if (ierr/= 0) call tensor_status_quit("ERROR(tensor_general_reduce): mpi returns ierr=",ierr)
+      if (ierr/= 0) call tensor_status_quit("mpi returns ierr=",ierr)
 
       stats%time_ = stats%time_ + mpi_wtime()
