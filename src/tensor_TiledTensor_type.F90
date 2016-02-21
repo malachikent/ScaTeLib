@@ -388,7 +388,7 @@ module tensor_TiledTensor_type_module
      class(TiledTensor) :: self
      integer(kind=tensor_mpi_kind) :: nnod, me
      logical :: master
-     integer(kind=tensor_long_int) :: i, res, pos, from, tooo, widx
+     integer(kind=tensor_long_int) :: i, res, pos, from, widx
      integer :: nlti, os, tidx, loc_idx, counter
      integer :: dims(self%mode), tdim(self%mode), mode
      logical :: doit
@@ -449,11 +449,9 @@ module tensor_TiledTensor_type_module
            call tensor_alloc_mem(self%ti(loc_idx)%d,self%mode)
 
            !get the actual tile size of current tile, here the index is per mode
-           self%ti(loc_idx)%d = get_Tsize_m(tidx, dims, tdim, mode)
-           self%ti(loc_idx)%e = product(self%ti(loc_idx)%d)
-           tooo               = from + self%ti(loc_idx)%e - 1
-
-           self%ti(loc_idx)%t => self%p(from:tooo)
+           self%ti(loc_idx)%d =  get_Tsize_m(tidx, dims, tdim, mode)
+           self%ti(loc_idx)%e =  product(self%ti(loc_idx)%d)
+           self%ti(loc_idx)%t => BasicTensor_local_tile_ptr(self,loc_idx)
 
            counter            = counter +1
 
@@ -739,4 +737,27 @@ module tensor_TiledTensor_type_module
 
   !end subroutine TiledTensor_set_data
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: get a pointer to a local (on the current node) tile of a BasicTensor
+  !Input:
+  !       - self:   the BasicTensor
+  !       - lt_idx: local tile index
+  !Output:
+  !       - ptr:   the pointer
+  function BasicTensor_local_tile_ptr(self,lt_idx) result(ptr)
+     implicit none
+     !> the tensor to free
+     class(BasicTensor), intent(in) :: self
+     integer,intent(in) :: lt_idx
+     real(tensor_dp), pointer :: ptr(:)
+     select type(self)
+     class is (TiledTensor)
+        ptr => self%p(1+(lt_idx-1)*self%tsize:lt_idx*self%tsize)
+     class is (DenseTensor)
+        ptr => self%p
+     class default
+        ptr => null()
+     end select
+  end function BasicTensor_local_tile_ptr
 end module tensor_TiledTensor_type_module

@@ -1784,9 +1784,12 @@ module tensor_tester_module
     type(tensor)     :: TA
     integer, parameter :: mode = 4
     integer, parameter :: d1   = 20
-    integer, parameter :: d2   = 23
-    integer, parameter :: d3   = 24
-    integer, parameter :: d4   = 15
+    integer, parameter :: d2   = 3
+    integer, parameter :: d3   = 4
+    integer, parameter :: d4   = 5
+    !integer, parameter :: d2   = 23
+    !integer, parameter :: d3   = 24
+    !integer, parameter :: d4   = 15
     integer :: i,j,k,l
     real(tensor_dp)    :: reference1, check1, check2
     integer(kind=tensor_mpi_kind) :: ierr,comm,rank,nnod
@@ -1820,7 +1823,7 @@ module tensor_tester_module
     if(ierr/=0) print *,"reading dense failed"
 
     check1 = tensor_norm(TA); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
-    if(.not.success) print *,"dense norm wrong",check1
+    if(abs(reference1-check1)/abs(reference1)>1.0d-12) print *,"dense norm wrong",check1,reference1
 
     call tensor_free(TA)
 
@@ -1832,7 +1835,7 @@ module tensor_tester_module
     if(ierr/=0) print *,"reading tiled failed"
 
     check1 = tensor_norm(TA); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
-    if(.not.success) print *,"FAILED! tiled norm: ", check1
+    if(abs(reference1-check1)/abs(reference1)>1.0d-12) print *,"tiled norm wrong: ", check1,reference1
 
     ierr = tensor_write(TA); success = success .and. (ierr==0)
     if(ierr/=0) print *,"writing tiled failed"
@@ -1846,7 +1849,7 @@ module tensor_tester_module
     ierr = tensor_read(TA,fname=fname); success = success .and. (ierr==0)
     if(ierr/=0) print *,"reading tiled ext_fh failed"
     check1 = tensor_norm(TA); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
-    if(.not.success) print *,"tiled ext_fh norm wrong"
+    if(abs(reference1-check1)/abs(reference1)>1.0d-12) print *,"tiled ext_fh norm wrong"
     call tensor_free(TA)
 
 #ifdef VAR_MPI
@@ -1855,7 +1858,7 @@ module tensor_tester_module
     if(ierr/=0) print *,"reading tiled distributed failed"
 
     check1 = tensor_norm(TA); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
-    if(.not.success) print *,"tiled distributed norm wrong"
+    if(abs(reference1-check1)/abs(reference1)>1.0d-12) print *,"tiled distributed norm wrong"
 
     ! Overwrite the file with MPI IO
     ierr = tensor_write(TA); success = success .and. (ierr==0)
@@ -1868,7 +1871,7 @@ module tensor_tester_module
     if(ierr/=0) print *,"reading tiled ext_fh distributed failed"
 
     check1 = tensor_norm(TA); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
-    if(.not.success) print *,"tiled ext_fh distributed norm wrong"
+    if(abs(reference1-check1)/abs(reference1)>1.0d-12) print *,"tiled ext_fh distributed norm wrong"
 
     call tensor_free(TA)
 #endif
@@ -1879,7 +1882,7 @@ module tensor_tester_module
     ierr = tensor_read(TA); success = success .and. (ierr==0)
     if(ierr/=0) print *,"reading dense final failed"
     check1 = tensor_norm(TA); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
-    if(.not.success) print *,"dense norm final wrong"
+    if(abs(reference1-check1)/abs(reference1)>1.0d-12) print *,"dense norm final wrong",check1,reference1
     ! Delete file before freeing the tensor
     ierr = tensor_delete_file(TA); success = success .and. (ierr==0)
     if(ierr/=0) print *,"delete file failed"

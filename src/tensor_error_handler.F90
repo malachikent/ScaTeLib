@@ -119,9 +119,14 @@ module tensor_error_handler
    subroutine tensor_print_stack()
       implicit none
       integer :: i
-      do i = tensor_stack%c, 1, -1
-         print *,"Tensor Stack:",tensor_stack%s(i)
-      enddo
+      if( tensor_stack%c > 1)then
+         write(*,*)""
+         write(*,*)"Tensor Stack:"
+         write(*,*)"-------------"
+         do i = tensor_stack%c, 1, -1
+            write (*,'(i4,": ",A)')i,trim(tensor_stack%s(i))
+         enddo
+      endif
    end subroutine tensor_print_stack
    
    subroutine tensor_status_quit_std(msg,stat)

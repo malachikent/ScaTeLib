@@ -70,21 +70,22 @@ module tensor_IO_module
 
       logical :: exists
       integer :: errc
+      call tensor_stack_push("tensor_Ext_Fhandle_init")
 
 
       if(fh%i)then
-         call tensor_status_quit("ERROR(tensor_Ext_Fhandle_init): file handle already initialized",7353)
+         call tensor_status_quit("file handle already initialized",7353)
       endif
 
       inquire(file=ext_name,exist=exists,iostat=errc)
-      if( errc /= 0) call tensor_status_quit("ERROR(tensor_Ext_Fhandle_init): inquiry error",errc)
+      if( errc /= 0) call tensor_status_quit("inquiry error",errc)
 
       if( exists )then
          ! Set the external file name
          write(fh%fname,*) trim(ext_name)
          fh%fname = adjustl(fh%fname)
       else 
-         call tensor_status_quit("ERROR(tensor_Ext_Fhandle_init): the file does not exist",7353)
+         call tensor_status_quit("the file does not exist",7353)
       endif
 
       ! Set the label for the tensor
@@ -97,12 +98,13 @@ module tensor_IO_module
 
       ! CHeck and set the offset
       if(offset<0)then
-         call tensor_status_quit("ERROR(tensor_Ext_Fhandle_init): a negative offset is not supported",7353)
+         call tensor_status_quit("a negative offset is not supported",7353)
       endif
       fh%offs  = offset
 
       ! Set initialized
       fh%i     = .true.
+      call tensor_stack_pop()
    end subroutine tensor_Ext_Fhandle_init
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -113,9 +115,10 @@ module tensor_IO_module
    subroutine tensor_Ext_Fhandle_free(fh)
       implicit none
       class(tensor_Ext_Fhandle), intent(inout) :: fh
+      call tensor_stack_push("tensor_Ext_Fhandle_free")
 
       if(.not.fh%i)then
-         call tensor_status_quit("ERROR(tensor_Ext_Fhandle_free): file handle not initialized",7353)
+         call tensor_status_quit("file handle not initialized",7353)
       endif
 
       write(fh%fname,*) ""
@@ -124,6 +127,7 @@ module tensor_IO_module
       fh%offs  = -1
 
       fh%i     = .false.
+      call tensor_stack_pop()
    end subroutine tensor_Ext_Fhandle_free
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -137,9 +141,11 @@ module tensor_IO_module
       implicit none
       type(tensor), intent(in) :: T
       integer      :: errc
+      call tensor_stack_push("tensor_delete_file")
 
       errc = fname_delete_file(tensor_get_filename(T))
 
+      call tensor_stack_pop()
    end function tensor_delete_file
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -155,6 +161,7 @@ module tensor_IO_module
       integer      :: errc
 
       integer(kind=tensor_mpi_kind) :: U
+      call tensor_stack_push("fname_delete_file")
 
       U = 666
       errc = 0
@@ -163,6 +170,7 @@ module tensor_IO_module
       open(unit=U,file=fname,access="stream",status="old",action="read",form="unformatted",iostat=errc)
       if (errc == 0) close(U, status='delete',iostat=errc)
 
+      call tensor_stack_pop()
    end function fname_delete_file
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -181,7 +189,9 @@ module tensor_IO_module
       character*(*), intent(in), optional :: fname, label
       type(tensor_Ext_Fhandle), intent(in), optional :: ext_file
       integer                  :: errc
+      call tensor_stack_push("tensor_write")
       errc = BasicTensor_write(T%p,fname=fname,label=label,ext_file=ext_file)
+      call tensor_stack_pop()
    end function tensor_write
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -202,6 +212,7 @@ module tensor_IO_module
       integer                  :: errc
 
       integer(kind=tensor_mpi_kind) :: me
+      call tensor_stack_push("BasicTensor_write")
 
       call tensor_get_rank(me)
 
@@ -233,6 +244,7 @@ module tensor_IO_module
       class default
          errc = 128
       end select
+      call tensor_stack_pop()
    end function BasicTensor_write
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -251,7 +263,9 @@ module tensor_IO_module
       character*(*), intent(in), optional :: fname, label
       type(tensor_Ext_Fhandle), intent(in), optional :: ext_file
       integer        :: errc
+      call tensor_stack_push("tensor_read")
       errc = BasicTensor_read(T%p,fname=fname,label=label,ext_file=ext_file)
+      call tensor_stack_pop()
    end function tensor_read
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
    !Date:   January, 2016
@@ -271,6 +285,7 @@ module tensor_IO_module
       integer        :: errc
 
       integer(kind=tensor_mpi_kind) :: me
+      call tensor_stack_push("BasicTensor_read")
 
       call tensor_get_rank(me)
 
@@ -302,6 +317,7 @@ module tensor_IO_module
       class default
          errc = 128
       end select
+      call tensor_stack_pop()
    end function BasicTensor_read
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -335,6 +351,7 @@ module tensor_IO_module
 #endif
 
       character, pointer :: b(:)
+      call tensor_stack_push("external_read_file_header")
 
       U    = 773
       offs = F%offs
@@ -343,7 +360,7 @@ module tensor_IO_module
       call tensor_alloc_mem(b,offs)
 
       if(.not.F%i) then
-         call tensor_status_quit("ERROR(external_read_file_header): file handle is not initiallized",7353)
+         call tensor_status_quit("file handle is not initiallized",7353)
       endif
 
       mpi_m = .false.
@@ -354,9 +371,9 @@ module tensor_IO_module
       if(mpi_m)then
 #ifdef VAR_MPI
          call MPI_File_open(tensor_work_comm,trim(fn),MPI_Mode_rdonly,mpi_info_null,U,errc)
-         if(errc/=0)call tensor_status_quit("ERROR(external_read_file_header): the file could not be openend (MPI)",errc)
+         if(errc/=0)call tensor_status_quit("the file could not be openend (MPI)",errc)
          call MPI_File_set_view(U,disp,MPI_Integer8,mpi_integer8,"native", mpi_info_null,errc)
-         if(errc/=0)call tensor_status_quit("ERROR(external_read_file_header): setting the file view failed (MPI)",errc)
+         if(errc/=0)call tensor_status_quit("setting the file view failed (MPI)",errc)
 #endif
       else
          open(unit=U,file=trim(fn),access="stream",status="old",action="read",form="unformatted",iostat=errc)
@@ -367,6 +384,7 @@ module tensor_IO_module
 
       call tensor_free_mem(b)
 
+      call tensor_stack_pop()
    end function external_read_file_header
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -399,6 +417,7 @@ module tensor_IO_module
       integer(kind=MPI_offset_kind) :: disp
       disp = 0
 #endif
+      call tensor_stack_push("SweetTensor_read_file_header")
       U    = 773
       offs = 0
 
@@ -408,7 +427,7 @@ module tensor_IO_module
 
 
       if( present(fname) .and. present(label) )then
-         call tensor_status_quit("ERROR(SweetTensor_read_file_header): either label or fname, but not both",4884)
+         call tensor_status_quit("either label or fname, but not both",4884)
       endif
 
 
@@ -423,9 +442,9 @@ module tensor_IO_module
       if(mpi_m)then
 #ifdef VAR_MPI
          call MPI_File_open(tensor_work_comm,trim(fn),MPI_Mode_rdonly,mpi_info_null,U,errc)
-         if(errc/=0)call tensor_status_quit("ERROR(SweetTensor_read_file_header): the file could not be openend (MPI)",errc)
+         if(errc/=0)call tensor_status_quit("the file could not be openend (MPI)",errc)
          call MPI_File_set_view(U,disp,MPI_Integer8,mpi_integer8,"native", mpi_info_null,errc)
-         if(errc/=0)call tensor_status_quit("ERROR(SweetTensor_read_file_header): setting the file view failed (MPI)",errc)
+         if(errc/=0)call tensor_status_quit("setting the file view failed (MPI)",errc)
 #endif
       else
          open(unit=U,file=trim(fn),access="stream",status="old",action="read",form="unformatted",iostat=errc)
@@ -443,7 +462,7 @@ module tensor_IO_module
          ! Add offset information
          offs = offs + len(T%label)
       else
-         call tensor_status_quit("ERROR(SweetTensor_read_file_header): the file could not be openend",errc)
+         call tensor_status_quit("the file could not be openend",errc)
       endif
 
       if( errc == 0 )then
@@ -457,11 +476,11 @@ module tensor_IO_module
          ! Add offset information
          offs = offs + 8
       else
-         call tensor_status_quit("ERROR(SweetTensor_read_file_header): reading the tensor label failed",errc)
+         call tensor_status_quit("reading the tensor label failed",errc)
       endif
 
       if(mode /= T%mode)then
-         call tensor_status_quit("ERROR(SweetTensor_read_file_header): read mode does not agree with the tensor mode",4884)
+         call tensor_status_quit("read mode does not agree with the tensor mode",4884)
       endif
 
       call tensor_alloc_mem(dims,mode)
@@ -477,20 +496,22 @@ module tensor_IO_module
          ! Add offset information
          offs = offs + mode*8
       else
-         call tensor_status_quit("ERROR(SweetTensor_read_file_header): writing the mode did not succeed",errc)
+         call tensor_status_quit("writing the mode did not succeed",errc)
       endif
 
 
       ! check the individual dimensions
       do i = 1, mode
          if(dims(i) /= T%dims(i)) then
-            call tensor_status_quit("ERROR(SweetTensor_read_file_header): read dims do not agree with the tensor dims",4884)
+            call tensor_status_quit("read dims do not agree with the tensor dims",4884)
          endif
       enddo
 
       call tensor_free_mem(dims)
 
       if(present(offset)) offset = offs
+
+      call tensor_stack_pop()
    end function SweetTensor_read_file_header
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -522,6 +543,7 @@ module tensor_IO_module
 #else 
       integer :: disp
 #endif
+      call tensor_stack_push("external_write_file_header")
       U    = 773
       offs = F%offs
       disp = offs
@@ -530,7 +552,7 @@ module tensor_IO_module
       if(present(mpi))mpi_m = mpi
 
       if(.not.F%i) then
-         call tensor_status_quit("ERROR(external_write_file_header): file handle is not initiallized",7353)
+         call tensor_status_quit("file handle is not initiallized",7353)
       endif
 
       fn = trim(F%fname)
@@ -538,15 +560,16 @@ module tensor_IO_module
       if(mpi_m)then
 #ifdef VAR_MPI
          call MPI_File_open(tensor_work_comm,trim(fn),MPI_Mode_wronly,mpi_info_null,U,errc)
-         if(errc/=0)call tensor_status_quit("ERROR(external_write_file_header): the file could not be openend (MPI)",errc)
+         if(errc/=0)call tensor_status_quit("the file could not be openend (MPI)",errc)
          call MPI_File_set_view(U,disp,MPI_Integer8,mpi_integer8,"native", mpi_info_null,errc)
-         if(errc/=0)call tensor_status_quit("ERROR(external_write_file_header): setting the file view failed (MPI)",errc)
+         if(errc/=0)call tensor_status_quit("setting the file view failed (MPI)",errc)
 #endif
       else
          open(unit=U,file=trim(fn),position="append",access="stream",status="old",action="write",form="unformatted",iostat=errc)
       endif
 
       if(present(offset)) offset = offs
+      call tensor_stack_pop()
    end function external_write_file_header
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -580,6 +603,7 @@ module tensor_IO_module
       integer(kind=MPI_offset_kind) :: disp
       disp = 0
 #endif
+      call tensor_stack_push("SweetTensor_write_file_header")
       call tensor_get_rank(me,master)
 
       U    = 773
@@ -593,7 +617,7 @@ module tensor_IO_module
       dims = T%dims
 
       if( present(fname) .and. present(label) )then
-         call tensor_status_quit("ERROR(SweetTensor_read_file_header): either label or fname, but not both",4884)
+         call tensor_status_quit("either label or fname, but not both",4884)
       endif
 
       if(present(fname))then
@@ -616,9 +640,9 @@ module tensor_IO_module
          !if( master .and. fn_exists ) errc = fname_delete_file(fn)
 
          call MPI_File_open(tensor_work_comm,trim(fn),MPI_Mode_create+MPI_mode_wronly,mpi_info_null,U,errc)
-         if(errc/=0)call tensor_status_quit("ERROR(SweetTensor_write_file_header): the file could not be openend (MPI)",errc)
+         if(errc/=0)call tensor_status_quit("the file could not be openend (MPI)",errc)
          call MPI_File_set_view(U,disp,MPI_Integer8,mpi_integer8,"native", mpi_info_null,errc)
-         if(errc/=0)call tensor_status_quit("ERROR(SweetTensor_write_file_header): setting the file view failed (MPI)",errc)
+         if(errc/=0)call tensor_status_quit("setting the file view failed (MPI)",errc)
 #endif
       else
          open(unit=U,file=trim(fn),access="stream",status="replace",action="write",form="unformatted",iostat=errc)
@@ -636,7 +660,7 @@ module tensor_IO_module
          ! Add offset information
          offs = offs + len(T%label)
       else
-         call tensor_status_quit("ERROR(SweetTensor_write_file_header): the file could not be openend",errc)
+         call tensor_status_quit("the file could not be openend",errc)
       endif
 
       if( errc == 0 )then
@@ -650,7 +674,7 @@ module tensor_IO_module
          ! Add offset information
          offs = offs + 8
       else
-         call tensor_status_quit("ERROR(SweetTensor_write_file_header): writing the tensor label failed",errc)
+         call tensor_status_quit("writing the tensor label failed",errc)
       endif
 
       if( errc == 0 )then
@@ -664,10 +688,11 @@ module tensor_IO_module
          ! Add offset information
          offs = offs + mode*8
       else
-         call tensor_status_quit("ERROR(SweetTensor_write_file_header): writing the mode did not succeed",errc)
+         call tensor_status_quit("writing the mode did not succeed",errc)
       endif
 
       if(present(offset)) offset = offs
+      call tensor_stack_pop()
    end function SweetTensor_write_file_header
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -689,6 +714,7 @@ module tensor_IO_module
       integer(kind=tensor_long_int) :: i
 
       integer(kind=tensor_mpi_kind) :: U
+      call tensor_stack_push("DenseTensor_write")
 
       if(present(ext_file))then
          errc = external_write_file_header(ext_file,U)
@@ -701,18 +727,19 @@ module tensor_IO_module
             write(U,iostat=errc) T%p(i)
          enddo
       else
-         call tensor_status_quit("ERROR(DenseTensor_write): writing the header did not succeed",errc)
+         call tensor_status_quit("writing the header did not succeed",errc)
       endif
 
       if( errc == 0 )then
          close(unit=U,iostat=errc)
       else
-         call tensor_status_quit("ERROR(DenseTensor_write): writing data did not succeed",errc)
+         call tensor_status_quit("writing data did not succeed",errc)
       endif
 
       if( errc /= 0 )then
-         call tensor_status_quit("ERROR(DenseTensor_write): could not close the file",errc)
+         call tensor_status_quit("could not close the file",errc)
       endif
+      call tensor_stack_pop()
    end function DenseTensor_write
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -739,6 +766,7 @@ module tensor_IO_module
 
       integer(kind=tensor_long_int) :: mode
       integer(kind=tensor_long_int), pointer :: dims(:)
+      call tensor_stack_push("DenseTensor_read")
 
       if(present(ext_file))then
          errc = external_read_file_header(ext_file,U)
@@ -751,18 +779,19 @@ module tensor_IO_module
             read(U,iostat=errc) T%p(i)
          enddo
       else
-         call tensor_status_quit("ERROR(DenseTensor_read): reading the mode did not succeed",errc)
+         call tensor_status_quit("reading the mode did not succeed",errc)
       endif
 
       if( errc == 0 )then
          close(unit=U,iostat=errc)
       else
-         call tensor_status_quit("ERROR(DenseTensor_read): reading data did not succeed",errc)
+         call tensor_status_quit("reading data did not succeed",errc)
       endif
 
       if( errc /= 0 )then
-         call tensor_status_quit("ERROR(DenseTensor_read): could not close the file",errc)
+         call tensor_status_quit("could not close the file",errc)
       endif
+      call tensor_stack_pop()
    end function DenseTensor_read
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -788,6 +817,8 @@ module tensor_IO_module
       integer :: tile,i
       integer(kind=tensor_long_int) :: ibatch,nbatch, ielm, nfullbtch, nmodbtch, nrepbatch,b,e,nelm,modbtch,fullbtch
       integer :: melm(T%mode), mtle(T%mode), itle(T%mode)
+      real(tensor_dp), pointer :: tp(:)
+      call tensor_stack_push("TiledTensor_write")
 
       if(present(ext_file))then
          errc = external_write_file_header(ext_file,U)
@@ -838,30 +869,32 @@ module tensor_IO_module
             ! get the last element of the batch
             e = b + nelm - 1
 
+            tp => T%ti(tile)%t
             ! write
             do i=b,e
-               write(U,iostat=errc) T%ti(tile)%t(i)
+               write(U,iostat=errc) tp(i)
             enddo
 
          enddo
 
          if (ielm + nelm - 1 /= T%nelms)then
-            call tensor_status_quit("ERROR(TiledTensor_write): did not read all elements",4848)
+            call tensor_status_quit("did not read all elements",4848)
          endif
 
       else
-         call tensor_status_quit("ERROR(TiledTensor_write): writing the mode did not succeed",errc)
+         call tensor_status_quit("writing the mode did not succeed",errc)
       endif
 
       if( errc == 0 )then
          close(unit=U,iostat=errc)
       else
-         call tensor_status_quit("ERROR(TiledTensor_write): writing data did not succeed",errc)
+         call tensor_status_quit("writing data did not succeed",errc)
       endif
 
       if( errc /= 0 )then
-         call tensor_status_quit("ERROR(TiledTensor_write): could not close the file",errc)
+         call tensor_status_quit("could not close the file",errc)
       endif
+      call tensor_stack_pop()
    end function TiledTensor_write
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -884,9 +917,11 @@ module tensor_IO_module
       integer(kind=tensor_mpi_kind) :: U
       integer :: stat
       
-      integer :: tile,i
+      integer :: tile,i,tsize
       integer(kind=tensor_long_int) :: ibatch,nbatch, ielm, nfullbtch, nmodbtch, nrepbatch,b,e,nelm,modbtch,fullbtch
       integer :: melm(T%mode), mtle(T%mode), itle(T%mode)
+      real(tensor_dp), pointer :: tp(:)
+      call tensor_stack_push("TiledTensor_read")
 
       if(present(ext_file))then
          errc = external_read_file_header(ext_file,U)
@@ -894,6 +929,7 @@ module tensor_IO_module
          errc = SweetTensor_read_file_header(T,U,fname=fname,label=label)
       endif
 
+      tsize = T%tsize
 
       if( errc == 0 )then
          ! calculate the number of batches to read
@@ -938,30 +974,32 @@ module tensor_IO_module
             ! get the last element of the batch
             e = b + nelm - 1
 
+            tp => BasicTensor_local_tile_ptr(T,tile)
             ! read
             do i = b,e
-               read(U,iostat=errc) T%ti(tile)%t(i)
+               read(U,iostat=errc) tp(i)
             enddo
 
          enddo
          
          if (ielm + nelm - 1 /= T%nelms)then
-            call tensor_status_quit("ERROR(TiledTensor_read): did not read all elements",4848)
+            call tensor_status_quit("did not read all elements",4848)
          endif
 
       else
-         call tensor_status_quit("ERROR(TiledTensor_read): writing the mode did not succeed",errc)
+         call tensor_status_quit("writing the mode did not succeed",errc)
       endif
 
       if( errc == 0 )then
          close(unit=U,iostat=errc)
       else
-         call tensor_status_quit("ERROR(TiledTensor_read): writing data did not succeed",errc)
+         call tensor_status_quit("writing data did not succeed",errc)
       endif
 
       if( errc /= 0 )then
-         call tensor_status_quit("ERROR(TiledTensor_read): could not close the file",errc)
+         call tensor_status_quit("could not close the file",errc)
       endif
+      call tensor_stack_pop()
    end function TiledTensor_read
 
 #ifdef VAR_MPI
@@ -999,6 +1037,7 @@ module tensor_IO_module
       integer(kind=tensor_mpi_kind)            :: tile_type
       integer(kind=MPI_offset_kind) :: disp
       type(tensor_Ext_Fhandle) :: e_fh
+      call tensor_stack_push("TiledTensor_write_mpi")
 
       call tensor_get_rank(me,master)
       call tensor_get_size(nn)
@@ -1009,7 +1048,7 @@ module tensor_IO_module
          call tensor_buffer(present(fname),root=root,comm=tensor_work_comm)
          if(present(fname))then
             if(len(trim(fname))>tensor_name_length)then
-               call tensor_status_quit("ERROR(TiledTensor_read_mpi): fname too long",errc)
+               call tensor_status_quit("fname too long",errc)
             endif
             write(trans,*)trim(fname)
             call tensor_buffer(trans)
@@ -1017,7 +1056,7 @@ module tensor_IO_module
          call tensor_buffer(present(label))
          if(present(label))then
             if(len(trim(label))>tensor_name_length)then
-               call tensor_status_quit("ERROR(TiledTensor_read_mpi): label too long",errc)
+               call tensor_status_quit("label too long",errc)
             endif
             write(trans,*)trim(label)
             call tensor_buffer(trans)
@@ -1038,7 +1077,7 @@ module tensor_IO_module
       endif
 
       if( errc /= 0 )then
-         call tensor_status_quit("ERROR(TiledTensor_read_mpi): reading header did not succeed",errc)
+         call tensor_status_quit("reading header did not succeed",errc)
       endif
 
       ! TODO: WHEN CHANGING THE TILE DISTRIBUTION THIS ROUTINE CAN BE OPTIMIZED
@@ -1070,15 +1109,15 @@ module tensor_IO_module
 
             call MPI_Type_create_subarray(mode_mpi,dims_mpi,tdim,begs,MPI_Order_Fortran,MPI_Double_precision,tile_type,errc)
 
-            if(errc/=0) call tensor_status_quit("ERROR(TiledTensor_read_mpi): creating MPI type did not succeed",errc)
+            if(errc/=0) call tensor_status_quit("creating MPI type did not succeed",errc)
 
             call MPI_Type_commit(tile_type,errc)
 
-            if(errc/=0) call tensor_status_quit("ERROR(TiledTensor_read_mpi): committing MPI type did not succeed",errc)
+            if(errc/=0) call tensor_status_quit("committing MPI type did not succeed",errc)
 
             ! Set the file view for the current local tile
             call MPI_File_set_view(U,disp,MPI_Double_precision,tile_type,"native",MPI_INFO_NULL,errc)
-            if(errc/=0) call tensor_status_quit("ERROR(TiledTensor_read_mpi): view set failed",errc)
+            if(errc/=0) call tensor_status_quit("view set failed",errc)
 
             ! Read the elements all nodes if (i<=ntiles/nnodes) only a few nodes otherwise
             !if( i <= T%ntiles / nn)then
@@ -1087,25 +1126,26 @@ module tensor_IO_module
             call MPI_File_write(U,p,ne,MPI_DOUBLE_PRECISION,MPI_STATUS_IGNORE,errc)
             !endif
 
-            if(errc/=0) call tensor_status_quit("ERROR(TiledTensor_read_mpi): reading the tile failed",errc)
+            if(errc/=0) call tensor_status_quit("reading the tile failed",errc)
 
             call MPI_Type_free(tile_type,errc)
 
-            if(errc/=0) call tensor_status_quit("ERROR(TiledTensor_read_mpi): freeing MPI type did not succeed",errc)
+            if(errc/=0) call tensor_status_quit("freeing MPI type did not succeed",errc)
 
          else
 
             ! Set a dummy file view
             call MPI_File_set_view(U,disp,MPI_Double_precision,MPI_Double_precision,"native",MPI_INFO_NULL,errc)
-            if(errc/=0) call tensor_status_quit("ERROR(TiledTensor_read_mpi): dummy view set failed",errc)
+            if(errc/=0) call tensor_status_quit("dummy view set failed",errc)
 
          endif
 
       enddo
 
       call MPI_File_close(U,errc)
-      if(errc /= 0 )call tensor_status_quit("ERROR(TiledTensor_read_mpi): closing the file did not succeed",errc)
+      if(errc /= 0 )call tensor_status_quit("closing the file did not succeed",errc)
 
+      call tensor_stack_pop()
    end function TiledTensor_write_mpi
 #endif
 
@@ -1145,6 +1185,7 @@ module tensor_IO_module
       integer(kind=tensor_mpi_kind)            :: tile_type
       integer(kind=MPI_offset_kind) :: disp
       type(tensor_Ext_Fhandle) :: e_fh
+      call tensor_stack_push("TiledTensor_read_mpi")
 
       call tensor_get_rank(me,master)
       call tensor_get_size(nn)
@@ -1155,7 +1196,7 @@ module tensor_IO_module
          call tensor_buffer(present(fname),root=root,comm=tensor_work_comm)
          if(present(fname))then
             if(len(trim(fname))>tensor_name_length)then
-               call tensor_status_quit("ERROR(TiledTensor_read_mpi): fname too long",errc)
+               call tensor_status_quit("fname too long",errc)
             endif
             write(trans,*)trim(fname)
             call tensor_buffer(trans)
@@ -1163,7 +1204,7 @@ module tensor_IO_module
          call tensor_buffer(present(label))
          if(present(label))then
             if(len(trim(label))>tensor_name_length)then
-               call tensor_status_quit("ERROR(TiledTensor_read_mpi): label too long",errc)
+               call tensor_status_quit("label too long",errc)
             endif
             write(trans,*)trim(label)
             call tensor_buffer(trans)
@@ -1184,7 +1225,7 @@ module tensor_IO_module
       endif
 
       if( errc /= 0 )then
-         call tensor_status_quit("ERROR(TiledTensor_read_mpi): reading header did not succeed",errc)
+         call tensor_status_quit("reading header did not succeed",errc)
       endif
 
       ! TODO: WHEN CHANGING THE TILE DISTRIBUTION THIS ROUTINE CAN BE OPTIMIZED
@@ -1216,15 +1257,15 @@ module tensor_IO_module
 
             call MPI_Type_create_subarray(mode_mpi,dims_mpi,tdim,begs,MPI_Order_Fortran,MPI_Double_precision,tile_type,errc)
 
-            if(errc/=0) call tensor_status_quit("ERROR(TiledTensor_read_mpi): creating MPI type did not succeed",errc)
+            if(errc/=0) call tensor_status_quit("creating MPI type did not succeed",errc)
 
             call MPI_Type_commit(tile_type,errc)
 
-            if(errc/=0) call tensor_status_quit("ERROR(TiledTensor_read_mpi): committing MPI type did not succeed",errc)
+            if(errc/=0) call tensor_status_quit("committing MPI type did not succeed",errc)
 
             ! Set the file view for the current local tile
             call MPI_File_set_view(U,disp,MPI_Double_precision,tile_type,"native",MPI_INFO_NULL,errc)
-            if(errc/=0) call tensor_status_quit("ERROR(TiledTensor_read_mpi): view set failed",errc)
+            if(errc/=0) call tensor_status_quit("view set failed",errc)
             !call MPI_Type_size(tile_type(i), locsize, errc)
 
             ! Read the elements all nodes if (i<=ntiles/nnodes) only a few nodes otherwise
@@ -1234,24 +1275,25 @@ module tensor_IO_module
             call MPI_File_read(U,p,ne,MPI_DOUBLE_PRECISION,MPI_STATUS_IGNORE,errc)
             !endif
 
-            if(errc/=0) call tensor_status_quit("ERROR(TiledTensor_read_mpi): reading the tile failed",errc)
+            if(errc/=0) call tensor_status_quit("reading the tile failed",errc)
 
             call MPI_Type_free(tile_type,errc)
-            if(errc/=0) call tensor_status_quit("ERROR(TiledTensor_read_mpi): freeing MPI type did not succeed",errc)
+            if(errc/=0) call tensor_status_quit("freeing MPI type did not succeed",errc)
 
          else
 
             ! Set a dummy file view
             call MPI_File_set_view(U,disp,MPI_Double_precision,MPI_Double_precision,"native",MPI_INFO_NULL,errc)
-            if(errc/=0) call tensor_status_quit("ERROR(TiledTensor_read_mpi): dummy view set failed",errc)
+            if(errc/=0) call tensor_status_quit("dummy view set failed",errc)
 
          endif
 
       enddo
 
       call MPI_File_close(U,errc)
-      if(errc /= 0 )call tensor_status_quit("ERROR(TiledTensor_read_mpi): closing the file did not succeed",errc)
+      if(errc /= 0 )call tensor_status_quit("closing the file did not succeed",errc)
 
+      call tensor_stack_pop()
    end function TiledTensor_read_mpi
 #endif
 

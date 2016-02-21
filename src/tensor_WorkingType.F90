@@ -577,9 +577,11 @@ contains
     class(tensor)             :: self
     integer, intent(in)           :: dims(:)
     logical, intent(in), optional :: bg 
+    call tensor_stack_push("tensor_init_Dense")
 
     call BasicTensor_init_Dense(self%p,dims,bg=bg)
 
+    call tensor_stack_pop()
   end subroutine tensor_init_Dense
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -685,11 +687,13 @@ contains
      class(tensor) :: self
      real(tensor_dp), intent(in), optional :: x
      real(tensor_dp) :: elm
+     call tensor_stack_push("tensor_norm")
 #ifdef VAR_TENSOR_CLASS
      elm = BasicTensor_norm(self%p,x=x)
 #else
      elm = 0.0E0_tensor_dp
 #endif
+     call tensor_stack_pop()
   end function tensor_norm
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -1142,29 +1146,6 @@ contains
      end select
   end function BasicTensor_local_tile_gt
 
-  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
-  !Date:   October 2015
-  !Intent: get a pointer to a local (on the current node) tile of a BasicTensor
-  !Input:
-  !       - self:   the BasicTensor
-  !       - lt_idx: local tile index
-  !Output:
-  !       - ptr:   the pointer
-  function BasicTensor_local_tile_ptr(self,lt_idx) result(ptr)
-     implicit none
-     !> the tensor to free
-     class(BasicTensor), intent(in) :: self
-     integer,intent(in) :: lt_idx
-     real(tensor_dp), pointer :: ptr(:)
-     select type(self)
-     class is (TiledTensor)
-        ptr => self%ti(lt_idx)%t
-     class is (DenseTensor)
-        ptr => self%p
-     class default
-        ptr => null()
-     end select
-  end function BasicTensor_local_tile_ptr
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   October 2015
@@ -1275,11 +1256,12 @@ contains
     type(DenseTensor6D) :: Temp6
     type(DenseTensor7D) :: Temp7
     type(DenseTensorND) :: TempN
+    call tensor_stack_push("BasicTensor_init_Dense")
 
     mode = size(dims)
 
     if(associated(T))then
-       call tensor_status_quit("ERROR(BasicTensor_init_Dense): tensor is already initialized",83)
+       call tensor_status_quit("tensor is already initialized",83)
     endif
 
     select case(mode)
@@ -1305,9 +1287,10 @@ contains
     class is(DenseTensor)
        call DenseTensor_init_all(T,dims,mode,bg=bg)
     class default
-       call tensor_status_quit("ERROR(BasicTensor_init_Dense): wrong class",8484)
+       call tensor_status_quit("wrong class",8484)
     end select
 
+    call tensor_stack_pop()
   end subroutine BasicTensor_init_Dense
 
 
@@ -1388,8 +1371,11 @@ contains
      class(BasicTensor), pointer :: self
      real(tensor_dp), intent(in), optional :: x
      real(tensor_dp)    :: elm
-     integer(kind=tensor_long_int) :: i,t
-     real(tensor_dp)    :: x_int
+     integer(kind=tensor_long_int) :: i,t,e,nt
+     real(tensor_dp)          :: x_int
+     real(tensor_dp), pointer :: tp(:)
+     call tensor_stack_push("BasicTensor_norm")
+
      x_int = 2.0_tensor_dp
      if(present(x)) x_int = x
 
@@ -1397,14 +1383,19 @@ contains
 
      select type(self)
      class is (DenseTensor)
-        do i = 1, self%nelms
-           elm = elm + abs(self%p(i))**x_int
+        tp => self%p
+        e  =  self%nelms
+        do i = 1, e
+           elm = elm + abs(tp(i))**x_int
         end do
         elm = elm**(1.0_tensor_dp/x_int)
      type is (TiledTensor)
-        do t = 1, self%ntiles
-           do i = 1, self%ti(t)%e
-              elm = elm + abs(self%ti(t)%t(i))**x_int
+        nt  =  self%ntiles
+        do t = 1, nt
+           tp => BasicTensor_local_tile_ptr(self,t)
+           e  =  self%ti(t)%e
+           do i = 1, e
+              elm = elm + abs(tp(i))**x_int
            end do
         end do
         elm = elm**(1.0_tensor_dp/x_int)
@@ -1414,10 +1405,10 @@ contains
 #endif
      class default
         stop 1
-        call tensor_status_quit("ERROR(BasicTensor_norm): wrong type",38)
+        call tensor_status_quit("wrong type",38)
      end select
 
-
+     call tensor_stack_pop()
   end function BasicTensor_norm
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)

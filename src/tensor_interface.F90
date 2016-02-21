@@ -3712,6 +3712,7 @@ contains
      integer(kind=tensor_standard_int) :: tt
      logical :: loc
      real(tensor_dp) :: time_minit
+     call tensor_stack_push("tensor_minit")
 
      !set defaults
      tt  = TT_DenseTensor
@@ -3720,13 +3721,14 @@ contains
      if(present(local)) loc = local
 
      do i=1, size(dims)
-        if (dims(i) == 0) call tensor_status_quit("ERROR(tensor_minit): 0 dimendion not allowed",-1)
+        if (dims(i) == 0) call tensor_status_quit("0 dimendion not allowed",-1)
      end do
 
      if(loc) tt = TT_DenseTensor
 
      call tensor_init_normal(T,dims,tensor_type=tt,access_type=AT_Master,tdim=tdim,bg=bg)
 
+     call tensor_stack_pop()
   end subroutine tensor_minit
   subroutine tensor_ainit(T, dims, Ttype, local, tdim, fo, bg)
      type(tensor),                 intent(inout)        :: T
@@ -3738,6 +3740,7 @@ contains
      integer(kind=tensor_standard_int) :: tt
      logical :: loc
      real(tensor_dp) :: time_minit
+     call tensor_stack_push("tensor_ainit")
 
      !set defaults
      tt  = TT_DenseTensor
@@ -3746,13 +3749,14 @@ contains
      if(present(local)) loc = local
 
      do i=1, size(dims)
-        if (dims(i) == 0) call tensor_status_quit("ERROR(tensor_minit): 0 dimendion not allowed",-1)
+        if (dims(i) == 0) call tensor_status_quit("0 dimendion not allowed",-1)
      end do
 
      if(loc) tt = TT_DenseTensor
 
      call tensor_init_normal(T,dims,tensor_type=tt,access_type=AT_All,tdim=tdim,bg=bg)
 
+     call tensor_stack_pop()
   end subroutine tensor_ainit
 !
 !  subroutine tensor_ainit88(arr, dims, nmodes, local, atype, tdims, fo, bg )
@@ -3951,10 +3955,11 @@ contains
      logical, intent(in),optional :: bg 
 
      integer :: it, at
+     call tensor_stack_push("tensor_init_normal")
 
      if(present(tdim))then
         if( size(tdim) /= size(dims) )then
-           call tensor_status_quit("ERROR(tensor_init_normal): tdim and dims &
+           call tensor_status_quit("tdim and dims &
               &need to have the same size",7353)
         endif
      endif
@@ -3979,7 +3984,7 @@ contains
         case(AT_All)
            call tensor_ainit_DenseReplicated(T,dims,bg=bg)
         case default
-           call tensor_status_quit("ERROR(tensor_init_normal): for MPI tensors&
+           call tensor_status_quit("for MPI tensors&
            & you need to specify an access_type",7353)
         end select
      case(TT_TiledDistributedTensor)
@@ -3989,12 +3994,13 @@ contains
         case(AT_All)
            call tensor_ainit_TiledDistributed(T,dims,tdim=tdim,bg=bg)
         case default
-           call tensor_status_quit("ERROR(tensor_init_normal): for MPI tensors&
+           call tensor_status_quit("for MPI tensors&
            & you need to specify an access_type",7353)
         end select
 #endif
      end select
 
+     call tensor_stack_pop()
   end subroutine tensor_init_normal
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -5208,12 +5214,14 @@ contains
     real(tensor_dp)::norm
     integer(kind=8) :: i,j
     logical :: squareback
+    call tensor_stack_push("tensor_print_norm_nrm")
     squareback=.false.
     if(present(returnsquared))squareback=returnsquared
     norm=tensor_norm(T)
     if(.not.squareback.and..not.present(nrm)) print *,"NORM:",norm
     if(     squareback.and..not.present(nrm)) print *,"NORM^2:",norm**2
     if(                         present(nrm)) nrm=norm
+    call tensor_stack_pop()
   end subroutine tensor_print_norm_nrm
 
   subroutine tensor_print_norm_customprint(T,msg,returnsquared,print_)
@@ -5225,6 +5233,7 @@ contains
     real(tensor_dp) ::norm
     integer(kind=8) :: i,j
     logical :: squareback, prnt
+    call tensor_stack_push("tensor_print_norm_customprint")
 
     prnt = .false.
     if(present(print_))prnt = print_
@@ -5238,6 +5247,7 @@ contains
 
     if(prnt) print *,msg,norm
 
+    call tensor_stack_pop()
   end subroutine tensor_print_norm_customprint
 
 
