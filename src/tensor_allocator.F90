@@ -123,11 +123,13 @@ module tensor_allocator_module
       implicit none
       integer(kind=tensor_long_int) :: bytes
       integer :: b_heap, b_bg
+      call tensor_stack_push("tensor_get_total_mem")
 
       b_heap = tensor_get_total_heap_mem()
       b_bg   = tensor_get_total_bg_mem()
 
       bytes = b_heap + b_bg
+      call tensor_stack_pop()
    end function tensor_get_total_mem
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -139,10 +141,12 @@ module tensor_allocator_module
       implicit none
       integer(kind=tensor_long_int) :: bytes
       integer :: i
+      call tensor_stack_push("tensor_get_total_heap_mem")
       bytes = 0
       do i=1,tensor_nmem_idx
          bytes = bytes + counters(i)%curr_
       enddo
+      call tensor_stack_pop()
    end function tensor_get_total_heap_mem
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -154,10 +158,12 @@ module tensor_allocator_module
       implicit none
       integer(kind=tensor_long_int) :: bytes
       integer :: i
+      call tensor_stack_push("tensor_get_total_bg_mem")
       bytes = 0
       do i=1,tensor_nmem_idx
          bytes = bytes + counters_bg(i)%curr_
       enddo
+      call tensor_stack_pop()
    end function tensor_get_total_bg_mem
 
 
@@ -182,6 +188,7 @@ module tensor_allocator_module
       integer, intent(out), optional         :: stat
       integer(kind=tensor_long_int ) :: n
       logical :: bg_
+      call tensor_stack_push("tensor_allocate_tensor_dp_1d_std")
       bg_=.false.
       if(present(bg)) bg_ = bg
       
@@ -192,6 +199,7 @@ module tensor_allocator_module
          call tensor_allocate_tensor_dp_basic(p,n,tensor_mem_idx_tensor_dp,stat=stat)
       endif
 
+      call tensor_stack_pop()
    end subroutine tensor_allocate_tensor_dp_1d_std
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -211,6 +219,7 @@ module tensor_allocator_module
       integer, intent(out), optional         :: stat
       integer(kind=tensor_long_int ) :: n
       logical :: bg_
+      call tensor_stack_push("tensor_allocate_tensor_dp_1d")
       bg_=.false.
       if(present(bg)) bg_ = bg
       
@@ -221,6 +230,7 @@ module tensor_allocator_module
          call tensor_allocate_tensor_dp_basic(p,n,tensor_mem_idx_tensor_dp,stat=stat)
       endif
 
+      call tensor_stack_pop()
    end subroutine tensor_allocate_tensor_dp_1d
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -242,6 +252,7 @@ module tensor_allocator_module
       integer, intent(out), optional         :: stat
       integer(kind=tensor_long_int ) :: n
       logical :: bg_
+      call tensor_stack_push("tensor_allocate_tensor_dp_1d_mpi_std")
       bg_=.false.
       if(present(bg)) bg_ = bg
       
@@ -253,6 +264,7 @@ module tensor_allocator_module
          call tensor_allocate_tensor_dp_basic_mpi(p,c,n,tensor_mem_idx_tensor_dp_mpi,stat=stat)
       endif
 
+      call tensor_stack_pop()
    end subroutine tensor_allocate_tensor_dp_1d_mpi_std
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -274,6 +286,7 @@ module tensor_allocator_module
       integer, intent(out), optional         :: stat
       integer(kind=tensor_long_int ) :: n
       logical :: bg_
+      call tensor_stack_push("tensor_allocate_tensor_dp_1d_mpi")
       bg_=.false.
       if(present(bg)) bg_ = bg
       
@@ -285,6 +298,7 @@ module tensor_allocator_module
          call tensor_allocate_tensor_dp_basic_mpi(p,c,n,tensor_mem_idx_tensor_dp_mpi,stat=stat)
       endif
 
+      call tensor_stack_pop()
    end subroutine tensor_allocate_tensor_dp_1d_mpi
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -306,6 +320,7 @@ module tensor_allocator_module
       integer, intent(out), optional         :: stat
       integer(kind=tensor_long_int ) :: n, n1l, n2l
       logical :: bg_
+      call tensor_stack_push("tensor_allocate_tensor_dp_2d_ll")
       bg_=.false.
       if(present(bg)) bg_ = bg
       
@@ -313,11 +328,12 @@ module tensor_allocator_module
       n2l = n2
 
       if(bg_)then
-         call tensor_status_quit("ERROR(2d alloc): not implemented with bg bufffer",3434)
+         call tensor_status_quit("not implemented with bg bufffer",3434)
       else
          call tensor_allocate_tensor_dp_2d_basic(p2,n1l,n2l,tensor_mem_idx_tensor_dp,stat=stat)
       endif
 
+      call tensor_stack_pop()
    end subroutine tensor_allocate_tensor_dp_2d_ll
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -339,6 +355,7 @@ module tensor_allocator_module
       integer, intent(out), optional         :: stat
       integer(kind=tensor_long_int ) :: n, n1l,n2l
       logical :: bg_
+      call tensor_stack_push("tensor_allocate_tensor_dp_2d_sl")
       bg_=.false.
       if(present(bg)) bg_ = bg
       
@@ -346,11 +363,12 @@ module tensor_allocator_module
       n2l = n2
 
       if(bg_)then
-         call tensor_status_quit("ERROR(2d alloc): not implemented with bg bufffer",3434)
+         call tensor_status_quit("not implemented with bg bufffer",3434)
       else
          call tensor_allocate_tensor_dp_2d_basic(p2,n1l,n2l,tensor_mem_idx_tensor_dp,stat=stat)
       endif
 
+      call tensor_stack_pop()
    end subroutine tensor_allocate_tensor_dp_2d_sl
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -372,6 +390,7 @@ module tensor_allocator_module
       integer, intent(out), optional         :: stat
       integer(kind=tensor_long_int ) :: n,n1l,n2l
       logical :: bg_
+      call tensor_stack_push("tensor_allocate_tensor_dp_2d_ls")
       bg_=.false.
       if(present(bg)) bg_ = bg
       
@@ -379,11 +398,12 @@ module tensor_allocator_module
       n2l = n2
       
       if(bg_)then
-         call tensor_status_quit("ERROR(2d alloc): not implemented with bg bufffer",3434)
+         call tensor_status_quit("not implemented with bg bufffer",3434)
       else
          call tensor_allocate_tensor_dp_2d_basic(p2,n1l,n2l,tensor_mem_idx_tensor_dp,stat=stat)
       endif
 
+      call tensor_stack_pop()
    end subroutine tensor_allocate_tensor_dp_2d_ls
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -405,6 +425,7 @@ module tensor_allocator_module
       integer, intent(out), optional         :: stat
       integer(kind=tensor_long_int ) :: n,n1l,n2l
       logical :: bg_
+      call tensor_stack_push("tensor_allocate_tensor_dp_2d_ss")
       bg_=.false.
       if(present(bg)) bg_ = bg
       
@@ -412,11 +433,12 @@ module tensor_allocator_module
       n2l = n2
       
       if(bg_)then
-         call tensor_status_quit("ERROR(2d alloc): not implemented with bg bufffer",3434)
+         call tensor_status_quit("not implemented with bg bufffer",3434)
       else
          call tensor_allocate_tensor_dp_2d_basic(p2,n1l,n2l,tensor_mem_idx_tensor_dp,stat=stat)
       endif
 
+      call tensor_stack_pop()
    end subroutine tensor_allocate_tensor_dp_2d_ss
 
 
@@ -434,6 +456,7 @@ module tensor_allocator_module
       logical, intent(in),  optional         :: bg
       integer, intent(out), optional         :: stat
       logical :: bg_
+      call tensor_stack_push("tensor_free_tensor_dp_1d")
       bg_=.false.
       if(present(bg)) bg_ = bg
       
@@ -442,6 +465,7 @@ module tensor_allocator_module
       else
          call tensor_free_tensor_dp_basic(p,tensor_mem_idx_tensor_dp,stat=stat)
       endif
+      call tensor_stack_pop()
    end subroutine tensor_free_tensor_dp_1d
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -460,6 +484,7 @@ module tensor_allocator_module
       logical, intent(in),  optional         :: bg
       integer, intent(out), optional         :: stat
       logical :: bg_
+      call tensor_stack_push("tensor_free_tensor_dp_1d_mpi")
       bg_=.false.
       if(present(bg)) bg_ = bg
       
@@ -473,6 +498,7 @@ module tensor_allocator_module
          call tensor_free_tensor_dp_basic_mpi(p,c,tensor_mem_idx_tensor_dp_mpi,stat=stat)
       endif
 
+      call tensor_stack_pop()
    end subroutine tensor_free_tensor_dp_1d_mpi
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -492,9 +518,11 @@ module tensor_allocator_module
 #endif
       logical, intent(in),  optional         :: bg
       integer, intent(out), optional         :: stat
+      call tensor_stack_push("tensor_free_tensor_dp_2d")
 
       call tensor_free_tensor_dp_2d_basic(p2,tensor_mem_idx_tensor_dp,stat=stat)
 
+      call tensor_stack_pop()
    end subroutine tensor_free_tensor_dp_2d
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -510,6 +538,7 @@ module tensor_allocator_module
    subroutine tensor_allocate_tensor_dp_2d_basic(p,n1,n2,idx,stat)
       implicit none
       real(tensor_dp),pointer, intent(inout) :: p(:,:)
+      character(34), parameter :: srname = "tensor_allocate_tensor_dp_2d_basic"
 
       include "standard_2d_allocation.inc"
 
@@ -527,6 +556,7 @@ module tensor_allocator_module
    subroutine tensor_allocate_tensor_dp_basic(p,n,idx,stat)
       implicit none
       real(tensor_dp),pointer, intent(inout) :: p(:)
+      character(31), parameter :: srname = "tensor_allocate_tensor_dp_basic"
 
       include "standard_allocation.inc"
 
@@ -549,6 +579,7 @@ module tensor_allocator_module
       integer(kind=tensor_long_int), intent(in)     :: n
       type(tensor_bg_buf_dp_type), intent(inout)    :: buf
       integer, intent(out), optional                :: stat
+      character(34), parameter :: srname = "tensor_allocate_tensor_dp_basic_bg"
 
 !#ifdef TENSORS_IN_LSDALTON
       include "bg_allocation.inc"
@@ -572,6 +603,7 @@ module tensor_allocator_module
    subroutine tensor_allocate_tensor_dp_basic_mpi(p,c,n,idx,stat)
       implicit none
       real(tensor_dp),pointer, intent(inout) :: p(:)
+      character(35), parameter :: srname = "tensor_allocate_tensor_dp_basic_mpi"
       include "mpi_alloc_input.inc"
 
 #ifdef VAR_MPI
@@ -581,8 +613,10 @@ module tensor_allocator_module
       include "mpi_allocation.inc"
 #endif
 #else
+      call tensor_stack_push(srname)
       if(present(stat)) stat=223
-      call tensor_status_quit("ERROR(tensor_free_tensor_dp_basic_mpi): called without mpi",223)
+      call tensor_status_quit("called without mpi",223)
+      call tensor_stack_pop()
 #endif
 
    end subroutine tensor_allocate_tensor_dp_basic_mpi
@@ -598,6 +632,7 @@ module tensor_allocator_module
    subroutine tensor_free_tensor_dp_2d_basic(p,idx,stat)
       implicit none
       real(tensor_dp),pointer, intent(inout) :: p(:,:)
+      character(30), parameter :: srname = "tensor_free_tensor_dp_2d_basic"
 
       include "standard_deallocation.inc"
 
@@ -614,6 +649,7 @@ module tensor_allocator_module
    subroutine tensor_free_tensor_dp_basic(p,idx,stat)
       implicit none
       real(tensor_dp),pointer, intent(inout) :: p(:)
+      character(27), parameter :: srname = "tensor_free_tensor_dp_basic"
 
       include "standard_deallocation.inc"
 
@@ -634,6 +670,7 @@ module tensor_allocator_module
       integer(kind=tensor_standard_int), intent(in) :: idx
       type(tensor_bg_buf_dp_type), intent(inout)    :: buf
       integer, intent(out), optional                :: stat
+      character(30), parameter :: srname = "tensor_free_tensor_dp_basic_bg"
 
 !#ifdef TENSORS_IN_LSDALTON
       include "bg_deallocation.inc"
@@ -656,12 +693,15 @@ module tensor_allocator_module
    subroutine tensor_free_tensor_dp_basic_mpi(p,c,idx,stat)
       implicit none
       real(tensor_dp),pointer, intent(inout) :: p(:)
+      character(31), parameter :: srname = "tensor_free_tensor_dp_basic_mpi"
       include "mpi_dealloc_input.inc"
 #ifdef VAR_MPI
       include "mpi_deallocation.inc"
 #else
+      call tensor_stack_push(srname)
       if(present(stat)) stat=223
-      call tensor_status_quit("ERROR(tensor_free_tensor_dp_basic_mpi): called without mpi",223)
+      call tensor_status_quit("called without mpi",223)
+      call tensor_stack_pop()
 #endif
 
    end subroutine tensor_free_tensor_dp_basic_mpi
@@ -685,10 +725,12 @@ module tensor_allocator_module
       integer(kind=tensor_standard_int), intent(in)   :: n1
       integer, intent(out), optional         :: stat
       integer(kind=tensor_long_int ) :: n
+      call tensor_stack_push("tensor_allocate_tensor_long_int_1d_std")
       
       n = n1
       call tensor_allocate_tensor_long_int_basic(p,n,tensor_mem_idx_tensor_long_int,stat=stat)
 
+      call tensor_stack_pop()
    end subroutine tensor_allocate_tensor_long_int_1d_std
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -705,10 +747,12 @@ module tensor_allocator_module
       integer(kind=tensor_long_int), intent(in)   :: n1
       integer, intent(out), optional         :: stat
       integer(kind=tensor_long_int ) :: n
+      call tensor_stack_push("tensor_allocate_tensor_long_int_1d")
       
       n = n1
       call tensor_allocate_tensor_long_int_basic(p,n,tensor_mem_idx_tensor_long_int,stat=stat)
 
+      call tensor_stack_pop()
    end subroutine tensor_allocate_tensor_long_int_1d
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -728,6 +772,7 @@ module tensor_allocator_module
       integer, intent(out), optional         :: stat
       integer(kind=tensor_long_int ) :: n,n1l,n2l
       integer(kind=tensor_long_int),pointer :: p(:)
+      call tensor_stack_push("tensor_allocate_tensor_long_int_2d_ll")
       
       n1l = n1
       n2l = n2
@@ -741,6 +786,7 @@ module tensor_allocator_module
 #endif
       p => null()
 
+      call tensor_stack_pop()
    end subroutine tensor_allocate_tensor_long_int_2d_ll
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -760,6 +806,7 @@ module tensor_allocator_module
       integer, intent(out), optional         :: stat
       integer(kind=tensor_long_int ) :: n,n1l,n2l
       integer(kind=tensor_long_int),pointer :: p(:)
+      call tensor_stack_push("tensor_allocate_tensor_long_int_2d_sl")
       
       n1l = n1
       n2l = n2
@@ -773,6 +820,7 @@ module tensor_allocator_module
 #endif
       p => null()
 
+      call tensor_stack_pop()
    end subroutine tensor_allocate_tensor_long_int_2d_sl
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -792,6 +840,7 @@ module tensor_allocator_module
       integer, intent(out), optional         :: stat
       integer(kind=tensor_long_int ) :: n,n1l,n2l
       integer(kind=tensor_long_int),pointer :: p(:)
+      call tensor_stack_push("tensor_allocate_tensor_long_int_2d_ls")
       
       n1l = n1
       n2l = n2
@@ -805,6 +854,7 @@ module tensor_allocator_module
 #endif
       p => null()
 
+      call tensor_stack_pop()
    end subroutine tensor_allocate_tensor_long_int_2d_ls
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -824,6 +874,7 @@ module tensor_allocator_module
       integer, intent(out), optional         :: stat
       integer(kind=tensor_long_int ) :: n,n1l,n2l
       integer(kind=tensor_long_int),pointer :: p(:)
+      call tensor_stack_push("tensor_allocate_tensor_long_int_2d_ss")
       
       n1l = n1
       n2l = n2
@@ -837,6 +888,7 @@ module tensor_allocator_module
 #endif
       p => null()
 
+      call tensor_stack_pop()
    end subroutine tensor_allocate_tensor_long_int_2d_ss
 
 
@@ -850,9 +902,11 @@ module tensor_allocator_module
       implicit none
       integer(kind=tensor_long_int),pointer, intent(inout) :: p(:)
       integer, intent(out), optional         :: stat
+      call tensor_stack_push("tensor_free_tensor_long_int_1d")
 
       call tensor_free_tensor_long_int_basic(p,tensor_mem_idx_tensor_long_int,stat=stat)
 
+      call tensor_stack_pop()
    end subroutine tensor_free_tensor_long_int_1d
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -868,12 +922,13 @@ module tensor_allocator_module
 #else
       integer(kind=tensor_long_int),pointer, intent(inout) :: p2(:,:)
 #endif
-      integer(kind=tensor_long_int),pointer  :: p(:)
+      integer(kind=tensor_long_int),pointer   :: p(:)
       integer(kind=tensor_standard_int)       :: idx  = tensor_mem_idx_tensor_long_int
       procedure(tensor_aif_long_int), pointer :: free
 
       include "standard_dealloc2d_var.inc"
 
+      call tensor_stack_push("tensor_free_tensor_long_int_2d")
       free => tensor_free_tensor_long_int_basic
 
 #ifdef VAR_PTR_RESHAPE
@@ -882,6 +937,7 @@ module tensor_allocator_module
       include "standard_dealloc2d_cptr.inc"
 #endif
 
+      call tensor_stack_pop()
    end subroutine tensor_free_tensor_long_int_2d
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -896,6 +952,7 @@ module tensor_allocator_module
    subroutine tensor_allocate_tensor_long_int_basic(p,n,idx,stat)
       implicit none
       integer(kind=tensor_long_int),pointer, intent(inout) :: p(:)
+      character(37), parameter :: srname = "tensor_allocate_tensor_long_int_basic"
 
       include "standard_allocation.inc"
 
@@ -912,6 +969,7 @@ module tensor_allocator_module
    subroutine tensor_free_tensor_long_int_basic(p,idx,stat)
       implicit none
       integer(kind=tensor_long_int),pointer, intent(inout) :: p(:)
+      character(33), parameter :: srname = "tensor_free_tensor_long_int_basic"
 
       include "standard_deallocation.inc"
 
@@ -937,10 +995,12 @@ module tensor_allocator_module
       integer(kind=tensor_standard_int), intent(in)   :: n1
       integer, intent(out), optional         :: stat
       integer(kind=tensor_long_int ) :: n
+      call tensor_stack_push("tensor_allocate_tensor_standard_int_1d_std")
       
       n = n1
       call tensor_allocate_tensor_standard_int_basic(p,n,tensor_mem_idx_tensor_standard_int,stat=stat)
 
+      call tensor_stack_pop()
    end subroutine tensor_allocate_tensor_standard_int_1d_std
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -957,10 +1017,12 @@ module tensor_allocator_module
       integer(kind=tensor_long_int), intent(in)   :: n1
       integer, intent(out), optional         :: stat
       integer(kind=tensor_long_int ) :: n
+      call tensor_stack_push("tensor_allocate_tensor_standard_int_1d")
       
       n = n1
       call tensor_allocate_tensor_standard_int_basic(p,n,tensor_mem_idx_tensor_standard_int,stat=stat)
 
+      call tensor_stack_pop()
    end subroutine tensor_allocate_tensor_standard_int_1d
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -980,6 +1042,7 @@ module tensor_allocator_module
       integer, intent(out), optional         :: stat
       integer(kind=tensor_long_int ) :: n,n1l,n2l
       integer(kind=tensor_standard_int),pointer :: p(:)
+      call tensor_stack_push("tensor_allocate_tensor_standard_int_2d_ll")
       n1l = n1
       n2l = n2
       
@@ -992,6 +1055,7 @@ module tensor_allocator_module
 #endif
       p => null()
 
+      call tensor_stack_pop()
    end subroutine tensor_allocate_tensor_standard_int_2d_ll
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -1011,6 +1075,7 @@ module tensor_allocator_module
       integer, intent(out), optional         :: stat
       integer(kind=tensor_long_int ) :: n,n1l,n2l
       integer(kind=tensor_standard_int),pointer :: p(:)
+      call tensor_stack_push("tensor_allocate_tensor_standard_int_2d_ls")
       
       n1l = n1
       n2l = n2
@@ -1024,6 +1089,7 @@ module tensor_allocator_module
 #endif
       p => null()
 
+      call tensor_stack_pop()
    end subroutine tensor_allocate_tensor_standard_int_2d_ls
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -1043,6 +1109,7 @@ module tensor_allocator_module
       integer, intent(out), optional         :: stat
       integer(kind=tensor_long_int ) :: n,n1l,n2l
       integer(kind=tensor_standard_int),pointer :: p(:)
+      call tensor_stack_push("tensor_allocate_tensor_standard_int_2d_sl")
       
       n1l = n1
       n2l = n2
@@ -1056,6 +1123,7 @@ module tensor_allocator_module
 #endif
       p => null()
 
+      call tensor_stack_pop()
    end subroutine tensor_allocate_tensor_standard_int_2d_sl
 
    !author: patrick ettenhuber (pettenhuber@gmail.com)
@@ -1075,6 +1143,7 @@ module tensor_allocator_module
       integer, intent(out), optional         :: stat
       integer(kind=tensor_long_int ) :: n, n1l, n2l
       integer(kind=tensor_standard_int),pointer :: p(:)
+      call tensor_stack_push("tensor_allocate_tensor_standard_int_2d_ss")
      
       n1l = n1
       n2l = n2
@@ -1088,6 +1157,7 @@ module tensor_allocator_module
 #endif
       p => null()
 
+      call tensor_stack_pop()
    end subroutine tensor_allocate_tensor_standard_int_2d_ss
 
 
@@ -1101,9 +1171,11 @@ module tensor_allocator_module
       implicit none
       integer(kind=tensor_standard_int),pointer, intent(inout) :: p(:)
       integer, intent(out), optional         :: stat
+      call tensor_stack_push("tensor_free_tensor_standard_int_1d")
 
       call tensor_free_tensor_standard_int_basic(p,tensor_mem_idx_tensor_standard_int,stat=stat)
 
+      call tensor_stack_pop()
    end subroutine tensor_free_tensor_standard_int_1d
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -1123,6 +1195,7 @@ module tensor_allocator_module
       integer(kind=tensor_standard_int)           :: idx  = tensor_mem_idx_tensor_standard_int
       procedure(tensor_aif_standard_int), pointer :: free 
       include "standard_dealloc2d_var.inc"
+      call tensor_stack_push("tensor_free_tensor_standard_int_2d")
       free => tensor_free_tensor_standard_int_basic
 #ifdef VAR_PTR_RESHAPE
       include "standard_dealloc2d.inc"
@@ -1130,6 +1203,7 @@ module tensor_allocator_module
       include "standard_dealloc2d_cptr.inc"
 #endif
 
+      call tensor_stack_pop()
    end subroutine tensor_free_tensor_standard_int_2d
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -1144,6 +1218,7 @@ module tensor_allocator_module
    subroutine tensor_allocate_tensor_standard_int_basic(p,n,idx,stat)
       implicit none
       integer(kind=tensor_standard_int),pointer, intent(inout) :: p(:)
+      character(41), parameter :: srname = "tensor_allocate_tensor_standard_int_basic"
 
       include "standard_allocation.inc"
 
@@ -1160,6 +1235,7 @@ module tensor_allocator_module
    subroutine tensor_free_tensor_standard_int_basic(p,idx,stat)
       implicit none
       integer(kind=tensor_standard_int),pointer, intent(inout) :: p(:)
+      character(37), parameter :: srname = "tensor_free_tensor_standard_int_basic"
 
       include "standard_deallocation.inc"
 
@@ -1184,10 +1260,12 @@ module tensor_allocator_module
       integer(kind=tensor_standard_int), intent(in)   :: n1
       integer, intent(out), optional         :: stat
       integer(kind=tensor_long_int ) :: n
+      call tensor_stack_push("tensor_allocate_tensor_long_log_1d_std")
       
       n = n1
       call tensor_allocate_tensor_long_log_basic(p,n,tensor_mem_idx_tensor_long_log,stat=stat)
 
+      call tensor_stack_pop()
    end subroutine tensor_allocate_tensor_long_log_1d_std
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -1204,10 +1282,12 @@ module tensor_allocator_module
       integer(kind=tensor_long_int), intent(in)   :: n1
       integer, intent(out), optional         :: stat
       integer(kind=tensor_long_int ) :: n
+      call tensor_stack_push("tensor_allocate_tensor_long_log_1d")
       
       n = n1
       call tensor_allocate_tensor_long_log_basic(p,n,tensor_mem_idx_tensor_long_log,stat=stat)
 
+      call tensor_stack_pop()
    end subroutine tensor_allocate_tensor_long_log_1d
 
 
@@ -1221,9 +1301,11 @@ module tensor_allocator_module
       implicit none
       logical(kind=tensor_long_log),pointer, intent(inout) :: p(:)
       integer, intent(out), optional         :: stat
+      call tensor_stack_push("tensor_free_tensor_long_log_1d")
 
       call tensor_free_tensor_long_log_basic(p,tensor_mem_idx_tensor_long_log,stat=stat)
 
+      call tensor_stack_pop()
    end subroutine tensor_free_tensor_long_log_1d
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -1238,6 +1320,7 @@ module tensor_allocator_module
    subroutine tensor_allocate_tensor_long_log_basic(p,n,idx,stat)
       implicit none
       logical(kind=tensor_long_log),pointer, intent(inout) :: p(:)
+      character(37),parameter :: srname = "tensor_allocate_tensor_long_log_basic"
 
       include "standard_allocation.inc"
 
@@ -1254,6 +1337,7 @@ module tensor_allocator_module
    subroutine tensor_free_tensor_long_log_basic(p,idx,stat)
       implicit none
       logical(kind=tensor_long_log),pointer, intent(inout) :: p(:)
+      character(34),parameter :: srname = "tensor_free_tensor_long_log_basic"
 
       include "standard_deallocation.inc"
 
@@ -1279,10 +1363,12 @@ module tensor_allocator_module
       integer(kind=tensor_standard_int), intent(in)   :: n1
       integer, intent(out), optional         :: stat
       integer(kind=tensor_long_int ) :: n
+      call tensor_stack_push("tensor_allocate_tensor_standard_log_1d_std")
       
       n = n1
       call tensor_allocate_tensor_standard_log_basic(p,n,tensor_mem_idx_tensor_standard_log,stat=stat)
 
+      call tensor_stack_pop()
    end subroutine tensor_allocate_tensor_standard_log_1d_std
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -1299,10 +1385,12 @@ module tensor_allocator_module
       integer(kind=tensor_long_int), intent(in)   :: n1
       integer, intent(out), optional         :: stat
       integer(kind=tensor_long_int ) :: n
+      call tensor_stack_push("tensor_allocate_tensor_standard_log_1d")
       
       n = n1
       call tensor_allocate_tensor_standard_log_basic(p,n,tensor_mem_idx_tensor_standard_log,stat=stat)
 
+      call tensor_stack_pop()
    end subroutine tensor_allocate_tensor_standard_log_1d
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -1317,9 +1405,11 @@ module tensor_allocator_module
       implicit none
       logical(kind=tensor_standard_log),pointer, intent(inout) :: p(:)
       integer, intent(out), optional         :: stat
+      call tensor_stack_push("tensor_free_tensor_standard_log_1d")
 
       call tensor_free_tensor_standard_log_basic(p,tensor_mem_idx_tensor_standard_log,stat=stat)
 
+      call tensor_stack_pop()
    end subroutine tensor_free_tensor_standard_log_1d
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -1334,6 +1424,7 @@ module tensor_allocator_module
    subroutine tensor_allocate_tensor_standard_log_basic(p,n,idx,stat)
       implicit none
       logical(kind=tensor_standard_log),pointer, intent(inout) :: p(:)
+      character(41),parameter :: srname = "tensor_allocate_tensor_standard_log_basic"
 
       include "standard_allocation.inc"
 
@@ -1350,6 +1441,7 @@ module tensor_allocator_module
    subroutine tensor_free_tensor_standard_log_basic(p,idx,stat)
       implicit none
       logical(kind=tensor_standard_log),pointer, intent(inout) :: p(:)
+      character(38),parameter :: srname = "tensor_free_tensor_standard_log_basic"
 
       include "standard_deallocation.inc"
 
@@ -1373,10 +1465,12 @@ module tensor_allocator_module
       integer(kind=tensor_standard_int), intent(in) :: n1
       integer, intent(out), optional                :: stat
       integer(kind=tensor_long_int ) :: n
+      call tensor_stack_push("tensor_allocate_character_1d_std")
       
       n = n1
       call tensor_allocate_character_basic(p,n,tensor_mem_idx_character,stat=stat)
 
+      call tensor_stack_pop()
    end subroutine tensor_allocate_character_1d_std
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -1393,10 +1487,12 @@ module tensor_allocator_module
       integer(kind=tensor_long_int), intent(in) :: n1
       integer, intent(out), optional            :: stat
       integer(kind=tensor_long_int ) :: n
+      call tensor_stack_push("tensor_allocate_character_1d")
       
       n = n1
       call tensor_allocate_character_basic(p,n,tensor_mem_idx_character,stat=stat)
 
+      call tensor_stack_pop()
    end subroutine tensor_allocate_character_1d
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -1409,9 +1505,11 @@ module tensor_allocator_module
       implicit none
       character,pointer, intent(inout) :: p(:)
       integer, intent(out), optional   :: stat
+      call tensor_stack_push("tensor_free_character_1d")
 
       call tensor_free_character_basic(p,tensor_mem_idx_character,stat=stat)
 
+      call tensor_stack_pop()
    end subroutine tensor_free_character_1d
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -1426,6 +1524,7 @@ module tensor_allocator_module
    subroutine tensor_allocate_character_basic(p,n,idx,stat)
       implicit none
       character,pointer, intent(inout) :: p(:)
+      character(31),parameter :: srname = "tensor_allocate_character_basic"
 
       include "standard_allocation.inc"
 
@@ -1442,6 +1541,7 @@ module tensor_allocator_module
    subroutine tensor_free_character_basic(p,idx,stat)
       implicit none
       character,pointer, intent(inout) :: p(:)
+      character(28),parameter :: srname = "tensor_free_character_basic"
 
       include "standard_deallocation.inc"
 
@@ -1465,10 +1565,12 @@ module tensor_allocator_module
       integer(kind=tensor_standard_int), intent(in)   :: n1
       integer, intent(out), optional         :: stat
       integer(kind=tensor_long_int ) :: n
+      call tensor_stack_push("tensor_allocate_tile_1d_std")
       
       n = n1
       call tensor_allocate_tile_basic(p,n,tensor_mem_idx_tile,stat=stat)
 
+      call tensor_stack_pop()
    end subroutine tensor_allocate_tile_1d_std
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -1485,10 +1587,12 @@ module tensor_allocator_module
       integer(kind=tensor_long_int), intent(in)   :: n1
       integer, intent(out), optional         :: stat
       integer(kind=tensor_long_int ) :: n
+      call tensor_stack_push("tensor_allocate_tile_1d")
       
       n = n1
       call tensor_allocate_tile_basic(p,n,tensor_mem_idx_tile,stat=stat)
 
+      call tensor_stack_pop()
    end subroutine tensor_allocate_tile_1d
 
 
@@ -1504,9 +1608,11 @@ module tensor_allocator_module
       implicit none
       type(tile),pointer, intent(inout) :: p(:)
       integer, intent(out), optional         :: stat
+      call tensor_stack_push("tensor_free_tile_1d")
 
       call tensor_free_tile_basic(p,tensor_mem_idx_tile,stat=stat)
 
+      call tensor_stack_pop()
    end subroutine tensor_free_tile_1d
 
    !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -1521,6 +1627,7 @@ module tensor_allocator_module
    subroutine tensor_allocate_tile_basic(p,n,idx,stat)
       implicit none
       type(tile),pointer, intent(inout) :: p(:)
+      character(26),parameter :: srname = "tensor_allocate_tile_basic"
 
       include "standard_allocation.inc"
 
@@ -1537,6 +1644,7 @@ module tensor_allocator_module
    subroutine tensor_free_tile_basic(p,idx,stat)
       implicit none
       type(tile),pointer, intent(inout) :: p(:)
+      character(22),parameter :: srname = "tensor_free_tile_basic"
 
       include "standard_deallocation.inc"
 

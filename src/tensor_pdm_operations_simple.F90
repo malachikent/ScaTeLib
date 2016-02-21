@@ -2931,6 +2931,7 @@ module tensor_pdm_operations_simple_module
     logical :: master
     integer(kind=tensor_standard_int), pointer :: addr(:)
     class(BasicWorkingTypeTensor), pointer :: tmp1 => null()
+    call tensor_stack_push("BasicTensor_switch_access")
 
     call tensor_get_rank(me,master)
     call tensor_get_size(nnod)
@@ -2959,7 +2960,7 @@ module tensor_pdm_operations_simple_module
              self%mpi%access_type = AT_Master
 
           else
-             call tensor_status_quit("ERROR(BasicTensor_switch_access): wrong access type",373)
+             call tensor_status_quit("wrong access type",373)
           endif
 
        class is (DenseReplicatedTensor)
@@ -2981,11 +2982,11 @@ module tensor_pdm_operations_simple_module
              self%mpi%access_type = AT_Master
 
           else
-             call tensor_status_quit("ERROR(BasicTensor_switch_access): wrong access type",373)
+             call tensor_status_quit("wrong access type",374)
           endif
 
        class default
-          call tensor_status_quit("ERROR(BasicTensor_switch_access): wrong tensor class",4884)
+          call tensor_status_quit("wrong tensor class",4884)
        end select
 
     else
@@ -3005,7 +3006,7 @@ module tensor_pdm_operations_simple_module
           class is (TiledDistributedTensor)
              self%mpi%access_type = AT_All
           class default
-             call tensor_status_quit("ERROR(BasicTensor_switch_access): wrong tensor class",4885)
+             call tensor_status_quit("wrong tensor class",4885)
           end select
 
        else
@@ -3017,7 +3018,7 @@ module tensor_pdm_operations_simple_module
           type is (DenseReplicatedTensor)
              self%mpi%access_type = AT_Master
           class default
-             call tensor_status_quit("ERROR(BasicTensor_switch_access): wrong tensor class",4886)
+             call tensor_status_quit("wrong tensor class",4886)
           end select
           self => null()
        endif
@@ -3026,6 +3027,7 @@ module tensor_pdm_operations_simple_module
 
     call tensor_free_mem(addr)
 
+    call tensor_stack_pop()
   end subroutine BasicTensor_switch_access
 
   subroutine BasicTensor_identify(self)
@@ -3037,6 +3039,7 @@ module tensor_pdm_operations_simple_module
     logical :: master
     integer(kind=tensor_standard_int), pointer :: addr(:)
     class(BasicWorkingTypeTensor), pointer :: tmp1 => null()
+    call tensor_stack_push("BasicTensor_identify")
 
     call tensor_get_rank(me,master)
     call tensor_get_size(nnod)
@@ -3054,7 +3057,7 @@ module tensor_pdm_operations_simple_module
        endif
 
        class default
-          call tensor_status_quit("ERROR(BasicTensor_identify): wrong tensor class",4884)
+          call tensor_status_quit("wrong tensor class",4884)
        end select
 
     else
@@ -3073,7 +3076,7 @@ module tensor_pdm_operations_simple_module
 
        else
 
-          call tensor_status_quit("ERROR(BasicTensor_identify): tensor already associated on slaves",4886)
+          call tensor_status_quit("tensor already associated on slaves",4886)
 
        endif
 
@@ -3081,7 +3084,7 @@ module tensor_pdm_operations_simple_module
 
     endif
 
-
+     call tensor_stack_pop()
   end subroutine BasicTensor_identify
   function call_slaves(T,ignore) result(cs)
      implicit none
@@ -3090,6 +3093,7 @@ module tensor_pdm_operations_simple_module
      logical, intent(in), optional :: ignore
      integer(kind=tensor_mpi_kind) :: me, nn
      logical :: master, ign
+     call tensor_stack_push("call_slaves")
 
      ign = .false.
      if(present(ignore)) ign=ignore
@@ -3105,13 +3109,14 @@ module tensor_pdm_operations_simple_module
            if(ign)then
               cs =.false.
            else
-              call tensor_status_quit("ERROR(call slaves): tensor type not implemented. This error can be ignored",84)
+              call tensor_status_quit("tensor type not implemented. This error can be ignored",84)
            endif
         end select
      else
         cs =.false.
      endif
 
+     call tensor_stack_pop()
   end function call_slaves
 
 
@@ -3123,6 +3128,7 @@ module tensor_pdm_operations_simple_module
      integer(kind=tensor_mpi_kind), optional,intent(in) :: assert
      integer(kind=tensor_mpi_kind) ::node
      integer(kind=tensor_long_int) :: nnod8, offs8, tsze8, gt8, node8, pos8, idx8, widx8
+     call tensor_stack_push("tensor_class_lock_win8")
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_COMM )
 #endif
@@ -3145,6 +3151,7 @@ module tensor_pdm_operations_simple_module
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
 #endif
+     call tensor_stack_pop()
   end subroutine tensor_class_lock_win8
   subroutine tensor_class_lock_win4(T,ti_idx,locktype,assert)
      implicit none
@@ -3154,6 +3161,7 @@ module tensor_pdm_operations_simple_module
      integer(kind=tensor_mpi_kind), optional,intent(in) :: assert
      integer(kind=tensor_mpi_kind) ::node
      integer(kind=tensor_long_int) :: nnod8, offs8, tsze8, gt8, node8, pos8, idx8, widx8
+     call tensor_stack_push("tensor_class_lock_win4")
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_COMM )
 #endif
@@ -3176,6 +3184,7 @@ module tensor_pdm_operations_simple_module
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
 #endif
+     call tensor_stack_pop()
   end subroutine tensor_class_lock_win4
 
   subroutine BasicTensor_unlock_win(T,ti_idx)
@@ -3184,6 +3193,7 @@ module tensor_pdm_operations_simple_module
      integer,intent(in) :: ti_idx
      integer(kind=tensor_mpi_kind) :: node
      integer(kind=tensor_long_int) :: wi_idx,dpos,didx,dwidx, gt8, nnod8,offs8,tsze8, node8
+     call tensor_stack_push("BasicTensor_unlock_win")
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_COMM )
 #endif
@@ -3205,12 +3215,13 @@ module tensor_pdm_operations_simple_module
         T%lock_set(wi_idx) = .false.
 
      class default
-        call tensor_status_quit("ERROR(lspdm_tensor_ulock_win_class): Type not implemented",-1)  
+        call tensor_status_quit("Type not implemented",-1)  
      end select
 
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
 #endif
+     call tensor_stack_pop()
   end subroutine BasicTensor_unlock_win
   subroutine BasicTensor_lock_wins(T,locktype,assert,all_nodes,check)
      implicit none
@@ -3221,6 +3232,7 @@ module tensor_pdm_operations_simple_module
      integer(kind=tensor_mpi_kind) :: node
      integer :: i
      logical :: an,ch
+     call tensor_stack_push("BasicTensor_lock_wins")
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_COMM )
 #endif
@@ -3235,9 +3247,9 @@ module tensor_pdm_operations_simple_module
      type is (TiledDistributedTensor)
         if(an)then
 
-           if(locktype == 'e') print *,"WARNING(BasicTensor_lock_wins): you called a &
+           if(locktype == 'e') call tensor_warning("you called a &
               & lock_win on all windows on all nodees with an exclusive lock, &
-              &that should not be done"
+              &that should not be done")
 
            do i=1,T%nWins
               call tensor_mpi_win_lock_all(T%Wi(i),ass=assert)
@@ -3250,7 +3262,7 @@ module tensor_pdm_operations_simple_module
               enddo
            else
               do i=1,T%nWins
-                 if( T%lock_set(i) ) call tensor_status_quit("ERROR(BasicTensor_lock_wins): no lock should be set here",-1)
+                 if( T%lock_set(i) ) call tensor_status_quit("no lock should be set here",-1)
                  call BasicTensor_lock_win(T,i,locktype,assert=assert)
               enddo
            endif
@@ -3260,6 +3272,7 @@ module tensor_pdm_operations_simple_module
         T%lock_set = .true.
      end select
 
+     call tensor_stack_pop()
   end subroutine BasicTensor_lock_wins
 
   !\> \brief unlock all windows of a tensor 
@@ -3274,13 +3287,14 @@ module tensor_pdm_operations_simple_module
      integer :: dpos,didx,dwidx
      integer(kind=tensor_long_int) :: nnod8, offs8, tsze8, gt8, i, node8, pos8, idx8, widx8
      logical :: ch,an
+     call tensor_stack_push("BasicTensor_unlock_wins")
 
      ch = .false.
      if(present(check))     ch = check
      an = .false.
      if(present(all_nodes)) an = all_nodes
 
-     if(ch.and.an)call tensor_status_quit("ERROR(BasicTensor_unlock_wins): input error, an all &
+     if(ch.and.an)call tensor_status_quit("input error, an all &
         &node unlock can only be requested without check, since an MPI_UNLOCK_ALL &
         &needs a preceding MPI_LOCK_ALL",-1)
 
@@ -3328,6 +3342,7 @@ module tensor_pdm_operations_simple_module
         endif
 
      end select
+     call tensor_stack_pop()
   end subroutine BasicTensor_unlock_wins
 
   subroutine tensor_async_buf_make_sure_tile_is_here(buf,T,cmidT)
@@ -3339,6 +3354,7 @@ module tensor_pdm_operations_simple_module
      integer(kind=tensor_long_int) :: nnod8, offs8, tsze8, gt8, node8, pos8, idx8, widx8
      logical :: found
      integer :: ibufT
+     call tensor_stack_push("tensor_async_buf_make_sure_tile_is_here")
 
      call tensor_async_buf_find_tile_pos_in_buf(buf,cmidT,ibufT,found)
 
@@ -3388,6 +3404,7 @@ module tensor_pdm_operations_simple_module
      endif
 
 
+     call tensor_stack_pop()
   end subroutine tensor_async_buf_make_sure_tile_is_here
 
 
@@ -3405,6 +3422,7 @@ module tensor_pdm_operations_simple_module
      logical :: contM, TisA, TisB, get_new, found, break_condition, BDense
      integer :: maxcntr
      real(tensor_dp), pointer :: t(:)
+     call tensor_stack_push("fill_buffer_for_blas1_like")
 
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase(PHASE_WORK)
@@ -3463,6 +3481,7 @@ module tensor_pdm_operations_simple_module
         break_condition = ( (count(buf%l) < buf%n) .and. ( next <= maxcntr ) )
 
      enddo
+     call tensor_stack_pop()
   end subroutine fill_buffer_for_blas1_like
   function tensor_TiledDistributed_norm(T,x) result(nrm)
      implicit none
@@ -3474,6 +3493,7 @@ module tensor_pdm_operations_simple_module
      integer(kind=tensor_mpi_kind), parameter :: root = 0
      integer(kind=tensor_mpi_kind) :: nnod
      integer(kind=tensor_mpi_kind) :: me
+     call tensor_stack_push("tensor_TiledDistributed_norm")
      call tensor_get_rank(me)
      call tensor_get_size(nnod)
      if(me==root.and.T%mpi%access_type==AT_Master) then
@@ -3505,6 +3525,7 @@ module tensor_pdm_operations_simple_module
 
      nrm = nrm**(1.0_tensor_dp/x)
 
+     call tensor_stack_pop()
   end function tensor_TiledDistributed_norm
 
   subroutine BasicTensor_lock_local_wins(T,locktype,assert)
@@ -3514,6 +3535,7 @@ module tensor_pdm_operations_simple_module
      integer(kind=tensor_mpi_kind), optional,intent(in) :: assert
      integer(kind=tensor_mpi_kind) :: node
      integer :: i,gt
+     call tensor_stack_push("BasicTensor_lock_local_wins")
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase(PHASE_WORK)
 #endif
@@ -3540,12 +3562,14 @@ module tensor_pdm_operations_simple_module
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
 #endif
+     call tensor_stack_pop()
   end subroutine BasicTensor_lock_local_wins
   subroutine BasicTensor_unlock_local_wins(T)
      implicit none
      class(BasicTensor) :: T
      integer(kind=tensor_mpi_kind) :: node
      integer :: i,gt
+     call tensor_stack_push("BasicTensor_unlock_local_wins")
      call tensor_get_rank(node)
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_COMM )
@@ -3571,6 +3595,7 @@ module tensor_pdm_operations_simple_module
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
 #endif
+     call tensor_stack_pop()
   end subroutine BasicTensor_unlock_local_wins
 
 !ENDIF VAR_MPI
@@ -3586,13 +3611,13 @@ module tensor_pdm_operations_simple_module
      integer :: i,j,k,minimode(arr%mode),o(arr%mode), mode
      integer :: glbmodeidx(arr%mode),glbidx,nelintile,tdim(arr%mode),fullfortdim(arr%mode)
      real(tensor_dp), pointer :: tmp(:)
+     call tensor_stack_push("TiledTensor_cp_data2fort")
 
      tdim = arr%tdim
      mode = arr%mode
 
 
-     if(nelms/=arr%nelms)call tensor_status_quit("ERROR(cp_tileddate2fort):array&
-        &dimensions are not the same",lspdm_stdout)
+     if(nelms/=arr%nelms)call tensor_status_quit("array dimensions are not the same",lspdm_stdout)
 
 #ifdef VAR_MPI
      select type(arr)
@@ -3634,6 +3659,7 @@ module tensor_pdm_operations_simple_module
 #endif
      tmp => null()
 
+    call tensor_stack_pop()
   end subroutine TiledTensor_cp_data2fort
 
   subroutine BasicTensor_scale(T,sc)
@@ -3646,6 +3672,7 @@ module tensor_pdm_operations_simple_module
      integer(kind=tensor_mpi_kind) :: me
 #endif
      real(tensor_dp) :: sc_int
+     call tensor_stack_push("BasicTensor_scale")
 
      sc_int = sc
 
@@ -3681,13 +3708,14 @@ module tensor_pdm_operations_simple_module
 
 #endif
      class default
-        call tensor_status_quit("ERROR(BasicTensor_scale): Type not yet implemented",lspdm_stdout)
+        call tensor_status_quit("Type not yet implemented",lspdm_stdout)
      end select
 
 #ifdef VAR_MPI
      if( tensor_always_sync ) call tensor_mpi_barrier(tensor_work_comm)
 #endif
 
+    call tensor_stack_pop()
   end subroutine BasicTensor_scale
 
   !> \author Patrick Ettenhuber
@@ -3697,9 +3725,10 @@ module tensor_pdm_operations_simple_module
     implicit none
     !> the tensor to free
     class(BasicTensor), pointer, intent(inout) :: T
+    call tensor_stack_push("tensor_free_p")
 
     if(.not.associated(T))then
-       call tensor_status_quit("ERROR(tensor_free): tensor is not initialized",84)
+       call tensor_status_quit("tensor is not initialized",84)
     endif
         
 #ifdef VAR_MPI
@@ -3712,12 +3741,14 @@ module tensor_pdm_operations_simple_module
     deallocate(T)
     T => null()
 
+    call tensor_stack_pop()
   end subroutine tensor_free_p
 
   subroutine tensor_free_all(T)
     implicit none
     !> the tensor to free
     class(BasicTensor), pointer, intent(inout) :: T
+    call tensor_stack_push("tensor_free_all")
 
     ! each type should be implemented individually
     select type(T)
@@ -3748,8 +3779,10 @@ module tensor_pdm_operations_simple_module
        call TiledDistributedTensor_free_all(T)
 #endif
     class default
-       call tensor_status_quit("ERROR(tensor_free_all): type not implemented",84)
+       call tensor_status_quit("type not implemented",84)
     end select
+
+    call tensor_stack_pop()
   end subroutine tensor_free_all
 
 #endif

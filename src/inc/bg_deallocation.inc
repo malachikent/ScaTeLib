@@ -3,6 +3,7 @@
       logical :: md, last_assoc, del_assoc
       integer :: i
       type(c_ptr) :: loc1,loc2
+      call tensor_stack_push(srname)
 
       alloc_stat = 0
       n          = size(p)
@@ -36,12 +37,12 @@
       endif
 
       if(buf%n < 0)then
-         call tensor_status_quit("ERROR(pseudo_dealloc_generic): programming error, more&
+         call tensor_status_quit("programming error, more&
          & pointers freed than associated",-1)
       endif
 
       if(.not.md.and..not.last_assoc)then
-         call tensor_status_quit("ERROR(pseudo_dealloc_generic): wrong sequence of &
+         call tensor_status_quit("wrong sequence of &
          &deallocating, make sure you dealloc in the opposite seqence as allocating, &
          &otherwise you will corrupt your data",3737)
       endif
@@ -49,7 +50,7 @@
       n = size(p,kind=tensor_long_int)
 
       if (buf%offset-n < 0)then
-         call  tensor_status_quit("ERROR(pseudo_dealloc_generic): more freed than allocated",33883)
+         call  tensor_status_quit("more freed than allocated",33883)
       endif
 
 
@@ -75,8 +76,9 @@
 
       if( alloc_stat /= 0 ) then
          if(.not. present(stat))then
-            call tensor_status_quit("ERROR(tensor_free_generic_bg): deallocation failed",alloc_stat)
+            call tensor_status_quit("deallocation failed",alloc_stat)
          else
             stat = alloc_stat
          endif
       endif
+      call tensor_stack_pop()

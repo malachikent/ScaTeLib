@@ -18,3 +18,4 @@
 
      !critical barrier if synchronization is not achieved by other measures
      if( tensor_always_sync ) call tensor_mpi_barrier(tensor_work_comm)
+     call tensor_stack_pop()

@@ -2,6 +2,7 @@
       integer, intent(out), optional                :: stat
       integer :: alloc_stat 
       integer(tensor_long_int) :: b,n
+      call tensor_stack_push(srname)
 
       alloc_stat = 0
       n          = size(p)
@@ -19,10 +20,11 @@
 
       if( alloc_stat /= 0 ) then
          if(.not. present(stat))then
-            call tensor_status_quit("ERROR(tensor_free_generic): deallocation failed",alloc_stat)
+            call tensor_status_quit("deallocation failed",alloc_stat)
          else
             stat = alloc_stat
          endif
       endif
 
       p => null()
+      call tensor_stack_pop()

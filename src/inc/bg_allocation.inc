@@ -1,5 +1,6 @@
       integer :: alloc_stat 
       integer(kind=tensor_long_int) :: b
+      call tensor_stack_push(srname)
 
       alloc_stat = 0
 
@@ -9,7 +10,7 @@
       !call mem_pseudo_alloc(p,n)
       if (buf%offset+n > buf%nmax)then
          print *,"Buffer Space (#elements):",buf%nmax," Used:",buf%offset," Requested:",n
-         call tensor_status_quit("ERROR(tensor_bg_alloc_generic): more requested than available",3773)
+         call tensor_status_quit("more requested than available",3773)
       endif
 
       p => buf%p(buf%offset+1:buf%offset+n)
@@ -24,7 +25,7 @@
       buf%n = buf%n + 1
 
       if(buf%n > tensor_max_bg_pointers)then
-         call tensor_status_quit("ERROR(tensor_bg_alloc_generic): more pointers associated then currently supported, &
+         call tensor_status_quit("more pointers associated then currently supported, &
             &please change max_n_pointers in LSDALTON/lsutil/background_buffer.F90",3773)
       endif
 
@@ -37,8 +38,9 @@
 
       if( alloc_stat /= 0 ) then
          if(.not. present(stat))then
-            call tensor_status_quit("ERROR(tensor_allocate_generic_bg): allocation failed",alloc_stat)
+            call tensor_status_quit("allocation failed",alloc_stat)
          else
             stat = alloc_stat
          endif
       endif
+      call tensor_stack_pop

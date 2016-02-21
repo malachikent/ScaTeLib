@@ -2,9 +2,10 @@
       integer(kind=MPI_ADDRESS_KIND) :: b,lb,sze
       integer(kind=tensor_mpi_kind)  :: info
       integer(tensor_long_int) :: n
+      call tensor_stack_push(srname)
 
       !if(  .not. c_associated( c, c_loc(p(1)) )  )then
-      !   call tensor_status_quit("ERROR(tensor_free_generic_mpi): wrong c/p combination",440)
+      !   call tensor_status_quit("wrong c/p combination",440)
       !endif
 
       info = MPI_INFO_NULL
@@ -25,7 +26,7 @@
 
       if( alloc_stat /= 0 ) then
          if(.not. present(stat))then
-            call tensor_status_quit("ERROR(tensor_free_generic_mpi): allocation failed",alloc_stat)
+            call tensor_status_quit("allocation failed",alloc_stat)
          else
             stat = alloc_stat
          endif
@@ -33,3 +34,4 @@
 
       p => null()
       c = c_null_ptr
+      call tensor_stack_pop()

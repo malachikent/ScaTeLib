@@ -1,6 +1,7 @@
       integer(kind=tensor_mpi_kind)  :: alloc_stat 
       integer(kind=MPI_ADDRESS_KIND) :: b
       integer(kind=tensor_mpi_kind)  :: info
+      call tensor_stack_push(srname)
 
       info = MPI_INFO_NULL
 
@@ -21,10 +22,11 @@
 
       if( alloc_stat /= 0 ) then
          if(.not. present(stat))then
-            call tensor_status_quit("ERROR(tensor_allocate_generic_mpi): allocation failed",alloc_stat)
+            call tensor_status_quit("allocation failed",alloc_stat)
          else
             stat = alloc_stat
          endif
       endif
 
       call c_f_pointer(c,p,[n])
+      call tensor_stack_pop()

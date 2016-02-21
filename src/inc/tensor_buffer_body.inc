@@ -13,6 +13,7 @@
       integer(kind=tensor_long_int) :: b,e,n
       integer(kind=tensor_mpi_kind) :: r, c, rank
       logical :: fin
+      call tensor_stack_push(srname)
 
       n = n1
 
@@ -25,7 +26,7 @@
          c     = comm
          isize = tensor_mpi_buffer%std_size
       else
-         call tensor_status_quit("ERROR(tensor_buffer_add): root and comm need to/can be specified in the FIRST call, only",33)
+         call tensor_status_quit("root and comm need to/can be specified in the FIRST call, only",33)
       endif
 
       call tensor_get_rank_for_comm(c,rank)
@@ -38,7 +39,7 @@
       if(.not.tensor_mpi_buffer%is_initialized)then
          call tensor_mpi_buffer%init_(isize,r,c)
       else if(present(init_size))then
-         call tensor_status_quit("ERROR(tensor_buffer_add): buffer is already initialized, the buffer size is unnecessary",33)
+         call tensor_status_quit("buffer is already initialized, the buffer size is unnecessary",33)
       endif
 
       tsize = n * datatype
@@ -56,7 +57,7 @@
 
       else
          !RECEIVER EXTRACT DATA FROM BUFFER, BUFFER CANNOT BE TOO SMALL
-         if( e > tensor_mpi_buffer%nbytes )  call tensor_status_quit("ERROR(tensor_buffer_add): error in reading the message, &
+         if( e > tensor_mpi_buffer%nbytes )  call tensor_status_quit("error in reading the message, &
             &possibly wrong order of arguments for the receiver",33)
 
          buffer = transfer(tensor_mpi_buffer%buffer(b:e),buffer)
@@ -68,3 +69,4 @@
       if(fin) then
          call tensor_mpi_buffer%free_()
       endif
+      call tensor_stack_pop()

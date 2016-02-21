@@ -3,6 +3,7 @@
       integer, intent(out), optional                :: stat
       integer :: alloc_stat 
       integer(kind=tensor_long_int) :: b
+      call tensor_stack_push(srname)
 
       alloc_stat = 0
 
@@ -20,8 +21,9 @@
 
       if( alloc_stat /= 0 ) then
          if(.not. present(stat))then
-            call tensor_status_quit("ERROR(tensor_allocate_generic): allocation failed",alloc_stat)
+            call tensor_status_quit("allocation failed",alloc_stat)
          else
             stat = alloc_stat
          endif
       endif
+      call tensor_stack_pop()

@@ -64,6 +64,7 @@ module tensor_mpi_operations_module
       integer(kind=tensor_mpi_kind)  :: rank
       logical, optional, intent(out) :: master
       integer(kind=tensor_mpi_kind), parameter :: root = 0
+      call tensor_stack_push("tensor_get_rank")
 #ifdef VAR_MPI
       if( tensor_work_comm /= tensor_comm_null)then
          call tensor_get_rank_for_comm(tensor_work_comm,rank)
@@ -74,10 +75,12 @@ module tensor_mpi_operations_module
       rank=0
 #endif
       if(present(master)) master = ( rank == root )
+      call tensor_stack_pop()
    end subroutine tensor_get_rank
    subroutine tensor_get_size(size_)
       implicit none
       integer(kind=tensor_mpi_kind) :: size_
+      call tensor_stack_push("tensor_get_size")
 #ifdef VAR_MPI
       if( tensor_work_comm /= tensor_comm_null)then
          call tensor_get_size_for_comm(tensor_work_comm,size_)
@@ -87,19 +90,24 @@ module tensor_mpi_operations_module
 #else
       size_=1
 #endif
+      call tensor_stack_pop()
    end subroutine tensor_get_size
 
 
    subroutine tensor_buffer_dummy()
       implicit none
-      call tensor_status_quit("ERROR(tensor_buffer_dummy): you should not have been able to compile this",666)
+      call tensor_stack_push("tensor_buffer_dummy")
+      call tensor_status_quit("you should not have been able to compile this",666)
+      call tensor_stack_pop()
    end subroutine tensor_buffer_dummy
 
 #ifdef VAR_MPI
    function tensor_buffer_is_init() result(init)
       implicit none
       logical :: init
+      call tensor_stack_push("tensor_buffer_is_init")
       init = tensor_mpi_buffer%is_initialized
+      call tensor_stack_pop()
    end function tensor_buffer_is_init
 
 
@@ -109,6 +117,7 @@ module tensor_mpi_operations_module
       integer(kind=tensor_long_int), intent(inout) :: sze
       integer(kind=tensor_mpi_kind), intent(in)    :: root,comm
       integer(kind=tensor_mpi_kind) :: rank
+      call tensor_stack_push("tensor_initialize_mpi_buffer")
 
       call tensor_get_rank_for_comm(comm,rank)
 
@@ -128,12 +137,14 @@ module tensor_mpi_operations_module
          call tensor_mpi_bcast(tensor_mpi_buffer%buffer,sze,this%root,this%comm)
       endif
 
+      call tensor_stack_pop()
    end subroutine tensor_initialize_mpi_buffer
    subroutine tensor_free_mpi_buffer(this)
       implicit none
       class(tensor_mpi_buffer_type), intent(inout) :: this
       integer(kind=tensor_mpi_kind) :: rank
       integer(kind=tensor_long_int) :: sze, as,nm
+      call tensor_stack_push("tensor_free_mpi_buffer")
 
       call tensor_get_rank_for_comm(this%comm,rank)
 
@@ -157,15 +168,17 @@ module tensor_mpi_operations_module
       this%comm           = -1
       this%is_initialized = .false.
       this%offset         = 0
+
+      call tensor_stack_pop()
    end subroutine tensor_free_mpi_buffer
    subroutine tensor_mpi_buffer_increase_buffer(this,inc)
       implicit none
       class(tensor_mpi_buffer_type), intent(inout) :: this
       integer(kind=tensor_long_int), intent(in)    :: inc
       integer(kind=tensor_long_int) :: oldbytes
+      call tensor_stack_push("tensor_mpi_buffer_increase_buffer")
 #ifdef VAR_DEBUG
-      print *,"WARNING(tensor_mpi_buffer_increase_buffer): increasing MPI buffer from:",&
-         &this%nbytes," to ",this%nbytes + max(this%std_size,inc)
+      call tensor_warning(,"increasing MPI buffer")
 #endif
 
       oldbytes     = this%nbytes
@@ -181,6 +194,7 @@ module tensor_mpi_operations_module
       this%buffer(1:oldbytes) = this%tmp
 
       call tensor_free_mem(this%tmp)
+      call tensor_stack_pop()
    end subroutine tensor_mpi_buffer_increase_buffer
 
    subroutine tensor_buffer_dp(buffer,init_size,root,comm,finalize)
@@ -201,19 +215,20 @@ module tensor_mpi_operations_module
 
       integer(kind=tensor_long_int) :: n
       integer(kind=tensor_mpi_kind) :: i, j, c
+      call tensor_stack_push("tensor_buffer_dp")
 
       if(present(comm))then
          c = comm
          if( present(root))then
             j = root
          else
-            call tensor_status_quit("ERROR(tensor_buffer_dp): comm and root need to be given at first call",22)
+            call tensor_status_quit("comm and root need to be given at first call",22)
          endif
       else if(tensor_mpi_buffer%is_initialized)then
          c = tensor_mpi_buffer%comm
          j = tensor_mpi_buffer%root
       else
-         call tensor_status_quit("ERROR(tensor_buffer_dp): buffer needs to be initialized or comm given at first call",22)
+         call tensor_status_quit("buffer needs to be initialized or comm given at first call",22)
       endif
 
       call tensor_get_rank_for_comm(c,i)
@@ -223,11 +238,13 @@ module tensor_mpi_operations_module
       call tensor_buffer_dp_l(buf,n,init_size=init_size,root=root,comm=comm,finalize=finalize)
 
       if(i /= j) buffer = buf(1)
+      call tensor_stack_pop()
    end subroutine tensor_buffer_dp
    subroutine tensor_buffer_dp_l(buffer,n1,init_size,root,comm,finalize)
       implicit none
       integer(kind=tensor_long_int), intent(in) :: n1
       integer(kind=tensor_long_int), parameter :: datatype = tensor_dp
+      character(18), parameter                 :: srname   = "tensor_buffer_dp_l"
       real(tensor_dp) :: buffer(n1)
       include "tensor_buffer_body.inc"
    end subroutine tensor_buffer_dp_l
@@ -235,6 +252,7 @@ module tensor_mpi_operations_module
       implicit none
       integer(kind=tensor_standard_int), intent(in) :: n1
       integer(kind=tensor_long_int), parameter :: datatype = tensor_dp
+      character(18), parameter                 :: srname   = "tensor_buffer_dp_s"
       real(tensor_dp) :: buffer(n1)
       include "tensor_buffer_body.inc"
    end subroutine tensor_buffer_dp_s
@@ -256,19 +274,20 @@ module tensor_mpi_operations_module
 
       integer(kind=tensor_long_int) :: n
       integer(kind=tensor_mpi_kind) :: i, j, c
+      call tensor_stack_push("tensor_buffer_long_int")
 
       if(present(comm))then
          c = comm
          if( present(root))then
             j = root
          else
-            call tensor_status_quit("ERROR(tensor_buffer_long_int): comm and root need to be given at first call",22)
+            call tensor_status_quit("comm and root need to be given at first call",22)
          endif
       else if(tensor_mpi_buffer%is_initialized)then
          c = tensor_mpi_buffer%comm
          j = tensor_mpi_buffer%root
       else
-         call tensor_status_quit("ERROR(tensor_buffer_long_int): buffer needs to be initialized or comm given at first call",22)
+         call tensor_status_quit("buffer needs to be initialized or comm given at first call",22)
       endif
 
       call tensor_get_rank_for_comm(c,i)
@@ -277,11 +296,13 @@ module tensor_mpi_operations_module
       buf(1) = buffer
       call tensor_buffer_long_int_l(buf,n,init_size=init_size,root=root,comm=comm,finalize=finalize)
       if(i /= j) buffer = buf(1)
+      call tensor_stack_pop()
    end subroutine tensor_buffer_long_int
    subroutine tensor_buffer_long_int_l(buffer,n1,init_size,root,comm,finalize)
       implicit none
       integer(kind=tensor_long_int), intent(in) :: n1
       integer(kind=tensor_long_int), parameter :: datatype = tensor_long_int
+      character(24), parameter                 :: srname   = "tensor_buffer_long_int_l"
       integer(kind=tensor_long_int) :: buffer(n1)
       include "tensor_buffer_body.inc"
    end subroutine tensor_buffer_long_int_l
@@ -289,6 +310,7 @@ module tensor_mpi_operations_module
       implicit none
       integer(kind=tensor_standard_int), intent(in) :: n1
       integer(kind=tensor_long_int), parameter :: datatype = tensor_long_int
+      character(24), parameter                 :: srname   = "tensor_buffer_long_int_s"
       integer(kind=tensor_long_int) :: buffer(n1)
       include "tensor_buffer_body.inc"
    end subroutine tensor_buffer_long_int_s
@@ -310,19 +332,20 @@ module tensor_mpi_operations_module
 
       integer(kind=tensor_long_int) :: n
       integer(kind=tensor_mpi_kind) :: i, j, c
+      call tensor_stack_push("tensor_buffer_standard_int")
 
       if(present(comm))then
          c = comm
          if( present(root))then
             j = root
          else
-            call tensor_status_quit("ERROR(tensor_buffer_standard_int): comm and root need to be given at first call",22)
+            call tensor_status_quit("comm and root need to be given at first call",22)
          endif
       else if(tensor_mpi_buffer%is_initialized)then
          c = tensor_mpi_buffer%comm
          j = tensor_mpi_buffer%root
       else
-         call tensor_status_quit("ERROR(tensor_buffer_standard_int): buffer needs to be initialized or comm given at first call",22)
+         call tensor_status_quit("buffer needs to be initialized or comm given at first call",22)
       endif
 
       call tensor_get_rank_for_comm(c,i)
@@ -331,11 +354,13 @@ module tensor_mpi_operations_module
       buf(1) = buffer
       call tensor_buffer_standard_int_l(buf,n,init_size=init_size,root=root,comm=comm,finalize=finalize)
       if(i /= j) buffer = buf(1)
+      call tensor_stack_pop()
    end subroutine tensor_buffer_standard_int
    subroutine tensor_buffer_standard_int_l(buffer,n1,init_size,root,comm,finalize)
       implicit none
       integer(kind=tensor_long_int), intent(in) :: n1
       integer(kind=tensor_long_int), parameter :: datatype = tensor_standard_int
+      character(28), parameter                 :: srname   = "tensor_buffer_standard_int_l"
       integer(kind=tensor_standard_int) :: buffer(n1)
       include "tensor_buffer_body.inc"
    end subroutine tensor_buffer_standard_int_l
@@ -343,6 +368,7 @@ module tensor_mpi_operations_module
       implicit none
       integer(kind=tensor_standard_int), intent(in) :: n1
       integer(kind=tensor_long_int), parameter :: datatype = tensor_standard_int
+      character(28), parameter                 :: srname   = "tensor_buffer_standard_int_s"
       integer(kind=tensor_standard_int) :: buffer(n1)
       include "tensor_buffer_body.inc"
    end subroutine tensor_buffer_standard_int_s
@@ -364,19 +390,20 @@ module tensor_mpi_operations_module
 
       integer(kind=tensor_long_int) :: n
       integer(kind=tensor_mpi_kind) :: i, j, c
+      call tensor_stack_push("tensor_buffer_log")
 
       if(present(comm))then
          c = comm
          if( present(root))then
             j = root
          else
-            call tensor_status_quit("ERROR(tensor_buffer_log): comm and root need to be given at first call",22)
+            call tensor_status_quit("comm and root need to be given at first call",22)
          endif
       else if(tensor_mpi_buffer%is_initialized)then
          c = tensor_mpi_buffer%comm
          j = tensor_mpi_buffer%root
       else
-         call tensor_status_quit("ERROR(tensor_buffer_log): buffer needs to be initialized or comm given at first call",22)
+         call tensor_status_quit("buffer needs to be initialized or comm given at first call",22)
       endif
 
       call tensor_get_rank_for_comm(c,i)
@@ -385,11 +412,13 @@ module tensor_mpi_operations_module
       buf(1) = buffer
       call tensor_buffer_log_l(buf,n,init_size=init_size,root=root,comm=comm,finalize=finalize)
       if(i /= j) buffer = buf(1)
+      call tensor_stack_pop()
    end subroutine tensor_buffer_log
    subroutine tensor_buffer_log_l(buffer,n1,init_size,root,comm,finalize)
       implicit none
       integer(kind=tensor_long_int), intent(in) :: n1
       integer(kind=tensor_long_int), parameter :: datatype = tensor_log
+      character(19), parameter                 :: srname = "tensor_buffer_log_l"
       logical :: buffer(n1)
       include "tensor_buffer_body.inc"
    end subroutine tensor_buffer_log_l
@@ -397,6 +426,7 @@ module tensor_mpi_operations_module
       implicit none
       integer(kind=tensor_standard_int), intent(in) :: n1
       integer(kind=tensor_long_int), parameter :: datatype = tensor_log
+      character(19), parameter                 :: srname = "tensor_buffer_log_s"
       logical :: buffer(n1)
       include "tensor_buffer_body.inc"
    end subroutine tensor_buffer_log_s
@@ -418,19 +448,20 @@ module tensor_mpi_operations_module
 
       integer(kind=tensor_long_int) :: n
       integer(kind=tensor_mpi_kind) :: i, j, c
+      call tensor_stack_push("tensor_buffer_char")
 
       if(present(comm))then
          c=comm
          if( present(root))then
             j = root
          else
-            call tensor_status_quit("ERROR(tensor_buffer_char): comm and root need to be given at first call",22)
+            call tensor_status_quit("comm and root need to be given at first call",22)
          endif
       else if(tensor_mpi_buffer%is_initialized)then
          c = tensor_mpi_buffer%comm
          j = tensor_mpi_buffer%root
       else
-         call tensor_status_quit("ERROR(tensor_buffer_log): buffer needs to be initialized or comm given at first call",22)
+         call tensor_status_quit("buffer needs to be initialized or comm given at first call",22)
       endif
 
       call tensor_get_rank_for_comm(c,i)
@@ -439,11 +470,14 @@ module tensor_mpi_operations_module
       buf = transfer(buffer,buf)
       call tensor_buffer_char_l(buf,n,init_size=init_size,root=root,comm=comm,finalize=finalize)
       if(i /= j) buffer = transfer(buf,buffer)
+
+      call tensor_stack_pop()
    end subroutine tensor_buffer_char
    subroutine tensor_buffer_char_l(buffer,n1,init_size,root,comm,finalize)
       implicit none
       integer(kind=tensor_long_int), intent(in) :: n1
       integer(kind=tensor_long_int), parameter :: datatype = tensor_char_size
+      character(20), parameter                 :: srname = "tensor_buffer_char_l"
       character :: buffer(n1)
       include "tensor_buffer_body.inc"
    end subroutine tensor_buffer_char_l
@@ -451,6 +485,7 @@ module tensor_mpi_operations_module
       implicit none
       integer(kind=tensor_standard_int), intent(in) :: n1
       integer(kind=tensor_long_int), parameter :: datatype = tensor_char_size
+      character(20), parameter                 :: srname = "tensor_buffer_char_s"
       character :: buffer(n1)
       include "tensor_buffer_body.inc"
    end subroutine tensor_buffer_char_s
@@ -472,6 +507,7 @@ module tensor_mpi_operations_module
       integer(kind=tensor_long_int) :: b,e,n
       integer(kind=tensor_mpi_kind) :: r, c, rank
       logical :: fin
+      call tensor_stack_push("tensor_buffer_finalize")
 
       !if(tensor_mpi_buffer%is_initialized)then
       !   r = tensor_mpi_buffer%root
@@ -512,6 +548,7 @@ module tensor_mpi_operations_module
       if(fin) then
          call tensor_mpi_buffer%free_()
       endif
+      call tensor_stack_pop()
    end subroutine tensor_buffer_finalize
 !ENDIF VAR_MPI
 #endif

@@ -22,6 +22,7 @@
      ! Buffer handling
      type(buffer_spec)         :: buf_
      type(tensor_async_buffer) :: asyncB
+     call tensor_stack_push(srname)
 
      res = 0.0E0_tensor_dp
 
@@ -46,7 +47,7 @@
 
      if(  (.not.test_all_master_access.and..not.test_all_all_access) .or. &
         & (     test_all_master_access.and.     test_all_all_access)  )then
-        call tensor_status_quit("ERROR(tensor_blas1_like):: Invalid access types",-1)
+        call tensor_status_quit("Invalid access types",-1)
      endif
 
      !calculate reverse order
@@ -82,12 +83,12 @@
         nbuffsB           = 2
 
      class default
-        call tensor_status_quit("ERROR(tensor_blas1_like): B needs to be DenseTensor or TiledDistributedTensor",-1)
+        call tensor_status_quit("B needs to be DenseTensor or TiledDistributedTensor",-1)
      end select
 
      do i = 1, B%mode
         if(tdimB(i) /= A%tdim(o(i)))then
-           call tensor_status_quit("ERROR(tensor_blas1_like): tdim for B does not match with A",-1)
+           call tensor_status_quit("tdim for B does not match with A",-1)
         endif
      enddo
 
@@ -199,7 +200,7 @@
            else
               ! find tile in buffer
               call tensor_async_buf_find_tile_pos_in_buf(asyncB,int(cmidB),ibufB,found)
-              if( .not. found) call tensor_status_quit("ERROR(tensor_blas1_like): B tile must be present",-1)  
+              if( .not. found) call tensor_status_quit("B tile must be present",-1)  
               ! flush the window
               call tensor_async_buf_make_sure_tile_is_here(asyncB,B,cmidB)
               ! load new tiles
