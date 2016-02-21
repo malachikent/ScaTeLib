@@ -494,9 +494,14 @@ contains
      integer(kind=tensor_mpi_kind), intent(in)                   :: comm
      integer(kind=tensor_long_int), target, intent(in), optional :: mem_ctr
      integer,                               intent(in), optional :: pdm_slaves_signal
+     integer(kind=tensor_mpi_kind) :: me
 
      !Set the communicator
      call tensor_set_comm(comm)
+
+     ! Set the error handler
+     call tensor_get_rank(me)
+     call tensor_stack_init(me)
 
      !Set the memory counter
      if(present(mem_ctr)) call set_external_mem_ctr(mem_ctr)
@@ -531,6 +536,9 @@ contains
 
      ! free the external memory counter
      if(associated(tensor_counter_ext_mem))call unset_external_mem_ctr()
+
+     ! Free the error handler
+     call tensor_stack_free()
 
   end subroutine tensor_finalize_interface
 
@@ -1565,6 +1573,7 @@ contains
         select type(T2)
         class is (SweetTensor)
 
+           print *,"Sweet Tensor HMUL"
            call SweetTensor_hmul(alpha,T1,T2,order=order)
 
         end select
@@ -1672,7 +1681,7 @@ contains
            endif
 
         class default
-           call tensor_status_quit("ERROR(SweetTensor_hmul):not yet implemented y%itype 1",lspdm_stdout)
+           call tensor_status_quit("ERROR(SweetTensor_hmul):not yet implemented y type",lspdm_stdout)
         end select
 
 #ifdef VAR_MPI
@@ -1681,6 +1690,7 @@ contains
         select type(y)
         class is (SweetTensor)
 
+           print *,"Sweet Tensor HMUL par"
            call PDMTensor_hmul_par(pre1,x,y,o)
 
         class default

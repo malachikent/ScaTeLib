@@ -1745,10 +1745,14 @@ module tensor_tester_module
     print *,rank,"Mixed 1: hmul                ",check1
 
     call tensor_minit_TiledDistributed(TT,[d1,d2,d3,d4],tdim=[5,6,7,8])
+    print *,"Horst 1"
     call tensor_convert(T1%p%p,TT)
+    print *,"Horst 2"
     call tensor_barrier(.true.)
+    print *,"Horst 3"
 
     call tensor_hmul(pre1,TT,T2,order=[3,2,4,1])
+    print *,"Horst 4"
     check1 = tensor_norm(TT)
     call tensor_free(TT)
 

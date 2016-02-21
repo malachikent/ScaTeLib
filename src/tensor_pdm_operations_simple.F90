@@ -103,6 +103,7 @@ module tensor_pdm_operations_simple_module
      real(tensor_dp), intent(out), optional :: norm
      integer :: i
      real(tensor_dp) :: nrm
+     call tensor_stack_push("pn")
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
 #endif
@@ -119,6 +120,7 @@ module tensor_pdm_operations_simple_module
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
 #endif
+     call tensor_stack_pop()
   end subroutine pn
 
   subroutine find_tile_pos_in_buf(tilenr,buf,nbuffs,pos,found)
@@ -129,6 +131,7 @@ module tensor_pdm_operations_simple_module
      logical, intent(out) :: found
      integer, intent(out) :: pos
      integer :: i
+     call tensor_stack_push("find_tile_pos_in_buf")
 
      found = .false.
      do i=1,nbuffs
@@ -139,6 +142,7 @@ module tensor_pdm_operations_simple_module
         endif
      enddo
 
+     call tensor_stack_pop()
   end subroutine find_tile_pos_in_buf
 
   subroutine tensor_async_buf_find_tile_pos_in_buf(buf,tilenr,pos,found)
@@ -148,6 +152,7 @@ module tensor_pdm_operations_simple_module
      logical, intent(out) :: found
      integer, intent(out) :: pos
      integer :: i
+     call tensor_stack_push("tensor_async_buf_find_tile_pos_in_buf")
 
      found = .false.
      do i=1,buf%n
@@ -158,6 +163,7 @@ module tensor_pdm_operations_simple_module
         endif
      enddo
 
+     call tensor_stack_pop()
   end subroutine tensor_async_buf_find_tile_pos_in_buf
 
   subroutine find_free_pos_in_buf(buf,nbuffs,pos,found)
@@ -167,6 +173,7 @@ module tensor_pdm_operations_simple_module
      logical, intent(out) :: found
      integer, intent(out) :: pos
      integer :: i
+     call tensor_stack_push("find_free_pos_in_buf")
 
      found = .false.
      do i=1,nbuffs
@@ -177,6 +184,7 @@ module tensor_pdm_operations_simple_module
         endif
      enddo
 
+     call tensor_stack_pop()
   end subroutine find_free_pos_in_buf
 
   subroutine check_if_new_instance_needed(tilenr,buf,nbuffs,NewN,pos,set_needed)
@@ -190,6 +198,7 @@ module tensor_pdm_operations_simple_module
      logical :: found
      integer :: pos_int
      integer(kind=tensor_standard_int) :: tnr
+     call tensor_stack_push("check_if_new_instance_needed")
      tnr = tilenr
 
      call find_tile_pos_in_buf(tnr,buf,nbuffs,pos_int,found) 
@@ -202,6 +211,7 @@ module tensor_pdm_operations_simple_module
         if( found ) set_needed(pos_int) = .true.
      endif
 
+     call tensor_stack_pop()
   end subroutine check_if_new_instance_needed
 
   subroutine tensor_barrier(call_slaves)
@@ -210,6 +220,7 @@ module tensor_pdm_operations_simple_module
      integer(kind=tensor_mpi_kind), parameter :: root = 0
      integer(kind=tensor_mpi_kind) :: nnod
      integer(kind=tensor_mpi_kind) :: me
+     call tensor_stack_push("tensor_barrier")
 #ifdef VAR_MPI
      call tensor_get_rank(me)
      call tensor_get_size(nnod)
@@ -219,12 +230,14 @@ module tensor_pdm_operations_simple_module
 
      call tensor_mpi_barrier(tensor_work_comm)
 #endif
+     call tensor_stack_pop()
   end subroutine tensor_barrier
 
   subroutine tensor_async_buffer_initialize(buf,n)
      implicit none
      class(tensor_async_buffer) :: buf
      integer, intent(in)        :: n
+     call tensor_stack_push("tensor_async_buffer_initialize")
 
      buf%n = n
      call tensor_alloc_mem(buf%i,n)
@@ -234,25 +247,30 @@ module tensor_pdm_operations_simple_module
      buf%i = -1
      buf%l = .false.
 
+     call tensor_stack_pop()
   end subroutine tensor_async_buffer_initialize
 
   subroutine tensor_async_buffer_check_no_l(buf)
      implicit none
      class(tensor_async_buffer) :: buf
+     call tensor_stack_push("tensor_async_buffer_check_no_l")
 
-     if( any(buf%l) ) call tensor_status_quit("ERROR(tensor_async_buffer_check_no_l): .true. found",-1)
+     if( any(buf%l) ) call tensor_status_quit(".true. found",-1)
 
+     call tensor_stack_pop()
   end subroutine tensor_async_buffer_check_no_l
 
   subroutine tensor_async_buffer_free(buf)
      implicit none
      class(tensor_async_buffer) :: buf
+     call tensor_stack_push("tensor_async_buffer_free")
 
      buf%n = 0
      call tensor_free_mem(buf%i)
      call tensor_free_mem(buf%l)
      call tensor_free_mem(buf%f)
 
+     call tensor_stack_pop()
   end subroutine tensor_async_buffer_free
 
   !> \brief routine to get a free address in the persisten array
@@ -263,6 +281,7 @@ module tensor_pdm_operations_simple_module
      integer :: addr
      !> logical which tells the routine to set the value of the found address to occupied
      logical, intent(in) :: occ_addr
+     call tensor_stack_push("get_free_address")
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
 #endif
@@ -282,6 +301,7 @@ module tensor_pdm_operations_simple_module
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
 #endif
+     call tensor_stack_pop()
   end function get_free_address
 
   !> \brief calculate the default tile-dimensions for the tiled dirtributed
@@ -305,15 +325,11 @@ module tensor_pdm_operations_simple_module
      integer :: cdims
      integer(kind=tensor_mpi_kind), parameter :: root = 0
      integer(kind=tensor_mpi_kind) :: me
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase(PHASE_WORK)
-#endif
-
-     call tensor_get_rank(me)
-     call tensor_get_size(nlocalnodes)
+     call tensor_stack_push("tensor_default_batches")
 
      tdim = DEFAULT_TDIM
 
+     call tensor_stack_pop()
   end subroutine tensor_default_batches
 
   !> \brief intitialize storage room for the tiled distributed arrays
@@ -322,6 +338,7 @@ module tensor_pdm_operations_simple_module
   subroutine init_persistent_array()
      implicit none
      integer :: i
+     call tensor_stack_push("init_persistent_array")
 
      !call tensor_allocate_tensor_1d(p_arr%a,int(n_arrays,kind=tensor_long_int))
      ! TODO: replace this by a proper call like the upper
@@ -338,6 +355,7 @@ module tensor_pdm_operations_simple_module
      !set defaults for comm buffer
      gm_buf%n    = 0
      gm_buf%init = .false.
+     call tensor_stack_pop()
   end subroutine init_persistent_array
   !>  \brief free storage room for the tiled distributed arrays
   !> \author Patrick Ettenhuber
@@ -345,6 +363,7 @@ module tensor_pdm_operations_simple_module
   subroutine free_persistent_array()
      implicit none
      integer :: i
+     call tensor_stack_push("free_persistent_array")
      if(associated(p_arr%a))then
 
         !do i = 1, n_arrays
@@ -362,11 +381,14 @@ module tensor_pdm_operations_simple_module
         call tensor_free_mem(p_arr%free_addr_on_node)
      endif
 
+     call tensor_stack_pop()
   end subroutine free_persistent_array
 
   subroutine new_group_reset_persistent_array
      implicit none
+     call tensor_stack_push("new_group_reset_persistent_array")
      p_arr%new_offset = 0
+     call tensor_stack_pop()
   end subroutine new_group_reset_persistent_array
 
 
@@ -377,6 +399,7 @@ module tensor_pdm_operations_simple_module
      integer(kind=tensor_mpi_kind) :: me
      integer :: i, checked
      integer(kind=tensor_long_int) :: nelms
+     call tensor_stack_push("lspdm_init_global_buffer")
 
      me = 0
 #ifdef VAR_MPI
@@ -387,10 +410,10 @@ module tensor_pdm_operations_simple_module
      endif
 
 #endif
-     call tensor_status_quit("ERROR(lspdm_init_global_buffer): needs to be reimplemented",-1)
+     call tensor_status_quit("needs to be reimplemented",-1)
 
      if( gm_buf%init )then
-        call tensor_status_quit("ERROR(lspdm_init_global_buffer): global buffer already initialized",-1)
+        call tensor_status_quit("global buffer already initialized",-1)
      endif
 
      !Find the buffer size based on the allocated arrays
@@ -417,18 +440,19 @@ module tensor_pdm_operations_simple_module
 
      gm_buf%init = .true.
 
+     call tensor_stack_pop()
   end subroutine lspdm_init_global_buffer
 
   subroutine lspdm_reinit_global_buffer(nelms)
      implicit none
      integer(kind=tensor_long_int), intent(in) :: nelms
+     call tensor_stack_push("lspdm_reinit_global_buffer")
 
      if(nelms > gm_buf%n)then
 
         if((8.0E0_tensor_dp*nelms)/(1024.0**2) > 500.0E0_tensor_dp)then
-           print *,"WARNING(lspdm_reinit_global_buffer): background buffer more than&
-              & 500MB. Smaller tiles or switching off the background buffer prevent&
-              & this warning"
+           call tensor_warning("buffer more than 500MB. Smaller tiles or switching off the background buffer prevent&
+              & this warning")
         endif
 
         if( associated(gm_buf%buf) ) call tensor_free_mem(gm_buf%buf)
@@ -439,6 +463,7 @@ module tensor_pdm_operations_simple_module
 
      endif
 
+     call tensor_stack_pop()
   end subroutine lspdm_reinit_global_buffer
 
   ! freeing the global buffer array
@@ -446,6 +471,7 @@ module tensor_pdm_operations_simple_module
      implicit none
      logical, intent(in) :: call_slaves_from_slaveroutine
      integer(kind=tensor_mpi_kind) :: me
+     call tensor_stack_push("lspdm_free_global_buffer")
 
      me = 0
 #ifdef VAR_MPI
@@ -458,7 +484,7 @@ module tensor_pdm_operations_simple_module
 #endif
 
      if( .not. gm_buf%init )then
-        call tensor_status_quit("ERROR(lspdm_free_global_buffer): global buffer not initialized",-1)
+        call tensor_status_quit("global buffer not initialized",-1)
      endif
 
      if(associated(gm_buf%buf))then
@@ -467,42 +493,17 @@ module tensor_pdm_operations_simple_module
 
      gm_buf%n    = 0
      gm_buf%init = .false.
+     call tensor_stack_pop()
   end subroutine lspdm_free_global_buffer
 
 
   subroutine set_signal_for_slaves(signal_idx)
      implicit none
      integer, intent(in) :: signal_idx
+     call tensor_stack_push("set_signal_for_slaves")
      TENSOR_SLAVES_TO_SLAVE_ROUTINE = signal_idx
+     call tensor_stack_pop()
   end subroutine set_signal_for_slaves
-
-
-
-  !> \brief send only job
-  !> \author Patrick Ettenhuber
-  !> \date October 2015
-  subroutine pdm_tensor_sync_jobonly(job)
-     implicit none
-     integer                          :: job
-
-     integer(kind=tensor_mpi_kind)            :: me,nn, comm
-     integer(kind=tensor_mpi_kind), parameter :: root = 0
-     logical                                  :: loc
-#ifdef VAR_MPI
-
-     call tensor_get_rank(me)
-     call tensor_get_size(nn)
-
-     print *,"print the tensor to slaves",TENSOR_SLAVES_TO_SLAVE_ROUTINE
-     if( me == root) then
-        !Wake up slaves
-        call tensor_mpi_bcast( TENSOR_SLAVES_TO_SLAVE_ROUTINE, me, tensor_work_comm)
-     endif
-
-     call tensor_mpi_bcast(job,root,tensor_work_comm)
-     print *,"print the tensor to slaves",job
-#endif
-  end subroutine pdm_tensor_sync_jobonly
 
 
   subroutine print_mem_per_node(output,allaccs,infoonmaster,narr_allocd)
@@ -521,6 +522,7 @@ module tensor_pdm_operations_simple_module
      integer(kind=tensor_mpi_kind), parameter :: root = 0
      integer(kind=tensor_mpi_kind) :: nnod
      integer(kind=tensor_mpi_kind) :: me
+     call tensor_stack_push("print_mem_per_node")
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase(PHASE_WORK)
 #endif
@@ -532,12 +534,12 @@ module tensor_pdm_operations_simple_module
 
      if(present(infoonmaster))then
         if(size(infoonmaster) < nmeminfo*nnod)then
-           call tensor_status_quit("ERROR(print_mem_per_node): infoonmaster too small",83)
+           call tensor_status_quit("infoonmaster too small",83)
         endif
      endif
      if(present(narr_allocd))then
         if(size(narr_allocd) < nnod)then
-           call tensor_status_quit("ERROR(print_mem_per_node): narr_allocd too small",83)
+           call tensor_status_quit("narr_allocd too small",83)
         endif
      endif
      !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -629,6 +631,7 @@ module tensor_pdm_operations_simple_module
               &int(total(9)),total(3),total(6),speed_get
         endif
      endif
+     call tensor_stack_pop()
 #endif
   end subroutine print_mem_per_node
 
@@ -640,7 +643,9 @@ module tensor_pdm_operations_simple_module
      integer,intent(in) :: addr
      !> array extracted from persisten array 
      class(BasicTensor), pointer :: T
+     call tensor_stack_push("get_tensor_from_parr_new")
      T => p_arr%a(addr)%p
+     call tensor_stack_pop()
   end function get_tensor_from_parr_new
 
   subroutine pdm_tensor_sync_wrapper0(job)
@@ -651,13 +656,15 @@ module tensor_pdm_operations_simple_module
      logical                                  :: master
      !performed
      type(BasicWorkingTypeTensor), pointer :: W(:)
+     call tensor_stack_push("pdm_tensor_sync_wrapper0")
      call tensor_get_rank(me,master)
-     if(.not.master) call tensor_status_quit("ERROR(pdm_tensor_sync_new_wrapper): need to be master",-1)
+     if(.not.master) call tensor_status_quit("need to be master",-1)
 
      n = 0
 
      call pdm_tensor_sync_new(job,W,n)
 
+     call tensor_stack_pop()
   end subroutine pdm_tensor_sync_wrapper0
   subroutine pdm_tensor_sync_wrapper1(job,T)
      implicit none
@@ -670,8 +677,9 @@ module tensor_pdm_operations_simple_module
      logical                                  :: master
      !performed
      type(BasicWorkingTypeTensor), pointer :: W(:)
+     call tensor_stack_push("pdm_tensor_sync_wrapper1")
      call tensor_get_rank(me,master)
-     if(.not.master) call tensor_status_quit("ERROR(pdm_tensor_sync_new_wrapper): need to be master",-1)
+     if(.not.master) call tensor_status_quit("need to be master",-1)
 
      n = 1
 
@@ -687,7 +695,7 @@ module tensor_pdm_operations_simple_module
      enddo
 
      deallocate(W)
-
+     call tensor_stack_pop()
   end subroutine pdm_tensor_sync_wrapper1
   subroutine pdm_tensor_sync_wrapper2(job,T,U)
      implicit none
@@ -700,10 +708,11 @@ module tensor_pdm_operations_simple_module
      logical                                  :: master
      !performed
      type(BasicWorkingTypeTensor), pointer :: W(:)
+     call tensor_stack_push("pdm_tensor_sync_wrapper2")
 #ifdef VAR_MPI
      call tensor_get_rank(me,master)
 
-     if(.not.master) call tensor_status_quit("ERROR(pdm_tensor_sync_new_wrapper): need to be master",-1)
+     if(.not.master) call tensor_status_quit("need to be master",-1)
 
      n = 2
 
@@ -719,7 +728,7 @@ module tensor_pdm_operations_simple_module
 
      deallocate(W)
 #endif
-
+     call tensor_stack_pop()
   end subroutine pdm_tensor_sync_wrapper2
   subroutine pdm_tensor_sync_wrapper3(job,T,U,V)
      implicit none
@@ -732,10 +741,11 @@ module tensor_pdm_operations_simple_module
      logical                                  :: master
      !performed
      type(BasicWorkingTypeTensor), pointer :: W(:)
+     call tensor_stack_push("pdm_tensor_sync_wrapper3")
 #ifdef VAR_MPI
      call tensor_get_rank(me,master)
 
-     if(.not.master) call tensor_status_quit("ERROR(pdm_tensor_sync_new_wrapper): need to be master",-1)
+     if(.not.master) call tensor_status_quit("need to be master",-1)
 
      n = 3
 
@@ -753,6 +763,7 @@ module tensor_pdm_operations_simple_module
      deallocate(W)
 #endif
 
+     call tensor_stack_pop()
   end subroutine pdm_tensor_sync_wrapper3
   subroutine pdm_tensor_sync_wrapper4(job,T,U,V,X)
      implicit none
@@ -765,10 +776,11 @@ module tensor_pdm_operations_simple_module
      logical                                  :: master
      !performed
      type(BasicWorkingTypeTensor), pointer :: W(:)
+     call tensor_stack_push("pdm_tensor_sync_wrapper4")
 #ifdef VAR_MPI
      call tensor_get_rank(me,master)
 
-     if(.not.master) call tensor_status_quit("ERROR(pdm_tensor_sync_new_wrapper): need to be master",-1)
+     if(.not.master) call tensor_status_quit("need to be master",-1)
 
      n = 4
 
@@ -787,6 +799,7 @@ module tensor_pdm_operations_simple_module
      deallocate(W)
 #endif
 
+     call tensor_stack_pop()
   end subroutine pdm_tensor_sync_wrapper4
 
   !> \brief main subroutine for the communication of nodes on grid handling 
@@ -811,6 +824,7 @@ module tensor_pdm_operations_simple_module
      integer(kind=tensor_mpi_kind)            :: sendctr,me,nn, comm
      integer(kind=tensor_mpi_kind), parameter :: root = 0
      logical                          :: master
+     call tensor_stack_push("pdm_tensor_sync_new")
 #ifdef VAR_MPI
      comm = tensor_work_comm
 
@@ -836,6 +850,7 @@ module tensor_pdm_operations_simple_module
      call time_start_phase( PHASE_WORK )
 #endif
 #endif
+     call tensor_stack_pop()
   end subroutine pdm_tensor_sync_new
 
 
@@ -861,6 +876,7 @@ module tensor_pdm_operations_simple_module
      integer(kind=tensor_mpi_kind),pointer :: req(:)
      integer(kind=tensor_mpi_kind), parameter :: root = 0
      integer(kind=tensor_mpi_kind) :: me, nnod
+     call tensor_stack_push("TiledDistributedTensor_dmul_par")
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase(PHASE_WORK)
 #endif
@@ -869,14 +885,13 @@ module tensor_pdm_operations_simple_module
 
      !check if the access_types are the same
      if(x%mpi%access_type/=y%mpi%access_type)then
-        call tensor_status_quit("ERROR(TiledDistributedTensor_dmul_par):different init types&
-           & impossible",lspdm_stdout)
+        call tensor_status_quit("different init types impossible",lspdm_stdout)
      endif
      if(x%mode/=2)then
-        call tensor_status_quit("ERROR(TiledDistributedTensor_dmul_par):not implemented for mode>2",lspdm_stdout)
+        call tensor_status_quit("not implemented for mode>2",lspdm_stdout)
      endif
      if(x%mode/=y%mode)then
-        call tensor_status_quit("ERROR(TiledDistributedTensor_dmul_par):not implemented for x%mode /= y%mode",lspdm_stdout)
+        call tensor_status_quit("not implemented for x%mode /= y%mode",lspdm_stdout)
      endif
 
      prex = a
@@ -912,8 +927,7 @@ module tensor_pdm_operations_simple_module
 
      do i=1,x%mode
         if(x%tdim(i) /= y%tdim(order(i))) then
-           call tensor_status_quit("ERROR(TiledDistributedTensor_dmul_par): tdims of arrays not &
-              &compatible (with the given order)",-1)
+           call tensor_status_quit("tdims of arrays not compatible (with the given order)",-1)
         endif
      enddo
 
@@ -946,7 +960,7 @@ module tensor_pdm_operations_simple_module
         ytdim = get_Tsize_m(int(ymidx),int(y%dims),int(y%tdim),int(y%mode))
         ynels = product(ytdim)
 
-        if(ynels /= x%ti(lt)%e)call tensor_status_quit("ERROR(TiledDistributedTensor_dmul_par): #elements in tiles mismatch",-1)
+        if(ynels /= x%ti(lt)%e)call tensor_status_quit("#elements in tiles mismatch",-1)
 
         ibuf = mod(lt-1,nbuffs)
         ibuf_idx = ibuf*x%tsize + 1
@@ -986,8 +1000,7 @@ module tensor_pdm_operations_simple_module
            ytdim = get_Tsize_m(int(ymidx),int(y%dims),int(y%tdim),int(y%mode))
            ynels = product(ytdim)
 
-           if(ynels /= x%ti(buffer_lt)%e)call tensor_status_quit("ERROR(TiledDistributedTensor_dmul_par): &
-              &#elements in tiles mismatch",-1)
+           if(ynels /= x%ti(buffer_lt)%e)call tensor_status_quit("#elements in tiles mismatch",-1)
 
            ibuf = mod(buffer_lt-1,nbuffs)
            ibuf_idx = ibuf*x%tsize + 1
@@ -1023,7 +1036,7 @@ module tensor_pdm_operations_simple_module
         ytdim = get_Tsize_m(int(ymidx),int(y%dims),int(y%tdim),int(y%mode))
         ynels = product(ytdim)
 
-        if(ynels /= x%ti(lt)%e)call tensor_status_quit("ERROR(TiledDistributedTensor_dmul_par): #elements in tiles mismatch",-1)
+        if(ynels /= x%ti(lt)%e)call tensor_status_quit("#elements in tiles mismatch",-1)
 
         ibuf = mod(lt-1,nbuffs)
         ibuf_idx = ibuf*x%tsize + 1
@@ -1066,7 +1079,7 @@ module tensor_pdm_operations_simple_module
            enddo 
 
         else                                                                                                                        
-           call tensor_status_quit("ERROR(TiledDistributedTensor_dmul_par): wrong order",-1)                                                                        
+           call tensor_status_quit("wrong order",-1)                                                                        
         end if
 
      enddo
@@ -1088,6 +1101,7 @@ module tensor_pdm_operations_simple_module
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
 #endif
+     call tensor_stack_pop()
   end subroutine TiledDistributedTensor_dmul_par
 #endif
 
@@ -1100,6 +1114,7 @@ module tensor_pdm_operations_simple_module
      class(TiledTensor),intent(inout) :: self
      integer :: i, ntiles
      real(tensor_dp), pointer :: t(:)
+     call tensor_stack_push("PDMTiledTensor_zero")
 #ifdef VAR_MPI
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase(PHASE_WORK)
@@ -1124,6 +1139,7 @@ module tensor_pdm_operations_simple_module
 
      if( tensor_always_sync ) call tensor_mpi_barrier(tensor_work_comm)
 #endif
+     call tensor_stack_pop()
   end subroutine PDMTiledTensor_zero
 
   !> \brief randomizing routine for tiled distributed arrays
@@ -1135,6 +1151,7 @@ module tensor_pdm_operations_simple_module
      class(TiledTensor),intent(inout) :: self
      integer :: i, ntiles
      real(tensor_dp), pointer :: t(:)
+     call tensor_stack_push("PDMTiledTensor_random")
 #ifdef VAR_MPI
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase(PHASE_WORK)
@@ -1159,6 +1176,7 @@ module tensor_pdm_operations_simple_module
 
      if( tensor_always_sync ) call tensor_mpi_barrier(tensor_work_comm)
 #endif
+     call tensor_stack_pop()
   end subroutine PDMTiledTensor_random
 
 #ifdef VAR_MPI
@@ -1174,13 +1192,13 @@ module tensor_pdm_operations_simple_module
      integer,optional, intent(in) :: fromnode
      integer(kind=tensor_mpi_kind) :: source
      integer(kind=tensor_mpi_kind), parameter :: root = 0
+     call tensor_stack_push("DenseReplicatedTensor_sync")
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase(PHASE_WORK)
 #endif
      !give meaningful quit statement for useless input
      if(present(fromnode).and.arr%mpi%access_type==AT_Master)then
-        call tensor_status_quit("ERROR(tensor_sync_replicated): This combintion of input&
-           &elements does not give sense",lspdm_stdout)
+        call tensor_status_quit("This combintion of input elements does not give sense",7353)
         ! why would you want to collect the data on a node you cannot direcly
         ! access, or if you can access the data in the calling subroutine on the
         ! specified node, why is the init_tyep AT_Master?
@@ -1195,6 +1213,7 @@ module tensor_pdm_operations_simple_module
 
      !do the synchronization
      call tensor_mpi_bcast(arr%p,arr%nelms,source,tensor_work_comm)
+     call tensor_stack_pop()
   end subroutine DenseReplicatedTensor_sync
 
   subroutine lspdm_tensor_contract_class(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,o,mem,wrk,iwrk,force_sync)
@@ -1240,6 +1259,7 @@ module tensor_pdm_operations_simple_module
      integer(kind=tensor_mpi_kind), parameter :: root = 0
      integer(kind=tensor_mpi_kind) :: nnod
      integer(kind=tensor_mpi_kind) :: me
+     call tensor_stack_push("lspdm_tensor_contract_class")
 
      call tensor_get_rank(me, master)
      call tensor_get_size(nnod)
@@ -1258,7 +1278,7 @@ module tensor_pdm_operations_simple_module
      type is (TiledDistributedTensor)
         A_dense = .false.
      class default
-        call tensor_status_quit("ERROR(lspdm_tensor_contract_class): A needs to be DenseTensor or TiledDistributedTensor",-1)
+        call tensor_status_quit("A needs to be DenseTensor or TiledDistributedTensor",-1)
      end select
      select type(A) 
      type is (DenseReplicatedTensor)
@@ -1278,7 +1298,7 @@ module tensor_pdm_operations_simple_module
      type is (TiledDistributedTensor)
         B_dense = .false.
      class default
-        call tensor_status_quit("ERROR(lspdm_tensor_contract_class): B needs to be DenseTensor or TiledDistributedTensor",-1)
+        call tensor_status_quit("B needs to be DenseTensor or TiledDistributedTensor",-1)
      end select
      select type(B) 
      type is (DenseReplicatedTensor)
@@ -1304,11 +1324,11 @@ module tensor_pdm_operations_simple_module
 
      if(  (.not.test_all_master_access.and..not.test_all_all_access) .or. &
         & (     test_all_master_access.and.     test_all_all_access)  )then
-        call tensor_status_quit("ERROR(lspdm_tensor_contract_class):: Invalid access types",-1)
+        call tensor_status_quit("Invalid access types",-1)
      endif
 
      if(test_all_master_access.and.(present(wrk).or.present(iwrk)))then
-        print *,"WARNING(lspdm_tensor_contract_class): in master access ignoring, wrk and iwrk"
+        call tensor_warning("In master access mode wrk and iwrk are ignored")
      endif
 
      !calculate reverse order
@@ -1319,7 +1339,7 @@ module tensor_pdm_operations_simple_module
      do i = 1, A%mode
         if(.not.any(m2cA == i))then
            if(A%dims(i)/=C%dims(ro(k)))then
-              call tensor_status_quit("ERROR(lspdm_tensor_contract_simple_class): Uncontracted modes in A and C do not match",-1)
+              call tensor_status_quit("Uncontracted modes in A and C do not match",-1)
            endif
            k = k + 1
         endif
@@ -1327,7 +1347,7 @@ module tensor_pdm_operations_simple_module
      do i = 1, B%mode
         if(.not.any(m2cB == i))then
            if(B%dims(i)/=C%dims(ro(k)))then
-              call tensor_status_quit("ERROR(lspdm_tensor_contract_simple_class): Uncontracted modes in B and C do not match",-1)
+              call tensor_status_quit("Uncontracted modes in B and C do not match",-1)
            endif
            k = k + 1
         endif
@@ -1416,8 +1436,7 @@ module tensor_pdm_operations_simple_module
      max_mode_ci = 0
      do cm=1,nmodes2c
         if(ntpmA(m2cA(cm))/=ntpmB(m2cB(cm)))then
-           call tensor_status_quit("ERROR(lspdm_tensor_contract_class): A and B do not have the same &
-                 &ntpm in the given contraction modes",-1)
+           call tensor_status_quit("A and B do not have the same ntpm in the given contraction modes",-1)
         else
            cci = cci * ntpmA(m2cA(cm))
            max_mode_ci(cm) = ntpmA(m2cA(cm))
@@ -1440,8 +1459,7 @@ module tensor_pdm_operations_simple_module
            call pdm_tensor_sync(JOB_TENSOR_CONTRACT_BDENSE,A,C)
            wake_up = 4
         else
-           call tensor_status_quit("ERROR(lspdm_tensor_contract_simple): waking up&
-              & slaves not possible - no case found", 3838)
+           call tensor_status_quit("waking up slaves not possible - no case found", 3838)
         endif
         call tensor_buffer(nmodes2c,root=root,comm=tensor_work_comm)
         call tensor_buffer(int(C%mode))
@@ -1525,7 +1543,7 @@ module tensor_pdm_operations_simple_module
      endif
 
      if((nbuffsA==0.or.(nbuffsB==0.and..not.B_dense)).and.use_wrk_space == USE_INPUT_WORK)then
-        print *,"WARNING(tensor_contract_par): the specified work space is too small, switching to allocations"
+        call tensor_warning("the specified work space is too small, switching to allocations")
         use_wrk_space = USE_INTERNAL_ALLOC
         if(.not.A_dense) nbuffsA = 1
         if(.not.B_dense) nbuffsB = 1
@@ -1556,7 +1574,7 @@ module tensor_pdm_operations_simple_module
      case( USE_INTERNAL_ALLOC )
         call tensor_alloc_mem(w,itest)
      case default 
-        call tensor_status_quit("ERROR(tensor_contract_par): unknown buffering scheme",-1)
+        call tensor_status_quit("unknown buffering scheme",-1)
      end select
 
 
@@ -1566,7 +1584,7 @@ module tensor_pdm_operations_simple_module
 #ifdef VAR_PTR_RESHAPE
         buffA(1:tsizeA,1:nbuffsA) => w
 #else
-        call tensor_status_quit("ERROR, YOUR COMPILER IS NOT F2003 COMPATIBLE",-1)
+        call tensor_status_quit("YOUR COMPILER IS NOT F2003 COMPATIBLE",-1)
 #endif
      endif
      if(B_dense)then
@@ -1575,7 +1593,7 @@ module tensor_pdm_operations_simple_module
 #ifdef VAR_PTR_RESHAPE
         buffB(1:tsizeB,1:nbuffsB) => w(nbuffsA*tsizeA+1:)
 #else
-        call tensor_status_quit("ERROR, YOUR COMPILER IS NOT F2003 COMPATIBLE",-1)
+        call tensor_status_quit("YOUR COMPILER IS NOT F2003 COMPATIBLE",-1)
 #endif
      endif
 
@@ -1686,7 +1704,7 @@ module tensor_pdm_operations_simple_module
         enddo
 
         if(k-1/=A%mode-nmodes2c)then
-           call tensor_status_quit("ERROR(lspdm_tensor_contract_class): something wrong in ordering",-1)
+           call tensor_status_quit("something wrong in ordering",-1)
         endif
 
         l = 1
@@ -1746,7 +1764,7 @@ module tensor_pdm_operations_simple_module
 
               call find_tile_pos_in_buf(int(cmidA,kind=tensor_standard_int),&
                  &buf_posA,nbuffsA,ibufA,found)
-              if( .not. found) call tensor_status_quit("ERROR(lspdm_tensor_contract_class): A tile must be present",-1)  
+              if( .not. found) call tensor_status_quit("A tile must be present",-1)  
 
               call make_sure_tile_is_here_class(A,cmidA,nfA,buf_posA,ibufA,nbuffs)
 
@@ -1778,7 +1796,7 @@ module tensor_pdm_operations_simple_module
 
               call find_tile_pos_in_buf(int(cmidB,kind=tensor_standard_int),&
                  &buf_posB,nbuffsB,ibufB,found)
-              if( .not. found) call tensor_status_quit("ERROR(lspdm_tensor_contract_class): B tile must be present",-1)  
+              if( .not. found) call tensor_status_quit("B tile must be present",-1)  
 
               call make_sure_tile_is_here_class(B,cmidB,nfB,buf_posB,ibufB,nbuffs)
 
@@ -1810,14 +1828,14 @@ module tensor_pdm_operations_simple_module
      enddo LocalTiles
 
      if(.not.A_dense)then
-        if(count(buf_logA) > 0 ) call tensor_status_quit("ERROR(lspdm_tensor_contract_simple): there should be no tiles left A",-1)
+        if(count(buf_logA) > 0 ) call tensor_status_quit("there should be no tiles left A",-1)
         call tensor_free_mem(buf_posA)
         call tensor_free_mem(buf_logA)
         call tensor_free_mem(nfA     )
      endif
 
      if(.not.B_dense)then
-        if(count(buf_logB) > 0 ) call tensor_status_quit("ERROR(lspdm_tensor_contract_simple): there should be no tiles left B",-1)
+        if(count(buf_logB) > 0 ) call tensor_status_quit("there should be no tiles left B",-1)
         call tensor_free_mem(buf_posB)
         call tensor_free_mem(buf_logB)
         call tensor_free_mem(nfB)
@@ -1852,6 +1870,7 @@ module tensor_pdm_operations_simple_module
      !critical barrier if synchronization is not achieved by other measures
      if( sync .or. tensor_always_sync ) call tensor_mpi_barrier(tensor_work_comm)
 
+     call tensor_stack_pop()
   end subroutine lspdm_tensor_contract_class
 
   subroutine make_sure_tile_is_here_class(T,cmidT,nfT,intT,ibufT,nbuffs)
@@ -1861,6 +1880,7 @@ module tensor_pdm_operations_simple_module
      logical, intent(inout)   :: nfT(nbuffs)
      integer :: i, flushed_node, another_node, ne2, dpos, didx, dwidx
      integer(kind=tensor_long_int) :: nnod8, offs8, tsze8, gt8, node8, pos8, idx8, widx8
+     call tensor_stack_push("make_sure_tile_is_here_class")
 
      if( alloc_in_dummy )then
 
@@ -1913,6 +1933,7 @@ module tensor_pdm_operations_simple_module
 
      endif
 
+     call tensor_stack_pop()
   end subroutine make_sure_tile_is_here_class
   subroutine fill_buffer_for_tensor_contract_class(current,nbuffs,loglist,intlist,&
         &nf,T,buf,A,B,m2cA,m2cB,nm2c,C,order,load_it)
@@ -1940,6 +1961,7 @@ module tensor_pdm_operations_simple_module
      integer(kind=tensor_mpi_kind), parameter :: root = 0
      integer(kind=tensor_mpi_kind) :: nnod
      integer(kind=tensor_mpi_kind) :: me
+     call tensor_stack_push("fill_buffer_for_tensor_contract_class")
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase(PHASE_WORK)
 #endif
@@ -1958,7 +1980,7 @@ module tensor_pdm_operations_simple_module
         ADense = .false.
         Antpm  = A%ntpm
      class default
-        call tensor_status_quit("ERROR(fill_buffer_for_tensor_contract_class): Type for B not implemented",-1)
+        call tensor_status_quit("Type for B not implemented",-1)
      end select
      select type(B)
      class is (DenseTensor)
@@ -1970,18 +1992,18 @@ module tensor_pdm_operations_simple_module
         BDense = .false.
         Bntpm  = B%ntpm
      class default
-        call tensor_status_quit("ERROR(fill_buffer_for_tensor_contract_class): Type for B not implemented",-1)
+        call tensor_status_quit("Type for B not implemented",-1)
      end select
 
      if( TisA .eqv. TisB )then
-        call tensor_status_quit("ERROR(fill_buffer_for_tensor_contract_class): both cannot be T, one has to be T",-1)
+        call tensor_status_quit("both cannot be T, one has to be T",-1)
      endif
 
      if( TisA .and. ADense )then
-        call tensor_status_quit("ERROR(fill_buffer_for_tensor_contract_class): T must not be A if A is dense",-1)
+        call tensor_status_quit("T must not be A if A is dense",-1)
      endif
      if( TisB .and. BDense )then
-        call tensor_status_quit("ERROR(fill_buffer_for_tensor_contract_class): T must not be B if B is dense",-1)
+        call tensor_status_quit("T must not be B if B is dense",-1)
      endif
 
 
@@ -2034,7 +2056,7 @@ module tensor_pdm_operations_simple_module
         enddo
 
         if(k-1/=A%mode-nm2c)then
-           call tensor_status_quit("ERROR(fill_buffer_for_tensor_contract_simple): something wrong in ordering",-1)
+           call tensor_status_quit("something wrong in ordering",-1)
         endif
 
         do i = 1, B%mode
@@ -2109,6 +2131,7 @@ module tensor_pdm_operations_simple_module
         break_condition = ( (count(loglist) < nbuffs) .and. ( next <= maxcntr ) )
 
      enddo
+     call tensor_stack_pop()
 
   end subroutine fill_buffer_for_tensor_contract_class
   ! arr = pre1 * fort + pre2 * arr
@@ -2139,6 +2162,7 @@ module tensor_pdm_operations_simple_module
      integer(kind=tensor_mpi_kind) :: me
      type(buffer_spec) :: buf_
      procedure(put_acc_tile_c), pointer :: put_acc => null()
+     call tensor_stack_push("TiledDistributedTensor_scatter")
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase(PHASE_WORK)
 #endif
@@ -2181,8 +2205,7 @@ module tensor_pdm_operations_simple_module
      call tensor_buffer_spec_set(buf_,[2_tensor_long_int*T%tsize], p1=tmp, outsize = tmps)
 
 #ifdef VAR_DEBUG
-     if(nelms/=T%nelms)call tensor_status_quit("ERROR(tensor_scatter):array&
-        &dimensions are not the same",lspdm_stdout)
+     if(nelms/=T%nelms)call tensor_status_quit("array dimensions are not the same",7353)
 #endif
 
      do i = 1, T%mode
@@ -2281,8 +2304,9 @@ module tensor_pdm_operations_simple_module
      endif
 
 #else
-     call tensor_status_quit("ERROR(tensor_scatter):this routine is FORTRAN 2003 only",-1)
+     call tensor_status_quit("this routine is FORTRAN 2003 only",-1)
 #endif
+     call tensor_stack_pop()
   end subroutine TiledDistributedTensor_scatter
 
   subroutine TiledDistributedTensor_gather(pre1,T,pre2,fort,nelms,order,buf)
@@ -2305,6 +2329,7 @@ module tensor_pdm_operations_simple_module
      integer(kind=tensor_mpi_kind),pointer :: req(:)
      real(tensor_dp)   :: nrm
      type(buffer_spec) :: buf_
+     call tensor_stack_push("TiledDistributedTensor_gather")
 
      tdim = T%tdim
      mode = T%mode
@@ -2335,8 +2360,7 @@ module tensor_pdm_operations_simple_module
      call tensor_buffer_spec_set(buf_,[2_tensor_long_int*T%tsize], p1=tmp, outsize = tmps)
 
 #ifdef VAR_DEBUG
-     if(nelms/=T%nelms)call tensor_status_quit('ERROR(tensor_gather):array&
-        &dimensions are not the same',lspdm_stdout)
+     if(nelms/=T%nelms)call tensor_status_quit('array dimensions are not the same',7353)
 #endif
 
      do i = 1, T%mode
@@ -2412,7 +2436,7 @@ module tensor_pdm_operations_simple_module
               if( alloc_in_dummy ) then
                  call tensor_mpi_wait(req(bidx))
               else
-                 if(.not.T%lock_set(i-maxintmp)) call tensor_status_quit("ERROR(tensor_gather): lock has to be set here 1!",-1)
+                 if(.not.T%lock_set(i-maxintmp)) call tensor_status_quit("lock has to be set here 1!",-1)
                  call BasicTensor_unlock_win(T,i-maxintmp)
               endif
               !call pn(tmp(b:e),nelintile,norm=nrm)
@@ -2446,7 +2470,7 @@ module tensor_pdm_operations_simple_module
            if( alloc_in_dummy )then
               call tensor_mpi_wait(req(bidx))
            else
-              if(.not.T%lock_set(i)) call tensor_status_quit("ERROR(tensor_gather): lock has to be set here 2!",-1)
+              if(.not.T%lock_set(i)) call tensor_status_quit("lock has to be set here 2!",-1)
               call BasicTensor_unlock_win(T,i)
            endif
 
@@ -2465,7 +2489,7 @@ module tensor_pdm_operations_simple_module
      if( alloc_in_dummy .and. lock_was_not_set )call BasicTensor_unlock_wins(T, all_nodes = .true. )
      if( .not. alloc_in_dummy )then
         do i = 1, T%nwins
-           if(T%lock_set(i))call tensor_status_quit("ERROR(tensor_gather) a window is not freed",-1)
+           if(T%lock_set(i))call tensor_status_quit("a window is not freed",-1)
         enddo
      endif
      call tensor_buffer_spec_unset(buf_)
@@ -2473,6 +2497,7 @@ module tensor_pdm_operations_simple_module
         call tensor_buffer_spec_free(buf_)
      endif
 
+     call tensor_stack_pop()
   end subroutine TiledDistributedTensor_gather
 
   subroutine TiledDistributedTensor_scale(T,sc)
@@ -2481,6 +2506,7 @@ module tensor_pdm_operations_simple_module
      real(tensor_dp) :: sc
      integer     :: i
      integer(kind=tensor_mpi_kind), parameter :: root = 0
+     call tensor_stack_push("TiledDistributedTensor_scale")
 
      if(call_slaves(T))then
 #ifdef TENSORS_IN_LSDALTON
@@ -2499,6 +2525,7 @@ module tensor_pdm_operations_simple_module
 
      if( tensor_always_sync ) call tensor_mpi_barrier(tensor_work_comm)
 
+     call tensor_stack_pop()
   end subroutine TiledDistributedTensor_scale
 
   subroutine TiledDistributedTensor_flush_win(T,node,gtidx,local,only_owner)
@@ -2513,6 +2540,7 @@ module tensor_pdm_operations_simple_module
      integer(kind=tensor_mpi_kind)     :: node2
      integer(kind=tensor_standard_int) :: gt
      integer(kind=tensor_long_int) :: nnod8, offs8, tsze8, gt8, node8, pos8, idx8, widx8
+     call tensor_stack_push("TiledDistributedTensor_flush_win")
 
 
      all_tiles = .not.present(gtidx)
@@ -2599,6 +2627,7 @@ module tensor_pdm_operations_simple_module
      !ENDIF VAR_HAVE_MPI3
 #endif 
 
+     call tensor_stack_pop()
   end subroutine TiledDistributedTensor_flush_win
   !> \author Patrick Ettenhuber
   !> \date September 2015
@@ -2612,11 +2641,12 @@ module tensor_pdm_operations_simple_module
      integer, intent(in) :: dims(mode)
      logical, intent(in), optional :: bg 
      logical :: bg_int
+     call tensor_stack_push("BasicTensor_minit_DenseReplicated")
 
      bg_int = .false.
      if(present(bg))bg_int = bg
 
-     call pdm_tensor_sync_jobonly(JOB_INIT_TENSOR_DENSE)
+     call pdm_tensor_sync(JOB_INIT_TENSOR_DENSE)
 
      call tensor_buffer(mode,root=0_tensor_mpi_kind,comm=tensor_work_comm)
      call tensor_buffer(dims,mode)
@@ -2624,6 +2654,7 @@ module tensor_pdm_operations_simple_module
      
      call BasicTensor_ainit_DenseReplicated(T,dims,mode,at=int(AT_Master),bg=bg_int)
 
+     call tensor_stack_pop()
   end subroutine BasicTensor_minit_DenseReplicated
   subroutine BasicTensor_ainit_DenseReplicated(T,dims,mode,at,bg)
      implicit none
@@ -2639,6 +2670,7 @@ module tensor_pdm_operations_simple_module
      integer :: addr
      integer(kind=tensor_mpi_kind) :: me
      logical :: master
+     call tensor_stack_push("BasicTensor_ainit_DenseReplicated")
 
      call tensor_get_rank(me, master)
 
@@ -2646,7 +2678,7 @@ module tensor_pdm_operations_simple_module
      if(present(at)) access_type = at
 
      if(associated(T))then
-        call tensor_status_quit("ERROR(BasicTensor_ainit_DenseReplicated): tensor is already initialized",83,rank=int(me))
+        call tensor_status_quit("tensor is already initialized",83)
      endif
 
      !Find a free position in the persisitent array.
@@ -2662,6 +2694,7 @@ module tensor_pdm_operations_simple_module
      if(access_type == AT_All)                 T => p_arr%a(addr)%p
      if(access_type == AT_Master .and. master) T => p_arr%a(addr)%p
 
+     call tensor_stack_pop()
      contains
         subroutine init_base(T,dims,mode,at,addr,tdim,bg,fo)
            implicit none
@@ -2674,12 +2707,14 @@ module tensor_pdm_operations_simple_module
            integer, intent(in), optional :: tdim(mode)
            logical, intent(in), optional :: bg 
            integer, intent(in), optional :: fo
+           call tensor_stack_push("init_base")
            select type(T)
            class is(DenseReplicatedTensor)
               call DenseReplicatedTensor_init_all(T,dims,mode,at,addr,bg=bg)
            class default
               call tensor_status_quit("ERROR(BasicTensor_ainit_DenseReplicated): wrong class",83)
            end select
+           call tensor_stack_pop()
         end subroutine init_base
   end subroutine BasicTensor_ainit_DenseReplicated
   !> \author Patrick Ettenhuber
@@ -2696,11 +2731,12 @@ module tensor_pdm_operations_simple_module
      logical, intent(in), optional :: bg 
      logical :: bg_int, tdim_present
      integer :: tdim_int(mode)
+     call tensor_stack_push("BasicTensor_minit_TiledReplicated")
      bg_int = .false.
      if(present(bg))bg_int = bg
      tdim_present = present(tdim)
 
-     call pdm_tensor_sync_jobonly(JOB_INIT_TENSOR_TILED)
+     call pdm_tensor_sync(JOB_INIT_TENSOR_TILED)
 
      call tensor_buffer(mode,root=0_tensor_mpi_kind,comm=tensor_work_comm)
      call tensor_buffer(dims,mode)
@@ -2712,6 +2748,7 @@ module tensor_pdm_operations_simple_module
      
      call BasicTensor_ainit_TiledReplicated(T,dims,mode,at=int(AT_Master),tdim=tdim,bg=bg_int)
 
+     call tensor_stack_pop()
   end subroutine BasicTensor_minit_TiledReplicated
   subroutine BasicTensor_ainit_TiledReplicated(T,dims,mode,at,tdim,bg)
      implicit none
@@ -2728,6 +2765,7 @@ module tensor_pdm_operations_simple_module
      integer :: addr
      integer(kind=tensor_mpi_kind) :: me
      logical :: master
+     call tensor_stack_push("BasicTensor_ainit_TiledReplicated")
 
      call tensor_get_rank(me, master)
 
@@ -2735,7 +2773,7 @@ module tensor_pdm_operations_simple_module
      if(present(at)) access_type = at
 
      if(associated(T))then
-        call tensor_status_quit("ERROR(BasicTensor_ainit_TiledReplicated): tensor is already initialized",83,rank=int(me))
+        call tensor_status_quit("tensor is already initialized",83)
      endif
 
      !Find a free position in the persisitent array.
@@ -2751,6 +2789,7 @@ module tensor_pdm_operations_simple_module
      if(access_type == AT_All)                 T => p_arr%a(addr)%p
      if(access_type == AT_Master .and. master) T => p_arr%a(addr)%p
 
+     call tensor_stack_pop()
      contains
         subroutine init_base(T,dims,mode,at,addr,tdim,bg,fo)
            implicit none
@@ -2763,12 +2802,14 @@ module tensor_pdm_operations_simple_module
            integer, intent(in), optional :: tdim(mode)
            logical, intent(in), optional :: bg 
            integer, intent(in), optional :: fo
+           call tensor_stack_push("init_base")
            select type(T)
            class is(TiledReplicatedTensor)
               call TiledReplicatedTensor_init_all(T,dims,mode,at,addr,tdim=tdim,bg=bg)
            class default
               call tensor_status_quit("ERROR(BasicTensor_ainit_TiledReplicated): wrong class",83)
            end select
+           call tensor_stack_pop()
         end subroutine init_base
   end subroutine BasicTensor_ainit_TiledReplicated
 
@@ -2787,6 +2828,7 @@ module tensor_pdm_operations_simple_module
      integer, intent(in), optional :: fo
      logical :: bg_int, tdim_present
      integer :: tdim_int(mode), fo_int
+     call tensor_stack_push("BasicTensor_minit_TiledDistributed")
      bg_int = .false.
      fo_int = -1
      if(present(bg))bg_int = bg
@@ -2806,6 +2848,7 @@ module tensor_pdm_operations_simple_module
      
      call BasicTensor_ainit_TiledDistributed(T,dims,mode,at=int(AT_Master),tdim=tdim,bg=bg_int,fo=fo_int)
 
+     call tensor_stack_pop()
   end subroutine BasicTensor_minit_TiledDistributed
 
   subroutine BasicTensor_ainit_TiledDistributed(T,dims,mode,at,tdim,bg,fo)
@@ -2824,6 +2867,7 @@ module tensor_pdm_operations_simple_module
      integer :: addr, fo_int
      integer(kind=tensor_mpi_kind) :: me
      logical :: master
+     call tensor_stack_push("BasicTensor_ainit_TiledDistributed")
 
      fo_int = -1
      if(present(fo))fo_int = fo
@@ -2834,7 +2878,7 @@ module tensor_pdm_operations_simple_module
      if(present(at)) access_type = at
 
      if(associated(T))then
-        call tensor_status_quit("ERROR(BasicTensor_ainit_TiledDistributed): tensor is already initialized",83,rank=int(me))
+        call tensor_status_quit("tensor is already initialized",83)
      endif
 
      !Find a free position in the persisitent array.
@@ -2854,6 +2898,7 @@ module tensor_pdm_operations_simple_module
      if(access_type == AT_All)                 T => p_arr%a(addr)%p
      if(access_type == AT_Master .and. master) T => p_arr%a(addr)%p
 
+     call tensor_stack_pop()
      contains
         subroutine init_base(T,dims,mode,at,addr,tdim,bg,fo)
            implicit none
@@ -2866,12 +2911,14 @@ module tensor_pdm_operations_simple_module
            integer, intent(in), optional :: tdim(mode)
            logical, intent(in), optional :: bg 
            integer, intent(in), optional :: fo
+           call tensor_stack_push("init_base")
            select type(T)
            class is(TiledDistributedTensor)
               call TiledDistributedTensor_init_all(T,dims,mode,at,addr,tdim=tdim,bg=bg,fo=fo)
            class default
-              call tensor_status_quit("ERROR(BasicTensor_ainit_TiledDistributed): wrong class",83)
+              call tensor_status_quit("wrong class",83)
            end select
+           call tensor_stack_pop()
         end subroutine init_base
   end subroutine BasicTensor_ainit_TiledDistributed
 

@@ -49,8 +49,9 @@ contains
      type(buffer_spec), intent(in), optional   :: buf
      !internal variables
      real(tensor_dp) :: pre1, pre2
-     integer, parameter :: JOB        = JOB_TENSOR_DDOT 
-     integer, parameter :: JOB_BDENSE = JOB_TENSOR_DDOT_BDENSE
+     integer, parameter       :: JOB        = JOB_TENSOR_DDOT 
+     integer, parameter       :: JOB_BDENSE = JOB_TENSOR_DDOT_BDENSE
+     character(17), parameter :: srname     = "PDMTensor_dot_par"
      !external BLAS
      real(tensor_dp), external     :: ddot
      include "tensor_blas1_pre.inc"
@@ -75,8 +76,9 @@ contains
      type(buffer_spec), intent(in), optional      :: buf
      real(tensor_dp) :: pre1, pre2
      !internal variables
-     integer, parameter :: JOB        = JOB_ADD_PAR
-     integer, parameter :: JOB_BDENSE = JOB_ADD_PAR_BDENSE
+     integer, parameter       :: JOB        = JOB_ADD_PAR
+     integer, parameter       :: JOB_BDENSE = JOB_ADD_PAR_BDENSE
+     character(17), parameter :: srname     = "PDMTensor_add_par"
      include "tensor_blas1_pre.inc"
 
         if( pre1 /= 1.0E0_tensor_dp) call dscal(nelmsTA,pre1,wA,1)
@@ -99,8 +101,9 @@ contains
      type(buffer_spec), intent(in), optional      :: buf
      real(tensor_dp) :: pre1, pre2
      !internal variables
-     integer, parameter :: JOB        = JOB_HMUL_PAR
-     integer, parameter :: JOB_BDENSE = JOB_HMUL_PAR_BDENSE
+     integer, parameter       :: JOB        = JOB_HMUL_PAR
+     integer, parameter       :: JOB_BDENSE = JOB_HMUL_PAR_BDENSE
+     character(18), parameter :: srname     = "PDMTensor_hmul_par"
      include "tensor_blas1_pre.inc"
 
         !$omp parallel do default(none) private(i) shared(nelmsTA,wA,wB,pre1)
@@ -126,8 +129,9 @@ contains
      type(buffer_spec), intent(in), optional      :: buf
      real(tensor_dp) :: pre1, pre2
      !internal variables
-     integer, parameter :: JOB        = JOB_CP_ARR
-     integer, parameter :: JOB_BDENSE = JOB_CP_ARR_BDENSE
+     integer, parameter       :: JOB        = JOB_CP_ARR
+     integer, parameter       :: JOB_BDENSE = JOB_CP_ARR_BDENSE
+     character(12), parameter :: srname     = "PDMTensor_cp"
      include "tensor_blas1_pre.inc"
 
         !$omp workshare

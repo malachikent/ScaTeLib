@@ -2,7 +2,26 @@ module tensor_error_handler
    use tensor_parameters_module
 
    public :: tensor_status_quit
+   public :: tensor_warning
+   public :: tensor_stack_init
+   public :: tensor_stack_free
+   public :: tensor_stack_print
+   public :: tensor_stack_push
+   public :: tensor_stack_pop
    private
+
+   type tensor_error_stack
+      integer                                :: n
+      integer                                :: c
+      character(tensor_name_length), pointer :: s(:)
+      integer(tensor_mpi_kind)               :: r 
+   end type tensor_error_stack
+
+   type(tensor_error_stack) :: tensor_stack
+
+   character(8), parameter  :: warning_b = "WARNING("
+   character(6), parameter  :: error_b   = "ERROR("
+   character(2), parameter  :: error_e   = "):"
 
    interface tensor_status_quit
       module procedure tensor_status_quit_std,&
@@ -11,13 +30,98 @@ module tensor_error_handler
 
    contains
 
-   subroutine tensor_status_quit_std(msg,stat,rank)
+   subroutine tensor_error_preamble()
+      implicit none
+#ifdef VAR_MPI
+      print *, "Rank: ",tensor_stack%r," signals:"
+#endif
+   end subroutine tensor_error_preamble
+
+   subroutine tensor_stack_init(rank)
+      implicit none
+      integer(tensor_mpi_kind), intent(in) :: rank
+      integer :: i
+      tensor_stack%r = rank
+      tensor_stack%n = 10
+      tensor_stack%c =  0
+      allocate(tensor_stack%s(tensor_stack%n))
+      do i = 1, tensor_stack%n
+         write(tensor_stack%s(i),*)""
+      enddo
+   end subroutine tensor_stack_init
+   subroutine tensor_stack_free()
+      implicit none
+      if( tensor_stack%c > 0)then
+         call tensor_error_preamble()
+         print *, error_b//"tensor_stack_free"//error_e//" stack counter not zero"
+         stop 1
+      endif
+      deallocate(tensor_stack%s)
+      tensor_stack%n = 0
+   end subroutine tensor_stack_free
+   subroutine tensor_stack_push(msg)
+      implicit none
+      character*(*), intent(in) :: msg
+      integer :: i
+      tensor_stack%c =  tensor_stack%c + 1
+
+      if(tensor_stack%c > tensor_stack%n )then
+         call tensor_stack_increase()
+      endif
+      write(tensor_stack%s(tensor_stack%c),*)trim(msg)
+      tensor_stack%s(tensor_stack%c) = adjustl(tensor_stack%s(tensor_stack%c))
+   end subroutine tensor_stack_push
+   subroutine tensor_stack_increase()
+      implicit none
+      integer :: i, oldn
+      character(tensor_name_length), pointer :: tmp(:)
+ 
+      ! Save old stack
+      oldn = tensor_stack%n
+      allocate(tmp(oldn))
+      do i = 1, oldn
+         tmp(i) = tensor_stack%s(i)
+      enddo
+
+      ! Increase stack
+      deallocate(tensor_stack%s)
+      tensor_stack%n = tensor_stack%n + 10
+      allocate(tensor_stack%s(tensor_stack%n))
+
+      ! Recover stack
+      do i = 1, oldn
+         tensor_stack%s(i) = tmp(i)
+      enddo
+      deallocate(tmp)
+   end subroutine tensor_stack_increase
+   subroutine tensor_stack_pop()
+      implicit none
+      integer :: i
+      tensor_stack%c =  tensor_stack%c - 1
+   end subroutine tensor_stack_pop
+
+   subroutine tensor_print_stack()
+      implicit none
+      integer :: i
+      do i = tensor_stack%c, 1, -1
+         print *,"Tensor Stack:",tensor_stack%s(i)
+      enddo
+   end subroutine tensor_print_stack
+   
+   subroutine tensor_status_quit_std(msg,stat)
       integer(kind=tensor_standard_int), intent(in) :: stat
       include "error_output.inc"
    end subroutine tensor_status_quit_std
-   subroutine tensor_status_quit_long(msg,stat,rank)
+   subroutine tensor_status_quit_long(msg,stat)
       integer(kind=tensor_long_int), intent(in) :: stat
       include "error_output.inc"
    end subroutine tensor_status_quit_long
 
+   subroutine tensor_warning(msg)
+      character*(*),intent(in) :: msg
+      print *, warning_b//trim(tensor_stack%s(tensor_stack%c))//error_e//adjustl(trim(msg))
+#ifdef VAR_DEBUG
+      call tensor_print_stack()
+#endif
+   end subroutine tensor_warning
 end module tensor_error_handler
