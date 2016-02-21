@@ -1392,7 +1392,7 @@ contains
      type is (TiledTensor)
         nt  =  self%ntiles
         do t = 1, nt
-           tp => BasicTensor_local_tile_ptr(self,t)
+           tp => BasicTensor_local_tile_ptr(self,int(t))
            e  =  self%ti(t)%e
            do i = 1, e
               elm = elm + abs(tp(i))**x_int
