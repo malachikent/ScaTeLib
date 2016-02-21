@@ -3372,7 +3372,11 @@ module tensor_pdm_operations_simple_module
            tsze8 = T%tsize
            gt8   = buf%i(ibufT)
 
+#ifdef VAR_BRUTE_FLUSH
+           call TiledDistributedTensor_flush_win(T, gtidx=cmidT)
+#else
            call TiledDistributedTensor_flush_win(T, gtidx=cmidT, only_owner=.true., local = .true.)
+#endif
 
            call get_residence_of_tile_basic(nnod8,offs8,tsze8,gt8,node8,pos8,idx8,widx8)
            flushed_node = node8
