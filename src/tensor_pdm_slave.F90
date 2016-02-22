@@ -46,7 +46,7 @@
 !
 !   call PDM_TENSOR_SYNC(JOB,A,B,C,D) !Job is output
 !
-!   SELECT CASE(JOB)
+!   SELECT case(JOB)
 !   case(JOB_GENERIC_C)
 !      if(.not. associated(slave_c)) call tensor_status_quit("ERROR(pdm_tensor_slave) slave_c not associated",484)
 !      call slave_c(comm)
@@ -69,32 +69,32 @@
 !      call tensor_free_mem(intarr2)
 !      call tensor_free_mem(intarr1)
 !
-!   CASE(JOB_FREE_TENSOR_STD)
+!   case(JOB_FREE_TENSOR_STD)
 !      call tensor_free_pdm(A) 
-!   CASE(JOB_FREE_tensor_PDM)
+!   case(JOB_FREE_tensor_PDM)
 !      call tensor_free_pdm(A) 
-!   CASE(JOB_INIT_tensor_REPLICATED)
+!   case(JOB_INIT_tensor_REPLICATED)
 !      call tensor_alloc_mem(intarr1,A%mode)
 !      intarr1 =A%dims
 !      call tensor_free_aux(A)
 !      call tensor_init_replicated(A,intarr1,int(A%mode),AT_Master,.false.) 
 !      call tensor_free_mem(intarr1)
-!   CASE(JOB_GET_NRM2_TILED)
+!   case(JOB_GET_NRM2_TILED)
 !      REAL1 = tensor_tiled_pdm_get_nrm2(A)
-!   CASE(JOB_GET_TILE_SEND)
+!   case(JOB_GET_TILE_SEND)
 !      !INT1,realar1 and INT2 are just dummy arguments
 !      call tensor_get_tile(A,SIN1,realar1,INT2)
-!   CASE(JOB_PRINT_TI_NRM)
+!   case(JOB_PRINT_TI_NRM)
 !      call tensor_tiled_pdm_print_ti_nrm(A,0)
-!   CASE(JOB_SYNC_REPLICATED)
+!   case(JOB_SYNC_REPLICATED)
 !      call tensor_sync_replicated(A)
-!   CASE(JOB_GET_NORM_REPLICATED)
+!   case(JOB_GET_NORM_REPLICATED)
 !      REAL1 = tensor_print_norm_repl(A)
-!   CASE(JOB_PREC_DOUBLES_PAR)
+!   case(JOB_PREC_DOUBLES_PAR)
 !      call precondition_doubles_parallel(A,B,C,D)
-!   CASE(JOB_DDOT_PAR)
+!   case(JOB_DDOT_PAR)
 !      REAL1 = tensor_ddot_par(A,B,0)
-!   CASE(JOB_ADD_PAR)
+!   case(JOB_ADD_PAR)
 !      INT1 = A%mode
 !      call tensor_alloc_mem(intarr1,INT1)
 !#ifdef TENSORS_IN_LSDALTON
@@ -111,7 +111,7 @@
 !
 !      call tensor_free_mem(intarr1)
 !
-!   CASE(JOB_DMUL_PAR)
+!   case(JOB_DMUL_PAR)
 !      INT1 = A%mode
 !      call tensor_alloc_mem(intarr1,INT1)
 !#ifdef TENSORS_IN_LSDALTON
@@ -132,7 +132,7 @@
 !      call tensor_free_mem(intarr1)
 !      call tensor_free_mem(realar1)
 !
-!   CASE(JOB_HMUL_PAR)
+!   case(JOB_HMUL_PAR)
 !#ifdef TENSORS_IN_LSDALTON
 !      call time_start_phase(PHASE_COMM)
 !#endif
@@ -147,19 +147,19 @@
 !
 !      call tensor_free_mem(intarr1)
 !
-!   CASE(JOB_CP_ARR)
+!   case(JOB_CP_ARR)
 !      INT1 = A%mode
 !      call tensor_alloc_mem(intarr1,INT1)
 !      call tensor_mpi_bcast(intarr1,INT1,master,comm)
 !      call tensor_cp_tiled(A,B,intarr1)
 !      call tensor_free_mem(intarr1)
-!   CASE(JOB_tensor_ZERO)
+!   case(JOB_tensor_ZERO)
 !      call tensor_zero_tiled_dist(A)
-!   CASE(JOB_GET_CC_ENERGY)
+!   case(JOB_GET_CC_ENERGY)
 !      REAL1 = get_cc_energy_parallel(A,B,C)
-!   CASE(JOB_GET_MP2_ENERGY)
+!   case(JOB_GET_MP2_ENERGY)
 !      REAL1 = get_cc_energy_parallel(A,B)
-!   CASE(JOB_GET_FRAG_CC_ENERGY)
+!   case(JOB_GET_FRAG_CC_ENERGY)
 !      !the counterpart to this buffer is in get_fragment_cc_energy
 !#ifdef TENSORS_IN_LSDALTON
 !      call time_start_phase(PHASE_COMM)
@@ -178,18 +178,18 @@
 !
 !      call tensor_free_mem(intarr1)
 !      call tensor_free_mem(intarr2)
-!   CASE(JOB_CHANGE_ACCESS_TYPE)
+!   case(JOB_CHANGE_ACCESS_TYPE)
 !      call change_access_type_td(A,INT1)
-!   CASE(JOB_tensor_SCALE)
+!   case(JOB_tensor_SCALE)
 !      call tensor_mpi_bcast(REAL1,master,comm)
 !      call tensor_scale_td(A,REAL1)
-!   CASE(JOB_GET_RPA_ENERGY)
+!   case(JOB_GET_RPA_ENERGY)
 !      write(*,*) 'Johannes RPA ene'
 !      REAL1 = get_rpa_energy_parallel(A,B)
-!   CASE(JOB_GET_SOS_ENERGY)
+!   case(JOB_GET_SOS_ENERGY)
 !      write(*,*) 'Johannes SOS ene'
 !      REAL1 = get_sosex_cont_parallel(A,B)
-!   CASE(JOB_TENSOR_CONTRACT_SIMPLE)
+!   case(JOB_TENSOR_CONTRACT_SIMPLE)
 !#ifdef TENSORS_IN_LSDALTON
 !      call time_start_phase(PHASE_COMM)
 !#endif
@@ -220,7 +220,7 @@
 !      call tensor_free_mem(intarr1)
 !      call tensor_free_mem(intarr2)
 !      call tensor_free_mem(intarr3)
-!   CASE(JOB_TENSOR_CONTRACT_BDENSE)
+!   case(JOB_TENSOR_CONTRACT_BDENSE)
 !#ifdef TENSORS_IN_LSDALTON
 !      call time_start_phase(PHASE_COMM)
 !#endif
@@ -260,7 +260,7 @@
 !      call tensor_free_mem(intarr2)
 !      call tensor_free_mem(intarr3)
 !      call tensor_free_mem(intarr4)
-!   CASE(JOB_TENSOR_EXTRACT_VEOS)
+!   case(JOB_TENSOR_EXTRACT_VEOS)
 !      call tensor_buffer(INT1,root=master,comm=comm)
 !      call tensor_alloc_mem(intarr1,INT1)
 !      call tensor_buffer(intarr1,INT1)
@@ -279,7 +279,7 @@
 !      call tensor_free_mem(intarr1)
 !      call tensor_free(AUX)
 !
-!   CASE(JOB_TENSOR_EXTRACT_OEOS)
+!   case(JOB_TENSOR_EXTRACT_OEOS)
 !      call tensor_buffer(INT1,root=master,comm=comm)
 !      call tensor_alloc_mem(intarr1,INT1)
 !      call tensor_buffer(intarr1,INT1)
@@ -298,7 +298,7 @@
 !      call tensor_free_mem(intarr1)
 !      call tensor_free(AUX)
 !
-!   CASE(JOB_TENSOR_EXTRACT_VDECNP)
+!   case(JOB_TENSOR_EXTRACT_VDECNP)
 !      call tensor_buffer(INT1,root=master,comm=comm)
 !      call tensor_alloc_mem(intarr1,INT1)
 !      call tensor_buffer(intarr1,INT1)
@@ -317,7 +317,7 @@
 !      call tensor_free_mem(intarr1)
 !      call tensor_free(AUX)
 !
-!   CASE(JOB_TENSOR_EXTRACT_ODECNP)
+!   case(JOB_TENSOR_EXTRACT_ODECNP)
 !      call tensor_buffer(INT1,root=master,comm=comm)
 !      call tensor_alloc_mem(intarr1,INT1)
 !      call tensor_buffer(intarr1,INT1)
@@ -336,11 +336,11 @@
 !      call tensor_free_mem(intarr1)
 !      call tensor_free(AUX)
 !
-!   CASE(JOB_GET_COMBINEDT1T2_1)
+!   case(JOB_GET_COMBINEDT1T2_1)
 !
 !      call lspdm_get_combined_SingleDouble_amplitudes(A,B,C)
 !
-!   CASE(JOB_GET_COMBINEDT1T2_2)
+!   case(JOB_GET_COMBINEDT1T2_2)
 !
 !      call tensor_alloc_mem(intarr1,2)
 !
@@ -353,11 +353,11 @@
 !      call lspdm_get_combined_SingleDouble_amplitudes(AUX,A,B)
 !
 !      call tensor_free(AUX)
-!   CASE(JOB_GET_MP2_ST_GUESS)
+!   case(JOB_GET_MP2_ST_GUESS)
 !      call tensor_mpi_bcast(INT1,master,comm)
 !      call tensor_mpi_bcast(LOG1,master,comm)
 !      call lspdm_get_starting_guess(A,B,C,D,INT1,LOG1)
-!   CASE(JOB_tensor_rand)
+!   case(JOB_tensor_rand)
 !      call tensor_rand_tiled_dist(A)
 !
 !   case(JOB_LSPDM_INIT_GLOBAL_BUFFER)
@@ -550,9 +550,9 @@ subroutine pdm_tensor_slave()
 
       A => null()
 
-   CASE(JOB_PRINT_MEM_INFO1)
+   case(JOB_PRINT_MEM_INFO1)
       call print_mem_per_node(lspdm_stdout,.false.)
-   CASE(JOB_PRINT_MEM_INFO2)
+   case(JOB_PRINT_MEM_INFO2)
       call tensor_get_size_for_comm(comm,MIT1)
       call tensor_alloc_mem(lintar1,9*MIT1)
       call tensor_alloc_mem(lintar2,MIT1)
@@ -576,7 +576,7 @@ subroutine pdm_tensor_slave()
    case(JOB_FREE_TENSOR_PDM)
       if(n==1)call tensor_free_p(TensorArray(1)%p)
 
-   CASE(JOB_GET_NRM2_TILED)
+   case(JOB_GET_NRM2_TILED)
 
       A=>TensorArray(1)%p
       call tensor_buffer(REAL1,root=root,comm=comm)
@@ -587,7 +587,7 @@ subroutine pdm_tensor_slave()
       end select
       A=>null()
 
-   CASE(JOB_TENSOR_ZERO)
+   case(JOB_TENSOR_ZERO)
 
       A=>TensorArray(1)%p
       select type(A)
@@ -596,7 +596,7 @@ subroutine pdm_tensor_slave()
       end select
       A => null()
 
-   CASE(JOB_TENSOR_DDOT)
+   case(JOB_TENSOR_DDOT)
 
       call tensor_buffer(SIN1,root=root,comm=comm)
       call tensor_alloc_mem(intarr1,SIN1)
@@ -620,7 +620,7 @@ subroutine pdm_tensor_slave()
       A=>null()
       B=>null()
 
-   CASE(JOB_TENSOR_DDOT_BDENSE)
+   case(JOB_TENSOR_DDOT_BDENSE)
 
       call tensor_buffer(SIN1,root=root,comm=comm)
       call tensor_alloc_mem(intarr1,SIN1)
@@ -649,7 +649,7 @@ subroutine pdm_tensor_slave()
       A=>null()
       B=>null()
 
-   CASE(JOB_ADD_PAR)
+   case(JOB_ADD_PAR)
 
       call tensor_buffer(SIN1,root=root,comm=comm)
       call tensor_alloc_mem(intarr1,SIN1)
@@ -673,7 +673,7 @@ subroutine pdm_tensor_slave()
       A=>null()
       B=>null()
 
-   CASE(JOB_ADD_PAR_BDENSE)
+   case(JOB_ADD_PAR_BDENSE)
 
       call tensor_buffer(SIN1,root=root,comm=comm)
       call tensor_alloc_mem(intarr1,SIN1)
@@ -702,7 +702,7 @@ subroutine pdm_tensor_slave()
       A=>null()
       B=>null()
 
-   CASE(JOB_HMUL_PAR)
+   case(JOB_HMUL_PAR)
 
       call tensor_buffer(SIN1,root=root,comm=comm)
       call tensor_alloc_mem(intarr1,SIN1)
@@ -726,7 +726,7 @@ subroutine pdm_tensor_slave()
       A=>null()
       B=>null()
 
-   CASE(JOB_HMUL_PAR_BDENSE)
+   case(JOB_HMUL_PAR_BDENSE)
 
       call tensor_buffer(SIN1,root=root,comm=comm)
       call tensor_alloc_mem(intarr1,SIN1)
@@ -755,7 +755,7 @@ subroutine pdm_tensor_slave()
       A=>null()
       B=>null()
 
-   CASE(  JOB_TENSOR_CONTRACT_SIMPLE,  &
+   case(  JOB_TENSOR_CONTRACT_SIMPLE,  &
          &JOB_TENSOR_CONTRACT_ABDENSE, &
          &JOB_TENSOR_CONTRACT_ADENSE,  &
          &JOB_TENSOR_CONTRACT_BDENSE)
@@ -842,7 +842,7 @@ subroutine pdm_tensor_slave()
       B => null()
       C => null()
 
-   CASE(JOB_TENSOR_EXTRACT_VEOS)
+   case(JOB_TENSOR_EXTRACT_VEOS)
       A=>TensorArray(1)%p
 
       call tensor_buffer(INT1,root=root,comm=comm)
@@ -858,7 +858,7 @@ subroutine pdm_tensor_slave()
       call tensor_free_mem(intarr2)
 
       select type(B)
-      class is (DenseTensor)
+      type is (DenseTensor4D)
          select type(A)
          type is (TiledDistributedTensor)
             call TiledDistributedTensor_extract_eos_virt(B,A,INT1,intarr1,LOG1)
@@ -871,7 +871,7 @@ subroutine pdm_tensor_slave()
       A => null()
       B => null()
 
-   CASE(JOB_TENSOR_EXTRACT_OEOS)
+   case(JOB_TENSOR_EXTRACT_OEOS)
       A=>TensorArray(1)%p
 
       call tensor_buffer(INT1,root=root,comm=comm)
@@ -887,7 +887,7 @@ subroutine pdm_tensor_slave()
       call tensor_free_mem(intarr2)
 
       select type(B)
-      class is (DenseTensor)
+      type is (DenseTensor4D)
          select type(A)
          type is (TiledDistributedTensor)
             call TiledDistributedTensor_extract_eos_occ(B,A,INT1,intarr1,LOG1)

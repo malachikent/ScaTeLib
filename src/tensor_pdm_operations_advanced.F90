@@ -24,9 +24,7 @@ module tensor_pdm_operations_advanced_module
   use tensor_pdm_jobs_module
 
   use tensor_pdm_operations_simple_module
-#ifdef VAR_TENSOR_CLASS
   use tensor_TiledTensor_type_module
-#endif
   use tensor_type_def_module
   use tensor_error_handler
 
@@ -3893,340 +3891,373 @@ module tensor_pdm_operations_advanced_module
 !  end subroutine cp_data2tiled_lowmem
 !
 !
-!  subroutine tensor_fetch_cols(arr,colsn,fort,n,rowsn,wrk,iwrk,symmetric)
-!     implicit none
-!     type(tensor),intent(in)                   :: arr
-!     integer(tensor_long_int)             :: n
-!     real(tensor_dp),intent(inout), target     :: fort(n)
-!     integer(tensor_mpi_kind)             :: nod
-!     integer, intent(in)                       :: colsn(:)
-!     integer, intent(in), optional             :: rowsn(:)
-!     real(tensor_dp),intent(inout),target,optional :: wrk(*)
-!     integer(tensor_long_int),intent(in),optional,target:: iwrk
-!     logical, intent(in), optional             :: symmetric
-!     integer :: tdim(arr%mode),tidx(arr%mode), mode
-!     integer               :: i,ltidx,o(arr%mode), itest
-!     integer               :: nelintile
-!     real(tensor_dp), pointer  :: tmp(:)
-!     integer               :: tmps,j,bidx
-!     logical               :: internal_alloc,lock_outside,ls,lock_was_not_set
-!     integer               :: maxintmp,b,e,minstart
-!#ifdef VAR_MPI
-!     integer(tensor_mpi_kind),pointer :: req(:)
-!     integer(tensor_mpi_kind) :: me
-!     real(tensor_dp) :: nrm
-!     integer, pointer :: row(:)
-!     logical :: fetch_tilen(arr%ntpm(1),arr%ntpm(2))
-!     integer :: ntiles_get, offs(arr%mode), i_tile, j_tile, one, two, i_elm, j_elm
-!     integer, pointer :: tilesn(:)
-!     real(tensor_dp), pointer :: address(:,:), fort_m(:,:)
-!     integer :: ncintile, cintile(size(colsn))
-!     integer :: nrintile
-!     integer, pointer :: rintile(:)
-!     logical :: symm
-!     symm = .false.
-!     if(present(symmetric)) symm = symmetric
-!
-!     call tensor_get_rank(me)
-!
-!     mode = arr%mode
-!
-!     if (mode /= 2)then
-!        call tensor_status_quit('ERROR(tensor_fetch_cols): only implmented for matrices (mode=2)',-1)
-!     endif
-!
-!     if( symm .and. .not.present(rowsn) )then
-!        call tensor_status_quit('ERROR(tensor_fetch_cols): symmetric works only with rowsn given',-1)
-!     endif
-!     if( symm .and. (arr%tdim(1)/=arr%tdim(2).or.arr%dims(1)/=arr%dims(2)) )then
-!        call tensor_status_quit('ERROR(tensor_fetch_cols): symmetric requires a symmetric matrix with symmetric segmenting',-1)
-!     endif
-!
-!     do i=1,mode; o(i)=i; enddo
-!
-!#ifdef VAR_DEBUG
-!     if((present(wrk).and..not.present(iwrk)).or.(.not.present(wrk).and.present(iwrk)))then
-!        call tensor_status_quit('ERROR(tensor_fetch_cols):both or neither wrk and iwrk have to &
-!           &be given',-1)
-!     endif
-!#endif
-!
-!     ! Identify the tiles to load for the requested elements
-!     fetch_tilen = .false.
-!
-!     if (present(rowsn)) then
-!        do j=1,size(colsn)
-!           j_tile = (colsn(j) - 1) / arr%tdim(2) + 1
-!           do i=1,size(rowsn)
-!              i_tile = (rowsn(i) - 1) / arr%tdim(1) + 1
-!              fetch_tilen(i_tile,j_tile) = .true.
-!              if( symm .and. i_tile > j_tile ) fetch_tilen(i_tile,j_tile) = .false.
-!           enddo
-!        enddo
-!        fort_m(1:size(rowsn),1:size(colsn)) => fort(1:size(rowsn)*size(colsn))
-!        call tensor_alloc_mem(rintile,size(rowsn))
-!     else
-!        !print *,"Have ntiles",arr%ntiles,arr%ntpm,arr%tdim
-!        do j=1,size(colsn)
-!           j_tile = (colsn(j) - 1) / arr%tdim(2) + 1
-!           !print *,"getting",j,colsn(j), arr%tdim(2),j_tile
-!           fetch_tilen(:,j_tile) = .true.
-!        enddo
-!        fort_m(1:arr%dims(1),1:size(colsn)) => fort(1:arr%dims(1)*size(colsn))
-!     endif
-!
-!     ntiles_get = count(fetch_tilen)
-!     call tensor_alloc_mem(tilesn,ntiles_get)
-!     i=1
-!     do j_tile=1,arr%ntpm(2)
-!        do i_tile=1,arr%ntpm(1)
-!           if(fetch_tilen(i_tile,j_tile))then
-!              tilesn(i) = i_tile + (j_tile - 1) * arr%ntpm(1)
-!              i = i + 1
-!           endif
-!        enddo
-!     enddo
-!
-!     if( count(fetch_tilen) == arr%ntiles )then
-!        print *,"WARNING(tensor_fetch_cols): need to fetch all tiles, reduce block size"
-!     endif
-!
-!     !CHECK WHICH BUFFERING METHOD TO USE
-!     internal_alloc = .not. gm_buf%init
-!     itest          = 0
-!     if(present(wrk).and.present(iwrk))then
-!        if( iwrk > arr%tsize )then
-!           internal_alloc = .false.
-!        endif
-!        itest = iwrk
-!     endif
-!
-!     if(.not. internal_alloc)then
-!        if( itest > gm_buf%n )then
-!           tmps =  itest
-!           tmp  => wrk(1:tmps)
-!        else
-!           tmps =  gm_buf%n
-!           tmp  => gm_buf%buf(1:tmps)
-!        endif
-!     endif
-!
-!#ifdef VAR_DEBUG
-!     if(nelms/=arr%nelms)call tensor_status_quit('ERROR(tensor_fetch_cols):array&
-!        &dimensions are not the same',lspdm_stdout)
-!#endif
-!
-!     lock_was_not_set = .not.arr%lock_set(1)
-!     if( lock_was_not_set .or. .not. alloc_in_dummy )call tensor_lock_wins(arr,'s', all_nodes = alloc_in_dummy,check =.true. )
-!
-!     if(internal_alloc)then
-!#ifdef VAR_DEBUG
-!        print *,'WARNING(tensor_fetch_cols):Allocating internally'
-!#endif
-!        tmps = arr%tsize
-!        call tensor_alloc_mem(tmp,tmps)
-!     endif
-!
-!     maxintmp = tmps / arr%tsize
-!
-!#ifdef USE_REQUEST_MPI3_ROUTINES
-!     call tensor_alloc_mem(req,maxintmp)
-!#endif
-!     do i_tile=1,ntiles_get
-!        
-!
-!        !set the buffer index
-!        bidx = mod(i_tile-1,maxintmp)+1
-!
-!        !ADDRESSING IN TMP BUFFER ALWAYS WITH FULL TILE SIZES
-!        b = 1 + (bidx - 1) * arr%tsize
-!        e = b + arr%tsize - 1
-!
-!        if(i_tile>maxintmp)then
-!
-!           i = tilesn(i_tile-maxintmp)
-!
-!           !print *,"receiving tile in",i
-!
-!           call get_midx(i,tidx,arr%ntpm,mode)
-!           offs = tidx
-!           do j = 1, mode
-!              offs(j)=(tidx(j)-1)*arr%tdim(j)
-!           enddo
-!
-!           tdim = get_Tsize_m(int(i),int(arr%dims),int(arr%tdim),int(mode))
-!           nelintile = product(tdim)
-!
-!           ncintile = 0
-!           do two = 1,size(colsn)
-!              if( ((colsn(two) - 1) / arr%tdim(2)) + 1  == tidx(2) )then
-!                 ncintile = ncintile + 1
-!                 cintile(ncintile) = two
-!              endif
-!           enddo
-!           if (present(rowsn)) then
-!              nrintile = 0
-!              do one = 1, size(rowsn)
-!                 if( ((rowsn(one) - 1) / arr%tdim(1)) + 1  == tidx(1) )then
-!                    nrintile = nrintile + 1
-!                    rintile(nrintile) = one
-!                 endif
-!              enddo
-!           endif
-!
-!#ifdef USE_REQUEST_MPI3_ROUTINES
-!           call tensor_mpi_wait(req(bidx))
-!#else
-!           if( alloc_in_dummy ) then
-!#ifdef VAR_BRUTE_FLUSH
-!              call tensor_flush_win(arr,gtidx=i)
-!#else
-!              call tensor_flush_win(arr,gtidx=i,local=.false.,only_owner=.true.)
-!#endif
-!           else
-!              if(.not.arr%lock_set(i)) then
-!                 call tensor_status_quit("ERROR(tensor_fetch_cols): lock has to be set here 1!",-1)
-!              endif
-!              call tensor_unlock_win(arr,i)
-!           endif
-!#endif
-!           address(1:tdim(1),1:tdim(2)) => tmp(b:b+nelintile-1)
-!
-!           if (present(rowsn)) then
-!              if(symm)then
-!                 do two=1,ncintile
-!                    j_elm = mod((colsn(cintile(two)) - 1) , arr%tdim(2) ) + 1
-!                    do one=1,nrintile
-!                       i_elm = mod((rowsn(rintile(one)) - 1) , arr%tdim(1) ) + 1
-!                       !Write into destiation, both for a symmetric matrix
-!                       fort_m( rintile(one), cintile(two) ) = address(i_elm,j_elm)
-!                       fort_m( cintile(two), rintile(one) ) = address(i_elm,j_elm)
-!                    enddo
-!                 enddo
-!              else
-!                 do two=1,ncintile
-!                    j_elm = mod((colsn(cintile(two)) - 1) , arr%tdim(2) ) + 1
-!                    do one=1,nrintile
-!                       i_elm = mod((rowsn(rintile(one)) - 1) , arr%tdim(1) ) + 1
-!                       !Write into destiation
-!                       fort_m( rintile(one), cintile(two) ) = address(i_elm,j_elm)
-!                    enddo
-!                 enddo
-!              endif
-!           else
-!              do two=1,ncintile
-!                 j_elm = mod( (colsn(cintile(two)) - 1) , arr%tdim(2) ) + 1
-!                 call dcopy(tdim(1),address(1,j_elm),1,fort_m(1+offs(1),cintile(two)),1)
-!              enddo
-!           endif
-!
-!        endif
-!
-!        i         = tilesn(i_tile)
-!        !print *,"getting tile",i,"with",maxintmp
-!        nelintile = get_Tsize_c(int(i),int(arr%dims),int(arr%tdim),int(arr%mode))
-!
-!#ifdef USE_REQUEST_MPI3_ROUTINES
-!        call tensor_get_tile(arr,int(i),tmp(b:e),nelintile,req = req(bidx))
-!#else
-!        call tensor_get_tile(arr,int(i),tmp(b:e),nelintile)
-!#endif
-!
-!
-!     enddo
-!
-!     minstart = max(ntiles_get - maxintmp + 1,1)
-!
-!     do i_tile=minstart, ntiles_get
-!
-!        bidx = mod(i_tile-1,maxintmp)+1
-!
-!        b = 1 + (bidx - 1) * arr%tsize
-!        e = b + arr%tsize -1
-!
-!        i = tilesn(i_tile)
-!
-!        call get_midx(i,tidx,arr%ntpm,mode)
-!        offs = tidx
-!        do j = 1, mode
-!           offs(j)=(tidx(j)-1)*arr%tdim(j)
-!        enddo
-!
-!        tdim = get_Tsize_m(int(i),int(arr%dims),int(arr%tdim),int(mode))
-!        nelintile = product(tdim)
-!
-!        ncintile = 0
-!        do two = 1,size(colsn)
-!           if( ((colsn(two) - 1) / arr%tdim(2)) + 1  == tidx(2) )then
-!              ncintile = ncintile + 1
-!              cintile(ncintile) = two
-!           endif
-!        enddo
-!        if (present(rowsn)) then
-!           nrintile = 0
-!           do one = 1,size(rowsn)
-!              if( ((rowsn(one) - 1) / arr%tdim(1)) + 1  == tidx(1) )then
-!                 nrintile = nrintile + 1
-!                 rintile(nrintile) = one
-!              endif
-!           enddo
-!        endif
-!
-!#ifdef USE_REQUEST_MPI3_ROUTINES
-!        call tensor_mpi_wait(req(bidx))
-!#else
-!        if( alloc_in_dummy )then
-!#ifdef VAR_BRUTE_FLUSH
-!           call tensor_flush_win(arr,gtidx=i)
-!#else
-!           call tensor_flush_win(arr,gtidx=i,local=.false.,only_owner=.true.)
-!#endif
-!        else
-!           if(.not.arr%lock_set(i)) call tensor_status_quit("ERROR(tensor_fetch_cols): lock has to be set here 2!",-1)
-!           call tensor_unlock_win(arr,i)
-!        endif
-!#endif
-!        address(1:tdim(1),1:tdim(2)) => tmp(b:b+nelintile-1)
-!
-!        if (present(rowsn)) then
-!           do two=1,ncintile
-!              j_elm = mod((colsn(cintile(two)) - 1) , arr%tdim(2) ) + 1
-!              do one=1,nrintile
-!                 i_elm = mod((rowsn(rintile(one)) - 1) , arr%tdim(1) ) + 1
-!                 fort_m( rintile(one), cintile(two) ) = address(i_elm,j_elm)
-!                 if(symm) fort_m( cintile(two), rintile(one) ) = address(i_elm,j_elm)
-!              enddo
-!           enddo
-!        else
-!           do two=1,ncintile
-!              j_elm = mod((colsn(cintile(two)) - 1) , arr%tdim(2) ) + 1
-!              !print *,"copyint column",j_elm,"to=",cintile(two),offs
-!              call dcopy(tdim(1),address(1,j_elm),1,fort_m(1+offs(1),cintile(two)),1)
-!           enddo
-!        endif
-!
-!     enddo
-!
-!     call tensor_free_mem(tilesn)
-!     if (present(rowsn)) call tensor_free_mem(rintile)
-!
-!     if(internal_alloc)then; call tensor_free_mem(tmp); else; tmp  => null(); endif
-!
-!#ifdef USE_REQUEST_MPI3_ROUTINES
-!     call tensor_free_mem(req)
-!#endif
-!
-!     if( alloc_in_dummy .and. lock_was_not_set )call tensor_unlock_wins(arr, all_nodes = .true. )
-!     if( .not. alloc_in_dummy )then
-!        do i = 1, arr%nwins
-!           if(arr%lock_set(i))call tensor_status_quit("ERROR(tensor_fetch_cols) a window is not freed",-1)
-!        enddo
-!     endif
-!#else
-!     call tensor_status_quit('ERROR(tensor_fetch_cols):this routine is MPI only',-1)
-!#endif
-!  end subroutine tensor_fetch_cols
-!
+   subroutine tensor_fetch_cols(T,colsn,fort,n,rowsn,buf,symmetric)
+      implicit none
+      type(tensor),             intent(in)       :: T
+      integer(tensor_long_int), intent(in)       :: n
+      real(tensor_dp),          intent(inout)    :: fort(n)
+      integer,                  intent(in)       :: colsn(:)
+      integer, intent(in),              optional :: rowsn(:)
+      type(buffer_spec), intent(inout), optional :: buf
+      logical, intent(in),              optional :: symmetric
+
+      class(BasicTensor), pointer :: Tp
+      real(tensor_dp), pointer      :: w(:)
+      integer(kind=tensor_long_int) :: ws
+      call tensor_stack_push("tensor_fetch_cols")
+
+      Tp => T%p
+      select type(Tp)
+      type is(TiledDistributedTensor)
+         if(present(buf))then
+            call tensor_buffer_spec_set(buf,[1_tensor_long_int],outsize=ws,p1=w)
+            call TiledDistributedTensor_fetch_cols(Tp,colsn,fort,n,rowsn,wrk=w,iwrk=ws,symmetric=symmetric)
+            call tensor_buffer_spec_unset(buf)
+         else
+            call TiledDistributedTensor_fetch_cols(Tp,colsn,fort,n,rowsn,symmetric=symmetric)
+         endif
+      end select
+
+      call tensor_stack_pop()
+   end subroutine tensor_fetch_cols
+
+   subroutine TiledDistributedTensor_fetch_cols(T,colsn,fort,n,rowsn,wrk,iwrk,symmetric)
+      implicit none
+      type(TiledDistributedTensor),intent(in) :: T
+      integer(tensor_long_int)                :: n
+      real(tensor_dp),intent(inout), target   :: fort(n)
+      integer(tensor_mpi_kind)                :: nod
+      integer, intent(in)                     :: colsn(:)
+      integer, intent(in), optional           :: rowsn(:)
+      real(tensor_dp),intent(inout),target,optional :: wrk(*)
+      integer(tensor_long_int),intent(in),optional,target:: iwrk
+      logical, intent(in), optional             :: symmetric
+      integer :: tdim(T%mode),tidx(T%mode), mode
+      integer               :: i,ltidx,o(T%mode), itest
+      integer               :: nelintile
+      real(tensor_dp), pointer  :: tmp(:)
+      integer               :: tmps,j,bidx
+      logical               :: internal_alloc,lock_outside,ls
+      logical               :: lock_was_not_set
+      integer               :: maxintmp,b,e,minstart
+#ifdef VAR_MPI
+      integer(tensor_mpi_kind),pointer :: req(:)
+      integer(tensor_mpi_kind) :: me
+      real(tensor_dp) :: nrm
+      integer, pointer :: row(:)
+      logical :: fetch_tilen(T%ntpm(1),T%ntpm(2))
+      integer :: ntiles_get, offs(T%mode), i_tile, j_tile, one, two, i_elm, j_elm
+      integer, pointer :: tilesn(:)
+      real(tensor_dp), pointer :: address(:,:), fort_m(:,:)
+      integer :: ncintile, cintile(size(colsn))
+      integer :: nrintile
+      integer, pointer :: rintile(:)
+      logical :: symm
+      call tensor_stack_push("TiledDistributedTensor_fetch_cols")
+      symm = .false.
+      if(present(symmetric)) symm = symmetric
+
+      call tensor_get_rank(me)
+
+      mode = T%mode
+
+      if (mode /= 2)then
+         call tensor_status_quit('only implmented for matrices (mode=2)',-1)
+      endif
+
+      if( symm .and. .not.present(rowsn) )then
+         call tensor_status_quit('symmetric works only with rowsn given',-1)
+      endif
+      if( symm .and. (T%tdim(1)/=T%tdim(2).or.T%dims(1)/=T%dims(2)) )then
+         call tensor_status_quit('symmetric requires a symmetric matrix with symmetric segmenting',-1)
+      endif
+
+      do i=1,mode; o(i)=i; enddo
+
+#ifdef VAR_DEBUG
+      if((present(wrk).and..not.present(iwrk)).or.(.not.present(wrk).and.present(iwrk)))then
+         call tensor_status_quit('both or neither wrk and iwrk have to be given',-1)
+      endif
+#endif
+
+      ! Identify the tiles to load for the requested elements
+      fetch_tilen = .false.
+
+      if (present(rowsn)) then
+         do j=1,size(colsn)
+            j_tile = (colsn(j) - 1) / T%tdim(2) + 1
+            do i=1,size(rowsn)
+               i_tile = (rowsn(i) - 1) / T%tdim(1) + 1
+               fetch_tilen(i_tile,j_tile) = .true.
+               if( symm .and. i_tile > j_tile ) fetch_tilen(i_tile,j_tile) = .false.
+            enddo
+         enddo
+         fort_m(1:size(rowsn),1:size(colsn)) => fort(1:size(rowsn)*size(colsn))
+         call tensor_alloc_mem(rintile,size(rowsn))
+      else
+         !print *,"Have ntiles",T%ntiles,T%ntpm,T%tdim
+         do j=1,size(colsn)
+            j_tile = (colsn(j) - 1) / T%tdim(2) + 1
+            !print *,"getting",j,colsn(j), T%tdim(2),j_tile
+            fetch_tilen(:,j_tile) = .true.
+         enddo
+         fort_m(1:T%dims(1),1:size(colsn)) => fort(1:T%dims(1)*size(colsn))
+      endif
+
+      ntiles_get = count(fetch_tilen)
+      call tensor_alloc_mem(tilesn,ntiles_get)
+      i=1
+      do j_tile=1,T%ntpm(2)
+         do i_tile=1,T%ntpm(1)
+            if(fetch_tilen(i_tile,j_tile))then
+               tilesn(i) = i_tile + (j_tile - 1) * T%ntpm(1)
+               i = i + 1
+            endif
+         enddo
+      enddo
+
+      if( count(fetch_tilen) == T%ntiles )then
+         call tensor_warning("need to fetch all tiles, reduce block size")
+      endif
+
+      !CHECK WHICH BUFFERING METHOD TO USE
+      internal_alloc = .not. gm_buf%init
+      itest          = 0
+      if(present(wrk).and.present(iwrk))then
+         if( iwrk > T%tsize )then
+            internal_alloc = .false.
+         endif
+         itest = iwrk
+      endif
+
+      if(.not. internal_alloc)then
+         if( itest > gm_buf%n )then
+            tmps =  itest
+            tmp  => wrk(1:tmps)
+         else
+            tmps =  gm_buf%n
+            tmp  => gm_buf%buf(1:tmps)
+         endif
+      endif
+
+#ifdef VAR_DEBUG
+      if(nelms/=T%nelms)call tensor_status_quit("array dimensions are not the same",474)
+#endif
+
+      lock_was_not_set =  BasicTensor_get_win_locked(T,1)
+      if( lock_was_not_set .or. .not. alloc_in_dummy )then
+         call BasicTensor_lock_wins(T,'s', all_nodes = alloc_in_dummy,check =.true. )
+      endif
+
+      if(internal_alloc)then
+#ifdef VAR_DEBUG
+         call tensor_warning("Allocating internally")
+#endif
+         tmps = T%tsize
+         call tensor_alloc_mem(tmp,tmps)
+      endif
+
+      maxintmp = tmps / T%tsize
+
+#ifdef USE_REQUEST_MPI3_ROUTINES
+      call tensor_alloc_mem(req,maxintmp)
+#endif
+      do i_tile=1,ntiles_get
+
+
+         !set the buffer index
+         bidx = mod(i_tile-1,maxintmp)+1
+
+         !ADDRESSING IN TMP BUFFER ALWAYS WITH FULL TILE SIZES
+         b = 1 + (bidx - 1) * T%tsize
+         e = b + T%tsize - 1
+
+         if(i_tile>maxintmp)then
+
+            i = tilesn(i_tile-maxintmp)
+
+            !print *,"receiving tile in",i
+
+            call get_midx(i,tidx,T%ntpm,mode)
+            offs = tidx
+            do j = 1, mode
+               offs(j)=(tidx(j)-1)*T%tdim(j)
+            enddo
+
+            tdim = get_Tsize_m(int(i),int(T%dims),int(T%tdim),int(mode))
+            nelintile = product(tdim)
+
+            ncintile = 0
+            do two = 1,size(colsn)
+               if( ((colsn(two) - 1) / T%tdim(2)) + 1  == tidx(2) )then
+                  ncintile = ncintile + 1
+                  cintile(ncintile) = two
+               endif
+            enddo
+            if (present(rowsn)) then
+               nrintile = 0
+               do one = 1, size(rowsn)
+                  if( ((rowsn(one) - 1) / T%tdim(1)) + 1  == tidx(1) )then
+                     nrintile = nrintile + 1
+                     rintile(nrintile) = one
+                  endif
+               enddo
+            endif
+
+#ifdef USE_REQUEST_MPI3_ROUTINES
+            call tensor_mpi_wait(req(bidx))
+#else
+            if( alloc_in_dummy ) then
+#ifdef VAR_BRUTE_FLUSH
+               call BasicTensor_flush_win(T,gtidx=i)
+#else
+               call BasicTensor_flush_win(T,gtidx=i,local=.false.,only_owner=.true.)
+#endif
+            else
+               if(.not.BasicTensor_get_win_locked(T,i)) then
+                  call tensor_status_quit("lock has to be set here 1!",-1)
+               endif
+               call BasicTensor_unlock_win(T,i)
+            endif
+#endif
+            address(1:tdim(1),1:tdim(2)) => tmp(b:b+nelintile-1)
+
+            if (present(rowsn)) then
+               if(symm)then
+                  do two=1,ncintile
+                     j_elm = mod((colsn(cintile(two)) - 1) , T%tdim(2) ) + 1
+                     do one=1,nrintile
+                        i_elm = mod((rowsn(rintile(one)) - 1) , T%tdim(1) ) + 1
+                        !Write into destiation, both for a symmetric matrix
+                        fort_m( rintile(one), cintile(two) ) = address(i_elm,j_elm)
+                        fort_m( cintile(two), rintile(one) ) = address(i_elm,j_elm)
+                     enddo
+                  enddo
+               else
+                  do two=1,ncintile
+                     j_elm = mod((colsn(cintile(two)) - 1) , T%tdim(2) ) + 1
+                     do one=1,nrintile
+                        i_elm = mod((rowsn(rintile(one)) - 1) , T%tdim(1) ) + 1
+                        !Write into destiation
+                        fort_m( rintile(one), cintile(two) ) = address(i_elm,j_elm)
+                     enddo
+                  enddo
+               endif
+            else
+               do two=1,ncintile
+                  j_elm = mod( (colsn(cintile(two)) - 1) , T%tdim(2) ) + 1
+                  call dcopy(tdim(1),address(1,j_elm),1,fort_m(1+offs(1),cintile(two)),1)
+               enddo
+            endif
+
+         endif
+
+         i         = tilesn(i_tile)
+         !print *,"getting tile",i,"with",maxintmp
+         nelintile = get_Tsize_c(int(i),int(T%dims),int(T%tdim),int(T%mode))
+
+#ifdef USE_REQUEST_MPI3_ROUTINES
+         call TiledDistributedTensor_get_tile(T,int(i),tmp(b:e),nelintile,req = req(bidx))
+#else
+         call TiledDistributedTensor_get_tile(T,int(i),tmp(b:e),nelintile)
+#endif
+
+
+      enddo
+
+      minstart = max(ntiles_get - maxintmp + 1,1)
+
+      do i_tile=minstart, ntiles_get
+
+         bidx = mod(i_tile-1,maxintmp)+1
+
+         b = 1 + (bidx - 1) * T%tsize
+         e = b + T%tsize -1
+
+         i = tilesn(i_tile)
+
+         call get_midx(i,tidx,T%ntpm,mode)
+         offs = tidx
+         do j = 1, mode
+            offs(j)=(tidx(j)-1)*T%tdim(j)
+         enddo
+
+         tdim = get_Tsize_m(int(i),int(T%dims),int(T%tdim),int(mode))
+         nelintile = product(tdim)
+
+         ncintile = 0
+         do two = 1,size(colsn)
+            if( ((colsn(two) - 1) / T%tdim(2)) + 1  == tidx(2) )then
+               ncintile = ncintile + 1
+               cintile(ncintile) = two
+            endif
+         enddo
+         if (present(rowsn)) then
+            nrintile = 0
+            do one = 1,size(rowsn)
+               if( ((rowsn(one) - 1) / T%tdim(1)) + 1  == tidx(1) )then
+                  nrintile = nrintile + 1
+                  rintile(nrintile) = one
+               endif
+            enddo
+         endif
+
+#ifdef USE_REQUEST_MPI3_ROUTINES
+         call tensor_mpi_wait(req(bidx))
+#else
+         if( alloc_in_dummy )then
+#ifdef VAR_BRUTE_FLUSH
+            call BasicTensor_flush_win(T,gtidx=i)
+#else
+            call BasicTensor_flush_win(T,gtidx=i,local=.false.,only_owner=.true.)
+#endif
+         else
+            if(.not.BasicTensor_get_win_locked(T,i)) call tensor_status_quit("lock has to be set here 2!",-1)
+            call BasicTensor_unlock_win(T,i)
+         endif
+#endif
+         address(1:tdim(1),1:tdim(2)) => tmp(b:b+nelintile-1)
+
+         if (present(rowsn)) then
+            do two=1,ncintile
+               j_elm = mod((colsn(cintile(two)) - 1) , T%tdim(2) ) + 1
+               do one=1,nrintile
+                  i_elm = mod((rowsn(rintile(one)) - 1) , T%tdim(1) ) + 1
+                  fort_m( rintile(one), cintile(two) ) = address(i_elm,j_elm)
+                  if(symm) fort_m( cintile(two), rintile(one) ) = address(i_elm,j_elm)
+               enddo
+            enddo
+         else
+            do two=1,ncintile
+               j_elm = mod((colsn(cintile(two)) - 1) , T%tdim(2) ) + 1
+               !print *,"copyint column",j_elm,"to=",cintile(two),offs
+               call dcopy(tdim(1),address(1,j_elm),1,fort_m(1+offs(1),cintile(two)),1)
+            enddo
+         endif
+
+      enddo
+
+      call tensor_free_mem(tilesn)
+      if (present(rowsn)) call tensor_free_mem(rintile)
+
+      if(internal_alloc)then; call tensor_free_mem(tmp); else; tmp  => null(); endif
+
+#ifdef USE_REQUEST_MPI3_ROUTINES
+      call tensor_free_mem(req)
+#endif
+
+      if( alloc_in_dummy .and. lock_was_not_set )call BasicTensor_unlock_wins(T, all_nodes = .true. )
+      if( .not. alloc_in_dummy )then
+         do i = 1, T%nwins
+            if(BasicTensor_get_win_locked(T,i))call tensor_status_quit("a window is not freed",-1)
+         enddo
+      endif
+#else
+      call tensor_status_quit('this routine is MPI only',-1)
+#endif
+      call tensor_stack_pop()
+   end subroutine TiledDistributedTensor_fetch_cols
+
 !  subroutine tensor_set_label(T,label)
 !     class(tensor), intent(inout)  :: T
 !     character*(*), intent(in)     :: label

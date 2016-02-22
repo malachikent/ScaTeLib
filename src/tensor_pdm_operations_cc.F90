@@ -24,8 +24,8 @@ module tensor_pdm_operations_cc_module
   use tensor_pdm_jobs_module
   
   use tensor_pdm_operations_simple_module
-  use tensor_WorkingType_module
   use tensor_pdm_operations_advanced_module
+  use tensor_WorkingType_module
 
   interface get_cc_energy_parallel
      module procedure get_cc_energy_parallel_tensor
@@ -1055,270 +1055,12 @@ module tensor_pdm_operations_cc_module
   end function PDMget_cc_energy_parallel
 #endif
 
-!  subroutine lspdm_extract_eos_indices_virt(Arr,tensor_full,nEOS,EOS_idx)
-!     implicit none
-!     !> Array where EOS indices where are extracted
-!     type(tensor),intent(inout) :: Arr
-!     !> Original array in the order nv,no,nv,no
-!     type(tensor),intent(in) :: tensor_full
-!     !> Number of EOS indices
-!     integer,intent(in) :: nEOS
-!     !> List of EOS indices in the total (EOS+buffer) list of orbitals
-!     integer, dimension(nEOS),intent(in) :: EOS_idx
-!     integer :: nocc,nvirt,i,a,b,j,ix,jx
-!     integer, dimension(4) :: new_dims, o
-!     integer, pointer :: idxatil(:), idxbtil(:)
-!     integer :: lt, di, da, dj, db, nidxa, nidxb, a_eos,b_eos
-!     real(tensor_dp), pointer :: tile(:,:,:,:)
-!     integer(kind=tensor_mpi_kind), parameter :: root = 0
-!     integer(kind=tensor_mpi_kind) :: me, nnod
-!#ifdef TENSORS_IN_LSDALTON
-!     call time_start_phase( PHASE_WORK )
-!#endif
-!
-!     call tensor_get_rank(me)
-!     call tensor_get_size(nnod)
-!
-!     ! Initialize stuff
-!     ! ****************
-!     nocc     = tensor_full%dims(2)  ! Total number of occupied orbitals
-!     nvirt    = tensor_full%dims(1)  ! Total number of virtual orbitals
-!     new_dims = [nEOS,nocc,nEOS,nocc] ! nEOS=Number of occupied EOS orbitals
-!#ifdef VAR_MPI
-!     if(me == root.and.tensor_full%access_type==AT_Master)then
-!
-!#ifdef TENSORS_IN_LSDALTON
-!     call time_start_phase( PHASE_COMM )
-!#endif
-!     call pdm_tensor_sync(JOB_TENSOR_EXTRACT_VEOS,tensor_full)
-!
-!     call tensor_buffer(nEOS,root=root,comm=tensor_work_comm)
-!     call tensor_buffer(EOS_idx,nEOS)
-!     call tensor_buffer(4)
-!     call tensor_buffer(new_dims,4,finalize=.true.)
-!#ifdef TENSORS_IN_LSDALTON
-!     call time_start_phase( PHASE_WORK )
-!#endif
-!  endif
-!
-!  call tensor_alloc_mem(idxatil,nEOS)
-!  call tensor_alloc_mem(idxbtil,nEOS)
-!
-!  do lt=1,tensor_full%nlti
-!
-!     call get_midx(tensor_full%ti(lt)%gt,o,tensor_full%ntpm,tensor_full%mode)
-!
-!     !#ifdef VAR_PTR_RESHAPE
-!     !        tile(1:tensor_full%ti(lt)%d(1),1:tensor_full%ti(lt)%d(2),&
-!     !        &1:tensor_full%ti(lt)%d(3),1:tensor_full%ti(lt)%d(4)) => tensor_full%ti(lt)%t
-!     !#elif defined(COMPILER_UNDERSTANDS_FORTRAN_2003)
-!     call c_f_pointer(c_loc(tensor_full%ti(lt)%t(1)),tile,tensor_full%ti(lt)%d)
-!     !#else
-!     !        call tensor_status_quit("ERROR, YOUR COMPILER IS NOT F2003 COMPATIBLE",-1)
-!     !#endif
-!
-!     !get offset for tile counting
-!     do j=1,tensor_full%mode
-!        o(j)=(o(j)-1)*tensor_full%tdim(j)
-!     enddo
-!
-!     da = tensor_full%ti(lt)%d(1)
-!     di = tensor_full%ti(lt)%d(2)
-!     db = tensor_full%ti(lt)%d(3)
-!     dj = tensor_full%ti(lt)%d(4)
-!
-!     ! GET EOS mapping to the tile
-!     nidxa = 0
-!     do a_eos = 1, nEOS
-!        do a = 1, da
-!           if( o(1) + a == EOS_idx(a_eos))then
-!              idxatil(nidxa+1) = a
-!              nidxa = nidxa + 1
-!           endif
-!        enddo
-!     enddo
-!
-!     nidxb = 0
-!     do b_eos = 1, nEOS
-!        do b = 1, db
-!           if( o(3) + b == EOS_idx(b_eos))then
-!              idxbtil(nidxb+1) = b
-!              nidxb = nidxb + 1
-!           endif
-!        enddo
-!     enddo
-!
-!     if(nidxa > 0 .and. nidxb>0)then
-!
-!        do j=1,dj
-!           do b=1,nidxb
-!              do i=1,di
-!                 do a=1,nidxa
-!                    Arr%elm4(o(1)+idxatil(a),o(2)+i,o(3)+idxbtil(b),o(4)+j) = tile(idxatil(a),i,idxbtil(b),j)
-!                 end do
-!              end do
-!           end do
-!        end do
-!
-!     endif
-!
-!     tile => null()
-!  enddo
-!
-!  call tensor_free_mem(idxatil)
-!  call tensor_free_mem(idxbtil)
-!
-!#ifdef TENSORS_IN_LSDALTON
-!  call time_start_phase( PHASE_COMM )
-!#endif
-!  if(tensor_full%access_type==AT_Master)then
-!     call tensor_mpi_reduce(Arr%elm1,Arr%nelms,root,tensor_work_comm)
-!  else if(tensor_full%access_type==AT_All)then
-!     call tensor_mpi_allreduce(Arr%elm1,Arr%nelms,tensor_work_comm)
-!  endif
-!#ifdef TENSORS_IN_LSDALTON
-!  call time_start_phase( PHASE_WORK )
-!#endif
-!
-!  if( tensor_always_sync ) call tensor_mpi_barrier(tensor_work_comm)
-!#endif
-!
-!  end subroutine lspdm_extract_eos_indices_virt
-!
-!  subroutine lspdm_extract_eos_indices_occ(Arr,tensor_full,nEOS,EOS_idx)
-!     implicit none
-!     !> Array where EOS indices where are extracted
-!     type(tensor),intent(inout) :: Arr
-!     !> Original array in the order nv,no,nv,no
-!     type(tensor),intent(in) :: tensor_full
-!     !> Number of EOS indices
-!     integer,intent(in) :: nEOS
-!     !> List of EOS indices in the total (EOS+buffer) list of orbitals
-!     integer, dimension(nEOS),intent(in) :: EOS_idx
-!     integer :: nocc,nvirt,i,a,b,j,ix,jx
-!     integer, dimension(4) :: new_dims, o
-!     integer, pointer :: idxitil(:), idxjtil(:)
-!     integer :: lt, di, da, dj, db, nidxi, nidxj, i_eos, j_eos
-!     real(tensor_dp), pointer :: tile(:,:,:,:)
-!     integer(kind=tensor_mpi_kind), parameter :: root = 0
-!     integer(kind=tensor_mpi_kind) :: me, nnod
-!#ifdef TENSORS_IN_LSDALTON
-!     call time_start_phase( PHASE_WORK )
-!#endif
-!
-!     call tensor_get_rank(me)
-!
-!     ! Initialize stuff
-!     ! ****************
-!     nocc     = tensor_full%dims(2)  ! Total number of occupied orbitals
-!     nvirt    = tensor_full%dims(1)  ! Total number of virtual orbitals
-!     new_dims = [nvirt,nEOS,nvirt,nEOS] ! nEOS=Number of occupied EOS orbitals
-!
-!#ifdef VAR_MPI
-!     if(me == root.and.tensor_full%access_type==AT_Master)then
-!#ifdef TENSORS_IN_LSDALTON
-!     call time_start_phase( PHASE_COMM )
-!#endif
-!     call pdm_tensor_sync(JOB_TENSOR_EXTRACT_OEOS,tensor_full)
-!
-!     call tensor_buffer(nEOS,root=root,comm=tensor_work_comm)
-!     call tensor_buffer(EOS_idx,nEOS)
-!     call tensor_buffer(4)
-!     call tensor_buffer(new_dims,4,finalize=.true.)
-!#ifdef TENSORS_IN_LSDALTON
-!     call time_start_phase( PHASE_WORK )
-!#endif
-!  endif
-!
-!  call tensor_alloc_mem(idxitil,nEOS)
-!  call tensor_alloc_mem(idxjtil,nEOS)
-!
-!  do lt=1,tensor_full%nlti
-!
-!     call get_midx(tensor_full%ti(lt)%gt,o,tensor_full%ntpm,tensor_full%mode)
-!
-!     !#ifdef VAR_PTR_RESHAPE
-!     !        tile(1:tensor_full%ti(lt)%d(1),1:tensor_full%ti(lt)%d(2),&
-!     !        &1:tensor_full%ti(lt)%d(3),1:tensor_full%ti(lt)%d(4)) => tensor_full%ti(lt)%t
-!     !#elif defined(COMPILER_UNDERSTANDS_FORTRAN_2003)
-!     call c_f_pointer(c_loc(tensor_full%ti(lt)%t(1)),tile,tensor_full%ti(lt)%d)
-!     !#else
-!     !        call tensor_status_quit("ERROR, YOUR COMPILER IS NOT F2003 COMPATIBLE",-1)
-!     !#endif
-!
-!     !get offset for tile counting
-!     do j=1,tensor_full%mode
-!        o(j)=(o(j)-1)*tensor_full%tdim(j)
-!     enddo
-!
-!     da = tensor_full%ti(lt)%d(1)
-!     di = tensor_full%ti(lt)%d(2)
-!     db = tensor_full%ti(lt)%d(3)
-!     dj = tensor_full%ti(lt)%d(4)
-!
-!     ! GET EOS mapping to the tile
-!     nidxi = 0
-!     do i_eos = 1, nEOS
-!        do i = 1, di
-!           if( o(2) + i == EOS_idx(i_eos))then
-!              idxitil(nidxi+1) = i
-!              nidxi = nidxi + 1
-!           endif
-!        enddo
-!     enddo
-!
-!     nidxj = 0
-!     do j_eos = 1, nEOS
-!        do j = 1, dj
-!           if( o(4) + j == EOS_idx(j_eos))then
-!              idxjtil(nidxj+1) = j
-!              nidxj = nidxj + 1
-!           endif
-!        enddo
-!     enddo
-!
-!     if(nidxi > 0 .and. nidxj>0)then
-!
-!        do j=1,nidxj
-!           do b=1,db
-!              do i=1,nidxi
-!                 do a=1,da
-!                    Arr%elm4(o(1)+a,o(2)+idxitil(i),o(3)+b,o(4)+idxjtil(j)) = tile(a,idxitil(i),b,idxjtil(j))
-!                 end do
-!              end do
-!           end do
-!        end do
-!
-!     endif
-!
-!     tile => null()
-!  enddo
-!
-!  call tensor_free_mem(idxitil)
-!  call tensor_free_mem(idxjtil)
-!
-!#ifdef TENSORS_IN_LSDALTON
-!  call time_start_phase( PHASE_COMM )
-!#endif
-!  if(tensor_full%access_type==AT_Master)then
-!     call tensor_mpi_reduce(Arr%elm1,Arr%nelms,root,tensor_work_comm)
-!  else if(tensor_full%access_type==AT_All)then
-!     call tensor_mpi_allreduce(Arr%elm1,Arr%nelms,tensor_work_comm)
-!  endif
-!#ifdef TENSORS_IN_LSDALTON
-!  call time_start_phase( PHASE_WORK )
-!#endif
-!
-!  if( tensor_always_sync ) call tensor_mpi_barrier(tensor_work_comm)
-!#endif
-!
-!  end subroutine lspdm_extract_eos_indices_occ
 
-#if defined(VAR_TENSOR_CLASS) && defined(VAR_MPI)
+#ifdef VAR_MPI
   subroutine TiledDistributedTensor_extract_eos_virt(Arr,tensor_full,nEOS,EOS_idx,decnp)
      implicit none
      !> Array where EOS indices where are extracted
-     class(DenseTensor),intent(inout) :: Arr
+     type(DenseTensor4D),intent(inout) :: Arr
      !> Original array in the order nv,no,nv,no
      type(TiledDistributedTensor),intent(in) :: tensor_full
      !> Number of EOS indices
@@ -1326,17 +1068,15 @@ module tensor_pdm_operations_cc_module
      !> List of EOS indices in the total (EOS+buffer) list of orbitals
      integer, dimension(nEOS),intent(in) :: EOS_idx
      !> extract decnp indices
-     logical, intent(in) :: decnp
+     logical, intent(in)                 :: decnp
      integer :: nocc,nvirt,i,a,b,j,ix,jx
-     integer, dimension(4) :: new_dims, o, dims
+     integer, dimension(4) :: new_dims, o, dims, tdim, ntpm
      integer, pointer :: idxatil(:), idxbtil(:)
-     integer :: lt, di, da, dj, db, nidxa, nidxb, a_eos,b_eos
-     real(tensor_dp), pointer :: tile(:,:,:,:), Eos(:,:,:,:)
+     integer :: lt, gt, di, da, dj, db, nidxa, nidxb, a_eos,b_eos, nlti
+     real(tensor_dp), pointer :: tile(:,:,:,:), Eos(:,:,:,:), tp(:)
      integer(kind=tensor_mpi_kind), parameter :: root = 0
      integer(kind=tensor_mpi_kind) :: me, nnod
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_WORK )
-#endif
+     call tensor_stack_push("TiledDistributedTensor_extract_eos_virt")
 
      call tensor_get_rank(me)
      call tensor_get_size(nnod)
@@ -1345,69 +1085,69 @@ module tensor_pdm_operations_cc_module
      ! ****************
      nocc     = tensor_full%dims(2)  ! Total number of occupied orbitals
      nvirt    = tensor_full%dims(1)  ! Total number of virtual orbitals
-
-     if( decnp )then
-        new_dims = [nEOS,nocc,nvirt,nocc] ! nEOS=Number of occupied EOS orbitals
-        Eos(1:nEOS,1:nocc,1:nvirt,1:nocc) => Arr%p
-     else
-        new_dims = [nEOS,nocc,nEOS,nocc] ! nEOS=Number of occupied EOS orbitals
-        Eos(1:nEOS,1:nocc,1:nEOS,1:nocc) => Arr%p
-     endif
+     nlti     = tensor_full%nlti
+     ntpm     = tensor_full%ntpm
 
 #ifdef VAR_MPI
      if(me == root.and.tensor_full%mpi%access_type==AT_Master)then
 
-#ifdef TENSORS_IN_LSDALTON
-        call time_start_phase( PHASE_COMM )
-#endif
         call pdm_tensor_sync(JOB_TENSOR_EXTRACT_VEOS,tensor_full)
 
         call tensor_buffer(nEOS,root=root,comm=tensor_work_comm)
         call tensor_buffer(EOS_idx,nEOS)
         call tensor_buffer(decnp)
-        call tensor_buffer(4)
-        call tensor_buffer(new_dims,4,finalize=.true.)
-#ifdef TENSORS_IN_LSDALTON
-        call time_start_phase( PHASE_WORK )
-#endif
+        call tensor_buffer(int(Arr%mode))
+        call tensor_buffer(int(Arr%dims),Arr%mode,finalize=.true.)
+
      endif
 
-     !$omp workshare
-     Arr%p=0.0E0_tensor_dp
-     !$omp end workshare
+     call BasicTensor_zero(Arr)
+
+     Eos => Arr%elm
 
      call tensor_alloc_mem(idxatil,nEOS)
      call tensor_alloc_mem(idxbtil,nEOS)
 
-     if( decnp )then
-        do lt=1,tensor_full%nlti
 
-           call get_midx(tensor_full%ti(lt)%gt,o,tensor_full%ntpm,tensor_full%mode)
+     do lt=1,nlti
 
-           dims = tensor_full%ti(lt)%d
-           tile(1:dims(1),1:dims(2),1:dims(3),1:dims(4)) => tensor_full%ti(lt)%t
+        gt = BasicTensor_local_tile_gt(tensor_full,lt)
 
-           !get offset for tile counting
-           do j=1,tensor_full%mode
-              o(j)=(o(j)-1)*tensor_full%tdim(j)
+        call get_midx(gt,o,ntpm,4)
+
+        tdim =  BasicTensor_local_tile_dims(tensor_full,lt)
+        tp   => BasicTensor_local_tile_ptr(tensor_full,lt)
+
+#ifdef VAR_PTR_RESHAPE
+        tile(1:tdim(1),1:tdim(2),1:tdim(3),1:tdim(4)) => tp
+#elif defined(COMPILER_UNDERSTANDS_FORTRAN_2003)
+        all c_f_pointer(c_loc(tdim(1)),tile,tdim)
+#else
+        call tensor_status_quit("ERROR, YOUR COMPILER IS NOT F2003 COMPATIBLE",-1)
+#endif
+
+        !get offset for tile counting
+        do j=1,tensor_full%mode
+           o(j)=(o(j)-1)*tensor_full%tdim(j)
+        enddo
+
+        da = tdim(1)
+        di = tdim(2)
+        db = tdim(3)
+        dj = tdim(4)
+
+        ! GET EOS mapping to the tile
+        nidxa = 0
+        do a_eos = 1, nEOS
+           do a = 1, da
+              if( o(1) + a == EOS_idx(a_eos))then
+                 idxatil(nidxa+1) = a
+                 nidxa = nidxa + 1
+              endif
            enddo
+        enddo
 
-           da = tensor_full%ti(lt)%d(1)
-           di = tensor_full%ti(lt)%d(2)
-           db = tensor_full%ti(lt)%d(3)
-           dj = tensor_full%ti(lt)%d(4)
-
-           ! GET EOS mapping to the tile
-           nidxa = 0
-           do a_eos = 1, nEOS
-              do a = 1, da
-                 if( o(1) + a == EOS_idx(a_eos))then
-                    idxatil(nidxa+1) = a
-                    nidxa = nidxa + 1
-                 endif
-              enddo
-           enddo
-
+        if( decnp )then !NORMAL DECNP INDICES
            if(nidxa > 0)then
 
               do j=1,dj
@@ -1421,40 +1161,7 @@ module tensor_pdm_operations_cc_module
               end do
 
            endif
-
-           tile => null()
-        enddo
-
-     else
-
-        do lt=1,tensor_full%nlti
-
-           call get_midx(tensor_full%ti(lt)%gt,o,tensor_full%ntpm,tensor_full%mode)
-
-           dims = tensor_full%ti(lt)%d
-           tile(1:dims(1),1:dims(2),1:dims(3),1:dims(4)) => tensor_full%ti(lt)%t
-
-           !get offset for tile counting
-           do j=1,tensor_full%mode
-              o(j)=(o(j)-1)*tensor_full%tdim(j)
-           enddo
-
-           da = tensor_full%ti(lt)%d(1)
-           di = tensor_full%ti(lt)%d(2)
-           db = tensor_full%ti(lt)%d(3)
-           dj = tensor_full%ti(lt)%d(4)
-
-           ! GET EOS mapping to the tile
-           nidxa = 0
-           do a_eos = 1, nEOS
-              do a = 1, da
-                 if( o(1) + a == EOS_idx(a_eos))then
-                    idxatil(nidxa+1) = a
-                    nidxa = nidxa + 1
-                 endif
-              enddo
-           enddo
-
+        else !NORMAL DEC EOS INDICES
            nidxb = 0
            do b_eos = 1, nEOS
               do b = 1, db
@@ -1478,36 +1185,31 @@ module tensor_pdm_operations_cc_module
               end do
 
            endif
+        endif
 
-           tile => null()
-        enddo
+        tile => null()
+     enddo
 
-     endif
 
      call tensor_free_mem(idxatil)
      call tensor_free_mem(idxbtil)
 
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_COMM )
-#endif
      if(tensor_full%mpi%access_type==AT_Master)then
         call tensor_mpi_reduce(Arr%p,Arr%nelms,root,tensor_work_comm)
      else if(tensor_full%mpi%access_type==AT_All)then
         call tensor_mpi_allreduce(Arr%p,Arr%nelms,tensor_work_comm)
      endif
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_WORK )
-#endif
 
      if( tensor_always_sync ) call tensor_mpi_barrier(tensor_work_comm)
 #endif
 
+     call tensor_stack_pop()
   end subroutine TiledDistributedTensor_extract_eos_virt
 
   subroutine TiledDistributedTensor_extract_eos_occ(Arr,tensor_full,nEOS,EOS_idx,decnp)
      implicit none
      !> Array where EOS indices where are extracted
-     class(DenseTensor),intent(inout) :: Arr
+     type(DenseTensor4D),intent(inout) :: Arr
      !> Original array in the order nv,no,nv,no
      type(TiledDistributedTensor),intent(in) :: tensor_full
      !> Number of EOS indices
@@ -1517,68 +1219,70 @@ module tensor_pdm_operations_cc_module
      !> extract decnp indices
      logical, intent(in) :: decnp
      integer :: nocc,nvirt,i,a,b,j,ix,jx
-     integer, dimension(4) :: new_dims, o, dims
+     integer, dimension(4) :: new_dims, o, dims, tdim, ntpm
      integer, pointer :: idxitil(:), idxjtil(:)
-     integer :: lt, di, da, dj, db, nidxi, nidxj, i_eos, j_eos
-     real(tensor_dp), pointer :: tile(:,:,:,:), Eos(:,:,:,:)
+     integer :: lt, gt, di, da, dj, db, nidxi, nidxj, i_eos, j_eos, nlti
+     real(tensor_dp), pointer :: tile(:,:,:,:), Eos(:,:,:,:), tp(:)
      integer(kind=tensor_mpi_kind), parameter :: root = 0
      integer(kind=tensor_mpi_kind) :: me, nnod
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_WORK )
-#endif
+     call tensor_stack_push("TiledDistributedTensor_extract_eos_occ")
 
      call tensor_get_rank(me)
+     call tensor_get_size(nnod)
 
      ! Initialize stuff
      ! ****************
      nocc     = tensor_full%dims(2)  ! Total number of occupied orbitals
      nvirt    = tensor_full%dims(1)  ! Total number of virtual orbitals
-
-     if( decnp )then
-        new_dims = [nvirt,nEOS,nvirt,nocc] ! nEOS=Number of occupied EOS orbitals
-        Eos(1:nvirt,1:nEOS,1:nvirt,1:nocc) => Arr%p
-     else
-        new_dims = [nvirt,nEOS,nvirt,nEOS] ! nEOS=Number of occupied EOS orbitals
-        Eos(1:nvirt,1:nEOS,1:nvirt,1:nEOS) => Arr%p
-     endif
+     nlti     = tensor_full%nlti
+     ntpm     = tensor_full%ntpm
 
 #ifdef VAR_MPI
      if(me == root.and.tensor_full%mpi%access_type==AT_Master)then
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_COMM )
+
+        call pdm_tensor_sync(JOB_TENSOR_EXTRACT_OEOS,tensor_full)
+
+        call tensor_buffer(nEOS,root=root,comm=tensor_work_comm)
+        call tensor_buffer(EOS_idx,nEOS)
+        call tensor_buffer(decnp)
+        call tensor_buffer(int(Arr%mode))
+        call tensor_buffer(int(Arr%dims),Arr%mode,finalize=.true.)
+
+     endif
+
+     call BasicTensor_zero(Arr)
+
+     Eos => Arr%elm
+
+     call tensor_alloc_mem(idxitil,nEOS)
+     call tensor_alloc_mem(idxjtil,nEOS)
+
+     do lt=1,nlti
+
+        gt = BasicTensor_local_tile_gt(tensor_full,lt)
+
+        call get_midx(gt,o,ntpm,4)
+
+        tdim =  BasicTensor_local_tile_dims(tensor_full,lt)
+        tp   => BasicTensor_local_tile_ptr(tensor_full,lt)
+
+#ifdef VAR_PTR_RESHAPE
+        tile(1:tdim(1),1:tdim(2),1:tdim(3),1:tdim(4)) => tp
+#elif defined(COMPILER_UNDERSTANDS_FORTRAN_2003)
+        all c_f_pointer(c_loc(tdim(1)),tile,tdim)
+#else
+        call tensor_status_quit("ERROR, YOUR COMPILER IS NOT F2003 COMPATIBLE",-1)
 #endif
-     call pdm_tensor_sync(JOB_TENSOR_EXTRACT_OEOS,tensor_full)
-
-     call tensor_buffer(nEOS,root=root,comm=tensor_work_comm)
-     call tensor_buffer(EOS_idx,nEOS)
-     call tensor_buffer(decnp)
-     call tensor_buffer(4)
-     call tensor_buffer(new_dims,4,finalize=.true.)
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_WORK )
-#endif
-  endif
-
-  call tensor_alloc_mem(idxitil,nEOS)
-  call tensor_alloc_mem(idxjtil,nEOS)
-
-  if( decnp )then
-     do lt=1,tensor_full%nlti
-
-        call get_midx(tensor_full%ti(lt)%gt,o,tensor_full%ntpm,tensor_full%mode)
-
-        dims = tensor_full%ti(lt)%d
-        tile(1:dims(1),1:dims(2),1:dims(3),1:dims(4)) => tensor_full%ti(lt)%t
 
         !get offset for tile counting
         do j=1,tensor_full%mode
            o(j)=(o(j)-1)*tensor_full%tdim(j)
         enddo
 
-        da = tensor_full%ti(lt)%d(1)
-        di = tensor_full%ti(lt)%d(2)
-        db = tensor_full%ti(lt)%d(3)
-        dj = tensor_full%ti(lt)%d(4)
+        da = tdim(1)
+        di = tdim(2)
+        db = tdim(3)
+        dj = tdim(4)
 
         ! GET EOS mapping to the tile
         nidxi = 0
@@ -1591,339 +1295,65 @@ module tensor_pdm_operations_cc_module
            enddo
         enddo
 
-        if(nidxi > 0)then
+        if( decnp )then !NORMAL DECNP INDICES
+           if(nidxi > 0)then
 
-           do j=1,dj
-              do b=1,db
-                 do i=1,nidxi
-                    do a=1,da
-                       Eos(o(1)+a,o(2)+idxitil(i),o(3)+b,o(4)+j) = tile(a,idxitil(i),b,j)
+              do j=1,dj
+                 do b=1,db
+                    do i=1,nidxi
+                       do a=1,da
+                          Eos(o(1)+a,o(2)+idxitil(i),o(3)+b,o(4)+j) = tile(a,idxitil(i),b,j)
+                       end do
                     end do
                  end do
               end do
-           end do
 
+           endif
+        else !NORMAL DEC EOS INDICES
+           nidxj = 0
+           do j_eos = 1, nEOS
+              do j = 1, dj
+                 if( o(4) + j == EOS_idx(j_eos))then
+                    idxjtil(nidxj+1) = j
+                    nidxj = nidxj + 1
+                 endif
+              enddo
+           enddo
+
+           if(nidxi > 0 .and. nidxj>0)then
+
+              do j=1,nidxj
+                 do b=1,db
+                    do i=1,nidxi
+                       do a=1,da
+                          Eos(o(1)+a,o(2)+idxitil(i),o(3)+b,o(4)+idxjtil(j)) = tile(a,idxitil(i),b,idxjtil(j))
+                       end do
+                    end do
+                 end do
+              end do
+
+           endif
         endif
 
         tile => null()
      enddo
 
-  else
-     do lt=1,tensor_full%nlti
+     call tensor_free_mem(idxitil)
+     call tensor_free_mem(idxjtil)
 
-        call get_midx(tensor_full%ti(lt)%gt,o,tensor_full%ntpm,tensor_full%mode)
+     if(tensor_full%mpi%access_type==AT_Master)then
+        call tensor_mpi_reduce(Arr%p,Arr%nelms,root,tensor_work_comm)
+     else if(tensor_full%mpi%access_type==AT_All)then
+        call tensor_mpi_allreduce(Arr%p,Arr%nelms,tensor_work_comm)
+     endif
 
-        dims = tensor_full%ti(lt)%d
-        tile(1:dims(1),1:dims(2),1:dims(3),1:dims(4)) => tensor_full%ti(lt)%t
-
-        !get offset for tile counting
-        do j=1,tensor_full%mode
-           o(j)=(o(j)-1)*tensor_full%tdim(j)
-        enddo
-
-        da = tensor_full%ti(lt)%d(1)
-        di = tensor_full%ti(lt)%d(2)
-        db = tensor_full%ti(lt)%d(3)
-        dj = tensor_full%ti(lt)%d(4)
-
-        ! GET EOS mapping to the tile
-        nidxi = 0
-        do i_eos = 1, nEOS
-           do i = 1, di
-              if( o(2) + i == EOS_idx(i_eos))then
-                 idxitil(nidxi+1) = i
-                 nidxi = nidxi + 1
-              endif
-           enddo
-        enddo
-
-        nidxj = 0
-        do j_eos = 1, nEOS
-           do j = 1, dj
-              if( o(4) + j == EOS_idx(j_eos))then
-                 idxjtil(nidxj+1) = j
-                 nidxj = nidxj + 1
-              endif
-           enddo
-        enddo
-
-        if(nidxi > 0 .and. nidxj>0)then
-
-           do j=1,nidxj
-              do b=1,db
-                 do i=1,nidxi
-                    do a=1,da
-                       Eos(o(1)+a,o(2)+idxitil(i),o(3)+b,o(4)+idxjtil(j)) = tile(a,idxitil(i),b,idxjtil(j))
-                    end do
-                 end do
-              end do
-           end do
-
-        endif
-
-        tile => null()
-     enddo
-  endif
-
-  call tensor_free_mem(idxitil)
-  call tensor_free_mem(idxjtil)
-
-#ifdef TENSORS_IN_LSDALTON
-  call time_start_phase( PHASE_COMM )
-#endif
-  if(tensor_full%mpi%access_type==AT_Master)then
-     call tensor_mpi_reduce(Arr%p,Arr%nelms,root,tensor_work_comm)
-  else if(tensor_full%mpi%access_type==AT_All)then
-     call tensor_mpi_allreduce(Arr%p,Arr%nelms,tensor_work_comm)
-  endif
-#ifdef TENSORS_IN_LSDALTON
-  call time_start_phase( PHASE_WORK )
+     if( tensor_always_sync ) call tensor_mpi_barrier(tensor_work_comm)
 #endif
 
-  if( tensor_always_sync ) call tensor_mpi_barrier(tensor_work_comm)
-#endif
-
+     call tensor_stack_pop()
   end subroutine TiledDistributedTensor_extract_eos_occ
 #endif
 
-!  subroutine lspdm_extract_decnp_indices_virt(Arr,tensor_full,nEOS,EOS_idx)
-!     implicit none
-!     !> Array where EOS indices where are extracted
-!     type(tensor),intent(inout) :: Arr
-!     !> Original array in the order nv,no,nv,no
-!     type(tensor),intent(in) :: tensor_full
-!     !> Number of EOS indices
-!     integer,intent(in) :: nEOS
-!     !> List of EOS indices in the total (EOS+buffer) list of orbitals
-!     integer, dimension(nEOS),intent(in) :: EOS_idx
-!     integer :: nocc,nvirt,i,a,b,j
-!     integer, dimension(4) :: new_dims, o
-!     integer, pointer :: idxatil(:)
-!     integer :: lt, di, da, dj, db, nidxa, a_eos
-!     real(tensor_dp), pointer :: tile(:,:,:,:)
-!     integer(kind=tensor_mpi_kind), parameter :: root = 0
-!     integer(kind=tensor_mpi_kind) :: me, nnod
-!#ifdef TENSORS_IN_LSDALTON
-!     call time_start_phase( PHASE_WORK )
-!#endif
-!
-!     call tensor_get_rank(me)
-!
-!     ! Initialize stuff
-!     ! ****************
-!     nocc     = tensor_full%dims(2)    ! Total number of occupied orbitals
-!     nvirt    = tensor_full%dims(1)    ! Total number of virtual orbitals
-!     new_dims = [nEOS,nocc,nvirt,nocc] ! nEOS=Number of occupied EOS orbitals
-!
-!#ifdef VAR_MPI
-!     if(me == root.and. tensor_full%access_type==AT_Master)then
-!
-!#ifdef TENSORS_IN_LSDALTON
-!     call time_start_phase( PHASE_COMM )
-!#endif
-!     call pdm_tensor_sync(JOB_TENSOR_EXTRACT_VDECNP,tensor_full)
-!
-!     call tensor_buffer(nEOS,root=root,comm=tensor_work_comm)
-!     call tensor_buffer(EOS_idx,nEOS)
-!     call tensor_buffer(4)
-!     call tensor_buffer(new_dims,4,finalize=.true.)
-!#ifdef TENSORS_IN_LSDALTON
-!     call time_start_phase( PHASE_WORK )
-!#endif
-!  endif
-!
-!  call tensor_alloc_mem(idxatil,nEOS)
-!
-!  do lt=1,tensor_full%nlti
-!
-!     call get_midx(tensor_full%ti(lt)%gt,o,tensor_full%ntpm,tensor_full%mode)
-!
-!     !#ifdef VAR_PTR_RESHAPE
-!     !        tile(1:tensor_full%ti(lt)%d(1),1:tensor_full%ti(lt)%d(2),&
-!     !        &1:tensor_full%ti(lt)%d(3),1:tensor_full%ti(lt)%d(4)) => tensor_full%ti(lt)%t
-!     !#elif defined(COMPILER_UNDERSTANDS_FORTRAN_2003)
-!     call c_f_pointer(c_loc(tensor_full%ti(lt)%t(1)),tile,tensor_full%ti(lt)%d)
-!     !#else
-!     !        call tensor_status_quit("ERROR, YOUR COMPILER IS NOT F2003 COMPATIBLE",-1)
-!     !#endif
-!
-!     !get offset for tile counting
-!     do j=1,tensor_full%mode
-!        o(j)=(o(j)-1)*tensor_full%tdim(j)
-!     enddo
-!
-!     da = tensor_full%ti(lt)%d(1)
-!     di = tensor_full%ti(lt)%d(2)
-!     db = tensor_full%ti(lt)%d(3)
-!     dj = tensor_full%ti(lt)%d(4)
-!
-!     ! GET EOS mapping to the tile
-!     nidxa = 0
-!     do a_eos = 1, nEOS
-!        do a = 1, da
-!           if( o(1) + a == EOS_idx(a_eos))then
-!              idxatil(nidxa+1) = a
-!              nidxa = nidxa + 1
-!           endif
-!        enddo
-!     enddo
-!
-!     if(nidxa > 0)then
-!
-!        do j=1,dj
-!           do b=1,db
-!              do i=1,di
-!                 do a=1,nidxa
-!                    Arr%elm4(o(1)+idxatil(a),o(2)+i,o(3)+b,o(4)+j) = tile(idxatil(a),i,b,j)
-!                 end do
-!              end do
-!           end do
-!        end do
-!
-!     endif
-!
-!     tile => null()
-!  enddo
-!
-!  call tensor_free_mem(idxatil)
-!
-!#ifdef TENSORS_IN_LSDALTON
-!  call time_start_phase( PHASE_COMM )
-!#endif
-!  if(tensor_full%access_type==AT_Master)then
-!     call tensor_mpi_reduce(Arr%elm1,Arr%nelms,root,tensor_work_comm)
-!  else if(tensor_full%access_type==AT_All)then
-!     call tensor_mpi_allreduce(Arr%elm1,Arr%nelms,tensor_work_comm)
-!  endif
-!#ifdef TENSORS_IN_LSDALTON
-!  call time_start_phase( PHASE_WORK )
-!#endif
-!
-!  if( tensor_always_sync ) call tensor_mpi_barrier(tensor_work_comm)
-!#endif
-!
-!  end subroutine lspdm_extract_decnp_indices_virt
-!
-!
-!  subroutine lspdm_extract_decnp_indices_occ(Arr,tensor_full,nEOS,EOS_idx)
-!     implicit none
-!     !> Array where EOS indices where are extracted
-!     type(tensor),intent(inout) :: Arr
-!     !> Original array in the order nv,no,nv,no
-!     type(tensor),intent(in) :: tensor_full
-!     !> Number of EOS indices
-!     integer,intent(in) :: nEOS
-!     !> List of EOS indices in the total (EOS+buffer) list of orbitals
-!     integer, dimension(nEOS),intent(in) :: EOS_idx
-!     integer :: nocc,nvirt,i,a,b,j
-!     integer, dimension(4) :: new_dims, o
-!     integer, pointer :: idxitil(:)
-!     integer :: lt, di, da, dj, db, nidxi, i_eos
-!     real(tensor_dp), pointer :: tile(:,:,:,:)
-!     integer(kind=tensor_mpi_kind), parameter :: root = 0
-!     integer(kind=tensor_mpi_kind) :: me, nnod
-!#ifdef TENSORS_IN_LSDALTON
-!     call time_start_phase( PHASE_WORK )
-!#endif
-!
-!     call tensor_get_rank(me)
-!
-!     ! Initialize stuff
-!     ! ****************
-!     nocc     = tensor_full%dims(2)     ! Total number of occupied orbitals
-!     nvirt    = tensor_full%dims(1)     ! Total number of virtual orbitals
-!     new_dims = [nvirt,nEOS,nvirt,nocc] ! nEOS=Number of occupied EOS orbitals
-!
-!#ifdef VAR_MPI
-!     if(me == root.and.tensor_full%access_type==AT_Master)then
-!
-!#ifdef TENSORS_IN_LSDALTON
-!     call time_start_phase( PHASE_COMM )
-!#endif
-!     call pdm_tensor_sync(JOB_TENSOR_EXTRACT_ODECNP,tensor_full)
-!
-!     call tensor_buffer(nEOS,root=root,comm=tensor_work_comm)
-!     call tensor_buffer(EOS_idx,nEOS)
-!     call tensor_buffer(4)
-!     call tensor_buffer(new_dims,4,finalize=.true.)
-!#ifdef TENSORS_IN_LSDALTON
-!     call time_start_phase( PHASE_WORK )
-!#endif
-!  endif
-!
-!  call tensor_alloc_mem(idxitil,nEOS)
-!
-!  do lt=1,tensor_full%nlti
-!
-!     call get_midx(tensor_full%ti(lt)%gt,o,tensor_full%ntpm,tensor_full%mode)
-!
-!     !#ifdef VAR_PTR_RESHAPE
-!     !        tile(1:tensor_full%ti(lt)%d(1),1:tensor_full%ti(lt)%d(2),&
-!     !        &1:tensor_full%ti(lt)%d(3),1:tensor_full%ti(lt)%d(4)) => tensor_full%ti(lt)%t
-!     !#elif defined(COMPILER_UNDERSTANDS_FORTRAN_2003)
-!     call c_f_pointer(c_loc(tensor_full%ti(lt)%t(1)),tile,tensor_full%ti(lt)%d)
-!     !#else
-!     !        call tensor_status_quit("ERROR, YOUR COMPILER IS NOT F2003 COMPATIBLE",-1)
-!     !#endif
-!
-!     !get offset for tile counting
-!     do j=1,tensor_full%mode
-!        o(j)=(o(j)-1)*tensor_full%tdim(j)
-!     enddo
-!
-!     da = tensor_full%ti(lt)%d(1)
-!     di = tensor_full%ti(lt)%d(2)
-!     db = tensor_full%ti(lt)%d(3)
-!     dj = tensor_full%ti(lt)%d(4)
-!
-!     ! GET EOS mapping to the tile
-!     nidxi = 0
-!     do i_eos = 1, nEOS
-!        do i = 1, di
-!           if( o(2) + i == EOS_idx(i_eos))then
-!              idxitil(nidxi+1) = i
-!              nidxi = nidxi + 1
-!           endif
-!        enddo
-!     enddo
-!
-!     if(nidxi > 0)then
-!
-!        do j=1,dj
-!           do b=1,db
-!              do i=1,nidxi
-!                 do a=1,da
-!                    Arr%elm4(o(1)+a,o(2)+idxitil(i),o(3)+b,o(4)+j) = tile(a,idxitil(i),b,j)
-!                 end do
-!              end do
-!           end do
-!        end do
-!
-!     endif
-!
-!     tile => null()
-!  enddo
-!
-!  call tensor_free_mem(idxitil)
-!
-!#ifdef TENSORS_IN_LSDALTON
-!  call time_start_phase( PHASE_COMM )
-!#endif
-!  if(tensor_full%access_type==AT_Master)then
-!     call tensor_mpi_reduce(Arr%elm1,Arr%nelms,root,tensor_work_comm)
-!  else if(tensor_full%access_type==AT_All)then
-!     call tensor_mpi_allreduce(Arr%elm1,Arr%nelms,tensor_work_comm)
-!  endif
-!#ifdef TENSORS_IN_LSDALTON
-!  call time_start_phase( PHASE_WORK )
-!#endif
-!
-!  if( tensor_always_sync ) call tensor_mpi_barrier(tensor_work_comm)
-!#endif
-!
-!  end subroutine lspdm_extract_decnp_indices_occ
-!
-!
 !  subroutine get_info_for_mpi_get_and_reorder_t1(arr,table_iajb,table_ibja, &
 !        & dims,ord,t1,t1tile)
 !     implicit none
@@ -2499,352 +1929,6 @@ module tensor_pdm_operations_cc_module
 !#endif
 !#endif
 !  end subroutine precondition_doubles_parallel
-
-
-  !> \brief Extract EOS indices from array for both occupied and virtual partitioning schemes:
-  !> 1. tensor_occEOS: The occupied orbitals not assigned to the central atom are removed while
-  !>                the virtual indices are unchanged.
-  !> 2. tensor_virtEOS: The virtual orbitals not assigned to the central atom are removed while
-  !>                 the occupied indices are unchanged.
-  !> \author Patristensen
-  !> \date August 2014
-  subroutine tensor_extract_eos_indices_tensor(tensor_orig,noEOS,nvEOS,idxo,idxv,tensor_occEOS,tensor_virtEOS,decnp)
-
-    implicit none
-    !> Original array with AOS fragment indices for both occ and virt spaces
-    type(tensor),intent(in) :: tensor_orig
-    !number of occupied and virtual EOS indices
-    integer, intent(in) :: noEOS, nvEOS
-    !mapping arrays
-    integer, intent(in) :: idxo(noEOS), idxv(nvEOS)
-    !> Array where occupied EOS indices are extracted
-    type(tensor),intent(inout),optional :: tensor_occEOS
-    !> Array where virtual EOS indices are extracted
-    type(tensor),intent(inout),optional :: tensor_virtEOS
-    ! decnp indices?
-    logical, intent(in), optional :: decnp
-
-#ifdef VAR_TENSOR_CLASS
-    class(BasicTensor), pointer :: T,V,O
-    integer :: no, nv
-    integer :: dims(4)
-    logical :: decnp_int
-    T => tensor_orig%p
-
-    decnp_int = .false.
-    if(present(decnp)) decnp_int = decnp
-
-    dims = tensor_get_dims(tensor_orig)
-    nv   = dims(1)
-    no   = dims(2)
-
-    select type(T)
-    class is (SweetTensor)
-
-       ! Extract virtual EOS indices and leave occupied indices untouched
-       ! ****************************************************************
-
-       if(present(tensor_virtEOS))then
-          if( decnp )then
-             call BasicTensor_init_Dense(tensor_virtEOS%p,[nvEOS,no,nv,no])
-          else
-             call BasicTensor_init_Dense(tensor_virtEOS%p,[nvEOS,no,nvEOS,no])
-          endif
-
-          V=>tensor_virtEOS%p
-
-          select type(V)
-          class is (DenseTensor)
-             call SweetTensor_extract_eos_virt(V,T,nvEOS,idxv(1:nvEOS),decnp_int)
-          end select
-
-          V => null()
-
-       endif
-
-       ! Extract occupied EOS indices and leave virtual indices untouched
-       ! ****************************************************************
-
-       if(present(tensor_occEOS))then
-          if( decnp )then
-             call BasicTensor_init_Dense(tensor_occEOS%p,[nv,noEOS,nv,no])
-          else
-             call BasicTensor_init_Dense(tensor_occEOS%p,[nv,noEOS,nv,noEOS])
-          endif
-
-          O=>tensor_occEOS%p
-
-          select type(O)
-          class is (DenseTensor)
-             call SweetTensor_extract_eos_occ(O,T,noEOS,idxo(1:noEOS),decnp_int)
-          end select
-
-          O => null()
-
-       endif
-    end select
-#endif
-
-  end subroutine tensor_extract_eos_indices_tensor
-#ifdef VAR_TENSOR_CLASS
-  subroutine SweetTensor_extract_eos_virt(Arr,tensor_full,nEOS,EOS_idx,decnp)
-
-     implicit none
-     !> Array output where EOS indices are extracted
-     class(DenseTensor),intent(inout) :: Arr
-     !> Original array
-     class(SweetTensor),intent(in) :: tensor_full
-     !> Number of EOS indices
-     integer,intent(in) :: nEOS
-     !> List of EOS indices in the total (EOS+buffer) list of orbitals
-     integer, dimension(nEOS),intent(in) :: EOS_idx
-     !> extract decnp indices ? if not normal eos indices
-     logical, intent(in) :: decnp
-     integer :: nocc,nvirt,i,a,b,j,ax,bx
-     integer, dimension(4) :: new_dims
-     real(tensor_dp), pointer :: h1(:,:,:,:), h2(:,:,:,:)
-
-     ! Initialize stuff
-     ! ****************
-     nocc     = tensor_full%dims(2)   ! Total number of occupied orbitals
-     nvirt    = tensor_full%dims(1)   ! Total number of virtual orbitals
-     new_dims = [nEOS,nocc,nEOS,nocc] ! nEOS=Number of virtual EOS orbitals
-
-
-     ! Sanity checks
-     ! *************
-
-     ! 1. Positive number of orbitals
-     if( (nocc<1) .or. (nvirt<1) ) then
-        write(lspdm_stdout,*) 'nocc = ', nocc
-        write(lspdm_stdout,*) 'nvirt = ', nvirt
-        call tensor_status_quit('SweetTensor_extract_eos_virt: &
-           & Negative or zero number of orbitals!',lspdm_stdout)
-     end if
-
-     ! 2. Array structure is (virt,occ,virt,occ)
-     if( (nvirt/=tensor_full%dims(3)) .or. (nocc/=tensor_full%dims(4)) ) then
-        write(lspdm_stdout,*) 'tensor_full%dims(1) = ', tensor_full%dims(1)
-        write(lspdm_stdout,*) 'tensor_full%dims(2) = ', tensor_full%dims(2)
-        write(lspdm_stdout,*) 'tensor_full%dims(3) = ', tensor_full%dims(3)
-        write(lspdm_stdout,*) 'tensor_full%dims(4) = ', tensor_full%dims(4)
-        call tensor_status_quit('SweetTensor_extract_eos_virt: &
-           & Arr dimensions does not match (virt,occ,virt,occ) structure!',lspdm_stdout)
-     end if
-
-     ! 3. EOS dimension must be smaller than (or equal to) total number of virt orbitals
-     if(nEOS > nvirt) then
-        write(lspdm_stdout,*) 'nvirt = ', nvirt
-        write(lspdm_stdout,*) 'nEOS  = ', nEOS
-        call tensor_status_quit('array_extract_eos_indices_virt_memory: &
-           & Number of EOS orbitals must be smaller than (or equal to) total number of &
-           & virtual orbitals!',lspdm_stdout)
-     end if
-
-     ! 4. EOS indices must not exceed total number of virtual orbitals
-     do i=1,nEOS
-        if(EOS_idx(i) > nvirt) then
-           write(lspdm_stdout,'(a,i6,a)') 'EOS index number ', i, ' is larger than nvirt!'
-           write(lspdm_stdout,*) 'nvirt   = ', nvirt
-           write(lspdm_stdout,*) 'EOS_idx = ', EOS_idx(i)
-           call tensor_status_quit('array_extract_eos_indices_virt_memory: &
-              & EOS index value larger than nvirt!',lspdm_stdout)
-        end if
-     end do
-
-     ! Extract virtual EOS indices and store in Arr
-     ! ********************************************
-     select type ( tensor_full )
-     class is ( DenseTensor )
-
-        h1(1:nvirt,1:nocc,1:nvirt,1:nocc) => tensor_full%p
-
-        if( decnp )then
-           h2(1:nEOS,1:nocc,1:nvirt,1:nocc)   => Arr%p
-
-           ! Set Arr equal to the EOS indices of the original Arr array (tensor_full)
-           !$omp parallel do default(none) shared(h1,h2,nocc,nEOS,EOS_idx,nvirt) private(i,j,a,b,ax,bx) collapse(2)
-           do j=1,nocc
-              do b=1,nvirt
-                 do i=1,nocc
-                    do a=1,nEOS
-                       ax=EOS_idx(a)
-                       h2(a,i,b,j) = h1(ax,i,b,j)
-                    end do
-                 end do
-              end do
-           end do
-           !$omp end parallel do
-        else
-           h2(1:nEOS,1:nocc,1:nEOS,1:nocc)   => Arr%p
-
-           ! Set Arr equal to the EOS indices of the original Arr array (tensor_full)
-           !$omp parallel do default(none) shared(h1,h2,nocc,nEOS,EOS_idx) private(i,j,a,b,ax,bx) collapse(2)
-           do j=1,nocc
-              do b=1,nEOS
-                 bx=EOS_idx(b)
-                 do i=1,nocc
-                    do a=1,nEOS
-                       ax=EOS_idx(a)
-                       h2(a,i,b,j) = h1(ax,i,bx,j)
-                    end do
-                 end do
-              end do
-           end do
-           !$omp end parallel do
-        endif
-
-        h1 => null()
-        h2 => null()
-
-#ifdef VAR_MPI
-     type is ( TiledDistributedTensor )
-
-        !$omp workshare
-        Arr%p = 0.0E0_tensor_dp
-        !$omp end workshare
-
-        call TiledDistributedTensor_extract_eos_virt(Arr,tensor_full,nEOS,EOS_idx,decnp)
-#endif
-
-     class default
-        call tensor_status_quit("ERROR(SweetTensor_extract_eos_virt): NO PDM version implemented yet",-1)
-     end select
-
-
-  end subroutine SweetTensor_extract_eos_virt
-
-  subroutine SweetTensor_extract_eos_occ(Arr,tensor_full,nEOS,EOS_idx,decnp)
-     implicit none
-     !> Array where EOS indices where are extracted
-     class(DenseTensor),intent(inout) :: Arr
-     !> Original array
-     class(SweetTensor),intent(in) :: tensor_full
-     !> Number of EOS indices
-     integer,intent(in) :: nEOS
-     !> List of EOS indices in the total (EOS+buffer) list of orbitals
-     integer, dimension(nEOS),intent(in) :: EOS_idx
-     !> decnp stuff
-     logical,intent(in) :: decnp
-     integer :: nocc,nvirt,i,a,b,j,ix,jx
-     integer, dimension(4) :: new_dims
-     real(tensor_dp), pointer :: h1(:,:,:,:), h2(:,:,:,:)
-
-     ! Initialize stuff
-     ! ****************
-     nocc     = tensor_full%dims(2)  ! Total number of occupied orbitals
-     nvirt    = tensor_full%dims(1)  ! Total number of virtual orbitals
-     new_dims = [nvirt,nEOS,nvirt,nEOS] ! nEOS=Number of occupied EOS orbitals
-
-     ! Sanity checks
-     ! *************
-     if( tensor_full%mode /= 4)then
-        call tensor_status_quit("ERROR(SweetTensor_extract_eos_occ): wrong mode of tensor_full",-1)
-     endif
-
-     ! 1. Positive number of orbitals
-     if( (nocc<1) .or. (nvirt<1) ) then
-        write(lspdm_stdout,*) 'nocc = ', nocc
-        write(lspdm_stdout,*) 'nvirt = ', nvirt
-        call tensor_status_quit('SweetTensor_extract_eos_occ: &
-           & Negative or zero number of orbitals!',lspdm_stdout)
-     end if
-
-     ! 2. Array structure is (virt,occ,virt,occ)
-     if( (nvirt/=tensor_full%dims(3)) .or. (nocc/=tensor_full%dims(4)) ) then
-        write(lspdm_stdout,*) 'tensor_full%dims(1) = ', tensor_full%dims(1)
-        write(lspdm_stdout,*) 'tensor_full%dims(2) = ', tensor_full%dims(2)
-        write(lspdm_stdout,*) 'tensor_full%dims(3) = ', tensor_full%dims(3)
-        write(lspdm_stdout,*) 'tensor_full%dims(4) = ', tensor_full%dims(4)
-        call tensor_status_quit('SweetTensor_extract_eos_occ: &
-           & Arr dimensions does not match (virt,occ,virt,occ) structure!',lspdm_stdout)
-     end if
-
-     ! 3. EOS dimension must be smaller than (or equal to) total number of occ orbitals
-     if(nEOS > nocc) then
-        write(lspdm_stdout,*) 'nocc = ', nocc
-        write(lspdm_stdout,*) 'nEOS = ', nEOS
-        call tensor_status_quit('SweetTensor_extract_eos_occ: &
-           & Number of EOS orbitals must be smaller than (or equal to) total number of &
-           & occupied orbitals!',lspdm_stdout)
-     end if
-
-     ! 4. EOS indices must not exceed total number of occupied orbitals
-     do i=1,nEOS
-        if(EOS_idx(i) > nocc) then
-           write(lspdm_stdout,'(a,i6,a)') 'EOS index number ', i, ' is larger than nocc!'
-           write(lspdm_stdout,*) 'nocc = ', nocc
-           write(lspdm_stdout,*) 'EOS_idx = ', EOS_idx(i)
-           call tensor_status_quit('SweetTensor_extract_eos_occ: &
-              & EOS index value larger than nocc!',lspdm_stdout)
-        end if
-     end do
-
-
-     ! Extract occupied EOS indices and store in Arr
-     ! *********************************************
-
-     select type ( tensor_full )
-     class is ( DenseTensor )
-
-        h1(1:nvirt,1:nocc,1:nvirt,1:nocc) => tensor_full%p
-
-        if( decnp )then
-           h2(1:nvirt,1:nEOS,1:nvirt,1:nocc)  => Arr%p
-
-           ! Set Arr equal to the EOS indices of the original Arr array (tensor_full)
-           !$omp parallel do default(none) shared(h1,h2,nocc,nEOS,EOS_idx,nvirt) private(i,j,a,b,ix) collapse(2)
-           do j=1,nocc
-              do b=1,nvirt
-                 do i=1,nEOS
-                    ix=EOS_idx(i)
-                    do a=1,nvirt
-                       h2(a,i,b,j) = h1(a,ix,b,j)
-                    end do
-                 end do
-              end do
-           end do
-           !$omp end parallel do
-        else
-           h2(1:nvirt,1:nEOS,1:nvirt,1:nEOS)  => Arr%p
-
-           ! Set Arr equal to the EOS indices of the original Arr array (tensor_full)
-           !$omp parallel do default(none) shared(h1,h2,nvirt,nEOS,EOS_idx) private(i,j,a,b,ix,jx)
-           do j=1,nEOS
-              jx=EOS_idx(j)
-              do b=1,nvirt
-                 do i=1,nEOS
-                    ix=EOS_idx(i)
-                    do a=1,nvirt
-                       h2(a,i,b,j) = h1(a,ix,b,jx)
-                    end do
-                 end do
-              end do
-           end do
-           !$omp end parallel do
-        endif
-
-        h1 => null()
-        h2 => null()
-
-#ifdef VAR_MPI
-     type is ( TiledDistributedTensor )
-
-        !$omp workshare
-        Arr%p = 0.0E0_tensor_dp
-        !$omp end workshare
-
-        call TiledDistributedTensor_extract_eos_occ(Arr,tensor_full,nEOS,EOS_idx,decnp)
-#endif
-
-     class default
-        call tensor_status_quit("ERROR(SweetTensor_extract_eos_occ): NO PDM version implemented yet",-1)
-     end select
-
-
-  end subroutine SweetTensor_extract_eos_occ
-#endif
-
 
 
 

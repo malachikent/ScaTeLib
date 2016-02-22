@@ -447,7 +447,7 @@ module get_idx_mod
   !       - mode: number of modes (dimensions)
   !Output:
   !       - ntpm:  number of tiles per mode
-  function get_ntpm(dims,tdim,mode)result(ntpm)
+  pure function get_ntpm(dims,tdim,mode)result(ntpm)
      implicit none
      integer :: ntpm(mode)
      integer, intent(in)  :: mode
@@ -481,7 +481,7 @@ module get_idx_mod
   !       - idx:    local (on rank) index of the first element of the tile 
   !                 in the window
   !       - widx:   index of the window
-  subroutine get_residence_of_tile_basic(nnod,offset,tsize,globaltilenumber,&
+  pure subroutine get_residence_of_tile_basic(nnod,offset,tsize,globaltilenumber,&
         &rank,pos,idx,widx)
      implicit none
      integer(kind=tensor_long_int), intent(in)  :: nnod
@@ -517,7 +517,7 @@ module get_idx_mod
   !       - mode:    number of modes (dimensions)
   !Output:
   !       - sze:     modal tile size (tile dimensions) 
-  function get_Tsize_mm(tileidx,dims,tdim,mode) result(sze)
+  pure function get_Tsize_mm(tileidx,dims,tdim,mode) result(sze)
      implicit none
      integer :: sze(mode)
      integer, intent(in)  :: mode
@@ -542,7 +542,7 @@ module get_idx_mod
   !       - mode:    number of modes (dimensions)
   !Output:
   !       - sze:     modal tile size (tile dimensions) 
-  function get_Tsize_mc(tileidx,dims,tdim,mode) result(sze)
+  pure function get_Tsize_mc(tileidx,dims,tdim,mode) result(sze)
      implicit none
      integer :: sze(mode)
      integer, intent(in)  :: mode
@@ -566,7 +566,7 @@ module get_idx_mod
   !       - mode:    number of modes (dimensions)
   !Output:
   !       - sze:     tile size
-  function get_Tsize_cc(tileidx,dims,tdim,mode) result(sze)
+  pure function get_Tsize_cc(tileidx,dims,tdim,mode) result(sze)
      implicit none
      integer :: sze
      integer, intent(in) :: mode
@@ -583,7 +583,7 @@ module get_idx_mod
   !       - mode:    number of modes (dimensions)
   !Output:
   !       - sze:     tile size
-  function get_Tsize_cm(tileidx,dims,tdim,mode) result(sze)
+  pure function get_Tsize_cm(tileidx,dims,tdim,mode) result(sze)
      implicit none
      integer :: sze
      integer, intent(in) :: mode

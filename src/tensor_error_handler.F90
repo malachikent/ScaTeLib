@@ -88,7 +88,7 @@ module tensor_error_handler
       character(tensor_name_length), pointer :: tmp(:)
 
       if( .not. tensor_stack%i )then
-         print *, error_b//"tensor_stack_increase"//error_e//" stack is not initialized"
+         write(*,*) error_b//"tensor_stack_increase"//error_e//" stack is not initialized"
          stop 1
       endif
  

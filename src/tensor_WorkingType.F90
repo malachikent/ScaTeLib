@@ -109,6 +109,7 @@ public :: tensor_get_nelms
 public :: tensor_get_mode
 public :: tensor_get_dims
 public :: tensor_get_tdim
+public :: tensor_get_actd
 public :: tensor_get_tsze
 public :: tensor_get_ntpm
 public :: tensor_get_dims_idx
@@ -138,6 +139,7 @@ public :: tensor_sync_replicated
 public :: tensor_get_offset
 public :: tensor_switch_access
 public :: tensor_identify
+public :: tensor_get_type
 public :: tensor_set_access_type
 public :: tensor_get_access_type
 public :: tensor_get_access_type_str
@@ -163,7 +165,13 @@ public :: tensor_get_label
 public :: tensor_set_label
 public :: BasicTensor_get_filename
 public :: BasicTensor_get_label
+public :: BasicTensor_get_nlti
+public :: BasicTensor_get_ntpm
+public :: BasicTensor_local_tile_gt
+public :: BasicTensor_local_tile_dims
+public :: BasicTensor_get_win_locked
 public :: get_residence_of_tile
+public :: tensor_bcast_data
 private
 
 #ifdef VAR_MPI
@@ -768,10 +776,8 @@ contains
     !> output  tensor
     class(tensor) :: self
 
-#ifdef VAR_TENSOR_CLASS
 #ifdef VAR_MPI
     call BasicTensor_identify(self%p)
-#endif
 #endif
 
   end subroutine tensor_identify
@@ -788,13 +794,11 @@ contains
   subroutine tensor_assoc(self,fort,dims)
     implicit none
     !> output  tensor
-    class(tensor)       :: self
+    class(tensor)           :: self
     integer, intent(in)     :: dims(:)
     real(tensor_dp), target :: fort(product(dims))
 
-#ifdef VAR_TENSOR_CLASS
-    call tensor_assoc_p(self%p,fort,dims)
-#endif
+    call DenseTensor_assoc_main(self%p,fort,dims)
 
   end subroutine tensor_assoc
 
@@ -1492,7 +1496,7 @@ contains
   !               fort
   !Output:
   !       - self: the BasicTensor
-  subroutine tensor_assoc_p(T,fort,dims)
+  subroutine DenseTensor_assoc_main(T,fort,dims)
     implicit none
     !> output  tensor
     class(BasicTensor), pointer   :: T
@@ -1544,7 +1548,7 @@ contains
        call tensor_status_quit("ERROR(tensor_assoc): wrong class",8484)
     end select
 
-  end subroutine tensor_assoc_p
+  end subroutine DenseTensor_assoc_main
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   October 2015
@@ -1806,20 +1810,12 @@ contains
   !             and AT_None
   function tensor_get_access_type(self) result(at)
     implicit none
-    !> output  tensor
     class(tensor) :: self
-    integer :: at
+    integer       :: at
 
-#ifdef VAR_TENSOR_CLASS
-    at = tensor_get_access_type_p(self%p)
-#else 
-    at = AT_None 
-#endif
+    at = BasicTensor_get_access_type(self%p)
 
   end function tensor_get_access_type
-
-#ifdef VAR_TENSOR_CLASS
-
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   October 2015
   !Intent: get the access type of a BasicTensor
@@ -1828,9 +1824,8 @@ contains
   !Output:
   !       - at: access type, possible values are AT_All, AT_Master
   !             and AT_None
-  function tensor_get_access_type_p(self) result(at)
+  function BasicTensor_get_access_type(self) result(at)
     implicit none
-    !> output  tensor
     class(BasicTensor) :: self
     integer :: at
 
@@ -1845,8 +1840,67 @@ contains
        call tensor_status_quit("ERROR(tensor_get_access_type_p): wrong tensor class",4886)
     end select
 
-  end function tensor_get_access_type_p
-#endif
+  end function BasicTensor_get_access_type
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   February, 2016
+  !Intent: get the integer type of a tensor
+  !Input:
+  !       - self: the tensor
+  !Output:
+  !       - Ttype: integer type defined in tensor_parameters.F90
+  function tensor_get_type(self) result(Ttype)
+    implicit none
+    class(tensor) :: self
+    integer :: Ttype
+
+    Ttype = BasicTensor_get_type(self%p)
+
+  end function tensor_get_type
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   February, 2016
+  !Intent: get the integer type of a tensor
+  !Input:
+  !       - self: the tensor
+  !Output:
+  !       - Ttype: integer type defined in tensor_parameters.F90
+  function BasicTensor_get_type(self) result(Ttype)
+    implicit none
+    class(BasicTensor) :: self
+    integer :: Ttype
+    call tensor_stack_push("BasicTensor_get_type")
+
+    select type(self)
+    type is(DenseTensor1D)
+       Ttype = TT_DenseTensor
+    type is(DenseTensor2D)
+       Ttype = TT_DenseTensor
+    type is(DenseTensor3D)
+       Ttype = TT_DenseTensor
+    type is(DenseTensor4D)
+       Ttype = TT_DenseTensor
+    type is(DenseTensor5D)
+       Ttype = TT_DenseTensor
+    type is(DenseTensor6D)
+       Ttype = TT_DenseTensor
+    type is(DenseTensor7D)
+       Ttype = TT_DenseTensor
+    type is(DenseTensorND)
+       Ttype = TT_DenseTensor
+    type is(DenseReplicatedTensor)
+       Ttype = TT_DenseReplicatedTensor
+    type is(TiledDistributedTensor)
+       Ttype = TT_TiledDistributedTensor
+    type is(TiledReplicatedTensor)
+       Ttype = TT_TiledReplicatedTensor
+    class default
+       call tensor_status_quit("unknown tensor type",4886)
+    end select
+
+    call tensor_stack_pop()
+  end function BasicTensor_get_type
+
+
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   October 2015
@@ -1864,7 +1918,7 @@ contains
     character(13) :: ats
 
 #ifdef VAR_TENSOR_CLASS
-    at = tensor_get_access_type_p(self%p)
+    at = BasicTensor_get_access_type(self%p)
 
     select case(at)
     case(AT_None)
@@ -1896,7 +1950,7 @@ contains
   !       - fort: data of the tensor as fortan array
   subroutine tensor_gather(T,fort,pre1,pre2,order,buf)
      implicit none
-     class(tensor), intent(in)                :: T
+     class(tensor), intent(in)                    :: T
      real(tensor_dp),   intent(inout)             :: fort(tensor_get_nelms(T))
      real(tensor_dp),   intent(in),    optional   :: pre1,pre2
      integer,           intent(in),    optional   :: order(:)
@@ -2677,7 +2731,7 @@ contains
   ! - pos is the local tile number on the node
   ! - idx is the offset index for the position in the window 
   ! - widx is !the index of the corresponding MPI window
-  subroutine get_residence_of_tile44444(arr,globaltilenumber,rank,pos,idx,widx)
+  pure subroutine get_residence_of_tile44444(arr,globaltilenumber,rank,pos,idx,widx)
      implicit none
      type(tensor), intent(in) :: arr
      integer(kind=tensor_standard_int), intent(in)  :: globaltilenumber
@@ -2687,7 +2741,7 @@ contains
      integer(kind=tensor_standard_int), intent(out) :: widx
      include "get_residence_wrapper.inc"
   end subroutine get_residence_of_tile44444
-  subroutine get_residence_of_tile44448(arr,globaltilenumber,rank,pos,idx,widx)
+  pure subroutine get_residence_of_tile44448(arr,globaltilenumber,rank,pos,idx,widx)
      implicit none
      type(tensor), intent(in) :: arr
      integer(kind=tensor_standard_int), intent(in)  :: globaltilenumber
@@ -2697,7 +2751,7 @@ contains
      integer(kind=tensor_long_int), intent(out) :: widx
      include "get_residence_wrapper.inc"
   end subroutine get_residence_of_tile44448
-  subroutine get_residence_of_tile44484(arr,globaltilenumber,rank,pos,idx,widx)
+  pure subroutine get_residence_of_tile44484(arr,globaltilenumber,rank,pos,idx,widx)
      implicit none
      type(tensor), intent(in) :: arr
      integer(kind=tensor_standard_int), intent(in)  :: globaltilenumber
@@ -2707,7 +2761,7 @@ contains
      integer(kind=tensor_standard_int), intent(out) :: widx
      include "get_residence_wrapper.inc"
   end subroutine get_residence_of_tile44484
-  subroutine get_residence_of_tile44488(arr,globaltilenumber,rank,pos,idx,widx)
+  pure subroutine get_residence_of_tile44488(arr,globaltilenumber,rank,pos,idx,widx)
      implicit none
      type(tensor), intent(in) :: arr
      integer(kind=tensor_standard_int), intent(in)  :: globaltilenumber
@@ -2717,7 +2771,7 @@ contains
      integer(kind=tensor_long_int), intent(out) :: widx
      include "get_residence_wrapper.inc"
   end subroutine get_residence_of_tile44488
-  subroutine get_residence_of_tile44844(arr,globaltilenumber,rank,pos,idx,widx)
+  pure subroutine get_residence_of_tile44844(arr,globaltilenumber,rank,pos,idx,widx)
      implicit none
      type(tensor), intent(in) :: arr
      integer(kind=tensor_standard_int), intent(in)  :: globaltilenumber
@@ -2727,7 +2781,7 @@ contains
      integer(kind=tensor_standard_int), intent(out) :: widx
      include "get_residence_wrapper.inc"
   end subroutine get_residence_of_tile44844
-  subroutine get_residence_of_tile44848(arr,globaltilenumber,rank,pos,idx,widx)
+  pure subroutine get_residence_of_tile44848(arr,globaltilenumber,rank,pos,idx,widx)
      implicit none
      type(tensor), intent(in) :: arr
      integer(kind=tensor_standard_int), intent(in)  :: globaltilenumber
@@ -2737,7 +2791,7 @@ contains
      integer(kind=tensor_long_int), intent(out) :: widx
      include "get_residence_wrapper.inc"
   end subroutine get_residence_of_tile44848
-  subroutine get_residence_of_tile44884(arr,globaltilenumber,rank,pos,idx,widx)
+  pure subroutine get_residence_of_tile44884(arr,globaltilenumber,rank,pos,idx,widx)
      implicit none
      type(tensor), intent(in) :: arr
      integer(kind=tensor_standard_int), intent(in)  :: globaltilenumber
@@ -2747,7 +2801,7 @@ contains
      integer(kind=tensor_standard_int), intent(out) :: widx
      include "get_residence_wrapper.inc"
   end subroutine get_residence_of_tile44884
-  subroutine get_residence_of_tile44888(arr,globaltilenumber,rank,pos,idx,widx)
+  pure subroutine get_residence_of_tile44888(arr,globaltilenumber,rank,pos,idx,widx)
      implicit none
      type(tensor), intent(in) :: arr
      integer(kind=tensor_standard_int), intent(in)  :: globaltilenumber
@@ -2757,7 +2811,7 @@ contains
      integer(kind=tensor_long_int), intent(out) :: widx
      include "get_residence_wrapper.inc"
   end subroutine get_residence_of_tile44888
-  subroutine get_residence_of_tile48444(arr,globaltilenumber,rank,pos,idx,widx)
+  pure subroutine get_residence_of_tile48444(arr,globaltilenumber,rank,pos,idx,widx)
      implicit none
      type(tensor), intent(in) :: arr
      integer(kind=tensor_standard_int), intent(in)  :: globaltilenumber
@@ -2767,7 +2821,7 @@ contains
      integer(kind=tensor_standard_int), intent(out) :: widx
      include "get_residence_wrapper.inc"
   end subroutine get_residence_of_tile48444
-  subroutine get_residence_of_tile48448(arr,globaltilenumber,rank,pos,idx,widx)
+  pure subroutine get_residence_of_tile48448(arr,globaltilenumber,rank,pos,idx,widx)
      implicit none
      type(tensor), intent(in) :: arr
      integer(kind=tensor_standard_int), intent(in)  :: globaltilenumber
@@ -2777,7 +2831,7 @@ contains
      integer(kind=tensor_long_int), intent(out) :: widx
      include "get_residence_wrapper.inc"
   end subroutine get_residence_of_tile48448
-  subroutine get_residence_of_tile48484(arr,globaltilenumber,rank,pos,idx,widx)
+  pure subroutine get_residence_of_tile48484(arr,globaltilenumber,rank,pos,idx,widx)
      implicit none
      type(tensor), intent(in) :: arr
      integer(kind=tensor_standard_int), intent(in)  :: globaltilenumber
@@ -2787,7 +2841,7 @@ contains
      integer(kind=tensor_standard_int), intent(out) :: widx
      include "get_residence_wrapper.inc"
   end subroutine get_residence_of_tile48484
-  subroutine get_residence_of_tile48488(arr,globaltilenumber,rank,pos,idx,widx)
+  pure subroutine get_residence_of_tile48488(arr,globaltilenumber,rank,pos,idx,widx)
      implicit none
      type(tensor), intent(in) :: arr
      integer(kind=tensor_standard_int), intent(in)  :: globaltilenumber
@@ -2797,7 +2851,7 @@ contains
      integer(kind=tensor_long_int), intent(out) :: widx
      include "get_residence_wrapper.inc"
   end subroutine get_residence_of_tile48488
-  subroutine get_residence_of_tile48844(arr,globaltilenumber,rank,pos,idx,widx)
+  pure subroutine get_residence_of_tile48844(arr,globaltilenumber,rank,pos,idx,widx)
      implicit none
      type(tensor), intent(in) :: arr
      integer(kind=tensor_standard_int), intent(in)  :: globaltilenumber
@@ -2807,7 +2861,7 @@ contains
      integer(kind=tensor_standard_int), intent(out) :: widx
      include "get_residence_wrapper.inc"
   end subroutine get_residence_of_tile48844
-  subroutine get_residence_of_tile48848(arr,globaltilenumber,rank,pos,idx,widx)
+  pure subroutine get_residence_of_tile48848(arr,globaltilenumber,rank,pos,idx,widx)
      implicit none
      type(tensor), intent(in) :: arr
      integer(kind=tensor_standard_int), intent(in)  :: globaltilenumber
@@ -2817,7 +2871,7 @@ contains
      integer(kind=tensor_long_int), intent(out) :: widx
      include "get_residence_wrapper.inc"
   end subroutine get_residence_of_tile48848
-  subroutine get_residence_of_tile48884(arr,globaltilenumber,rank,pos,idx,widx)
+  pure subroutine get_residence_of_tile48884(arr,globaltilenumber,rank,pos,idx,widx)
      implicit none
      type(tensor), intent(in) :: arr
      integer(kind=tensor_standard_int), intent(in)  :: globaltilenumber
@@ -2827,7 +2881,7 @@ contains
      integer(kind=tensor_standard_int), intent(out) :: widx
      include "get_residence_wrapper.inc"
   end subroutine get_residence_of_tile48884
-  subroutine get_residence_of_tile48888(arr,globaltilenumber,rank,pos,idx,widx)
+  pure subroutine get_residence_of_tile48888(arr,globaltilenumber,rank,pos,idx,widx)
      implicit none
      type(tensor), intent(in) :: arr
      integer(kind=tensor_standard_int), intent(in)  :: globaltilenumber
@@ -2837,7 +2891,7 @@ contains
      integer(kind=tensor_long_int), intent(out) :: widx
      include "get_residence_wrapper.inc"
   end subroutine get_residence_of_tile48888
-  subroutine get_residence_of_tile84444(arr,globaltilenumber,rank,pos,idx,widx)
+  pure subroutine get_residence_of_tile84444(arr,globaltilenumber,rank,pos,idx,widx)
      implicit none
      type(tensor), intent(in) :: arr
      integer(kind=tensor_long_int), intent(in)  :: globaltilenumber
@@ -2847,7 +2901,7 @@ contains
      integer(kind=tensor_standard_int), intent(out) :: widx
      include "get_residence_wrapper.inc"
   end subroutine get_residence_of_tile84444
-  subroutine get_residence_of_tile84448(arr,globaltilenumber,rank,pos,idx,widx)
+  pure subroutine get_residence_of_tile84448(arr,globaltilenumber,rank,pos,idx,widx)
      implicit none
      type(tensor), intent(in) :: arr
      integer(kind=tensor_long_int), intent(in)  :: globaltilenumber
@@ -2857,7 +2911,7 @@ contains
      integer(kind=tensor_long_int), intent(out) :: widx
      include "get_residence_wrapper.inc"
   end subroutine get_residence_of_tile84448
-  subroutine get_residence_of_tile84484(arr,globaltilenumber,rank,pos,idx,widx)
+  pure subroutine get_residence_of_tile84484(arr,globaltilenumber,rank,pos,idx,widx)
      implicit none
      type(tensor), intent(in) :: arr
      integer(kind=tensor_long_int), intent(in)  :: globaltilenumber
@@ -2867,7 +2921,7 @@ contains
      integer(kind=tensor_standard_int), intent(out) :: widx
      include "get_residence_wrapper.inc"
   end subroutine get_residence_of_tile84484
-  subroutine get_residence_of_tile84488(arr,globaltilenumber,rank,pos,idx,widx)
+  pure subroutine get_residence_of_tile84488(arr,globaltilenumber,rank,pos,idx,widx)
      implicit none
      type(tensor), intent(in) :: arr
      integer(kind=tensor_long_int), intent(in)  :: globaltilenumber
@@ -2877,7 +2931,7 @@ contains
      integer(kind=tensor_long_int), intent(out) :: widx
      include "get_residence_wrapper.inc"
   end subroutine get_residence_of_tile84488
-  subroutine get_residence_of_tile84844(arr,globaltilenumber,rank,pos,idx,widx)
+  pure subroutine get_residence_of_tile84844(arr,globaltilenumber,rank,pos,idx,widx)
      implicit none
      type(tensor), intent(in) :: arr
      integer(kind=tensor_long_int), intent(in)  :: globaltilenumber
@@ -2887,7 +2941,7 @@ contains
      integer(kind=tensor_standard_int), intent(out) :: widx
      include "get_residence_wrapper.inc"
   end subroutine get_residence_of_tile84844
-  subroutine get_residence_of_tile84848(arr,globaltilenumber,rank,pos,idx,widx)
+  pure subroutine get_residence_of_tile84848(arr,globaltilenumber,rank,pos,idx,widx)
      implicit none
      type(tensor), intent(in) :: arr
      integer(kind=tensor_long_int), intent(in)  :: globaltilenumber
@@ -2897,7 +2951,7 @@ contains
      integer(kind=tensor_long_int), intent(out) :: widx
      include "get_residence_wrapper.inc"
   end subroutine get_residence_of_tile84848
-  subroutine get_residence_of_tile84884(arr,globaltilenumber,rank,pos,idx,widx)
+  pure subroutine get_residence_of_tile84884(arr,globaltilenumber,rank,pos,idx,widx)
      implicit none
      type(tensor), intent(in) :: arr
      integer(kind=tensor_long_int), intent(in)  :: globaltilenumber
@@ -2907,7 +2961,7 @@ contains
      integer(kind=tensor_standard_int), intent(out) :: widx
      include "get_residence_wrapper.inc"
   end subroutine get_residence_of_tile84884
-  subroutine get_residence_of_tile84888(arr,globaltilenumber,rank,pos,idx,widx)
+  pure subroutine get_residence_of_tile84888(arr,globaltilenumber,rank,pos,idx,widx)
      implicit none
      type(tensor), intent(in) :: arr
      integer(kind=tensor_long_int), intent(in)  :: globaltilenumber
@@ -2917,7 +2971,7 @@ contains
      integer(kind=tensor_long_int), intent(out) :: widx
      include "get_residence_wrapper.inc"
   end subroutine get_residence_of_tile84888
-  subroutine get_residence_of_tile88444(arr,globaltilenumber,rank,pos,idx,widx)
+  pure subroutine get_residence_of_tile88444(arr,globaltilenumber,rank,pos,idx,widx)
      implicit none
      type(tensor), intent(in) :: arr
      integer(kind=tensor_long_int), intent(in)  :: globaltilenumber
@@ -2927,7 +2981,7 @@ contains
      integer(kind=tensor_standard_int), intent(out) :: widx
      include "get_residence_wrapper.inc"
   end subroutine get_residence_of_tile88444
-  subroutine get_residence_of_tile88448(arr,globaltilenumber,rank,pos,idx,widx)
+  pure subroutine get_residence_of_tile88448(arr,globaltilenumber,rank,pos,idx,widx)
      implicit none
      type(tensor), intent(in) :: arr
      integer(kind=tensor_long_int), intent(in)  :: globaltilenumber
@@ -2937,7 +2991,7 @@ contains
      integer(kind=tensor_long_int), intent(out) :: widx
      include "get_residence_wrapper.inc"
   end subroutine get_residence_of_tile88448
-  subroutine get_residence_of_tile88484(arr,globaltilenumber,rank,pos,idx,widx)
+  pure subroutine get_residence_of_tile88484(arr,globaltilenumber,rank,pos,idx,widx)
      implicit none
      type(tensor), intent(in) :: arr
      integer(kind=tensor_long_int), intent(in)  :: globaltilenumber
@@ -2947,7 +3001,7 @@ contains
      integer(kind=tensor_standard_int), intent(out) :: widx
      include "get_residence_wrapper.inc"
   end subroutine get_residence_of_tile88484
-  subroutine get_residence_of_tile88488(arr,globaltilenumber,rank,pos,idx,widx)
+  pure subroutine get_residence_of_tile88488(arr,globaltilenumber,rank,pos,idx,widx)
      implicit none
      type(tensor), intent(in) :: arr
      integer(kind=tensor_long_int), intent(in)  :: globaltilenumber
@@ -2957,7 +3011,7 @@ contains
      integer(kind=tensor_long_int), intent(out) :: widx
      include "get_residence_wrapper.inc"
   end subroutine get_residence_of_tile88488
-  subroutine get_residence_of_tile88844(arr,globaltilenumber,rank,pos,idx,widx)
+  pure subroutine get_residence_of_tile88844(arr,globaltilenumber,rank,pos,idx,widx)
      implicit none
      type(tensor), intent(in) :: arr
      integer(kind=tensor_long_int), intent(in)  :: globaltilenumber
@@ -2967,7 +3021,7 @@ contains
      integer(kind=tensor_standard_int), intent(out) :: widx
      include "get_residence_wrapper.inc"
   end subroutine get_residence_of_tile88844
-  subroutine get_residence_of_tile88848(arr,globaltilenumber,rank,pos,idx,widx)
+  pure subroutine get_residence_of_tile88848(arr,globaltilenumber,rank,pos,idx,widx)
      implicit none
      type(tensor), intent(in) :: arr
      integer(kind=tensor_long_int), intent(in)  :: globaltilenumber
@@ -2977,7 +3031,7 @@ contains
      integer(kind=tensor_long_int), intent(out) :: widx
      include "get_residence_wrapper.inc"
   end subroutine get_residence_of_tile88848
-  subroutine get_residence_of_tile88884(arr,globaltilenumber,rank,pos,idx,widx)
+  pure subroutine get_residence_of_tile88884(arr,globaltilenumber,rank,pos,idx,widx)
      implicit none
      type(tensor), intent(in) :: arr
      integer(kind=tensor_long_int), intent(in)  :: globaltilenumber
@@ -2987,7 +3041,7 @@ contains
      integer(kind=tensor_standard_int), intent(out) :: widx
      include "get_residence_wrapper.inc"
   end subroutine get_residence_of_tile88884
-  subroutine get_residence_of_tile88888(arr,globaltilenumber,rank,pos,idx,widx)
+  pure subroutine get_residence_of_tile88888(arr,globaltilenumber,rank,pos,idx,widx)
      implicit none
      type(tensor), intent(in) :: arr
      integer(kind=tensor_long_int), intent(in)  :: globaltilenumber
@@ -2998,4 +3052,43 @@ contains
      include "get_residence_wrapper.inc"
   end subroutine get_residence_of_tile88888
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   February, 2016
+  !Intent: calcualte (actual) tile dimensions
+  !Input:
+  !       - self: the tensor
+  !       - tidx: the global tile index
+  !Output:
+  !       - tdim: the (actual) tile dimensions
+  pure function tensor_get_actd(self,tidx) result(tdim)
+     implicit none
+     class(tensor), intent(in) :: self
+     integer,       intent(in) :: tidx
+     integer                   :: tdim(tensor_get_mode(self))
+     tdim = get_Tsize_m(tidx,tensor_get_dims(self),tensor_get_tdim(self),tensor_get_mode(self))
+  end function tensor_get_actd
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: broadcast a tensor structure. This function is tensor_buffer aware
+  !Input:
+  !       - root, optional root for the bcast, default 0
+  !Output:
+  !       - self: the tensor to bcast (in for root out for recievers)
+  subroutine tensor_bcast_data(self,root)
+    implicit none
+    class(tensor) :: self
+    integer(tensor_mpi_kind), intent(in), optional :: root
+
+    integer :: Ttype
+    integer(tensor_mpi_kind) :: iroot
+
+#ifdef VAR_MPI
+    iroot = 0
+    if(present(root))iroot = root
+    Ttype = tensor_get_type(self)
+    call BasicTensor_bcast_data(self%p,Ttype,iroot)
+#endif
+
+  end subroutine tensor_bcast_data
 end module tensor_WorkingType_module

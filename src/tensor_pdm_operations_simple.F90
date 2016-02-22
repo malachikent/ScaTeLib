@@ -3034,6 +3034,41 @@ module tensor_pdm_operations_simple_module
 
     call tensor_stack_pop()
   end subroutine BasicTensor_switch_access
+  subroutine BasicTensor_bcast_data(self,Ttype,root)
+     implicit none
+     !> intput\output tensor
+     class(BasicTensor), pointer   :: self
+     integer                       :: Ttype
+     integer(kind=tensor_mpi_kind) :: root 
+     integer(kind=tensor_mpi_kind) :: me,nnod
+     logical :: master
+     integer(kind=tensor_standard_int), pointer :: addr(:)
+     class(BasicWorkingTypeTensor), pointer :: tmp1 => null()
+     integer :: iTtype
+     logical :: finalize_here
+     call tensor_stack_push("BasicTensor_bcast")
+
+     call tensor_get_rank(me,master)
+     call tensor_get_size(nnod)
+
+     if(root==me) iTtype = Ttype
+
+     if( tensor_buffer_is_init() ) then
+        call tensor_buffer( iTtype )
+        finalize_here = .false.
+     else
+        call tensor_buffer( iTtype, root=root, comm = tensor_work_comm)
+        finalize_here = .true.
+     endif
+
+     if(root/=me .and. iTtype /= Ttype)then
+        call tensor_status_quit("expected a different Tensor Type",4884)
+     endif
+
+     call tensor_buffer(self%p,size(self%p),finalize=finalize_here)
+
+     call tensor_stack_pop()
+  end subroutine BasicTensor_bcast_data
 
   subroutine BasicTensor_identify(self)
     implicit none
