@@ -138,6 +138,8 @@ module tensor_interface_module
   public tensor_set_elm                      ! set a specific element of a tensor
   public tensor_get_elm                      ! get a specific element of a tensor
   public tensor_get_nti                      ! get a specific element of a tensor
+  public tensor_get_win_locked
+  public tensor_set_win_locked
   public tensor_convert                      ! converts tensors from one type to another
   public print_norm                          ! prints the 2-norm of a tensor
   public tensor_print_tile_norm              ! prints the 2-norm of a tile of a tensor
