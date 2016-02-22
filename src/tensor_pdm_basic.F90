@@ -64,57 +64,57 @@ module tensor_pdm_basic_module
 !  subroutine get_tileinfo_nels4_fromarr8mode(nels,arr,tidx)
 !     implicit none
 !     type(tensor),intent(in)                   :: arr
-!     integer(kind=tensor_long_int), intent(in) :: tidx(arr%mode)
-!     integer(kind=tensor_standard_int)         :: nels
+!     integer(tensor_long_int), intent(in) :: tidx(arr%mode)
+!     integer(tensor_standard_int)         :: nels
 !     nels = get_Tsize_c(int(tidx),int(arr%dims),int(arr%tdim),int(arr%mode))
 !  end subroutine get_tileinfo_nels4_fromarr8mode
 !  subroutine get_tileinfo_nels8_fromarr8mode(nels,arr,tidx)
 !     implicit none
 !     type(tensor),intent(in)                   :: arr
-!     integer(kind=tensor_long_int), intent(in) :: tidx(arr%mode)
-!     integer(kind=tensor_long_int)         :: nels
+!     integer(tensor_long_int), intent(in) :: tidx(arr%mode)
+!     integer(tensor_long_int)         :: nels
 !     nels = get_Tsize_c(int(tidx),int(arr%dims),int(arr%tdim),int(arr%mode))
 !  end subroutine get_tileinfo_nels8_fromarr8mode
 !  subroutine get_tileinfo_nels8_fromarr4mode(nels,arr,tidx)
 !     implicit none
 !     type(tensor),intent(in)                   :: arr
-!     integer(kind=tensor_standard_int), intent(in) :: tidx(arr%mode)
-!     integer(kind=tensor_long_int)         :: nels
+!     integer(tensor_standard_int), intent(in) :: tidx(arr%mode)
+!     integer(tensor_long_int)         :: nels
 !     nels = get_Tsize_c(int(tidx),int(arr%dims),int(arr%tdim),int(arr%mode))
 !  end subroutine get_tileinfo_nels8_fromarr4mode
 !  subroutine get_tileinfo_nels4_fromarr4mode(nels,arr,tidx)
 !     implicit none
 !     type(tensor),intent(in)                       :: arr
-!     integer(kind=tensor_standard_int), intent(in) :: tidx(arr%mode)
-!     integer(kind=tensor_standard_int)             :: nels
+!     integer(tensor_standard_int), intent(in) :: tidx(arr%mode)
+!     integer(tensor_standard_int)             :: nels
 !     nels = get_Tsize_c(int(tidx),int(arr%dims),int(arr%tdim),int(arr%mode))
 !  end subroutine get_tileinfo_nels4_fromarr4mode
 !  subroutine get_tileinfo_nels_fromarr88(nels,arr,tidx)
 !     implicit none
 !     type(tensor),intent(in)                   :: arr
-!     integer(kind=tensor_long_int), intent(in) :: tidx
-!     integer(kind=tensor_long_int)             :: nels
+!     integer(tensor_long_int), intent(in) :: tidx
+!     integer(tensor_long_int)             :: nels
 !     nels = get_Tsize_c(int(tidx),int(arr%dims),int(arr%tdim),int(arr%mode))
 !  end subroutine get_tileinfo_nels_fromarr88
 !  subroutine get_tileinfo_nels_fromarr84(nels,arr,tidx)
 !     implicit none
 !     type(tensor),intent(in)                   :: arr
-!     integer(kind=tensor_standard_int), intent(in) :: tidx
-!     integer(kind=tensor_long_int)             :: nels
+!     integer(tensor_standard_int), intent(in) :: tidx
+!     integer(tensor_long_int)             :: nels
 !     nels = get_Tsize_c(int(tidx),int(arr%dims),int(arr%tdim),int(arr%mode))
 !  end subroutine get_tileinfo_nels_fromarr84
 !  subroutine get_tileinfo_nels_fromarr48(nels,arr,tidx)
 !     implicit none
 !     type(tensor),intent(in)                   :: arr
-!     integer(kind=tensor_long_int), intent(in) :: tidx
-!     integer(kind=tensor_standard_int)         :: nels
+!     integer(tensor_long_int), intent(in) :: tidx
+!     integer(tensor_standard_int)         :: nels
 !     nels = get_Tsize_c(int(tidx),int(arr%dims),int(arr%tdim),int(arr%mode))
 !  end subroutine get_tileinfo_nels_fromarr48
 !  subroutine get_tileinfo_nels_fromarr44(nels,arr,tidx)
 !     implicit none
 !     type(tensor),intent(in)                   :: arr
-!     integer(kind=tensor_standard_int), intent(in) :: tidx
-!     integer(kind=tensor_standard_int)         :: nels
+!     integer(tensor_standard_int), intent(in) :: tidx
+!     integer(tensor_standard_int)         :: nels
 !     nels = get_Tsize_c(int(tidx),int(arr%dims),int(arr%tdim),int(arr%mode))
 !  end subroutine get_tileinfo_nels_fromarr44
 
@@ -127,28 +127,28 @@ module tensor_pdm_basic_module
 !     implicit none
 !     type(tensor),intent(in)                   :: arr
 !     integer, intent(out)                      :: nels(arr%mode)
-!     integer(kind=tensor_long_int), intent(in) :: tidx
+!     integer(tensor_long_int), intent(in) :: tidx
 !     nels = get_Tsize_m(int(tidx),int(arr%dims),int(arr%tdim),int(arr%mode))
 !  end subroutine get_tileinfo_nelspermode_fromarr8
 !  subroutine get_tileinfo_nelspermode_fromarr4mode(nels,arr,tidx)
 !     implicit none
 !     type(tensor),intent(in) :: arr
 !     integer, intent(out)    :: nels(arr%mode)
-!     integer(kind=tensor_standard_int), intent(in) :: tidx(arr%mode)
+!     integer(tensor_standard_int), intent(in) :: tidx(arr%mode)
 !     nels = get_Tsize_m(int(tidx),int(arr%dims),int(arr%tdim),int(arr%mode))
 !  end subroutine get_tileinfo_nelspermode_fromarr4mode
 !  subroutine get_tileinfo_nelspermode_fromarr8mode(nels,arr,tidx)
 !     implicit none
 !     type(tensor),intent(in) :: arr
 !     integer, intent(out)    :: nels(arr%mode)
-!     integer(kind=tensor_long_int), intent(in) :: tidx(arr%mode)
+!     integer(tensor_long_int), intent(in) :: tidx(arr%mode)
 !     nels = get_Tsize_m(int(tidx),int(arr%dims),int(arr%tdim),int(arr%mode))
 !  end subroutine get_tileinfo_nelspermode_fromarr8mode
 !  subroutine get_tileinfo_nelspermode_fromarr4(nels,arr,tidx)
 !     implicit none
 !     type(tensor),intent(in) :: arr
 !     integer, intent(out)    :: nels(arr%mode)
-!     integer(kind=tensor_standard_int), intent(in) :: tidx
+!     integer(tensor_standard_int), intent(in) :: tidx
 !     nels = get_Tsize_m(int(tidx),int(arr%dims),int(arr%tdim),int(arr%mode))
 !  end subroutine get_tileinfo_nelspermode_fromarr4
 
@@ -157,7 +157,7 @@ module tensor_pdm_basic_module
 !     implicit none
 !     type(tensor),intent(inout) :: arr
 !     integer, intent(in), optional :: nwins
-!     integer(kind=tensor_long_int) :: vector_size
+!     integer(tensor_long_int) :: vector_size
 !     real(tensor_dp) :: tcpu1,twall1,tcpu2,twall2
 !     integer :: n
 !
@@ -193,19 +193,19 @@ module tensor_pdm_basic_module
 !     implicit none
 !     type(tensor) :: arr
 !     logical, intent(in) :: bg
-!     integer(kind=tensor_long_int) :: vector_size
+!     integer(tensor_long_int) :: vector_size
 !     real(tensor_dp) :: tcpu1,twall1,tcpu2,twall2
-!     integer(kind=tensor_long_int) :: i,counter
+!     integer(tensor_long_int) :: i,counter
 !     integer :: j,loc_idx
 !     integer, pointer :: idx(:)
-!     integer(kind=tensor_mpi_kind) :: ibuf(2)
+!     integer(tensor_mpi_kind) :: ibuf(2)
 !     logical :: doit=.true.,lg_master
-!     integer(kind=tensor_mpi_kind) :: lg_me,lg_nnod,pc_me,pc_nnod
-!     integer(kind=tensor_long_int)       :: ne,tooo
+!     integer(tensor_mpi_kind) :: lg_me,lg_nnod,pc_me,pc_nnod
+!     integer(tensor_long_int)       :: ne,tooo
 !     integer               :: res
-!     integer(kind=tensor_long_int)     :: from, pos, widx
-!     integer(kind=tensor_standard_int) :: tidx
-!     integer(kind=tensor_mpi_kind), parameter :: master = 0
+!     integer(tensor_long_int)     :: from, pos, widx
+!     integer(tensor_standard_int) :: tidx
+!     integer(tensor_mpi_kind), parameter :: master = 0
 !
 !     call tensor_get_size(lg_nnod)
 !     call tensor_get_rank(lg_me)
@@ -361,11 +361,11 @@ module tensor_pdm_basic_module
 !     implicit none
 !     type(tensor),intent(inout) :: arr
 !     logical, intent(in) :: bg
-!     integer(kind=tensor_long_int), intent(in),optional :: nel
-!     integer(kind=tensor_long_int) :: nelms
-!     integer(kind=tensor_long_int) :: vector_size
+!     integer(tensor_long_int), intent(in),optional :: nel
+!     integer(tensor_long_int) :: nelms
+!     integer(tensor_long_int) :: vector_size
 !     real(tensor_dp)     :: tcpu1,twall1,tcpu2,twall2
-!     integer(kind=tensor_long_int) :: ne
+!     integer(tensor_long_int) :: ne
 !
 !
 !     if(bg.and..not.tensor_bg_init())then
@@ -405,7 +405,7 @@ module tensor_pdm_basic_module
 
   subroutine tensor_set_comm(comm)
      implicit none
-     integer(kind=tensor_mpi_kind), target, intent(in) :: comm
+     integer(tensor_mpi_kind), target, intent(in) :: comm
      tensor_work_comm => comm
   end subroutine tensor_set_comm
 

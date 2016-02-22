@@ -143,7 +143,7 @@ module tensor_bg_buf_module
 
   function tensor_bg_n() result(n)
      implicit none
-     integer(kind=tensor_long_int) :: n
+     integer(tensor_long_int) :: n
      if(associated(buf_tensor_dp%nmax))then
         n = buf_tensor_dp%nmax
      else
@@ -153,7 +153,7 @@ module tensor_bg_buf_module
 
   function tensor_bg_free() result(n)
      implicit none
-     integer(kind=tensor_long_int) :: n
+     integer(tensor_long_int) :: n
      if(associated(buf_tensor_dp%nmax).and.associated(buf_tensor_dp%offset))then
         n = buf_tensor_dp%nmax-buf_tensor_dp%offset
      else

@@ -32,8 +32,8 @@ use tensor_type_def_module
    end interface TiledDistributedTensor_get_tile
 
   real(tensor_dp), save :: time_pdm_get          = 0.0E0_tensor_dp
-  integer(kind=tensor_long_int), save :: bytes_transferred_get = 0
-  integer(kind=tensor_long_int), save :: nmsg_get = 0
+  integer(tensor_long_int), save :: bytes_transferred_get = 0
+  integer(tensor_long_int), save :: nmsg_get = 0
 #endif
 
 #ifdef VAR_MPI
@@ -55,53 +55,53 @@ use tensor_type_def_module
 !         integer,intent(in) :: modidx(:),nelms
 !         real(tensor_dp),intent(inout) :: fort(nelms)
 !         logical, optional, intent(in) :: flush_it
-!         integer(kind=tensor_mpi_kind),intent(inout),optional :: req
+!         integer(tensor_mpi_kind),intent(inout),optional :: req
 !         logical :: ls
-!         integer(kind=tensor_long_int) :: cidx
+!         integer(tensor_long_int) :: cidx
 !         cidx=get_cidx(modidx,arr%ntpm,arr%mode)
 !         call TiledDistributedTensor_gettile_combidx(arr,cidx,fort,int(nelms,kind=tensor_long_int),flush_it=flush_it,req=req)
 !   end subroutine TiledDistributedTensor_gettile_modeidx_t
 !   subroutine TiledDistributedTensor_gett88_t(arr,globtilenr,fort,nelms,flush_it,req)
 !         implicit none
 !         type(tensor),intent(in) :: arr
-!         integer(kind=tensor_long_int),intent(in) :: globtilenr
-!         integer(kind=tensor_long_int),intent(in) :: nelms
+!         integer(tensor_long_int),intent(in) :: globtilenr
+!         integer(tensor_long_int),intent(in) :: nelms
 !         real(tensor_dp),intent(inout) :: fort(nelms)
 !         logical, optional, intent(in) :: flush_it
-!         integer(kind=tensor_mpi_kind),intent(inout),optional :: req
+!         integer(tensor_mpi_kind),intent(inout),optional :: req
 !         call TiledDistributedTensor_gettile_combidx(arr,globtilenr,&
 !               &fort,int(nelms,kind=tensor_long_int),flush_it=flush_it,req=req)
 !   end subroutine TiledDistributedTensor_gett88_t
 !   subroutine TiledDistributedTensor_gett48_t(arr,globtilenr,fort,nelms,flush_it,req)
 !         implicit none
 !         type(tensor),intent(in) :: arr
-!         integer(kind=tensor_standard_int),intent(in) :: globtilenr
-!         integer(kind=tensor_long_int),intent(in) :: nelms
+!         integer(tensor_standard_int),intent(in) :: globtilenr
+!         integer(tensor_long_int),intent(in) :: nelms
 !         real(tensor_dp),intent(inout) :: fort(nelms)
 !         logical, optional, intent(in) :: flush_it
-!         integer(kind=tensor_mpi_kind),intent(inout),optional :: req
+!         integer(tensor_mpi_kind),intent(inout),optional :: req
 !         call TiledDistributedTensor_gettile_combidx(arr,int(globtilenr,kind=tensor_long_int),&
 !               &fort,int(nelms,kind=tensor_long_int),flush_it=flush_it,req=req)
 !   end subroutine TiledDistributedTensor_gett48_t
 !   subroutine TiledDistributedTensor_gett84_t(arr,globtilenr,fort,nelms,flush_it,req)
 !         implicit none
 !         type(tensor),intent(in) :: arr
-!         integer(kind=tensor_long_int),intent(in) :: globtilenr
-!         integer(kind=tensor_standard_int),intent(in) :: nelms
+!         integer(tensor_long_int),intent(in) :: globtilenr
+!         integer(tensor_standard_int),intent(in) :: nelms
 !         real(tensor_dp),intent(inout) :: fort(nelms)
 !         logical, optional, intent(in) :: flush_it
-!         integer(kind=tensor_mpi_kind),intent(inout),optional :: req
+!         integer(tensor_mpi_kind),intent(inout),optional :: req
 !         call TiledDistributedTensor_gettile_combidx(arr,globtilenr,&
 !               &fort,int(nelms,kind=tensor_long_int),flush_it=flush_it,req=req)
 !   end subroutine TiledDistributedTensor_gett84_t
 !   subroutine TiledDistributedTensor_gett44_t(arr,globtilenr,fort,nelms,flush_it,req)
 !         implicit none
 !         type(tensor),intent(in) :: arr
-!         integer(kind=tensor_standard_int),intent(in) :: globtilenr
-!         integer(kind=tensor_standard_int),intent(in) :: nelms
+!         integer(tensor_standard_int),intent(in) :: globtilenr
+!         integer(tensor_standard_int),intent(in) :: nelms
 !         real(tensor_dp),intent(inout) :: fort(nelms)
 !         logical, optional, intent(in) :: flush_it
-!         integer(kind=tensor_mpi_kind),intent(inout),optional :: req
+!         integer(tensor_mpi_kind),intent(inout),optional :: req
 !         call TiledDistributedTensor_gettile_combidx(arr,int(globtilenr,kind=tensor_long_int),&
 !               &fort,int(nelms,kind=tensor_long_int),flush_it=flush_it,req=req)
 !   end subroutine TiledDistributedTensor_gett44_t
@@ -110,16 +110,16 @@ use tensor_type_def_module
 !   subroutine TiledDistributedTensor_gettile_combidx(arr,globtilenr,fort,nelms,flush_it,req)
 !         implicit none
 !         type(tensor),intent(in) :: arr
-!         integer(kind=tensor_long_int),intent(in) :: globtilenr
-!         integer(kind=tensor_long_int),intent(in) :: nelms
+!         integer(tensor_long_int),intent(in) :: globtilenr
+!         integer(tensor_long_int),intent(in) :: nelms
 !         real(tensor_dp),intent(inout) :: fort(nelms)
 !         logical, optional, intent(in) :: flush_it
-!         integer(kind=tensor_mpi_kind),intent(inout),optional :: req
-!         integer(kind=tensor_mpi_kind) :: source,r
-!         integer(kind=tensor_standard_int) :: gt
+!         integer(tensor_mpi_kind),intent(inout),optional :: req
+!         integer(tensor_mpi_kind) :: source,r
+!         integer(tensor_standard_int) :: gt
 !         logical :: ls
 !#ifdef VAR_MPI
-!         integer(kind=tensor_long_int) :: p, dpos, widx
+!         integer(tensor_long_int) :: p, dpos, widx
 !#ifdef TENSORS_IN_LSDALTON
 !         call time_start_phase( PHASE_COMM )
 !#endif
@@ -163,70 +163,70 @@ use tensor_type_def_module
          integer,intent(in) :: modidx(:),nelms
          real(tensor_dp),intent(inout) :: fort(nelms)
          logical, optional, intent(in) :: flush_it
-         integer(kind=tensor_mpi_kind),intent(inout),optional :: req
+         integer(tensor_mpi_kind),intent(inout),optional :: req
          logical :: ls
-         integer(kind=tensor_long_int) :: cidx
+         integer(tensor_long_int) :: cidx
          cidx=get_cidx(modidx,T%ntpm,T%mode)
          call TiledDistributedTensor_gettile_combidx(T,cidx,fort,int(nelms,kind=tensor_long_int),flush_it=flush_it,req=req)
    end subroutine TiledDistributedTensor_gettile_modeidx_c
    subroutine TiledDistributedTensor_gett88_c(T,globtilenr,fort,nelms,flush_it,req)
          implicit none
          type(TiledDistributedTensor),intent(in) :: T
-         integer(kind=tensor_long_int),intent(in) :: globtilenr
-         integer(kind=tensor_long_int),intent(in) :: nelms
+         integer(tensor_long_int),intent(in) :: globtilenr
+         integer(tensor_long_int),intent(in) :: nelms
          real(tensor_dp),intent(inout) :: fort(nelms)
          logical, optional, intent(in) :: flush_it
-         integer(kind=tensor_mpi_kind),intent(inout),optional :: req
+         integer(tensor_mpi_kind),intent(inout),optional :: req
          call TiledDistributedTensor_gettile_combidx(T,int(globtilenr,kind=tensor_long_int),&
                &fort,int(nelms,kind=tensor_long_int),flush_it=flush_it,req=req)
    end subroutine TiledDistributedTensor_gett88_c
    subroutine TiledDistributedTensor_gett48_c(T,globtilenr,fort,nelms,flush_it,req)
          implicit none
          type(TiledDistributedTensor),intent(in) :: T
-         integer(kind=tensor_standard_int),intent(in) :: globtilenr
-         integer(kind=tensor_long_int),intent(in) :: nelms
+         integer(tensor_standard_int),intent(in) :: globtilenr
+         integer(tensor_long_int),intent(in) :: nelms
          real(tensor_dp),intent(inout) :: fort(nelms)
          logical, optional, intent(in) :: flush_it
-         integer(kind=tensor_mpi_kind),intent(inout),optional :: req
+         integer(tensor_mpi_kind),intent(inout),optional :: req
          call TiledDistributedTensor_gettile_combidx(T,int(globtilenr,kind=tensor_long_int),&
                &fort,int(nelms,kind=tensor_long_int),flush_it=flush_it,req=req)
    end subroutine TiledDistributedTensor_gett48_c
    subroutine TiledDistributedTensor_gett84_c(T,globtilenr,fort,nelms,flush_it,req)
          implicit none
          type(TiledDistributedTensor),intent(in) :: T
-         integer(kind=tensor_long_int),intent(in) :: globtilenr
-         integer(kind=tensor_standard_int),intent(in) :: nelms
+         integer(tensor_long_int),intent(in) :: globtilenr
+         integer(tensor_standard_int),intent(in) :: nelms
          real(tensor_dp),intent(inout) :: fort(nelms)
          logical, optional, intent(in) :: flush_it
-         integer(kind=tensor_mpi_kind),intent(inout),optional :: req
+         integer(tensor_mpi_kind),intent(inout),optional :: req
          call TiledDistributedTensor_gettile_combidx(T,int(globtilenr,kind=tensor_long_int),&
                &fort,int(nelms,kind=tensor_long_int),flush_it=flush_it,req=req)
    end subroutine TiledDistributedTensor_gett84_c
    subroutine TiledDistributedTensor_gett44_c(T,globtilenr,fort,nelms,flush_it,req)
          implicit none
          type(TiledDistributedTensor),intent(in) :: T
-         integer(kind=tensor_standard_int),intent(in) :: globtilenr
-         integer(kind=tensor_standard_int),intent(in) :: nelms
+         integer(tensor_standard_int),intent(in) :: globtilenr
+         integer(tensor_standard_int),intent(in) :: nelms
          real(tensor_dp),intent(inout) :: fort(nelms)
          logical, optional, intent(in) :: flush_it
-         integer(kind=tensor_mpi_kind),intent(inout),optional :: req
+         integer(tensor_mpi_kind),intent(inout),optional :: req
          call TiledDistributedTensor_gettile_combidx(T,int(globtilenr,kind=tensor_long_int),&
                &fort,int(nelms,kind=tensor_long_int),flush_it=flush_it,req=req)
    end subroutine TiledDistributedTensor_gett44_c
    subroutine TiledDistributedTensor_gettile_combidx(T,globtilenr,fort,nelms,flush_it,req)
          implicit none
          class(TiledDistributedTensor),intent(in) :: T
-         integer(kind=tensor_long_int),intent(in) :: globtilenr
-         integer(kind=tensor_long_int),intent(in) :: nelms
+         integer(tensor_long_int),intent(in) :: globtilenr
+         integer(tensor_long_int),intent(in) :: nelms
          real(tensor_dp),intent(inout) :: fort(nelms)
          logical, optional, intent(in) :: flush_it
-         integer(kind=tensor_mpi_kind),intent(inout),optional :: req
-         integer(kind=tensor_mpi_kind) :: source,r
-         integer(kind=tensor_standard_int) :: gt
-         integer(kind=tensor_long_int) :: nnod8, offs8, tsze8, gt8, node8, pos8, idx8, widx8
+         integer(tensor_mpi_kind),intent(inout),optional :: req
+         integer(tensor_mpi_kind) :: source,r
+         integer(tensor_standard_int) :: gt
+         integer(tensor_long_int) :: nnod8, offs8, tsze8, gt8, node8, pos8, idx8, widx8
          logical :: ls
 #ifdef VAR_MPI
-         integer(kind=tensor_long_int) :: p, dpos, widx
+         integer(tensor_long_int) :: p, dpos, widx
 #ifdef TENSORS_IN_LSDALTON
          call time_start_phase( PHASE_COMM )
 #endif

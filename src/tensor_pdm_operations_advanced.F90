@@ -3903,7 +3903,7 @@ module tensor_pdm_operations_advanced_module
 
       class(BasicTensor), pointer :: Tp
       real(tensor_dp), pointer      :: w(:)
-      integer(kind=tensor_long_int) :: ws
+      integer(tensor_long_int) :: ws
       call tensor_stack_push("tensor_fetch_cols")
 
       Tp => T%p

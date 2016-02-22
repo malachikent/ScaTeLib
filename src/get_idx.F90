@@ -97,10 +97,10 @@ module get_idx_mod
   !       - inds:  modal index (split combined index)
   pure subroutine get_mode_idx8888(a,inds,dims,modes)
     implicit none
-    integer(kind=tensor_long_int),intent(in)    :: a
-    integer(kind=tensor_long_int),intent(in)    :: modes
-    integer(kind=tensor_long_int),intent(inout) :: inds(modes)
-    integer(kind=tensor_long_int),intent(in)    :: dims(modes)
+    integer(tensor_long_int),intent(in)    :: a
+    integer(tensor_long_int),intent(in)    :: modes
+    integer(tensor_long_int),intent(inout) :: inds(modes)
+    integer(tensor_long_int),intent(in)    :: dims(modes)
     include "midx.inc"
   end subroutine get_mode_idx8888
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -114,10 +114,10 @@ module get_idx_mod
   !       - inds:  modal index (split combined index)
   pure subroutine get_mode_idx8884(a,inds,dims,modes)
     implicit none
-    integer(kind=tensor_long_int),intent(in)    :: a
-    integer(kind=tensor_standard_int),intent(in)    :: modes
-    integer(kind=tensor_long_int),intent(inout) :: inds(modes)
-    integer(kind=tensor_long_int),intent(in)    :: dims(modes)
+    integer(tensor_long_int),intent(in)    :: a
+    integer(tensor_standard_int),intent(in)    :: modes
+    integer(tensor_long_int),intent(inout) :: inds(modes)
+    integer(tensor_long_int),intent(in)    :: dims(modes)
     include "midx.inc"
   end subroutine get_mode_idx8884
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -131,10 +131,10 @@ module get_idx_mod
   !       - inds:  modal index (split combined index)
   pure subroutine get_mode_idx8848(a,inds,dims,modes)
     implicit none
-    integer(kind=tensor_long_int),intent(in)    :: a
-    integer(kind=tensor_long_int),intent(in)    :: modes
-    integer(kind=tensor_long_int),intent(inout) :: inds(modes)
-    integer(kind=tensor_standard_int),intent(in)    :: dims(modes)
+    integer(tensor_long_int),intent(in)    :: a
+    integer(tensor_long_int),intent(in)    :: modes
+    integer(tensor_long_int),intent(inout) :: inds(modes)
+    integer(tensor_standard_int),intent(in)    :: dims(modes)
     include "midx.inc"
   end subroutine get_mode_idx8848
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -148,10 +148,10 @@ module get_idx_mod
   !       - inds:  modal index (split combined index)
   pure subroutine get_mode_idx8844(a,inds,dims,modes)
     implicit none
-    integer(kind=tensor_long_int),intent(in)    :: a
-    integer(kind=tensor_standard_int),intent(in)    :: modes
-    integer(kind=tensor_long_int),intent(inout) :: inds(modes)
-    integer(kind=tensor_standard_int),intent(in)    :: dims(modes)
+    integer(tensor_long_int),intent(in)    :: a
+    integer(tensor_standard_int),intent(in)    :: modes
+    integer(tensor_long_int),intent(inout) :: inds(modes)
+    integer(tensor_standard_int),intent(in)    :: dims(modes)
     include "midx.inc"
   end subroutine get_mode_idx8844
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -165,10 +165,10 @@ module get_idx_mod
   !       - inds:  modal index (split combined index)
   pure subroutine get_mode_idx8488(a,inds,dims,modes)
     implicit none
-    integer(kind=tensor_long_int),intent(in)    :: a
-    integer(kind=tensor_long_int),intent(in)    :: modes
-    integer(kind=tensor_standard_int),intent(inout) :: inds(modes)
-    integer(kind=tensor_long_int),intent(in)    :: dims(modes)
+    integer(tensor_long_int),intent(in)    :: a
+    integer(tensor_long_int),intent(in)    :: modes
+    integer(tensor_standard_int),intent(inout) :: inds(modes)
+    integer(tensor_long_int),intent(in)    :: dims(modes)
     include "midx.inc"
   end subroutine get_mode_idx8488
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -182,10 +182,10 @@ module get_idx_mod
   !       - inds:  modal index (split combined index)
   pure subroutine get_mode_idx8484(a,inds,dims,modes)
     implicit none
-    integer(kind=tensor_long_int),intent(in)    :: a
-    integer(kind=tensor_standard_int),intent(in)    :: modes
-    integer(kind=tensor_standard_int),intent(inout) :: inds(modes)
-    integer(kind=tensor_long_int),intent(in)    :: dims(modes)
+    integer(tensor_long_int),intent(in)    :: a
+    integer(tensor_standard_int),intent(in)    :: modes
+    integer(tensor_standard_int),intent(inout) :: inds(modes)
+    integer(tensor_long_int),intent(in)    :: dims(modes)
     include "midx.inc"
   end subroutine get_mode_idx8484
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -199,10 +199,10 @@ module get_idx_mod
   !       - inds:  modal index (split combined index)
   pure subroutine get_mode_idx8448(a,inds,dims,modes)
     implicit none
-    integer(kind=tensor_long_int),intent(in)    :: a
-    integer(kind=tensor_long_int),intent(in)    :: modes
-    integer(kind=tensor_standard_int),intent(inout) :: inds(modes)
-    integer(kind=tensor_standard_int),intent(in)    :: dims(modes)
+    integer(tensor_long_int),intent(in)    :: a
+    integer(tensor_long_int),intent(in)    :: modes
+    integer(tensor_standard_int),intent(inout) :: inds(modes)
+    integer(tensor_standard_int),intent(in)    :: dims(modes)
     include "midx.inc"
   end subroutine get_mode_idx8448
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -216,10 +216,10 @@ module get_idx_mod
   !       - inds:  modal index (split combined index)
   pure subroutine get_mode_idx8444(a,inds,dims,modes)
     implicit none
-    integer(kind=tensor_long_int),intent(in)    :: a
-    integer(kind=tensor_standard_int),intent(in)    :: modes
-    integer(kind=tensor_standard_int),intent(inout) :: inds(modes)
-    integer(kind=tensor_standard_int),intent(in)    :: dims(modes)
+    integer(tensor_long_int),intent(in)    :: a
+    integer(tensor_standard_int),intent(in)    :: modes
+    integer(tensor_standard_int),intent(inout) :: inds(modes)
+    integer(tensor_standard_int),intent(in)    :: dims(modes)
     include "midx.inc"
   end subroutine get_mode_idx8444
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -233,10 +233,10 @@ module get_idx_mod
   !       - inds:  modal index (split combined index)
   pure subroutine get_mode_idx4888(a,inds,dims,modes)
     implicit none
-    integer(kind=tensor_standard_int),intent(in)    :: a
-    integer(kind=tensor_long_int),intent(in)    :: modes
-    integer(kind=tensor_long_int),intent(inout) :: inds(modes)
-    integer(kind=tensor_long_int),intent(in)    :: dims(modes)
+    integer(tensor_standard_int),intent(in)    :: a
+    integer(tensor_long_int),intent(in)    :: modes
+    integer(tensor_long_int),intent(inout) :: inds(modes)
+    integer(tensor_long_int),intent(in)    :: dims(modes)
     include "midx.inc"
   end subroutine get_mode_idx4888
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -250,10 +250,10 @@ module get_idx_mod
   !       - inds:  modal index (split combined index)
   pure subroutine get_mode_idx4844(a,inds,dims,modes)
     implicit none
-    integer(kind=tensor_standard_int),intent(in)    :: a
-    integer(kind=tensor_standard_int),intent(in)    :: modes
-    integer(kind=tensor_long_int),intent(inout) :: inds(modes)
-    integer(kind=tensor_standard_int),intent(in)    :: dims(modes)
+    integer(tensor_standard_int),intent(in)    :: a
+    integer(tensor_standard_int),intent(in)    :: modes
+    integer(tensor_long_int),intent(inout) :: inds(modes)
+    integer(tensor_standard_int),intent(in)    :: dims(modes)
     include "midx.inc"
   end subroutine get_mode_idx4844
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -267,10 +267,10 @@ module get_idx_mod
   !       - inds:  modal index (split combined index)
   pure subroutine get_mode_idx4488(a,inds,dims,modes)
     implicit none
-    integer(kind=tensor_standard_int),intent(in)    :: a
-    integer(kind=tensor_long_int),intent(in)    :: modes
-    integer(kind=tensor_standard_int),intent(inout) :: inds(modes)
-    integer(kind=tensor_long_int),intent(in)    :: dims(modes)
+    integer(tensor_standard_int),intent(in)    :: a
+    integer(tensor_long_int),intent(in)    :: modes
+    integer(tensor_standard_int),intent(inout) :: inds(modes)
+    integer(tensor_long_int),intent(in)    :: dims(modes)
     include "midx.inc"
   end subroutine get_mode_idx4488
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -284,10 +284,10 @@ module get_idx_mod
   !       - inds:  modal index (split combined index)
   pure subroutine get_mode_idx4484(a,inds,dims,modes)
     implicit none
-    integer(kind=tensor_standard_int),intent(in)    :: a
-    integer(kind=tensor_standard_int),intent(in)    :: modes
-    integer(kind=tensor_long_int),intent(in)    :: dims(modes)
-    integer(kind=tensor_standard_int),intent(inout) :: inds(modes)
+    integer(tensor_standard_int),intent(in)    :: a
+    integer(tensor_standard_int),intent(in)    :: modes
+    integer(tensor_long_int),intent(in)    :: dims(modes)
+    integer(tensor_standard_int),intent(inout) :: inds(modes)
     include "midx.inc"
   end subroutine get_mode_idx4484
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -301,10 +301,10 @@ module get_idx_mod
   !       - inds:  modal index (split combined index)
   pure subroutine get_mode_idx4444(a,inds,dims,modes)
     implicit none
-    integer(kind=tensor_standard_int),intent(in)    :: a
-    integer(kind=tensor_standard_int),intent(in)    :: modes
-    integer(kind=tensor_standard_int),intent(in)    :: dims(modes)
-    integer(kind=tensor_standard_int),intent(inout) :: inds(modes)
+    integer(tensor_standard_int),intent(in)    :: a
+    integer(tensor_standard_int),intent(in)    :: modes
+    integer(tensor_standard_int),intent(in)    :: dims(modes)
+    integer(tensor_standard_int),intent(inout) :: inds(modes)
     include "midx.inc"
   end subroutine get_mode_idx4444
 
@@ -319,9 +319,9 @@ module get_idx_mod
   !       - a:  combined index
   pure function get_comp_idx888(inds,dims,modes) result(a)
     implicit none
-    integer(kind=tensor_long_int),intent(in) :: modes
-    integer(kind=tensor_long_int),intent(in) :: inds(modes)
-    integer(kind=tensor_long_int),intent(in) :: dims(modes)
+    integer(tensor_long_int),intent(in) :: modes
+    integer(tensor_long_int),intent(in) :: inds(modes)
+    integer(tensor_long_int),intent(in) :: dims(modes)
     include "cidx.inc"
   end function get_comp_idx888
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -335,9 +335,9 @@ module get_idx_mod
   !       - a:  combined index
   pure function get_comp_idx884(inds,dims,modes) result(a)
     implicit none
-    integer(kind=tensor_standard_int),intent(in) :: modes
-    integer(kind=tensor_long_int),intent(in) :: inds(modes)
-    integer(kind=tensor_long_int),intent(in) :: dims(modes)
+    integer(tensor_standard_int),intent(in) :: modes
+    integer(tensor_long_int),intent(in) :: inds(modes)
+    integer(tensor_long_int),intent(in) :: dims(modes)
     include "cidx.inc"
   end function get_comp_idx884
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -351,9 +351,9 @@ module get_idx_mod
   !       - a:  combined index
   pure function get_comp_idx848(inds,dims,modes) result(a)
     implicit none
-    integer(kind=tensor_long_int),intent(in) :: modes
-    integer(kind=tensor_long_int),intent(in) :: inds(modes)
-    integer(kind=tensor_standard_int),intent(in) :: dims(modes)
+    integer(tensor_long_int),intent(in) :: modes
+    integer(tensor_long_int),intent(in) :: inds(modes)
+    integer(tensor_standard_int),intent(in) :: dims(modes)
     include "cidx.inc"
   end function get_comp_idx848
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -367,9 +367,9 @@ module get_idx_mod
   !       - a:  combined index
   pure function get_comp_idx844(inds,dims,modes) result(a)
     implicit none
-    integer(kind=tensor_standard_int),intent(in) :: modes
-    integer(kind=tensor_long_int),intent(in) :: inds(modes)
-    integer(kind=tensor_standard_int),intent(in) :: dims(modes)
+    integer(tensor_standard_int),intent(in) :: modes
+    integer(tensor_long_int),intent(in) :: inds(modes)
+    integer(tensor_standard_int),intent(in) :: dims(modes)
     include "cidx.inc"
   end function get_comp_idx844
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -383,9 +383,9 @@ module get_idx_mod
   !       - a:  combined index
   pure function get_comp_idx488(inds,dims,modes) result(a)
     implicit none
-    integer(kind=tensor_long_int),intent(in) :: modes
-    integer(kind=tensor_standard_int),intent(in) :: inds(modes)
-    integer(kind=tensor_long_int),intent(in) :: dims(modes)
+    integer(tensor_long_int),intent(in) :: modes
+    integer(tensor_standard_int),intent(in) :: inds(modes)
+    integer(tensor_long_int),intent(in) :: dims(modes)
     include "cidx.inc"
   end function get_comp_idx488
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -399,9 +399,9 @@ module get_idx_mod
   !       - a:  combined index
   pure function get_comp_idx484(inds,dims,modes) result(a)
     implicit none
-    integer(kind=tensor_standard_int),intent(in) :: modes
-    integer(kind=tensor_standard_int),intent(in) :: inds(modes)
-    integer(kind=tensor_long_int),intent(in) :: dims(modes)
+    integer(tensor_standard_int),intent(in) :: modes
+    integer(tensor_standard_int),intent(in) :: inds(modes)
+    integer(tensor_long_int),intent(in) :: dims(modes)
     include "cidx.inc"
   end function get_comp_idx484
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -415,9 +415,9 @@ module get_idx_mod
   !       - a:  combined index
   pure function get_comp_idx448(inds,dims,modes) result(a)
     implicit none
-    integer(kind=tensor_long_int),intent(in) :: modes
-    integer(kind=tensor_standard_int),intent(in) :: inds(modes)
-    integer(kind=tensor_standard_int),intent(in) :: dims(modes)
+    integer(tensor_long_int),intent(in) :: modes
+    integer(tensor_standard_int),intent(in) :: inds(modes)
+    integer(tensor_standard_int),intent(in) :: dims(modes)
     include "cidx.inc"
   end function get_comp_idx448
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -431,9 +431,9 @@ module get_idx_mod
   !       - a:  combined index
   pure function get_comp_idx444(inds,dims,modes) result(a)
     implicit none
-    integer(kind=tensor_standard_int),intent(in) :: modes
-    integer(kind=tensor_standard_int),intent(in) :: inds(modes)
-    integer(kind=tensor_standard_int),intent(in) :: dims(modes)
+    integer(tensor_standard_int),intent(in) :: modes
+    integer(tensor_standard_int),intent(in) :: inds(modes)
+    integer(tensor_standard_int),intent(in) :: dims(modes)
     include "cidx.inc"
   end function get_comp_idx444
 
@@ -484,14 +484,14 @@ module get_idx_mod
   pure subroutine get_residence_of_tile_basic(nnod,offset,tsize,globaltilenumber,&
         &rank,pos,idx,widx)
      implicit none
-     integer(kind=tensor_long_int), intent(in)  :: nnod
-     integer(kind=tensor_long_int), intent(in)  :: offset
-     integer(kind=tensor_long_int), intent(in)  :: tsize
-     integer(kind=tensor_long_int), intent(in)  :: globaltilenumber
-     integer(kind=tensor_long_int), intent(out) :: rank
-     integer(kind=tensor_long_int), intent(out) :: pos
-     integer(kind=tensor_long_int), intent(out) :: idx
-     integer(kind=tensor_long_int), intent(out) :: widx
+     integer(tensor_long_int), intent(in)  :: nnod
+     integer(tensor_long_int), intent(in)  :: offset
+     integer(tensor_long_int), intent(in)  :: tsize
+     integer(tensor_long_int), intent(in)  :: globaltilenumber
+     integer(tensor_long_int), intent(out) :: rank
+     integer(tensor_long_int), intent(out) :: pos
+     integer(tensor_long_int), intent(out) :: idx
+     integer(tensor_long_int), intent(out) :: widx
 
      rank = mod(globaltilenumber-1+offset,nnod)
 

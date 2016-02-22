@@ -46,9 +46,9 @@ use tensor_type_def_module
   ! Time used for the accumulation operation
   real(tensor_dp), save :: time_pdm_acc          = 0.0E0_tensor_dp
   ! Number of bytes transferred
-  integer(kind=tensor_long_int), save :: bytes_transferred_acc = 0
+  integer(tensor_long_int), save :: bytes_transferred_acc = 0
   ! Number of calls to accumulate
-  integer(kind=tensor_long_int), save :: nmsg_acc = 0
+  integer(tensor_long_int), save :: nmsg_acc = 0
 #endif
 
 #ifdef VAR_MPI
@@ -89,9 +89,9 @@ use tensor_type_def_module
 !     !> input the fortan array which should be transferred to the tile
 !     real(tensor_dp),intent(inout) :: fort(nelms)
 !     logical, optional, intent(in) :: flush_it
-!     integer(kind=tensor_mpi_kind),intent(inout), optional :: req
-!     integer(kind=tensor_long_int) :: gt
-!     integer(kind=tensor_long_int) :: n
+!     integer(tensor_mpi_kind),intent(inout), optional :: req
+!     integer(tensor_long_int) :: gt
+!     integer(tensor_long_int) :: n
 !     gt = get_cidx(modidx,arr%ntpm,arr%mode)
 !     n  = nelms
 !     call TiledDistributedTensor_accumulate_tile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
@@ -113,13 +113,13 @@ use tensor_type_def_module
 !  subroutine TiledDistributedTensor_acct44_t(arr,globtilenr,fort,nelms,flush_it,req)
 !     implicit none
 !     type(tensor),intent(in) :: arr
-!     integer(kind=tensor_standard_int),intent(in) :: globtilenr
-!     integer(kind=tensor_standard_int),intent(in) :: nelms
+!     integer(tensor_standard_int),intent(in) :: globtilenr
+!     integer(tensor_standard_int),intent(in) :: nelms
 !     real(tensor_dp),intent(inout) :: fort(nelms)
 !     logical, optional, intent(in) :: flush_it
-!     integer(kind=tensor_mpi_kind),intent(inout), optional :: req
-!     integer(kind=tensor_long_int) :: gt
-!     integer(kind=tensor_long_int) :: n
+!     integer(tensor_mpi_kind),intent(inout), optional :: req
+!     integer(tensor_long_int) :: gt
+!     integer(tensor_long_int) :: n
 !     gt = globtilenr
 !     n  = nelms
 !     call TiledDistributedTensor_accumulate_tile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
@@ -141,13 +141,13 @@ use tensor_type_def_module
 !  subroutine TiledDistributedTensor_acct48_t(arr,globtilenr,fort,nelms,flush_it,req)
 !     implicit none
 !     type(tensor),intent(in) :: arr
-!     integer(kind=tensor_standard_int),intent(in) :: globtilenr
-!     integer(kind=tensor_long_int),intent(in) :: nelms
+!     integer(tensor_standard_int),intent(in) :: globtilenr
+!     integer(tensor_long_int),intent(in) :: nelms
 !     real(tensor_dp),intent(inout) :: fort(nelms)
 !     logical, optional, intent(in) :: flush_it
-!     integer(kind=tensor_mpi_kind),intent(inout), optional :: req
-!     integer(kind=tensor_long_int) :: gt
-!     integer(kind=tensor_long_int) :: n
+!     integer(tensor_mpi_kind),intent(inout), optional :: req
+!     integer(tensor_long_int) :: gt
+!     integer(tensor_long_int) :: n
 !     gt = globtilenr
 !     n  = nelms
 !     call TiledDistributedTensor_accumulate_tile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
@@ -169,13 +169,13 @@ use tensor_type_def_module
 !  subroutine TiledDistributedTensor_acct84_t(arr,globtilenr,fort,nelms,flush_it,req)
 !     implicit none
 !     type(tensor),intent(in) :: arr
-!     integer(kind=tensor_long_int),intent(in) :: globtilenr
-!     integer(kind=tensor_standard_int),intent(in) :: nelms
+!     integer(tensor_long_int),intent(in) :: globtilenr
+!     integer(tensor_standard_int),intent(in) :: nelms
 !     real(tensor_dp),intent(inout) :: fort(nelms)
 !     logical, optional, intent(in) :: flush_it
-!     integer(kind=tensor_mpi_kind),intent(inout), optional :: req
-!     integer(kind=tensor_long_int) :: gt
-!     integer(kind=tensor_long_int) :: n
+!     integer(tensor_mpi_kind),intent(inout), optional :: req
+!     integer(tensor_long_int) :: gt
+!     integer(tensor_long_int) :: n
 !     gt = globtilenr
 !     n  = nelms
 !     call TiledDistributedTensor_accumulate_tile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
@@ -197,13 +197,13 @@ use tensor_type_def_module
 !  subroutine TiledDistributedTensor_acct88_t(arr,globtilenr,fort,nelms,flush_it,req)
 !     implicit none
 !     type(tensor),intent(in) :: arr
-!     integer(kind=tensor_long_int),intent(in) :: globtilenr
-!     integer(kind=tensor_long_int),intent(in) :: nelms
+!     integer(tensor_long_int),intent(in) :: globtilenr
+!     integer(tensor_long_int),intent(in) :: nelms
 !     real(tensor_dp),intent(inout) :: fort(nelms)
 !     logical, optional, intent(in) :: flush_it
-!     integer(kind=tensor_mpi_kind),intent(inout), optional :: req
-!     integer(kind=tensor_long_int) :: gt
-!     integer(kind=tensor_long_int) :: n
+!     integer(tensor_mpi_kind),intent(inout), optional :: req
+!     integer(tensor_long_int) :: gt
+!     integer(tensor_long_int) :: n
 !     gt = globtilenr
 !     n  = nelms
 !     call TiledDistributedTensor_accumulate_tile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
@@ -225,17 +225,17 @@ use tensor_type_def_module
 !  subroutine TiledDistributedTensor_accumulate_tile_combidx(arr,gt,fort,nelms,flush_it,req)
 !     implicit none
 !     type(tensor),intent(in) :: arr
-!     integer(kind=tensor_long_int),intent(in) :: gt
-!     integer(kind=tensor_long_int),intent(in) :: nelms
+!     integer(tensor_long_int),intent(in) :: gt
+!     integer(tensor_long_int),intent(in) :: nelms
 !     !> input the fortan array which should be transferred to the tile
 !     real(tensor_dp),intent(inout) :: fort(nelms)
 !     logical, optional, intent(in) :: flush_it
-!     integer(kind=tensor_mpi_kind),intent(inout), optional :: req
-!     integer(kind=tensor_mpi_kind) :: dest
+!     integer(tensor_mpi_kind),intent(inout), optional :: req
+!     integer(tensor_mpi_kind) :: dest
 !     logical :: ls
-!     integer(kind=tensor_standard_int) :: dpos
+!     integer(tensor_standard_int) :: dpos
 !#ifdef VAR_MPI
-!     integer(kind=tensor_long_int) :: p,pos,widx
+!     integer(tensor_long_int) :: p,pos,widx
 !#ifdef TENSORS_IN_LSDALTON
 !     call time_start_phase( PHASE_COMM )
 !#endif
@@ -293,9 +293,9 @@ use tensor_type_def_module
      !> input the fortan array which should be transferred to the tile
      real(tensor_dp),intent(inout) :: fort(nelms)
      logical, optional, intent(in) :: flush_it
-     integer(kind=tensor_mpi_kind),intent(inout), optional :: req
-     integer(kind=tensor_long_int) :: gt
-     integer(kind=tensor_long_int) :: n
+     integer(tensor_mpi_kind),intent(inout), optional :: req
+     integer(tensor_long_int) :: gt
+     integer(tensor_long_int) :: n
      gt = get_cidx(modidx,T%ntpm,T%mode)
      n  = nelms
      call TiledDistributedTensor_accumulate_tile_combidx(T,gt,fort,n,flush_it=flush_it,req=req)
@@ -318,13 +318,13 @@ use tensor_type_def_module
   subroutine TiledDistributedTensor_acct44_c(T,globtilenr,fort,nelms,flush_it,req)
      implicit none
      type(TiledDistributedTensor),intent(in) :: T
-     integer(kind=tensor_standard_int),intent(in) :: globtilenr
-     integer(kind=tensor_standard_int),intent(in) :: nelms
+     integer(tensor_standard_int),intent(in) :: globtilenr
+     integer(tensor_standard_int),intent(in) :: nelms
      real(tensor_dp),intent(inout) :: fort(nelms)
      logical, optional, intent(in) :: flush_it
-     integer(kind=tensor_mpi_kind),intent(inout), optional :: req
-     integer(kind=tensor_long_int) :: gt
-     integer(kind=tensor_long_int) :: n
+     integer(tensor_mpi_kind),intent(inout), optional :: req
+     integer(tensor_long_int) :: gt
+     integer(tensor_long_int) :: n
      gt = globtilenr
      n  = nelms
      call TiledDistributedTensor_accumulate_tile_combidx(T,gt,fort,n,flush_it=flush_it,req=req)
@@ -347,13 +347,13 @@ use tensor_type_def_module
   subroutine TiledDistributedTensor_acct48_c(T,globtilenr,fort,nelms,flush_it,req)
      implicit none
      type(TiledDistributedTensor),intent(in) :: T
-     integer(kind=tensor_standard_int),intent(in) :: globtilenr
-     integer(kind=tensor_long_int),intent(in) :: nelms
+     integer(tensor_standard_int),intent(in) :: globtilenr
+     integer(tensor_long_int),intent(in) :: nelms
      real(tensor_dp),intent(inout) :: fort(nelms)
      logical, optional, intent(in) :: flush_it
-     integer(kind=tensor_mpi_kind),intent(inout), optional :: req
-     integer(kind=tensor_long_int) :: gt
-     integer(kind=tensor_long_int) :: n
+     integer(tensor_mpi_kind),intent(inout), optional :: req
+     integer(tensor_long_int) :: gt
+     integer(tensor_long_int) :: n
      gt = globtilenr
      n  = nelms
      call TiledDistributedTensor_accumulate_tile_combidx(T,gt,fort,n,flush_it=flush_it,req=req)
@@ -376,13 +376,13 @@ use tensor_type_def_module
   subroutine TiledDistributedTensor_acct84_c(T,globtilenr,fort,nelms,flush_it,req)
      implicit none
      type(TiledDistributedTensor),intent(in) :: T
-     integer(kind=tensor_long_int),intent(in) :: globtilenr
-     integer(kind=tensor_standard_int),intent(in) :: nelms
+     integer(tensor_long_int),intent(in) :: globtilenr
+     integer(tensor_standard_int),intent(in) :: nelms
      real(tensor_dp),intent(inout) :: fort(nelms)
      logical, optional, intent(in) :: flush_it
-     integer(kind=tensor_mpi_kind),intent(inout), optional :: req
-     integer(kind=tensor_long_int) :: gt
-     integer(kind=tensor_long_int) :: n
+     integer(tensor_mpi_kind),intent(inout), optional :: req
+     integer(tensor_long_int) :: gt
+     integer(tensor_long_int) :: n
      gt = globtilenr
      n  = nelms
      call TiledDistributedTensor_accumulate_tile_combidx(T,gt,fort,n,flush_it=flush_it,req=req)
@@ -405,13 +405,13 @@ use tensor_type_def_module
   subroutine TiledDistributedTensor_acct88_c(T,globtilenr,fort,nelms,flush_it,req)
      implicit none
      type(TiledDistributedTensor),intent(in) :: T
-     integer(kind=tensor_long_int),intent(in) :: globtilenr
-     integer(kind=tensor_long_int),intent(in) :: nelms
+     integer(tensor_long_int),intent(in) :: globtilenr
+     integer(tensor_long_int),intent(in) :: nelms
      real(tensor_dp),intent(inout) :: fort(nelms)
      logical, optional, intent(in) :: flush_it
-     integer(kind=tensor_mpi_kind),intent(inout), optional :: req
-     integer(kind=tensor_long_int) :: gt
-     integer(kind=tensor_long_int) :: n
+     integer(tensor_mpi_kind),intent(inout), optional :: req
+     integer(tensor_long_int) :: gt
+     integer(tensor_long_int) :: n
      gt = globtilenr
      n  = nelms
      call TiledDistributedTensor_accumulate_tile_combidx(T,gt,fort,n,flush_it=flush_it,req=req)
@@ -434,18 +434,18 @@ use tensor_type_def_module
   subroutine TiledDistributedTensor_accumulate_tile_combidx(T,gt,fort,nelms,flush_it,req)
      implicit none
      type(TiledDistributedTensor), intent(in) :: T
-     integer(kind=tensor_long_int),intent(in) :: gt
-     integer(kind=tensor_long_int),intent(in) :: nelms
+     integer(tensor_long_int),intent(in) :: gt
+     integer(tensor_long_int),intent(in) :: nelms
      !> input the fortan array which should be transferred to the tile
      real(tensor_dp),intent(inout) :: fort(nelms)
      logical, optional, intent(in) :: flush_it
-     integer(kind=tensor_mpi_kind),intent(inout), optional :: req
-     integer(kind=tensor_mpi_kind) :: dest
+     integer(tensor_mpi_kind),intent(inout), optional :: req
+     integer(tensor_mpi_kind) :: dest
      logical :: ls
-     integer(kind=tensor_standard_int) :: dpos
-     integer(kind=tensor_long_int) :: nnod8, offs8, tsze8, gt8, node8, pos8, idx8, widx8
+     integer(tensor_standard_int) :: dpos
+     integer(tensor_long_int) :: nnod8, offs8, tsze8, gt8, node8, pos8, idx8, widx8
 #ifdef VAR_MPI
-     integer(kind=tensor_long_int) :: p,pos,widx
+     integer(tensor_long_int) :: p,pos,widx
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_COMM )
 #endif

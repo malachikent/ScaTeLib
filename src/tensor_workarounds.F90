@@ -14,7 +14,7 @@ module tensor_workarounds_module
     subroutine subblock_op(drain,source,nel,scal1,scal2)
     import tensor_dp tensor_long_int
     implicit none
-    integer(kind=tensor_long_int), intent(in) :: nel
+    integer(tensor_long_int), intent(in) :: nel
     real(tensor_dp), intent(in), optional :: scal1,scal2
     real(tensor_dp), intent(inout) :: drain(nel)
     real(tensor_dp), intent(in) :: source(nel)
@@ -26,7 +26,7 @@ module tensor_workarounds_module
    interface int_to_c_ptr
      subroutine int_to_cptr_dummy ( in_, out_ ) bind (c, name="int_to_cptr_impl" )
        use, intrinsic :: iso_c_binding, only: C_INTPTR_T, C_PTR
-       integer(kind=C_INTPTR_T), intent(in) :: in_
+       integer(C_INTPTR_T), intent(in) :: in_
        type(C_PTR),              intent(out) :: out_
      end subroutine int_to_cptr_dummy
    end interface int_to_c_ptr
@@ -41,12 +41,12 @@ module tensor_workarounds_module
 !
 !  subroutine assign_(drain,op,source,nel,scal1,scal2)
 !    implicit none
-!    integer(kind=tensor_long_int), intent(in) :: nel
+!    integer(tensor_long_int), intent(in) :: nel
 !    character, intent(in) :: op
 !    real(tensor_dp),intent(inout) :: drain(nel)
 !    real(tensor_dp),intent(in)    :: source(nel)
 !    real(tensor_dp), intent(in), optional :: scal1,scal2
-!    integer(kind=tensor_long_int) :: block,i
+!    integer(tensor_long_int) :: block,i
 !    integer, parameter :: k = 50000000
 !#ifdef COMPILER_UNDERSTANDS_FORTRAN_2003
 !    procedure(subblock_op), pointer :: op_blocks
@@ -71,7 +71,7 @@ module tensor_workarounds_module
 !
 !  subroutine copy_subblock(drain,source,nel,scal1,scal2)
 !    implicit none
-!    integer(kind=tensor_long_int), intent(in) :: nel
+!    integer(tensor_long_int), intent(in) :: nel
 !    real(tensor_dp), intent(in), optional :: scal1,scal2
 !    real(tensor_dp), intent(inout) :: drain(nel)
 !    real(tensor_dp), intent(in) :: source(nel)
@@ -92,7 +92,7 @@ module tensor_workarounds_module
 !  end subroutine copy_subblock
 !  subroutine add_subblock(drain,source,nel,scal1,scal2)
 !    implicit none
-!    integer(kind=tensor_long_int), intent(in) :: nel
+!    integer(tensor_long_int), intent(in) :: nel
 !    real(tensor_dp), intent(in), optional :: scal1,scal2
 !    real(tensor_dp), intent(inout) :: drain(nel)
 !    real(tensor_dp), intent(in) :: source(nel)
@@ -110,7 +110,7 @@ module tensor_workarounds_module
 !  end subroutine add_subblock
 !  subroutine subtract_subblock(drain,source,nel,scal1,scal2)
 !    implicit none
-!    integer(kind=tensor_long_int), intent(in) :: nel
+!    integer(tensor_long_int), intent(in) :: nel
 !    real(tensor_dp), intent(in), optional :: scal1,scal2
 !    real(tensor_dp), intent(inout) :: drain(nel)
 !    real(tensor_dp), intent(in) :: source(nel)
@@ -128,8 +128,8 @@ module tensor_workarounds_module
 !  end subroutine subtract_subblock
 !#endif
   subroutine int_to_cptr_impl ( in_, out_ ) bind ( c, name="int_to_c_ptr_impl" )
-    integer(kind=C_INTPTR_T), intent(in)  :: in_
-    integer(kind=C_INTPTR_T), intent(out) :: out_
+    integer(C_INTPTR_T), intent(in)  :: in_
+    integer(C_INTPTR_T), intent(out) :: out_
     out_ = in_
   end subroutine int_to_cptr_impl
 end module tensor_workarounds_module

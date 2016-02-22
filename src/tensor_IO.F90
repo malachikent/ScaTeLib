@@ -42,7 +42,7 @@ module tensor_IO_module
       logical                       :: i = .false. ! initialized
       character(tensor_name_length) :: fname       ! file name
       character(tensor_name_length) :: label       ! label for the tensor
-      integer(kind=tensor_long_int) :: offs        ! offset in the file
+      integer(tensor_long_int) :: offs        ! offset in the file
       contains
       procedure :: init => tensor_Ext_Fhandle_init ! initialize
       procedure :: free => tensor_Ext_Fhandle_free ! free
@@ -160,7 +160,7 @@ module tensor_IO_module
       character(tensor_name_length), intent(in) :: fname
       integer      :: errc
 
-      integer(kind=tensor_mpi_kind) :: U
+      integer(tensor_mpi_kind) :: U
       call tensor_stack_push("fname_delete_file")
 
       U = 666
@@ -211,7 +211,7 @@ module tensor_IO_module
       type(tensor_Ext_Fhandle), intent(in), optional :: ext_file
       integer                  :: errc
 
-      integer(kind=tensor_mpi_kind) :: me
+      integer(tensor_mpi_kind) :: me
       call tensor_stack_push("BasicTensor_write")
 
       call tensor_get_rank(me)
@@ -284,7 +284,7 @@ module tensor_IO_module
       type(tensor_Ext_Fhandle), intent(in), optional :: ext_file
       integer        :: errc
 
-      integer(kind=tensor_mpi_kind) :: me
+      integer(tensor_mpi_kind) :: me
       call tensor_stack_push("BasicTensor_read")
 
       call tensor_get_rank(me)
@@ -333,19 +333,19 @@ module tensor_IO_module
    !       - errc:   error code
    function external_read_file_header(F,U,offset,mpi) result(errc)
       implicit none
-      integer(kind=tensor_mpi_kind), intent(out) :: U
+      integer(tensor_mpi_kind), intent(out) :: U
       type(tensor_Ext_Fhandle), intent(in)       :: F
       integer, intent(out), optional             :: offset
       logical, intent(in), optional              :: mpi
-      integer(kind=tensor_mpi_kind)              :: errc
+      integer(tensor_mpi_kind)              :: errc
 
-      integer(kind=tensor_long_int) :: mode, offs
-      integer(kind=tensor_long_int), pointer :: dims(:)
+      integer(tensor_long_int) :: mode, offs
+      integer(tensor_long_int), pointer :: dims(:)
       integer :: i
       character(tensor_name_length) :: fn
       logical :: mpi_m
 #ifdef VAR_MPI
-      integer(kind=MPI_offset_kind) :: disp
+      integer(MPI_offset_kind) :: disp
 #else 
       integer :: disp
 #endif
@@ -401,20 +401,20 @@ module tensor_IO_module
    !       - errc:   error code
    function SweetTensor_read_file_header(T,U,fname,label,offset,mpi) result(errc)
       implicit none
-      integer(kind=tensor_mpi_kind), intent(out) :: U
+      integer(tensor_mpi_kind), intent(out) :: U
       class(SweetTensor), intent(inout)          :: T
       character*(*), intent(in), optional        :: fname, label
       integer, intent(out), optional             :: offset
       logical, intent(in), optional              :: mpi
-      integer(kind=tensor_mpi_kind)              :: errc
+      integer(tensor_mpi_kind)              :: errc
 
-      integer(kind=tensor_long_int) :: mode, offs
-      integer(kind=tensor_long_int), pointer :: dims(:)
+      integer(tensor_long_int) :: mode, offs
+      integer(tensor_long_int), pointer :: dims(:)
       integer :: i
       character(tensor_name_length) :: fn
       logical :: mpi_m
 #ifdef VAR_MPI
-      integer(kind=MPI_offset_kind) :: disp
+      integer(MPI_offset_kind) :: disp
       disp = 0
 #endif
       call tensor_stack_push("SweetTensor_read_file_header")
@@ -527,19 +527,19 @@ module tensor_IO_module
    !       - errc:   error code
    function external_write_file_header(F,U,offset,mpi) result(errc)
       implicit none
-      integer(kind=tensor_mpi_kind), intent(out) :: U
+      integer(tensor_mpi_kind), intent(out) :: U
       type(tensor_Ext_Fhandle), intent(in)       :: F
       integer, intent(out), optional             :: offset
       logical, intent(in), optional              :: mpi
-      integer(kind=tensor_mpi_kind)              :: errc
+      integer(tensor_mpi_kind)              :: errc
 
-      integer(kind=tensor_long_int) :: mode, offs
-      integer(kind=tensor_long_int), pointer :: dims(:)
+      integer(tensor_long_int) :: mode, offs
+      integer(tensor_long_int), pointer :: dims(:)
       integer :: i
       character(tensor_name_length) :: fn
       logical :: mpi_m
 #ifdef VAR_MPI
-      integer(kind=MPI_offset_kind) :: disp
+      integer(MPI_offset_kind) :: disp
 #else 
       integer :: disp
 #endif
@@ -586,21 +586,21 @@ module tensor_IO_module
    !       - errc:   error code
    function SweetTensor_write_file_header(T,U,fname,label,offset,mpi) result(errc)
       implicit none
-      integer(kind=tensor_mpi_kind), intent(out) :: U
+      integer(tensor_mpi_kind), intent(out) :: U
       class(SweetTensor), intent(in)             :: T
       character*(*), intent(in), optional        :: fname, label
       integer, intent(out), optional             :: offset
       logical, intent(in), optional              :: mpi
-      integer(kind=tensor_mpi_kind)              :: errc
+      integer(tensor_mpi_kind)              :: errc
 
-      integer(kind=tensor_long_int) :: offs
-      integer(kind=tensor_long_int) :: mode, dims(T%mode)
+      integer(tensor_long_int) :: offs
+      integer(tensor_long_int) :: mode, dims(T%mode)
       integer :: i
       character(tensor_name_length) :: fn, lab
       logical :: mpi_m, fn_exists, master
-      integer(kind=tensor_mpi_kind) :: me
+      integer(tensor_mpi_kind) :: me
 #ifdef VAR_MPI
-      integer(kind=MPI_offset_kind) :: disp
+      integer(MPI_offset_kind) :: disp
       disp = 0
 #endif
       call tensor_stack_push("SweetTensor_write_file_header")
@@ -711,9 +711,9 @@ module tensor_IO_module
       character*(*), intent(in), optional :: fname, label
       type(tensor_Ext_Fhandle), intent(in), optional :: ext_file
       integer      :: errc
-      integer(kind=tensor_long_int) :: i
+      integer(tensor_long_int) :: i
 
-      integer(kind=tensor_mpi_kind) :: U
+      integer(tensor_mpi_kind) :: U
       call tensor_stack_push("DenseTensor_write")
 
       if(present(ext_file))then
@@ -759,13 +759,13 @@ module tensor_IO_module
       type(tensor_Ext_Fhandle), intent(in), optional :: ext_file
       integer      :: errc
 
-      integer(kind=tensor_mpi_kind) :: U
+      integer(tensor_mpi_kind) :: U
       integer :: stat
       
-      integer(kind=tensor_long_int) :: i
+      integer(tensor_long_int) :: i
 
-      integer(kind=tensor_long_int) :: mode
-      integer(kind=tensor_long_int), pointer :: dims(:)
+      integer(tensor_long_int) :: mode
+      integer(tensor_long_int), pointer :: dims(:)
       call tensor_stack_push("DenseTensor_read")
 
       if(present(ext_file))then
@@ -809,13 +809,13 @@ module tensor_IO_module
       class(TiledTensor), intent(in) :: T
       character*(*), intent(in), optional :: fname, label
       type(tensor_Ext_Fhandle), intent(in), optional :: ext_file
-      integer(kind=tensor_mpi_kind)      :: errc
+      integer(tensor_mpi_kind)      :: errc
 
-      integer(kind=tensor_mpi_kind) :: U
+      integer(tensor_mpi_kind) :: U
       integer :: stat
       
       integer :: tile,i
-      integer(kind=tensor_long_int) :: ibatch,nbatch, ielm, nfullbtch, nmodbtch, nrepbatch,b,e,nelm,modbtch,fullbtch
+      integer(tensor_long_int) :: ibatch,nbatch, ielm, nfullbtch, nmodbtch, nrepbatch,b,e,nelm,modbtch,fullbtch
       integer :: melm(T%mode), mtle(T%mode), itle(T%mode)
       real(tensor_dp), pointer :: tp(:)
       call tensor_stack_push("TiledTensor_write")
@@ -912,13 +912,13 @@ module tensor_IO_module
       class(TiledTensor), intent(inout)   :: T
       character*(*), intent(in), optional :: fname, label
       type(tensor_Ext_Fhandle), intent(in), optional :: ext_file
-      integer(kind=tensor_mpi_kind)      :: errc
+      integer(tensor_mpi_kind)      :: errc
 
-      integer(kind=tensor_mpi_kind) :: U
+      integer(tensor_mpi_kind) :: U
       integer :: stat
       
       integer :: tile,i,tsize
-      integer(kind=tensor_long_int) :: ibatch,nbatch, ielm, nfullbtch, nmodbtch, nrepbatch,b,e,nelm,modbtch,fullbtch
+      integer(tensor_long_int) :: ibatch,nbatch, ielm, nfullbtch, nmodbtch, nrepbatch,b,e,nelm,modbtch,fullbtch
       integer :: melm(T%mode), mtle(T%mode), itle(T%mode)
       real(tensor_dp), pointer :: tp(:)
       call tensor_stack_push("TiledTensor_read")
@@ -1018,24 +1018,24 @@ module tensor_IO_module
       type(TiledDistributedTensor), intent(in) :: T
       character*(*), intent(in), optional            :: fname, label
       type(tensor_Ext_Fhandle), intent(in), optional :: ext_file
-      integer(kind=tensor_mpi_kind)     :: errc
+      integer(tensor_mpi_kind)     :: errc
 
-      integer(kind=tensor_mpi_kind) :: U
+      integer(tensor_mpi_kind) :: U
       integer :: stat
 
       real(tensor_dp), pointer      :: p(:)
       integer :: tile,i,j,k, maxl
-      integer(kind=tensor_mpi_kind) :: tdim(T%mode), begs(T%mode), dims_mpi(T%mode)
-      integer(kind=tensor_mpi_kind) :: tdim_mpi(T%mode), tidx(T%mode), ne
-      integer(kind=tensor_long_int) :: ibatch,nbatch, ielm, nfullbtch, nmodbtch, nrepbatch,b,e,nelm,modbtch,fullbtch
+      integer(tensor_mpi_kind) :: tdim(T%mode), begs(T%mode), dims_mpi(T%mode)
+      integer(tensor_mpi_kind) :: tdim_mpi(T%mode), tidx(T%mode), ne
+      integer(tensor_long_int) :: ibatch,nbatch, ielm, nfullbtch, nmodbtch, nrepbatch,b,e,nelm,modbtch,fullbtch
       integer :: melm(T%mode), mtle(T%mode), itle(T%mode)
       integer                                  :: offset_int
-      integer(kind=tensor_mpi_kind)            :: me, mode_mpi, nn
-      integer(kind=tensor_mpi_kind), parameter :: root = 0
+      integer(tensor_mpi_kind)            :: me, mode_mpi, nn
+      integer(tensor_mpi_kind), parameter :: root = 0
       character(tensor_name_length)            :: trans
       logical :: master
-      integer(kind=tensor_mpi_kind)            :: tile_type
-      integer(kind=MPI_offset_kind) :: disp
+      integer(tensor_mpi_kind)            :: tile_type
+      integer(MPI_offset_kind) :: disp
       type(tensor_Ext_Fhandle) :: e_fh
       call tensor_stack_push("TiledTensor_write_mpi")
 
@@ -1166,24 +1166,24 @@ module tensor_IO_module
       class(TiledDistributedTensor), intent(inout)   :: T
       character*(*), intent(in), optional            :: fname, label
       type(tensor_Ext_Fhandle), intent(in), optional :: ext_file
-      integer(kind=tensor_mpi_kind)                  :: errc
+      integer(tensor_mpi_kind)                  :: errc
 
-      integer(kind=tensor_mpi_kind) :: U
+      integer(tensor_mpi_kind) :: U
       integer :: stat
 
       real(tensor_dp), pointer      :: p(:)
       integer :: tile,i,j,k, maxl
-      integer(kind=tensor_mpi_kind) :: tdim(T%mode), begs(T%mode), dims_mpi(T%mode)
-      integer(kind=tensor_mpi_kind) :: tdim_mpi(T%mode), tidx(T%mode), ne
-      integer(kind=tensor_long_int) :: ibatch,nbatch, ielm, nfullbtch, nmodbtch, nrepbatch,b,e,nelm,modbtch,fullbtch
+      integer(tensor_mpi_kind) :: tdim(T%mode), begs(T%mode), dims_mpi(T%mode)
+      integer(tensor_mpi_kind) :: tdim_mpi(T%mode), tidx(T%mode), ne
+      integer(tensor_long_int) :: ibatch,nbatch, ielm, nfullbtch, nmodbtch, nrepbatch,b,e,nelm,modbtch,fullbtch
       integer :: melm(T%mode), mtle(T%mode), itle(T%mode)
       integer :: offset_int
-      integer(kind=tensor_mpi_kind)            :: me, mode_mpi, nn
-      integer(kind=tensor_mpi_kind), parameter :: root = 0
+      integer(tensor_mpi_kind)            :: me, mode_mpi, nn
+      integer(tensor_mpi_kind), parameter :: root = 0
       character(tensor_name_length)            :: trans
       logical :: master
-      integer(kind=tensor_mpi_kind)            :: tile_type
-      integer(kind=MPI_offset_kind) :: disp
+      integer(tensor_mpi_kind)            :: tile_type
+      integer(MPI_offset_kind) :: disp
       type(tensor_Ext_Fhandle) :: e_fh
       call tensor_stack_push("TiledTensor_read_mpi")
 

@@ -92,8 +92,8 @@ module tensor_allocator_module
          use tensor_parameters_module
          import
          implicit none
-         integer(kind=tensor_long_int),pointer, intent(inout) :: p(:)
-         integer(kind=tensor_standard_int), intent(in) :: idx
+         integer(tensor_long_int),pointer, intent(inout) :: p(:)
+         integer(tensor_standard_int), intent(in) :: idx
          integer, intent(out), optional                :: stat
       end subroutine tensor_aif_long_int
 
@@ -104,8 +104,8 @@ module tensor_allocator_module
          use tensor_parameters_module
          import
          implicit none
-         integer(kind=tensor_standard_int),pointer, intent(inout) :: p(:)
-         integer(kind=tensor_standard_int), intent(in) :: idx
+         integer(tensor_standard_int),pointer, intent(inout) :: p(:)
+         integer(tensor_standard_int), intent(in) :: idx
          integer, intent(out), optional                :: stat
       end subroutine tensor_aif_standard_int
 
@@ -121,7 +121,7 @@ module tensor_allocator_module
    !       - bytes: the number of bytes allocated
    function tensor_get_total_mem() result(bytes)
       implicit none
-      integer(kind=tensor_long_int) :: bytes
+      integer(tensor_long_int) :: bytes
       integer :: b_heap, b_bg
       call tensor_stack_push("tensor_get_total_mem")
 
@@ -139,7 +139,7 @@ module tensor_allocator_module
    !       - bytes: the number of bytes allocated
    function tensor_get_total_heap_mem() result(bytes)
       implicit none
-      integer(kind=tensor_long_int) :: bytes
+      integer(tensor_long_int) :: bytes
       integer :: i
       call tensor_stack_push("tensor_get_total_heap_mem")
       bytes = 0
@@ -156,7 +156,7 @@ module tensor_allocator_module
    !       - bytes: the number of bytes allocated
    function tensor_get_total_bg_mem() result(bytes)
       implicit none
-      integer(kind=tensor_long_int) :: bytes
+      integer(tensor_long_int) :: bytes
       integer :: i
       call tensor_stack_push("tensor_get_total_bg_mem")
       bytes = 0
@@ -183,10 +183,10 @@ module tensor_allocator_module
    subroutine tensor_allocate_tensor_dp_1d_std(p,n1,bg,stat)
       implicit none
       real(tensor_dp), pointer, intent(inout) :: p(:)
-      integer(kind=tensor_standard_int), intent(in)   :: n1
+      integer(tensor_standard_int), intent(in)   :: n1
       logical, intent(in),  optional         :: bg
       integer, intent(out), optional         :: stat
-      integer(kind=tensor_long_int ) :: n
+      integer(tensor_long_int ) :: n
       logical :: bg_
       call tensor_stack_push("tensor_allocate_tensor_dp_1d_std")
       bg_=.false.
@@ -214,10 +214,10 @@ module tensor_allocator_module
    subroutine tensor_allocate_tensor_dp_1d(p,n1,bg,stat)
       implicit none
       real(tensor_dp),pointer, intent(inout) :: p(:)
-      integer(kind=tensor_long_int), intent(in)   :: n1
+      integer(tensor_long_int), intent(in)   :: n1
       logical, intent(in),  optional         :: bg
       integer, intent(out), optional         :: stat
-      integer(kind=tensor_long_int ) :: n
+      integer(tensor_long_int ) :: n
       logical :: bg_
       call tensor_stack_push("tensor_allocate_tensor_dp_1d")
       bg_=.false.
@@ -247,10 +247,10 @@ module tensor_allocator_module
       implicit none
       real(tensor_dp), pointer, intent(inout) :: p(:)
       type(c_ptr), intent(inout)              :: c
-      integer(kind=tensor_standard_int), intent(in) :: n1
+      integer(tensor_standard_int), intent(in) :: n1
       logical, intent(in),  optional         :: bg
       integer, intent(out), optional         :: stat
-      integer(kind=tensor_long_int ) :: n
+      integer(tensor_long_int ) :: n
       logical :: bg_
       call tensor_stack_push("tensor_allocate_tensor_dp_1d_mpi_std")
       bg_=.false.
@@ -281,10 +281,10 @@ module tensor_allocator_module
       implicit none
       real(tensor_dp), pointer, intent(inout) :: p(:)
       type(c_ptr), intent(inout)              :: c
-      integer(kind=tensor_long_int), intent(in) :: n1
+      integer(tensor_long_int), intent(in) :: n1
       logical, intent(in),  optional         :: bg
       integer, intent(out), optional         :: stat
-      integer(kind=tensor_long_int ) :: n
+      integer(tensor_long_int ) :: n
       logical :: bg_
       call tensor_stack_push("tensor_allocate_tensor_dp_1d_mpi")
       bg_=.false.
@@ -314,11 +314,11 @@ module tensor_allocator_module
    subroutine tensor_allocate_tensor_dp_2d_ll(p2,n1,n2,bg,stat)
       implicit none
       real(tensor_dp),pointer, intent(inout) :: p2(:,:)
-      integer(kind=tensor_long_int), intent(in)   :: n1
-      integer(kind=tensor_long_int), intent(in)   :: n2
+      integer(tensor_long_int), intent(in)   :: n1
+      integer(tensor_long_int), intent(in)   :: n2
       logical, intent(in),  optional         :: bg
       integer, intent(out), optional         :: stat
-      integer(kind=tensor_long_int ) :: n, n1l, n2l
+      integer(tensor_long_int ) :: n, n1l, n2l
       logical :: bg_
       call tensor_stack_push("tensor_allocate_tensor_dp_2d_ll")
       bg_=.false.
@@ -349,11 +349,11 @@ module tensor_allocator_module
    subroutine tensor_allocate_tensor_dp_2d_sl(p2,n1,n2,bg,stat)
       implicit none
       real(tensor_dp),pointer, intent(inout) :: p2(:,:)
-      integer(kind=tensor_standard_int), intent(in)   :: n1
-      integer(kind=tensor_long_int), intent(in)   :: n2
+      integer(tensor_standard_int), intent(in)   :: n1
+      integer(tensor_long_int), intent(in)   :: n2
       logical, intent(in),  optional         :: bg
       integer, intent(out), optional         :: stat
-      integer(kind=tensor_long_int ) :: n, n1l,n2l
+      integer(tensor_long_int ) :: n, n1l,n2l
       logical :: bg_
       call tensor_stack_push("tensor_allocate_tensor_dp_2d_sl")
       bg_=.false.
@@ -384,11 +384,11 @@ module tensor_allocator_module
    subroutine tensor_allocate_tensor_dp_2d_ls(p2,n1,n2,bg,stat)
       implicit none
       real(tensor_dp),pointer, intent(inout) :: p2(:,:)
-      integer(kind=tensor_long_int), intent(in)   :: n1
-      integer(kind=tensor_standard_int), intent(in)   :: n2
+      integer(tensor_long_int), intent(in)   :: n1
+      integer(tensor_standard_int), intent(in)   :: n2
       logical, intent(in),  optional         :: bg
       integer, intent(out), optional         :: stat
-      integer(kind=tensor_long_int ) :: n,n1l,n2l
+      integer(tensor_long_int ) :: n,n1l,n2l
       logical :: bg_
       call tensor_stack_push("tensor_allocate_tensor_dp_2d_ls")
       bg_=.false.
@@ -419,11 +419,11 @@ module tensor_allocator_module
    subroutine tensor_allocate_tensor_dp_2d_ss(p2,n1,n2,bg,stat)
       implicit none
       real(tensor_dp),pointer, intent(inout) :: p2(:,:)
-      integer(kind=tensor_standard_int), intent(in)   :: n1
-      integer(kind=tensor_standard_int), intent(in)   :: n2
+      integer(tensor_standard_int), intent(in)   :: n1
+      integer(tensor_standard_int), intent(in)   :: n2
       logical, intent(in),  optional         :: bg
       integer, intent(out), optional         :: stat
-      integer(kind=tensor_long_int ) :: n,n1l,n2l
+      integer(tensor_long_int ) :: n,n1l,n2l
       logical :: bg_
       call tensor_stack_push("tensor_allocate_tensor_dp_2d_ss")
       bg_=.false.
@@ -575,8 +575,8 @@ module tensor_allocator_module
    subroutine tensor_allocate_tensor_dp_basic_bg(p,n,idx,buf,stat)
       implicit none
       real(tensor_dp),pointer, intent(inout)        :: p(:)
-      integer(kind=tensor_standard_int), intent(in) :: idx
-      integer(kind=tensor_long_int), intent(in)     :: n
+      integer(tensor_standard_int), intent(in) :: idx
+      integer(tensor_long_int), intent(in)     :: n
       type(tensor_bg_buf_dp_type), intent(inout)    :: buf
       integer, intent(out), optional                :: stat
       character(34), parameter :: srname = "tensor_allocate_tensor_dp_basic_bg"
@@ -667,7 +667,7 @@ module tensor_allocator_module
    subroutine tensor_free_tensor_dp_basic_bg(p,idx,buf,stat)
       implicit none
       real(tensor_dp),pointer, intent(inout) :: p(:)
-      integer(kind=tensor_standard_int), intent(in) :: idx
+      integer(tensor_standard_int), intent(in) :: idx
       type(tensor_bg_buf_dp_type), intent(inout)    :: buf
       integer, intent(out), optional                :: stat
       character(30), parameter :: srname = "tensor_free_tensor_dp_basic_bg"
@@ -721,10 +721,10 @@ module tensor_allocator_module
    !       - stat: return the status
    subroutine tensor_allocate_tensor_long_int_1d_std(p,n1,stat)
       implicit none
-      integer(kind=tensor_long_int),pointer, intent(inout) :: p(:)
-      integer(kind=tensor_standard_int), intent(in)   :: n1
+      integer(tensor_long_int),pointer, intent(inout) :: p(:)
+      integer(tensor_standard_int), intent(in)   :: n1
       integer, intent(out), optional         :: stat
-      integer(kind=tensor_long_int ) :: n
+      integer(tensor_long_int ) :: n
       call tensor_stack_push("tensor_allocate_tensor_long_int_1d_std")
       
       n = n1
@@ -743,10 +743,10 @@ module tensor_allocator_module
    !       - stat: return the status
    subroutine tensor_allocate_tensor_long_int_1d(p,n1,stat)
       implicit none
-      integer(kind=tensor_long_int),pointer, intent(inout) :: p(:)
-      integer(kind=tensor_long_int), intent(in)   :: n1
+      integer(tensor_long_int),pointer, intent(inout) :: p(:)
+      integer(tensor_long_int), intent(in)   :: n1
       integer, intent(out), optional         :: stat
-      integer(kind=tensor_long_int ) :: n
+      integer(tensor_long_int ) :: n
       call tensor_stack_push("tensor_allocate_tensor_long_int_1d")
       
       n = n1
@@ -766,12 +766,12 @@ module tensor_allocator_module
    !       - stat: return the status
    subroutine tensor_allocate_tensor_long_int_2d_ll(p2,n1,n2,stat)
       implicit none
-      integer(kind=tensor_long_int),pointer, intent(inout) :: p2(:,:)
-      integer(kind=tensor_long_int), intent(in)   :: n1
-      integer(kind=tensor_long_int), intent(in)   :: n2
+      integer(tensor_long_int),pointer, intent(inout) :: p2(:,:)
+      integer(tensor_long_int), intent(in)   :: n1
+      integer(tensor_long_int), intent(in)   :: n2
       integer, intent(out), optional         :: stat
-      integer(kind=tensor_long_int ) :: n,n1l,n2l
-      integer(kind=tensor_long_int),pointer :: p(:)
+      integer(tensor_long_int ) :: n,n1l,n2l
+      integer(tensor_long_int),pointer :: p(:)
       call tensor_stack_push("tensor_allocate_tensor_long_int_2d_ll")
       
       n1l = n1
@@ -800,12 +800,12 @@ module tensor_allocator_module
    !       - stat: return the status
    subroutine tensor_allocate_tensor_long_int_2d_sl(p2,n1,n2,stat)
       implicit none
-      integer(kind=tensor_long_int),pointer, intent(inout) :: p2(:,:)
-      integer(kind=tensor_standard_int), intent(in)   :: n1
-      integer(kind=tensor_long_int), intent(in)   :: n2
+      integer(tensor_long_int),pointer, intent(inout) :: p2(:,:)
+      integer(tensor_standard_int), intent(in)   :: n1
+      integer(tensor_long_int), intent(in)   :: n2
       integer, intent(out), optional         :: stat
-      integer(kind=tensor_long_int ) :: n,n1l,n2l
-      integer(kind=tensor_long_int),pointer :: p(:)
+      integer(tensor_long_int ) :: n,n1l,n2l
+      integer(tensor_long_int),pointer :: p(:)
       call tensor_stack_push("tensor_allocate_tensor_long_int_2d_sl")
       
       n1l = n1
@@ -834,12 +834,12 @@ module tensor_allocator_module
    !       - stat: return the status
    subroutine tensor_allocate_tensor_long_int_2d_ls(p2,n1,n2,stat)
       implicit none
-      integer(kind=tensor_long_int),pointer, intent(inout) :: p2(:,:)
-      integer(kind=tensor_long_int), intent(in)   :: n1
-      integer(kind=tensor_standard_int), intent(in)   :: n2
+      integer(tensor_long_int),pointer, intent(inout) :: p2(:,:)
+      integer(tensor_long_int), intent(in)   :: n1
+      integer(tensor_standard_int), intent(in)   :: n2
       integer, intent(out), optional         :: stat
-      integer(kind=tensor_long_int ) :: n,n1l,n2l
-      integer(kind=tensor_long_int),pointer :: p(:)
+      integer(tensor_long_int ) :: n,n1l,n2l
+      integer(tensor_long_int),pointer :: p(:)
       call tensor_stack_push("tensor_allocate_tensor_long_int_2d_ls")
       
       n1l = n1
@@ -868,12 +868,12 @@ module tensor_allocator_module
    !       - stat: return the status
    subroutine tensor_allocate_tensor_long_int_2d_ss(p2,n1,n2,stat)
       implicit none
-      integer(kind=tensor_long_int),pointer, intent(inout) :: p2(:,:)
-      integer(kind=tensor_standard_int), intent(in)   :: n1
-      integer(kind=tensor_standard_int), intent(in)   :: n2
+      integer(tensor_long_int),pointer, intent(inout) :: p2(:,:)
+      integer(tensor_standard_int), intent(in)   :: n1
+      integer(tensor_standard_int), intent(in)   :: n2
       integer, intent(out), optional         :: stat
-      integer(kind=tensor_long_int ) :: n,n1l,n2l
-      integer(kind=tensor_long_int),pointer :: p(:)
+      integer(tensor_long_int ) :: n,n1l,n2l
+      integer(tensor_long_int),pointer :: p(:)
       call tensor_stack_push("tensor_allocate_tensor_long_int_2d_ss")
       
       n1l = n1
@@ -900,7 +900,7 @@ module tensor_allocator_module
    !       - stat: return the status
    subroutine tensor_free_tensor_long_int_1d(p,stat)
       implicit none
-      integer(kind=tensor_long_int),pointer, intent(inout) :: p(:)
+      integer(tensor_long_int),pointer, intent(inout) :: p(:)
       integer, intent(out), optional         :: stat
       call tensor_stack_push("tensor_free_tensor_long_int_1d")
 
@@ -918,12 +918,12 @@ module tensor_allocator_module
    subroutine tensor_free_tensor_long_int_2d(p2,stat)
       implicit none
 #ifdef VAR_PTR_RESHAPE
-      integer(kind=tensor_long_int),pointer,contiguous, intent(inout) :: p2(:,:)
+      integer(tensor_long_int),pointer,contiguous, intent(inout) :: p2(:,:)
 #else
-      integer(kind=tensor_long_int),pointer, intent(inout) :: p2(:,:)
+      integer(tensor_long_int),pointer, intent(inout) :: p2(:,:)
 #endif
-      integer(kind=tensor_long_int),pointer   :: p(:)
-      integer(kind=tensor_standard_int)       :: idx  = tensor_mem_idx_tensor_long_int
+      integer(tensor_long_int),pointer   :: p(:)
+      integer(tensor_standard_int)       :: idx  = tensor_mem_idx_tensor_long_int
       procedure(tensor_aif_long_int), pointer :: free
 
       include "standard_dealloc2d_var.inc"
@@ -951,7 +951,7 @@ module tensor_allocator_module
    !       - stat: return the status
    subroutine tensor_allocate_tensor_long_int_basic(p,n,idx,stat)
       implicit none
-      integer(kind=tensor_long_int),pointer, intent(inout) :: p(:)
+      integer(tensor_long_int),pointer, intent(inout) :: p(:)
       character(37), parameter :: srname = "tensor_allocate_tensor_long_int_basic"
 
       include "standard_allocation.inc"
@@ -968,7 +968,7 @@ module tensor_allocator_module
    !       - stat: return the status
    subroutine tensor_free_tensor_long_int_basic(p,idx,stat)
       implicit none
-      integer(kind=tensor_long_int),pointer, intent(inout) :: p(:)
+      integer(tensor_long_int),pointer, intent(inout) :: p(:)
       character(33), parameter :: srname = "tensor_free_tensor_long_int_basic"
 
       include "standard_deallocation.inc"
@@ -991,10 +991,10 @@ module tensor_allocator_module
    !       - stat: return the status
    subroutine tensor_allocate_tensor_standard_int_1d_std(p,n1,stat)
       implicit none
-      integer(kind=tensor_standard_int),pointer, intent(inout) :: p(:)
-      integer(kind=tensor_standard_int), intent(in)   :: n1
+      integer(tensor_standard_int),pointer, intent(inout) :: p(:)
+      integer(tensor_standard_int), intent(in)   :: n1
       integer, intent(out), optional         :: stat
-      integer(kind=tensor_long_int ) :: n
+      integer(tensor_long_int ) :: n
       call tensor_stack_push("tensor_allocate_tensor_standard_int_1d_std")
       
       n = n1
@@ -1013,10 +1013,10 @@ module tensor_allocator_module
    !       - stat: return the status
    subroutine tensor_allocate_tensor_standard_int_1d(p,n1,stat)
       implicit none
-      integer(kind=tensor_standard_int),pointer, intent(inout) :: p(:)
-      integer(kind=tensor_long_int), intent(in)   :: n1
+      integer(tensor_standard_int),pointer, intent(inout) :: p(:)
+      integer(tensor_long_int), intent(in)   :: n1
       integer, intent(out), optional         :: stat
-      integer(kind=tensor_long_int ) :: n
+      integer(tensor_long_int ) :: n
       call tensor_stack_push("tensor_allocate_tensor_standard_int_1d")
       
       n = n1
@@ -1036,12 +1036,12 @@ module tensor_allocator_module
    !       - stat: return the status
    subroutine tensor_allocate_tensor_standard_int_2d_ll(p2,n1,n2,stat)
       implicit none
-      integer(kind=tensor_standard_int),pointer, intent(inout) :: p2(:,:)
-      integer(kind=tensor_long_int), intent(in)   :: n1
-      integer(kind=tensor_long_int), intent(in)   :: n2
+      integer(tensor_standard_int),pointer, intent(inout) :: p2(:,:)
+      integer(tensor_long_int), intent(in)   :: n1
+      integer(tensor_long_int), intent(in)   :: n2
       integer, intent(out), optional         :: stat
-      integer(kind=tensor_long_int ) :: n,n1l,n2l
-      integer(kind=tensor_standard_int),pointer :: p(:)
+      integer(tensor_long_int ) :: n,n1l,n2l
+      integer(tensor_standard_int),pointer :: p(:)
       call tensor_stack_push("tensor_allocate_tensor_standard_int_2d_ll")
       n1l = n1
       n2l = n2
@@ -1069,12 +1069,12 @@ module tensor_allocator_module
    !       - stat: return the status
    subroutine tensor_allocate_tensor_standard_int_2d_ls(p2,n1,n2,stat)
       implicit none
-      integer(kind=tensor_standard_int),pointer, intent(inout) :: p2(:,:)
-      integer(kind=tensor_long_int), intent(in)   :: n1
-      integer(kind=tensor_standard_int), intent(in)   :: n2
+      integer(tensor_standard_int),pointer, intent(inout) :: p2(:,:)
+      integer(tensor_long_int), intent(in)   :: n1
+      integer(tensor_standard_int), intent(in)   :: n2
       integer, intent(out), optional         :: stat
-      integer(kind=tensor_long_int ) :: n,n1l,n2l
-      integer(kind=tensor_standard_int),pointer :: p(:)
+      integer(tensor_long_int ) :: n,n1l,n2l
+      integer(tensor_standard_int),pointer :: p(:)
       call tensor_stack_push("tensor_allocate_tensor_standard_int_2d_ls")
       
       n1l = n1
@@ -1103,12 +1103,12 @@ module tensor_allocator_module
    !       - stat: return the status
    subroutine tensor_allocate_tensor_standard_int_2d_sl(p2,n1,n2,stat)
       implicit none
-      integer(kind=tensor_standard_int),pointer, intent(inout) :: p2(:,:)
-      integer(kind=tensor_standard_int), intent(in)   :: n1
-      integer(kind=tensor_long_int), intent(in)   :: n2
+      integer(tensor_standard_int),pointer, intent(inout) :: p2(:,:)
+      integer(tensor_standard_int), intent(in)   :: n1
+      integer(tensor_long_int), intent(in)   :: n2
       integer, intent(out), optional         :: stat
-      integer(kind=tensor_long_int ) :: n,n1l,n2l
-      integer(kind=tensor_standard_int),pointer :: p(:)
+      integer(tensor_long_int ) :: n,n1l,n2l
+      integer(tensor_standard_int),pointer :: p(:)
       call tensor_stack_push("tensor_allocate_tensor_standard_int_2d_sl")
       
       n1l = n1
@@ -1137,12 +1137,12 @@ module tensor_allocator_module
    !       - stat: return the status
    subroutine tensor_allocate_tensor_standard_int_2d_ss(p2,n1,n2,stat)
       implicit none
-      integer(kind=tensor_standard_int),pointer, intent(inout) :: p2(:,:)
-      integer(kind=tensor_standard_int), intent(in)   :: n1
-      integer(kind=tensor_standard_int), intent(in)   :: n2
+      integer(tensor_standard_int),pointer, intent(inout) :: p2(:,:)
+      integer(tensor_standard_int), intent(in)   :: n1
+      integer(tensor_standard_int), intent(in)   :: n2
       integer, intent(out), optional         :: stat
-      integer(kind=tensor_long_int ) :: n, n1l, n2l
-      integer(kind=tensor_standard_int),pointer :: p(:)
+      integer(tensor_long_int ) :: n, n1l, n2l
+      integer(tensor_standard_int),pointer :: p(:)
       call tensor_stack_push("tensor_allocate_tensor_standard_int_2d_ss")
      
       n1l = n1
@@ -1169,7 +1169,7 @@ module tensor_allocator_module
    !       - stat: return the status
    subroutine tensor_free_tensor_standard_int_1d(p,stat)
       implicit none
-      integer(kind=tensor_standard_int),pointer, intent(inout) :: p(:)
+      integer(tensor_standard_int),pointer, intent(inout) :: p(:)
       integer, intent(out), optional         :: stat
       call tensor_stack_push("tensor_free_tensor_standard_int_1d")
 
@@ -1187,12 +1187,12 @@ module tensor_allocator_module
    subroutine tensor_free_tensor_standard_int_2d(p2,stat)
       implicit none
 #ifdef VAR_PTR_RESHAPE
-      integer(kind=tensor_standard_int), pointer, intent(inout), contiguous :: p2(:,:)
+      integer(tensor_standard_int), pointer, intent(inout), contiguous :: p2(:,:)
 #else
-      integer(kind=tensor_standard_int), pointer, intent(inout) :: p2(:,:)
+      integer(tensor_standard_int), pointer, intent(inout) :: p2(:,:)
 #endif
-      integer(kind=tensor_standard_int),pointer :: p(:)
-      integer(kind=tensor_standard_int)           :: idx  = tensor_mem_idx_tensor_standard_int
+      integer(tensor_standard_int),pointer :: p(:)
+      integer(tensor_standard_int)           :: idx  = tensor_mem_idx_tensor_standard_int
       procedure(tensor_aif_standard_int), pointer :: free 
       include "standard_dealloc2d_var.inc"
       call tensor_stack_push("tensor_free_tensor_standard_int_2d")
@@ -1217,7 +1217,7 @@ module tensor_allocator_module
    !       - stat: return the status
    subroutine tensor_allocate_tensor_standard_int_basic(p,n,idx,stat)
       implicit none
-      integer(kind=tensor_standard_int),pointer, intent(inout) :: p(:)
+      integer(tensor_standard_int),pointer, intent(inout) :: p(:)
       character(41), parameter :: srname = "tensor_allocate_tensor_standard_int_basic"
 
       include "standard_allocation.inc"
@@ -1234,7 +1234,7 @@ module tensor_allocator_module
    !       - stat: return the status
    subroutine tensor_free_tensor_standard_int_basic(p,idx,stat)
       implicit none
-      integer(kind=tensor_standard_int),pointer, intent(inout) :: p(:)
+      integer(tensor_standard_int),pointer, intent(inout) :: p(:)
       character(37), parameter :: srname = "tensor_free_tensor_standard_int_basic"
 
       include "standard_deallocation.inc"
@@ -1257,9 +1257,9 @@ module tensor_allocator_module
    subroutine tensor_allocate_tensor_long_log_1d_std(p,n1,stat)
       implicit none
       logical(kind=tensor_long_log),pointer, intent(inout) :: p(:)
-      integer(kind=tensor_standard_int), intent(in)   :: n1
+      integer(tensor_standard_int), intent(in)   :: n1
       integer, intent(out), optional         :: stat
-      integer(kind=tensor_long_int ) :: n
+      integer(tensor_long_int ) :: n
       call tensor_stack_push("tensor_allocate_tensor_long_log_1d_std")
       
       n = n1
@@ -1279,9 +1279,9 @@ module tensor_allocator_module
    subroutine tensor_allocate_tensor_long_log_1d(p,n1,stat)
       implicit none
       logical(kind=tensor_long_log),pointer, intent(inout) :: p(:)
-      integer(kind=tensor_long_int), intent(in)   :: n1
+      integer(tensor_long_int), intent(in)   :: n1
       integer, intent(out), optional         :: stat
-      integer(kind=tensor_long_int ) :: n
+      integer(tensor_long_int ) :: n
       call tensor_stack_push("tensor_allocate_tensor_long_log_1d")
       
       n = n1
@@ -1360,9 +1360,9 @@ module tensor_allocator_module
    subroutine tensor_allocate_tensor_standard_log_1d_std(p,n1,stat)
       implicit none
       logical(kind=tensor_standard_log),pointer, intent(inout) :: p(:)
-      integer(kind=tensor_standard_int), intent(in)   :: n1
+      integer(tensor_standard_int), intent(in)   :: n1
       integer, intent(out), optional         :: stat
-      integer(kind=tensor_long_int ) :: n
+      integer(tensor_long_int ) :: n
       call tensor_stack_push("tensor_allocate_tensor_standard_log_1d_std")
       
       n = n1
@@ -1382,9 +1382,9 @@ module tensor_allocator_module
    subroutine tensor_allocate_tensor_standard_log_1d(p,n1,stat)
       implicit none
       logical(kind=tensor_standard_log),pointer, intent(inout) :: p(:)
-      integer(kind=tensor_long_int), intent(in)   :: n1
+      integer(tensor_long_int), intent(in)   :: n1
       integer, intent(out), optional         :: stat
-      integer(kind=tensor_long_int ) :: n
+      integer(tensor_long_int ) :: n
       call tensor_stack_push("tensor_allocate_tensor_standard_log_1d")
       
       n = n1
@@ -1462,9 +1462,9 @@ module tensor_allocator_module
    subroutine tensor_allocate_character_1d_std(p,n1,stat)
       implicit none
       character, pointer, intent(inout)             :: p(:)
-      integer(kind=tensor_standard_int), intent(in) :: n1
+      integer(tensor_standard_int), intent(in) :: n1
       integer, intent(out), optional                :: stat
-      integer(kind=tensor_long_int ) :: n
+      integer(tensor_long_int ) :: n
       call tensor_stack_push("tensor_allocate_character_1d_std")
       
       n = n1
@@ -1484,9 +1484,9 @@ module tensor_allocator_module
    subroutine tensor_allocate_character_1d(p,n1,stat)
       implicit none
       character,pointer, intent(inout)          :: p(:)
-      integer(kind=tensor_long_int), intent(in) :: n1
+      integer(tensor_long_int), intent(in) :: n1
       integer, intent(out), optional            :: stat
-      integer(kind=tensor_long_int ) :: n
+      integer(tensor_long_int ) :: n
       call tensor_stack_push("tensor_allocate_character_1d")
       
       n = n1
@@ -1562,9 +1562,9 @@ module tensor_allocator_module
    subroutine tensor_allocate_tile_1d_std(p,n1,stat)
       implicit none
       type(tile), pointer, intent(inout) :: p(:)
-      integer(kind=tensor_standard_int), intent(in)   :: n1
+      integer(tensor_standard_int), intent(in)   :: n1
       integer, intent(out), optional         :: stat
-      integer(kind=tensor_long_int ) :: n
+      integer(tensor_long_int ) :: n
       call tensor_stack_push("tensor_allocate_tile_1d_std")
       
       n = n1
@@ -1584,9 +1584,9 @@ module tensor_allocator_module
    subroutine tensor_allocate_tile_1d(p,n1,stat)
       implicit none
       type(tile),pointer, intent(inout) :: p(:)
-      integer(kind=tensor_long_int), intent(in)   :: n1
+      integer(tensor_long_int), intent(in)   :: n1
       integer, intent(out), optional         :: stat
-      integer(kind=tensor_long_int ) :: n
+      integer(tensor_long_int ) :: n
       call tensor_stack_push("tensor_allocate_tile_1d")
       
       n = n1

@@ -3,15 +3,15 @@
 
 !#ifdef USE_MPI_MOD_F08
 !      type(MPI_Comm),intent(in),optional :: comm
-!      integer(kind=tensor_mpi_kind),intent(in), optional :: root
+!      integer(tensor_mpi_kind),intent(in), optional :: root
 !#else
-      integer(kind=tensor_mpi_kind),intent(in), optional :: comm
-      integer(kind=tensor_mpi_kind),intent(in), optional :: root
+      integer(tensor_mpi_kind),intent(in), optional :: comm
+      integer(tensor_mpi_kind),intent(in), optional :: root
 !#endif
 
-      integer(kind=tensor_long_int) :: isize, tsize
-      integer(kind=tensor_long_int) :: b,e,n
-      integer(kind=tensor_mpi_kind) :: r, c, rank
+      integer(tensor_long_int) :: isize, tsize
+      integer(tensor_long_int) :: b,e,n
+      integer(tensor_mpi_kind) :: r, c, rank
       logical :: fin
       call tensor_stack_push(srname)
 

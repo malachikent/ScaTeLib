@@ -35,14 +35,14 @@ module tensor_basic_module
 !    subroutine tensor_set_tdims4(arr,tdims,mode)
 !      implicit none
 !      type(tensor),intent(inout) :: arr
-!      integer(kind=tensor_standard_int),intent(in) :: tdims(arr%mode)
+!      integer(tensor_standard_int),intent(in) :: tdims(arr%mode)
 !      integer, optional :: mode
 !      include "tensor_set_tdims.inc"
 !    end subroutine tensor_set_tdims4
 !    subroutine tensor_set_tdims8(arr,tdims,mode)
 !      implicit none
 !      type(tensor),intent(inout) :: arr
-!      integer(kind=tensor_long_int),intent(in) :: tdims(arr%mode)
+!      integer(tensor_long_int),intent(in) :: tdims(arr%mode)
 !      integer, optional :: mode
 !      include "tensor_set_tdims.inc"
 !    end subroutine tensor_set_tdims8
@@ -50,7 +50,7 @@ module tensor_basic_module
 !    subroutine tensor_init_lock_set(arr)
 !      implicit none
 !      type(tensor),intent(inout) :: arr
-!      integer(kind=tensor_long_int) :: vector_size
+!      integer(tensor_long_int) :: vector_size
 !
 !      if(.not.associated(arr%lock_set))then
 !        call tensor_alloc_mem(arr%lock_set,arr%ntiles)
@@ -70,9 +70,9 @@ module tensor_basic_module
 !    subroutine tensor_set_ntpm(arr,ntpm,mode)
 !       implicit none
 !       type(tensor),intent(inout) :: arr
-!       integer(kind=tensor_standard_int),intent(in) :: ntpm(arr%mode)
+!       integer(tensor_standard_int),intent(in) :: ntpm(arr%mode)
 !       integer, optional :: mode
-!       integer(kind=tensor_long_int) :: vector_size
+!       integer(tensor_long_int) :: vector_size
 !       integer :: i
 !       if (present(mode))then
 !          if((arr%mode/=0 .and. arr%mode/=mode).or.arr%mode==0)then
@@ -106,8 +106,8 @@ module tensor_basic_module
 !      implicit none
 !      type(tensor),intent(inout) :: arr
 !      integer,intent(in) :: addr(*)
-!      integer(kind=tensor_mpi_kind) :: nnodes
-!      integer(kind=tensor_standard_int) :: vector_size
+!      integer(tensor_mpi_kind) :: nnodes
+!      integer(tensor_standard_int) :: vector_size
 !      integer :: i
 !
 !      vector_size = int(nnodes*tensor_standard_int,kind=tensor_long_int)
@@ -137,9 +137,9 @@ module tensor_basic_module
 !      implicit none
 !      type(tensor),intent(inout) :: arr
 !      logical, intent(in) :: bg
-!      integer(kind=tensor_long_int) :: vector_size
+!      integer(tensor_long_int) :: vector_size
 !      real(tensor_dp) :: tcpu1,twall1,tcpu2,twall2
-!      integer(kind=8) :: ne
+!      integer(8) :: ne
 !      logical :: loc,parent
 !
 !      !call memory_deallocate_array(arr)
@@ -172,7 +172,7 @@ module tensor_basic_module
 !    subroutine memory_deallocate_tensor_dense(arr)
 !      implicit none
 !      type(tensor) :: arr
-!      integer(kind=tensor_long_int) :: vector_size
+!      integer(tensor_long_int) :: vector_size
 !      real(tensor_dp) :: dim1
 !      real(tensor_dp) :: tcpu1,twall1,tcpu2,twall2
 !      logical :: bg
@@ -206,7 +206,7 @@ module tensor_basic_module
 !    subroutine memory_deallocate_tile(arr)
 !      implicit none
 !      type(tensor),intent(inout) :: arr
-!      integer(kind=tensor_long_int) :: vector_size
+!      integer(tensor_long_int) :: vector_size
 !      real(tensor_dp) :: dim1,dim2,dim3,dim4
 !      real(tensor_dp) :: tcpu1,twall1,tcpu2,twall2
 !      integer :: i
@@ -287,9 +287,9 @@ module tensor_basic_module
     !> selects the output
     integer, intent(in) :: output
     !> selects to redcue it on master for checking, or outut instead
-    integer(kind=tensor_long_int), parameter :: nmeminfo = 9
-    integer(kind=tensor_long_int),intent(inout),optional :: retour(nmeminfo)
-    integer(kind=tensor_long_int) :: ret(nmeminfo)
+    integer(tensor_long_int), parameter :: nmeminfo = 9
+    integer(tensor_long_int),intent(inout),optional :: retour(nmeminfo)
+    integer(tensor_long_int) :: ret(nmeminfo)
 
     ret(1)=tensor_counter_dense_a_mem
     ret(2)=tensor_counter_dense_f_mem

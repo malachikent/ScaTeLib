@@ -26,18 +26,18 @@
 !   CHARACTER    :: T(2)
 !   INTEGER      :: JOB
 !   real(tensor_dp),pointer :: realar1(:)
-!   integer(kind=tensor_long_int), pointer  :: lintar1(:), lintar2(:)
+!   integer(tensor_long_int), pointer  :: lintar1(:), lintar2(:)
 !   integer, pointer  :: intarr1(:), intarr2(:), intarr3(:), intarr4(:)
-!   integer(kind=tensor_mpi_kind)     :: MIT1
-!   integer(kind=tensor_long_int)     :: LIN1
-!   integer(kind=tensor_standard_int) :: SIN1
+!   integer(tensor_mpi_kind)     :: MIT1
+!   integer(tensor_long_int)     :: LIN1
+!   integer(tensor_standard_int) :: SIN1
 !   integer                           :: INT1,       INT2,       INT3,       INT4
 !   real(tensor_dp)                   :: REAL1,      REAL2
 !   logical                           :: LOG1,       LOG2,       LOG3
 !   logical :: loc
 !   character, pointer                :: charr1(:), charr2(:) 
 !   character(tensor_name_length)     :: label, fname
-!   integer(kind=tensor_mpi_kind), parameter :: master = 0
+!   integer(tensor_mpi_kind), parameter :: master = 0
 !   type(tensor_Ext_Fhandle)          :: fh
 !   character (4) :: at 
 !#ifdef VAR_MPI
@@ -476,16 +476,16 @@ subroutine pdm_tensor_slave()
    CHARACTER    :: T(2)
    INTEGER      :: JOB, n
    real(tensor_dp),pointer :: realar1(:)
-   integer(kind=tensor_long_int), pointer  :: lintar1(:), lintar2(:)
+   integer(tensor_long_int), pointer  :: lintar1(:), lintar2(:)
    integer, pointer  :: intarr1(:), intarr2(:), intarr3(:), intarr4(:)
-   integer(kind=tensor_mpi_kind)     :: MIT1
-   integer(kind=tensor_long_int)     :: LIN1
-   integer(kind=tensor_standard_int) :: SIN1
+   integer(tensor_mpi_kind)     :: MIT1
+   integer(tensor_long_int)     :: LIN1
+   integer(tensor_standard_int) :: SIN1
    integer                           :: INT1,       INT2,       INT3,       INT4
    real(tensor_dp)                   :: REAL1,      REAL2
    logical                           :: LOG1,       LOG2
    logical :: bg
-   integer(kind=tensor_mpi_kind), parameter :: root = 0
+   integer(tensor_mpi_kind), parameter :: root = 0
    character (4) :: at 
    class(BasicTensor), pointer :: A,B,C,D
 #ifdef VAR_MPI

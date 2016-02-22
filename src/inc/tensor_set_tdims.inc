@@ -1,4 +1,4 @@
-      integer(kind=tensor_long_int) :: vector_size
+      integer(tensor_long_int) :: vector_size
       integer :: i
       if (present(mode))then
         if((arr%mode/=0 .and. arr%mode/=mode).or.arr%mode==0)then

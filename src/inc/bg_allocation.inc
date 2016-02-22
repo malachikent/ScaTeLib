@@ -1,5 +1,5 @@
       integer :: alloc_stat 
-      integer(kind=tensor_long_int) :: b
+      integer(tensor_long_int) :: b
       call tensor_stack_push(srname)
 
       alloc_stat = 0

@@ -130,11 +130,11 @@ module tensor_error_handler
    end subroutine tensor_print_stack
    
    subroutine tensor_status_quit_std(msg,stat)
-      integer(kind=tensor_standard_int), intent(in) :: stat
+      integer(tensor_standard_int), intent(in) :: stat
       include "error_output.inc"
    end subroutine tensor_status_quit_std
    subroutine tensor_status_quit_long(msg,stat)
-      integer(kind=tensor_long_int), intent(in) :: stat
+      integer(tensor_long_int), intent(in) :: stat
       include "error_output.inc"
    end subroutine tensor_status_quit_long
 

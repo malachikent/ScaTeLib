@@ -15,9 +15,9 @@ module tensor_tile_type_module
 #else
       real(tensor_dp),pointer             :: t(:) => null()  !data in tiles
 #endif
-      integer(kind=tensor_int), pointer   :: d(:) => null()  !actual dimension of the tiles
-      integer(kind=tensor_long_int)       :: e               !number of elements in current tile
-      integer(kind=tensor_standard_int)   :: gt              !global ti nr.
+      integer(tensor_int), pointer   :: d(:) => null()  !actual dimension of the tiles
+      integer(tensor_long_int)       :: e               !number of elements in current tile
+      integer(tensor_standard_int)   :: gt              !global ti nr.
    end type tile
 
 

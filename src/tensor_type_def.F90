@@ -19,18 +19,18 @@ module tensor_type_def_module
 !     !mode=number of modes of the array or order of the corresponding tensor,
 !     !nelms=number of elements in the array
 !     !atype= format or distribution in which the array is stored --> dense, distributed --> see parameters in tensor_operations.f90
-!     integer(kind=tensor_standard_int)  :: mode
-!     integer(kind=tensor_long_int)      :: nelms
-!     integer(kind=tensor_standard_int)  :: itype                                              !integer type specification
+!     integer(tensor_standard_int)  :: mode
+!     integer(tensor_long_int)      :: nelms
+!     integer(tensor_standard_int)  :: itype                                              !integer type specification
 !     character(tensor_char_4)           :: atype                                              !more precise character type specification
 !     character(tensor_name_length), pointer  :: label                                         ! label
 !
 !     !> Dimensions
-!     integer(kind=tensor_int), pointer :: dims(:)                   => null ()
+!     integer(tensor_int), pointer :: dims(:)                   => null ()
 !
 !     !> Data, only allocate the first for the elements and use the others just
 !     !to reference the data in the first pointer
-!     integer(kind=tensor_mpi_kind) :: w1                         ! windows for local chunk of memory
+!     integer(tensor_mpi_kind) :: w1                         ! windows for local chunk of memory
 !     type(c_ptr)                   :: e1c        =  c_null_ptr   ! cpointer for local chunk, maily as fail-check
 !     real(tensor_dp), pointer      :: elm1(:)    => null()       ! local chunk of memory
 !
@@ -51,23 +51,23 @@ module tensor_type_def_module
 !#endif
 !
 !     !in order to have only one array type the tile information is always there
-!     integer(kind=tensor_mpi_kind) :: dummyw
+!     integer(tensor_mpi_kind) :: dummyw
 !     type(c_ptr)                   :: dummyc   =  c_null_ptr
 !     real(tensor_dp),pointer     :: dummy(:) => null()       !for the creation of mpi windows a dummy is required
 !     type(tile),pointer    :: ti(:)   => null()       !tiles, if matrix should be distributed
-!     integer(kind=tensor_mpi_kind),pointer  :: wi(:)     => null()       !windows for tiles, if matrix should be distributed, there are ntiles windows to be inited
-!     integer(kind=tensor_int)               :: nwins                = 0             !number of windows allocated
-!     integer(kind=tensor_standard_int),pointer       :: ntpm(:)              => null()       !dimensions in the modes, number of tiles per mode, 
-!     integer(kind=tensor_standard_int),pointer       :: tdim(:)              => null()       !dimension of the tiles per mode(per def symmetric, but needed)
-!     integer(kind=tensor_standard_int),pointer       :: addr_p_arr(:)        => null()       !address of array in persistent array "p_arr" on each compute node
+!     integer(tensor_mpi_kind),pointer  :: wi(:)     => null()       !windows for tiles, if matrix should be distributed, there are ntiles windows to be inited
+!     integer(tensor_int)               :: nwins                = 0             !number of windows allocated
+!     integer(tensor_standard_int),pointer       :: ntpm(:)              => null()       !dimensions in the modes, number of tiles per mode, 
+!     integer(tensor_standard_int),pointer       :: tdim(:)              => null()       !dimension of the tiles per mode(per def symmetric, but needed)
+!     integer(tensor_standard_int),pointer       :: addr_p_arr(:)        => null()       !address of array in persistent array "p_arr" on each compute node
 !     logical(kind=tensor_standard_log),pointer       :: lock_set(:)          => null()
-!     integer(kind=tensor_standard_int)               :: local_addr           = -1            !local address in p_arr
+!     integer(tensor_standard_int)               :: local_addr           = -1            !local address in p_arr
 !     !global tile information
-!     integer(kind=tensor_standard_int) :: ntiles,tsize                         !batching of tiles in one mode, number of tiles, tilesize (ts^mode), amount of modes of the array
-!     integer(kind=tensor_standard_int) :: nlti                                 !number of local tiles
-!     integer(kind=tensor_standard_int) :: offset                               !use offset in nodes for the distribution of arrays
-!     integer(kind=tensor_mpi_kind) :: nnod,comm                            !number of nodes and communicator
-!     integer(kind=tensor_standard_int),pointer :: access_type              !type of access to the array
+!     integer(tensor_standard_int) :: ntiles,tsize                         !batching of tiles in one mode, number of tiles, tilesize (ts^mode), amount of modes of the array
+!     integer(tensor_standard_int) :: nlti                                 !number of local tiles
+!     integer(tensor_standard_int) :: offset                               !use offset in nodes for the distribution of arrays
+!     integer(tensor_mpi_kind) :: nnod,comm                            !number of nodes and communicator
+!     integer(tensor_standard_int),pointer :: access_type              !type of access to the array
 !     logical(kind=tensor_standard_log) :: zeros=.false.                    !use zeros in tiles --> it is at the moment not recommended to use .true. here
 !     logical(kind=tensor_standard_log)         :: initialized   = .false.  !check variable if array is initialized
 !     logical :: bg_alloc                                                   ! logical for background allocation
@@ -186,9 +186,9 @@ module tensor_type_def_module
   !  - set_elm is a subroutine which should set a specified element in the tensor
   !  - free frees all of the structures in the SweetTensor and parent class(es)
   type, abstract, extends(BasicTensor) :: SweetTensor
-     integer(kind=tensor_standard_int), pointer, public :: mode    => null()  ! tensor mode (in other words the number of dimensions)
-     integer(kind=tensor_long_int),     pointer, public :: nelms   => null()  ! number of elements in the tensor
-     integer(kind=tensor_int),          pointer, public :: dims(:) => null () ! Dimensions, this will be allocated as dims(mode)
+     integer(tensor_standard_int), pointer, public :: mode    => null()  ! tensor mode (in other words the number of dimensions)
+     integer(tensor_long_int),     pointer, public :: nelms   => null()  ! number of elements in the tensor
+     integer(tensor_int),          pointer, public :: dims(:) => null () ! Dimensions, this will be allocated as dims(mode)
      !contains
      !This is going to be a function to get a specific element
      !procedure(SweetTensor_get_element), deferred :: get_elm 
@@ -236,7 +236,7 @@ module tensor_type_def_module
   ! The MultiTensor is an experimental type, which is an abstract type for a
   ! collection of tensors of the same class.
   type, extends(BasicTensor) :: MultiTensor
-     integer(kind=tensor_long_int), pointer :: ntensors => null()
+     integer(tensor_long_int), pointer :: ntensors => null()
      class(BasicTensor), pointer            :: T(:)     => null()
   end type MultiTensor
 
@@ -246,12 +246,12 @@ module tensor_type_def_module
   ! necessary to use a tensor in an MPI parallel environment
 #ifdef VAR_MPI
   type :: tensor_mpi_info
-     integer(kind=tensor_mpi_kind), pointer     :: nnod => null()    ! number of nodes at alloc time
-     integer(kind=tensor_mpi_kind), pointer     :: comm => null()    ! communicator, that was used for the allocation
-     integer(kind=tensor_mpi_kind), pointer     :: w    => null()    ! a window pointing to %p from BasicTensor 
-     integer(kind=tensor_standard_int), pointer :: offset => null()  ! use offset in nodes for the distribution of arrays
-     integer(kind=tensor_standard_int), pointer :: access_type       ! type of access to the array
-     integer(kind=tensor_standard_int), pointer :: addr(:) => null() ! address of array in persistent array "p_arr" on each compute node
+     integer(tensor_mpi_kind), pointer     :: nnod => null()    ! number of nodes at alloc time
+     integer(tensor_mpi_kind), pointer     :: comm => null()    ! communicator, that was used for the allocation
+     integer(tensor_mpi_kind), pointer     :: w    => null()    ! a window pointing to %p from BasicTensor 
+     integer(tensor_standard_int), pointer :: offset => null()  ! use offset in nodes for the distribution of arrays
+     integer(tensor_standard_int), pointer :: access_type       ! type of access to the array
+     integer(tensor_standard_int), pointer :: addr(:) => null() ! address of array in persistent array "p_arr" on each compute node
      contains
         procedure :: init_basic  => tensor_mpi_info_init_basic
         procedure :: free        => tensor_mpi_info_free
@@ -268,7 +268,7 @@ module tensor_type_def_module
   ! communicator
   type, extends(MultiTensor) :: DistributedMultiTensor
      type(tensor_mpi_info) :: mpi
-     integer(kind=tensor_long_int), pointer :: nLocalTensors => null()
+     integer(tensor_long_int), pointer :: nLocalTensors => null()
   end type DistributedMultiTensor
 
 #endif
@@ -362,7 +362,7 @@ module tensor_type_def_module
   ! BasicTensor specific routines
   subroutine BasicTensor_init_all(self,n,bg)
      implicit none
-     integer(kind=tensor_long_int), intent(in) :: n
+     integer(tensor_long_int), intent(in) :: n
      logical, optional, intent(in) :: bg
      class(BasicTensor) :: self
 
@@ -417,7 +417,7 @@ module tensor_type_def_module
      implicit none
      integer, intent(in) :: mode
      integer, intent(in) :: dims(mode)
-     integer(kind=tensor_long_int), intent(in) :: n
+     integer(tensor_long_int), intent(in) :: n
      logical, optional, intent(in) :: bg
      class(SweetTensor) :: self
 
@@ -474,7 +474,7 @@ module tensor_type_def_module
      class(tensor_mpi_info) :: self
      integer, intent(in)    :: access_type
      integer, intent(in)    :: address
-     integer(kind=tensor_mpi_kind) :: me
+     integer(tensor_mpi_kind) :: me
      logical :: master
 
      allocate(self%nnod)       
@@ -543,7 +543,7 @@ module tensor_type_def_module
 !     implicit none
 !     !> the tensor to free
 !     class(tensor), intent(in) :: self
-!     integer(kind=tensor_long_int) :: nelms
+!     integer(tensor_long_int) :: nelms
 !     nelms = self%nelms
 !  end function tensor_get_nelms
 !  pure function  tensor_get_mode(self) result(mode)
@@ -708,10 +708,10 @@ module tensor_type_def_module
 !    implicit none
 !    !> output  tensor
 !    type(tensor) :: self
-!    integer(kind=tensor_mpi_kind), parameter :: root = 0
-!    integer(kind=tensor_mpi_kind) :: me,nnod
+!    integer(tensor_mpi_kind), parameter :: root = 0
+!    integer(tensor_mpi_kind) :: me,nnod
 !    logical :: master
-!    integer(kind=tensor_standard_int), pointer :: addr(:)
+!    integer(tensor_standard_int), pointer :: addr(:)
 !
 !#ifdef VAR_MPI
 !    call tensor_get_rank(me,master)
@@ -818,7 +818,7 @@ module tensor_type_def_module
 !  subroutine tensor_free_aux(arr)
 !     implicit none
 !     type(tensor),intent(inout) :: arr
-!     integer(kind=tensor_long_int) :: vector_size
+!     integer(tensor_long_int) :: vector_size
 !     if (associated(arr%dims))then
 !        !$OMP CRITICAL
 !        vector_size = int(size(arr%dims)*tensor_int,kind=tensor_long_int)
@@ -932,22 +932,22 @@ module tensor_type_def_module
 !    subroutine tensor_set_dims88(arr,dims,mode)
 !      implicit none
 !      type(tensor),intent(inout) :: arr
-!      integer(kind=tensor_long_int),intent(in) :: dims(*)
-!      integer(kind=tensor_long_int), optional :: mode
+!      integer(tensor_long_int),intent(in) :: dims(*)
+!      integer(tensor_long_int), optional :: mode
 !      include "tensor_set_dims.inc"
 !    end subroutine tensor_set_dims88
 !    !subroutine tensor_set_dims84(arr,dims,mode)
 !    !  implicit none
 !    !  type(tensor),intent(inout) :: arr
-!    !  integer(kind=tensor_long_int),intent(in) :: dims(*)
-!    !  integer(kind=tensor_standard_int), optional :: mode
+!    !  integer(tensor_long_int),intent(in) :: dims(*)
+!    !  integer(tensor_standard_int), optional :: mode
 !    !  include "tensor_set_dims.inc"
 !    !end subroutine tensor_set_dims84
 !    subroutine tensor_set_dims44(arr,dims,mode)
 !      implicit none
 !      type(tensor),intent(inout) :: arr
-!      integer(kind=tensor_standard_int),intent(in) :: dims(*)
-!      integer(kind=tensor_standard_int), optional :: mode
+!      integer(tensor_standard_int),intent(in) :: dims(*)
+!      integer(tensor_standard_int), optional :: mode
 !      include "tensor_set_dims.inc"
 !    end subroutine tensor_set_dims44
 !  subroutine tensor_pdm_free_special_aux(arr)
@@ -961,7 +961,7 @@ module tensor_type_def_module
 !  subroutine memory_deallocate_window(arr)
 !     implicit none
 !     type(tensor),intent(inout) :: arr
-!     integer(kind=tensor_long_int) :: vector_size
+!     integer(tensor_long_int) :: vector_size
 !     real(tensor_dp) :: tcpu1,twall1,tcpu2,twall2
 !     integer :: i,ierr
 !
@@ -994,7 +994,7 @@ module tensor_type_def_module
 !  subroutine memory_deallocate_dummy(arr)
 !     implicit none
 !     type(tensor) :: arr
-!     integer(kind=tensor_long_int) :: vector_size,dim1
+!     integer(tensor_long_int) :: vector_size,dim1
 !     real(tensor_dp) :: tcpu1,twall1,tcpu2,twall2
 !     logical :: bg
 !

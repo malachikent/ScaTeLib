@@ -164,7 +164,7 @@ module tensor_DenseTensor_type_module
      integer, intent(in) :: dims(mode)
      logical, optional, intent(in) :: bg
      class(DenseTensor) :: self
-     integer(kind=tensor_long_int) :: n
+     integer(tensor_long_int) :: n
 
      n = product(dims)
      call SweetTensor_init_all(self,dims,mode,n,bg=bg)
@@ -447,7 +447,7 @@ module tensor_DenseTensor_type_module
      integer, intent(in) :: access_type
      logical, optional, intent(in) :: bg
      class(DenseReplicatedTensor)  :: self
-     integer(kind=tensor_long_int) :: n
+     integer(tensor_long_int) :: n
 
      allocate(self%mpi)
      call self%mpi%init_basic(access_type,address)

@@ -35,7 +35,7 @@
      integer, intent(in) :: order(:)
      real(tensor_dp), intent(in)    :: array_in(product(dims))
      real(tensor_dp), intent(inout) :: array_out(product(dims))
-     integer(kind=tensor_acc_handle), optional :: tens_acc_async, tens_acc_wait
+     integer(tensor_acc_handle), optional :: tens_acc_async, tens_acc_wait
      logical :: use_acc
 
 #ifdef VAR_OPENACC
@@ -114,7 +114,7 @@
      integer, intent(in) :: order(:)
      real(tensor_sp), intent(in)    :: array_in(product(dims))
      real(tensor_sp), intent(inout) :: array_out(product(dims))
-     integer(kind=tensor_acc_handle), optional :: tens_acc_async, tens_acc_wait
+     integer(tensor_acc_handle), optional :: tens_acc_async, tens_acc_wait
 #ifdef VAR_OPENACC
      logical :: use_acc
      use_acc = present(tens_acc_async).or.present(tens_acc_wait)
@@ -175,7 +175,7 @@
     integer :: di3(3), di2(2)
     real(tensor_dp) :: tcpu1,twallong1,tcpu2,twall2
     integer :: vs
-    integer(kind=tensor_long_int) :: vec_size64
+    integer(tensor_long_int) :: vec_size64
 
     vec_size64 = int(d1*d2*d3*d4,kind=8)
     if(vec_size64>tensor_max_int)then
@@ -365,7 +365,7 @@
     integer :: di3(3), di2(2)
     real(tensor_dp) :: tcpu1,twallong1,tcpu2,twall2
     integer :: vec_size
-    integer(kind=tensor_long_int) :: vec_size64
+    integer(tensor_long_int) :: vec_size64
     real(tensor_sp) :: pre1_sp,pre2_sp
 
     pre1_sp = real(pre1,kind=4)
@@ -551,8 +551,8 @@
     real(tensor_dp), intent(in)::    array_in(long1*d1*d2*d3*d4),pre1,pre2
     real(tensor_dp), intent(inout):: array_out(long1*d1*d2*d3*d4)
     integer, dimension(4), intent(in) :: order
-    integer(kind=tensor_acc_handle), intent(in) :: async_idx
-    integer(kind=tensor_acc_handle), intent(in), optional :: async_wait
+    integer(tensor_acc_handle), intent(in) :: async_idx
+    integer(tensor_acc_handle), intent(in), optional :: async_wait
 #ifdef VAR_OPENACC
 
     integer, dimension(4) :: new_order,order1,order2,dims
@@ -562,9 +562,9 @@
     integer :: order_type,m,n
     integer :: di3(3), di2(2)
     real(tensor_dp) :: tcpu1,twallong1,tcpu2,twall2
-    integer(kind=tensor_long_int) :: vec_size64
+    integer(tensor_long_int) :: vec_size64
     logical :: wait_arg
-    integer(kind=tensor_acc_handle) :: async_idx2
+    integer(tensor_acc_handle) :: async_idx2
 
     vec_size64 = int(d1*d2*d3*d4,kind=8)
     if(vec_size64>tensor_max_int)then
@@ -742,8 +742,8 @@
     real(tensor_dp), intent(in) :: pre1,pre2
     real(tensor_sp), intent(inout):: array_out(long1*d1*d2*d3*d4)
     integer, dimension(4), intent(in) :: order
-    integer(kind=tensor_acc_handle), intent(in) :: async_idx
-    integer(kind=tensor_acc_handle), intent(in), optional :: async_wait
+    integer(tensor_acc_handle), intent(in) :: async_idx
+    integer(tensor_acc_handle), intent(in), optional :: async_wait
 #if defined(VAR_OPENACC) && defined(VAR_REAL_SP)
 
     integer, dimension(4) :: new_order,order1,order2,dims
@@ -753,9 +753,9 @@
     integer :: order_type,m,n
     integer :: di3(3), di2(2)
     real(tensor_dp) :: tcpu1,twallong1,tcpu2,twall2
-    integer(kind=tensor_long_int) :: vec_size64
+    integer(tensor_long_int) :: vec_size64
     logical :: wait_arg
-    integer(kind=tensor_acc_handle) :: async_idx2
+    integer(tensor_acc_handle) :: async_idx2
     real(tensor_sp) :: pre1_sp,pre2_sp
 
     pre1_sp = real(pre1,kind=4)
@@ -942,7 +942,7 @@
     integer :: order_type
     integer :: vec_size
     integer :: di2(2)
-    integer(kind=tensor_long_int) :: vec_size64
+    integer(tensor_long_int) :: vec_size64
     real(tensor_dp) :: tcpu1,twallong1,tcpu2,twall2
 
 
@@ -1026,7 +1026,7 @@
     integer :: order_type
     integer :: vec_size
     integer :: di2(2)
-    integer(kind=tensor_long_int) :: vec_size64
+    integer(tensor_long_int) :: vec_size64
     real(tensor_dp) :: tcpu1,twallong1,tcpu2,twall2
     real(tensor_sp) :: pre1_sp,pre2_sp
 
@@ -1108,8 +1108,8 @@
     real(tensor_dp), intent(in)::    array_in((long1*d1)*d2*d3),pre1,pre2
     real(tensor_dp), intent(inout):: array_out((long1*d1)*d2*d3)
     integer, dimension(3), intent(in) :: order
-    integer(kind=tensor_acc_handle), intent(in) :: async_idx
-    integer(kind=tensor_acc_handle), intent(in), optional :: async_wait
+    integer(tensor_acc_handle), intent(in) :: async_idx
+    integer(tensor_acc_handle), intent(in), optional :: async_wait
 
 #ifdef VAR_OPENACC
     integer, dimension(3) :: new_order,order1,order2,dims
@@ -1117,10 +1117,10 @@
     integer :: aa,bb,cc
     integer :: order_type
     integer :: di2(2)
-    integer(kind=tensor_long_int) :: vec_size64
+    integer(tensor_long_int) :: vec_size64
     real(tensor_dp) :: tcpu1,twallong1,tcpu2,twall2
     logical :: wait_arg
-    integer(kind=tensor_acc_handle) :: async_idx2
+    integer(tensor_acc_handle) :: async_idx2
 
     wait_arg = .false.
     if (present(async_wait)) wait_arg = .true.
@@ -1198,8 +1198,8 @@
     real(tensor_dp), intent(in) :: pre1,pre2
     real(tensor_sp), intent(inout):: array_out((long1*d1)*d2*d3)
     integer, dimension(3), intent(in) :: order
-    integer(kind=tensor_acc_handle), intent(in) :: async_idx
-    integer(kind=tensor_acc_handle), intent(in), optional :: async_wait
+    integer(tensor_acc_handle), intent(in) :: async_idx
+    integer(tensor_acc_handle), intent(in), optional :: async_wait
 #if defined(VAR_OPENACC) && defined(VAR_REAL_SP)
 
     integer, dimension(3) :: new_order,order1,order2,dims
@@ -1207,10 +1207,10 @@
     integer :: aa,bb,cc
     integer :: order_type
     integer :: di2(2)
-    integer(kind=tensor_long_int) :: vec_size64
+    integer(tensor_long_int) :: vec_size64
     real(tensor_dp) :: tcpu1,twallong1,tcpu2,twall2
     logical :: wait_arg
-    integer(kind=tensor_acc_handle) :: async_idx2
+    integer(tensor_acc_handle) :: async_idx2
     real(tensor_sp) :: pre1_sp,pre2_sp
 
     pre1_sp = real(pre1,kind=4)

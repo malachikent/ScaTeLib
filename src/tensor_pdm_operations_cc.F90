@@ -79,8 +79,8 @@ module tensor_pdm_operations_cc_module
 !     integer :: lt,i,j,a,b,o(t2%mode),fr_i,fr_j,fr_a,fr_b
 !     integer :: i_high,j_high,a_high,b_high
 !     logical :: use_bg
-!     integer(kind=tensor_mpi_kind), parameter :: root = 0
-!     integer(kind=tensor_mpi_kind) :: rank, nnod
+!     integer(tensor_mpi_kind), parameter :: root = 0
+!     integer(tensor_mpi_kind) :: rank, nnod
 !
 !     Eocc  = 0.0E0_tensor_dp
 !     Evirt = 0.0E0_tensor_dp
@@ -230,7 +230,7 @@ module tensor_pdm_operations_cc_module
 !     integer :: order_c(gmo%mode), gmo_ctidx(gmo%mode), gmo_ctdim(gmo%mode), cbuf
 !     real(tensor_dp), pointer :: gmo_ctile_buf(:,:),gmo_ctile(:,:,:,:)
 !     integer :: order_e(gmo%mode), gmo_etidx(gmo%mode), gmo_etdim(gmo%mode), ebuf
-!     integer(kind=tensor_standard_int) :: gmo_ccidx, gmo_ecidx
+!     integer(tensor_standard_int) :: gmo_ccidx, gmo_ecidx
 !     real(tensor_dp), pointer :: gmo_etile(:,:,:,:)
 !#ifdef VAR_PTR_RESHAPE
 !     real(tensor_dp), contiguous, pointer :: gmo_tile_buf(:,:)
@@ -238,12 +238,12 @@ module tensor_pdm_operations_cc_module
 !     real(tensor_dp), pointer :: gmo_tile_buf(:,:)
 !#endif
 !     integer :: nt,nbuffs,nbuffs_c, nbuffs_e
-!     integer(kind=tensor_mpi_kind) :: mode
-!     integer(kind=tensor_long_int) :: tiledim
+!     integer(tensor_mpi_kind) :: mode
+!     integer(tensor_long_int) :: tiledim
 !     integer, pointer :: table_iajb(:,:), table_ibja(:,:)
-!     integer(kind=tensor_mpi_kind), pointer :: reqC(:),reqE(:)
-!     integer(kind=tensor_mpi_kind), parameter :: root = 0
-!     integer(kind=tensor_mpi_kind) :: me, nnod
+!     integer(tensor_mpi_kind), pointer :: reqC(:),reqE(:)
+!     integer(tensor_mpi_kind), parameter :: root = 0
+!     integer(tensor_mpi_kind) :: me, nnod
 !     integer :: tdim(4)
 !#ifdef VAR_MPI
 !#ifdef TENSORS_IN_LSDALTON
@@ -668,7 +668,7 @@ module tensor_pdm_operations_cc_module
      integer :: gmo_ctidx(gmo%mode), gmo_ctdim(gmo%mode), cbuf
      real(tensor_dp), pointer :: gmo_ctile_buf(:,:),gmo_ctile(:,:,:,:)
      integer :: gmo_etidx(gmo%mode), gmo_etdim(gmo%mode), ebuf
-     integer(kind=tensor_standard_int) :: gmo_ccidx, gmo_ecidx
+     integer(tensor_standard_int) :: gmo_ccidx, gmo_ecidx
      real(tensor_dp), pointer :: gmo_etile(:,:,:,:), t1p(:,:)
 #ifdef VAR_PTR_RESHAPE
      real(tensor_dp), contiguous, pointer :: gmo_tile_buf(:,:), tmp(:)
@@ -676,12 +676,12 @@ module tensor_pdm_operations_cc_module
      real(tensor_dp), pointer :: gmo_tile_buf(:,:), tmp(:)
 #endif
      integer :: nt,nbuffs,nbuffs_c, nbuffs_e
-     integer(kind=tensor_mpi_kind) :: mode
-     integer(kind=tensor_long_int) :: tiledim
+     integer(tensor_mpi_kind) :: mode
+     integer(tensor_long_int) :: tiledim
      integer, pointer :: table_iajb(:,:), table_ibja(:,:)
-     integer(kind=tensor_mpi_kind), pointer :: reqC(:),reqE(:)
-     integer(kind=tensor_mpi_kind), parameter :: root = 0
-     integer(kind=tensor_mpi_kind) :: me, nnod
+     integer(tensor_mpi_kind), pointer :: reqC(:),reqE(:)
+     integer(tensor_mpi_kind), parameter :: root = 0
+     integer(tensor_mpi_kind) :: me, nnod
      type(buffer_spec) :: buf_
      integer :: t1d(2)
      integer, parameter, dimension(4) :: order_c   = [2,4,1,3]
@@ -1074,8 +1074,8 @@ module tensor_pdm_operations_cc_module
      integer, pointer :: idxatil(:), idxbtil(:)
      integer :: lt, gt, di, da, dj, db, nidxa, nidxb, a_eos,b_eos, nlti
      real(tensor_dp), pointer :: tile(:,:,:,:), Eos(:,:,:,:), tp(:)
-     integer(kind=tensor_mpi_kind), parameter :: root = 0
-     integer(kind=tensor_mpi_kind) :: me, nnod
+     integer(tensor_mpi_kind), parameter :: root = 0
+     integer(tensor_mpi_kind) :: me, nnod
      call tensor_stack_push("TiledDistributedTensor_extract_eos_virt")
 
      call tensor_get_rank(me)
@@ -1223,8 +1223,8 @@ module tensor_pdm_operations_cc_module
      integer, pointer :: idxitil(:), idxjtil(:)
      integer :: lt, gt, di, da, dj, db, nidxi, nidxj, i_eos, j_eos, nlti
      real(tensor_dp), pointer :: tile(:,:,:,:), Eos(:,:,:,:), tp(:)
-     integer(kind=tensor_mpi_kind), parameter :: root = 0
-     integer(kind=tensor_mpi_kind) :: me, nnod
+     integer(tensor_mpi_kind), parameter :: root = 0
+     integer(tensor_mpi_kind) :: me, nnod
      call tensor_stack_push("TiledDistributedTensor_extract_eos_occ")
 
      call tensor_get_rank(me)
@@ -1438,8 +1438,8 @@ module tensor_pdm_operations_cc_module
 !     real(tensor_dp),pointer :: t(:,:,:,:)
 !     integer :: lt,i,j,a,b,o(t2%mode),da,db,di,dj
 !     logical :: use_bg
-!     integer(kind=tensor_mpi_kind), parameter :: root = 0
-!     integer(kind=tensor_mpi_kind) :: me, nnod
+!     integer(tensor_mpi_kind), parameter :: root = 0
+!     integer(tensor_mpi_kind) :: me, nnod
 !
 !     call tensor_get_rank(me)
 !
@@ -1519,8 +1519,8 @@ module tensor_pdm_operations_cc_module
 !     real(tensor_dp),pointer :: t(:,:,:,:)
 !     integer :: lt,i,j,a,b,o(t2%mode),da,db,di,dj
 !     logical :: use_bg
-!     integer(kind=tensor_mpi_kind), parameter :: root = 0
-!     integer(kind=tensor_mpi_kind) :: me, nnod
+!     integer(tensor_mpi_kind), parameter :: root = 0
+!     integer(tensor_mpi_kind) :: me, nnod
 !
 !     call tensor_get_rank(me)
 !
@@ -1596,11 +1596,11 @@ module tensor_pdm_operations_cc_module
 !     integer :: gtidx,lt,o(t2%mode),da,db,di,dj,a,b,i,j,nelms,bcast_spec
 !     logical :: bcast_prec
 !     integer :: order_c(4), order_e(4), gmo_ctidx(4), gmo_etidx(4)
-!     integer(kind=tensor_standard_int) :: gmo_ccidx, gmo_ecidx
+!     integer(tensor_standard_int) :: gmo_ccidx, gmo_ecidx
 !     integer, parameter :: MP2AMP       = 1
 !     integer, parameter :: CCSD_LAG_RHS = 2
-!     integer(kind=tensor_mpi_kind), parameter :: root = 0
-!     integer(kind=tensor_mpi_kind) :: me, nnod
+!     integer(tensor_mpi_kind), parameter :: root = 0
+!     integer(tensor_mpi_kind) :: me, nnod
 !#ifdef TENSORS_IN_LSDALTON
 !     call time_start_phase(PHASE_WORK)
 !#endif
@@ -1808,9 +1808,9 @@ module tensor_pdm_operations_cc_module
 !     real(tensor_dp),pointer :: source_p(:), source_m(:,:,:,:), drain_p(:)
 !     real(tensor_dp) :: nrm
 !     integer :: t(4),da,db,di,dj, gt
-!     integer(kind=tensor_mpi_kind), parameter :: root = 0
-!     integer(kind=tensor_mpi_kind) :: me, nnod
-!     integer(kind=tensor_long_int) :: tilenel
+!     integer(tensor_mpi_kind), parameter :: root = 0
+!     integer(tensor_mpi_kind) :: me, nnod
+!     integer(tensor_long_int) :: tilenel
 !#ifdef TENSORS_IN_LSDALTON
 !     call time_start_phase(PHASE_WORK)
 !#endif
@@ -1939,7 +1939,7 @@ module tensor_pdm_operations_cc_module
 !     character(*), intent(in) :: spec
 !     real(tensor_dp), pointer :: o2v2(:)
 !     real(tensor_dp), pointer :: wrk(:)
-!     integer(kind=tensor_long_int) :: iwrk
+!     integer(tensor_long_int) :: iwrk
 !     integer :: no,nv,i,j,a,b, specint
 !     real(tensor_dp), pointer :: elm4(:,:,:,:)
 !
@@ -2009,8 +2009,8 @@ module tensor_pdm_operations_cc_module
 !     integer :: o(4)
 !     real(tensor_dp), pointer :: tt(:,:,:,:), ut(:,:,:,:)
 !     real(tensor_dp), pointer :: ttile(:)
-!     integer(kind=tensor_mpi_kind), parameter :: root = 0
-!     integer(kind=tensor_mpi_kind) :: me, nnod
+!     integer(tensor_mpi_kind), parameter :: root = 0
+!     integer(tensor_mpi_kind) :: me, nnod
 !
 !     call tensor_get_rank(me)
 !

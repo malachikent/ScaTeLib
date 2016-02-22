@@ -51,13 +51,13 @@ module tensor_tester_module
 
   integer, parameter :: TESTJOB_QUIT           = 125
 
-  integer(kind=tensor_long_int) :: mem_use
+  integer(tensor_long_int) :: mem_use
 
 #ifdef VAR_MPI
 #ifdef VAR_INT64
-  integer(kind=tensor_mpi_kind), parameter :: TMPII = MPI_INTEGER8
+  integer(tensor_mpi_kind), parameter :: TMPII = MPI_INTEGER8
 #else
-  integer(kind=tensor_mpi_kind), parameter :: TMPII = MPI_INTEGER
+  integer(tensor_mpi_kind), parameter :: TMPII = MPI_INTEGER
 #endif
 #endif
 
@@ -81,16 +81,16 @@ module tensor_tester_module
 !    real(tensor_dp),pointer :: dummy1(:),tileget(:),dummy2(:)
 !    real(tensor_dp),pointer :: tileget2(:),buf1(:), buf2(:), buf3(:)
 !    real(tensor_dp) :: normher,ref,ref2,ref3
-!    integer(kind=tensor_long_int) :: testint
+!    integer(tensor_long_int) :: testint
 !    logical :: master
 !    integer :: no,nv,nb,na,i,j,succ,to_get_from,ti,midx(4),output
-!    integer(kind=tensor_mpi_kind) :: sender, recver, nnod, rnk, me, dpos,didx,dwidx
+!    integer(tensor_mpi_kind) :: sender, recver, nnod, rnk, me, dpos,didx,dwidx
 !    character(len=7) :: teststatus
 !    character(tensor_MSG_LEN) :: msg
 !    integer,pointer :: ord(:)
 !    !type(tile) :: test
 !    type(tensor) :: tens
-!    integer(kind=tensor_mpi_kind), parameter :: root = 0
+!    integer(tensor_mpi_kind), parameter :: root = 0
 !
 !    call  tensor_get_rank(me)
 !    call  tensor_get_size(nnod)
@@ -605,19 +605,19 @@ module tensor_tester_module
      logical :: success
      !This is my internal memory counter in bytes, keeping track of all allocd mem
      !in the user code
-     integer(kind=8) :: my_mem_counter
+     integer(8) :: my_mem_counter
      integer :: order(3)
      type(tensor)    :: al, bl
      type(tensor)    :: a, b ,c
      integer         :: i, j, k, l, m
-     integer(kind=tensor_mpi_kind) :: ierr,comm,rank,nnod
+     integer(tensor_mpi_kind) :: ierr,comm,rank,nnod
      logical :: stay
      integer :: job
      integer, parameter :: GOTO_TENSOR_SLAVE  = 601
      integer, parameter :: SLAVE_BARRIER      = 737
      integer, parameter :: EXIT_SLAVE_ROUTINE = 35
-     integer(kind=4), pointer :: addr(:)
-     integer(kind=tensor_mpi_kind), parameter :: root = 0
+     integer(4), pointer :: addr(:)
+     integer(tensor_mpi_kind), parameter :: root = 0
      real(tensor_dp) :: norm_ref, norm_test
 
      rank = 0
@@ -842,8 +842,8 @@ module tensor_tester_module
      subroutine job_to_slave(job)
         implicit none
         integer :: job
-        integer(kind=tensor_mpi_kind) :: ierr
-        integer(kind=tensor_mpi_kind), parameter :: root = 0
+        integer(tensor_mpi_kind) :: ierr
+        integer(tensor_mpi_kind), parameter :: root = 0
         call mpi_bcast( job, 1_tensor_mpi_kind, TMPII, root , MPI_COMM_WORLD, ierr )
      end subroutine job_to_slave
 
@@ -866,8 +866,8 @@ module tensor_tester_module
     integer :: i,j,k
     real(tensor_dp)    :: c, reference1, reference2, check1, check2
     real(tensor_dp)    :: reference3,check3
-    integer(kind=tensor_mpi_kind) :: ierr,comm,rank,nnod
-    integer(kind=tensor_mpi_kind), parameter :: root=0
+    integer(tensor_mpi_kind) :: ierr,comm,rank,nnod
+    integer(tensor_mpi_kind), parameter :: root=0
 
     rank = 0
     nnod = 1
@@ -1086,8 +1086,8 @@ module tensor_tester_module
     integer, parameter :: d4   = 17
     integer :: i,j,k,l
     real(tensor_dp)    :: c, d, reference1, check1, check2
-    integer(kind=tensor_mpi_kind) :: ierr,comm,rank,nnod
-    integer(kind=tensor_mpi_kind), parameter :: root=0
+    integer(tensor_mpi_kind) :: ierr,comm,rank,nnod
+    integer(tensor_mpi_kind), parameter :: root=0
     real(tensor_dp), pointer  :: buf(:)
     real(tensor_dp), external :: ddot
 
@@ -1207,8 +1207,8 @@ module tensor_tester_module
     integer, parameter :: d4   = 17
     integer :: i,j,k,l
     real(tensor_dp)    :: c, d, reference1, check1, check2
-    integer(kind=tensor_mpi_kind) :: ierr,comm,rank,nnod
-    integer(kind=tensor_mpi_kind), parameter :: root=0
+    integer(tensor_mpi_kind) :: ierr,comm,rank,nnod
+    integer(tensor_mpi_kind), parameter :: root=0
     real(tensor_dp), pointer  :: buf(:)
     real(tensor_dp), external :: ddot
 
@@ -1324,8 +1324,8 @@ module tensor_tester_module
     integer, parameter :: d4   = 17
     integer :: i,j,k,l
     real(tensor_dp)    :: c, d, reference1, check1, check2
-    integer(kind=tensor_mpi_kind) :: ierr,comm,rank,nnod
-    integer(kind=tensor_mpi_kind), parameter :: root=0
+    integer(tensor_mpi_kind) :: ierr,comm,rank,nnod
+    integer(tensor_mpi_kind), parameter :: root=0
     real(tensor_dp), pointer  :: buf(:)
     real(tensor_dp) :: pre1, pre2, x
 
@@ -1457,8 +1457,8 @@ module tensor_tester_module
     integer, parameter :: d4   = 17
     integer :: i,j,k,l
     real(tensor_dp)    :: c, d, reference1, check1, check2
-    integer(kind=tensor_mpi_kind) :: ierr,comm,rank,nnod
-    integer(kind=tensor_mpi_kind), parameter :: root=0
+    integer(tensor_mpi_kind) :: ierr,comm,rank,nnod
+    integer(tensor_mpi_kind), parameter :: root=0
     real(tensor_dp), pointer  :: buf(:)
     real(tensor_dp) :: pre1, pre2, x
 
@@ -1564,8 +1564,8 @@ module tensor_tester_module
     integer, parameter :: d4   = 17
     integer :: i,j,k,l
     real(tensor_dp)    :: c, d, reference1, check1, check2
-    integer(kind=tensor_mpi_kind) :: ierr,comm,rank,nnod
-    integer(kind=tensor_mpi_kind), parameter :: root=0
+    integer(tensor_mpi_kind) :: ierr,comm,rank,nnod
+    integer(tensor_mpi_kind), parameter :: root=0
     real(tensor_dp), pointer  :: buf(:)
     real(tensor_dp) :: pre1
 
@@ -1690,8 +1690,8 @@ module tensor_tester_module
     integer, parameter :: d4   = 17
     integer :: i,j,k,l
     real(tensor_dp)    :: c, d, reference1, check1, check2
-    integer(kind=tensor_mpi_kind) :: ierr,comm,rank,nnod
-    integer(kind=tensor_mpi_kind), parameter :: root=0
+    integer(tensor_mpi_kind) :: ierr,comm,rank,nnod
+    integer(tensor_mpi_kind), parameter :: root=0
     real(tensor_dp), pointer  :: buf(:)
     real(tensor_dp) :: pre1
 
@@ -1792,8 +1792,8 @@ module tensor_tester_module
     !integer, parameter :: d4   = 15
     integer :: i,j,k,l
     real(tensor_dp)    :: reference1, check1, check2
-    integer(kind=tensor_mpi_kind) :: ierr,comm,rank,nnod
-    integer(kind=tensor_mpi_kind), parameter :: root=0
+    integer(tensor_mpi_kind) :: ierr,comm,rank,nnod
+    integer(tensor_mpi_kind), parameter :: root=0
     real(tensor_dp), pointer  :: buf(:)
     real(tensor_dp) :: pre1
     character(tensor_name_length) :: fname, label
@@ -1895,9 +1895,9 @@ module tensor_tester_module
   function run_test_nr(nr,comm,opt_quit) result(success)
      implicit none
      integer :: nr
-     integer(kind=tensor_mpi_kind), intent(in)  :: comm
+     integer(tensor_mpi_kind), intent(in)  :: comm
      logical, intent(inout), optional :: opt_quit
-     integer(kind=tensor_mpi_kind) :: rank,nnod,ierr
+     integer(tensor_mpi_kind) :: rank,nnod,ierr
      logical :: success
 #ifdef VAR_MPI
      call mpi_comm_rank(comm,rank,ierr)
@@ -1957,10 +1957,10 @@ module tensor_tester_module
 
   subroutine tensor_tester_slave(comm)
      implicit none
-     integer(kind=tensor_mpi_kind), intent(in) :: comm
+     integer(tensor_mpi_kind), intent(in) :: comm
 #ifdef VAR_MPI
-     integer(kind=tensor_mpi_kind), parameter  :: root = 0
-     integer(kind=tensor_mpi_kind) :: ierr, rank
+     integer(tensor_mpi_kind), parameter  :: root = 0
+     integer(tensor_mpi_kind) :: ierr, rank
      integer :: TESTJOB
      logical :: quit, success, non
 
@@ -1990,9 +1990,9 @@ module tensor_tester_module
 
   subroutine test_init_tensor(comm)
      implicit none
-     integer(kind=tensor_mpi_kind), intent(in) :: comm
-     integer(kind=tensor_mpi_kind),parameter :: root=0
-     integer(kind=tensor_mpi_kind) :: ierr,rank,nnod
+     integer(tensor_mpi_kind), intent(in) :: comm
+     integer(tensor_mpi_kind),parameter :: root=0
+     integer(tensor_mpi_kind) :: ierr,rank,nnod
 #ifdef VAR_MPI
      call mpi_comm_rank(comm,rank,ierr); call mpi_comm_size(comm,nnod,ierr)
      if( rank == 0 .and. nnod>1)then
@@ -2009,9 +2009,9 @@ module tensor_tester_module
 
   subroutine test_free_tensor(comm)
      implicit none
-     integer(kind=tensor_mpi_kind), intent(in) :: comm
-     integer(kind=tensor_mpi_kind),parameter :: root=0
-     integer(kind=tensor_mpi_kind) :: ierr,rank,nnod
+     integer(tensor_mpi_kind), intent(in) :: comm
+     integer(tensor_mpi_kind),parameter :: root=0
+     integer(tensor_mpi_kind) :: ierr,rank,nnod
 #ifdef VAR_MPI
      call mpi_comm_rank(comm,rank,ierr); call mpi_comm_size(comm,nnod,ierr)
      if( rank == 0 .and. nnod>1)then

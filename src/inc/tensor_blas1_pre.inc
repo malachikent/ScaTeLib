@@ -6,19 +6,19 @@
      integer :: gc, ro(B%mode)
      integer :: mA(A%mode), mB(B%mode), tdimA(A%mode), tdimB(B%mode), ordB(B%mode)
      integer :: cmidA, cmidB
-     integer(kind=tensor_standard_int) :: ntpmB(B%mode)
+     integer(tensor_standard_int) :: ntpmB(B%mode)
      integer :: tdim_ord(B%mode), dims_ord(B%mode), ntpm_ord(B%mode), mB_ord(B%mode)
      integer :: nelmsTA, nelmsTB
      integer :: i,j,k,l, sq
-     integer(kind=tensor_long_int), parameter :: one = 1
+     integer(tensor_long_int), parameter :: one = 1
      integer :: ltA,nltiB
      logical :: B_dense, B_rep, locA, locB, found , simple
      real(tensor_dp), pointer :: w(:), t(:)
      real(tensor_dp) :: res 
-     integer(kind=tensor_long_int) :: itest
-     integer(kind=tensor_mpi_kind), parameter :: root = 0
-     integer(kind=tensor_mpi_kind) :: nnod
-     integer(kind=tensor_mpi_kind) :: me
+     integer(tensor_long_int) :: itest
+     integer(tensor_mpi_kind), parameter :: root = 0
+     integer(tensor_mpi_kind) :: nnod
+     integer(tensor_mpi_kind) :: me
      ! Buffer handling
      type(buffer_spec)         :: buf_
      type(tensor_async_buffer) :: asyncB

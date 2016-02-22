@@ -1,10 +1,10 @@
 
-      integer(kind=tensor_standard_int), intent(in) :: idx
-      integer(kind=tensor_long_int), intent(in)     :: n1,n2
+      integer(tensor_standard_int), intent(in) :: idx
+      integer(tensor_long_int), intent(in)     :: n1,n2
       integer, intent(out), optional                :: stat
-      integer(kind=tensor_long_int)     :: n
+      integer(tensor_long_int)     :: n
       integer :: alloc_stat 
-      integer(kind=tensor_long_int) :: b
+      integer(tensor_long_int) :: b
       call tensor_stack_push(srname)
 
       alloc_stat = 0

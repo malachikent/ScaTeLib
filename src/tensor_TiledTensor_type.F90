@@ -35,11 +35,11 @@ module tensor_TiledTensor_type_module
 
      type(tile), pointer, public                        :: ti(:) => null()       ! tiles, associated to the respective slot of local memory
 
-     integer(kind=tensor_standard_int), pointer, public :: ntpm(:) => null() ! dimensions in the modes, number of tiles per mode, 
-     integer(kind=tensor_standard_int), pointer, public :: tdim(:) => null() ! dimension of the tiles per mode(per def symmetric, but needed)
+     integer(tensor_standard_int), pointer, public :: ntpm(:) => null() ! dimensions in the modes, number of tiles per mode, 
+     integer(tensor_standard_int), pointer, public :: tdim(:) => null() ! dimension of the tiles per mode(per def symmetric, but needed)
 
-     integer(kind=tensor_standard_int), pointer, public :: tsize => null()  ! tilesize (ts^mode), amount of modes of the array
-     integer(kind=tensor_standard_int), pointer, public :: ntiles => null() ! number of tiles, 
+     integer(tensor_standard_int), pointer, public :: tsize => null()  ! tilesize (ts^mode), amount of modes of the array
+     integer(tensor_standard_int), pointer, public :: ntiles => null() ! number of tiles, 
      !contains
      !procedure :: get_elm => TiledTensor_get_element
      !procedure :: set_elm => TiledTensor_set_element 
@@ -61,8 +61,8 @@ module tensor_TiledTensor_type_module
   ! object is allocated and synchronized among all the nodes of the communicator
   type, extends(TiledTensor) :: TiledReplicatedTensor
      type(tensor_mpi_info),             pointer, public :: mpi   => null()
-     integer(kind=tensor_mpi_kind),     pointer, public :: Wi(:) => null() ! windows for tiles, if matrix should be distributed, there are ntiles windows to be inited
-     integer(kind=tensor_int),          pointer, public :: nWins => null() ! number of windows allocated
+     integer(tensor_mpi_kind),     pointer, public :: Wi(:) => null() ! windows for tiles, if matrix should be distributed, there are ntiles windows to be inited
+     integer(tensor_int),          pointer, public :: nWins => null() ! number of windows allocated
      logical(kind=tensor_standard_log), pointer, public :: lock_set(:) => null()
      !contains
      !procedure :: free => TiledDistributedTensor_free_all
@@ -75,9 +75,9 @@ module tensor_TiledTensor_type_module
   ! communicator
   type, extends(TiledTensor) :: TiledDistributedTensor
      type(tensor_mpi_info),             pointer, public :: mpi   => null()
-     integer(kind=tensor_standard_int), pointer, public :: nlti  => null()  ! number of local tiles
-     integer(kind=tensor_mpi_kind),     pointer, public :: Wi(:) => null()  ! windows for tiles, if matrix should be distributed, there are ntiles windows to be inited
-     integer(kind=tensor_int),          pointer, public :: nWins => null () ! number of windows allocated
+     integer(tensor_standard_int), pointer, public :: nlti  => null()  ! number of local tiles
+     integer(tensor_mpi_kind),     pointer, public :: Wi(:) => null()  ! windows for tiles, if matrix should be distributed, there are ntiles windows to be inited
+     integer(tensor_int),          pointer, public :: nWins => null () ! number of windows allocated
      logical(kind=tensor_standard_log), pointer, public :: lock_set(:) => null()
      !contains
      !procedure :: TiledDistributedTensorInit => TiledDistributedTensor_init_all
@@ -110,7 +110,7 @@ module tensor_TiledTensor_type_module
      integer :: post_mode(self%mode)
      integer :: tile_dims(self%mode)
      integer :: m
-     integer(kind=tensor_long_int) :: rank, pos, tidx, widx
+     integer(tensor_long_int) :: rank, pos, tidx, widx
 
      !identify tile and position in tile and the tile dimensions
      do m = 1, self%mode
@@ -180,7 +180,7 @@ module tensor_TiledTensor_type_module
      integer :: post_mode(self%mode)
      integer :: tile_dims(self%mode)
      integer :: m
-     integer(kind=tensor_long_int) :: rank, pos, tidx, widx
+     integer(tensor_long_int) :: rank, pos, tidx, widx
 
      !identify tile and position in tile and the tile dimensions
      do m = 1, self%mode
@@ -255,8 +255,8 @@ module tensor_TiledTensor_type_module
      logical, optional, intent(in) :: bg
      integer, optional, intent(in) :: tdim(mode)
      integer, optional, intent(in) :: force_offset
-     integer(kind=tensor_long_int) :: n
-     integer(kind=tensor_mpi_kind) :: me,nnod
+     integer(tensor_long_int) :: n
+     integer(tensor_mpi_kind) :: me,nnod
 
 
      call tensor_alloc_mem(self%tdim,mode)
@@ -386,9 +386,9 @@ module tensor_TiledTensor_type_module
   subroutine TiledTensor_init_tiles(self)
      implicit none
      class(TiledTensor) :: self
-     integer(kind=tensor_mpi_kind) :: nnod, me
+     integer(tensor_mpi_kind) :: nnod, me
      logical :: master
-     integer(kind=tensor_long_int) :: i, res, pos, from, widx
+     integer(tensor_long_int) :: i, res, pos, from, widx
      integer :: nlti, os, tidx, loc_idx, counter
      integer :: dims(self%mode), tdim(self%mode), mode
      logical :: doit
@@ -651,7 +651,7 @@ module tensor_TiledTensor_type_module
      implicit none
      class(TiledTensor) :: self
      integer :: i,nlti
-     integer(kind=tensor_mpi_kind) :: me
+     integer(tensor_mpi_kind) :: me
 
      call tensor_get_rank( me )
 
@@ -680,7 +680,7 @@ module tensor_TiledTensor_type_module
   !   real(tensor_dp), intent(in),  :: dat(self%nelms)
   !   integer, intent(in), optional :: order(self%mode)
   !   integer :: tile_comb, post_comb
-  !   integer(kind=tensor_long_int) :: rank, pos, tidx, widx
+  !   integer(tensor_long_int) :: rank, pos, tidx, widx
   !   integer :: fullfortdims(self%mode)
   !   integer :: i,o(T%mode), fullfortdims(T%mode), gt, td(T%mode), mo
   !   real(tensor_dp), pointer :: tt(:)

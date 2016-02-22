@@ -1,6 +1,6 @@
-      integer(kind=tensor_mpi_kind)  :: alloc_stat 
-      integer(kind=MPI_ADDRESS_KIND) :: b
-      integer(kind=tensor_mpi_kind)  :: info
+      integer(tensor_mpi_kind)  :: alloc_stat 
+      integer(MPI_ADDRESS_KIND) :: b
+      integer(tensor_mpi_kind)  :: info
       call tensor_stack_push(srname)
 
       info = MPI_INFO_NULL

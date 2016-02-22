@@ -53,12 +53,12 @@ module tensor_type_allocator_module
 
    subroutine tensor_init_specific_counter(c,l)
       implicit none
-      integer(kind=tensor_standard_int), intent(in) :: l
+      integer(tensor_standard_int), intent(in) :: l
       type(tensor_counter_type) :: c(l)
-      integer(kind=tensor_standard_int) :: i
+      integer(tensor_standard_int) :: i
 #ifdef VAR_MPI
-      integer(kind=MPI_ADDRESS_KIND) :: sze,lb
-      integer(kind=tensor_mpi_kind)  :: ierr
+      integer(MPI_ADDRESS_KIND) :: sze,lb
+      integer(tensor_mpi_kind)  :: ierr
 #endif
       call tensor_stack_push("tensor_init_specific_counter")
       do i=1,l
@@ -113,9 +113,9 @@ end subroutine tensor_init_specific_counter
 !subroutine tensor_allocate_tensor_1d_std(p,n1,stat)
 !   implicit none
 !   type(tensor), pointer, intent(inout) :: p(:)
-!   integer(kind=tensor_standard_int), intent(in)   :: n1
+!   integer(tensor_standard_int), intent(in)   :: n1
 !   integer, intent(out), optional         :: stat
-!   integer(kind=tensor_long_int ) :: n
+!   integer(tensor_long_int ) :: n
 !
 !   n = n1
 !   call tensor_allocate_tensor_basic(p,n,tensor_mem_idx_tensor,stat=stat)
@@ -124,9 +124,9 @@ end subroutine tensor_init_specific_counter
 !subroutine tensor_allocate_tensor_1d(p,n1,stat)
 !   implicit none
 !   type(tensor),pointer, intent(inout) :: p(:)
-!   integer(kind=tensor_long_int), intent(in)   :: n1
+!   integer(tensor_long_int), intent(in)   :: n1
 !   integer, intent(out), optional         :: stat
-!   integer(kind=tensor_long_int ) :: n
+!   integer(tensor_long_int ) :: n
 !
 !   n = n1
 !   call tensor_allocate_tensor_basic(p,n,tensor_mem_idx_tensor,stat=stat)

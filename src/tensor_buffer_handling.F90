@@ -24,8 +24,8 @@ type :: buffer_spec
    private
    real(tensor_dp),pointer             :: wrk(:) => null()  ! data
    real(tensor_dp),pointer             :: p(:)   => null()  ! internal alloc
-   integer(kind=tensor_long_int)       :: mem               ! mem in bytes
-   integer(kind=tensor_standard_int)   :: gt                ! global ti nr.
+   integer(tensor_long_int)       :: mem               ! mem in bytes
+   integer(tensor_standard_int)   :: gt                ! global ti nr.
    real(tensor_dp),pointer             :: p1(:) => null()      ! associated pointers
    real(tensor_dp),pointer             :: p2(:) => null()      ! 
    real(tensor_dp),pointer             :: p3(:) => null()      ! 
@@ -33,7 +33,7 @@ type :: buffer_spec
    real(tensor_dp),pointer             :: p5(:) => null()      ! 
    real(tensor_dp),pointer             :: p6(:) => null()      ! 
    real(tensor_dp),pointer             :: p7(:) => null()      ! 
-   integer(kind=tensor_long_int)       :: nptr              ! mem in bytes
+   integer(tensor_long_int)       :: nptr              ! mem in bytes
    logical                             :: allocd(7)         ! logical to check whether the pointer was allocated, this has the dimension of pointers in the struct
    !contains
    !procedure,public :: init  => tensor_buffer_spec_init
@@ -45,7 +45,7 @@ end type buffer_spec
 ! Global communication buffer in this module
 type global_module_buffer
    real(tensor_dp), pointer      :: buf(:)
-   integer(kind=tensor_long_int) :: n    = 0
+   integer(tensor_long_int) :: n    = 0
    logical                       :: init = .false.
 end type global_module_buffer
 
@@ -91,15 +91,15 @@ end subroutine tensor_buffer_spec_free
 subroutine tensor_buffer_spec_set(buf,sizes,outsize,force_alloc,p1,p2,p3,p4,p5,p6,p7)
    implicit none
    class(buffer_spec) :: buf
-   integer(kind=tensor_long_int), intent(in)              :: sizes(:)
-   integer(kind=tensor_long_int), intent(inout), optional :: outsize
+   integer(tensor_long_int), intent(in)              :: sizes(:)
+   integer(tensor_long_int), intent(inout), optional :: outsize
    real(tensor_dp), intent(out), pointer, optional :: p1(:),p2(:),p3(:),p4(:),p5(:),p6(:),p7(:)
    logical, intent(in), optional :: force_alloc
    integer :: i,j, use_wrk_space
-   integer(kind=tensor_long_int) :: sze, ordered_sizes(size(sizes)),trace(size(sizes))
-   integer(kind=tensor_long_int) :: sze_wrk, sze_mem, sze_bgb
-   integer(kind=tensor_long_int) :: beg_wrk, beg_mem, beg_bgb
-   integer(kind=tensor_long_int) :: end_wrk, end_mem, end_bgb
+   integer(tensor_long_int) :: sze, ordered_sizes(size(sizes)),trace(size(sizes))
+   integer(tensor_long_int) :: sze_wrk, sze_mem, sze_bgb
+   integer(tensor_long_int) :: beg_wrk, beg_mem, beg_bgb
+   integer(tensor_long_int) :: end_wrk, end_mem, end_bgb
    logical :: split, force, AsBigAsPoss
 
    buf%nptr = size(sizes)

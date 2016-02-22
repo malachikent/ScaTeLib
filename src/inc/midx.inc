@@ -1,4 +1,4 @@
-integer(kind=tensor_long_int) :: i,cind,ndim
+integer(tensor_long_int) :: i,cind,ndim
 cind=a
 do i=1,modes
    ndim = dims(i)

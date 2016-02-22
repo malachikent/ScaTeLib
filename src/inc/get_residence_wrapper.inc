@@ -1,12 +1,12 @@
 
-     integer(kind=tensor_long_int) :: rank8
-     integer(kind=tensor_long_int) :: globaltilenumber8
-     integer(kind=tensor_long_int) :: pos8
-     integer(kind=tensor_long_int) :: idx8
-     integer(kind=tensor_long_int) :: widx8
-     integer(kind=tensor_long_int) :: nnod8
-     integer(kind=tensor_long_int) :: offs8
-     integer(kind=tensor_long_int) :: tsze8
+     integer(tensor_long_int) :: rank8
+     integer(tensor_long_int) :: globaltilenumber8
+     integer(tensor_long_int) :: pos8
+     integer(tensor_long_int) :: idx8
+     integer(tensor_long_int) :: widx8
+     integer(tensor_long_int) :: nnod8
+     integer(tensor_long_int) :: offs8
+     integer(tensor_long_int) :: tsze8
 
      globaltilenumber8 = globaltilenumber
      nnod8             = tensor_get_nnod(arr)

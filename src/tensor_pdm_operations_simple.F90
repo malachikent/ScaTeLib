@@ -59,11 +59,11 @@ module tensor_pdm_operations_simple_module
         import TiledDistributedTensor,tensor_long_int, tensor_dp, tensor_mpi_kind
         implicit none
         type(TiledDistributedTensor),intent(in) :: arr
-        integer(kind=tensor_long_int),intent(in) :: globtilenr
-        integer(kind=tensor_long_int),intent(in) :: nelms
+        integer(tensor_long_int),intent(in) :: globtilenr
+        integer(tensor_long_int),intent(in) :: nelms
         real(tensor_dp),intent(inout) :: fort(nelms)
         logical, optional, intent(in) :: flush_it
-        integer(kind=tensor_mpi_kind),intent(inout), optional :: req
+        integer(tensor_mpi_kind),intent(inout), optional :: req
      end subroutine put_acc_tile_c
   end interface
 #endif
@@ -125,7 +125,7 @@ module tensor_pdm_operations_simple_module
 
   subroutine find_tile_pos_in_buf(tilenr,buf,nbuffs,pos,found)
      implicit none
-     integer(kind=tensor_standard_int), intent(in)  :: tilenr
+     integer(tensor_standard_int), intent(in)  :: tilenr
      integer, intent(in)  :: nbuffs
      integer, intent(in)  :: buf(nbuffs)
      logical, intent(out) :: found
@@ -197,7 +197,7 @@ module tensor_pdm_operations_simple_module
      logical, intent(inout), optional :: set_needed(nbuffs)
      logical :: found
      integer :: pos_int
-     integer(kind=tensor_standard_int) :: tnr
+     integer(tensor_standard_int) :: tnr
      call tensor_stack_push("check_if_new_instance_needed")
      tnr = tilenr
 
@@ -217,9 +217,9 @@ module tensor_pdm_operations_simple_module
   subroutine tensor_barrier(call_slaves)
      implicit none
      logical, intent(in) :: call_slaves
-     integer(kind=tensor_mpi_kind), parameter :: root = 0
-     integer(kind=tensor_mpi_kind) :: nnod
-     integer(kind=tensor_mpi_kind) :: me
+     integer(tensor_mpi_kind), parameter :: root = 0
+     integer(tensor_mpi_kind) :: nnod
+     integer(tensor_mpi_kind) :: me
      call tensor_stack_push("tensor_barrier")
 #ifdef VAR_MPI
      call tensor_get_rank(me)
@@ -320,12 +320,12 @@ module tensor_pdm_operations_simple_module
      !> divisor the last dimension whic is slict
      integer,intent(inout) :: div
      !> tdim output 
-     integer(kind=tensor_standard_int) :: tdim(nmodes)
+     integer(tensor_standard_int) :: tdim(nmodes)
      integer :: i,j
-     integer(kind=tensor_mpi_kind) :: nlocalnodes
+     integer(tensor_mpi_kind) :: nlocalnodes
      integer :: cdims
-     integer(kind=tensor_mpi_kind), parameter :: root = 0
-     integer(kind=tensor_mpi_kind) :: me
+     integer(tensor_mpi_kind), parameter :: root = 0
+     integer(tensor_mpi_kind) :: me
      call tensor_stack_push("tensor_default_batches")
 
      tdim = DEFAULT_TDIM
@@ -397,9 +397,9 @@ module tensor_pdm_operations_simple_module
   subroutine lspdm_init_global_buffer(call_slaves_from_slaveroutine)
      implicit none
      logical, intent(in) :: call_slaves_from_slaveroutine
-     integer(kind=tensor_mpi_kind) :: me
+     integer(tensor_mpi_kind) :: me
      integer :: i, checked
-     integer(kind=tensor_long_int) :: nelms
+     integer(tensor_long_int) :: nelms
      call tensor_stack_push("lspdm_init_global_buffer")
 
      me = 0
@@ -446,7 +446,7 @@ module tensor_pdm_operations_simple_module
 
   subroutine lspdm_reinit_global_buffer(nelms)
      implicit none
-     integer(kind=tensor_long_int), intent(in) :: nelms
+     integer(tensor_long_int), intent(in) :: nelms
      call tensor_stack_push("lspdm_reinit_global_buffer")
 
      if(nelms > gm_buf%n)then
@@ -471,7 +471,7 @@ module tensor_pdm_operations_simple_module
   subroutine lspdm_free_global_buffer(call_slaves_from_slaveroutine)
      implicit none
      logical, intent(in) :: call_slaves_from_slaveroutine
-     integer(kind=tensor_mpi_kind) :: me
+     integer(tensor_mpi_kind) :: me
      call tensor_stack_push("lspdm_free_global_buffer")
 
      me = 0
@@ -511,18 +511,18 @@ module tensor_pdm_operations_simple_module
      implicit none
      integer, intent(in) :: output
      logical,intent(in)  :: allaccs
-     integer(kind=tensor_long_int), parameter :: nmeminfo = 9
-     integer(kind=tensor_long_int),optional  :: infoonmaster(:)
-     integer(kind=tensor_long_int),optional  :: narr_allocd(:)
-     integer(kind=tensor_long_int) :: get_mem(nmeminfo)
-     integer(kind=tensor_mpi_kind) :: i
+     integer(tensor_long_int), parameter :: nmeminfo = 9
+     integer(tensor_long_int),optional  :: infoonmaster(:)
+     integer(tensor_long_int),optional  :: narr_allocd(:)
+     integer(tensor_long_int) :: get_mem(nmeminfo)
+     integer(tensor_mpi_kind) :: i
      integer :: allallocd
      logical :: master
      real(tensor_dp) :: mb_acc,mb_put,mb_get,total(9),speed_acc,speed_get,speed_put
 #ifdef VAR_MPI
-     integer(kind=tensor_mpi_kind), parameter :: root = 0
-     integer(kind=tensor_mpi_kind) :: nnod
-     integer(kind=tensor_mpi_kind) :: me
+     integer(tensor_mpi_kind), parameter :: root = 0
+     integer(tensor_mpi_kind) :: nnod
+     integer(tensor_mpi_kind) :: me
      call tensor_stack_push("print_mem_per_node")
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase(PHASE_WORK)
@@ -653,7 +653,7 @@ module tensor_pdm_operations_simple_module
      implicit none
      integer                                  :: job
      integer                                  :: i,n
-     integer(kind=tensor_mpi_kind)            :: me
+     integer(tensor_mpi_kind)            :: me
      logical                                  :: master
      !performed
      type(BasicWorkingTypeTensor), pointer :: W(:)
@@ -675,7 +675,7 @@ module tensor_pdm_operations_simple_module
      class(BasicTensor), intent(in), target   :: T
      integer,pointer                          :: TMPI(:) => null()
      integer                                  :: i,n
-     integer(kind=tensor_mpi_kind)            :: me
+     integer(tensor_mpi_kind)            :: me
      logical                                  :: master
      !performed
      type(BasicWorkingTypeTensor), pointer :: W(:)
@@ -706,7 +706,7 @@ module tensor_pdm_operations_simple_module
      class(BasicTensor), intent(in), target   :: T,U
      integer,pointer                          :: TMPI(:) => null()
      integer                                  :: i,n
-     integer(kind=tensor_mpi_kind)            :: me
+     integer(tensor_mpi_kind)            :: me
      logical                                  :: master
      !performed
      type(BasicWorkingTypeTensor), pointer :: W(:)
@@ -739,7 +739,7 @@ module tensor_pdm_operations_simple_module
      class(BasicTensor), intent(in), target   :: T,U,V
      integer,pointer                          :: TMPI(:) => null()
      integer                                  :: i,n
-     integer(kind=tensor_mpi_kind)            :: me
+     integer(tensor_mpi_kind)            :: me
      logical                                  :: master
      !performed
      type(BasicWorkingTypeTensor), pointer :: W(:)
@@ -774,7 +774,7 @@ module tensor_pdm_operations_simple_module
      class(BasicTensor), intent(in), target   :: T,U,V,X
      integer,pointer                          :: TMPI(:) => null()
      integer                                  :: i,n
-     integer(kind=tensor_mpi_kind)            :: me
+     integer(tensor_mpi_kind)            :: me
      logical                                  :: master
      !performed
      type(BasicWorkingTypeTensor), pointer :: W(:)
@@ -816,7 +816,7 @@ module tensor_pdm_operations_simple_module
      !in the job paramenters list in top of this file
      integer                                 :: job, n
      !> the communicator on which this routine should work
-     !integer(kind=tensor_mpi_kind),intent(in) :: comm
+     !integer(tensor_mpi_kind),intent(in) :: comm
      !the array(s) to be passed to the slaves for which the operation is
      !performed
      type(BasicWorkingTypeTensor), pointer :: T(:)
@@ -824,8 +824,8 @@ module tensor_pdm_operations_simple_module
      !> comm 
      integer,pointer                          :: TMPI(:) => null()
      integer                                  :: i, o, counter
-     integer(kind=tensor_mpi_kind)            :: sendctr,me,nn, comm
-     integer(kind=tensor_mpi_kind), parameter :: root = 0
+     integer(tensor_mpi_kind)            :: sendctr,me,nn, comm
+     integer(tensor_mpi_kind), parameter :: root = 0
      logical                          :: master
      call tensor_stack_push("pdm_tensor_sync_new")
 
@@ -878,9 +878,9 @@ module tensor_pdm_operations_simple_module
      real(tensor_dp) :: prex, prey
      integer :: i,lt,nbuffs,ibuf,ibuf_idx,cmidy,buffer_lt, d_len,m,n,mt,nt,of
      integer :: xmidx(x%mode), ymidx(y%mode), ytdim(y%mode), ynels
-     integer(kind=tensor_mpi_kind),pointer :: req(:)
-     integer(kind=tensor_mpi_kind), parameter :: root = 0
-     integer(kind=tensor_mpi_kind) :: me, nnod
+     integer(tensor_mpi_kind),pointer :: req(:)
+     integer(tensor_mpi_kind), parameter :: root = 0
+     integer(tensor_mpi_kind) :: me, nnod
      call tensor_stack_push("TiledDistributedTensor_dmul_par")
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase(PHASE_WORK)
@@ -1195,8 +1195,8 @@ module tensor_pdm_operations_simple_module
      !> specify the node which holds the original data that should be
      !synchronized to all nodes
      integer,optional, intent(in) :: fromnode
-     integer(kind=tensor_mpi_kind) :: source
-     integer(kind=tensor_mpi_kind), parameter :: root = 0
+     integer(tensor_mpi_kind) :: source
+     integer(tensor_mpi_kind), parameter :: root = 0
      call tensor_stack_push("DenseReplicatedTensor_sync")
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase(PHASE_WORK)
@@ -1232,7 +1232,7 @@ module tensor_pdm_operations_simple_module
      integer, intent(in)        :: o(C%mode)
      real(tensor_dp), intent(in),    optional :: mem !in GB
      real(tensor_dp), intent(inout), target, optional :: wrk(:)
-     integer(kind=tensor_long_int), intent(in),     optional :: iwrk
+     integer(tensor_long_int), intent(in),     optional :: iwrk
      logical, intent(in),        optional :: force_sync
      !internal variables
      integer :: order(C%mode)
@@ -1243,8 +1243,8 @@ module tensor_pdm_operations_simple_module
      integer :: gc, gm(C%mode), ro(C%mode), locC
      integer :: mA(A%mode), mB(B%mode), tdimA(A%mode), tdimB(B%mode), ordA(A%mode), ordB(B%mode)
      integer :: cmidA, cmidB
-     integer(kind=tensor_standard_int) :: fBtdim(B%mode), ntpmB(B%mode)
-     integer(kind=tensor_standard_int) :: fAtdim(A%mode), ntpmA(A%mode)
+     integer(tensor_standard_int) :: fBtdim(B%mode), ntpmB(B%mode)
+     integer(tensor_standard_int) :: fAtdim(A%mode), ntpmA(A%mode)
      integer :: tdim_oB(B%mode), dims_oB(B%mode), ntpm_oB(B%mode), mB_ord(B%mode)
      integer :: tdim_oA(A%mode), dims_oA(A%mode), ntpm_oA(A%mode), mA_ord(A%mode)
      integer :: tdimC(C%mode),tdim_product(C%mode)
@@ -1253,17 +1253,17 @@ module tensor_pdm_operations_simple_module
      integer :: i,j,k,l, sq, cci, max_mode_ci(nmodes2c),cm,current_mode(nmodes2c)
      integer :: m_gemm, n_gemm, k_gemm
      logical :: A_dense,B_dense,locA,locB, found, Bpdmable, Apdmable
-     integer(kind=tensor_mpi_kind),pointer :: reqA(:),reqB(:)
+     integer(tensor_mpi_kind),pointer :: reqA(:),reqB(:)
      integer, pointer :: buf_posA(:), buf_posB(:)
      logical, pointer :: buf_logA(:), buf_logB(:), nfA(:), nfB(:)
      real(tensor_dp), pointer :: w(:), t(:)
-     integer(kind=tensor_long_int) :: itest
+     integer(tensor_long_int) :: itest
      integer, parameter :: USE_INPUT_WORK      = 334
      integer, parameter :: USE_GLOBAL_BUFFER   = 335
      integer, parameter :: USE_INTERNAL_ALLOC  = 336
-     integer(kind=tensor_mpi_kind), parameter :: root = 0
-     integer(kind=tensor_mpi_kind) :: nnod
-     integer(kind=tensor_mpi_kind) :: me
+     integer(tensor_mpi_kind), parameter :: root = 0
+     integer(tensor_mpi_kind) :: nnod
+     integer(tensor_mpi_kind) :: me
      call tensor_stack_push("lspdm_tensor_contract_class")
 
      call tensor_get_rank(me, master)
@@ -1884,7 +1884,7 @@ module tensor_pdm_operations_simple_module
      integer, intent(in)      :: cmidT,nbuffs,ibufT,intT(nbuffs)
      logical, intent(inout)   :: nfT(nbuffs)
      integer :: i, flushed_node, another_node, ne2, dpos, didx, dwidx
-     integer(kind=tensor_long_int) :: nnod8, offs8, tsze8, gt8, node8, pos8, idx8, widx8
+     integer(tensor_long_int) :: nnod8, offs8, tsze8, gt8, node8, pos8, idx8, widx8
      call tensor_stack_push("make_sure_tile_is_here_class")
 
      if( alloc_in_dummy )then
@@ -1963,9 +1963,9 @@ module tensor_pdm_operations_simple_module
      integer :: i,j,k, cmidA, cmidB, cmidT, ibufT, nelmsT
      logical :: contM, TisA, TisB, get_new, found, break_condition, BDense, ADense
      integer :: maxcntr
-     integer(kind=tensor_mpi_kind), parameter :: root = 0
-     integer(kind=tensor_mpi_kind) :: nnod
-     integer(kind=tensor_mpi_kind) :: me
+     integer(tensor_mpi_kind), parameter :: root = 0
+     integer(tensor_mpi_kind) :: nnod
+     integer(tensor_mpi_kind) :: me
      call tensor_stack_push("fill_buffer_for_tensor_contract_class")
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase(PHASE_WORK)
@@ -2144,27 +2144,27 @@ module tensor_pdm_operations_simple_module
      implicit none
      real(tensor_dp),intent(in)                 :: pre1,pre2
      type(TiledDistributedTensor),intent(in)    :: T
-     integer(kind=tensor_long_int), intent(in)  :: nelms
+     integer(tensor_long_int), intent(in)  :: nelms
      real(tensor_dp),intent(in)                 :: fort(nelms)
-     integer(kind=tensor_mpi_kind)              :: nod
+     integer(tensor_mpi_kind)              :: nod
      integer, intent(in), optional              :: order(T%mode)
      type(buffer_spec), intent(inout), optional :: buf
-     integer(kind=tensor_mpi_kind) :: src
+     integer(tensor_mpi_kind) :: src
      integer :: mode, tdim(T%mode)
      integer               :: i,ltidx,o(T%mode)
      integer               :: fullfortdim(T%mode)
      real(tensor_dp), pointer  :: tmp(:)
-     integer(kind=tensor_long_int) :: tmps
+     integer(tensor_long_int) :: tmps
      integer               :: elms_sent,last_flush_i,j
      logical               :: internal_alloc,lock_outside,ls
      integer               :: maxintmp,b,e,minstart,bidx
-     integer(kind=tensor_mpi_kind),pointer   :: req(:)
-     integer(kind=tensor_long_int) :: itest,iti, nelintile
+     integer(tensor_mpi_kind),pointer   :: req(:)
+     integer(tensor_long_int) :: itest,iti, nelintile
      logical :: lock_was_not_set
 #ifdef COMPILER_UNDERSTANDS_FORTRAN_2003
-     integer(kind=tensor_mpi_kind), parameter :: root = 0
-     integer(kind=tensor_mpi_kind) :: nnod
-     integer(kind=tensor_mpi_kind) :: me
+     integer(tensor_mpi_kind), parameter :: root = 0
+     integer(tensor_mpi_kind) :: nnod
+     integer(tensor_mpi_kind) :: me
      type(buffer_spec) :: buf_
      procedure(put_acc_tile_c), pointer :: put_acc => null()
      call tensor_stack_push("TiledDistributedTensor_scatter")
@@ -2318,20 +2318,20 @@ module tensor_pdm_operations_simple_module
      implicit none
      real(tensor_dp),intent(in)                :: pre1,pre2
      type(TiledDistributedTensor),intent(in)   :: T
-     integer(kind=tensor_long_int), intent(in) :: nelms
+     integer(tensor_long_int), intent(in) :: nelms
      real(tensor_dp),intent(inout)             :: fort(nelms)
-     integer(kind=tensor_mpi_kind)             :: nod
+     integer(tensor_mpi_kind)             :: nod
      integer, intent(in), optional             :: order(T%mode)
      type(buffer_spec), intent(inout), optional :: buf
      integer :: tdim(T%mode), mode
      integer               :: i,ltidx,o(T%mode)
      integer               :: nelintile,fullfortdim(T%mode)
      real(tensor_dp), pointer  :: tmp(:)
-     integer(kind=tensor_long_int) :: tmps
+     integer(tensor_long_int) :: tmps
      integer               :: elms_sent,last_flush_i,j,bidx, itest
      logical               :: internal_alloc,lock_outside,so,consecutive,ff,ls,lock_was_not_set
      integer               :: maxintmp,b,e,minstart
-     integer(kind=tensor_mpi_kind),pointer :: req(:)
+     integer(tensor_mpi_kind),pointer :: req(:)
      real(tensor_dp)   :: nrm
      type(buffer_spec) :: buf_
      call tensor_stack_push("TiledDistributedTensor_gather")
@@ -2510,7 +2510,7 @@ module tensor_pdm_operations_simple_module
      type(TiledDistributedTensor) :: T
      real(tensor_dp) :: sc
      integer     :: i
-     integer(kind=tensor_mpi_kind), parameter :: root = 0
+     integer(tensor_mpi_kind), parameter :: root = 0
      call tensor_stack_push("TiledDistributedTensor_scale")
 
      if(call_slaves(T))then
@@ -2536,15 +2536,15 @@ module tensor_pdm_operations_simple_module
   subroutine TiledDistributedTensor_flush_win(T,node,gtidx,local,only_owner)
      implicit none
      type(TiledDistributedTensor) :: T
-     integer(kind=tensor_mpi_kind), intent(in), optional :: node
+     integer(tensor_mpi_kind), intent(in), optional :: node
      integer, intent(in), optional :: gtidx
      logical, intent(in), optional :: local,only_owner
      integer :: tidx,n
      logical :: all_tiles,oo
      integer :: widx, pos, idx
-     integer(kind=tensor_mpi_kind)     :: node2
-     integer(kind=tensor_standard_int) :: gt
-     integer(kind=tensor_long_int) :: nnod8, offs8, tsze8, gt8, node8, pos8, idx8, widx8
+     integer(tensor_mpi_kind)     :: node2
+     integer(tensor_standard_int) :: gt
+     integer(tensor_long_int) :: nnod8, offs8, tsze8, gt8, node8, pos8, idx8, widx8
      call tensor_stack_push("TiledDistributedTensor_flush_win")
 
 
@@ -2673,7 +2673,7 @@ module tensor_pdm_operations_simple_module
      logical, intent(in), optional :: bg 
      integer :: access_type
      integer :: addr
-     integer(kind=tensor_mpi_kind) :: me
+     integer(tensor_mpi_kind) :: me
      logical :: master
      call tensor_stack_push("BasicTensor_ainit_DenseReplicated")
 
@@ -2768,7 +2768,7 @@ module tensor_pdm_operations_simple_module
      logical, intent(in), optional :: bg 
      integer :: access_type
      integer :: addr
-     integer(kind=tensor_mpi_kind) :: me
+     integer(tensor_mpi_kind) :: me
      logical :: master
      call tensor_stack_push("BasicTensor_ainit_TiledReplicated")
 
@@ -2870,7 +2870,7 @@ module tensor_pdm_operations_simple_module
      integer, intent(in), optional :: fo
      integer :: access_type
      integer :: addr, fo_int
-     integer(kind=tensor_mpi_kind) :: me
+     integer(tensor_mpi_kind) :: me
      logical :: master
      call tensor_stack_push("BasicTensor_ainit_TiledDistributed")
 
@@ -2931,10 +2931,10 @@ module tensor_pdm_operations_simple_module
     implicit none
     !> intput\output tensor
     class(BasicTensor), pointer :: self
-    integer(kind=tensor_mpi_kind), parameter :: root = 0
-    integer(kind=tensor_mpi_kind) :: me,nnod
+    integer(tensor_mpi_kind), parameter :: root = 0
+    integer(tensor_mpi_kind) :: me,nnod
     logical :: master
-    integer(kind=tensor_standard_int), pointer :: addr(:)
+    integer(tensor_standard_int), pointer :: addr(:)
     class(BasicWorkingTypeTensor), pointer :: tmp1 => null()
     call tensor_stack_push("BasicTensor_switch_access")
 
@@ -3039,10 +3039,10 @@ module tensor_pdm_operations_simple_module
      !> intput\output tensor
      class(BasicTensor), pointer   :: self
      integer                       :: Ttype
-     integer(kind=tensor_mpi_kind) :: root 
-     integer(kind=tensor_mpi_kind) :: me,nnod
+     integer(tensor_mpi_kind) :: root 
+     integer(tensor_mpi_kind) :: me,nnod
      logical :: master
-     integer(kind=tensor_standard_int), pointer :: addr(:)
+     integer(tensor_standard_int), pointer :: addr(:)
      class(BasicWorkingTypeTensor), pointer :: tmp1 => null()
      integer :: iTtype
      logical :: finalize_here
@@ -3074,10 +3074,10 @@ module tensor_pdm_operations_simple_module
     implicit none
     !> intput\output tensor
     class(BasicTensor), pointer :: self
-    integer(kind=tensor_mpi_kind), parameter :: root = 0
-    integer(kind=tensor_mpi_kind) :: me,nnod
+    integer(tensor_mpi_kind), parameter :: root = 0
+    integer(tensor_mpi_kind) :: me,nnod
     logical :: master
-    integer(kind=tensor_standard_int), pointer :: addr(:)
+    integer(tensor_standard_int), pointer :: addr(:)
     class(BasicWorkingTypeTensor), pointer :: tmp1 => null()
     call tensor_stack_push("BasicTensor_identify")
 
@@ -3131,7 +3131,7 @@ module tensor_pdm_operations_simple_module
      logical :: cs
      class(BasicTensor) :: T
      logical, intent(in), optional :: ignore
-     integer(kind=tensor_mpi_kind) :: me, nn
+     integer(tensor_mpi_kind) :: me, nn
      logical :: master, ign
      call tensor_stack_push("call_slaves")
 
@@ -3163,11 +3163,11 @@ module tensor_pdm_operations_simple_module
   subroutine tensor_class_lock_win8(T,ti_idx,locktype,assert)
      implicit none
      class(BasicTensor) :: T
-     integer(kind=tensor_long_int),intent(in) :: ti_idx
+     integer(tensor_long_int),intent(in) :: ti_idx
      character, intent(in) :: locktype
-     integer(kind=tensor_mpi_kind), optional,intent(in) :: assert
-     integer(kind=tensor_mpi_kind) ::node
-     integer(kind=tensor_long_int) :: nnod8, offs8, tsze8, gt8, node8, pos8, idx8, widx8
+     integer(tensor_mpi_kind), optional,intent(in) :: assert
+     integer(tensor_mpi_kind) ::node
+     integer(tensor_long_int) :: nnod8, offs8, tsze8, gt8, node8, pos8, idx8, widx8
      call tensor_stack_push("tensor_class_lock_win8")
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_COMM )
@@ -3196,11 +3196,11 @@ module tensor_pdm_operations_simple_module
   subroutine tensor_class_lock_win4(T,ti_idx,locktype,assert)
      implicit none
      class(BasicTensor) :: T
-     integer(kind=tensor_standard_int),intent(in) :: ti_idx
+     integer(tensor_standard_int),intent(in) :: ti_idx
      character, intent(in) :: locktype
-     integer(kind=tensor_mpi_kind), optional,intent(in) :: assert
-     integer(kind=tensor_mpi_kind) ::node
-     integer(kind=tensor_long_int) :: nnod8, offs8, tsze8, gt8, node8, pos8, idx8, widx8
+     integer(tensor_mpi_kind), optional,intent(in) :: assert
+     integer(tensor_mpi_kind) ::node
+     integer(tensor_long_int) :: nnod8, offs8, tsze8, gt8, node8, pos8, idx8, widx8
      call tensor_stack_push("tensor_class_lock_win4")
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_COMM )
@@ -3231,8 +3231,8 @@ module tensor_pdm_operations_simple_module
      implicit none
      class(BasicTensor) :: T
      integer,intent(in) :: ti_idx
-     integer(kind=tensor_mpi_kind) :: node
-     integer(kind=tensor_long_int) :: wi_idx,dpos,didx,dwidx, gt8, nnod8,offs8,tsze8, node8
+     integer(tensor_mpi_kind) :: node
+     integer(tensor_long_int) :: wi_idx,dpos,didx,dwidx, gt8, nnod8,offs8,tsze8, node8
      call tensor_stack_push("BasicTensor_unlock_win")
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_COMM )
@@ -3267,9 +3267,9 @@ module tensor_pdm_operations_simple_module
      implicit none
      class(BasicTensor) :: T
      character, intent(in) :: locktype
-     integer(kind=tensor_mpi_kind), optional,intent(in) :: assert
+     integer(tensor_mpi_kind), optional,intent(in) :: assert
      logical, optional,intent(in) :: all_nodes, check
-     integer(kind=tensor_mpi_kind) :: node
+     integer(tensor_mpi_kind) :: node
      integer :: i
      logical :: an,ch
      call tensor_stack_push("BasicTensor_lock_wins")
@@ -3323,9 +3323,9 @@ module tensor_pdm_operations_simple_module
      class(BasicTensor) :: T
      logical, intent(in),optional:: check
      logical, optional,intent(in) :: all_nodes
-     integer(kind=tensor_mpi_kind) :: node, nnod
+     integer(tensor_mpi_kind) :: node, nnod
      integer :: dpos,didx,dwidx
-     integer(kind=tensor_long_int) :: nnod8, offs8, tsze8, gt8, i, node8, pos8, idx8, widx8
+     integer(tensor_long_int) :: nnod8, offs8, tsze8, gt8, i, node8, pos8, idx8, widx8
      logical :: ch,an
      call tensor_stack_push("BasicTensor_unlock_wins")
 
@@ -3391,7 +3391,7 @@ module tensor_pdm_operations_simple_module
      type(TiledDistributedTensor), intent(in) :: T
      integer, intent(in)      :: cmidT
      integer :: i, flushed_node, another_node,  dpos, didx, dwidx, ibufB
-     integer(kind=tensor_long_int) :: nnod8, offs8, tsze8, gt8, node8, pos8, idx8, widx8
+     integer(tensor_long_int) :: nnod8, offs8, tsze8, gt8, node8, pos8, idx8, widx8
      logical :: found
      integer :: ibufT
      call tensor_stack_push("tensor_async_buf_make_sure_tile_is_here")
@@ -3534,9 +3534,9 @@ module tensor_pdm_operations_simple_module
      real(tensor_dp) :: nrm, send_x
      real(tensor_dp), pointer :: tile(:) 
      integer :: i,j,nl,nlti
-     integer(kind=tensor_mpi_kind), parameter :: root = 0
-     integer(kind=tensor_mpi_kind) :: nnod
-     integer(kind=tensor_mpi_kind) :: me
+     integer(tensor_mpi_kind), parameter :: root = 0
+     integer(tensor_mpi_kind) :: nnod
+     integer(tensor_mpi_kind) :: me
      call tensor_stack_push("tensor_TiledDistributed_norm")
      call tensor_get_rank(me)
      call tensor_get_size(nnod)
@@ -3576,8 +3576,8 @@ module tensor_pdm_operations_simple_module
      implicit none
      class(BasicTensor) :: T
      character, intent(in) :: locktype
-     integer(kind=tensor_mpi_kind), optional,intent(in) :: assert
-     integer(kind=tensor_mpi_kind) :: node
+     integer(tensor_mpi_kind), optional,intent(in) :: assert
+     integer(tensor_mpi_kind) :: node
      integer :: i,gt
      call tensor_stack_push("BasicTensor_lock_local_wins")
 #ifdef TENSORS_IN_LSDALTON
@@ -3611,7 +3611,7 @@ module tensor_pdm_operations_simple_module
   subroutine BasicTensor_unlock_local_wins(T)
      implicit none
      class(BasicTensor) :: T
-     integer(kind=tensor_mpi_kind) :: node
+     integer(tensor_mpi_kind) :: node
      integer :: i,gt
      call tensor_stack_push("BasicTensor_unlock_local_wins")
      call tensor_get_rank(node)
@@ -3649,7 +3649,7 @@ module tensor_pdm_operations_simple_module
   subroutine TiledTensor_cp_data2fort(arr,fort,nelms,order)
      implicit none
      class(TiledTensor),intent(in) :: arr
-     integer(kind=tensor_long_int), intent(in) :: nelms
+     integer(tensor_long_int), intent(in) :: nelms
      real(tensor_dp),intent(inout) :: fort(nelms)
      integer, intent(in), optional :: order(arr%mode)
      integer :: i,j,k,minimode(arr%mode),o(arr%mode), mode
@@ -3712,8 +3712,8 @@ module tensor_pdm_operations_simple_module
      real(tensor_dp), intent(in) :: sc
 #ifdef VAR_MPI
      integer     :: i,ntiles
-     integer(kind=tensor_mpi_kind), parameter :: root = 0
-     integer(kind=tensor_mpi_kind) :: me
+     integer(tensor_mpi_kind), parameter :: root = 0
+     integer(tensor_mpi_kind) :: me
 #endif
      real(tensor_dp) :: sc_int
      call tensor_stack_push("BasicTensor_scale")
@@ -3854,7 +3854,7 @@ module tensor_pdm_operations_simple_module
 !     integer :: post_mode(self%mode)
 !     integer :: tile_dims(self%mode)
 !     integer :: m
-!     integer(kind=tensor_long_int) :: rank, pos, tidx, widx
+!     integer(tensor_long_int) :: rank, pos, tidx, widx
 !
 !     !identify tile and position in tile and the tile dimensions
 !     do m = 1, self%mode
@@ -3920,7 +3920,7 @@ module tensor_pdm_operations_simple_module
 !   integer :: post_mode(self%mode)
 !   integer :: tile_dims(self%mode)
 !   integer :: m
-!   integer(kind=tensor_long_int) :: rank, pos, tidx, widx
+!   integer(tensor_long_int) :: rank, pos, tidx, widx
 !
 !   !identify tile and position in tile and the tile dimensions
 !   do m = 1, self%mode
@@ -3983,7 +3983,7 @@ module tensor_pdm_operations_simple_module
 !     !in the job paramenters list in top of this file
 !     integer                          :: job
 !     !> the communicator on which this routine should work
-!     !integer(kind=tensor_mpi_kind),intent(in) :: comm
+!     !integer(tensor_mpi_kind),intent(in) :: comm
 !     !the array(s) to be passed to the slaves for which the operation is
 !     !performed
 !     type(tensor)                      :: a
@@ -3993,8 +3993,8 @@ module tensor_pdm_operations_simple_module
 !     integer,pointer                  :: TMPI(:), dims(:)
 !     !character :: TMPC(12)
 !     integer :: i, j, context,modes(3),counter, stat,ierr,basic
-!     integer(kind=tensor_mpi_kind)            :: sendctr,me,nn, comm
-!     integer(kind=tensor_mpi_kind), parameter :: root = 0
+!     integer(tensor_mpi_kind)            :: sendctr,me,nn, comm
+!     integer(tensor_mpi_kind), parameter :: root = 0
 !     logical                          :: loc
 !#ifdef TENSORS_IN_LSDALTON
 !     call time_start_phase( PHASE_WORK )

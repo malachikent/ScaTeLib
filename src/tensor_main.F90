@@ -15,8 +15,8 @@ program tensor_main
    implicit none
    integer :: job, narg
    character(len=32) :: arg
-   integer(kind=tensor_mpi_kind), parameter :: root=0
-   integer(kind=tensor_mpi_kind) :: ierr,comm,rank,nnod
+   integer(tensor_mpi_kind), parameter :: root=0
+   integer(tensor_mpi_kind) :: ierr,comm,rank,nnod
    logical :: success, success_all
 
    success     = .false.

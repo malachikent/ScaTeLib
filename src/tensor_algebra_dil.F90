@@ -1501,8 +1501,8 @@
         integer(MPI_ADDRESS_KIND):: mpi_size
         integer(tensor_mpi_kind):: mpi_err
 #ifdef VAR_FUJI
-        integer(kind=MPI_ADDRESS_KIND):: caddr_int
-        integer(kind=C_INTPTR_T)      :: caddr_cint
+        integer(MPI_ADDRESS_KIND):: caddr_int
+        integer(C_INTPTR_T)      :: caddr_cint
 #endif
 
         ierr=0

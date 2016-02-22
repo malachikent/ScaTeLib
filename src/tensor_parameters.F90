@@ -44,20 +44,20 @@ module tensor_parameters_module
    integer ::           TENSOR_SLAVES_TO_SLAVE_ROUTINE     = TENSOR_SLAVES_TO_SLAVE_ROUTINE_STD
 
    !MPI COMM TO USE IN TENSOR OPERATIONS, THIS IS UPDATED AT RUNTIME
-   integer(kind=tensor_mpi_kind), parameter :: tensor_comm_null = -124
-   integer(kind=tensor_mpi_kind), pointer   :: tensor_work_comm => null()
+   integer(tensor_mpi_kind), parameter :: tensor_comm_null = -124
+   integer(tensor_mpi_kind), pointer   :: tensor_work_comm => null()
 
    !parameters to define the data distribution in the tensor type
-   integer(kind=tensor_standard_int), parameter :: TT_DenseTensor            = 1
-   integer(kind=tensor_standard_int), parameter :: TT_DenseReplicatedTensor  = 2
-   integer(kind=tensor_standard_int), parameter :: TT_TiledTensor            = 3
-   integer(kind=tensor_standard_int), parameter :: TT_TiledDistributedTensor = 4
-   integer(kind=tensor_standard_int), parameter :: TT_TiledReplicatedTensor  = 5
+   integer(tensor_standard_int), parameter :: TT_DenseTensor            = 1
+   integer(tensor_standard_int), parameter :: TT_DenseReplicatedTensor  = 2
+   integer(tensor_standard_int), parameter :: TT_TiledTensor            = 3
+   integer(tensor_standard_int), parameter :: TT_TiledDistributedTensor = 4
+   integer(tensor_standard_int), parameter :: TT_TiledReplicatedTensor  = 5
    
    !parameters for ACCESS TYPE:
-   integer(kind=tensor_standard_int),parameter :: AT_None = 0
-   integer(kind=tensor_standard_int),parameter :: AT_Master = 1
-   integer(kind=tensor_standard_int),parameter :: AT_All    = 2
+   integer(tensor_standard_int),parameter :: AT_None = 0
+   integer(tensor_standard_int),parameter :: AT_Master = 1
+   integer(tensor_standard_int),parameter :: AT_All    = 2
    
    !other parameters
    integer,parameter :: TENSOR_MSG_LEN = 30
@@ -73,8 +73,8 @@ module tensor_parameters_module
    logical,parameter :: alloc_in_dummy = .false.
 #endif
 
-   integer(kind=tensor_standard_int), parameter :: tensor_max_int_standard = 2147483640
-   integer(kind=tensor_long_int), parameter     :: long1                   = 1_tensor_long_int
+   integer(tensor_standard_int), parameter :: tensor_max_int_standard = 2147483640
+   integer(tensor_long_int), parameter     :: long1                   = 1_tensor_long_int
    
    character, parameter :: allowed_fname_chars(62) = ["a","b","c","d","e","f","g","h","i","j","k",&
         &"l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","A","B","C","D","E", &

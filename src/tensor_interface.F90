@@ -310,12 +310,12 @@ module tensor_interface_module
 
 
   !> Number of created arrays
-  integer(kind=tensor_long_int) :: ArraysCreated      = 0
+  integer(tensor_long_int) :: ArraysCreated      = 0
   !> Number of destroyed arrays
-  integer(kind=tensor_long_int) :: ArraysDestroyed    = 0
+  integer(tensor_long_int) :: ArraysDestroyed    = 0
   !> Number of created arrays
-  integer(kind=tensor_long_int) :: CreatedPDMArrays   = 0
-  integer(kind=tensor_long_int) :: DestroyedPDMArrays = 0
+  integer(tensor_long_int) :: CreatedPDMArrays   = 0
+  integer(tensor_long_int) :: DestroyedPDMArrays = 0
 
 
   
@@ -490,10 +490,10 @@ contains
   !            argument
   subroutine tensor_initialize_interface(comm,mem_ctr,pdm_slaves_signal)
      implicit none
-     integer(kind=tensor_mpi_kind), intent(in)                   :: comm
-     integer(kind=tensor_long_int), target, intent(in), optional :: mem_ctr
+     integer(tensor_mpi_kind), intent(in)                   :: comm
+     integer(tensor_long_int), target, intent(in), optional :: mem_ctr
      integer,                               intent(in), optional :: pdm_slaves_signal
-     integer(kind=tensor_mpi_kind) :: me,ierr
+     integer(tensor_mpi_kind) :: me,ierr
 
      !Set the communicator
      call tensor_set_comm(comm)
@@ -555,7 +555,7 @@ contains
   !             be #bytes rather than #elements
   subroutine tensor_set_mpi_msg_len(len)
      implicit none
-     integer(kind=tensor_long_int) :: len
+     integer(tensor_long_int) :: len
      TENSOR_MPI_MSG_LEN = len
   end subroutine tensor_set_mpi_msg_len
 
@@ -566,9 +566,9 @@ contains
   !       -seg_len: length of the segment in #elements
   subroutine tensor_set_global_segment_length(seg_len)
      implicit none
-     integer(kind=tensor_long_int), intent(in) :: seg_len
-     integer(kind=tensor_mpi_kind) :: me, master
-     integer(kind=tensor_long_int) :: seg
+     integer(tensor_long_int), intent(in) :: seg_len
+     integer(tensor_mpi_kind) :: me, master
+     integer(tensor_long_int) :: seg
      me     = 0
      master = 0
      seg    = seg_len
@@ -605,7 +605,7 @@ contains
   subroutine tensor_set_debug_mode_true(call_slaves)
      implicit none
      logical, intent(in) :: call_slaves
-     integer(kind=tensor_mpi_kind) :: me
+     integer(tensor_mpi_kind) :: me
      me = 0
 #ifdef VAR_MPI
      !get my rank
@@ -629,7 +629,7 @@ contains
   subroutine tensor_set_always_sync_true(call_slaves)
      implicit none
      logical, intent(in) :: call_slaves
-     integer(kind=tensor_mpi_kind) :: me
+     integer(tensor_mpi_kind) :: me
      me = 0
 #ifdef VAR_MPI
      call tensor_get_rank(me)
@@ -649,7 +649,7 @@ contains
   subroutine tensor_set_dil_backend_true(call_slaves)
      implicit none
      logical, intent(in) :: call_slaves
-     integer(kind=tensor_mpi_kind) :: me
+     integer(tensor_mpi_kind) :: me
      me = 0
 #ifdef VAR_MPI
      call tensor_get_rank(me)
@@ -1335,7 +1335,7 @@ contains
 !    real(tensor_dp), intent(in)    :: b
 !    type(tensor),    intent(inout) :: arrx
 !    integer,         intent(in),   optional    :: order(arrx%mode)
-!    integer(kind=tensor_long_int), intent(in),    optional :: iwrk
+!    integer(tensor_long_int), intent(in),    optional :: iwrk
 !    real(tensor_dp),               intent(inout), optional :: wrk(*)
 !
 !    integer :: o(arrx%mode)
@@ -1390,7 +1390,7 @@ contains
 !    real(tensor_dp), intent(in)    :: b
 !    type(tensor),    intent(in)    :: arry
 !    integer,         intent(in),    optional   :: order(arry%mode)
-!    integer(kind=tensor_long_int), intent(in),    optional :: iwrk
+!    integer(tensor_long_int), intent(in),    optional :: iwrk
 !    real(tensor_dp),               intent(inout), optional :: wrk(*)
 !
 !    !> check if there is enough memory to send a full tile, this will die out
@@ -1758,7 +1758,7 @@ contains
      type(buffer_spec),             intent(inout), optional :: buf
      logical,                       intent(in),    optional :: force_sync
      real(tensor_dp), pointer      :: w(:)
-     integer(kind=tensor_long_int) :: ws
+     integer(tensor_long_int) :: ws
 
      if(present(buf))then
         call tensor_buffer_spec_set(buf,[1_tensor_long_int],outsize=ws,p1=w)
@@ -1811,7 +1811,7 @@ contains
      integer,            intent(in)    :: m2cA(nmodes2c), m2cB(nmodes2c)
      integer,                       intent(in),    optional :: order(:)
      real(tensor_dp),               intent(inout), optional :: wrk(:)
-     integer(kind=tensor_long_int), intent(in),    optional :: iwrk
+     integer(tensor_long_int), intent(in),    optional :: iwrk
      logical,                       intent(in),    optional :: force_sync
 
      select type(A)
@@ -2349,7 +2349,7 @@ contains
 !     integer, pointer :: cmA(:), cmB(:), ordC(:)
 !     integer :: nm2c
 !     real(tensor_dp), pointer      :: w(:)
-!     integer(kind=tensor_long_int) :: ws
+!     integer(tensor_long_int) :: ws
 !
 !     if(present(err)) err = 0
 !
@@ -2797,7 +2797,7 @@ contains
      !Optional arguments
      integer, intent(in), optional :: order(C%mode)             ! order argument for the last tensor 
      real(tensor_dp), intent(inout), optional:: wrk(:)          ! external buffer
-     integer(kind=tensor_long_int), intent(in), optional:: iwrk ! length of external buffer to use, has to be provided with wrk 
+     integer(tensor_long_int), intent(in), optional:: iwrk ! length of external buffer to use, has to be provided with wrk 
      logical, intent(in), optional:: force_sync                 ! invoke a barrier after the contraction
      integer:: i,j,k
      logical:: contraction_mode
@@ -2919,7 +2919,7 @@ contains
 !     integer, intent(inout):: order(C%mode)               !C dim x maps onto (A*B) dim order(x)
 !     real(tensor_dp), intent(in), optional:: mem              !???
 !     real(tensor_dp), intent(inout), optional:: wrk(:)        !external buffer
-!     integer(kind=tensor_long_int), intent(in), optional:: iwrk      !???
+!     integer(tensor_long_int), intent(in), optional:: iwrk      !???
 !     logical, intent(in), optional:: force_sync           !???
 !     !internal variables (PETT)
 !     integer:: i,j,k
@@ -3143,7 +3143,7 @@ contains
 !     integer, intent(inout)     :: order(C%mode)
 !     real(tensor_dp), intent(in),    optional :: mem
 !     real(tensor_dp), intent(inout), target, optional :: wrk(:)
-!     integer(kind=tensor_long_int), intent(in),     optional :: iwrk
+!     integer(tensor_long_int), intent(in),     optional :: iwrk
 !     !internal variables
 !     real(tensor_dp), pointer :: wA(:),  wB(:), wC(:)
 !     integer :: ordA(A%mode), ordB(B%mode), ro(C%mode), dims_product(C%mode)
@@ -3373,7 +3373,7 @@ contains
     integer :: dest, i
     integer :: o(T1%mode), ro(T1%mode)
     logical :: simple
-    integer(kind=tensor_long_int) :: itest
+    integer(tensor_long_int) :: itest
     real(tensor_dp), external :: ddot
 
     if(present(order))then
@@ -3564,7 +3564,7 @@ contains
 !     integer :: aa,bb,cc,dd
 !     integer :: order_type,m,n
 !     real(tensor_dp) :: tcpu1,twall1,tcpu2,twall2
-!     integer(kind=tensor_long_int) :: nelms
+!     integer(tensor_long_int) :: nelms
 !     logical :: bg
 !
 !
@@ -3637,7 +3637,7 @@ contains
      integer :: aa,bb,cc,dd
      integer :: order_type,m,n
      real(tensor_dp) :: tcpu1,twall1,tcpu2,twall2
-     integer(kind=tensor_long_int) :: nelms
+     integer(tensor_long_int) :: nelms
      logical :: bg
 
 
@@ -3698,7 +3698,7 @@ contains
      integer,                      intent(in), optional :: tdim(:)
      logical,                      intent(in), optional :: local, bg
      integer,                      intent(in), optional :: fo
-     integer(kind=tensor_standard_int) :: tt
+     integer(tensor_standard_int) :: tt
      logical :: loc
      real(tensor_dp) :: time_minit
      call tensor_stack_push("tensor_minit")
@@ -3726,7 +3726,7 @@ contains
      integer,                      intent(in), optional :: tdim(:)
      logical,                      intent(in), optional :: local, bg
      integer,                      intent(in), optional :: fo
-     integer(kind=tensor_standard_int) :: tt
+     integer(tensor_standard_int) :: tt
      logical :: loc
      real(tensor_dp) :: time_minit
      call tensor_stack_push("tensor_ainit")
@@ -3752,13 +3752,13 @@ contains
 !    !> the output array
 !    type(tensor),intent(inout) :: arr
 !    !> nmodes=order of the array, dims=dimensions in each mode
-!    integer(kind=tensor_long_int), intent(in)              :: nmodes
-!    integer(kind=tensor_long_int), intent(in)              :: dims(nmodes)
-!    integer(kind=tensor_int), intent(in),optional     :: tdims(nmodes)
+!    integer(tensor_long_int), intent(in)              :: nmodes
+!    integer(tensor_long_int), intent(in)              :: dims(nmodes)
+!    integer(tensor_int), intent(in),optional     :: tdims(nmodes)
 !    logical, intent(in),optional     :: local
 !    logical, intent(in),optional     :: bg
 !    character(4),intent(in),optional :: atype
-!    integer(kind=tensor_int),intent(in),optional :: fo
+!    integer(tensor_int),intent(in),optional :: fo
 !    call tensor_ainit_central(arr, &
 !       &int(dims,kind=tensor_long_int), &
 !       &int(nmodes,kind=tensor_long_int), local=local, atype=atype, &
@@ -3768,13 +3768,13 @@ contains
 !    !> the output array
 !    type(tensor),intent(inout) :: arr
 !    !> nmodes=order of the array, dims=dimensions in each mode
-!    integer(kind=tensor_standard_int), intent(in)              :: nmodes
-!    integer(kind=tensor_long_int), intent(in)              :: dims(nmodes)
-!    integer(kind=tensor_int), intent(in),optional     :: tdims(nmodes)
+!    integer(tensor_standard_int), intent(in)              :: nmodes
+!    integer(tensor_long_int), intent(in)              :: dims(nmodes)
+!    integer(tensor_int), intent(in),optional     :: tdims(nmodes)
 !    logical, intent(in),optional     :: local
 !    logical, intent(in),optional     :: bg
 !    character(4),intent(in),optional :: atype
-!    integer(kind=tensor_int),intent(in),optional :: fo
+!    integer(tensor_int),intent(in),optional :: fo
 !    call tensor_ainit_central(arr, &
 !       &int(dims,kind=tensor_long_int), &
 !       &int(nmodes,kind=tensor_long_int), local=local, atype=atype, &
@@ -3784,13 +3784,13 @@ contains
 !    !> the output array
 !    type(tensor),intent(inout) :: arr
 !    !> nmodes=order of the array, dims=dimensions in each mode
-!    integer(kind=tensor_long_int), intent(in)              :: nmodes
-!    integer(kind=tensor_standard_int), intent(in)              :: dims(nmodes)
-!    integer(kind=tensor_int), intent(in),optional     :: tdims(nmodes)
+!    integer(tensor_long_int), intent(in)              :: nmodes
+!    integer(tensor_standard_int), intent(in)              :: dims(nmodes)
+!    integer(tensor_int), intent(in),optional     :: tdims(nmodes)
 !    logical, intent(in),optional     :: local
 !    logical, intent(in),optional     :: bg
 !    character(4),intent(in),optional :: atype
-!    integer(kind=tensor_int),intent(in),optional :: fo
+!    integer(tensor_int),intent(in),optional :: fo
 !    call tensor_ainit_central(arr, &
 !       &int(dims,kind=tensor_long_int), &
 !       &int(nmodes,kind=tensor_long_int), local=local, atype=atype, &
@@ -3800,13 +3800,13 @@ contains
 !    !> the output array
 !    type(tensor),intent(inout) :: arr
 !    !> nmodes=order of the array, dims=dimensions in each mode
-!    integer(kind=tensor_standard_int), intent(in)                  :: nmodes
-!    integer(kind=tensor_standard_int), intent(in)              :: dims(nmodes)
-!    integer(kind=tensor_int), intent(in),optional     :: tdims(nmodes)
+!    integer(tensor_standard_int), intent(in)                  :: nmodes
+!    integer(tensor_standard_int), intent(in)              :: dims(nmodes)
+!    integer(tensor_int), intent(in),optional     :: tdims(nmodes)
 !    logical, intent(in),optional     :: local
 !    logical, intent(in),optional     :: bg
 !    character(4),intent(in),optional :: atype
-!    integer(kind=tensor_int),intent(in),optional :: fo
+!    integer(tensor_int),intent(in),optional :: fo
 !    call tensor_ainit_central(arr, &
 !       &int(dims,kind=tensor_long_int), &
 !       &int(nmodes,kind=tensor_long_int), local=local, atype=atype, &
@@ -3817,14 +3817,14 @@ contains
 !    !> the output array
 !    type(tensor),intent(inout) :: arr
 !    !> nmodes=order of the array, dims=dimensions in each mode
-!    integer(kind=tensor_long_int), intent(in)              :: nmodes_in
-!    integer(kind=tensor_long_int), intent(in)              :: dims_in(nmodes_in)
+!    integer(tensor_long_int), intent(in)              :: nmodes_in
+!    integer(tensor_long_int), intent(in)              :: dims_in(nmodes_in)
 !    integer, intent(in),optional     :: tdims(nmodes_in)
 !    logical, intent(in),optional     :: local, bg
 !    character(4),intent(in),optional :: atype
-!    integer(kind=tensor_int),intent(in),optional :: fo
+!    integer(tensor_int),intent(in),optional :: fo
 !    character(4)  :: at
-!    integer(kind=tensor_standard_int):: it
+!    integer(tensor_standard_int):: it
 !    logical :: loc, bg_int
 !    real(tensor_dp) :: time_ainit
 !    integer :: dims(nmodes_in),nmodes
@@ -3937,9 +3937,9 @@ contains
      implicit none
      type(tensor), intent(inout)  :: T
      integer,      intent(in)     :: dims(:)
-     integer(kind=tensor_standard_int), intent(in),optional :: tensor_type
+     integer(tensor_standard_int), intent(in),optional :: tensor_type
      integer, intent(in),optional :: tdim(:)
-     integer(kind=tensor_standard_int), intent(in),optional :: access_type
+     integer(tensor_standard_int), intent(in),optional :: access_type
      integer, intent(in),optional :: fo
      logical, intent(in),optional :: bg 
 
@@ -4083,14 +4083,14 @@ contains
 !  subroutine tensor_init_standard(arr,dims,nmodes,pdm,bg)
 !    implicit none
 !    integer, intent(in)   :: nmodes,dims(nmodes)
-!    integer(kind=tensor_standard_int), intent(in)   :: pdm
+!    integer(tensor_standard_int), intent(in)   :: pdm
 !    type(tensor),intent(inout) :: arr
 !    logical, intent(in)   :: bg
 !    logical               :: master
 !    integer               :: i,addr,tdimdummy(nmodes)
 !    integer,pointer       :: buf(:)
-!    integer(kind=tensor_long_int)    :: nelms
-!    integer(kind=tensor_mpi_kind) :: pc_nnodes,me
+!    integer(tensor_long_int)    :: nelms
+!    integer(tensor_mpi_kind) :: pc_nnodes,me
 !
 !    master    = .true.
 !    me        = 0
@@ -4363,7 +4363,7 @@ contains
 !    real(tensor_dp), intent(inout) :: fort(:)
 !    integer, intent(in), optional :: order(arr%mode)
 !    real(tensor_dp),intent(inout),target,optional :: wrk(*)
-!    integer(kind=8),intent(in),optional,target:: iwrk
+!    integer(8),intent(in),optional,target:: iwrk
 !    call tensor_convert_tensor2fort(arr,fort,arr%nelms,order=order,wrk=wrk,iwrk=iwrk)
 !  end subroutine tensor_convert_tensor2fort_wrapper1
 !  subroutine tensor_convert_tensor2fort_wrapper2(arr,fort,order,wrk,iwrk)
@@ -4372,7 +4372,7 @@ contains
 !    real(tensor_dp), intent(inout) :: fort(:,:)
 !    integer, intent(in), optional :: order(arr%mode)
 !    real(tensor_dp),intent(inout),target,optional :: wrk(*)
-!    integer(kind=8),intent(in),optional,target:: iwrk
+!    integer(8),intent(in),optional,target:: iwrk
 !    call tensor_convert_tensor2fort(arr,fort,arr%nelms,order=order,wrk=wrk,iwrk=iwrk)
 !  end subroutine tensor_convert_tensor2fort_wrapper2
 !  subroutine tensor_convert_tensor2fort_wrapper3(arr,fort,order,wrk,iwrk)
@@ -4381,7 +4381,7 @@ contains
 !    real(tensor_dp), intent(inout) :: fort(:,:,:)
 !    integer, intent(in), optional :: order(arr%mode)
 !    real(tensor_dp),intent(inout),target,optional :: wrk(*)
-!    integer(kind=8),intent(in),optional,target:: iwrk
+!    integer(8),intent(in),optional,target:: iwrk
 !    call tensor_convert_tensor2fort(arr,fort,arr%nelms,order=order,wrk=wrk,iwrk=iwrk)
 !  end subroutine tensor_convert_tensor2fort_wrapper3
 !  subroutine tensor_convert_tensor2fort_wrapper4(arr,fort,order,wrk,iwrk)
@@ -4390,7 +4390,7 @@ contains
 !    real(tensor_dp), intent(inout) :: fort(:,:,:,:)
 !    integer, intent(in), optional :: order(arr%mode)
 !    real(tensor_dp),intent(inout),target,optional :: wrk(*)
-!    integer(kind=8),intent(in),optional,target:: iwrk
+!    integer(8),intent(in),optional,target:: iwrk
 !    call tensor_convert_tensor2fort(arr,fort,arr%nelms,order=order,wrk=wrk,iwrk=iwrk)
 !  end subroutine tensor_convert_tensor2fort_wrapper4
 !
@@ -4402,7 +4402,7 @@ contains
 !    real(tensor_dp), intent(in) :: fortarr(arr%nelms)
 !    integer, intent(in),optional :: order(arr%mode)
 !    real(tensor_dp),intent(inout),target,optional :: wrk(*)
-!    integer(kind=8),intent(in),optional,target:: iwrk
+!    integer(8),intent(in),optional,target:: iwrk
 !    call tensor_convert_fort2arr(fortarr,arr,arr%nelms,order=order,wrk=wrk,iwrk=iwrk)
 !  end subroutine tensor_convert_fort2tensor_wrapper1
 !  subroutine tensor_convert_fort2tensor_wrapper2(fortarr,arr,order,wrk,iwrk)
@@ -4410,7 +4410,7 @@ contains
 !    real(tensor_dp), intent(in) :: fortarr(:,:)
 !    type(tensor), intent(inout) :: arr
 !    real(tensor_dp),intent(inout),target,optional :: wrk(*)
-!    integer(kind=8),intent(in),optional,target:: iwrk
+!    integer(8),intent(in),optional,target:: iwrk
 !    integer, intent(in),optional :: order(arr%mode)
 !    call tensor_convert_fort2arr(fortarr,arr,arr%nelms,order=order,wrk=wrk,iwrk=iwrk)
 !  end subroutine tensor_convert_fort2tensor_wrapper2
@@ -4420,7 +4420,7 @@ contains
 !    type(tensor), intent(inout) :: arr
 !    integer, intent(in),optional :: order(arr%mode)
 !    real(tensor_dp),intent(inout),target,optional :: wrk(*)
-!    integer(kind=8),intent(in),optional,target:: iwrk
+!    integer(8),intent(in),optional,target:: iwrk
 !    call tensor_convert_fort2arr(fortarr,arr,arr%nelms,order=order,wrk=wrk,iwrk=iwrk)
 !  end subroutine tensor_convert_fort2tensor_wrapper3
 !  subroutine tensor_convert_fort2tensor_wrapper4(fortarr,arr,order,wrk,iwrk)
@@ -4429,7 +4429,7 @@ contains
 !    type(tensor), intent(inout) :: arr
 !    integer, intent(in),optional :: order(arr%mode)
 !    real(tensor_dp),intent(inout),target,optional :: wrk(*)
-!    integer(kind=8),intent(in),optional,target:: iwrk
+!    integer(8),intent(in),optional,target:: iwrk
 !    call tensor_convert_fort2arr(fortarr,arr,arr%nelms,order=order,wrk=wrk,iwrk=iwrk)
 !  end subroutine tensor_convert_fort2tensor_wrapper4
 !
@@ -4446,12 +4446,12 @@ contains
 !  !       - wrk :     optional working space
 !  subroutine tensor_convert_fort2arr(fortarr,arr,nelms,order,wrk,iwrk)
 !    implicit none
-!    integer(kind=tensor_long_int), intent(in)    :: nelms
+!    integer(tensor_long_int), intent(in)    :: nelms
 !    real(tensor_dp),               intent(in)    :: fortarr(nelms)
 !    type(tensor),                  intent(inout) :: arr
 !    integer,                  intent(in),    optional :: order(arr%mode)
 !    real(tensor_dp),          intent(inout), optional, target :: wrk(*)
-!    integer(kind=tensor_long_int), intent(in), optional, target :: iwrk
+!    integer(tensor_long_int), intent(in), optional, target :: iwrk
 !
 !    real(tensor_dp) :: tilemem,MemFree
 !    integer :: i,o(arr%mode),fullfortdims(arr%mode), gt, td(arr%mode), mo
@@ -4645,7 +4645,7 @@ contains
   subroutine tensor_conv_fort2T(fortA,T,nelms,order,buf)
     implicit none
     !> number of elements to copy from the fortan Tay to the Tay
-    integer(kind=8), intent(in) :: nelms
+    integer(8), intent(in) :: nelms
     !> the fortran Tay with the data
     real(tensor_dp), intent(in) :: fortA(nelms)
     !> the Tensor which should contain the data after the operation
@@ -4750,7 +4750,7 @@ contains
     !> array with the data at the beginning
     class(SweetTensor), intent(inout) :: T
     !> number of elements to convert, must be the same as elements in the array
-    integer(kind=8), intent(in) :: nelms
+    integer(8), intent(in) :: nelms
     !> fortan array to contain the data in the end
     real(tensor_dp), intent(inout) :: fort(nelms)
     !> if the fortan array has a different order than the array this specifies
@@ -4829,11 +4829,11 @@ contains
 !  subroutine tensor_convert_tensor2fort(arr,fort,nelms,order,wrk,iwrk)
 !    implicit none
 !    type(tensor),                  intent(inout)     :: arr
-!    integer(kind=tensor_long_int), intent(in)        :: nelms
+!    integer(tensor_long_int), intent(in)        :: nelms
 !    real(tensor_dp),               intent(inout)     :: fort(nelms)
 !    integer,         intent(in),    optional         :: order(arr%mode)
 !    real(tensor_dp), intent(inout), optional, target :: wrk(*)
-!    integer(kind=tensor_long_int), intent(in), optional, target :: iwrk
+!    integer(tensor_long_int), intent(in), optional, target :: iwrk
 !
 !    real(tensor_dp) :: tilemem,MemFree
 !    integer :: i,o(arr%mode),fullfortdims(arr%mode)
@@ -4889,7 +4889,7 @@ contains
 !    type(tensor),intent(inout) :: to_arr
 !    integer, intent(in),optional :: order(to_arr%mode)
 !    real(tensor_dp),intent(inout),target,optional :: wrk(*)
-!    integer(kind=8),intent(in),optional,target:: iwrk
+!    integer(8),intent(in),optional,target:: iwrk
 !    integer :: i
 !    real(tensor_dp) :: tilemem,MemFree
 !    integer :: o(from_arr%mode)
@@ -5201,7 +5201,7 @@ contains
     real(tensor_dp), intent(inout), optional :: nrm
     logical,         intent(in),    optional :: returnsquared
     real(tensor_dp)::norm
-    integer(kind=8) :: i,j
+    integer(8) :: i,j
     logical :: squareback
     call tensor_stack_push("tensor_print_norm_nrm")
     squareback=.false.
@@ -5220,7 +5220,7 @@ contains
     logical,       intent(in), optional :: returnsquared
     logical,       intent(in), optional :: print_
     real(tensor_dp) ::norm
-    integer(kind=8) :: i,j
+    integer(8) :: i,j
     logical :: squareback, prnt
     call tensor_stack_push("tensor_print_norm_customprint")
 
@@ -5253,8 +5253,8 @@ contains
     !> optional logigal stating that the informaion should be gathered on master
     integer, intent(inout), optional :: reducetocheck
     logical :: alln,red,master
-    integer(kind=tensor_mpi_kind) :: nod, nnod, me
-    integer(kind=tensor_long_int),pointer :: red_info(:),narr(:)
+    integer(tensor_mpi_kind) :: nod, nnod, me
+    integer(tensor_long_int),pointer :: red_info(:),narr(:)
     alln   = .false.
     red    = .false.
     call tensor_get_rank(me  )
@@ -5298,7 +5298,7 @@ contains
   subroutine print_norm_fort_wrapper1_nrm(fort,nelms,nrm,square)
     implicit none
     real(tensor_dp),intent(in) :: fort(:)
-    integer(kind=8),intent(in) ::  nelms
+    integer(8),intent(in) ::  nelms
     real(tensor_dp),intent(out),optional :: nrm
     logical,intent(in),optional :: square
     if(present(nrm))call print_norm_fort_nrm(fort,nelms,nrm)
@@ -5308,7 +5308,7 @@ contains
   subroutine print_norm_fort_wrapper2_nrm(fort,nelms,nrm,square)
     implicit none
     real(tensor_dp),intent(in) :: fort(:,:)
-    integer(kind=8),intent(in) ::  nelms
+    integer(8),intent(in) ::  nelms
     real(tensor_dp),intent(out),optional :: nrm
     logical,intent(in),optional :: square
     if(present(nrm))call print_norm_fort_nrm(fort,nelms,nrm)
@@ -5318,7 +5318,7 @@ contains
   subroutine print_norm_fort_wrapper3_nrm(fort,nelms,nrm,square)
     implicit none
     real(tensor_dp),intent(in) :: fort(:,:,:)
-    integer(kind=8),intent(in) ::  nelms
+    integer(8),intent(in) ::  nelms
     real(tensor_dp),intent(out),optional :: nrm
     logical,intent(in),optional :: square
     if(present(nrm))call print_norm_fort_nrm(fort,nelms,nrm)
@@ -5328,7 +5328,7 @@ contains
   subroutine print_norm_fort_wrapper4_nrm(fort,nelms,nrm,square)
     implicit none
     real(tensor_dp),intent(in) :: fort(:,:,:,:)
-    integer(kind=8),intent(in) ::  nelms
+    integer(8),intent(in) ::  nelms
     real(tensor_dp),intent(out),optional :: nrm
     logical,intent(in),optional :: square
     if(present(nrm))call print_norm_fort_nrm(fort,nelms,nrm)
@@ -5339,7 +5339,7 @@ contains
     implicit none
     real(tensor_dp),intent(in) :: fort(:)
     character*(*),intent(in) :: msg
-    integer(kind=8) ::  nelms
+    integer(8) ::  nelms
     nelms = size(fort)
     call print_norm_fort_customprint(fort,nelms,msg)
   end subroutine print_norm_fort_nolen1_customprint
@@ -5347,7 +5347,7 @@ contains
     implicit none
     real(tensor_dp),intent(in) :: fort(:,:)
     character*(*),intent(in) :: msg
-    integer(kind=8) ::  nelms
+    integer(8) ::  nelms
     nelms = size(fort)
     call print_norm_fort_customprint(fort,nelms,msg)
   end subroutine print_norm_fort_nolen2_customprint
@@ -5355,7 +5355,7 @@ contains
     implicit none
     real(tensor_dp),intent(in) :: fort(:,:,:)
     character*(*),intent(in) :: msg
-    integer(kind=8) ::  nelms
+    integer(8) ::  nelms
     nelms = size(fort)
     call print_norm_fort_customprint(fort,nelms,msg)
   end subroutine print_norm_fort_nolen3_customprint
@@ -5363,14 +5363,14 @@ contains
     implicit none
     real(tensor_dp),intent(in) :: fort(:,:,:,:)
     character*(*),intent(in) :: msg
-    integer(kind=8) ::  nelms
+    integer(8) ::  nelms
     nelms = size(fort)
     call print_norm_fort_customprint(fort,nelms,msg)
   end subroutine print_norm_fort_nolen4_customprint
   subroutine print_norm_fort_wrapper1_customprint(fort,nelms,msg,square)
     implicit none
     real(tensor_dp),intent(in) :: fort(:)
-    integer(kind=8),intent(in) ::  nelms
+    integer(8),intent(in) ::  nelms
     character*(*),intent(in) :: msg
     logical,intent(in),optional :: square
     if(.not.present(square))call print_norm_fort_customprint(fort,nelms,msg)
@@ -5379,7 +5379,7 @@ contains
   subroutine print_norm_fort_wrapper2_customprint(fort,nelms,msg,square)
     implicit none
     real(tensor_dp),intent(in) :: fort(:,:)
-    integer(kind=8),intent(in) ::  nelms
+    integer(8),intent(in) ::  nelms
     character*(*),intent(in) :: msg
     logical,intent(in),optional :: square
     if(.not.present(square))call print_norm_fort_customprint(fort,nelms,msg)
@@ -5388,7 +5388,7 @@ contains
   subroutine print_norm_fort_wrapper3_customprint(fort,nelms,msg,square)
     implicit none
     real(tensor_dp),intent(in) :: fort(:,:,:)
-    integer(kind=8),intent(in) ::  nelms
+    integer(8),intent(in) ::  nelms
     character*(*),intent(in) :: msg
     logical,intent(in),optional :: square
     if(.not.present(square))call print_norm_fort_customprint(fort,nelms,msg)
@@ -5397,7 +5397,7 @@ contains
   subroutine print_norm_fort_wrapper4_customprint(fort,nelms,msg,square)
     implicit none
     real(tensor_dp),intent(in) :: fort(:,:,:,:)
-    integer(kind=8),intent(in) ::  nelms
+    integer(8),intent(in) ::  nelms
     character*(*),intent(in) :: msg
     logical,intent(in),optional :: square
     if(.not.present(square))call print_norm_fort_customprint(fort,nelms,msg)
@@ -5407,10 +5407,10 @@ contains
   subroutine print_norm_fort_nrm(fort,nelms,nrm,returnsquared)
     implicit none
     real(tensor_dp),intent(in) :: fort(*)
-    integer(kind=8),intent(in) ::  nelms
+    integer(8),intent(in) ::  nelms
     real(tensor_dp),intent(out),optional :: nrm
     logical,intent(in),optional :: returnsquared
-    integer(kind=8) :: i
+    integer(8) :: i
     real(tensor_dp) :: norm
     logical :: squareback
     squareback=.false.
@@ -5427,10 +5427,10 @@ contains
   subroutine print_norm_fort_customprint(fort,nelms,string,returnsquared)
     implicit none
     real(tensor_dp),intent(in) :: fort(*)
-    integer(kind=8),intent(in) ::  nelms
+    integer(8),intent(in) ::  nelms
     character*(*),intent(in) :: string
     logical,intent(in),optional :: returnsquared
-    integer(kind=8) :: i
+    integer(8) :: i
     real(tensor_dp) :: norm
     logical :: squareback
     squareback=.false.
