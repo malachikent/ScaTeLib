@@ -274,6 +274,7 @@ module tensor_interface_module
   public :: tensor_assoc
   public :: tensor_deassoc
   public :: tensor_get_address
+  public :: tensor_is_initialized
   public :: tensor_is_TiledDistributed
   public :: tensor_is_TiledReplicated
   public :: tensor_is_Dense

@@ -133,6 +133,7 @@ public :: tensor_deassoc
 public :: tensor_get_address
 public :: tensor_is_TiledDistributed
 public :: tensor_is_TiledReplicated
+public :: tensor_is_initialized
 public :: tensor_is_Dense
 public :: tensor_is_DenseReplicated
 public :: tensor_get_data_ptr
@@ -3269,4 +3270,18 @@ contains
     end select
 #endif
   end subroutine SweetTensor_cp_data
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   February, 2016
+  !Intent: check if a tensor is initialized
+  !Input:
+  !       - self: the tensor
+  !Output:
+  !       - init: .true. if the tensor is initialized, .false. otherwise
+  pure function tensor_is_initialized(self) result(init)
+     implicit none
+     type(tensor),intent(in) :: self
+     logical :: init
+     init = associated(self%p)
+  end function tensor_is_initialized
 end module tensor_WorkingType_module
