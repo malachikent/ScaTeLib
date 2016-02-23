@@ -49,6 +49,7 @@ module tensor_pdm_operations_cc_module
   public :: lspdm_get_starting_guess
   public :: TiledDistributedTensor_extract_eos_occ
   public :: TiledDistributedTensor_extract_eos_virt
+  public :: TiledDistributedTensor_get_rpa_energy_parallel
 
   private
 
@@ -686,6 +687,7 @@ module tensor_pdm_operations_cc_module
      integer :: t1d(2)
      integer, parameter, dimension(4) :: order_c   = [2,4,1,3]
      integer, parameter, dimension(4) :: order_e   = [4,2,1,3]
+     call tensor_stack_push("PDMget_cc_energy_parallel")
 #ifdef VAR_MPI
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
@@ -698,7 +700,7 @@ module tensor_pdm_operations_cc_module
      !reorder gmo to have the same order as t2 - both coulomb and exchange parts
      do i=1,gmo%mode
         if(gmo%dims(order_c(i)) /= t2%dims(i))then
-           call tensor_status_quit("ERROR(get_cc_energy_parallel):the assumed sorting of the&
+           call tensor_status_quit("the assumed sorting of the&
               & gmos and t2 amplitudes is incorrect",443)
         endif
      enddo
@@ -725,7 +727,7 @@ module tensor_pdm_operations_cc_module
      endif
 
      nbuffs = 6
-     if(mod(nbuffs,2)/=0) call tensor_status_quit("ERROR(get_cc_energy_parallel): nbuffs must be an even number",3)
+     if(mod(nbuffs,2)/=0) call tensor_status_quit("nbuffs must be an even number",3)
 
 
      nbuffs_c = nbuffs/2
@@ -770,7 +772,7 @@ module tensor_pdm_operations_cc_module
         do j=1,gmo%mode
            if(gmo_ctdim(order_c(j)) /= gmo_etdim(order_e(j)))then
               print *,me,j,"wrong",gmo_ctdim(order_c(j)),gmo_etdim(order_e(j)),"tdim",gmo_ctdim,",",gmo_etdim
-              call tensor_status_quit("ERROR(get_cc_energy_parallel): something wrong with the gmo tiles",-1)
+              call tensor_status_quit("something wrong with the gmo tiles",-1)
            endif
         enddo
 #endif
@@ -843,7 +845,7 @@ module tensor_pdm_operations_cc_module
            do j=1,gmo%mode
               if(gmo_ctdim(order_c(j)) /= gmo_etdim(order_e(j)))then
                  print *,me,j,"wrong",gmo_ctdim(order_c(j)),gmo_etdim(order_e(j)),"tdim",gmo_ctdim,",",gmo_etdim
-                 call tensor_status_quit("ERROR(get_cc_energy_parallel): something wrong with the gmo tiles",-1)
+                 call tensor_status_quit("something wrong with the gmo tiles",-1)
               endif
            enddo
 #endif
@@ -908,7 +910,7 @@ module tensor_pdm_operations_cc_module
         do j=1,gmo%mode
            if(gmo_ctdim(order_c(j)) /= gmo_etdim(order_e(j)))then
               print *,me,j,"wrong",gmo_ctdim(order_c(j)),gmo_etdim(order_e(j)),"tdim",gmo_ctdim,",",gmo_etdim
-              call tensor_status_quit("ERROR(get_cc_energy_parallel): something wrong with the gmo tiles",-1)
+              call tensor_status_quit("something wrong with the gmo tiles",-1)
            endif
         enddo
 #endif
@@ -964,94 +966,95 @@ module tensor_pdm_operations_cc_module
         endif
 
 #if defined(VAR_PTR_RESHAPE)
-     gmo_ctile(1:gmo_ctdim(1),1:gmo_ctdim(2),1:gmo_ctdim(3),1:gmo_ctdim(4)) => gmo_tile_buf(1:,cbuf)
-     gmo_etile(1:gmo_etdim(1),1:gmo_etdim(2),1:gmo_etdim(3),1:gmo_etdim(4)) => gmo_tile_buf(1:,ebuf)
-     t2tile(1:t2%ti(lt)%d(1),1:t2%ti(lt)%d(2),1:t2%ti(lt)%d(3),1:t2%ti(lt)%d(4)) => t2%ti(lt)%t
+        gmo_ctile(1:gmo_ctdim(1),1:gmo_ctdim(2),1:gmo_ctdim(3),1:gmo_ctdim(4)) => gmo_tile_buf(1:,cbuf)
+        gmo_etile(1:gmo_etdim(1),1:gmo_etdim(2),1:gmo_etdim(3),1:gmo_etdim(4)) => gmo_tile_buf(1:,ebuf)
+        t2tile(1:t2%ti(lt)%d(1),1:t2%ti(lt)%d(2),1:t2%ti(lt)%d(3),1:t2%ti(lt)%d(4)) => t2%ti(lt)%t
 #elif defined(COMPILER_UNDERSTANDS_FORTRAN_2003)
-     call c_f_pointer(c_loc(gmo_tile_buf(1,cbuf)),gmo_ctile,gmo_ctdim)
-     call c_f_pointer(c_loc(gmo_tile_buf(1,ebuf)),gmo_etile,gmo_etdim)
-     call c_f_pointer(c_loc(t2%ti(lt)%t(1)),t2tile,t2%ti(lt)%d)
+        call c_f_pointer(c_loc(gmo_tile_buf(1,cbuf)),gmo_ctile,gmo_ctdim)
+        call c_f_pointer(c_loc(gmo_tile_buf(1,ebuf)),gmo_etile,gmo_etdim)
+        call c_f_pointer(c_loc(t2%ti(lt)%t(1)),t2tile,t2%ti(lt)%d)
 #else
-     call tensor_status_quit("ERROR, YOUR COMPILER IS NOT F2003 COMPATIBLE",-1)
+        call tensor_status_quit("ERROR, YOUR COMPILER IS NOT F2003 COMPATIBLE",-1)
 #endif
 
-     da = t2%ti(lt)%d(1)
-     db = t2%ti(lt)%d(2)
-     di = t2%ti(lt)%d(3)
-     dj = t2%ti(lt)%d(4)
-     !count over local indices
-     !$OMP  PARALLEL DO DEFAULT(NONE) SHARED(o,t2tile,gmo_ctile,gmo_etile,&
-     !$OMP  da,db,di,dj) PRIVATE(i,j,a,b) REDUCTION(+:E1,E2) COLLAPSE(3)
-     do j=1,dj
-        do i=1,di
-           do b=1,db
-              do a=1,da
-
-                 E2 = E2 + t2tile(a,b,i,j)*&
-                    & (2.0E0_tensor_dp*  gmo_ctile(i,a,j,b) - gmo_etile(i,b,j,a))
-              enddo 
-           enddo
-        enddo
-     enddo
-     !$OMP END PARALLEL DO
-
-     if(present(t1))then
-        !$OMP  PARALLEL DO DEFAULT(NONE) SHARED(o,t1p,gmo_ctile,gmo_etile,&
+        da = t2%ti(lt)%d(1)
+        db = t2%ti(lt)%d(2)
+        di = t2%ti(lt)%d(3)
+        dj = t2%ti(lt)%d(4)
+        !count over local indices
+        !$OMP  PARALLEL DO DEFAULT(NONE) SHARED(o,t2tile,gmo_ctile,gmo_etile,&
         !$OMP  da,db,di,dj) PRIVATE(i,j,a,b) REDUCTION(+:E1,E2) COLLAPSE(3)
         do j=1,dj
            do i=1,di
               do b=1,db
                  do a=1,da
 
-                    E1 = E1 + ( t1p(a+o(1),i+o(3))*t1p(b+o(2),j+o(4)) ) * &
-                       (2.0E0_tensor_dp*gmo_ctile(i,a,j,b)-gmo_etile(i,b,j,a))
-
+                    E2 = E2 + t2tile(a,b,i,j)*&
+                       & (2.0E0_tensor_dp*  gmo_ctile(i,a,j,b) - gmo_etile(i,b,j,a))
                  enddo 
               enddo
            enddo
         enddo
         !$OMP END PARALLEL DO
-     endif
-     t2tile    => null()
-     gmo_ctile => null()
-     gmo_etile => null()
-  enddo
 
-  if( alloc_in_dummy )then
-     call BasicTensor_unlock_wins(gmo,all_nodes = .true.)
+        if(present(t1))then
+           !$OMP  PARALLEL DO DEFAULT(NONE) SHARED(o,t1p,gmo_ctile,gmo_etile,&
+           !$OMP  da,db,di,dj) PRIVATE(i,j,a,b) REDUCTION(+:E1,E2) COLLAPSE(3)
+           do j=1,dj
+              do i=1,di
+                 do b=1,db
+                    do a=1,da
+
+                       E1 = E1 + ( t1p(a+o(1),i+o(3))*t1p(b+o(2),j+o(4)) ) * &
+                          (2.0E0_tensor_dp*gmo_ctile(i,a,j,b)-gmo_etile(i,b,j,a))
+
+                    enddo 
+                 enddo
+              enddo
+           enddo
+           !$OMP END PARALLEL DO
+        endif
+        t2tile    => null()
+        gmo_ctile => null()
+        gmo_etile => null()
+     enddo
+
+     if( alloc_in_dummy )then
+        call BasicTensor_unlock_wins(gmo,all_nodes = .true.)
 #ifdef USE_REQUEST_MPI3_ROUTINES
-     call tensor_free_mem(reqC)
-     call tensor_free_mem(reqE)
+        call tensor_free_mem(reqC)
+        call tensor_free_mem(reqE)
 #endif
-  endif
+     endif
 
 #ifdef TENSORS_IN_LSDALTON
-  call time_start_phase( PHASE_COMM )
+     call time_start_phase( PHASE_COMM )
 #endif
-  if(present(t1))call tensor_mpi_reduce(E1,root,tensor_work_comm)
-  call tensor_mpi_reduce(E2,root,tensor_work_comm)
+     if(present(t1))call tensor_mpi_reduce(E1,root,tensor_work_comm)
+     call tensor_mpi_reduce(E2,root,tensor_work_comm)
 #ifdef TENSORS_IN_LSDALTON
-  call time_start_phase( PHASE_WORK )
+     call time_start_phase( PHASE_WORK )
 #endif
 
-  if(present(t1))then
-     Ec=E1+E2
-  else
-     Ec=E2
-  endif
+     if(present(t1))then
+        Ec=E1+E2
+     else
+        Ec=E2
+     endif
 
-  gmo_tile_buf => null()
-  tmp          => null()
-  call tensor_buffer_spec_unset(buf_)
+     gmo_tile_buf => null()
+     tmp          => null()
+     call tensor_buffer_spec_unset(buf_)
 
-  if( tensor_always_sync ) call tensor_mpi_barrier(tensor_work_comm)
+     if( tensor_always_sync ) call tensor_mpi_barrier(tensor_work_comm)
 
-  if( .not. present(buf) )then
-     call tensor_buffer_spec_free(buf_)
-  endif
+     if( .not. present(buf) )then
+        call tensor_buffer_spec_free(buf_)
+     endif
 #else
-  Ec = 0.0E0_tensor_dp
+     Ec = 0.0E0_tensor_dp
 #endif
+     call tensor_stack_pop()
   end function PDMget_cc_energy_parallel
 #endif
 
@@ -1427,166 +1430,183 @@ module tensor_pdm_operations_cc_module
 !  end subroutine get_info_for_mpi_get_and_reorder_t1
 !
 !
-!  function get_rpa_energy_parallel(t2,gmo) result(Ec)
-!     implicit none
-!     !> two electron integrals in the mo-basis
-!     type(tensor), intent(inout) :: gmo
-!     !> doubles amplitudes
-!     type(tensor), intent(in) :: t2
-!     !> on return Ec contains the correlation energy
-!     real(tensor_dp) :: E1,E2,Ec
-!     real(tensor_dp),pointer :: t(:,:,:,:)
-!     integer :: lt,i,j,a,b,o(t2%mode),da,db,di,dj
-!     logical :: use_bg
-!     integer(tensor_mpi_kind), parameter :: root = 0
-!     integer(tensor_mpi_kind) :: me, nnod
-!
-!     call tensor_get_rank(me)
-!
-!#ifdef VAR_MPI
-!     !Get the slaves to this routine
-!     if(me==root)then
-!        call pdm_tensor_sync(JOB_GET_RPA_ENERGY,t2,gmo)
-!     endif
-!
-!     use_bg = (tensor_bg_init()) .and. (tensor_bg_free() > gmo%nelms)
-!
-!     call memory_allocate_tensor_dense(gmo, use_bg)
-!     call cp_tileddata2fort(gmo,gmo%elm1,gmo%nelms,.true.)
-!
-!     E2=0.0E0_tensor_dp
-!     Ec=0.0E0_tensor_dp
-!     do lt=1,t2%nlti
-!
-!#ifdef VAR_PTR_RESHAPE
-!        t(1:t2%ti(lt)%d(1),1:t2%ti(lt)%d(2),1:t2%ti(lt)%d(3),1:t2%ti(lt)%d(4)) => t2%ti(lt)%t
-!#elif defined(COMPILER_UNDERSTANDS_FORTRAN_2003)
-!        call c_f_pointer(c_loc(t2%ti(lt)%t(1)),t,t2%ti(lt)%d)
-!#else
-!        call tensor_status_quit("ERROR, YOUR COMPILER IS NOT F2003 COMPATIBLE",-1)
-!#endif
-!
-!        !get offset for global indices
-!        call get_midx(t2%ti(lt)%gt,o,t2%ntpm,t2%mode)
-!        do j=1,t2%mode
-!           o(j)=(o(j)-1)*t2%tdim(j)
-!        enddo
-!
-!        da = t2%ti(lt)%d(1)
-!        db = t2%ti(lt)%d(2)
-!        di = t2%ti(lt)%d(3)
-!        dj = t2%ti(lt)%d(4)
-!        !count over local indices
-!        !count over local indices
-!        !$OMP  PARALLEL DO DEFAULT(NONE) SHARED(gmo,o,t,&
-!        !$OMP  da,db,di,dj) PRIVATE(i,j,a,b) REDUCTION(+:E2) COLLAPSE(3)
-!        do j=1,dj
-!           do i=1,di
-!              do b=1,db
-!                 do a=1,da
-!
-!                    E2 = E2 + t(a,b,i,j)*&
-!                       & (1.0E0_tensor_dp*  gmo%elm4(i+o(3),a+o(1),j+o(4),b+o(2)))
-!
-!                 enddo 
-!              enddo
-!           enddo
-!        enddo
-!        !$OMP END PARALLEL DO
-!        nullify(t)
-!     enddo
-!
-!     call tensor_deallocate_dense(gmo)
-!
-!     call tensor_mpi_reduce(E2,root,tensor_work_comm)
-!
-!     Ec = E2
-!     if( tensor_always_sync ) call tensor_mpi_barrier(tensor_work_comm)
-!#else
-!     Ec = 0.0E0_tensor_dp
-!#endif
-!  end function get_rpa_energy_parallel
-!
-!
-!  function get_sosex_cont_parallel(t2,gmo) result(Ec)
-!     implicit none
-!     !> two electron integrals in the mo-basis
-!     type(tensor), intent(inout) :: gmo
-!     !> doubles amplitudes
-!     type(tensor), intent(in) :: t2
-!     !> on return Ec contains the correlation energy
-!     real(tensor_dp) :: E2,Ec
-!     real(tensor_dp),pointer :: t(:,:,:,:)
-!     integer :: lt,i,j,a,b,o(t2%mode),da,db,di,dj
-!     logical :: use_bg
-!     integer(tensor_mpi_kind), parameter :: root = 0
-!     integer(tensor_mpi_kind) :: me, nnod
-!
-!     call tensor_get_rank(me)
-!
-!#ifdef VAR_MPI
-!     !Get the slaves to this routine
-!     if(me==root)then
-!        call pdm_tensor_sync(JOB_GET_SOS_ENERGY,t2,gmo)
-!     endif
-!
-!     use_bg = (tensor_bg_init()) .and. (tensor_bg_free() > gmo%nelms)
-!
-!     call memory_allocate_tensor_dense(gmo,use_bg)
-!     call cp_tileddata2fort(gmo,gmo%elm1,gmo%nelms,.true.)
-!
-!     E2=0.0E0_tensor_dp
-!     Ec=0.0E0_tensor_dp
-!     do lt=1,t2%nlti
-!
-!#ifdef VAR_PTR_RESHAPE
-!        t(1:t2%ti(lt)%d(1),1:t2%ti(lt)%d(2),1:t2%ti(lt)%d(3),1:t2%ti(lt)%d(4)) => t2%ti(lt)%t
-!#elif defined(COMPILER_UNDERSTANDS_FORTRAN_2003)
-!        call c_f_pointer(c_loc(t2%ti(lt)%t(1)),t,t2%ti(lt)%d)
-!#else
-!        call tensor_status_quit("ERROR, YOUR COMPILER IS NOT F2003 COMPATIBLE",-1)
-!#endif
-!
-!        !get offset for global indices
-!        call get_midx(t2%ti(lt)%gt,o,t2%ntpm,t2%mode)
-!        do j=1,t2%mode
-!           o(j)=(o(j)-1)*t2%tdim(j)
-!        enddo
-!
-!        da = t2%ti(lt)%d(1)
-!        db = t2%ti(lt)%d(2)
-!        di = t2%ti(lt)%d(3)
-!        dj = t2%ti(lt)%d(4)
-!        !count over local indices
-!        !$OMP  PARALLEL DO DEFAULT(NONE) SHARED(gmo,o,t,&
-!        !$OMP  da,db,di,dj) PRIVATE(i,j,a,b) REDUCTION(+:E2) COLLAPSE(3)
-!        do j=1,dj
-!           do i=1,di
-!              do b=1,db
-!                 do a=1,da
-!
-!                    E2 = E2 + t(a,b,i,j)*&
-!                       & (-0.5E0_tensor_dp* gmo%elm4(i+o(3),b+o(2),j+o(4),a+o(1)) )
-!
-!                 enddo 
-!              enddo
-!           enddo
-!        enddo
-!        !$OMP END PARALLEL DO
-!        nullify(t)
-!     enddo
-!
-!     call tensor_deallocate_dense(gmo)
-!
-!     call tensor_mpi_reduce(E2,root,tensor_work_comm)
-!
-!     Ec = E2
-!     if( tensor_always_sync ) call tensor_mpi_barrier(tensor_work_comm)
-!#else
-!     Ec = 0.0E0_tensor_dp
-!#endif
-!  end function get_sosex_cont_parallel
-!
+  function get_rpa_energy_parallel(t2,gmo) result(Ec)
+     implicit none
+     !> two electron integrals in the mo-basis
+     type(tensor), intent(inout) :: gmo
+     !> doubles amplitudes
+     type(tensor), intent(in) :: t2
+     !> on return Ec contains the correlation energy
+     real(tensor_dp) :: Ec
+
+     class(BasicTensor), pointer :: T,G
+     call tensor_stack_push("get_rpa_energy_parallel t2="//trim(tensor_get_label(t2))//" gmo="//trim(tensor_get_label(gmo)))
+
+     T => t2%p
+     G => gmo%p
+
+     ! Avoid compiler warnings
+     Ec = 0.0E0_tensor_dp
+
+     select type(T)
+     type is (TiledDistributedTensor)
+     select type(G)
+     type is (TiledDistributedTensor)
+
+        Ec = TiledDistributedTensor_get_rpa_energy_parallel(T,G,.false.)
+
+     end select
+     end select
+
+     call tensor_stack_pop()
+  end function get_rpa_energy_parallel
+  function get_sosex_cont_parallel(t2,gmo) result(Ec)
+     implicit none
+     !> two electron integrals in the mo-basis
+     type(tensor), intent(inout) :: gmo
+     !> doubles amplitudes
+     type(tensor), intent(in) :: t2
+     !> on return Ec contains the correlation energy
+     real(tensor_dp) :: Ec
+
+     class(BasicTensor), pointer :: T,G
+     call tensor_stack_push("get_sosex_parallel t2="//trim(tensor_get_label(t2))//" gmo="//trim(tensor_get_label(gmo)))
+
+     T => t2%p
+     G => gmo%p
+
+     ! Avoid compiler warnings
+     Ec = 0.0E0_tensor_dp
+
+     select type(T)
+     type is (TiledDistributedTensor)
+     select type(G)
+     type is (TiledDistributedTensor)
+
+        Ec = TiledDistributedTensor_get_rpa_energy_parallel(T,G,.true.)
+
+     end select
+     end select
+
+     call tensor_stack_pop()
+  end function get_sosex_cont_parallel
+  function TiledDistributedTensor_get_rpa_energy_parallel(t2,gmo,sos) result(Ec)
+     implicit none
+     !> two electron integrals in the mo-basis
+     type(TiledDistributedTensor), intent(inout) :: gmo
+     !> doubles amplitudes
+     type(TiledDistributedTensor), intent(in) :: t2
+     logical, intent(in) :: sos
+     !> on return Ec contains the correlation energy
+     real(tensor_dp) :: E1,E2,Ec
+     real(tensor_dp),pointer :: t(:,:,:,:)
+     integer :: lt,i,j,a,b,o(t2%mode),da,db,di,dj
+     integer(tensor_mpi_kind), parameter :: root = 0
+     integer(tensor_mpi_kind) :: me, nnod
+     class(BasicTensor),  pointer :: gmo_local
+     type(DenseTensor4D), pointer :: glp
+     call tensor_stack_push("TiledDistributedTensor_get_rpa_energy_parallel")
+
+     print *,"Consider using another function which does not require an allocation of nv nv no no"
+
+     call tensor_get_rank(me)
+
+#ifdef VAR_MPI
+     !Get the slaves to this routine
+     if(call_slaves(t2).and.call_slaves(gmo))then
+        if( sos )then
+           call pdm_tensor_sync(JOB_GET_SOS_ENERGY,t2,gmo)
+        else
+           call pdm_tensor_sync(JOB_GET_RPA_ENERGY,t2,gmo)
+        endif
+     endif
+
+     call BasicTensor_init_Dense(gmo_local,gmo%dims)
+
+     select type(gmo_local)
+     type is(DenseTensor4D)
+        call SweetTensor_cp_data(gmo,gmo_local)
+        glp => gmo_local
+     end select
+
+     E2=0.0E0_tensor_dp
+     Ec=0.0E0_tensor_dp
+     do lt=1,t2%nlti
+
+#ifdef VAR_PTR_RESHAPE
+        t(1:t2%ti(lt)%d(1),1:t2%ti(lt)%d(2),1:t2%ti(lt)%d(3),1:t2%ti(lt)%d(4)) => t2%ti(lt)%t
+#elif defined(COMPILER_UNDERSTANDS_FORTRAN_2003)
+        call c_f_pointer(c_loc(t2%ti(lt)%t(1)),t,t2%ti(lt)%d)
+#else
+        call tensor_status_quit("ERROR, YOUR COMPILER IS NOT F2003 COMPATIBLE",-1)
+#endif
+
+        !get offset for global indices
+        call get_midx(t2%ti(lt)%gt,o,t2%ntpm,t2%mode)
+        do j=1,t2%mode
+           o(j)=(o(j)-1)*t2%tdim(j)
+        enddo
+
+        da = t2%ti(lt)%d(1)
+        db = t2%ti(lt)%d(2)
+        di = t2%ti(lt)%d(3)
+        dj = t2%ti(lt)%d(4)
+
+        if( sos )then
+           !count over local indices
+           !$OMP  PARALLEL DO DEFAULT(NONE) SHARED(glp,o,t,&
+           !$OMP  da,db,di,dj) PRIVATE(i,j,a,b) REDUCTION(+:E2) COLLAPSE(3)
+           do j=1,dj
+              do i=1,di
+                 do b=1,db
+                    do a=1,da
+
+                       E2 = E2 + t(a,b,i,j)*&
+                          & (-0.5E0_tensor_dp* glp%elm(i+o(3),b+o(2),j+o(4),a+o(1)) )
+
+                    enddo 
+                 enddo
+              enddo
+           enddo
+           !$OMP END PARALLEL DO
+
+        else
+           !count over local indices
+           !count over local indices
+           !$OMP  PARALLEL DO DEFAULT(NONE) SHARED(glp,o,t,&
+           !$OMP  da,db,di,dj) PRIVATE(i,j,a,b) REDUCTION(+:E2) COLLAPSE(3)
+           do j=1,dj
+              do i=1,di
+                 do b=1,db
+                    do a=1,da
+
+                       E2 = E2 + t(a,b,i,j)*&
+                          & (1.0E0_tensor_dp*  glp%elm(i+o(3),a+o(1),j+o(4),b+o(2)))
+
+                    enddo 
+                 enddo
+              enddo
+           enddo
+           !$OMP END PARALLEL DO
+        endif
+
+        nullify(t)
+     enddo
+
+     glp => null()
+     call BasicTensor_free_all(gmo_local)
+
+     call tensor_mpi_reduce(E2,root,tensor_work_comm)
+
+     Ec = E2
+     if( tensor_always_sync ) call tensor_mpi_barrier(tensor_work_comm)
+#else
+     Ec = 0.0E0_tensor_dp
+#endif
+
+     call tensor_stack_pop()
+  end function TiledDistributedTensor_get_rpa_energy_parallel
+
 !  subroutine lspdm_get_starting_guess(iajb,t2,oof,vvf,spec,prec) 
 !     implicit none
 !     type(tensor), intent(inout) :: iajb,t2,oof,vvf

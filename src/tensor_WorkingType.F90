@@ -119,6 +119,7 @@ public :: tensor_get_nlti
 public :: tensor_get_nti
 public :: tensor_get_elm
 public :: tensor_set_elm
+public :: tensor_upd_elm
 public :: tensor_get_win
 public :: tensor_set_win_locked
 public :: tensor_get_win_locked
@@ -172,6 +173,7 @@ public :: BasicTensor_get_ntpm
 public :: BasicTensor_local_tile_gt
 public :: BasicTensor_local_tile_dims
 public :: BasicTensor_get_win_locked
+public :: SweetTensor_cp_data
 public :: get_residence_of_tile
 public :: tensor_bcast_data
 private
@@ -573,6 +575,48 @@ contains
      real(tensor_dp), intent(in) :: elm
      call tensor_set_element_basic(self%p,idx,elm)
   end subroutine tensor_set_elm
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: updatte an element in a tensor, TODO: Implement an accumulate verion!
+  !Input:
+  !       - idx:  the modal index of the element to set
+  !       - elm:  the element to set
+  !       - op:   an operator specification
+  !Output:
+  !       - self: the tensor
+  subroutine tensor_upd_elm(self,idx,elm,op)
+     implicit none
+     !> the tensor to free
+     class(tensor) :: self
+     integer, intent(in) :: idx(:)
+     character, intent(in), optional :: op
+     real(tensor_dp), intent(in) :: elm
+     character :: o
+     o = '+'
+     if(present(op)) o = op
+
+     call tensor_stack_push("tensor_upd_elm op="//o)
+  
+     select case(o)
+     case('+')
+        call tensor_set_element_basic(self%p,idx,elm+tensor_get_element_basic(self%p,idx))
+     case('-')
+        call tensor_set_element_basic(self%p,idx,elm-tensor_get_element_basic(self%p,idx))
+     case('_')
+        call tensor_set_element_basic(self%p,idx,tensor_get_element_basic(self%p,idx)-elm)
+     case('*')
+        call tensor_set_element_basic(self%p,idx,elm*tensor_get_element_basic(self%p,idx))
+     case('/')
+        call tensor_set_element_basic(self%p,idx,elm/tensor_get_element_basic(self%p,idx))
+     case('\')
+        call tensor_set_element_basic(self%p,idx,tensor_get_element_basic(self%p,idx)/elm)
+     case default
+        call tensor_status_quit("unkown operator, allowed choices are + - _ * / \",7353)
+     end select
+
+     call tensor_stack_pop()
+  end subroutine tensor_upd_elm
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   September 2015
@@ -3101,7 +3145,7 @@ contains
   end function tensor_get_actd
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
-  !Date:   October 2015
+  !Date:   February, 2016
   !Intent: broadcast a tensor structure. This function is tensor_buffer aware
   !Input:
   !       - root, optional root for the bcast, default 0
@@ -3114,6 +3158,7 @@ contains
 
     integer :: Ttype
     integer(tensor_mpi_kind) :: iroot
+    call tensor_stack_push("tensor_bcast_data")
 
 #ifdef VAR_MPI
     iroot = 0
@@ -3122,5 +3167,106 @@ contains
     call BasicTensor_bcast_data(self%p,Ttype,iroot)
 #endif
 
+    call tensor_stack_pop()
   end subroutine tensor_bcast_data
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   February, 2016
+  !Intent: copy a sweet tensor
+  !Input:
+  !       - order: reorder while copying
+  !Output:
+  !       - f_T: from tensor
+  !       - t_T: to   tensor
+  !       - buf: optional buffer specification
+  subroutine SweetTensor_cp_data(f_T,t_T,order,buf)
+    implicit none
+    class(SweetTensor),intent(inout) :: f_T
+    class(SweetTensor),intent(inout) :: t_T
+    integer, intent(in),optional :: order(t_T%mode)
+     type(buffer_spec), intent(inout), optional :: buf
+    integer :: i
+    real(tensor_dp) :: tilemem,MemFree
+    integer :: o(f_T%mode),ro(f_T%mode)
+    if(f_T%nelms/=t_T%nelms)then
+      call tensor_status_quit("ERROR(SweetTensor_cp_data):arrays need the same number of& 
+      & elements",lspdm_stdout)
+    endif
+
+    if(present(order))then
+       o = order
+    else
+       do i=1,f_T%mode
+          o(i) = i
+       enddo
+    endif
+    do i = 1, f_T%mode
+       ro(o(i)) = i
+    enddo
+    
+    select type(f_T)
+    class is (DenseTensor)
+
+       select type(t_T)
+
+       class is (DenseTensor)
+
+          call array_reorder(0.0E0_tensor_dp,f_T%p,t_T%dims,o,0.0E0_tensor_dp,t_T%p)
+
+#ifdef VAR_MPI
+       type is (TiledDistributedTensor)
+
+          if(t_T%mpi%access_type==AT_All)then
+
+             do i=1,t_T%nlti
+                call tile_from_fort(1.0E0_tensor_dp,f_T%p,f_T%dims,int(t_T%mode),&
+                   &0.0E0_tensor_dp,t_T%ti(i)%t,int(t_T%ti(i)%gt),int(t_T%tdim),o)
+             enddo
+
+          else
+
+             !call tensor_scatter(1.0E0_tensor_dp,f_T%p,0.0E0_tensor_dp,t_T,f_T%nelms,order=order,buf=buf)
+             call TiledDistributedTensor_scatter(1.0E0_tensor_dp,f_T%p,0.0E0_tensor_dp,t_T,f_T%nelms,order=order,buf=buf)
+
+          endif
+
+#endif
+       class default
+          call tensor_status_quit("ERROR(SweetTensor_cp_data):operation not yet implemented",lspdm_stdout)
+       end select
+
+
+#ifdef VAR_MPI
+
+    type is (TiledDistributedTensor)
+
+       select type(t_T)
+       class is (DenseTensor)
+
+          !call cp_tileddata2fort(f_T,t_T%elm1,f_T%nelms,.true.,order = o)
+          call TiledDistributedTensor_gather(1.0E0_tensor_dp,f_T,0.0E0_tensor_dp,t_T%p,t_T%nelms,order=order,buf=buf)
+
+       type is (TiledDistributedTensor)
+
+             call PDMTensor_cp(t_T,f_T,ro)
+
+       class default
+
+          call tensor_status_quit("ERROR(SweetTensor_cp_data):operation not yet  implemented",lspdm_stdout)
+
+       end select
+
+
+#endif
+    class default
+       call tensor_status_quit("ERROR(SweetTensor_cp_data):operation not yet  implemented",lspdm_stdout)
+    end select
+
+#ifdef VAR_MPI
+    select type(t_T)
+    type is (DenseReplicatedTensor)
+       call DenseReplicatedTensor_sync(t_T)
+    end select
+#endif
+  end subroutine SweetTensor_cp_data
 end module tensor_WorkingType_module

@@ -183,9 +183,6 @@
 !   case(JOB_tensor_SCALE)
 !      call tensor_mpi_bcast(REAL1,master,comm)
 !      call tensor_scale_td(A,REAL1)
-!   case(JOB_GET_RPA_ENERGY)
-!      write(*,*) 'Johannes RPA ene'
-!      REAL1 = get_rpa_energy_parallel(A,B)
 !   case(JOB_GET_SOS_ENERGY)
 !      write(*,*) 'Johannes SOS ene'
 !      REAL1 = get_sosex_cont_parallel(A,B)
@@ -900,6 +897,30 @@ subroutine pdm_tensor_slave()
       A => null()
       B => null()
 
+   case(JOB_GET_RPA_ENERGY)
+      A=>TensorArray(1)%p
+      B=>TensorArray(1)%p
+      select type(B)
+      type is (TiledDistributedTensor)
+         select type(A)
+         type is (TiledDistributedTensor)
+            REAL1 = TiledDistributedTensor_get_rpa_energy_parallel(A,B,.false.)
+         end select
+      end select
+      A => null()
+      B => null()
+   case(JOB_GET_SOS_ENERGY)
+      A=>TensorArray(1)%p
+      B=>TensorArray(1)%p
+      select type(B)
+      type is (TiledDistributedTensor)
+         select type(A)
+         type is (TiledDistributedTensor)
+            REAL1 = TiledDistributedTensor_get_rpa_energy_parallel(A,B,.true.)
+         end select
+      end select
+      A => null()
+      B => null()
    case default
         call tensor_status_quit("ERROR(pdm_tensor_slave_tens_class): Unknown job",37)
    end select

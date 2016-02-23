@@ -137,6 +137,7 @@ module tensor_interface_module
   public tensor_get_access_type              ! get the access type of a tensor
   public tensor_set_elm                      ! set a specific element of a tensor
   public tensor_get_elm                      ! get a specific element of a tensor
+  public tensor_upd_elm                      ! updated a specific element of a tensor
   public tensor_get_nti                      ! get a specific element of a tensor
   public tensor_get_win_locked
   public tensor_set_win_locked
@@ -1250,73 +1251,76 @@ contains
   !Author: Patrick Ettenhuber
   !Intent: Transform the basis of each mode of all input tensors
   !Input: -> see the respective input arguments below
-!  subroutine tensor_transform_basis(U,nus,tens,whichU,t,maxtensmode,ntens,bg)
-!     implicit none
-!     !> specify the number of thensors that should be transformed
-!     integer, intent(in) :: ntens,nus,maxtensmode
-!     !list of which index of the trafo matrices to contract with the tensor index
-!     integer, intent(in) :: t(maxtensmode,ntens)
-!     ! list of which u to use to contract with the tensor index
-!     integer, intent(in) :: whichU(maxtensmode,ntens)
-!     !this contains the transformation matrices
-!     type(tensor), intent(in) :: U(nus)
-!     !this contains the tensors
-!     type(tensor), intent(in) :: tens(ntens)
-!     !use bg buf for temp alloc
-!     logical, intent(in), optional :: bg
-!
-!     !internal variables
-!     integer :: itens, imode, it_mode, isort
-!     integer :: ord(maxtensmode)
-!     type(tensor) :: AUX, AUX1, AUX2
-!     real(tensor_dp), parameter :: p10 = 1.0E0_tensor_dp
-!     real(tensor_dp), parameter :: p00 = 0.0E0_tensor_dp
-!
-!     do itens=1,ntens
-!
-!        it_mode = tens(itens)%mode
-!
-!
-!        !initialize a tensor that has exactly the same type and distribution as
-!        !the one that should be tansformed
-!        call tensor_init(AUX, tens(itens)%dims, it_mode, &
-!           & pdm         = tens(itens)%access_type, &
-!           & tensor_type = tens(itens)%itype, &
-!           & tdims       = int(tens(itens)%tdim), &
-!           & fo          = int(tens(itens)%offset), &
-!           & bg          = bg ) 
-!
-!
-!        do imode = 1, it_mode
-!
-!           do isort = 1, it_mode
-!              if(isort == imode)then
-!                 ord(isort) = 1
-!              else if(isort < imode )then
-!                 ord(isort) = isort+1
-!              else if(isort > imode )then
-!                 ord(isort) = isort
-!              endif
-!           enddo
-!
-!           !USE ALIASES FOR THE ACTUAL CONTRACTION
-!           if( mod(imode,2) == 0)then
-!              AUX1 = AUX
-!              AUX2 = tens(itens)
-!           else
-!              AUX1 = tens(itens)
-!              AUX2 = AUX
-!           endif
-!
-!           call tensor_contract_normal(p10,U(whichU(imode,itens)),AUX1,[t(imode,itens)],&
-!              &[imode],1,p00,AUX2,ord(1:it_mode),force_sync=.true.)
-!
-!        enddo
-!
-!        call tensor_free(AUX)
-!     enddo
-!
-!  end subroutine tensor_transform_basis
+  subroutine tensor_transform_basis(U,nus,tens,whichU,t,maxtensmode,ntens,bg)
+     implicit none
+     !> specify the number of thensors that should be transformed
+     integer, intent(in) :: ntens,nus,maxtensmode
+     !list of which index of the trafo matrices to contract with the tensor index
+     integer, intent(in) :: t(maxtensmode,ntens)
+     ! list of which u to use to contract with the tensor index
+     integer, intent(in) :: whichU(maxtensmode,ntens)
+     !this contains the transformation matrices
+     type(tensor), intent(in) :: U(nus)
+     !this contains the tensors
+     type(tensor), target, intent(in) :: tens(ntens)
+     !use bg buf for temp alloc
+     logical, intent(in), optional :: bg
+
+     !internal variables
+     integer :: itens, imode, it_mode, isort
+     integer :: ord(maxtensmode)
+     type(tensor), target :: AUX
+     type(tensor), pointer :: AUX1, AUX2
+     real(tensor_dp), parameter :: p10 = 1.0E0_tensor_dp
+     real(tensor_dp), parameter :: p00 = 0.0E0_tensor_dp
+     call tensor_stack_push("tensor_transform_basis")
+
+     do itens=1,ntens
+
+        it_mode = tensor_get_mode(tens(itens))
+
+
+        !initialize a tensor that has exactly the same type and distribution as
+        !the one that should be tansformed
+        call tensor_init(AUX, tensor_get_dims(tens(itens)), &
+           & Ttype = tensor_get_type(tens(itens)), &
+           & Atype = tensor_get_access_type(tens(itens)), &
+           & tdim  = tensor_get_tdim(tens(itens)), &
+           & fo    = tensor_get_offset(tens(itens)), &
+           & bg    = bg ) 
+
+
+        do imode = 1, it_mode
+
+           do isort = 1, it_mode
+              if(isort == imode)then
+                 ord(isort) = 1
+              else if(isort < imode )then
+                 ord(isort) = isort+1
+              else if(isort > imode )then
+                 ord(isort) = isort
+              endif
+           enddo
+
+           !USE ALIASES FOR THE ACTUAL CONTRACTION
+           if( mod(imode,2) == 0)then
+              AUX1 => AUX
+              AUX2 => tens(itens)
+           else
+              AUX1 => tens(itens)
+              AUX2 => AUX
+           endif
+
+           call tensor_contract_class(p10,U(whichU(imode,itens)),AUX1,[t(imode,itens)],&
+              &[imode],1,p00,AUX2,ord(1:it_mode),force_sync=.true.)
+
+        enddo
+
+        call tensor_free(AUX)
+     enddo
+
+     call tensor_stack_pop()
+  end subroutine tensor_transform_basis
 
 
   !Author: Patrick Ettenhuber
@@ -4988,96 +4992,6 @@ contains
 
   end subroutine tensor_cp_data_class
 #ifdef VAR_TENSOR_CLASS
-  subroutine SweetTensor_cp_data(f_T,t_T,order,buf)
-    implicit none
-    class(SweetTensor),intent(inout) :: f_T
-    class(SweetTensor),intent(inout) :: t_T
-    integer, intent(in),optional :: order(t_T%mode)
-     type(buffer_spec), intent(inout), optional :: buf
-    integer :: i
-    real(tensor_dp) :: tilemem,MemFree
-    integer :: o(f_T%mode),ro(f_T%mode)
-    if(f_T%nelms/=t_T%nelms)then
-      call tensor_status_quit("ERROR(SweetTensor_cp_data):arrays need the same number of& 
-      & elements",lspdm_stdout)
-    endif
-
-    if(present(order))then
-       o = order
-    else
-       do i=1,f_T%mode
-          o(i) = i
-       enddo
-    endif
-    do i = 1, f_T%mode
-       ro(o(i)) = i
-    enddo
-    
-    select type(f_T)
-    class is (DenseTensor)
-
-       select type(t_T)
-
-       class is (DenseTensor)
-
-          call array_reorder(0.0E0_tensor_dp,f_T%p,t_T%dims,o,0.0E0_tensor_dp,t_T%p)
-
-#ifdef VAR_MPI
-       type is (TiledDistributedTensor)
-
-          if(t_T%mpi%access_type==AT_All)then
-
-             do i=1,t_T%nlti
-                call tile_from_fort(1.0E0_tensor_dp,f_T%p,f_T%dims,int(t_T%mode),&
-                   &0.0E0_tensor_dp,t_T%ti(i)%t,int(t_T%ti(i)%gt),int(t_T%tdim),o)
-             enddo
-
-          else
-
-             !call tensor_scatter(1.0E0_tensor_dp,f_T%p,0.0E0_tensor_dp,t_T,f_T%nelms,order=order,buf=buf)
-             call TiledDistributedTensor_scatter(1.0E0_tensor_dp,f_T%p,0.0E0_tensor_dp,t_T,f_T%nelms,order=order,buf=buf)
-
-          endif
-
-#endif
-       class default
-          call tensor_status_quit("ERROR(SweetTensor_cp_data):operation not yet implemented",lspdm_stdout)
-       end select
-
-
-#ifdef VAR_MPI
-
-    type is (TiledDistributedTensor)
-
-       select type(t_T)
-       class is (DenseTensor)
-
-          !call cp_tileddata2fort(f_T,t_T%elm1,f_T%nelms,.true.,order = o)
-          call TiledDistributedTensor_gather(1.0E0_tensor_dp,f_T,0.0E0_tensor_dp,t_T%p,t_T%nelms,order=order,buf=buf)
-
-       type is (TiledDistributedTensor)
-
-             call PDMTensor_cp(t_T,f_T,ro)
-
-       class default
-
-          call tensor_status_quit("ERROR(SweetTensor_cp_data):operation not yet  implemented",lspdm_stdout)
-
-       end select
-
-
-#endif
-    class default
-       call tensor_status_quit("ERROR(SweetTensor_cp_data):operation not yet  implemented",lspdm_stdout)
-    end select
-
-#ifdef VAR_MPI
-    select type(t_T)
-    type is (DenseReplicatedTensor)
-       call DenseReplicatedTensor_sync(t_T)
-    end select
-#endif
-  end subroutine SweetTensor_cp_data
 #endif
 
 !  subroutine tensor_zero_old(zeroed)
