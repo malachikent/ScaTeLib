@@ -261,6 +261,7 @@ module tensor_interface_module
   public :: tensor_get_dims
   public :: tensor_get_tdim
   public :: tensor_get_tsze
+  public :: tensor_local_tile_nelms
   public :: tensor_local_tile_ptr
   public :: tensor_local_tile_dims_idx
   public :: tensor_get_actd
@@ -268,6 +269,7 @@ module tensor_interface_module
   public :: tensor_get_dims_idx
   public :: tensor_get_tdim_idx
   public :: tensor_get_ntpm_idx
+  public :: tensor_get_offset
   public :: tensor_assoc
   public :: tensor_deassoc
   public :: tensor_get_address
@@ -3717,7 +3719,7 @@ contains
 
      if(loc) tt = TT_DenseTensor
 
-     call tensor_init_normal(T,dims,tensor_type=tt,access_type=AT_Master,tdim=tdim,bg=bg)
+     call tensor_init_normal(T,dims,Ttype=tt,Atype=AT_Master,tdim=tdim,bg=bg)
 
      call tensor_stack_pop()
   end subroutine tensor_minit
@@ -3745,7 +3747,7 @@ contains
 
      if(loc) tt = TT_DenseTensor
 
-     call tensor_init_normal(T,dims,tensor_type=tt,access_type=AT_All,tdim=tdim,bg=bg)
+     call tensor_init_normal(T,dims,Ttype=tt,Atype=AT_All,tdim=tdim,bg=bg)
 
      call tensor_stack_pop()
   end subroutine tensor_ainit
@@ -3926,22 +3928,21 @@ contains
   !Input:
   !       - dims:   the dimensions
   !       - nmodes: the tensor mode (number of dimensions)
-  !       - tensor_type: the integer type TT_<something> (see doc)
-  !       - access_type: the access type AT_Master or 
-  !                 AT_All (see doc)
+  !       - Ttype: the integer type TT_<something> (see doc)
+  !       - Atype: the access type AT_Master or AT_All (see doc)
   !       - tdims:  enforce a specific tiling pattern (requiested tile 
   !                 dimensions)
   !       - fo:     specify the node which holds the first tile
   !       - bg:     allocation on the background buffer
   !Output:
   !       - T:      the tensor to initialize
-  subroutine tensor_init_normal(T,dims,tensor_type,access_type,tdim,fo,bg)
+  subroutine tensor_init_normal(T,dims,Ttype,Atype,tdim,fo,bg)
      implicit none
      type(tensor), intent(inout)  :: T
      integer,      intent(in)     :: dims(:)
-     integer(tensor_standard_int), intent(in),optional :: tensor_type
+     integer(tensor_standard_int), intent(in),optional :: Ttype
      integer, intent(in),optional :: tdim(:)
-     integer(tensor_standard_int), intent(in),optional :: access_type
+     integer(tensor_standard_int), intent(in),optional :: Atype
      integer, intent(in),optional :: fo
      logical, intent(in),optional :: bg 
 
@@ -3957,9 +3958,9 @@ contains
 
      ! Defaults to dense and no access type specified
      it = TT_DenseTensor
-     if(present(tensor_type)) it = tensor_type
+     if(present(Ttype)) it = Ttype
      at = AT_None
-     if(present(access_type)) at = access_type
+     if(present(Atype)) at = Atype
 
      !select corresponding routine
      select case(it)

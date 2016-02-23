@@ -1790,145 +1790,163 @@ module tensor_pdm_operations_cc_module
 !#endif
 !#endif
 !  end subroutine lspdm_get_starting_guess
-!
-!
-!
-!  !> \brief doubles preconditionning routine for pdm distributed doubles
-!  !amplitudes
-!  !> \author Patrick Ettenhuber
-!  !> \date december 2012
-!  subroutine precondition_doubles_parallel(omega2,ppfock,qqfock,prec)
-!     implicit none
-!     !> doubles residual, occupied and virtual blocks of the fock matrix
-!     type(tensor), intent(in) :: omega2,ppfock,qqfock
-!     !> output is the preconditioned doubles residual
-!     type(tensor), intent(inout) :: prec
-!     integer :: lt,a, b, i, j, dims(4)
-!     real(tensor_dp),pointer :: drain_m(:,:,:,:)
-!     real(tensor_dp),pointer :: source_p(:), source_m(:,:,:,:), drain_p(:)
-!     real(tensor_dp) :: nrm
-!     integer :: t(4),da,db,di,dj, gt
-!     integer(tensor_mpi_kind), parameter :: root = 0
-!     integer(tensor_mpi_kind) :: me, nnod
-!     integer(tensor_long_int) :: tilenel
-!#ifdef TENSORS_IN_LSDALTON
-!     call time_start_phase(PHASE_WORK)
-!#endif
-!
-!     call tensor_get_rank(me)
-!
-!#ifdef VAR_MPI
-!
-!     !CHECK if the distributions are the same, if it becomes necessary, that they
-!     !are not, then this routine has to be rewritten
-!     if(omega2%tdim(1)/=prec%tdim(1).or.omega2%tdim(2)/=prec%tdim(2).or.&
-!        &omega2%tdim(3)/=prec%tdim(3).or.omega2%tdim(4)/=prec%tdim(4))then
-!     call tensor_status_quit("ERROR(precondition_doubles_parallel):omega2 and prec have&
-!        &different distributions", lspdm_stdout)
-!  endif
-!  !Get the slaves to this routine
-!  if(me==root)then
-!#ifdef TENSORS_IN_LSDALTON
-!     call time_start_phase(PHASE_COMM)
-!#endif
-!     call pdm_tensor_sync(JOB_PREC_DOUBLES_PAR,omega2,ppfock,qqfock,prec)
-!#ifdef TENSORS_IN_LSDALTON
-!     call time_start_phase(PHASE_WORK)
-!#endif
-!  endif
-!  call tensor_mpi_barrier(tensor_work_comm)
-!
-!  dims=prec%dims
-!
-!  !TODO: introduce prefetching of tiles, but not so important if the offset
-!  !for prec and omega2 is chosen to be the same
-!
-!  !do a loop over the local tiles of the preconditioned matrix and get the
-!  !corresponding tiles of the residual to form the preconditioned residual
-!  do lt=1,prec%nlti
-!
-!#ifdef TENSORS_IN_LSDALTON
-!     call time_start_phase(PHASE_COMM)
-!#endif
-!
-!!     call TiledDistributedTensor_get_tile(omega2,prec%ti(lt)%gt,prec%ti(lt)%t,prec%ti(lt)%e)
-!     drain_p => prec%ti(lt)%t
-!     tilenel  = prec%ti(lt)%e
-!     gt       = prec%ti(lt)%gt
-!
-!     da = prec%ti(lt)%d(1)
-!     db = prec%ti(lt)%d(2)
-!     di = prec%ti(lt)%d(3)
-!     dj = prec%ti(lt)%d(4)
-!
-!
-!     if( prec%offset == omega2%offset )then
-!        source_p => omega2%ti(lt)%t
-!     else
-!        source_p => prec%ti(lt)%t
-!        call TiledDistributedTensor_get_tile(omega2,gt,source_p,tilenel,flush_it=.true.)
-!     endif
-!
-!
-!#ifdef VAR_PTR_RESHAPE
-!     source_m(1:da,1:db,1:di,1:dj) => source_p
-!#else
-!     call c_f_pointer(c_loc(source_p(1)),source_m,[da,db,di,dj])
-!#endif
-!
-!#ifdef TENSORS_IN_LSDALTON
-!     call time_start_phase(PHASE_WORK)
-!#endif
-!
-!
-!#ifdef VAR_PTR_RESHAPE
-!     drain_m(1:da,1:db,1:di,1:dj) => drain_p
-!#elif defined(COMPILER_UNDERSTANDS_FORTRAN_2003)
-!     call c_f_pointer(c_loc(drain_p(1)),drain_m,[da,db,di,dj])
-!#endif
-!
-!     !get offset for global indices
-!     call get_midx(prec%ti(lt)%gt,dims,prec%ntpm,prec%mode)
-!     do j=1,prec%mode
-!        dims(j)=(dims(j)-1)*prec%tdim(j)
-!     enddo
-!
-!     !count over local indices
-!     !$OMP  PARALLEL DO DEFAULT(NONE)  SHARED(source_m,drain_m,dims,&
-!     !$OMP  ppfock,qqfock,da,db,di,dj) PRIVATE(i,j,a,b) COLLAPSE(3)
-!     do j=1,dj
-!        do i=1,di
-!           do b=1,db
-!              do a=1,da
-!
-!                 drain_m(a,b,i,j) = source_m(a,b,i,j) / &
-!                    ( ppfock%elm2(i+dims(3),i+dims(3)) - qqfock%elm2(a+dims(1),a+dims(1)) + &
-!                    ppfock%elm2(j+dims(4),j+dims(4)) - qqfock%elm2(b+dims(2),b+dims(2)) )
-!
-!              enddo 
-!           enddo
-!        enddo
-!     enddo
-!     !$OMP END PARALLEL DO
-!
-!     drain_m  => null()
-!     drain_p  => null()
-!     source_m => null()
-!     source_p => null()
-!  enddo
-!
-!  !crucial barrier, wait for all slaves to finish their jobs
-!#ifdef TENSORS_IN_LSDALTON
-!  call time_start_phase(PHASE_IDLE)
-!#endif
-!
-!  call tensor_mpi_barrier(tensor_work_comm)
-!
-!#ifdef TENSORS_IN_LSDALTON
-!  call time_start_phase(PHASE_WORK)
-!#endif
-!#endif
-!  end subroutine precondition_doubles_parallel
+
+  subroutine precondition_doubles_parallel(omega2,ppfock,qqfock,prec)
+     implicit none
+     !> doubles residual, occupied and virtual blocks of the fock matrix
+     type(tensor), intent(in) :: omega2,ppfock,qqfock
+     !> output is the preconditioned doubles residual
+     type(tensor), intent(inout) :: prec
+
+     class(BasicTensor), pointer :: r,o,v,p
+     call tensor_stack_push("precondition_doubles_parallel")
+
+     r => omega2%p
+     o => ppfock%p
+     v => qqfock%p
+     p => prec%p
+
+
+     select type(r)
+     type is (TiledDistributedTensor)
+     select type(p)
+     type is (TiledDistributedTensor)
+     select type(o)
+     class is (DenseTensor)
+     select type(v)
+     class is (DenseTensor)
+
+        call TiledDistributedTensor_precondition_doubles(r,o,v,p) 
+
+     end select
+     end select
+     end select
+     end select
+
+
+     call tensor_stack_pop()
+  end subroutine precondition_doubles_parallel
+
+
+  !> \brief doubles preconditionning routine for pdm distributed doubles
+  !amplitudes
+  !> \author Patrick Ettenhuber
+  !> \date december 2012
+  subroutine TiledDistributedTensor_precondition_doubles(omega2,ppfock,qqfock,prec)
+     implicit none
+     !> doubles residual, occupied and virtual blocks of the fock matrix
+     type(TiledDistributedTensor), intent(in)    :: omega2
+     class(DenseTensor), intent(in)              :: ppfock,qqfock
+     !> output is the preconditioned doubles residual
+     type(TiledDistributedTensor), intent(inout) :: prec
+
+     integer :: lt,a, b, i, j, dims(4)
+     real(tensor_dp),pointer :: drain_m(:,:,:,:), of(:,:), vf(:,:)
+     real(tensor_dp),pointer :: source_p(:), source_m(:,:,:,:), drain_p(:)
+     real(tensor_dp) :: nrm
+     integer :: t(4), da, db, di, dj, gt, nv, no
+     integer(tensor_mpi_kind), parameter :: root = 0
+     integer(tensor_mpi_kind) :: me, nnod
+     integer(tensor_long_int) :: tilenel
+     call tensor_stack_push("TiledDistributedTensor_precondition_doubles")
+
+#ifdef VAR_MPI
+     call tensor_get_rank(me)
+
+     !CHECK if the distributions are the same, if it becomes necessary, that they
+     !are not, then this routine has to be rewritten
+     if(omega2%tdim(1)/=prec%tdim(1).or.omega2%tdim(2)/=prec%tdim(2).or.&
+        &omega2%tdim(3)/=prec%tdim(3).or.omega2%tdim(4)/=prec%tdim(4))then
+        call tensor_status_quit("omega2 and prec have different distributions", 489)
+     endif
+     !Get the slaves to this routine
+     if(call_slaves(omega2).and.call_slaves(prec))then
+        call pdm_tensor_sync(JOB_PREC_DOUBLES_PAR,omega2,ppfock,qqfock,prec)
+     else if(call_slaves(omega2).or.call_slaves(prec))then
+        call tensor_status_quit("access types of pre and omega must be the same", 489)
+     endif
+
+     dims = prec%dims
+     nv   = dims(1)
+     no   = dims(4)
+
+#ifdef VAR_PTR_RESHAPE
+     of(1:nv,1:nv) => ppfock%p
+     vf(1:no,1:no) => qqfock%p
+#else
+     call c_f_pointer(c_loc(ppfock%p(1)),of,[no,no])
+     call c_f_pointer(c_loc(qqfock%p(1)),vf,[nv,nv])
+#endif
+
+     !TODO: introduce prefetching of tiles, but not so important if the offset
+     !for prec and omega2 is chosen to be the same
+
+     !do a loop over the local tiles of the preconditioned matrix and get the
+     !corresponding tiles of the residual to form the preconditioned residual
+     do lt=1,prec%nlti
+
+
+        drain_p => prec%ti(lt)%t
+        tilenel  = prec%ti(lt)%e
+        gt       = prec%ti(lt)%gt
+
+        da = prec%ti(lt)%d(1)
+        db = prec%ti(lt)%d(2)
+        di = prec%ti(lt)%d(3)
+        dj = prec%ti(lt)%d(4)
+
+
+        if( prec%mpi%offset == omega2%mpi%offset )then
+           source_p => omega2%ti(lt)%t
+        else
+           source_p => prec%ti(lt)%t
+           call TiledDistributedTensor_get_tile(omega2,gt,source_p,tilenel,flush_it=.true.)
+        endif
+
+
+#ifdef VAR_PTR_RESHAPE
+        source_m(1:da,1:db,1:di,1:dj) => source_p
+        drain_m(1:da,1:db,1:di,1:dj)  => drain_p
+#else
+        call c_f_pointer(c_loc(source_p(1)),source_m,[da,db,di,dj])
+        call c_f_pointer(c_loc(drain_p(1)), drain_m, [da,db,di,dj])
+#endif
+
+        !get offset for global indices
+        call get_midx(prec%ti(lt)%gt,dims,prec%ntpm,prec%mode)
+        do j=1,prec%mode
+           dims(j)=(dims(j)-1)*prec%tdim(j)
+        enddo
+
+        !$omp parallel do default(none) shared(source_m,drain_m,dims,&
+        !$omp vf,of,da,db,di,dj) private(i,j,a,b) collapse(3) schedule(static)
+        do j=1,dj
+           do i=1,di
+              do b=1,db
+                 do a=1,da
+
+                    drain_m(a,b,i,j) = source_m(a,b,i,j) / &
+                       ( of(i+dims(3),i+dims(3)) - vf(a+dims(1),a+dims(1)) + &
+                       of(j+dims(4),j+dims(4)) - vf(b+dims(2),b+dims(2)) )
+
+                 enddo 
+              enddo
+           enddo
+        enddo
+        !$omp end parallel do
+
+        drain_m  => null()
+        drain_p  => null()
+        source_m => null()
+        source_p => null()
+     enddo
+
+     !crucial barrier, wait for all slaves to finish their jobs
+     call tensor_mpi_barrier(tensor_work_comm)
+
+#endif
+     call tensor_stack_pop()
+  end subroutine TiledDistributedTensor_precondition_doubles
 
 
 
