@@ -303,7 +303,7 @@ module tensor_type_def_module
 
   public :: tensor_bytes_per_tensor
   !public :: tensor
-  public :: basictensor
+  public :: BasicTensor
   public :: BasicWorkingTypeTensor
   public :: sweettensor
   public :: tensor_mpi_info

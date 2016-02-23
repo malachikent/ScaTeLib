@@ -112,6 +112,7 @@ module tensor_interface_module
   public tensor_buffer_spec_free             ! free the buffer specification
   ! tensor mpi buffer
   public tensor_buffer                       ! initialize the mpi buffer
+  public tensor_buffer_finalize              ! explicitly finalize the buffer if implict not possible
 
   ! User-level subroutines for the tensor allocation and deallocation
   public tensor_init                         ! standard initialization should only be used without MPI or by experts
@@ -196,9 +197,10 @@ module tensor_interface_module
   public thread_wtime                        ! OMP thread wall time
   public process_wtime                       ! MPI process wall time
   public int2str                             ! converts integers to strings
-  public dil_buf_size                        !tensor contraction buffer volume
-  public dil_buffer                          !tensor contraction buffer
-  public tensor_switch_access
+  public dil_buf_size                        ! tensor contraction buffer volume
+  public dil_buffer                          ! tensor contraction buffer
+  public tensor_switch_access                ! switch the access phase of a tensor and identify it
+  public tensor_identify                     ! only identify the tensor without switching the access phase
 #endif
 
 #ifdef VAR_TENSOR_CLASS
@@ -281,6 +283,7 @@ module tensor_interface_module
   public :: tensor_is_DenseReplicated
   public :: tensor_local_tile_gt
   public :: tensor_local_tile_dims
+  public :: tensor_bcast_data
 !#endif
 
   ! Atomic datatypes used in the tensor lib

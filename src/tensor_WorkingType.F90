@@ -1462,42 +1462,6 @@ contains
      call tensor_stack_pop()
   end function BasicTensor_norm
 
-  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
-  !Date:   September 2015
-  !Intent: zero a BasicTensor
-  !Output:
-  !       - self: the BasicTensor
-  subroutine BasicTensor_zero(p)
-     implicit none
-     class(BasicTensor), pointer :: p
-     integer :: i, ntiles
-     type(tile), pointer         :: t(:)
-
-      
-     select type(p)
-     class is (DenseTensor)
-        !$omp workshare
-        p%p=0.0E0_tensor_dp
-        !$omp end workshare
-     type is (TiledTensor)
-        ntiles =  p%ntiles
-        t      => p%ti
-        !$omp parallel do default(none) shared(t,ntiles) private(i)
-        do i=1,ntiles
-           t(i)%t = 0.0E0_tensor_dp
-        enddo
-        !$omp end parallel do
-#ifdef VAR_MPI 
-     type is(TiledReplicatedTensor)
-        call PDMTiledTensor_zero(p)
-     type is(TiledDistributedTensor)
-        call PDMTiledTensor_zero(p)
-#endif
-     class default
-        call tensor_status_quit("ERROR(tensor_zero):not yet implemented",-1)
-     end select
-
-  end subroutine BasicTensor_zero
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   September 2015

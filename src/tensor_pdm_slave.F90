@@ -350,10 +350,6 @@
 !      call lspdm_get_combined_SingleDouble_amplitudes(AUX,A,B)
 !
 !      call tensor_free(AUX)
-!   case(JOB_GET_MP2_ST_GUESS)
-!      call tensor_mpi_bcast(INT1,master,comm)
-!      call tensor_mpi_bcast(LOG1,master,comm)
-!      call lspdm_get_starting_guess(A,B,C,D,INT1,LOG1)
 !   case(JOB_tensor_rand)
 !      call tensor_rand_tiled_dist(A)
 !
@@ -485,6 +481,7 @@ subroutine pdm_tensor_slave()
    integer(tensor_mpi_kind), parameter :: root = 0
    character (4) :: at 
    class(BasicTensor), pointer :: A,B,C,D
+   call tensor_stack_push("pdm_tensor_slave")
 #ifdef VAR_MPI
 
    comm = tensor_work_comm
@@ -499,10 +496,10 @@ subroutine pdm_tensor_slave()
 
    select case(JOB)
    case(JOB_GENERIC_C)
-      if(.not. associated(slave_c)) call tensor_status_quit("ERROR(pdm_tensor_slave_void) slave_c not associated",484)
+      if(.not. associated(slave_c)) call tensor_status_quit("slave_c not associated",484)
       call slave_c(comm)
    case(JOB_GENERIC)
-      if(.not. associated(slave_r)) call tensor_status_quit("ERROR(pdm_tensor_slave_void) slave_r not associated",484)
+      if(.not. associated(slave_r)) call tensor_status_quit("slave_r not associated",484)
       call slave_r()
    case(JOB_BARRIER)
       call tensor_barrier(.false.)
@@ -899,7 +896,7 @@ subroutine pdm_tensor_slave()
 
    case(JOB_GET_RPA_ENERGY)
       A=>TensorArray(1)%p
-      B=>TensorArray(1)%p
+      B=>TensorArray(2)%p
       select type(B)
       type is (TiledDistributedTensor)
          select type(A)
@@ -911,7 +908,7 @@ subroutine pdm_tensor_slave()
       B => null()
    case(JOB_GET_SOS_ENERGY)
       A=>TensorArray(1)%p
-      B=>TensorArray(1)%p
+      B=>TensorArray(2)%p
       select type(B)
       type is (TiledDistributedTensor)
          select type(A)
@@ -921,10 +918,42 @@ subroutine pdm_tensor_slave()
       end select
       A => null()
       B => null()
+   case(JOB_GET_MP2_ST_GUESS)
+      A=>TensorArray(1)%p
+      B=>TensorArray(2)%p
+      C=>TensorArray(3)%p
+      D=>TensorArray(4)%p
+      call tensor_buffer(INT1,root=root,comm=comm)
+      call tensor_buffer(LOG1,finalize=.true.)
+
+      select type(A)
+      type is (TiledDistributedTensor)
+      select type(B)
+      type is (TiledDistributedTensor)
+      select type(C)
+      class is (DenseTensor)
+      select type(D)
+      class is (DenseTensor)
+
+         call TiledDistributedTensor_get_starting_guess(A,B,C,D,INT1,LOG1)
+
+      end select
+      end select
+      end select
+      end select
+
+      A=>null()
+      B=>null()
+      C=>null()
+      D=>null()
    case default
-        call tensor_status_quit("ERROR(pdm_tensor_slave_tens_class): Unknown job",37)
+        call tensor_status_quit("Unknown job",37)
    end select
 
+   ! FIXME: IS THIS REALLY NECESSARY??
    if( associated(A) ) deallocate(A)
+
+
 #endif
+   call tensor_stack_pop()
 end subroutine pdm_tensor_slave

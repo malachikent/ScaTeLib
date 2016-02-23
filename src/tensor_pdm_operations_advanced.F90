@@ -1121,10 +1121,10 @@ module tensor_pdm_operations_advanced_module
 !  !> \author Patrick Ettenhuber
 !  !> \date January 2013
 !  !> \brief initialized a replicated matrix on each node
-!  subroutine tensor_init_replicated(arr,dims,nmodes,pdm,bg)
+!  subroutine tensor_init_replicated(T,dims,nmodes,pdm,bg)
 !     implicit none
 !     !> array to be initialilzed
-!     type(tensor),intent(inout) :: arr
+!     type(tensor),intent(inout) :: T
 !     !> number of modes and the dimensions of the array
 !     integer,intent(in) :: nmodes,dims(nmodes)
 !     !> integer specifying the access_type of the array
@@ -1228,7 +1228,7 @@ module tensor_pdm_operations_advanced_module
 !     call memory_allocate_tensor_dense(p_arr%a(addr),bg_int)
 !
 !     !RETURN THE CURRENLY ALLOCATE ARRAY
-!     arr=p_arr%a(addr)
+!     T=p_arr%a(addr)
 !
 !     call tensor_free_mem(lg_buf)
 !     !if(lspdm_use_comm_proc)call tensor_free_mem(pc_buf)
@@ -1239,10 +1239,10 @@ module tensor_pdm_operations_advanced_module
 !  !debugging routine
 !  !> \author Patrick Ettenhuber
 !  !> \date January 2012
-!  function tensor_print_norm_repl(arr) result(nrm)
+!  function tensor_print_norm_repl(T) result(nrm)
 !     implicit none
 !     !> replicated array to print the norm from
-!     type(tensor), intent(in) :: arr
+!     type(tensor), intent(in) :: T
 !     !return-value is the norm
 !     real(tensor_dp) :: nrm
 !     integer :: i
@@ -1258,14 +1258,14 @@ module tensor_pdm_operations_advanced_module
 !     call tensor_get_size(nnod)
 !
 !     !get the slaves
-!     if(me==root.and.arr%access_type==AT_Master)then
-!        call pdm_tensor_sync(JOB_GET_NORM_REPLICATED,arr)
+!     if(me==root.and.T%access_type==AT_Master)then
+!        call pdm_tensor_sync(JOB_GET_NORM_REPLICATED,T)
 !     endif
 !
 !     !zero the norm an calculate it
 !     nrm =0.0E0_tensor_dp
-!     do i=1,arr%nelms
-!        nrm=nrm+arr%elm1(i)*arr%elm1(i)
+!     do i=1,T%nelms
+!        nrm=nrm+T%elm1(i)*T%elm1(i)
 !     enddo
 !     print *,"on nodes",me,sqrt(nrm)
 !#else
@@ -1276,10 +1276,10 @@ module tensor_pdm_operations_advanced_module
 !  !> \brief synchronize a replicated array from a source
 !  !> \author Patrick Ettenhuber
 !  !> \date cannot remember, 2012
-!  subroutine tensor_sync_replicated(arr,fromnode)
+!  subroutine tensor_sync_replicated(T,fromnode)
 !     implicit none
 !     !> array to synchronize
-!     type(tensor), intent(inout) :: arr
+!     type(tensor), intent(inout) :: T
 !     !> specify the node which holds the original data that should be
 !     !synchronized to all nodes
 !     integer,optional, intent(in) :: fromnode
@@ -1296,7 +1296,7 @@ module tensor_pdm_operations_advanced_module
 !     call tensor_get_size(nnod)
 !
 !     !give meaningful quit statement for useless input
-!     if(present(fromnode).and.arr%access_type==AT_Master)then
+!     if(present(fromnode).and.T%access_type==AT_Master)then
 !        call tensor_status_quit("ERROR(tensor_sync_replicated): This combintion of input&
 !           &elements does not give sense",lspdm_stdout)
 !        ! why would you want to collect the data on a node you cannot direcly
@@ -1305,8 +1305,8 @@ module tensor_pdm_operations_advanced_module
 !     endif
 !
 !     ! get slaves
-!     if(me==root.and.arr%access_type==AT_Master)then
-!        call pdm_tensor_sync(JOB_SYNC_REPLICATED,arr)
+!     if(me==root.and.T%access_type==AT_Master)then
+!        call pdm_tensor_sync(JOB_SYNC_REPLICATED,T)
 !     endif
 !
 !
@@ -1315,7 +1315,7 @@ module tensor_pdm_operations_advanced_module
 !     if(present(fromnode))source=fromnode
 !
 !     !do the synchronization
-!     call tensor_mpi_bcast(arr%elm1,arr%nelms,source,tensor_work_comm)
+!     call tensor_mpi_bcast(T%elm1,T%nelms,source,tensor_work_comm)
 !#endif    
 !  end subroutine tensor_sync_replicated
 !
@@ -2069,66 +2069,66 @@ module tensor_pdm_operations_advanced_module
 !  !> \brief add tiled distributed data to a basic fortran type array
 !  !> \author Patrick Ettenhuber
 !  !> date march 2013
-!  subroutine add_tileddata2fort(arr,b,fort,nelms,pdm,order)
+!  subroutine add_tileddata2fort(T,b,fort,nelms,pdm,order)
 !     implicit none
 !     !> array to add to the input
-!     type(tensor),intent(in) :: arr
+!     type(tensor),intent(in) :: T
 !     !> nuber of elements in the array
 !     integer(tensor_long_int), intent(in) :: nelms
-!     !> basic fotran type array to which arr is added
+!     !> basic fotran type array to which T is added
 !     real(tensor_dp),intent(inout) :: fort(nelms)
-!     !> scaling factor for arr
+!     !> scaling factor for T
 !     real(tensor_dp),intent(in) :: b
 !     !> logical specifying whether the tiles are in pdm
 !     logical, intent(in) :: pdm
 !     !> reorder if the array is reorder with respect to the fortran array
-!     integer, intent(in), optional :: order(arr%mode)
-!     integer :: i,j,k,tmdidx(arr%mode), o(arr%mode), mode
-!     integer :: l,nelintile,tdim(arr%mode),fullfortdim(arr%mode)
+!     integer, intent(in), optional :: order(T%mode)
+!     integer :: i,j,k,tmdidx(T%mode), o(T%mode), mode
+!     integer :: l,nelintile,tdim(T%mode),fullfortdim(T%mode)
 !     real(tensor_dp), pointer :: tmp(:)
 !#ifdef TENSORS_IN_LSDALTON
 !     call time_start_phase( PHASE_WORK )
 !#endif
 !
-!     tdim = arr%tdim
-!     mode = arr%mode
+!     tdim = T%tdim
+!     mode = T%mode
 !
 !     !check nelms
-!     if(nelms/=arr%nelms)call tensor_status_quit("ERROR(cp_tileddate2fort):array&
+!     if(nelms/=T%nelms)call tensor_status_quit("ERROR(cp_tileddate2fort):array&
 !        &dimensions are not the same",lspdm_stdout)
 !
 !     !allocate space 
 !     if(pdm)then
-!        call tensor_alloc_mem(tmp,arr%tsize)
+!        call tensor_alloc_mem(tmp,T%tsize)
 !     endif
 !
-!     do i=1,arr%mode
+!     do i=1,T%mode
 !        o(i)=i
 !     enddo
 !
 !     if(present(order))o=order
 !
-!     do i = 1, arr%mode
-!        fullfortdim(i) = arr%dims(o(i))
+!     do i = 1, T%mode
+!        fullfortdim(i) = T%dims(o(i))
 !     enddo
 !
 !     !TODO: use async buffering
 !
-!     do i=1,arr%ntiles
-!        call get_midx(i,tmdidx,arr%ntpm,arr%mode)
-!        call get_tile_dim(nelintile,arr,i)
+!     do i=1,T%ntiles
+!        call get_midx(i,tmdidx,T%ntpm,T%mode)
+!        call get_tile_dim(nelintile,T,i)
 !        if(pdm)then
 !#ifdef VAR_MPI
 !#ifdef TENSORS_IN_LSDALTON
 !           call time_start_phase( PHASE_COMM )
 !#endif
-!           call tensor_get_tile(arr,int(i,kind=tensor_standard_int),tmp,nelintile)
+!           call tensor_get_tile(T,int(i,kind=tensor_standard_int),tmp,nelintile)
 !#ifdef TENSORS_IN_LSDALTON
 !           call time_start_phase( PHASE_WORK )
 !#endif
 !#endif
 !        else
-!           tmp => arr%ti(i)%t
+!           tmp => T%ti(i)%t
 !        endif
 !        call tile_in_fort(b,tmp,i,tdim,1.0E0_tensor_dp,fort,fullfortdim,mode,o)
 !     enddo
@@ -2147,21 +2147,21 @@ module tensor_pdm_operations_advanced_module
 !
 !
 !
-!  ! arr = pre1 * fort + pre2 * arr
-!  subroutine tensor_scatter(pre1,fort,pre2,arr,nelms,oo,wrk,iwrk)
+!  ! T = pre1 * fort + pre2 * T
+!  subroutine tensor_scatter(pre1,fort,pre2,T,nelms,oo,wrk,iwrk)
 !     implicit none
 !     real(tensor_dp),intent(in)          :: pre1,pre2
-!     type(tensor),intent(in)         :: arr
+!     type(tensor),intent(in)         :: T
 !     integer(tensor_long_int), intent(in)  :: nelms
 !     real(tensor_dp),intent(in)          :: fort(nelms)
 !     integer(tensor_mpi_kind)           :: nod
-!     integer, intent(in), optional             :: oo(arr%mode)
+!     integer, intent(in), optional             :: oo(T%mode)
 !     real(tensor_dp),intent(inout),target,optional :: wrk(*)
 !     integer(tensor_long_int),intent(in),optional,target:: iwrk
 !     integer(tensor_mpi_kind) :: src
-!     integer :: mode, tdim(arr%mode)
-!     integer               :: i,ltidx,o(arr%mode)
-!     integer               :: fullfortdim(arr%mode)
+!     integer :: mode, tdim(T%mode)
+!     integer               :: i,ltidx,o(T%mode)
+!     integer               :: fullfortdim(T%mode)
 !     real(tensor_dp), pointer  :: tmp(:)
 !     integer               :: tmps, j
 !     logical               :: internal_alloc,lock_outside,ls
@@ -2182,15 +2182,15 @@ module tensor_pdm_operations_advanced_module
 !     call tensor_get_rank(me)
 !     call tensor_get_size(nnod)
 !
-!     mode = arr%mode
-!     tdim = arr%tdim
+!     mode = T%mode
+!     tdim = T%tdim
 !
-!     do i=1,arr%mode
+!     do i=1,T%mode
 !        o(i)=i
 !     enddo
 !     if(present(oo))o=oo
 !
-!     if(arr%mode==4)then
+!     if(T%mode==4)then
 !        if(o(1) == 2.and.o(2)==4.and.o(3)==1.and.o(4)==3)&
 !           &print *,"WARNING(tensor_scatter)this sort may be implemented,&
 !           & wrongly, plese check your results"
@@ -2200,7 +2200,7 @@ module tensor_pdm_operations_advanced_module
 !     if(pre2/=0.0E0_tensor_dp) put_acc => tensor_acct88_t
 !
 !     if(pre2/=0.0E0_tensor_dp.and.pre2/=1.0E0_tensor_dp)then
-!        call tensor_scale_td(arr,pre2)
+!        call tensor_scale_td(T,pre2)
 !     endif
 !
 !#ifdef VAR_DEBUG
@@ -2214,7 +2214,7 @@ module tensor_pdm_operations_advanced_module
 !     internal_alloc = .not. gm_buf%init
 !     itest          = 0
 !     if(present(wrk).and.present(iwrk))then
-!        if( iwrk > arr%tsize )then
+!        if( iwrk > T%tsize )then
 !           internal_alloc = .false.
 !        endif
 !        itest = iwrk
@@ -2224,7 +2224,7 @@ module tensor_pdm_operations_advanced_module
 !#ifdef VAR_DEBUG
 !        print *,'WARNING(tensor_scatter):Allocating internally'
 !#endif
-!        tmps = arr%tsize
+!        tmps = T%tsize
 !        call tensor_alloc_mem(tmp,tmps)
 !     else
 !        if( itest > gm_buf%n )then
@@ -2237,58 +2237,58 @@ module tensor_pdm_operations_advanced_module
 !     endif
 !
 !#ifdef VAR_DEBUG
-!     if(nelms/=arr%nelms)call tensor_status_quit("ERROR(tensor_scatter):array&
+!     if(nelms/=T%nelms)call tensor_status_quit("ERROR(tensor_scatter):array&
 !        &dimensions are not the same",lspdm_stdout)
 !#endif
 !
-!     do i = 1, arr%mode
-!        fullfortdim(i) = arr%dims(o(i))
+!     do i = 1, T%mode
+!        fullfortdim(i) = T%dims(o(i))
 !     enddo
 !
-!     maxintmp = tmps / arr%tsize
+!     maxintmp = tmps / T%tsize
 !
 !#ifdef USE_REQUEST_MPI3_ROUTINES
 !     call tensor_alloc_mem(req,maxintmp)
 !#endif
 !
-!     lock_was_not_set = .not.arr%lock_set(1)
-!     if( lock_was_not_set ) call tensor_lock_wins(arr,'s', all_nodes = .true. )
+!     lock_was_not_set = .not.T%lock_set(1)
+!     if( lock_was_not_set ) call tensor_lock_wins(T,'s', all_nodes = .true. )
 !
-!     do i=1,arr%ntiles
+!     do i=1,T%ntiles
 !
 !        !set the buffer index
 !        bidx = mod(i-1,maxintmp)+1
 !
 !        if( i>maxintmp )then
-!           call get_tile_dim(nelintile,arr,i-maxintmp)
+!           call get_tile_dim(nelintile,T,i-maxintmp)
 !#ifdef USE_REQUEST_MPI3_ROUTINES
 !           call tensor_mpi_wait(req(bidx))
 !#else
 !           if(alloc_in_dummy)then
 !#ifdef VAR_BRUTE_FLUSH
-!              call tensor_flush_win(arr,gtidx=i-maxintmp)
+!              call tensor_flush_win(T,gtidx=i-maxintmp)
 !#else
-!              call tensor_flush_win(arr,gtidx=i-maxintmp,local=.true.,only_owner=.true.)
+!              call tensor_flush_win(T,gtidx=i-maxintmp,local=.true.,only_owner=.true.)
 !#endif
 !           else
-!              if(arr%lock_set(i-maxintmp)) call tensor_unlock_win(arr,i-maxintmp)
+!              if(T%lock_set(i-maxintmp)) call tensor_unlock_win(T,i-maxintmp)
 !           endif
 !#endif
 !        endif
 !
-!        call get_tile_dim(nelintile,arr,i)
+!        call get_tile_dim(nelintile,T,i)
 !
 !        !ADDRESSING IN TMP BUFFER ALWAYS WITH FULL TILE SIZES
-!        b = 1 +( bidx - 1 ) * arr%tsize
+!        b = 1 +( bidx - 1 ) * T%tsize
 !        e = b + nelintile - 1
 !
 !#ifdef USE_REQUEST_MPI3_ROUTINES
-!        ls = arr%lock_set(1)
+!        ls = T%lock_set(1)
 !#else
 !        if(alloc_in_dummy)then
-!           ls = arr%lock_set(1)
+!           ls = T%lock_set(1)
 !        else
-!           ls = arr%lock_set(i)
+!           ls = T%lock_set(i)
 !        endif
 !#endif
 !
@@ -2297,42 +2297,42 @@ module tensor_pdm_operations_advanced_module
 !        iti = i
 !
 !#ifdef USE_REQUEST_MPI3_ROUTINES
-!        call put_acc(arr,iti,tmp(b:e),nelintile,req=req(bidx))
+!        call put_acc(T,iti,tmp(b:e),nelintile,req=req(bidx))
 !#else
-!        call put_acc(arr,iti,tmp(b:e),nelintile)
+!        call put_acc(T,iti,tmp(b:e),nelintile)
 !#endif
 !
 !     enddo
 !
-!     if(arr%ntiles - maxintmp >= 0)then
-!        minstart = arr%ntiles - maxintmp + 1
+!     if(T%ntiles - maxintmp >= 0)then
+!        minstart = T%ntiles - maxintmp + 1
 !     else
 !        minstart = 1
 !     endif
 !
 !#ifdef USE_REQUEST_MPI3_ROUTINES
-!     do i=minstart, arr%ntiles
-!        call get_tile_dim(nelintile,arr,i)
+!     do i=minstart, T%ntiles
+!        call get_tile_dim(nelintile,T,i)
 !        bidx = mod(i-1,maxintmp)+1
 !        call tensor_mpi_wait(req(bidx))
 !     enddo
-!     if(arr%lock_set(1).and.lock_was_not_set)then
-!        call tensor_unlock_wins(arr, all_nodes = .true.)
+!     if(T%lock_set(1).and.lock_was_not_set)then
+!        call tensor_unlock_wins(T, all_nodes = .true.)
 !     endif
 !#else
 !     if( alloc_in_dummy )then
-!        if(arr%lock_set(1).and.lock_was_not_set)then
-!           call tensor_unlock_wins(arr, all_nodes = .true.)
+!        if(T%lock_set(1).and.lock_was_not_set)then
+!           call tensor_unlock_wins(T, all_nodes = .true.)
 !        endif
 !     else
-!        do i=minstart, arr%ntiles
-!           if(arr%lock_set(i))call tensor_unlock_win(arr,i)
+!        do i=minstart, T%ntiles
+!           if(T%lock_set(i))call tensor_unlock_win(T,i)
 !        enddo
 !     endif
 !#endif
 !
 !     if(internal_alloc)then
-!        if( .not.lock_was_not_set .and. alloc_in_dummy )call tensor_mpi_win_flush(arr%wi(1), local = .true.)
+!        if( .not.lock_was_not_set .and. alloc_in_dummy )call tensor_mpi_win_flush(T%wi(1), local = .true.)
 !        call tensor_free_mem(tmp)
 !     else
 !        tmp  => null()
@@ -2350,20 +2350,20 @@ module tensor_pdm_operations_advanced_module
 !#endif
 !  end subroutine tensor_scatter
 !
-!  ! fort = pre1 * arr + pre2 *fort
-!  subroutine tensor_gather(pre1,arr,pre2,fort,nelms,oo,wrk,iwrk)
+!  ! fort = pre1 * T + pre2 *fort
+!  subroutine tensor_gather(pre1,T,pre2,fort,nelms,oo,wrk,iwrk)
 !     implicit none
 !     real(tensor_dp),intent(in)             :: pre1,pre2
-!     type(tensor),intent(in)            :: arr
+!     type(tensor),intent(in)            :: T
 !     integer(tensor_long_int), intent(in)     :: nelms
 !     real(tensor_dp),intent(inout)          :: fort(nelms)
 !     integer(tensor_mpi_kind)              :: nod
-!     integer, intent(in), optional             :: oo(arr%mode)
+!     integer, intent(in), optional             :: oo(T%mode)
 !     real(tensor_dp),intent(inout),target,optional :: wrk(*)
 !     integer(tensor_long_int),intent(in),optional,target:: iwrk
-!     integer :: tdim(arr%mode), mode
-!     integer               :: i,ltidx,o(arr%mode)
-!     integer               :: nelintile,fullfortdim(arr%mode)
+!     integer :: tdim(T%mode), mode
+!     integer               :: i,ltidx,o(T%mode)
+!     integer               :: nelintile,fullfortdim(T%mode)
 !     real(tensor_dp), pointer  :: tmp(:)
 !     integer               :: tmps, elms_sent,last_flush_i,j,bidx, itest
 !     logical               :: internal_alloc,lock_outside,so,consecutive,ff,ls,lock_was_not_set
@@ -2375,16 +2375,16 @@ module tensor_pdm_operations_advanced_module
 ! 
 !     call tensor_get_rank(me)
 !
-!     tdim = arr%tdim
-!     mode = arr%mode
+!     tdim = T%tdim
+!     mode = T%mode
 !
-!     do i=1,arr%mode
+!     do i=1,T%mode
 !        o(i)=i
 !     enddo
 !     if(present(oo))o=oo
 !
 !     so = .true.
-!     do i=1,arr%mode
+!     do i=1,T%mode
 !        if(o(i)/=i)so = .false.
 !     enddo
 !
@@ -2400,7 +2400,7 @@ module tensor_pdm_operations_advanced_module
 !     internal_alloc = .not. gm_buf%init
 !     itest          = 0
 !     if(present(wrk).and.present(iwrk))then
-!        if( iwrk > arr%tsize )then
+!        if( iwrk > T%tsize )then
 !           internal_alloc = .false.
 !        endif
 !        itest = iwrk
@@ -2417,42 +2417,42 @@ module tensor_pdm_operations_advanced_module
 !     endif
 !
 !#ifdef VAR_DEBUG
-!     if(nelms/=arr%nelms)call tensor_status_quit('ERROR(tensor_gather):array&
+!     if(nelms/=T%nelms)call tensor_status_quit('ERROR(tensor_gather):array&
 !        &dimensions are not the same',lspdm_stdout)
 !#endif
 !
-!     do i = 1, arr%mode
-!        fullfortdim(i) = arr%dims(o(i))
+!     do i = 1, T%mode
+!        fullfortdim(i) = T%dims(o(i))
 !     enddo
 !
 !     consecutive = .true.
 !     ff = .false.
-!     do i = 1, arr%mode
-!        fullfortdim(i) = arr%dims(o(i))
-!        if( arr%dims(i) /= arr%tdim(i) .and. .not. ff) ff = .true.
-!        if( arr%dims(i) /= arr%tdim(i) .and. arr%tdim(i) /= 1 .and. ff) consecutive = .false.
+!     do i = 1, T%mode
+!        fullfortdim(i) = T%dims(o(i))
+!        if( T%dims(i) /= T%tdim(i) .and. .not. ff) ff = .true.
+!        if( T%dims(i) /= T%tdim(i) .and. T%tdim(i) /= 1 .and. ff) consecutive = .false.
 !     enddo
 !
 !
-!     lock_was_not_set = .not.arr%lock_set(1)
-!     if( lock_was_not_set .or. .not. alloc_in_dummy )call tensor_lock_wins(arr,'s', all_nodes = alloc_in_dummy,check =.true. )
+!     lock_was_not_set = .not.T%lock_set(1)
+!     if( lock_was_not_set .or. .not. alloc_in_dummy )call tensor_lock_wins(T,'s', all_nodes = alloc_in_dummy,check =.true. )
 !
 !
 !     if(so.and.pre1==1.0E0_tensor_dp.and.pre2==0.0E0_tensor_dp.and.consecutive)then
 !
 !        b=1
-!        do i=1,arr%ntiles
+!        do i=1,T%ntiles
 !
-!           call get_tile_dim(nelintile,arr,i)
+!           call get_tile_dim(nelintile,T,i)
 !           e = b + nelintile - 1
 !
 !           if( alloc_in_dummy ) then
-!              ls = arr%lock_set(1)
+!              ls = T%lock_set(1)
 !           else
-!              ls = arr%lock_set(i)
+!              ls = T%lock_set(i)
 !           endif
 !
-!           call tensor_get_tile(arr,i,fort(b:e),nelintile)
+!           call tensor_get_tile(T,i,fort(b:e),nelintile)
 !           b = e + 1
 !           elms_sent = elms_sent + nelintile
 !
@@ -2464,43 +2464,43 @@ module tensor_pdm_operations_advanced_module
 !#ifdef VAR_DEBUG
 !           print *,'WARNING(tensor_gather):Allocating internally'
 !#endif
-!           tmps = arr%tsize
+!           tmps = T%tsize
 !           call tensor_alloc_mem(tmp,tmps)
 !        endif
 !
-!        maxintmp = tmps / arr%tsize
+!        maxintmp = tmps / T%tsize
 !
 !#ifdef USE_REQUEST_MPI3_ROUTINES
 !        call tensor_alloc_mem(req,maxintmp)
 !#endif
-!        do i=1,arr%ntiles
+!        do i=1,T%ntiles
 !
 !           !set the buffer index
 !           bidx = mod(i-1,maxintmp)+1
 !
-!           call get_tile_dim(nelintile,arr,i)
+!           call get_tile_dim(nelintile,T,i)
 !
 !           !ADDRESSING IN TMP BUFFER ALWAYS WITH FULL TILE SIZES
-!           b = 1 + (bidx - 1) * arr%tsize
-!           !b = 1 + mod(i - 1, maxintmp) * arr%tsize
-!           e = b + arr%tsize - 1
+!           b = 1 + (bidx - 1) * T%tsize
+!           !b = 1 + mod(i - 1, maxintmp) * T%tsize
+!           e = b + T%tsize - 1
 !
 !           if(i>maxintmp)then
 !
-!              call get_tile_dim(nelintile,arr,i-maxintmp)
+!              call get_tile_dim(nelintile,T,i-maxintmp)
 !
 !#ifdef USE_REQUEST_MPI3_ROUTINES
 !              call tensor_mpi_wait(req(bidx))
 !#else
 !              if( alloc_in_dummy ) then
 !#ifdef VAR_BRUTE_FLUSH
-!                 call tensor_flush_win(arr,gtidx=i-maxintmp)
+!                 call tensor_flush_win(T,gtidx=i-maxintmp)
 !#else
-!                 call tensor_flush_win(arr,gtidx=i-maxintmp,local=.false.,only_owner=.true.)
+!                 call tensor_flush_win(T,gtidx=i-maxintmp,local=.false.,only_owner=.true.)
 !#endif
 !              else
-!                 if(.not.arr%lock_set(i-maxintmp)) call tensor_status_quit("ERROR(tensor_gather): lock has to be set here 1!",-1)
-!                 call tensor_unlock_win(arr,i-maxintmp)
+!                 if(.not.T%lock_set(i-maxintmp)) call tensor_status_quit("ERROR(tensor_gather): lock has to be set here 1!",-1)
+!                 call tensor_unlock_win(T,i-maxintmp)
 !              endif
 !#endif
 !              !call pn(tmp(b:e),nelintile,norm=nrm)
@@ -2508,40 +2508,40 @@ module tensor_pdm_operations_advanced_module
 !              call tile_in_fort(pre1,tmp(b:e),i-maxintmp,tdim,pre2,fort,fullfortdim,mode,o)
 !           endif
 !
-!           call get_tile_dim(nelintile,arr,i)
+!           call get_tile_dim(nelintile,T,i)
 !
 !#ifdef USE_REQUEST_MPI3_ROUTINES
-!           call tensor_get_tile(arr,int(i,kind=tensor_standard_int),tmp(b:e),nelintile,req = req(bidx))
+!           call tensor_get_tile(T,int(i,kind=tensor_standard_int),tmp(b:e),nelintile,req = req(bidx))
 !#else
-!           call tensor_get_tile(arr,int(i,kind=tensor_standard_int),tmp(b:e),nelintile)
+!           call tensor_get_tile(T,int(i,kind=tensor_standard_int),tmp(b:e),nelintile)
 !#endif
 !
 !
 !        enddo
 !
-!        minstart = max(arr%ntiles - maxintmp + 1,1)
+!        minstart = max(T%ntiles - maxintmp + 1,1)
 !
-!        do i=minstart, arr%ntiles
+!        do i=minstart, T%ntiles
 !
 !           bidx = mod(i-1,maxintmp)+1
 !
-!           b = 1 + (bidx - 1) * arr%tsize
-!           e = b + arr%tsize -1
+!           b = 1 + (bidx - 1) * T%tsize
+!           e = b + T%tsize -1
 !
-!           call get_tile_dim(nelintile,arr,i)
+!           call get_tile_dim(nelintile,T,i)
 !
 !#ifdef USE_REQUEST_MPI3_ROUTINES
 !           call tensor_mpi_wait(req(bidx))
 !#else
 !           if( alloc_in_dummy )then
 !#ifdef VAR_BRUTE_FLUSH
-!              call tensor_flush_win(arr,gtidx=i)
+!              call tensor_flush_win(T,gtidx=i)
 !#else
-!              call tensor_flush_win(arr,gtidx=i,local=.false.,only_owner=.true.)
+!              call tensor_flush_win(T,gtidx=i,local=.false.,only_owner=.true.)
 !#endif
 !           else
-!              if(.not.arr%lock_set(i)) call tensor_status_quit("ERROR(tensor_gather): lock has to be set here 2!",-1)
-!              call tensor_unlock_win(arr,i)
+!              if(.not.T%lock_set(i)) call tensor_status_quit("ERROR(tensor_gather): lock has to be set here 2!",-1)
+!              call tensor_unlock_win(T,i)
 !           endif
 !#endif
 !           !call pn(tmp(b:e),nelintile,norm=nrm)
@@ -2556,10 +2556,10 @@ module tensor_pdm_operations_advanced_module
 !        call tensor_free_mem(req)
 !#endif
 !     endif
-!     if( alloc_in_dummy .and. lock_was_not_set )call tensor_unlock_wins(arr, all_nodes = .true. )
+!     if( alloc_in_dummy .and. lock_was_not_set )call tensor_unlock_wins(T, all_nodes = .true. )
 !     if( .not. alloc_in_dummy )then
-!        do i = 1, arr%nwins
-!           if(arr%lock_set(i))call tensor_status_quit("ERROR(tensor_gather) a window is not freed",-1)
+!        do i = 1, T%nwins
+!           if(T%lock_set(i))call tensor_status_quit("ERROR(tensor_gather) a window is not freed",-1)
 !        enddo
 !     endif
 !#else
@@ -2568,20 +2568,20 @@ module tensor_pdm_operations_advanced_module
 !  end subroutine tensor_gather
 !
 !  !gather as 2 coulomb minus exchange
-!  subroutine tensor_gather_2cme(arr,fort,nelms,pos,oo,wrk,iwrk)
+!  subroutine tensor_gather_2cme(T,fort,nelms,pos,oo,wrk,iwrk)
 !     implicit none
-!     type(tensor),intent(in)             :: arr
+!     type(tensor),intent(in)             :: T
 !     integer(tensor_long_int), intent(in)     :: nelms
 !     real(tensor_dp),intent(inout)          :: fort(nelms)
 !     integer,intent(in)                 :: pos(2)
 !     integer(tensor_mpi_kind)              :: nod
-!     integer, intent(in), optional             :: oo(arr%mode)
+!     integer, intent(in), optional             :: oo(T%mode)
 !     real(tensor_dp),intent(inout),target,optional :: wrk(*)
 !     integer(tensor_long_int),intent(in),optional,target:: iwrk
 !     integer(tensor_mpi_kind) :: src
-!     integer :: tdim(arr%mode), mode
-!     integer               :: i,ltidx,o(arr%mode),excho(arr%mode)
-!     integer               :: nelintile,fullfortdim(arr%mode)
+!     integer :: tdim(T%mode), mode
+!     integer               :: i,ltidx,o(T%mode),excho(T%mode)
+!     integer               :: nelintile,fullfortdim(T%mode)
 !     real(tensor_dp), pointer  :: tmp(:)
 !     integer               :: tmps, elms_sent,last_flush_i,j
 !     logical               :: internal_alloc,lock_outside,ls
@@ -2598,10 +2598,10 @@ module tensor_pdm_operations_advanced_module
 !     call tensor_get_rank(me)
 !     call tensor_get_size(nnod)
 !
-!     tdim = arr%tdim
-!     mode = arr%mode
+!     tdim = T%tdim
+!     mode = T%mode
 !
-!     do i=1,arr%mode
+!     do i=1,T%mode
 !        o(i)=i
 !     enddo
 !     if(present(oo))o=oo
@@ -2626,7 +2626,7 @@ module tensor_pdm_operations_advanced_module
 !     !CHECK IF INTERNAL MEMORY ALLOCATION IS NEEDED
 !     internal_alloc = .true.
 !     if(present(wrk).and.present(iwrk))then
-!        if(iwrk>arr%tsize)then
+!        if(iwrk>T%tsize)then
 !           internal_alloc=.false.
 !#ifdef VAR_DEBUG
 !        else
@@ -2636,12 +2636,12 @@ module tensor_pdm_operations_advanced_module
 !     endif
 !
 !#ifdef VAR_DEBUG
-!     if(nelms/=arr%nelms)call tensor_status_quit('ERROR(tensor_gather):array&
+!     if(nelms/=T%nelms)call tensor_status_quit('ERROR(tensor_gather):array&
 !        &dimensions are not the same',lspdm_stdout)
 !#endif
 !
-!     do i = 1, arr%mode
-!        fullfortdim(i) = arr%dims(o(i))
+!     do i = 1, T%mode
+!        fullfortdim(i) = T%dims(o(i))
 !     enddo
 !
 !
@@ -2653,64 +2653,64 @@ module tensor_pdm_operations_advanced_module
 !#ifdef VAR_DEBUG
 !        print *,'WARNING(tensor_gather):Allocating internally'
 !#endif
-!        tmps = arr%tsize
+!        tmps = T%tsize
 !        call tensor_alloc_mem(tmp,tmps)
 !     else
 !        tmps =  iwrk
 !        tmp  => wrk(1:tmps)
 !     endif
 !
-!     maxintmp = tmps / arr%tsize
+!     maxintmp = tmps / T%tsize
 !
-!     do i=1,arr%ntiles
+!     do i=1,T%ntiles
 !
 !        if(i>maxintmp)then
-!           b = 1 + mod(i - maxintmp - 1, maxintmp) * arr%tsize
-!           e = b + arr%tsize -1
+!           b = 1 + mod(i - maxintmp - 1, maxintmp) * T%tsize
+!           e = b + T%tsize -1
 !           if( alloc_in_dummy ) then
 !#ifdef VAR_BRUTE_FLUSH
-!              call tensor_flush_win(arr, gtidx = i-maxintmp)
+!              call tensor_flush_win(T, gtidx = i-maxintmp)
 !#else
-!              call tensor_flush_win(arr, gtidx = i-maxintmp, local = .false., only_owner=.true.)
+!              call tensor_flush_win(T, gtidx = i-maxintmp, local = .false., only_owner=.true.)
 !#endif
 !           else
-!              if(arr%lock_set(i-maxintmp))call tensor_unlock_win(arr,i-maxintmp)
+!              if(T%lock_set(i-maxintmp))call tensor_unlock_win(T,i-maxintmp)
 !           endif
 !           call tile_in_fort(2.0E0_tensor_dp,tmp(b:e),i-maxintmp,tdim,1.0E0_tensor_dp,fort,fullfortdim,mode,o)
 !           call tile_in_fort(-1.0E0_tensor_dp,tmp(b:e),i-maxintmp,tdim,1.0E0_tensor_dp,fort,fullfortdim,mode,excho)
 !        endif
 !
-!        call get_tile_dim(nelintile,arr,i)
+!        call get_tile_dim(nelintile,T,i)
 !
 !        !ADDRESSING IN TMP BUFFER ALWAYS WITH FULL TILE SIZES
-!        b = 1 + mod(i - 1, maxintmp) * arr%tsize
-!        e = b + arr%tsize - 1
+!        b = 1 + mod(i - 1, maxintmp) * T%tsize
+!        e = b + T%tsize - 1
 !
 !        if( alloc_in_dummy ) then
-!           ls = arr%lock_set(1)
+!           ls = T%lock_set(1)
 !        else
-!           ls = arr%lock_set(i)
+!           ls = T%lock_set(i)
 !        endif
 !
-!        call tensor_get_tile(arr,int(i,kind=tensor_standard_int),tmp(b:e),nelintile)
+!        call tensor_get_tile(T,int(i,kind=tensor_standard_int),tmp(b:e),nelintile)
 !
 !     enddo
 !
-!     if(arr%ntiles - maxintmp >= 0)then
-!        minstart = arr%ntiles - maxintmp + 1
+!     if(T%ntiles - maxintmp >= 0)then
+!        minstart = T%ntiles - maxintmp + 1
 !     else
 !        minstart = 1
 !     endif
 !
-!     do i=minstart, arr%ntiles
-!        b = 1 + mod(i - 1, maxintmp) * arr%tsize
-!        e = b + arr%tsize -1
+!     do i=minstart, T%ntiles
+!        b = 1 + mod(i - 1, maxintmp) * T%tsize
+!        e = b + T%tsize -1
 !#ifdef VAR_BRUTE_FLUSH
-!        if( alloc_in_dummy.and.arr%lock_set(1))call tensor_flush_win(arr, gtidx = i)
+!        if( alloc_in_dummy.and.T%lock_set(1))call tensor_flush_win(T, gtidx = i)
 !#else
-!        if( alloc_in_dummy.and.arr%lock_set(1))call tensor_flush_win(arr, gtidx = i, local = .false., only_owner=.false.)
+!        if( alloc_in_dummy.and.T%lock_set(1))call tensor_flush_win(T, gtidx = i, local = .false., only_owner=.false.)
 !#endif
-!        if(.not.alloc_in_dummy.and.arr%lock_set(i))call tensor_unlock_win(arr,i)
+!        if(.not.alloc_in_dummy.and.T%lock_set(i))call tensor_unlock_win(T,i)
 !        call tile_in_fort(2.0E0_tensor_dp,tmp(b:e),i,tdim,1.0E0_tensor_dp,fort,fullfortdim,mode,o)
 !        call tile_in_fort(-1.0E0_tensor_dp,tmp(b:e),i,tdim,1.0E0_tensor_dp,fort,fullfortdim,mode,excho)
 !     enddo
@@ -2731,9 +2731,9 @@ module tensor_pdm_operations_advanced_module
 !  !specified lock and assertion
 !  !\> \author Patrick Ettenhuber
 !  !\> \date July 2013
-!  subroutine tensor_lock_win8(arr,ti_idx,locktype,assert)
+!  subroutine tensor_lock_win8(T,ti_idx,locktype,assert)
 !     implicit none
-!     type(tensor) :: arr
+!     type(tensor) :: T
 !     integer(tensor_long_int),intent(in) :: ti_idx
 !     character, intent(in) :: locktype
 !     integer(tensor_mpi_kind), optional,intent(in) :: assert
@@ -2744,18 +2744,18 @@ module tensor_pdm_operations_advanced_module
 !     call time_start_phase( PHASE_COMM )
 !#endif
 !
-!     call get_residence_of_tile(arr,ti_idx,node,dpos,didx,wi_idx)
-!     call tensor_mpi_win_lock(node,arr%wi(wi_idx),locktype,ass=assert)
-!     arr%lock_set(wi_idx)=.true.
+!     call get_residence_of_tile(T,ti_idx,node,dpos,didx,wi_idx)
+!     call tensor_mpi_win_lock(node,T%wi(wi_idx),locktype,ass=assert)
+!     T%lock_set(wi_idx)=.true.
 !
 !#ifdef TENSORS_IN_LSDALTON
 !     call time_start_phase( PHASE_WORK )
 !#endif
 !#endif
 !  end subroutine tensor_lock_win8
-!  subroutine tensor_lock_win4(arr,ti_idx,locktype,assert)
+!  subroutine tensor_lock_win4(T,ti_idx,locktype,assert)
 !     implicit none
-!     type(tensor) :: arr
+!     type(tensor) :: T
 !     integer(tensor_standard_int),intent(in) :: ti_idx
 !     character, intent(in) :: locktype
 !     integer(tensor_mpi_kind), optional,intent(in) :: assert
@@ -2766,9 +2766,9 @@ module tensor_pdm_operations_advanced_module
 !     call time_start_phase( PHASE_COMM )
 !#endif
 !
-!     call get_residence_of_tile(arr,ti_idx,node,dpos,didx,wi_idx)
-!     call tensor_mpi_win_lock(node,arr%wi(wi_idx),locktype,ass=assert)
-!     arr%lock_set(wi_idx)=.true.
+!     call get_residence_of_tile(T,ti_idx,node,dpos,didx,wi_idx)
+!     call tensor_mpi_win_lock(node,T%wi(wi_idx),locktype,ass=assert)
+!     T%lock_set(wi_idx)=.true.
 !
 !#ifdef TENSORS_IN_LSDALTON
 !     call time_start_phase( PHASE_WORK )
@@ -2776,9 +2776,9 @@ module tensor_pdm_operations_advanced_module
 !#endif
 !  end subroutine tensor_lock_win4
 !
-!  subroutine tensor_lock_win_on_all_nodes(arr,ti_idx,locktype,assert)
+!  subroutine tensor_lock_win_on_all_nodes(T,ti_idx,locktype,assert)
 !     implicit none
-!     type(tensor) :: arr
+!     type(tensor) :: T
 !     integer,intent(in) :: ti_idx
 !     character, intent(in) :: locktype
 !     integer(tensor_mpi_kind), optional,intent(in) :: assert
@@ -2788,9 +2788,9 @@ module tensor_pdm_operations_advanced_module
 !#ifdef TENSORS_IN_LSDALTON
 !     call time_start_phase( PHASE_COMM )
 !#endif
-!     call get_residence_of_tile(arr,ti_idx,node,dpos,didx,wi_idx)
-!     call tensor_mpi_win_lock(node,arr%wi(wi_idx),locktype,ass=assert)
-!     arr%lock_set(wi_idx)=.true.
+!     call get_residence_of_tile(T,ti_idx,node,dpos,didx,wi_idx)
+!     call tensor_mpi_win_lock(node,T%wi(wi_idx),locktype,ass=assert)
+!     T%lock_set(wi_idx)=.true.
 !
 !#ifdef TENSORS_IN_LSDALTON
 !     call time_start_phase( PHASE_WORK )
@@ -2798,9 +2798,9 @@ module tensor_pdm_operations_advanced_module
 !#endif
 !  end subroutine tensor_lock_win_on_all_nodes
 !
-!  subroutine tensor_unlock_win_type(arr,ti_idx)
+!  subroutine tensor_unlock_win_type(T,ti_idx)
 !     implicit none
-!     type(tensor) :: arr
+!     type(tensor) :: T
 !     integer,intent(in) :: ti_idx
 !     integer(tensor_mpi_kind) :: node
 !     integer(tensor_long_int) :: wi_idx,dpos,didx,dwidx
@@ -2810,28 +2810,28 @@ module tensor_pdm_operations_advanced_module
 !#endif
 !
 !
-!     call get_residence_of_tile(arr,ti_idx,node,dpos,didx,wi_idx)
-!     call tensor_mpi_win_unlock(node,arr%wi(wi_idx))
-!     arr%lock_set(wi_idx) = .false.
+!     call get_residence_of_tile(T,ti_idx,node,dpos,didx,wi_idx)
+!     call tensor_mpi_win_unlock(node,T%wi(wi_idx))
+!     T%lock_set(wi_idx) = .false.
 !
 !#ifdef TENSORS_IN_LSDALTON
 !     call time_start_phase( PHASE_WORK )
 !#endif
 !#endif
 !  end subroutine tensor_unlock_win_type
-  subroutine tensor_unlock_win_class(arr,ti_idx)
+  subroutine tensor_unlock_win_class(T,ti_idx)
      implicit none
-     type(tensor) :: arr
+     type(tensor) :: T
      integer,intent(in) :: ti_idx
 #if defined(VAR_MPI)
-     call BasicTensor_unlock_win(arr%p,ti_idx)
+     call BasicTensor_unlock_win(T%p,ti_idx)
 #endif
   end subroutine tensor_unlock_win_class
 !
 !
-!  subroutine tensor_lock_wins_type(arr,locktype,assert,all_nodes,check)
+!  subroutine tensor_lock_wins_type(T,locktype,assert,all_nodes,check)
 !     implicit none
-!     type(tensor) :: arr
+!     type(tensor) :: T
 !     character, intent(in) :: locktype
 !     integer(tensor_mpi_kind), optional,intent(in) :: assert
 !     logical, optional,intent(in) :: all_nodes, check
@@ -2855,25 +2855,25 @@ module tensor_pdm_operations_advanced_module
 !           & lock_win on all windows on all nodees with an exclusive lock, &
 !           &that should not be done"
 !
-!        do i=1,arr%nwins
-!           call tensor_mpi_win_lock_all(arr%wi(i),ass=assert)
+!        do i=1,T%nwins
+!           call tensor_mpi_win_lock_all(T%wi(i),ass=assert)
 !        enddo
 !
 !     else
 !        if(ch)then
-!           do i=1,arr%nwins
-!              if( .not.arr%lock_set(i) )call tensor_lock_win(arr,i,locktype,assert=assert)
+!           do i=1,T%nwins
+!              if( .not.T%lock_set(i) )call tensor_lock_win(T,i,locktype,assert=assert)
 !           enddo
 !        else
-!           do i=1,arr%nwins
-!              if( arr%lock_set(i) ) call tensor_status_quit("ERROR(tensor_lock_wins): no lock should be set here",-1)
-!              call tensor_lock_win(arr,i,locktype,assert=assert)
+!           do i=1,T%nwins
+!              if( T%lock_set(i) ) call tensor_status_quit("ERROR(tensor_lock_wins): no lock should be set here",-1)
+!              call tensor_lock_win(T,i,locktype,assert=assert)
 !           enddo
 !        endif
 !
 !     endif
 !
-!     arr%lock_set = .true.
+!     T%lock_set = .true.
 !
 !#endif
 !#ifdef TENSORS_IN_LSDALTON
@@ -2881,9 +2881,9 @@ module tensor_pdm_operations_advanced_module
 !#endif
 !  end subroutine tensor_lock_wins_type
 !
-!  subroutine tensor_lock_local_wins_type(arr,locktype,assert)
+!  subroutine tensor_lock_local_wins_type(T,locktype,assert)
 !     implicit none
-!     type(tensor) :: arr
+!     type(tensor) :: T
 !     character, intent(in) :: locktype
 !     integer(tensor_mpi_kind), optional,intent(in) :: assert
 !     integer(tensor_mpi_kind) :: node
@@ -2897,14 +2897,14 @@ module tensor_pdm_operations_advanced_module
 !
 !     if( alloc_in_dummy )then
 !
-!        call tensor_mpi_win_lock(node,arr%wi(1),locktype,ass=assert)
-!        arr%lock_set(1) = .true.
+!        call tensor_mpi_win_lock(node,T%wi(1),locktype,ass=assert)
+!        T%lock_set(1) = .true.
 !
 !     else
 !
-!        do i=1,arr%nlti
-!           gt = arr%ti(i)%gt
-!           call tensor_lock_win(arr,gt,locktype,assert=assert)
+!        do i=1,T%nlti
+!           gt = T%ti(i)%gt
+!           call tensor_lock_win(T,gt,locktype,assert=assert)
 !        enddo
 !
 !     endif
@@ -2914,20 +2914,20 @@ module tensor_pdm_operations_advanced_module
 !#endif
 !#endif
 !  end subroutine tensor_lock_local_wins_type
-  subroutine tensor_lock_local_wins_class(arr,locktype,assert)
+  subroutine tensor_lock_local_wins_class(T,locktype,assert)
      implicit none
-     type(tensor) :: arr
+     type(tensor) :: T
      character, intent(in) :: locktype
      integer(tensor_mpi_kind), optional,intent(in) :: assert
      integer(tensor_mpi_kind) :: node
      integer :: i,gt
 #ifdef VAR_MPI
-     call BasicTensor_lock_local_wins(arr%p,locktype,assert=assert)
+     call BasicTensor_lock_local_wins(T%p,locktype,assert=assert)
 #endif
   end subroutine tensor_lock_local_wins_class
-!  subroutine tensor_unlock_local_wins_type(arr)
+!  subroutine tensor_unlock_local_wins_type(T)
 !     implicit none
-!     type(tensor) :: arr
+!     type(tensor) :: T
 !     integer(tensor_mpi_kind) :: node
 !     integer :: i,gt
 !#ifdef VAR_MPI
@@ -2938,14 +2938,14 @@ module tensor_pdm_operations_advanced_module
 !
 !     if( alloc_in_dummy )then
 !
-!        call tensor_mpi_win_unlock(node,arr%wi(1))
-!        arr%lock_set(1) = .false.
+!        call tensor_mpi_win_unlock(node,T%wi(1))
+!        T%lock_set(1) = .false.
 !
 !     else
 !
-!        do i=1,arr%nlti
-!           gt = arr%ti(i)%gt
-!           call tensor_unlock_win(arr,gt)
+!        do i=1,T%nlti
+!           gt = T%ti(i)%gt
+!           call tensor_unlock_win(T,gt)
 !        enddo
 !
 !     endif
@@ -2955,20 +2955,20 @@ module tensor_pdm_operations_advanced_module
 !#endif
 !#endif
 !  end subroutine tensor_unlock_local_wins_type
-  subroutine tensor_unlock_local_wins_class(arr)
+  subroutine tensor_unlock_local_wins_class(T)
      implicit none
-     type(tensor) :: arr
+     type(tensor) :: T
 #ifdef VAR_MPI
-     call BasicTensor_unlock_local_wins(arr%p)
+     call BasicTensor_unlock_local_wins(T%p)
 #endif
   end subroutine tensor_unlock_local_wins_class
 !
 !  !\> \brief unlock all windows of a tensor 
 !  !\> \author Patrick Ettenhuber
 !  !\> \date July 2013
-!  subroutine tensor_unlock_wins_type(arr,check,all_nodes)
+!  subroutine tensor_unlock_wins_type(T,check,all_nodes)
 !     implicit none
-!     type(tensor) :: arr
+!     type(tensor) :: T
 !     logical, intent(in),optional:: check
 !     logical, optional,intent(in) :: all_nodes
 !     integer(tensor_mpi_kind) :: node
@@ -2986,36 +2986,36 @@ module tensor_pdm_operations_advanced_module
 !        &needs a preceding MPI_LOCK_ALL",-1)
 !
 !
-!     if(arr%itype/=TT_DenseTensor.or.arr%atype=="TDAR".or.arr%atype=="TDPD")then
+!     if(T%itype/=TT_DenseTensor.or.T%atype=="TDAR".or.T%atype=="TDPD")then
 !
 !        if(an)then
 !           !UNLOCK ALL WINDOWS ON ALL NODES
-!           do i=1,arr%nwins
-!              call tensor_mpi_win_unlock_all(arr%wi(i))
+!           do i=1,T%nwins
+!              call tensor_mpi_win_unlock_all(T%wi(i))
 !           enddo
 !
-!           arr%lock_set =.false.
+!           T%lock_set =.false.
 !
 !        else
 !
 !           if(ch)then
 !
 !              !UNLOCK ALL WINDOWS THAT ARE MARKED AS LOCKED
-!              do i=1,arr%nwins
-!                 if(arr%lock_set(i))then
-!                    call get_residence_of_tile(arr,i,node,dpos,didx,dwidx)
-!                    call tensor_mpi_win_unlock(node,arr%wi(i))
-!                    arr%lock_set(i)=.false.
+!              do i=1,T%nwins
+!                 if(T%lock_set(i))then
+!                    call get_residence_of_tile(T,i,node,dpos,didx,dwidx)
+!                    call tensor_mpi_win_unlock(node,T%wi(i))
+!                    T%lock_set(i)=.false.
 !                 endif
 !              enddo
 !
 !           else
 !
 !              !UNLOCK ALL WINDOWS 
-!              do i=1,arr%nwins
-!                 call get_residence_of_tile(arr,i,node,dpos,didx,dwidx)
-!                 call tensor_mpi_win_unlock(node,arr%wi(i))
-!                 arr%lock_set(i)=.false.
+!              do i=1,T%nwins
+!                 call get_residence_of_tile(T,i,node,dpos,didx,dwidx)
+!                 call tensor_mpi_win_unlock(node,T%wi(i))
+!                 T%lock_set(i)=.false.
 !              enddo
 !
 !           endif
@@ -3025,9 +3025,9 @@ module tensor_pdm_operations_advanced_module
 !#endif
 !  end subroutine tensor_unlock_wins_type
 !
-!  subroutine tensor_deallocate_dense(arr, change)
+!  subroutine tensor_deallocate_dense(T, change)
 !     implicit none
-!     type(tensor), intent(inout) :: arr
+!     type(tensor), intent(inout) :: T
 !     logical, intent(in), optional :: change
 !     integer :: a
 !     logical :: change_int
@@ -3041,19 +3041,19 @@ module tensor_pdm_operations_advanced_module
 !     call tensor_get_rank(me)
 !     call tensor_get_size(nnod)
 !
-!     call memory_deallocate_tensor_dense(arr)
+!     call memory_deallocate_tensor_dense(T)
 !     a = me + 1
 !     change_int = .true.
 !     if(present(change)) change_int = change
 !
-!     if(associated(p_arr%a(arr%addr_p_arr(a))%elm1))then
-!        p_arr%a(arr%addr_p_arr(a))%elm1 => null()
+!     if(associated(p_arr%a(T%addr_p_arr(a))%elm1))then
+!        p_arr%a(T%addr_p_arr(a))%elm1 => null()
 !     endif
 !
 !     !this is a simple solution, but will not work if itype is changed to be a
 !     !pointer, which it should
 !     if(change_int)then
-!        arr%itype = p_arr%a(arr%addr_p_arr(a))%itype
+!        T%itype = p_arr%a(T%addr_p_arr(a))%itype
 !     endif
 !
 !#ifdef TENSORS_IN_LSDALTON
@@ -3062,9 +3062,9 @@ module tensor_pdm_operations_advanced_module
 !  end subroutine tensor_deallocate_dense
 !
 !
-!  subroutine tensor_free_pdm(arr)
+!  subroutine tensor_free_pdm(T)
 !     implicit none
-!     type(tensor) :: arr
+!     type(tensor) :: T
 !     logical     :: parent
 !#ifdef VAR_MPI
 !     integer(tensor_mpi_kind), parameter :: root = 0
@@ -3077,17 +3077,17 @@ module tensor_pdm_operations_advanced_module
 !     call tensor_get_rank(me)
 !     call tensor_get_size(nnod)
 !
-!     if( arr%access_type==AT_Master .and. me==root )then
+!     if( T%access_type==AT_Master .and. me==root )then
 !
-!     call pdm_tensor_sync(JOB_FREE_tensor_PDM,arr)
+!     call pdm_tensor_sync(JOB_FREE_tensor_PDM,T)
 !
 !  endif
 !
-!  p_arr%free_addr_on_node(arr%local_addr)=.true.
+!  p_arr%free_addr_on_node(T%local_addr)=.true.
 !  p_arr%arrays_in_use = p_arr%arrays_in_use - 1 
-!  call tensor_free_basic(p_arr%a(arr%local_addr)) 
-!  call tensor_reset_value_defaults(p_arr%a(arr%local_addr)) 
-!  call tensor_nullify_pointers(arr)
+!  call tensor_free_basic(p_arr%a(T%local_addr)) 
+!  call tensor_reset_value_defaults(p_arr%a(T%local_addr)) 
+!  call tensor_nullify_pointers(T)
 !#endif
 !#ifdef TENSORS_IN_LSDALTON
 !  call time_start_phase( PHASE_WORK )
@@ -3097,10 +3097,10 @@ module tensor_pdm_operations_advanced_module
 !
 !  !> \brief debugging routine to check the norms of individual tiles
 !  !> \author Patrick Ettenhuber
-!  subroutine tensor_tiled_pdm_print_ti_nrm(arr,globtinr,whichnode,nrm) 
+!  subroutine tensor_tiled_pdm_print_ti_nrm(T,globtinr,whichnode,nrm) 
 !     implicit none
 !     !> input array for which to check the tile
-!     type(tensor), intent(in) :: arr
+!     type(tensor), intent(in) :: T
 !     !> global index number of the tile
 !     integer, intent(in) :: globtinr
 !     !> optional input, return value for the destination of the tile
@@ -3124,11 +3124,11 @@ module tensor_pdm_operations_advanced_module
 !
 !#ifdef VAR_MPI
 !     gtnr=globtinr
-!     if(arr%access_type==AT_Master.and.me==root)then
+!     if(T%access_type==AT_Master.and.me==root)then
 !#ifdef TENSORS_IN_LSDALTON
 !        call time_start_phase( PHASE_COMM )
 !#endif
-!        call pdm_tensor_sync(JOB_PRINT_TI_NRM,arr)
+!        call pdm_tensor_sync(JOB_PRINT_TI_NRM,T)
 !#ifdef TENSORS_IN_LSDALTON
 !        call time_start_phase( PHASE_WORK )
 !#endif
@@ -3141,14 +3141,14 @@ module tensor_pdm_operations_advanced_module
 !     call time_start_phase( PHASE_WORK )
 !#endif
 !
-!     call get_residence_of_tile(arr,gtnr,dest,dpos,didx,dwidx)
+!     call get_residence_of_tile(T,gtnr,dest,dpos,didx,dwidx)
 !     if(present(whichnode))whichnode=dest
 !
 !     if(dest==me)then
 !        loctinr=(gtnr-1)/nnod + 1
-!        t => arr%ti(loctinr)%t
+!        t => T%ti(loctinr)%t
 !        norm=0.0E0_tensor_dp
-!        do j=1,arr%ti(loctinr)%e
+!        do j=1,T%ti(loctinr)%e
 !           norm = norm + t(j) * t(j)
 !        enddo
 !
@@ -3180,9 +3180,9 @@ module tensor_pdm_operations_advanced_module
 !#endif
 !  end subroutine tensor_tiled_pdm_print_ti_nrm
 !
-!  function tensor_tiled_pdm_get_nrm2(arr) result(nrm)
+!  function tensor_tiled_pdm_get_nrm2(T) result(nrm)
 !     implicit none
-!     type(tensor), intent(in) :: arr
+!     type(tensor), intent(in) :: T
 !     real(tensor_dp) :: nrm
 !     integer :: i,j,should
 !     integer(tensor_mpi_kind), parameter :: root = 0
@@ -3192,21 +3192,21 @@ module tensor_pdm_operations_advanced_module
 !     call tensor_get_rank(me)
 !     call tensor_get_size(nnod)
 !#ifdef VAR_MPI
-!     if(me==root.and.arr%access_type==AT_Master) then
-!        call pdm_tensor_sync(JOB_GET_NRM2_TILED,arr)
+!     if(me==root.and.T%access_type==AT_Master) then
+!        call pdm_tensor_sync(JOB_GET_NRM2_TILED,T)
 !     endif
 !
 !     nrm=0.0E0_tensor_dp
 !
-!     do i=1,arr%nlti
-!        t => arr%ti(i)%t
-!        do j=1,arr%ti(i)%e
+!     do i=1,T%nlti
+!        t => T%ti(i)%t
+!        do j=1,T%ti(i)%e
 !           nrm = nrm + (t(j) * t(j))
 !        enddo
 !     enddo
 !
-!     if(arr%access_type==AT_Master) call tensor_mpi_reduce(nrm,root,tensor_work_comm)
-!     if(arr%access_type==AT_All)    call tensor_mpi_allreduce(nrm,tensor_work_comm)
+!     if(T%access_type==AT_Master) call tensor_mpi_reduce(nrm,root,tensor_work_comm)
+!     if(T%access_type==AT_All)    call tensor_mpi_allreduce(nrm,tensor_work_comm)
 !
 !#else
 !     nrm = 0.0E0_tensor_dp
@@ -3214,9 +3214,9 @@ module tensor_pdm_operations_advanced_module
 !  end function tensor_tiled_pdm_get_nrm2
 !
 !
-!  subroutine change_access_type_td(arr,totype)
+!  subroutine change_access_type_td(T,totype)
 !     implicit none
-!     type(tensor),intent(inout) :: arr
+!     type(tensor),intent(inout) :: T
 !     integer,intent(in) :: totype
 !#ifdef VAR_MPI
 !     integer(tensor_mpi_kind), parameter :: root = 0
@@ -3232,16 +3232,16 @@ module tensor_pdm_operations_advanced_module
 !     if(totype/=TT_DenseReplicatedTensor.and.totype/=TT_DenseTensor.and.totype/=TT_TiledDistributedTensor.and.totype/=TT_TiledTensor)then
 !        call tensor_status_quit("ERROR(change_access_type_td): wrong type given",-1)
 !     endif
-!     if(me==root.and.arr%access_type==AT_Master) then
+!     if(me==root.and.T%access_type==AT_Master) then
 !#ifdef TENSORS_IN_LSDALTON
 !        call time_start_phase( PHASE_COMM )
 !#endif
-!        call pdm_tensor_sync(JOB_CHANGE_access_type,arr)
+!        call pdm_tensor_sync(JOB_CHANGE_access_type,T)
 !#ifdef TENSORS_IN_LSDALTON
 !        call time_start_phase( PHASE_WORK )
 !#endif
 !     endif
-!     arr%access_type=totype
+!     T%access_type=totype
 !#endif
 !#ifdef TENSORS_IN_LSDALTON
 !     call time_start_phase( PHASE_WORK )
@@ -3249,9 +3249,9 @@ module tensor_pdm_operations_advanced_module
 !  end subroutine change_access_type_td
 !
 !
-!  subroutine tensor_scale_td(arr,sc)
+!  subroutine tensor_scale_td(T,sc)
 !     implicit none
-!     type(tensor) :: arr
+!     type(tensor) :: T
 !     real(tensor_dp), intent(in) :: sc
 !#ifdef VAR_MPI
 !     integer     :: i
@@ -3264,20 +3264,20 @@ module tensor_pdm_operations_advanced_module
 !
 !     call tensor_get_rank(me)
 !
-!     if(arr%access_type==AT_Master.and.me==root)then
+!     if(T%access_type==AT_Master.and.me==root)then
 !#ifdef TENSORS_IN_LSDALTON
 !        call time_start_phase( PHASE_COMM )
 !#endif
-!        call pdm_tensor_sync(JOB_tensor_SCALE,arr)
+!        call pdm_tensor_sync(JOB_tensor_SCALE,T)
 !        call tensor_mpi_bcast(sc_int,root,tensor_work_comm)
 !     endif
 !#ifdef TENSORS_IN_LSDALTON
 !     call time_start_phase( PHASE_WORK )
 !#endif
 !
-!     do i=1,arr%nlti
-!        t=>arr%ti(i)%t
-!        call dscal(int(arr%ti(i)%e),sc_int,t,1)
+!     do i=1,T%nlti
+!        t=>T%ti(i)%t
+!        call dscal(int(T%ti(i)%e),sc_int,t,1)
 !     enddo
 !
 !     if( tensor_always_sync ) call tensor_mpi_barrier(tensor_work_comm)
@@ -3378,101 +3378,102 @@ module tensor_pdm_operations_advanced_module
 !     !ENDIF VAR_MPI
 !#endif
 !  end subroutine tensor_flush_win_type
-!  subroutine assoc_ptr_to_buf(tilenr,arr,nbuffs,buf_pos,buf_log,ptr,bg_buf,pos,req)
+
+  subroutine assoc_ptr_to_buf(tilenr,T,nbuffs,buf_pos,buf_log,ptr,bg_buf,pos,req)
+     implicit none
+     integer, intent(in):: tilenr,nbuffs
+     type(tensor), intent(inout) :: T
+     integer, intent(inout):: buf_pos(nbuffs)
+     logical, intent(inout):: buf_log(nbuffs)
+     real(tensor_dp), intent(out),   pointer :: ptr(:)
+     real(tensor_dp), intent(inout), pointer :: bg_buf(:,:)
+     integer, intent(out) :: pos
+     integer(tensor_mpi_kind), intent(inout) :: req(nbuffs)
+     integer :: i_search_buf
+     integer(tensor_long_int) :: ts
+     logical :: found
+     integer(tensor_mpi_kind) :: mode
+     integer(tensor_standard_int) :: tnr
+     call tensor_stack_push("assoc_ptr_to_buf")
+     pos = 0
+     tnr = tilenr
+#ifdef VAR_MPI
+     mode = MPI_MODE_NOCHECK
+
+     call find_tile_pos_in_buf(tnr,buf_pos,nbuffs,pos,found)
+
+     if(found)then
+
+        ptr => bg_buf(:,pos)
+
+     else
+
+        call find_free_pos_in_buf(buf_log,nbuffs,pos,found)
+
+        if( .not. found)then
+
+           call tensor_status_quit("tile not found in buf and no&
+              & free position available to load",-1)
+
+        endif
+
+        if( .not. alloc_in_dummy ) call tensor_lock_win(T,tnr,'s',assert=mode)
+
+#ifdef USE_REQUEST_MPI3_ROUTINES
+        call tensor_get_tile(T,tnr,bg_buf(:,pos),req=req(pos))
+#else
+        call tensor_get_tile(T,tnr,bg_buf(:,pos),flush_it=(.not.alloc_in_dummy))
+#endif
+
+        buf_pos(pos) = tnr
+        buf_log(pos) = .true.
+        ptr          => bg_buf(:,pos)
+
+     endif
+#endif
+     call tensor_stack_pop()
+  end subroutine assoc_ptr_to_buf
+!
+!#endif
+!
+!  subroutine cp_tileddata2fort(T,fort,nelms,pdm,order)
 !     implicit none
-!     integer, intent(in):: tilenr,nbuffs
-!     type(tensor), intent(inout) :: arr
-!     integer, intent(inout):: buf_pos(nbuffs)
-!     logical, intent(inout):: buf_log(nbuffs)
-!     real(tensor_dp), intent(out),   pointer :: ptr(:)
-!     real(tensor_dp), intent(inout), pointer :: bg_buf(:,:)
-!     integer, intent(out) :: pos
-!     integer(tensor_mpi_kind), intent(inout) :: req(nbuffs)
-!     integer :: i_search_buf
-!     integer(tensor_long_int) :: ts
-!     logical :: found
-!     integer(tensor_mpi_kind) :: mode
-!     integer(tensor_standard_int) :: tnr
-!     pos = 0
-!     tnr = tilenr
-!#ifdef VAR_MPI
-!     mode = MPI_MODE_NOCHECK
-!
-!     call find_tile_pos_in_buf(tnr,buf_pos,nbuffs,pos,found)
-!
-!     if(found)then
-!
-!        ptr => bg_buf(:,pos)
-!
-!     else
-!
-!        call find_free_pos_in_buf(buf_log,nbuffs,pos,found)
-!
-!        if( .not. found)then
-!
-!           call tensor_status_quit("ERROR(assoc_ptr_to_buf):tile not found in buf and no&
-!              & free position available to load",-1)
-!
-!        endif
-!
-!        if( .not. alloc_in_dummy ) call tensor_lock_win(arr,tnr,'s',assert=mode)
-!
-!        call get_tile_dim(ts,arr,tnr)
-!
-!#ifdef USE_REQUEST_MPI3_ROUTINES
-!        call tensor_get_tile(arr,tnr,bg_buf(:,pos),ts,req=req(pos))
-!#else
-!        call tensor_get_tile(arr,tnr,bg_buf(:,pos),ts,flush_it=(.not.alloc_in_dummy))
-!#endif
-!
-!        buf_pos(pos) = tnr
-!        buf_log(pos) = .true.
-!        ptr          => bg_buf(:,pos)
-!
-!     endif
-!#endif
-!  end subroutine assoc_ptr_to_buf
-!
-!#endif
-!
-!  subroutine cp_tileddata2fort(arr,fort,nelms,pdm,order)
-!     implicit none
-!     type(tensor),intent(in) :: arr
+!     type(tensor),intent(in) :: T
 !     integer(tensor_long_int), intent(in) :: nelms
 !     real(tensor_dp),intent(inout) :: fort(nelms)
 !     logical, intent(in) :: pdm
-!     integer, intent(in), optional :: order(arr%mode)
-!     integer :: i,j,k,minimode(arr%mode),o(arr%mode), mode
-!     integer :: glbmodeidx(arr%mode),glbidx,nelintile,tdim(arr%mode),fullfortdim(arr%mode)
+!     integer, intent(in), optional :: order(T%mode)
+!     integer :: i,j,k,minimode(T%mode),o(T%mode), mode
+!     integer :: glbmodeidx(T%mode),glbidx,nelintile,tdim(T%mode),fullfortdim(T%mode)
 !     real(tensor_dp), pointer :: tmp(:)
 !
-!     tdim = arr%tdim
-!     mode = arr%mode
+!     tdim = T%tdim
+!     mode = T%mode
 !
 !
-!     if(nelms/=arr%nelms)call tensor_status_quit("ERROR(cp_tileddate2fort):array&
+!     if(nelms/=T%nelms)call tensor_status_quit("ERROR(cp_tileddate2fort):array&
 !        &dimensions are not the same",lspdm_stdout)
 !     if(pdm)then
-!        call tensor_alloc_mem(tmp,arr%tsize)
+!        call tensor_alloc_mem(tmp,T%tsize)
 !     endif
-!     do i=1,arr%mode
+!     do i=1,T%mode
 !        o(i)=i
 !     enddo
 !     if(present(order))o=order
 !
-!     do i = 1, arr%mode
-!        fullfortdim(i) = arr%dims(o(i))
+!     do i = 1, T%mode
+!        fullfortdim(i) = T%dims(o(i))
 !     enddo
 !
-!     do i=1,arr%ntiles
-!        !call get_midx(i,tmdidx,arr%ntpm,arr%mode)
-!        call get_tile_dim(nelintile,arr,i)
+!     do i=1,T%ntiles
+!        !call get_midx(i,tmdidx,T%ntpm,T%mode)
+!        call get_tile_dim(nelintile,T,i)
 !        if(pdm)then
 !#ifdef VAR_MPI
-!           call tensor_get_tile(arr,int(i,kind=tensor_standard_int),tmp,nelintile)
+!           call tensor_get_tile(T,int(i,kind=tensor_standard_int),tmp,nelintile)
 !#endif
 !        else
-!           tmp => arr%ti(i)%t
+!           tmp => T%ti(i)%t
 !        endif
 !        call tile_in_fort(1.0E0_tensor_dp,tmp,i,tdim,0.0E0_tensor_dp,fort,fullfortdim,mode,o)
 !     enddo
@@ -3505,11 +3506,11 @@ module tensor_pdm_operations_advanced_module
 !  !                 replica of the distributed part)
 !  !       - force_offset: specify the node which holds the first tile
 !  !Output:
-!  !       - arr:    the tensor to initialize
-!  subroutine tensor_init_tiled(arr,dims,nmodes,at,it,pdm,bg,tdims,&
+!  !       - T:    the tensor to initialize
+!  subroutine tensor_init_tiled(T,dims,nmodes,at,it,pdm,bg,tdims,&
 !        &ps_d,force_offset)
 !     implicit none
-!     type(tensor), intent(inout)                  :: arr
+!     type(tensor), intent(inout)                  :: T
 !     integer,      intent(in)                     :: nmodes,dims(nmodes)
 !     character(4), intent(in)                     :: at
 !     integer(tensor_standard_int),intent(in) :: it,pdm
@@ -3686,14 +3687,14 @@ module tensor_pdm_operations_advanced_module
 !        call memory_allocate_tensor_dense(p_arr%a(addr),p_arr%a(addr)%bg_alloc)
 !     endif
 !
-!     arr = p_arr%a(addr)
+!     T = p_arr%a(addr)
 !
 !     !if(lspdm_use_comm_proc)call tensor_free_mem(pc_buf)
 !  end subroutine tensor_init_tiled
 !
-!  subroutine get_distribution_info(arr,force_offset)
+!  subroutine get_distribution_info(T,force_offset)
 !     implicit none
-!     type(tensor),intent(inout) :: arr
+!     type(tensor),intent(inout) :: T
 !     integer, intent(in), optional :: force_offset
 !     integer :: i,ntiles2dis
 !     logical :: parent
@@ -3706,35 +3707,35 @@ module tensor_pdm_operations_advanced_module
 !     call tensor_get_rank(me)
 !     call tensor_get_size(nnod)
 !
-!     if(arr%access_type==AT_None)then
+!     if(T%access_type==AT_None)then
 !
-!        arr%offset       = 0
+!        T%offset       = 0
 !        p_arr%new_offset = 0
-!        arr%nlti         = arr%ntiles
+!        T%nlti         = T%ntiles
 !
 !     else
 !#ifdef VAR_MPI
 !
-!        select case(arr%itype)
+!        select case(T%itype)
 !        case(TT_TiledTensor, TT_TiledReplicatedTensor)
 !
-!           arr%offset       = 0
+!           T%offset       = 0
 !           p_arr%new_offset = 0
-!           arr%nlti         = arr%ntiles
+!           T%nlti         = T%ntiles
 !
 !        case(TT_TiledDistributedTensor)
 !
 !           if(present(force_offset))then
-!              arr%offset       = force_offset
+!              T%offset       = force_offset
 !           else
-!              arr%offset       = p_arr%new_offset
-!              p_arr%new_offset = mod(p_arr%new_offset+arr%ntiles,nnod)
+!              T%offset       = p_arr%new_offset
+!              p_arr%new_offset = mod(p_arr%new_offset+T%ntiles,nnod)
 !           endif
 !
-!           arr%nlti         = arr%ntiles/nnod
+!           T%nlti         = T%ntiles/nnod
 !
-!           if(mod(arr%ntiles,nnod)>mod(me+nnod-arr%offset,nnod))then
-!              arr%nlti=arr%nlti+1
+!           if(mod(T%ntiles,nnod)>mod(me+nnod-T%offset,nnod))then
+!              T%nlti=T%nlti+1
 !           endif
 !
 !        case default
@@ -3749,9 +3750,9 @@ module tensor_pdm_operations_advanced_module
 !#endif
 !  end subroutine get_distribution_info
 !
-!  subroutine cp_data2tiled_lowmem(arr,A,dims,mode)
+!  subroutine cp_data2tiled_lowmem(T,A,dims,mode)
 !     implicit none
-!     type(tensor),intent(inout) :: arr
+!     type(tensor),intent(inout) :: T
 !     real(tensor_dp),intent(in) :: A(*)
 !     integer,intent(in) :: mode, dims(mode)
 !     integer :: fib,lt,ce,j,step,mod_step,iter,nccblocks,st
@@ -3770,35 +3771,35 @@ module tensor_pdm_operations_advanced_module
 !     call tensor_get_rank(me)
 !     call tensor_get_size(nnod)
 !
-!     pdm=(arr%itype==TT_TiledDistributedTensor)
+!     pdm=(T%itype==TT_TiledDistributedTensor)
 !
 !     !TRY TO INCLUDE MPI_PUT FOR THAT OPERATION,SO MAYBE MASTER_SLAVE DEPENDENCE
 !     !IN THIS ROUTINE IS GONE
 !
 !     !begin with sanity checks
-!     if(arr%mode/=mode)then
+!     if(T%mode/=mode)then
 !        print *,"ERROR(cp_data2tiled_lowmem):mode of array does not match mode of tiled_array"
 !        stop 1
 !     endif
 !     do i=1,mode
-!        if(arr%dims(i)/=dims(i))then
+!        if(T%dims(i)/=dims(i))then
 !           print *,"ERROR(cp_data2tiled_lowmem):dims in input do not match dims of tiled_array"
 !           stop 1
 !        endif
 !     enddo
 !     ! corresponding elements
-!     call tensor_alloc_mem(elm_in_tile,arr%mode)
-!     call tensor_alloc_mem(in_tile_mode,arr%mode)
-!     call tensor_alloc_mem(orig_addr,arr%mode)
-!     call tensor_alloc_mem(remote_td,arr%mode)
+!     call tensor_alloc_mem(elm_in_tile,T%mode)
+!     call tensor_alloc_mem(in_tile_mode,T%mode)
+!     call tensor_alloc_mem(orig_addr,T%mode)
+!     call tensor_alloc_mem(remote_td,T%mode)
 !
 !     !find consecutive elements in both full and tiled matrix according to tile
 !     !dimensions --> determines largest memory blocks that can be transferred in
 !     !one go --> step
-!     step=arr%tdim(1)
-!     do i=1,arr%mode
-!        if(arr%tdim(i)==arr%dims(i).and.i<arr%mode)then
-!           step=step*arr%tdim(i+1)
+!     step=T%tdim(1)
+!     do i=1,T%mode
+!        if(T%tdim(i)==T%dims(i).and.i<T%mode)then
+!           step=step*T%tdim(i+1)
 !        else
 !           exit
 !        endif
@@ -3809,7 +3810,7 @@ module tensor_pdm_operations_advanced_module
 !     !remainder 
 !     mod_step=1
 !     do j=1,i
-!        mod_step = mod_step * arr%dims(j)
+!        mod_step = mod_step * T%dims(j)
 !     enddo
 !     ! determine how many blocks, including truncated blocks fit into the
 !     ! (eventually comnbined) dimensions of the full matrix for if none
@@ -3822,10 +3823,10 @@ module tensor_pdm_operations_advanced_module
 !     ! multiplying iter=number of blocks in the (combined) dimension by the
 !     ! number of elements in the non-consecutive modes of the array
 !     nccblocks = iter
-!     do j=i+1,arr%mode
-!        nccblocks = nccblocks * arr%dims(j)
+!     do j=i+1,T%mode
+!        nccblocks = nccblocks * T%dims(j)
 !     enddo
-!     !print *,step,mod_step,iter,nccblocks,arr%nelms
+!     !print *,step,mod_step,iter,nccblocks,T%nelms
 !
 !     fe_in_block=1
 !     do i=1,nccblocks
@@ -3834,28 +3835,28 @@ module tensor_pdm_operations_advanced_module
 !        ! get the position for the tile of the first element in the block, the previous
 !        ! treatment ensures that all the following act_step elements are
 !        ! consecutive in the same tile
-!        call get_midx(fe_in_block,orig_addr,arr%dims,arr%mode)
+!        call get_midx(fe_in_block,orig_addr,T%dims,T%mode)
 !
-!        do j=1,arr%mode
-!           in_tile_mode(j)=(orig_addr(j)-1)/arr%tdim(j) + 1
+!        do j=1,T%mode
+!           in_tile_mode(j)=(orig_addr(j)-1)/T%tdim(j) + 1
 !        enddo
-!        comp_ti=get_cidx(in_tile_mode,arr%ntpm,arr%mode)
+!        comp_ti=get_cidx(in_tile_mode,T%ntpm,T%mode)
 !
 !        !check where the current tile resides and jump the following steps if not
 !        !master where the full matrix resides or the destination slave
-!        !dest = mod(comp_ti-1+arr%offset,nnod) 
-!        if(pdm)call get_residence_of_tile(arr,comp_ti,dest,dpos,didx,dwidx) 
+!        !dest = mod(comp_ti-1+T%offset,nnod) 
+!        if(pdm)call get_residence_of_tile(T,comp_ti,dest,dpos,didx,dwidx) 
 !
 !        !get the dimensions of the remote tile
-!        call get_tile_dim(remote_td,arr,comp_ti)
+!        call get_tile_dim(remote_td,T,comp_ti)
 !
 !        !now get position of the first element of the batch in the current tile
-!        do j=1,arr%mode
-!           elm_in_tile(j) = mod(orig_addr(j)-1,arr%tdim(j)) + 1
+!        do j=1,T%mode
+!           elm_in_tile(j) = mod(orig_addr(j)-1,T%tdim(j)) + 1
 !        enddo
 !
 !        !get the one index element number for the remote tile
-!        comp_el=get_cidx(elm_in_tile,remote_td,arr%mode)
+!        comp_el=get_cidx(elm_in_tile,remote_td,T%mode)
 !
 !        !copy data to the identified places
 !        if(pdm)then
@@ -3868,15 +3869,15 @@ module tensor_pdm_operations_advanced_module
 !#ifdef TENSORS_IN_LSDALTON
 !           call time_start_phase( PHASE_COMM )
 !#endif
-!           call tensor_mpi_win_lock(dest,arr%wi(comp_ti),'e')
-!           call tensor_mpi_put(A(fe_in_block:fe_in_block+act_step-1),act_step,comp_el,dest,arr%wi(widx))
-!           call tensor_mpi_win_unlock(dest,arr%wi(comp_ti))
+!           call tensor_mpi_win_lock(dest,T%wi(comp_ti),'e')
+!           call tensor_mpi_put(A(fe_in_block:fe_in_block+act_step-1),act_step,comp_el,dest,T%wi(widx))
+!           call tensor_mpi_win_unlock(dest,T%wi(comp_ti))
 !#ifdef TENSORS_IN_LSDALTON
 !           call time_start_phase( PHASE_WORK )
 !#endif
 !#endif
 !        else
-!           call dcopy(act_step,A(fe_in_block),1,arr%ti(comp_ti)%t(comp_el),1)
+!           call dcopy(act_step,A(fe_in_block),1,T%ti(comp_ti)%t(comp_el),1)
 !        endif
 !        fe_in_block=fe_in_block + act_step
 !     enddo

@@ -50,6 +50,7 @@ module tensor_pdm_operations_cc_module
   public :: TiledDistributedTensor_extract_eos_occ
   public :: TiledDistributedTensor_extract_eos_virt
   public :: TiledDistributedTensor_get_rpa_energy_parallel
+  public :: TiledDistributedTensor_get_starting_guess
 
   private
 
@@ -1104,7 +1105,7 @@ module tensor_pdm_operations_cc_module
 
      endif
 
-     call BasicTensor_zero(Arr)
+     Arr%p=0.0E0_tensor_dp
 
      Eos => Arr%elm
 
@@ -1212,7 +1213,7 @@ module tensor_pdm_operations_cc_module
   subroutine TiledDistributedTensor_extract_eos_occ(Arr,tensor_full,nEOS,EOS_idx,decnp)
      implicit none
      !> Array where EOS indices where are extracted
-     type(DenseTensor4D),intent(inout) :: Arr
+     class(DenseTensor4D),intent(inout) :: Arr
      !> Original array in the order nv,no,nv,no
      type(TiledDistributedTensor),intent(in) :: tensor_full
      !> Number of EOS indices
@@ -1253,7 +1254,7 @@ module tensor_pdm_operations_cc_module
 
      endif
 
-     call BasicTensor_zero(Arr)
+     Arr%p=0.0E0_tensor_dp
 
      Eos => Arr%elm
 
@@ -1594,7 +1595,7 @@ module tensor_pdm_operations_cc_module
      enddo
 
      glp => null()
-     call BasicTensor_free_all(gmo_local)
+     call tensor_free_p(gmo_local)
 
      call tensor_mpi_reduce(E2,root,tensor_work_comm)
 
@@ -1607,209 +1608,6 @@ module tensor_pdm_operations_cc_module
      call tensor_stack_pop()
   end function TiledDistributedTensor_get_rpa_energy_parallel
 
-!  subroutine lspdm_get_starting_guess(iajb,t2,oof,vvf,spec,prec) 
-!     implicit none
-!     type(tensor), intent(inout) :: iajb,t2,oof,vvf
-!     real(tensor_dp), pointer :: buf_c(:),buf_e(:),t(:,:,:,:),c(:,:,:,:), e(:,:,:,:)
-!     integer, intent(in) :: spec
-!     logical, intent(in) :: prec
-!     integer :: gtidx,lt,o(t2%mode),da,db,di,dj,a,b,i,j,nelms,bcast_spec
-!     logical :: bcast_prec
-!     integer :: order_c(4), order_e(4), gmo_ctidx(4), gmo_etidx(4)
-!     integer(tensor_standard_int) :: gmo_ccidx, gmo_ecidx
-!     integer, parameter :: MP2AMP       = 1
-!     integer, parameter :: CCSD_LAG_RHS = 2
-!     integer(tensor_mpi_kind), parameter :: root = 0
-!     integer(tensor_mpi_kind) :: me, nnod
-!#ifdef TENSORS_IN_LSDALTON
-!     call time_start_phase(PHASE_WORK)
-!#endif
-!
-!     call tensor_get_rank(me)
-!#ifdef VAR_MPI
-!
-!     order_c = [3,1,4,2]
-!     order_e = [3,2,4,1]
-!
-!     !sanity checks
-!     if(t2%access_type /= iajb%access_type)then
-!        call tensor_status_quit("ERROR(lspdm_get_mp2_starting_guess): pdm tensors should have the same access types",-1)
-!     endif
-!     if(oof%itype /= vvf%itype)then
-!        call tensor_status_quit("ERROR(lspdm_get_mp2_starting_guess): Fock matrices should have the same types",-1)
-!     endif
-!
-!     do i=1,t2%mode
-!        if( iajb%dims(i) /= t2%dims(order_c(i)))then
-!           call tensor_status_quit("ERROR(lspdm_get_mp2_starting_guess): dimensions of iajb and t2 not in the assumed order",-1)
-!        endif
-!        if( iajb%tdim(i) /= t2%tdim(order_c(i)))then
-!           call tensor_status_quit("ERROR(lspdm_get_mp2_starting_guess): tiling of iajb and t2 not as expected",-1)
-!        endif
-!     enddo
-!
-!     if(t2%access_type == AT_Master .and. me == root)then
-!#ifdef TENSORS_IN_LSDALTON
-!        call time_start_phase(PHASE_COMM)
-!#endif
-!        call pdm_tensor_sync(JOB_GET_MP2_ST_GUESS,iajb,t2,oof,vvf)
-!#ifdef TENSORS_IN_LSDALTON
-!        call time_start_phase(PHASE_WORK)
-!#endif
-!        bcast_spec = spec
-!        bcast_prec = prec
-!        call tensor_mpi_bcast(bcast_spec,root,tensor_work_comm)
-!        call tensor_mpi_bcast(bcast_prec,root,tensor_work_comm)
-!     endif
-!
-!     if( oof%itype == TT_DenseTensor .or. oof%itype == TT_DenseReplicatedTensor )then
-!
-!        !TODO: introduce prefetching of tiles and adapt to alloc_in_dummy
-!        call tensor_alloc_mem(buf_c,iajb%tsize)
-!        if( spec == CCSD_LAG_RHS )then
-!           call tensor_alloc_mem(buf_e,iajb%tsize)
-!        endif
-!
-!        do lt=1,t2%nlti
-!
-!           gtidx = t2%ti(lt)%gt
-!           nelms = t2%ti(lt)%e
-!
-!           da = t2%ti(lt)%d(1)
-!           db = t2%ti(lt)%d(2)
-!           di = t2%ti(lt)%d(3)
-!           dj = t2%ti(lt)%d(4)
-!
-!           !get offset for global indices
-!           call get_midx(gtidx,o,t2%ntpm,t2%mode)
-!
-!           !get tile numbers for e and c tiles
-!           do j=1,t2%mode
-!              gmo_ctidx(j) = o(order_c(j))
-!              gmo_etidx(j) = o(order_e(j))
-!           enddo
-!           gmo_ccidx = get_cidx(gmo_ctidx,iajb%ntpm,iajb%mode)
-!           gmo_ecidx = get_cidx(gmo_etidx,iajb%ntpm,iajb%mode)
-!
-!#ifdef TENSORS_IN_LSDALTON
-!           call time_start_phase(PHASE_COMM)
-!#endif
-!           call TiledDistributedTensor_get_tile(iajb,gmo_ccidx,buf_c,nelms)
-!           if( spec == CCSD_LAG_RHS .and. gmo_ccidx/=gmo_ecidx)then
-!              call TiledDistributedTensor_get_tile(iajb,gmo_ecidx,buf_e,nelms)
-!           endif
-!#ifdef TENSORS_IN_LSDALTON
-!           call time_start_phase(PHASE_WORK)
-!#endif
-!
-!#ifdef VAR_PTR_RESHAPE
-!           t(1:t2%ti(lt)%d(1),1:t2%ti(lt)%d(2),1:t2%ti(lt)%d(3),1:t2%ti(lt)%d(4)) => t2%ti(lt)%t
-!           c(1:di,1:da,1:dj,1:db) => buf_c
-!           if( spec == CCSD_LAG_RHS )then
-!              if(gmo_ccidx/=gmo_ecidx)then
-!                 e(1:di,1:db,1:dj,1:da) => buf_e
-!              else
-!                 e(1:di,1:db,1:dj,1:da) => buf_c
-!              endif
-!           endif
-!#elif defined(COMPILER_UNDERSTANDS_FORTRAN_2003)
-!           call c_f_pointer( c_loc(t2%ti(lt)%t(1)), t, t2%ti(lt)%d )
-!           call c_f_pointer( c_loc(buf_c(1)), c, [di,da,dj,db] )
-!           if( spec == CCSD_LAG_RHS )then
-!              if(gmo_ccidx/=gmo_ecidx)then
-!                 call c_f_pointer( c_loc(buf_e(1)), e, [di,db,dj,da] )
-!              else
-!                 call c_f_pointer( c_loc(buf_c(1)), e, [di,db,dj,da] )
-!              endif
-!           endif
-!#else
-!           call tensor_status_quit("ERROR, YOUR COMPILER IS NOT F2003 COMPATIBLE",-1)
-!#endif
-!
-!           do j=1,t2%mode
-!              o(j)=(o(j)-1)*t2%tdim(j)
-!           enddo
-!
-!           !count over local indices
-!           select case(spec)
-!           case(MP2AMP)
-!              !$OMP  PARALLEL DO DEFAULT(NONE) SHARED(c,o,t,oof,vvf,&
-!              !$OMP  da,db,di,dj) PRIVATE(i,j,a,b) COLLAPSE(3)
-!              do j=1,dj
-!                 do i=1,di
-!                    do b=1,db
-!                       do a=1,da
-!
-!                          t(a,b,i,j) = c(i,a,j,b) 
-!
-!                       enddo 
-!                    enddo
-!                 enddo
-!              enddo
-!              !$OMP END PARALLEL DO
-!           case(CCSD_LAG_RHS)
-!              !$OMP  PARALLEL DO DEFAULT(NONE) SHARED(c,e,o,t,oof,vvf,&
-!              !$OMP  da,db,di,dj) PRIVATE(i,j,a,b) COLLAPSE(3)
-!              do j=1,dj
-!                 do i=1,di
-!                    do b=1,db
-!                       do a=1,da
-!
-!                          t(a,b,i,j) = -4.0E0_tensor_dp * c(i,a,j,b) + 2.0E0_tensor_dp * e(i,b,j,a) 
-!
-!                       enddo 
-!                    enddo
-!                 enddo
-!              enddo
-!              !$OMP END PARALLEL DO
-!           case default
-!              call tensor_status_quit("ERROR(lspdm_get_starting_guess): wrong coice of spec",-1)
-!           end select
-!
-!           if(prec)then
-!              !count over local indices
-!              !$OMP  PARALLEL DO DEFAULT(NONE) SHARED(o,t,oof,vvf,&
-!              !$OMP  da,db,di,dj) PRIVATE(i,j,a,b) COLLAPSE(3)
-!              do j=1,dj
-!                 do i=1,di
-!                    do b=1,db
-!                       do a=1,da
-!
-!                          t(a,b,i,j) = t(a,b,i,j) / &
-!                             & (oof%elm2(o(3)+i,o(3)+i) - vvf%elm2(o(1)+a,o(1)+a) &
-!                             &+ oof%elm2(o(4)+j,o(4)+j) - vvf%elm2(o(2)+b,o(2)+b))
-!
-!                       enddo 
-!                    enddo
-!                 enddo
-!              enddo
-!              !$OMP END PARALLEL DO
-!           endif
-!
-!           t => null()
-!           c => null()
-!           e => null()
-!
-!        enddo
-!
-!        call tensor_free_mem(buf_c)
-!        if( spec == CCSD_LAG_RHS )then
-!           call tensor_free_mem(buf_e)
-!        endif
-!
-!     else
-!        call tensor_status_quit("ERROR(lspdm_get_mp2_starting_guess): the routine does not accept this type of fock matrix",-1)
-!     end if
-!
-!#ifdef TENSORS_IN_LSDALTON
-!     call time_start_phase(PHASE_IDLE)
-!#endif
-!     call tensor_mpi_barrier(tensor_work_comm)
-!#ifdef TENSORS_IN_LSDALTON
-!     call time_start_phase(PHASE_WORK)
-!#endif
-!#endif
-!  end subroutine lspdm_get_starting_guess
 
   subroutine precondition_doubles_parallel(omega2,ppfock,qqfock,prec)
      implicit none
@@ -1969,72 +1767,328 @@ module tensor_pdm_operations_cc_module
   end subroutine TiledDistributedTensor_precondition_doubles
 
 
+  subroutine get_starting_guess(iajb,t2, oof, vvf, local, spec, prec)
+     implicit none
+     type(tensor), intent(inout) :: iajb, t2, oof, vvf
+     logical, intent(in)         :: local, prec
+     character(*), intent(in)    :: spec
 
-!  subroutine get_starting_guess(iajb,t2, oof, vvf, local, spec, prec)
-!     implicit none
-!     type(tensor), intent(inout) :: iajb, t2, oof, vvf
-!     logical, intent(in) :: local, prec
-!     character(*), intent(in) :: spec
-!     real(tensor_dp), pointer :: o2v2(:)
-!     real(tensor_dp), pointer :: wrk(:)
-!     integer(tensor_long_int) :: iwrk
-!     integer :: no,nv,i,j,a,b, specint
-!     real(tensor_dp), pointer :: elm4(:,:,:,:)
-!
-!     no = t2%dims(4)
-!     nv = t2%dims(1)
-!
-!     if( local )then
-!
-!
-!        select case(spec)
-!        case("MP2AMP")
-!
-!           call array_reorder_4d(1.0E0_tensor_dp,iajb%elm1,iajb%dims(1),iajb%dims(2),&
-!              &iajb%dims(3),iajb%dims(4),[2,4,1,3],0.0E0_tensor_dp,t2%elm1)
-!
-!        case ("CCSD_LAG_RHS")
-!
-!           call array_reorder_4d(-4.0E0_tensor_dp,iajb%elm1,iajb%dims(1),iajb%dims(2),&
-!              &iajb%dims(3),iajb%dims(4),[2,4,1,3],0.0E0_tensor_dp,t2%elm1)
-!           call array_reorder_4d(2.0E0_tensor_dp,iajb%elm1,iajb%dims(1),iajb%dims(2),&
-!              &iajb%dims(3),iajb%dims(4),[2,4,3,1],1.0E0_tensor_dp,t2%elm1)
-!
-!        case default
-!           call tensor_status_quit("ERROR(get_starting_guess): unknown spec",-1)
-!        end select
-!
-!        if( prec )then
-!           !$OMP PARALLEL DO COLLAPSE(3) DEFAULT(NONE) PRIVATE(i,a,j,b) SHARED(no,nv,t2,oof,vvf)
-!           do j = 1, no
-!              do i = 1, no
-!                 do b = 1, nv
-!                    do a = 1, nv
-!                       t2%elm4(a,b,i,j) = t2%elm4(a,b,i,j) / &
-!                          &(oof%elm2(i,i) - vvf%elm2(a,a) + oof%elm2(j,j) - vvf%elm2(b,b) )
-!                    enddo
-!                 enddo
-!              enddo
-!           enddo
-!           !$OMP END PARALLEL DO
-!        endif
-!
-!
-!     else
-!
-!        select case(spec)
-!        case("MP2AMP")
-!           specint = 1
-!        case ("CCSD_LAG_RHS")
-!           specint = 2
-!        case default
-!           call tensor_status_quit("ERROR(get_starting_guess): unknown spec par",-1)
-!        end select
-!        call lspdm_get_starting_guess(iajb,t2,oof,vvf,specint,prec)
-!
-!     endif
-!  end subroutine get_starting_guess
-!
+     class(BasicTensor), pointer :: g,t,of,vf
+     call tensor_stack_push("get_starting_guess")
+
+     g  => iajb%p
+     t  => t2%p
+     of => oof%p
+     vf => vvf%p
+
+     select type(g)
+     class is (SweetTensor)
+     select type(t)
+     class is (SweetTensor)
+     select type(of)
+     class is (DenseTensor)
+     select type(vf)
+     class is (DenseTensor)
+
+        call SweetTensor_get_starting_guess(g,t,of,vf,local,spec,prec)
+
+     end select
+     end select
+     end select
+     end select
+
+
+     call tensor_stack_pop()
+  end subroutine get_starting_guess
+
+  subroutine SweetTensor_get_starting_guess(iajb,t2, oof, vvf, local, spec, prec)
+     implicit none
+     class(SweetTensor), intent(inout) :: iajb, t2
+     class(DenseTensor), intent(inout) :: oof, vvf
+     logical,            intent(in)    :: local, prec
+     character(*),       intent(in)    :: spec
+
+     real(tensor_dp), pointer :: o2v2(:)
+     real(tensor_dp), pointer :: wrk(:)
+     integer(tensor_long_int) :: iwrk
+     integer :: no,nv,i,j,a,b, specint
+     real(tensor_dp), pointer :: elm4(:,:,:,:), of(:,:), vf(:,:)
+     call tensor_stack_push("SweetTensor_get_starting_guess")
+
+     nv = t2%dims(1)
+     no = t2%dims(4)
+
+     if( local )then
+
+        select type (iajb)
+        type is (TiledDistributedTensor)
+           call tensor_status_quit("when local=.true. iajb needs to be class DenseTensor",7353)
+        end select
+
+        select type (t2)
+        type is (TiledDistributedTensor)
+           call tensor_status_quit("when local=.true. t2 needs to be class DenseTensor",7353)
+        end select
+
+        select case(spec)
+        case("MP2AMP")
+
+           call array_reorder(1.0E0_tensor_dp,iajb%p,iajb%dims,[2,4,1,3],0.0E0_tensor_dp,t2%p)
+
+        case ("CCSD_LAG_RHS")
+
+           call array_reorder(-4.0E0_tensor_dp,iajb%p,iajb%dims,[2,4,1,3],0.0E0_tensor_dp,t2%p)
+           call array_reorder( 2.0E0_tensor_dp,iajb%p,iajb%dims,[2,4,3,1],1.0E0_tensor_dp,t2%p)
+
+        case default
+           call tensor_status_quit("unknown spec",-1)
+        end select
+
+        if( prec )then
+           elm4(1:t2%dims(1),1:t2%dims(2),1:t2%dims(3),1:t2%dims(4)) => t2%p
+           of(1:oof%dims(1),1:oof%dims(2)) => oof%p
+           vf(1:vvf%dims(1),1:vvf%dims(2)) => vvf%p
+           !$omp parallel do collapse(3) default(none) private(i,a,j,b) shared(no,nv,elm4,of,vf) schedule(static)
+           do j = 1, no
+              do i = 1, no
+                 do b = 1, nv
+                    do a = 1, nv
+                       elm4(a,b,i,j) = elm4(a,b,i,j) / (of(i,i) - vf(a,a) + of(j,j) - vf(b,b))
+                    enddo
+                 enddo
+              enddo
+           enddo
+           !$omp end parallel do
+        endif
+
+
+     else
+
+        select case(spec)
+        case("MP2AMP")
+           specint = 1
+        case ("CCSD_LAG_RHS")
+           specint = 2
+        case default
+           call tensor_status_quit(" unknown spec par",-1)
+        end select
+
+        select type (iajb)
+        type is (TiledDistributedTensor)
+        select type (t2)
+        type is (TiledDistributedTensor)
+
+           call TiledDistributedTensor_get_starting_guess(iajb,t2,oof,vvf,specint,prec)
+
+        class default
+           call tensor_status_quit("when local=.false. t2 needs to be class type TiledDistributedTensor",7353)
+        end select
+        class default
+           call tensor_status_quit("when local=.false. iajb needs to be type TiledDistributedTensor",7353)
+        end select
+
+     endif
+
+     call tensor_stack_pop()
+  end subroutine SweetTensor_get_starting_guess
+  subroutine TiledDistributedTensor_get_starting_guess(iajb,t2,oof,vvf,spec,prec) 
+     implicit none
+     type(TiledDistributedTensor), intent(inout) :: iajb,t2
+     class(DenseTensor),           intent(in)    :: oof,vvf
+     integer,                      intent(in)    :: spec
+     logical,                      intent(in)    :: prec
+
+     real(tensor_dp), pointer :: buf_c(:),buf_e(:),t(:,:,:,:),c(:,:,:,:), e(:,:,:,:), h(:), of(:,:), vf(:,:)
+     integer :: gtidx,lt,o(t2%mode),da,db,di,dj,a,b,i,j,nelms,bcast_spec
+     logical :: bcast_prec
+     integer :: order_c(4), order_e(4), gmo_ctidx(4), gmo_etidx(4), t2tdim(4), gtdim(4)
+     integer(tensor_standard_int) :: gmo_ccidx, gmo_ecidx
+     integer, parameter :: MP2AMP       = 1
+     integer, parameter :: CCSD_LAG_RHS = 2
+     integer(tensor_mpi_kind), parameter :: root = 0
+     integer(tensor_mpi_kind) :: me, nnod
+     integer :: no, nv
+     call tensor_stack_push("TiledDistributedTensor_get_starting_guess")
+
+     call tensor_get_rank(me)
+#ifdef VAR_MPI
+
+     no = oof%dims(1)
+     nv = vvf%dims(1)
+
+     order_c = [3,1,4,2]
+     order_e = [3,2,4,1]
+
+     !sanity checks
+     if(t2%mpi%access_type /= iajb%mpi%access_type)then
+        call tensor_status_quit("pdm tensors should have the same access types",-1)
+     endif
+
+     do i=1,t2%mode
+        if( iajb%dims(i) /= t2%dims(order_c(i)))then
+           call tensor_status_quit("dimensions of iajb and t2 not in the assumed order",-1)
+        endif
+        if( iajb%tdim(i) /= t2%tdim(order_c(i)))then
+           call tensor_status_quit("tiling of iajb and t2 not as expected",-1)
+        endif
+     enddo
+
+     if(call_slaves(t2).and.call_slaves(iajb))then
+
+        call pdm_tensor_sync(JOB_GET_MP2_ST_GUESS,iajb,t2,oof,vvf)
+
+        bcast_spec = spec
+        bcast_prec = prec
+        call tensor_buffer(bcast_spec,root=root,comm=tensor_work_comm)
+        call tensor_buffer(bcast_prec,finalize=.true.)
+
+     else if(call_slaves(t2).or.call_slaves(iajb))then
+
+        call tensor_status_quit("the access types need to be the same",-1)
+
+     endif
+
+     of(1:no,1:no) => oof%p
+     vf(1:nv,1:nv) => vvf%p
+
+     !TODO: introduce prefetching of tiles and adapt to alloc_in_dummy
+     call tensor_alloc_mem(buf_c,iajb%tsize)
+     if( spec == CCSD_LAG_RHS )then
+        call tensor_alloc_mem(buf_e,iajb%tsize)
+     endif
+
+     do lt=1,t2%nlti
+
+        gtidx  = BasicTensor_local_tile_gt(t2,lt)
+        t2tdim = BasicTensor_local_tile_dims(t2,lt)
+        nelms  = product(t2tdim)
+
+        da = t2tdim(1)
+        db = t2tdim(2)
+        di = t2tdim(3)
+        dj = t2tdim(4)
+
+        !get offset for global indices
+        call get_midx(gtidx,o,t2%ntpm,t2%mode)
+
+        !get tile numbers for e and c tiles
+        do j=1,t2%mode
+           gmo_ctidx(j) = o(order_c(j))
+           gmo_etidx(j) = o(order_e(j))
+        enddo
+        gmo_ccidx = get_cidx(gmo_ctidx,iajb%ntpm,iajb%mode)
+        gmo_ecidx = get_cidx(gmo_etidx,iajb%ntpm,iajb%mode)
+
+#ifdef TENSORS_IN_LSDALTON
+        call time_start_phase(PHASE_COMM)
+#endif
+        call TiledDistributedTensor_get_tile(iajb,gmo_ccidx,buf_c,nelms)
+        if( spec == CCSD_LAG_RHS .and. gmo_ccidx/=gmo_ecidx)then
+           call TiledDistributedTensor_get_tile(iajb,gmo_ecidx,buf_e,nelms)
+        endif
+
+
+        h => BasicTensor_local_tile_ptr(t2,lt)
+#ifdef VAR_PTR_RESHAPE
+        t(1:da,1:db,1:di,1:dj) => h
+        c(1:di,1:da,1:dj,1:db) => buf_c
+        if( spec == CCSD_LAG_RHS )then
+           if(gmo_ccidx/=gmo_ecidx)then
+              e(1:di,1:db,1:dj,1:da) => buf_e
+           else
+              e(1:di,1:db,1:dj,1:da) => buf_c
+           endif
+        endif
+#elif defined(COMPILER_UNDERSTANDS_FORTRAN_2003)
+        call c_f_pointer( c_loc(h(1)),     t, t2tdim )
+        call c_f_pointer( c_loc(buf_c(1)), c, [di,da,dj,db] )
+        if( spec == CCSD_LAG_RHS )then
+           if(gmo_ccidx/=gmo_ecidx)then
+              call c_f_pointer( c_loc(buf_e(1)), e, [di,db,dj,da] )
+           else
+              call c_f_pointer( c_loc(buf_c(1)), e, [di,db,dj,da] )
+           endif
+        endif
+#else
+        call tensor_status_quit("ERROR, YOUR COMPILER IS NOT F2003 COMPATIBLE",-1)
+#endif
+
+        do j=1,t2%mode
+           o(j)=(o(j)-1)*t2%tdim(j)
+        enddo
+
+        !count over local indices
+        select case(spec)
+        case(MP2AMP)
+           !$omp  parallel do default(none) shared(c,o,t,oof,vvf,&
+           !$OMP  da,db,di,dj) private(i,j,a,b) collapse(3)
+           do j=1,dj
+              do i=1,di
+                 do b=1,db
+                    do a=1,da
+
+                       t(a,b,i,j) = c(i,a,j,b) 
+
+                    enddo 
+                 enddo
+              enddo
+           enddo
+           !$omp end parallel do
+        case(CCSD_LAG_RHS)
+           !$omp  parallel do default(none) shared(c,e,o,t,oof,vvf,&
+           !$omp  da,db,di,dj) private(i,j,a,b) collapse(3)
+           do j=1,dj
+              do i=1,di
+                 do b=1,db
+                    do a=1,da
+
+                       t(a,b,i,j) = -4.0E0_tensor_dp * c(i,a,j,b) + 2.0E0_tensor_dp * e(i,b,j,a) 
+
+                    enddo 
+                 enddo
+              enddo
+           enddo
+           !$omp end parallel do
+        case default
+           call tensor_status_quit("wrong coice of spec",-1)
+        end select
+
+        if(prec)then
+           !count over local indices
+           !$omp  parallel do default(none) shared(o,t,of,vf,&
+           !$omp  da,db,di,dj) private(i,j,a,b) collapse(3)
+           do j=1,dj
+              do i=1,di
+                 do b=1,db
+                    do a=1,da
+
+                       t(a,b,i,j) = t(a,b,i,j) / &
+                          & (of(o(3)+i,o(3)+i) - vf(o(1)+a,o(1)+a) &
+                          &+ of(o(4)+j,o(4)+j) - vf(o(2)+b,o(2)+b))
+
+                    enddo 
+                 enddo
+              enddo
+           enddo
+           !$omp end parallel do
+        endif
+
+        t => null()
+        c => null()
+        e => null()
+
+     enddo
+
+     call tensor_free_mem(buf_c)
+     if( spec == CCSD_LAG_RHS )then
+        call tensor_free_mem(buf_e)
+     endif
+
+     call tensor_mpi_barrier(tensor_work_comm)
+#endif
+     call tensor_stack_pop()
+  end subroutine TiledDistributedTensor_get_starting_guess
+
 !  subroutine lspdm_get_combined_SingleDouble_amplitudes(t1,t2,u)
 !     implicit none
 !     !> Singles amplitudes t1(a,i)
