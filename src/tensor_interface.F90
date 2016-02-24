@@ -3616,9 +3616,9 @@ contains
     if(present(opt_par))dest=opt_par
 
     select case(arr1%itype)
-    case(TT_DENSE)
+    case(TT_DENSE,TT_REPLICATED)
       select case(arr2%itype)
-      case(TT_DENSE)
+      case(TT_DENSE,TT_REPLICATED)
         res=ddot(int(arr1%nelms),arr1%elm1,1,arr2%elm1,1)
       case default
         call tensor_status_quit("ERROR(tensor_ddot_old):operation not yet&
