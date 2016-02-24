@@ -1420,17 +1420,18 @@ module tensor_pdm_operations_advanced_module
      integer :: use_wrk_space
      logical :: test_all_master_access,test_all_all_access,master,contraction_mode,sync
      real(tensor_dp), pointer :: buffA(:,:),buffB(:,:),wA(:),wB(:),wC(:),tA(:),tB(:),tC(:)
-     integer :: ibufA, ibufB, nbuffsA,nbuffsB, nbuffs, buffer_cm, ntens_to_get_from, tsizeB
+     integer :: ibufA, ibufB, nbuffsA,nbuffsB, nbuffs, buffer_cm, ntens_to_get_from, tsizeB, tsizeA
      integer :: gc, gm(C%mode), ro(C%mode), locC
      integer :: mA(A%mode), mB(B%mode), tdimA(A%mode), tdimB(B%mode), ordA(A%mode), ordB(B%mode)
      integer :: cmidA, cmidB
-     integer(tensor_standard_int) :: fBtdim(B%mode), ntpmB(B%mode)
-     integer :: tdim_ord(B%mode), dims_ord(B%mode), ntpm_ord(B%mode), mB_ord(B%mode)
+     integer(tensor_standard_int) :: fBtdim(B%mode), ntpmB(B%mode), fAtdim(A%mode), ntpmA(A%mode)
+     integer :: tdim_oB(B%mode), dims_oB(B%mode), ntpm_oB(B%mode), mB_ord(B%mode)
+     integer :: tdim_oA(A%mode), dims_oA(A%mode), ntpm_oA(A%mode), mA_ord(A%mode)
      integer :: tdimC(C%mode),tdim_product(C%mode)
      integer :: nelmsTA, nelmsTB
-     integer :: i,j,k,l, sq, cci, max_mode_ci(nmodes2c),cm,current_mode(nmodes2c)
+     integer :: i,j,k,l, sq, cci, max_mode_ci(nmodes2c),cm,current_mode(nmodes2c), wake_up
      integer :: m_gemm, n_gemm, k_gemm
-     logical :: B_dense,locA,locB, found
+     logical :: B_dense,locA,locB, found, A_dense
      integer(tensor_mpi_kind),pointer :: reqA(:),reqB(:)
      integer, pointer :: buf_posA(:), buf_posB(:)
      logical, pointer :: buf_logA(:), buf_logB(:), nfA(:), nfB(:)
@@ -1456,28 +1457,31 @@ module tensor_pdm_operations_advanced_module
      sync = .false.
      if(present(force_sync))sync = force_sync
 
+     A_dense = (A%itype == TT_DENSE) .or. (A%itype == TT_REPLICATED)
      B_dense = (B%itype == TT_DENSE) .or. (B%itype == TT_REPLICATED)
 
+     ntens_to_get_from = 2
      if(B_dense)then
-        ntens_to_get_from = 1
-     else
-        ntens_to_get_from = 2
+        ntens_to_get_from = ntens_to_get_from - 1
+     endif
+     if(A_dense)then
+        ntens_to_get_from = ntens_to_get_from - 1
      endif
 
 #ifdef VAR_MPI
      master = (me == root)
 
-     test_all_master_access = (A%access_type == AT_MASTER_ACCESS).and.&
+     test_all_master_access = (A%access_type == AT_MASTER_ACCESS.or.(A%itype == TT_DENSE)).and.&
         &((B%access_type == AT_MASTER_ACCESS) .or. (B%itype == TT_DENSE)).and.&
         &(C%access_type == AT_MASTER_ACCESS)
-     test_all_all_access = (A%access_type == AT_ALL_ACCESS).and.&
+     test_all_all_access = (A%access_type == AT_ALL_ACCESS.or.(A%itype == TT_DENSE)).and.&
         &((B%access_type == AT_ALL_ACCESS) .or. (B%itype == TT_DENSE)).and.&
         &(C%access_type == AT_ALL_ACCESS)
 
      if(  (.not.test_all_master_access.and..not.test_all_all_access) .or. &
         & (     test_all_master_access.and.     test_all_all_access)  )then
-     call tensor_status_quit("ERROR(lspdm_tensor_contract_simple):: Invalid access types",-1)
-  endif
+        call tensor_status_quit("ERROR(lspdm_tensor_contract_simple):: Invalid access types",-1)
+     endif
 
   if(test_all_master_access.and.(present(wrk).or.present(iwrk)))then
      print *,"WARNING(lspdm_tensor_contract_simple): in master access ignoring, wrk and iwrk"
@@ -1487,14 +1491,70 @@ module tensor_pdm_operations_advanced_module
   do i = 1, C%mode
      ro(order(i)) = i
   enddo
+  k=1
+  do i = 1, A%mode
+     if(.not.any(m2cA == i))then
+        if(A%dims(i)/=C%dims(ro(k)))then
+           call tensor_status_quit("ERROR(lspdm_tensor_contract_simple): Uncontracted modes in A and C do not match",-1)
+        endif
+        k = k + 1
+     endif
+  enddo
+  do i = 1, B%mode
+     if(.not.any(m2cB == i))then
+        if(B%dims(i)/=C%dims(ro(k)))then
+           call tensor_status_quit("ERROR(lspdm_tensor_contract_simple): Uncontracted modes in B and C do not match",-1)
+        endif
+        k = k + 1
+     endif
+  enddo
 
+  if(A_dense)then
 
+     !Set contraction modes
+     if( B_dense ) then
+        do i=1,nmodes2c
+           fAtdim(m2cA(i)) = B%dims(m2cB(i))
+        enddo
+     else
+        do i=1,nmodes2c
+           fAtdim(m2cA(i)) = B%tdim(m2cB(i))
+        enddo
+     endif
+
+     !Set uncontracted modes
+     k = 1
+     do i = 1, A%mode
+        contraction_mode= any(m2cA == i)
+
+        if(.not.contraction_mode)then
+           fAtdim(i) = min(C%tdim(ro(k)),C%dims(ro(k)))
+           k = k + 1
+        endif
+     enddo
+
+     ntpmA  = get_ntpm(int(A%dims),int(fAtdim),int(A%mode))
+     tsizeA = product(fAtdim)
+
+  else
+
+     ntpmA  = A%ntpm
+     fAtdim = A%tdim
+     tsizeA = A%tsize
+
+  endif
   if(B_dense)then
 
      !Set contraction modes
-     do i=1,nmodes2c
-        fBtdim(m2cB(i)) = A%tdim(m2cA(i))
-     enddo
+     if( A_dense ) then
+        do i=1,nmodes2c
+           fBtdim(m2cB(i)) = A%dims(m2cA(i))
+        enddo
+     else
+        do i=1,nmodes2c
+           fBtdim(m2cB(i)) = A%tdim(m2cA(i))
+        enddo
+     endif
 
      !Set uncontracted modes
      k = A%mode - nmodes2c + 1
@@ -1502,7 +1562,7 @@ module tensor_pdm_operations_advanced_module
         contraction_mode= any(m2cB == i)
 
         if(.not.contraction_mode)then
-           fBtdim(i) = C%tdim(ro(k))
+           fBtdim(i) = min(C%tdim(ro(k)),C%dims(ro(k)))
            k = k + 1
         endif
      enddo
@@ -1523,12 +1583,12 @@ module tensor_pdm_operations_advanced_module
   cci = 1
   max_mode_ci = 0
   do cm=1,nmodes2c
-     if(A%ntpm(m2cA(cm))/=ntpmB(m2cB(cm)))then
+     if(ntpmA(m2cA(cm))/=ntpmB(m2cB(cm)))then
         call tensor_status_quit("ERROR(lspdm_tensor_contract_simple):: A and B do not have the same &
            &ntpm in the given contraction modes",-1)
      else
-        cci = cci * A%ntpm(m2cA(cm))
-        max_mode_ci(cm) = A%ntpm(m2cA(cm))
+        cci = cci * ntpmA(m2cA(cm))
+        max_mode_ci(cm) = ntpmA(m2cA(cm))
      endif
   enddo
 
@@ -1536,58 +1596,78 @@ module tensor_pdm_operations_advanced_module
   call time_start_phase( PHASE_COMM )
 #endif
   if(master.and.test_all_master_access)then
-     if(B%itype == TT_TILED_DIST .or. B%itype == TT_REPLICATED)then
-#ifdef TENSORS_IN_LSDALTON
-        call time_start_phase(PHASE_COMM)
-#endif
+     wake_up = 0
+
+     if(      (B%itype == TT_TILED_DIST .or. B%itype == TT_REPLICATED)&
+        &.and.(A%itype == TT_TILED_DIST .or. A%itype == TT_REPLICATED))then
         call pdm_tensor_sync(JOB_TENSOR_CONTRACT_SIMPLE,A,B,C)
+        wake_up = 1
 
+     else if( (B%itype /= TT_TILED_DIST .and. B%itype /= TT_REPLICATED)&
+        &.and.(A%itype /= TT_TILED_DIST .and. A%itype /= TT_REPLICATED))then
 
-        call tensor_buffer(nmodes2c,root=root,comm=tensor_work_comm)
-        call tensor_buffer(m2cA,nmodes2c)
-        call tensor_buffer(m2cB,nmodes2c)
-        call tensor_buffer(order,C%mode)
-        call tensor_buffer(pre1)
-        call tensor_buffer(pre2)
-        call tensor_buffer(sync,finalize = .true.)
+        call pdm_tensor_sync(JOB_TENSOR_CONTRACT_ABDENSE,C)
+        wake_up = 2
 
-#ifdef TENSORS_IN_LSDALTON
-        call time_start_phase(PHASE_WORK)
-#endif
-     else
-#ifdef TENSORS_IN_LSDALTON
-        call time_start_phase(PHASE_COMM)
-#endif
+     else if( (B%itype == TT_TILED_DIST .or.  B%itype == TT_REPLICATED)&
+        &.and.(A%itype /= TT_TILED_DIST .and. A%itype /= TT_REPLICATED))then
+        call pdm_tensor_sync(JOB_TENSOR_CONTRACT_ADENSE,B,C)
+        wake_up = 3
+
+     else if( (A%itype == TT_TILED_DIST .or.  A%itype == TT_REPLICATED)&
+        &.and.(B%itype /= TT_TILED_DIST .and. B%itype /= TT_REPLICATED))then
         call pdm_tensor_sync(JOB_TENSOR_CONTRACT_BDENSE,A,C)
+        wake_up = 4
 
-        call tensor_buffer(nmodes2c,root=root,comm=tensor_work_comm)
-        call tensor_buffer(m2cA,nmodes2c)
-        call tensor_buffer(m2cB,nmodes2c)
-        call tensor_buffer(order,C%mode)
-        call tensor_buffer(pre1)
-        call tensor_buffer(pre2)
-        call tensor_buffer(sync)
+     else
+        call tensor_status_quit("ERROR(lspdm_tensor_contract_simple): waking up&
+         & slaves not possible - no case found", 3838)
+     endif
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase(PHASE_COMM)
+#endif
+     call tensor_buffer(nmodes2c,root=root,comm=tensor_work_comm)
+     call tensor_buffer(int(C%mode))
+
+     call tensor_buffer(m2cA,nmodes2c)
+     call tensor_buffer(m2cB,nmodes2c)
+     call tensor_buffer(order,C%mode)
+     call tensor_buffer(pre1)
+     call tensor_buffer(pre2)
+     call tensor_buffer(sync)
+     if( wake_up == 2 .or. wake_up == 3)then
+        call tensor_buffer(int(A%mode))
+        call tensor_buffer(int(A%dims),A%mode)
+        call tensor_buffer(A%elm1,A%nelms)
+     endif
+     if( wake_up == 2 .or. wake_up == 4)then
         call tensor_buffer(int(B%mode))
         call tensor_buffer(int(B%dims),B%mode)
-        call tensor_buffer(B%elm1,B%nelms, finalize=.true.)
+        call tensor_buffer(B%elm1,B%nelms)
+     endif
+     call tensor_buffer_finalize()
+
 #ifdef TENSORS_IN_LSDALTON
         call time_start_phase(PHASE_WORK)
 #endif
-     endif
   endif
 #ifdef TENSORS_IN_LSDALTON
   call time_start_phase( PHASE_WORK )
 #endif
 
   !TODO: Optimize number of buffers for A and B
-  nbuffsA = 2
+  if( A_dense )then
+     nbuffsA = 0
+  else
+     nbuffsA = 2
+  endif
   if( B_dense )then
      nbuffsB = 0
   else
      nbuffsB = 2
   endif
   !Desired buffer size
-  itest = long1*A%tsize*nbuffsA+long1*tsizeB*nbuffsB+long1*A%tsize+long1*tsizeB+long1*C%tsize
+  itest = long1*tsizeA*nbuffsA+long1*tsizeB*nbuffsB+long1*tsizeA+long1*tsizeB+long1*C%tsize
 
   !Find possible buffer size
   if(test_all_all_access.and.present(mem))then
@@ -1621,28 +1701,39 @@ module tensor_pdm_operations_advanced_module
   endif
 
   !calculate number of buffers from possible buffer size
-  nbuffsA = ((itest-(A%tsize + tsizeB + C%tsize))/ntens_to_get_from)/A%tsize
+  if(A_dense)then
+     nbuffsA = 0
+  else
+     nbuffsA = ((itest-(tsizeA + tsizeB + C%tsize))/ntens_to_get_from)/tsizeA
+  endif
   if(B_dense)then
      nbuffsB = 0
   else
-     nbuffsB = ((itest-(A%tsize + tsizeB + C%tsize))/ntens_to_get_from)/tsizeB
+     nbuffsB = ((itest-(tsizeA + tsizeB + C%tsize))/ntens_to_get_from)/tsizeB
   endif
 
-  if((nbuffsA==0.or.(nbuffsB==0.and..not.B_dense)).and.use_wrk_space == USE_INPUT_WORK)then
+  if(((nbuffsA==0.and..not.A_dense).or.(nbuffsB==0.and..not.B_dense)).and.use_wrk_space == USE_INPUT_WORK)then
      print *,"WARNING(tensor_contract_par): the specified work space is too small, switching to allocations"
      use_wrk_space = USE_INTERNAL_ALLOC
-     nbuffsA = 1
+     if(.not.A_dense) nbuffsA = 1
      if(.not.B_dense) nbuffsB = 1
   endif
 
-  if(B_dense)then
+  if( A_dense .and. B_dense )then
+     nbuffs  = 0
+     nbuffsA = 0
+     nbuffsB = 0
+  else if( A_dense )then
+     nbuffs  = max(2,nbuffsB)
+     nbuffsA = 0
+  else if( B_dense )then
      nbuffs  = max(2,nbuffsA)
      nbuffsB = 0
   else
      nbuffs  = max(2,min(nbuffsA, nbuffsB))
+     nbuffsA = nbuffs
      nbuffsB = nbuffs
   endif
-  nbuffsA = nbuffs
 
   select case(use_wrk_space)
   case( USE_INPUT_WORK )
@@ -1657,34 +1748,40 @@ module tensor_pdm_operations_advanced_module
   end select
 
 
+  if(A_dense)then
+     buffA => null()
+  else
 #ifdef VAR_PTR_RESHAPE
-  buffA(1:A%tsize,1:nbuffsA) => w
+     buffA(1:tsizeA,1:nbuffsA) => w
 #elif defined(COMPILER_UNDERSTANDS_FORTRAN_2003)
-  call c_f_pointer(c_loc(w(1)),buffA,[A%tsize,int(nbuffsA,kind=tensor_standard_int)])
+     call c_f_pointer(c_loc(w(1)),buffA,[tsizeA,int(nbuffsA,kind=tensor_standard_int)])
 #else
-  call tensor_status_quit("ERROR, YOUR COMPILER IS NOT F2003 COMPATIBLE",-1)
+     call tensor_status_quit("ERROR, YOUR COMPILER IS NOT F2003 COMPATIBLE",-1)
 #endif
+  endif
   if(B_dense)then
      buffB => null()
   else
 #ifdef VAR_PTR_RESHAPE
-     buffB(1:tsizeB,1:nbuffsB) => w(nbuffsA*A%tsize+1:)
+     buffB(1:tsizeB,1:nbuffsB) => w(nbuffsA*tsizeA+1:)
 #elif defined(COMPILER_UNDERSTANDS_FORTRAN_2003)
-     call c_f_pointer(c_loc(w(nbuffsA*A%tsize+1)),buffB,[tsizeB,nbuffsB])
+     call c_f_pointer(c_loc(w(nbuffsA*tsizeA+1)),buffB,[tsizeB,nbuffsB])
 #else
      call tensor_status_quit("ERROR, YOUR COMPILER IS NOT F2003 COMPATIBLE",-1)
 #endif
   endif
 
-  wA => w(nbuffsA*A%tsize+nbuffsB*tsizeB+1:nbuffsA*A%tsize+nbuffsB*tsizeB+A%tsize)
-  wB => w(nbuffsA*A%tsize+nbuffsB*tsizeB+A%tsize+1:nbuffsA*A%tsize+nbuffsB*tsizeB+A%tsize+tsizeB)
-  wC => w(nbuffsA*A%tsize+nbuffsB*tsizeB+A%tsize+tsizeB+1:nbuffsA*A%tsize+nbuffsB*tsizeB+A%tsize+tsizeB+C%tsize)
+  wA => w(nbuffsA*tsizeA+nbuffsB*tsizeB+1:nbuffsA*tsizeA+nbuffsB*tsizeB+tsizeA)
+  wB => w(nbuffsA*tsizeA+nbuffsB*tsizeB+tsizeA+1:nbuffsA*tsizeA+nbuffsB*tsizeB+tsizeA+tsizeB)
+  wC => w(nbuffsA*tsizeA+nbuffsB*tsizeB+tsizeA+tsizeB+1:nbuffsA*tsizeA+nbuffsB*tsizeB+tsizeA+tsizeB+C%tsize)
 
   if( alloc_in_dummy )then
 
-     call tensor_alloc_mem(reqA,nbuffsA)
-     locA = A%lock_set(1)
-     if(.not.locA)call tensor_lock_wins(A,'s',all_nodes=.true.)
+     if(.not.A_dense)then
+        call tensor_alloc_mem(reqA,nbuffsA)
+        locA = A%lock_set(1)
+        if(.not.locA)call tensor_lock_wins(A,'s',all_nodes=.true.)
+     endif
 
      if(.not.B_dense)then
         call tensor_alloc_mem(reqB,nbuffsB)
@@ -1694,23 +1791,21 @@ module tensor_pdm_operations_advanced_module
 
   endif
 
-  !initialize buffer book keeping
-  call tensor_alloc_mem(buf_posA,nbuffsA)
-  call tensor_alloc_mem(buf_logA,nbuffsA)
-  call tensor_alloc_mem(nfA,     nbuffsA)
+  !initialize buffer book keeping and fill buffers
+  if( .not. A_dense)then
+     call tensor_alloc_mem(buf_posA,nbuffsA)
+     call tensor_alloc_mem(buf_logA,nbuffsA)
+     call tensor_alloc_mem(nfA,     nbuffsA)
+     buf_posA = -1
+     buf_logA = .false.
+     call fill_buffer_for_tensor_contract_simple(0,nbuffsA,buf_logA,buf_posA,nfA,A,buffA,&
+        &A,B,m2cA,m2cB,nmodes2c,C,order,.true.)
+  endif
 
   if(.not.B_dense)then
      call tensor_alloc_mem(buf_posB,nbuffsB)
      call tensor_alloc_mem(buf_logB,nbuffsB)
      call tensor_alloc_mem(nfB,     nbuffsA)
-  endif
-
-  buf_posA = -1
-  buf_logA = .false.
-  call fill_buffer_for_tensor_contract_simple(0,nbuffsA,buf_logA,buf_posA,nfA,A,buffA,&
-     &A,B,m2cA,m2cB,nmodes2c,C,order,.true.)
-
-  if(.not.B_dense)then
      buf_posB = -1
      buf_logB = .false.
      call fill_buffer_for_tensor_contract_simple(0,nbuffsB,buf_logB,buf_posB,nfB,B,buffB,&
@@ -1737,12 +1832,20 @@ module tensor_pdm_operations_advanced_module
      endif
   enddo
 
+  if(A_dense)then
+     dims_oA = A%dims
+
+     do i = 1, A%mode
+        tdim_oA(i) = fAtdim(ordA(i))
+        ntpm_oA(i) = ntpmA(ordA(i))
+     enddo
+  endif
   if(B_dense)then
-     dims_ord = B%dims
+     dims_oB = B%dims
 
      do i = 1, B%mode
-        tdim_ord(i) = fBtdim(ordB(i))
-        ntpm_ord(i) = ntpmB(ordB(i))
+        tdim_oB(i) = fBtdim(ordB(i))
+        ntpm_oB(i) = ntpmB(ordB(i))
      enddo
   endif
 
@@ -1800,48 +1903,56 @@ module tensor_pdm_operations_advanced_module
         enddo
 
         !get number of elements in tiles for A and B
-        tdimA   = get_Tsize_m(mA,int(A%dims),int(A%tdim),int(A%mode))
+        tdimA   = get_Tsize_m(mA,int(A%dims),int(fAtdim),int(A%mode))
         nelmsTA = product(tdimA)
-        cmidA = get_cidx(mA,A%ntpm,A%mode)
-
-        if(B_dense)then
-           do i = 1, B%mode
-              mB_ord(i) = mB(ordB(i))
-           enddo
-           cmidB   = get_cidx(mB_ord,ntpm_ord, B%mode)
+        if(A_dense)then
+           do i = 1, A%mode; mA_ord(i) = mA(ordA(i)); enddo
+           cmidA   = get_cidx(mA_ord,ntpm_oA,A%mode)
         else
-           tdimB   = get_Tsize_m(mB,int(B%dims),int(B%tdim),int(B%mode))
-           nelmsTB = product(tdimB)
+           cmidA = get_cidx(mA,ntpmA,A%mode)
+        endif
+
+        tdimB   = get_Tsize_m(mB,int(B%dims),int(fBtdim),int(B%mode))
+        nelmsTB = product(tdimB)
+        if(B_dense)then
+           do i = 1, B%mode; mB_ord(i) = mB(ordB(i)); enddo
+           cmidB   = get_cidx(mB_ord,ntpm_oB, B%mode)
+        else
            cmidB   = get_cidx(mB,ntpmB, B%mode)
         endif
 
 
-
         !get buffer positions for A and B bufs
-        call find_tile_pos_in_buf(int(cmidA,kind=tensor_standard_int),buf_posA,nbuffsA,ibufA,found)
-        if( .not. found) call tensor_status_quit("ERROR(lspdm_tensor_contract_simple): A tile must be present",-1)  
+        if(A_dense)then
 
-        call make_sure_tile_is_here(A,cmidA,nfA,buf_posA,ibufA,nbuffs)
+           call tile_from_fort(1.0E0_tensor_dp,A%elm1,dims_oA,int(A%mode),0.0E0_tensor_dp,wA,cmidA,tdim_oA,ordA)
+
+        else
+
+           call find_tile_pos_in_buf(int(cmidA,kind=tensor_standard_int),buf_posA,nbuffsA,ibufA,found)
+           if( .not. found) call tensor_status_quit("ERROR(lspdm_tensor_contract_simple): A tile must be present",-1)  
+
+           call make_sure_tile_is_here(A,cmidA,nfA,buf_posA,ibufA,nbuffs)
+
+           call array_reorder(1.0E0_tensor_dp,buffA(:,ibufA),tdimA,ordA,0.0E0_tensor_dp,wA)
+
+           buf_logA(ibufA) = .false.
+           call fill_buffer_for_tensor_contract_simple(sq,nbuffsA,buf_logA,buf_posA,nfA,A,buffA,&
+              &A,B,m2cA,m2cB,nmodes2c,C,order,.true.)
+
+        endif
 
         ! sort for the contraction such that in gemm the arguments are always 'n' and 'n', 
         ! always sort such, that the contraction modes are in the order of m2CA, something smarter could be done here!!
         ! > determine the dgemm parameter k_gemm
-
         k_gemm = 1
         do i = 1,nmodes2c
            k_gemm = k_gemm * tdimA(m2cA(i))
         end do
 
-        call array_reorder(1.0E0_tensor_dp,buffA(:,ibufA),tdimA,ordA,0.0E0_tensor_dp,wA)
-
-        buf_logA(ibufA) = .false.
-        call fill_buffer_for_tensor_contract_simple(sq,nbuffsA,buf_logA,buf_posA,nfA,A,buffA,&
-           &A,B,m2cA,m2cB,nmodes2c,C,order,.true.)
-
         if(B_dense)then
 
-              call tile_from_fort(1.0E0_tensor_dp,B%elm1,dims_ord,int(B%mode),0.0E0_tensor_dp,wB,cmidB,tdim_ord,ordB)
-              tdimB = tdim_ord
+              call tile_from_fort(1.0E0_tensor_dp,B%elm1,dims_oB,int(B%mode),0.0E0_tensor_dp,wB,cmidB,tdim_oB,ordB)
 
         else
 
@@ -1862,7 +1973,6 @@ module tensor_pdm_operations_advanced_module
         !carry out the contraction
         call dgemm('n','n',m_gemm,n_gemm,k_gemm,1.0E0_tensor_dp,wA,m_gemm,wB,k_gemm,1.0E0_tensor_dp,wC,m_gemm)
 
-
      end do
 
      tdimC = get_Tsize_m(gm,int(C%dims),int(C%tdim),int(C%mode))
@@ -1874,14 +1984,16 @@ module tensor_pdm_operations_advanced_module
      t => C%ti(locC)%t
 
      !ADD THE FINALIZED TILE TO THE LOCAL TILE IN THE CORRECT ORDER
-        call array_reorder(pre1,wC,tdim_product,order,pre2,t)
+     call array_reorder(pre1,wC,tdim_product,order,pre2,t)
 
   enddo LocalTiles
 
-  if(count(buf_logA) > 0 ) call tensor_status_quit("ERROR(lspdm_tensor_contract_simple): there should be no tiles left A",-1)
-  call tensor_free_mem(buf_posA)
-  call tensor_free_mem(buf_logA)
-  call tensor_free_mem(nfA     )
+  if(.not.A_dense)then
+     if(count(buf_logA) > 0 ) call tensor_status_quit("ERROR(lspdm_tensor_contract_simple): there should be no tiles left A",-1)
+     call tensor_free_mem(buf_posA)
+     call tensor_free_mem(buf_logA)
+     call tensor_free_mem(nfA     )
+  endif
 
   if(.not.B_dense)then
      if(count(buf_logB) > 0 ) call tensor_status_quit("ERROR(lspdm_tensor_contract_simple): there should be no tiles left B",-1)
@@ -1902,8 +2014,10 @@ module tensor_pdm_operations_advanced_module
 
   if( alloc_in_dummy )then
 
-     call tensor_free_mem(reqA)
-     if(.not.locA)call tensor_unlock_wins(A,all_nodes=.true.)
+     if(.not.A_dense)then
+        call tensor_free_mem(reqA)
+        if(.not.locA)call tensor_unlock_wins(A,all_nodes=.true.)
+     endif
 
      if(.not.B_dense)then
         call tensor_free_mem(reqB)
@@ -1991,11 +2105,11 @@ module tensor_pdm_operations_advanced_module
      integer, parameter :: two = 2
      integer :: next, nn, cc, gc, cci, tt(two), mm(two), ro(C%mode), gm(C%mode)
      integer :: maxCI(nm2c), cm(nm2c)
-     integer :: mA(A%mode)
+     integer :: mA(A%mode), Antpm(A%mode)
      integer :: mB(B%mode), Bntpm(B%mode)
      integer :: mT(max(A%mode,B%mode))
      integer :: i,j,k, cmidA, cmidB, cmidT, ibufT, nelmsT
-     logical :: contM, TisA, TisB, get_new, found, break_condition, BDense
+     logical :: contM, TisA, TisB, get_new, found, break_condition, BDense,ADense
      integer :: maxcntr
      integer(tensor_mpi_kind), parameter :: root = 0
      integer(tensor_mpi_kind) :: nnod
@@ -2009,10 +2123,19 @@ module tensor_pdm_operations_advanced_module
 
 #ifdef VAR_MPI
      ! find the identity of T
-     TisA   = ( A%addr_p_arr(me+1) == T%addr_p_arr(me+1) )
+     ADense = (A%itype == TT_DENSE) .or. (A%itype == TT_REPLICATED)
      BDense = (B%itype == TT_DENSE) .or. (B%itype == TT_REPLICATED)
 
 
+     if( Adense )then
+        ADense = .true.
+        Antpm  = 0 
+        TisA   = .false.
+     else
+        ADense = .false.
+        Antpm  = A%ntpm
+        TisA   = ( A%addr_p_arr(me+1) == T%addr_p_arr(me+1) )
+     endif
      if( Bdense )then
         BDense = .true.
         Bntpm  = 0 
@@ -2027,6 +2150,9 @@ module tensor_pdm_operations_advanced_module
         call tensor_status_quit("ERROR(fill_buffer_for_tensor_contract_simple): both cannot be T, one has to be T",-1)
      endif
 
+     if( TisA .and. ADense )then
+        call tensor_status_quit("ERROR(fill_buffer_for_tensor_contract_simple): T must not be A if A is dense",-1)
+     endif
      if( TisB .and. BDense )then
         call tensor_status_quit("ERROR(fill_buffer_for_tensor_contract_simple): T must not be B if B is dense",-1)
      endif
@@ -2036,10 +2162,17 @@ module tensor_pdm_operations_advanced_module
      enddo
 
      cci = 1
-     do i=1,nm2c
-        cci      = cci * A%ntpm(m2cA(i))
-        maxCI(i) = A%ntpm(m2cA(i))
-     enddo
+     if(.not.Adense)then
+        do i=1,nm2c
+           cci      = cci * Antpm(m2cA(i))
+           maxCI(i) = Antpm(m2cA(i))
+        enddo
+     else if(.not.Bdense) then
+        do i=1,nm2c
+           cci      = cci * Bntpm(m2cB(i))
+           maxCI(i) = Bntpm(m2cB(i))
+        enddo
+     endif
 
      maxcntr         = cci + (C%nlti-1)*cci
      break_condition = ( count(loglist) < nbuffs ) .and. (current < maxcntr)
@@ -2095,7 +2228,9 @@ module tensor_pdm_operations_advanced_module
         enddo
 
 
-        cmidA = get_cidx(mA,A%ntpm,A%mode)
+        if(.not. ADense) then
+           cmidA = get_cidx(mA,Antpm,A%mode)
+        endif
 
         if(.not. BDense) then
            cmidB = get_cidx(mB,Bntpm,B%mode)
