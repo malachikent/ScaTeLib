@@ -164,6 +164,7 @@ module tensor_interface_module
   public dil_prepare_buffer                  ! prepare a work buffer for a tensor contraction
   public dil_tensor_contract                 ! contract tensors (pipelined)
   public dil_tensor_contract_finalize        ! finalize a non-blocking tensor contraction
+  public dil_tensor_redistribute             ! makes a copy of a distributed tensor with a different tiling or dimension order
   public dil_debug_to_file_start             ! start redirecting debugging information into a file
   public dil_debug_to_file_finish            ! finish redirecting debugging information into a file
   public dil_array_print                     ! print a whole (local) array or its part
