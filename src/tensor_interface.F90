@@ -3997,7 +3997,17 @@ contains
            call tensor_ainit_DenseReplicated(T,dims,bg=bg)
         case default
            call tensor_status_quit("for MPI tensors&
-           & you need to specify an access_type",7353)
+           & you need to specify an access_type TT_DenseReplicatedTensor",7353)
+        end select
+     case(TT_TiledReplicatedTensor)
+        select case(at)
+        case (AT_Master)
+           call tensor_minit_TiledReplicated(T,dims,bg=bg)
+        case(AT_All)
+           call tensor_ainit_TiledReplicated(T,dims,bg=bg)
+        case default
+           call tensor_status_quit("for MPI tensors&
+           & you need to specify an access_type TT_TiledReplicatedTensor",7353)
         end select
      case(TT_TiledDistributedTensor)
         select case(at)
@@ -4007,7 +4017,7 @@ contains
            call tensor_ainit_TiledDistributed(T,dims,tdim=tdim,bg=bg)
         case default
            call tensor_status_quit("for MPI tensors&
-           & you need to specify an access_type",7353)
+           & you need to specify an access_type, TT_TiledDistributedTensor",7353)
         end select
 #endif
      end select
