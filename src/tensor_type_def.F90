@@ -484,7 +484,7 @@ module tensor_type_def_module
      allocate(self%w)          
      allocate(self%offset)     
      allocate(self%access_type)
-
+     
      self%access_type = access_type
      self%offset      = 0
 

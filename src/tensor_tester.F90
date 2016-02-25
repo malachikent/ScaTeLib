@@ -1350,8 +1350,8 @@ module tensor_tester_module
     call mpi_allreduce(x,MPI_IN_PLACE,1_tensor_mpi_kind,MPI_DOUBLE_PRECISION,MPI_SUM,comm,ierr)
 #endif
 
-    call tensor_init_dense(T1,[d1,d2,d3,d4])
-    call tensor_init_dense(T2,[d3,d2,d4,d1])
+    call tensor_ainit(T1,[d1,d2,d3,d4],local=(nnod==1),Ttype=TT_DenseReplicatedTensor)
+    call tensor_ainit(T2,[d3,d2,d4,d1],Ttype=TT_DenseTensor)
 
     call tensor_zero(T1)
     call tensor_zero(T2)
@@ -1462,17 +1462,22 @@ module tensor_tester_module
     real(tensor_dp), pointer  :: buf(:)
     real(tensor_dp) :: pre1, pre2, x
 
-
     rank = 0
     nnod = 1
     comm = tensor_comm_null
     success = .true.
+#ifdef VAR_MPI
+    comm = MPI_COMM_WORLD
+    call mpi_comm_rank(comm,rank,ierr)
+    call mpi_comm_size(comm,nnod,ierr)
+#endif
+
     call random_number(pre1)
     call random_number(pre2)
     call random_number(x)
 
-    call tensor_init_dense(T1,[d1,d2,d3,d4])
-    call tensor_init_dense(T2,[d3,d2,d4,d1])
+    call tensor_minit(T1,[d1,d2,d3,d4],local=(nnod==1),Ttype=TT_DenseReplicatedTensor)
+    call tensor_minit(T2,[d3,d2,d4,d1],Ttype=TT_DenseTensor)
 
     call tensor_random(T1)
     call tensor_random(T2)

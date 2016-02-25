@@ -2692,14 +2692,14 @@ module tensor_pdm_operations_simple_module
      ! allocate and init the tensor
      allocate(p_arr%a(addr)%p, source = Temp)
      !This call is a workaround for an incomprehensible compiler bug, in principle there should not be a call!!
-     call init_base(p_arr%a(addr)%p,dims,mode,at,addr,bg=bg)
+     call init_base(p_arr%a(addr)%p,dims,mode,access_type,addr,bg=bg)
 
      if(access_type == AT_All)                 T => p_arr%a(addr)%p
      if(access_type == AT_Master .and. master) T => p_arr%a(addr)%p
 
      call tensor_stack_pop()
      contains
-        subroutine init_base(T,dims,mode,at,addr,tdim,bg,fo)
+        subroutine init_base(T,dims,mode,at,addr,bg)
            implicit none
            !> output  tensor
            class(BasicTensor), pointer :: T
@@ -2707,9 +2707,7 @@ module tensor_pdm_operations_simple_module
            integer, intent(in) :: mode
            integer, intent(in) :: dims(mode)
            integer, intent(in) :: at, addr
-           integer, intent(in), optional :: tdim(mode)
            logical, intent(in), optional :: bg 
-           integer, intent(in), optional :: fo
            call tensor_stack_push("init_base")
            select type(T)
            class is(DenseReplicatedTensor)
@@ -3904,7 +3902,7 @@ module tensor_pdm_operations_simple_module
        call TiledTensor_free_all(T)
 #ifdef VAR_MPI
     type is(DenseReplicatedTensor)
-       call DenseTensor_free_all(T)
+       call DenseReplicatedTensor_free_all(T)
     type is(TiledReplicatedTensor)
        call TiledReplicatedTensor_free_all(T)
     type is(TiledDistributedTensor)
