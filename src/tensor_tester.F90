@@ -13,7 +13,7 @@ module tensor_tester_module
 #endif
 #endif
 
-  !use tensor_type_def_module
+  !use Ttype_def_module
   use tensor_error_handler
   use tensor_pdm_operations_advanced_module
   use tensor_WorkingType_module
@@ -853,7 +853,7 @@ module tensor_tester_module
   end function tensor_example_contraction
 
 #ifdef VAR_TENSOR_CLASS
-  function test_tensor_types(fu_out) result(success)
+  function test_Ttypes(fu_out) result(success)
     implicit none
     logical :: success
 
@@ -1067,7 +1067,7 @@ module tensor_tester_module
 
 #endif
 
-  end function test_tensor_types
+  end function test_Ttypes
 
   function test_tensor_ddot(fu_out) result(success)
     implicit none
@@ -1828,7 +1828,7 @@ module tensor_tester_module
     call tensor_free(TA)
 
     ! Read the file of the original tensor into a tiled format
-    call tensor_init(TA,[d1,d2,d3,d4],tdim=[4,5,6,7],tensor_type=TT_TiledTensor)
+    call tensor_init(TA,[d1,d2,d3,d4],tdim=[4,5,6,7],Ttype=TT_TiledTensor)
     call tensor_zero(TA)
 
     ierr = tensor_read(TA,fname=fname); success = success .and. (ierr==0)
@@ -1845,7 +1845,7 @@ module tensor_tester_module
     ! Use an external file handle for reading the info
     call tensor_Ext_Fhandle_init(fh,fname,tensor_name_length+(mode+1)*8,label=label)
 
-    call tensor_init(TA,[d1,d2,d3,d4],tdim=[5,4,3,2],tensor_type=TT_TiledTensor)
+    call tensor_init(TA,[d1,d2,d3,d4],tdim=[5,4,3,2],Ttype=TT_TiledTensor)
     ierr = tensor_read(TA,fname=fname); success = success .and. (ierr==0)
     if(ierr/=0) print *,"reading tiled ext_fh failed"
     check1 = tensor_norm(TA); success = success .and. (abs(reference1-check1)/abs(reference1)<1.0d-12)
@@ -1853,7 +1853,7 @@ module tensor_tester_module
     call tensor_free(TA)
 
 #ifdef VAR_MPI
-    call tensor_init(TA,[d1,d2,d3,d4],tdim=[7,3,2,4],tensor_type=TT_TiledTensor,access_type=AT_Master)
+    call tensor_init(TA,[d1,d2,d3,d4],tdim=[7,3,2,4],Ttype=TT_TiledTensor,Atype=AT_Master)
     ierr = tensor_read(TA,label=label); success = success .and. (ierr==0)
     if(ierr/=0) print *,"reading tiled distributed failed"
 
@@ -1866,7 +1866,7 @@ module tensor_tester_module
 
     call tensor_free(TA)
 
-    call tensor_init(TA,[d1,d2,d3,d4],tdim=[2,8,1,5],tensor_type=TT_TiledTensor,access_type=AT_Master)
+    call tensor_init(TA,[d1,d2,d3,d4],tdim=[2,8,1,5],Ttype=TT_TiledTensor,Atype=AT_Master)
     ierr = tensor_read(TA,ext_file=fh); success = success .and. (ierr==0)
     if(ierr/=0) print *,"reading tiled ext_fh distributed failed"
 
@@ -1912,7 +1912,7 @@ module tensor_tester_module
      case(TESTJOB_REORDERINGS)
         success = test_array_reorderings(6)
      case(TESTJOB_NEWTYPES)
-        success = test_tensor_types(6)
+        success = test_Ttypes(6)
      case(TESTJOB_DDOT)
         success = test_tensor_ddot(6)
      case(TESTJOB_DDOT_MASTER)

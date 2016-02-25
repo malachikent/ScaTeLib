@@ -8,7 +8,7 @@ use tensor_counters_module
   integer,parameter :: JOB_FREE_TENSOR_STD             =  3
   integer,parameter :: JOB_INIT_TENSOR_TILED           =  4
   integer,parameter :: JOB_FREE_TENSOR_PDM             =  5
-  integer,parameter :: JOB_INIT_TENSOR_REPLICATED      =  6
+  integer,parameter :: JOB_INIT_DenseReplicatedTensor  =  6
   integer,parameter :: JOB_PRINT_MEM_INFO1             =  7
   integer,parameter :: JOB_PRINT_MEM_INFO2             =  8
   integer,parameter :: JOB_GET_NRM2_TILED              =  9
@@ -59,7 +59,6 @@ use tensor_counters_module
   integer,parameter :: JOB_GET_COMBINEDT1T2_2          = 54
   integer,parameter :: JOB_TENSOR_READ_MPI             = 55
   integer,parameter :: JOB_TENSOR_WRITE_MPI            = 56
-  integer,parameter :: JOB_INIT_TENSOR_DENSE           = 57
 
   contains
 

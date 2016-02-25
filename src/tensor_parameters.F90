@@ -48,6 +48,7 @@ module tensor_parameters_module
    integer(tensor_mpi_kind), pointer   :: tensor_work_comm => null()
 
    !parameters to define the data distribution in the tensor type
+   integer(tensor_standard_int), parameter :: TT_None                   = 0
    integer(tensor_standard_int), parameter :: TT_DenseTensor            = 1
    integer(tensor_standard_int), parameter :: TT_DenseReplicatedTensor  = 2
    integer(tensor_standard_int), parameter :: TT_TiledTensor            = 3
@@ -55,7 +56,7 @@ module tensor_parameters_module
    integer(tensor_standard_int), parameter :: TT_TiledReplicatedTensor  = 5
    
    !parameters for ACCESS TYPE:
-   integer(tensor_standard_int),parameter :: AT_None = 0
+   integer(tensor_standard_int),parameter :: AT_None   = 0
    integer(tensor_standard_int),parameter :: AT_Master = 1
    integer(tensor_standard_int),parameter :: AT_All    = 2
    

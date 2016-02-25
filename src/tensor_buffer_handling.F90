@@ -101,10 +101,11 @@ subroutine tensor_buffer_spec_set(buf,sizes,outsize,force_alloc,p1,p2,p3,p4,p5,p
    integer(tensor_long_int) :: beg_wrk, beg_mem, beg_bgb
    integer(tensor_long_int) :: end_wrk, end_mem, end_bgb
    logical :: split, force, AsBigAsPoss
+   call tensor_stack_push("tensor_buffer_spec_set")
 
    buf%nptr = size(sizes)
 
-   if(buf%nptr > 7) call tensor_status_quit("ERROR(tensor_buffer_spec_set): &
+   if(buf%nptr > 7) call tensor_status_quit("&
       &more than 7 pointers are currently not supported",393958)
 
    do i=1, buf%nptr
@@ -143,14 +144,14 @@ subroutine tensor_buffer_spec_set(buf,sizes,outsize,force_alloc,p1,p2,p3,p4,p5,p
    endif
 
    if( ordered_sizes(1) > max(sze_bgb,sze_wrk,sze_mem))then
-      call tensor_status_quit("ERROR(tensor_buffer_spec_set): not enough space",44)
+      call tensor_status_quit("not enough space",44)
    endif
 
    ! check which of the possibilities to use
    split     = .true.
    if( AsBigAsPoss )then
 
-      if( buf%nptr > 1) call tensor_status_quit("ERROR(tensor_buffer_spec_set): outsize only allowed with one argument",44)
+      if( buf%nptr > 1) call tensor_status_quit("outsize only allowed with one argument",44)
       split = .false.
       
       select case( maxloc([sze_bgb,sze_wrk,sze_mem],1) )
@@ -182,7 +183,7 @@ subroutine tensor_buffer_spec_set(buf,sizes,outsize,force_alloc,p1,p2,p3,p4,p5,p
    buf%allocd   = .false.
 
    if( split )then
-      call tensor_status_quit("ERROR(tensor_buffer_spec_set): splitting not yet implemented",44)
+      call tensor_status_quit("splitting not yet implemented",44)
    else
       beg_wrk = 1
       beg_mem = 1
@@ -269,7 +270,7 @@ subroutine tensor_buffer_spec_set(buf,sizes,outsize,force_alloc,p1,p2,p3,p4,p5,p
                buf%allocd(i) = .true.
 
             case default 
-               call tensor_status_quit("ERROR(tensor_buffer_spec_set): unknown buffering scheme",-1)
+               call tensor_status_quit("unknown buffering scheme",-1)
             end select
          endif
       end do
@@ -285,12 +286,14 @@ subroutine tensor_buffer_spec_set(buf,sizes,outsize,force_alloc,p1,p2,p3,p4,p5,p
    if(present(p7)) p7 => buf%p7
 
 
+   call tensor_stack_pop()
 end subroutine tensor_buffer_spec_set
 
 subroutine tensor_buffer_spec_unset(buf)
    implicit none
    class(buffer_spec) :: buf
    integer :: i
+   call tensor_stack_push("tensor_buffer_spec_unset")
 
    do i=1, buf%nptr
       if(buf%allocd(i))then
@@ -331,6 +334,7 @@ subroutine tensor_buffer_spec_unset(buf)
       endif
    enddo
 
+   call tensor_stack_pop()
 end subroutine tensor_buffer_spec_unset
 
 end module tensor_buffer_handling_module

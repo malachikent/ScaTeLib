@@ -791,7 +791,7 @@ module tensor_pdm_operations_simple_module
      W(1)%p => T
      W(2)%p => U
      W(3)%p => V
-     W(3)%p => X
+     W(4)%p => X
 
      call pdm_tensor_sync_new(job,W,n)
 
@@ -1198,26 +1198,24 @@ module tensor_pdm_operations_simple_module
      integer(tensor_mpi_kind) :: source
      integer(tensor_mpi_kind), parameter :: root = 0
      call tensor_stack_push("DenseReplicatedTensor_sync")
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase(PHASE_WORK)
-#endif
-     !give meaningful quit statement for useless input
-     if(present(fromnode).and.arr%mpi%access_type==AT_Master)then
-        call tensor_status_quit("This combintion of input elements does not give sense",7353)
-        ! why would you want to collect the data on a node you cannot direcly
-        ! access, or if you can access the data in the calling subroutine on the
-        ! specified node, why is the init_tyep AT_Master?
-     endif
-
-     ! get slaves
-     if(call_slaves(arr)) call pdm_tensor_sync(JOB_SYNC_REPLICATED,arr)
 
      !specify the source of the data, by default master
      source = root
      if(present(fromnode))source=fromnode
 
+     ! get slaves
+     if(call_slaves(arr))then
+
+        call pdm_tensor_sync(JOB_SYNC_REPLICATED,arr)
+
+        call tensor_buffer(int(source),root=root,comm=tensor_work_comm)
+        call tensor_buffer_finalize()
+
+     endif
+
      !do the synchronization
      call tensor_mpi_bcast(arr%p,arr%nelms,source,tensor_work_comm)
+
      call tensor_stack_pop()
   end subroutine DenseReplicatedTensor_sync
 
@@ -2651,7 +2649,7 @@ module tensor_pdm_operations_simple_module
      bg_int = .false.
      if(present(bg))bg_int = bg
 
-     call pdm_tensor_sync(JOB_INIT_TENSOR_DENSE)
+     call pdm_tensor_sync(JOB_INIT_DenseReplicatedTensor)
 
      call tensor_buffer(mode,root=0_tensor_mpi_kind,comm=tensor_work_comm)
      call tensor_buffer(dims,mode)
@@ -2934,7 +2932,7 @@ module tensor_pdm_operations_simple_module
     integer(tensor_mpi_kind), parameter :: root = 0
     integer(tensor_mpi_kind) :: me,nnod
     logical :: master
-    integer(tensor_standard_int), pointer :: addr(:)
+    integer(tensor_standard_int),  pointer :: addr(:)
     class(BasicWorkingTypeTensor), pointer :: tmp1 => null()
     call tensor_stack_push("BasicTensor_switch_access")
 
@@ -2944,6 +2942,7 @@ module tensor_pdm_operations_simple_module
     call tensor_alloc_mem(addr,nnod)
 
     if(master)then
+
 
        select type(self)
        class is (TiledDistributedTensor)
@@ -2965,7 +2964,29 @@ module tensor_pdm_operations_simple_module
              self%mpi%access_type = AT_Master
 
           else
-             call tensor_status_quit("wrong access type",373)
+             call tensor_status_quit("wrong access type for TiledDistributedTensor",373)
+          endif
+
+       class is (TiledReplicatedTensor)
+
+          !On master switch from master to all access
+          if(self%mpi%access_type == AT_Master)then
+
+             if( tensor_buffer_is_init() ) then
+                call tensor_buffer( self%mpi%addr, nnod )
+             else
+                call tensor_mpi_bcast( self%mpi%addr, nnod, root, tensor_work_comm)
+             endif
+
+             self%mpi%access_type = AT_All
+
+          !On master switch from all access to master access
+          else if(self%mpi%access_type == AT_All)then
+
+             self%mpi%access_type = AT_Master
+
+          else
+             call tensor_status_quit("wrong access type for TiledReplicatedTensor",374)
           endif
 
        class is (DenseReplicatedTensor)
@@ -2987,11 +3008,12 @@ module tensor_pdm_operations_simple_module
              self%mpi%access_type = AT_Master
 
           else
-             call tensor_status_quit("wrong access type",374)
+             call tensor_status_quit("wrong access type for DenseReplicatedTensor",374)
           endif
 
+
        class default
-          call tensor_status_quit("wrong tensor class",4884)
+          call tensor_status_quit("Unknown tensor class for this operation, this will result in a dead-lock",7353)
        end select
 
     else
@@ -3005,13 +3027,19 @@ module tensor_pdm_operations_simple_module
              call tensor_mpi_bcast( addr, nnod, root, tensor_work_comm)
           endif
 
+          if(.not. associated(p_arr%a(addr(me+1))%p))then
+             call tensor_status_quit("The address is not associated on the slave",7353)
+          endif
+
           self => p_arr%a(addr(me+1))%p
 
           select type(self)
           class is (TiledDistributedTensor)
              self%mpi%access_type = AT_All
-          class default
-             call tensor_status_quit("wrong tensor class",4885)
+          class is (TiledReplicatedTensor)
+             self%mpi%access_type = AT_All
+          class is (DenseReplicatedTensor)
+             self%mpi%access_type = AT_All
           end select
 
        else
@@ -3020,10 +3048,10 @@ module tensor_pdm_operations_simple_module
           select type(self)
           class is (TiledDistributedTensor)
              self%mpi%access_type = AT_Master
+          type is (TiledReplicatedTensor)
+             self%mpi%access_type = AT_Master
           type is (DenseReplicatedTensor)
              self%mpi%access_type = AT_Master
-          class default
-             call tensor_status_quit("wrong tensor class",4886)
           end select
           self => null()
        endif
@@ -3090,14 +3118,28 @@ module tensor_pdm_operations_simple_module
        select type(self)
        class is (TiledDistributedTensor)
 
-       if( tensor_buffer_is_init() ) then
-          call tensor_buffer( self%mpi%addr, nnod )
-       else
-          call tensor_mpi_bcast( self%mpi%addr, nnod, root, tensor_work_comm)
-       endif
+          if( tensor_buffer_is_init() ) then
+             call tensor_buffer( self%mpi%addr, nnod )
+          else
+             call tensor_mpi_bcast( self%mpi%addr, nnod, root, tensor_work_comm)
+          endif
+       class is (TiledReplicatedTensor)
+
+          if( tensor_buffer_is_init() ) then
+             call tensor_buffer( self%mpi%addr, nnod )
+          else
+             call tensor_mpi_bcast( self%mpi%addr, nnod, root, tensor_work_comm)
+          endif
+       class is (DenseReplicatedTensor)
+
+          if( tensor_buffer_is_init() ) then
+             call tensor_buffer( self%mpi%addr, nnod )
+          else
+             call tensor_mpi_bcast( self%mpi%addr, nnod, root, tensor_work_comm)
+          endif
 
        class default
-          call tensor_status_quit("wrong tensor class",4884)
+          call tensor_status_quit("wrong tensor class, no tensor will be identified",7353)
        end select
 
     else
@@ -3112,6 +3154,11 @@ module tensor_pdm_operations_simple_module
           else
              call tensor_mpi_bcast( addr, nnod, root, tensor_work_comm)
           endif
+
+          if(.not. associated(p_arr%a(addr(me+1))%p))then
+             call tensor_status_quit("The address is not associated on the slave",7353)
+          endif
+
           self => p_arr%a(addr(me+1))%p
 
        else
@@ -3144,6 +3191,10 @@ module tensor_pdm_operations_simple_module
      if(master .and. nn>1)then
         select type(T)
         type is (TiledDistributedTensor)
+           cs = (T%mpi%access_type==AT_Master)
+        type is (TiledReplicatedTensor)
+           cs = (T%mpi%access_type==AT_Master)
+        type is (DenseReplicatedTensor)
            cs = (T%mpi%access_type==AT_Master)
         class default
            if(ign)then

@@ -1,3 +1,13 @@
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+! Author:   Patrick Ettenhuber (pettenhuber@gmail.com)
+! Date:     sometime back in the day, 2014
+! File:     This file contains the pdm_tensor_sync routine for the master
+!           directed access to the tensor operations
+! License : This file is subject to all the licensing conditions under which
+!           ScaTeLib is distributed
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 !subroutine pdm_tensor_slave()
 !
@@ -86,12 +96,8 @@
 !      call tensor_get_tile(A,SIN1,realar1,INT2)
 !   case(JOB_PRINT_TI_NRM)
 !      call tensor_tiled_pdm_print_ti_nrm(A,0)
-!   case(JOB_SYNC_REPLICATED)
-!      call tensor_sync_replicated(A)
 !   case(JOB_GET_NORM_REPLICATED)
 !      REAL1 = tensor_print_norm_repl(A)
-!   case(JOB_PREC_DOUBLES_PAR)
-!      call precondition_doubles_parallel(A,B,C,D)
 !   case(JOB_DDOT_PAR)
 !      REAL1 = tensor_ddot_par(A,B,0)
 !   case(JOB_ADD_PAR)
@@ -155,10 +161,6 @@
 !      call tensor_free_mem(intarr1)
 !   case(JOB_tensor_ZERO)
 !      call tensor_zero_tiled_dist(A)
-!   case(JOB_GET_CC_ENERGY)
-!      REAL1 = get_cc_energy_parallel(A,B,C)
-!   case(JOB_GET_MP2_ENERGY)
-!      REAL1 = get_cc_energy_parallel(A,B)
 !   case(JOB_GET_FRAG_CC_ENERGY)
 !      !the counterpart to this buffer is in get_fragment_cc_energy
 !#ifdef TENSORS_IN_LSDALTON
@@ -366,75 +368,6 @@
 !   case(JOB_SET_TENSOR_BACKEND_TRUE)
 !      call tensor_set_dil_backend_true(.false.)
 !
-!   case(JOB_TENSOR_READ_MPI)
-!
-!      call tensor_buffer(log1,root=master,comm=comm)
-!      if(log1)then
-!         call tensor_buffer(label)
-!      endif
-!      call tensor_buffer(log2)
-!      if(log2)then
-!         call tensor_buffer(label)
-!      endif
-!      call tensor_buffer(log3)
-!      if(log3)then
-!         call tensor_buffer(label)
-!         call tensor_buffer(fname)
-!         call tensor_buffer(LIN1)
-!         INT1 = LIN1
-!         call tensor_Ext_Fhandle_init(fh,fname,INT1,label=label)
-!      endif
-!      call tensor_buffer_finalize()
-!
-!      if(log1)then
-!         int4 = tensor_read_tiled_mpi(A,fname=label)
-!      else if (log2) then
-!         int4 = tensor_read_tiled_mpi(A,label=label)
-!      else if (log3) then
-!         int4 = tensor_read_tiled_mpi(A,ext_file=fh)
-!         call tensor_Ext_Fhandle_free(fh)
-!      else
-!         int4 = tensor_read_tiled_mpi(A)
-!      endif
-!
-!   case(JOB_TENSOR_WRITE_MPI)
-!
-!      call tensor_buffer(log1,root=master,comm=comm)
-!      if(log1)then
-!         call tensor_buffer(label)
-!      endif
-!      call tensor_buffer(log2)
-!      if(log2)then
-!         call tensor_buffer(label)
-!      endif
-!      call tensor_buffer(log3)
-!      if(log3)then
-!         call tensor_buffer(label)
-!         call tensor_buffer(fname)
-!         call tensor_buffer(LIN1)
-!         INT1 = LIN1
-!         call tensor_Ext_Fhandle_init(fh,fname,INT1,label=label)
-!      endif
-!      call tensor_buffer_finalize()
-!
-!      if(log1)then
-!         int4 = tensor_write_tiled_mpi(A,fname=label)
-!      else if (log2) then
-!         int4 = tensor_write_tiled_mpi(A,label=label)
-!      else if (log3) then
-!         int4 = tensor_write_tiled_mpi(A,ext_file=fh)
-!         call tensor_Ext_Fhandle_free(fh)
-!      else
-!         int4 = tensor_write_tiled_mpi(A)
-!      endif
-!
-!   case(JOB_TENSOR_SET_LABEL)
-!
-!      call tensor_buffer(label,init_size=tensor_name_length,root=master,comm=comm)
-!      call tensor_buffer_finalize()
-!
-!      call tensor_set_label(A,label)
-!
 !   case default
 !        call tensor_status_quit("ERROR(pdm_tensor_slave): Unknown job",37)
 !   end select
@@ -461,6 +394,7 @@ subroutine pdm_tensor_slave()
    use tensor_pdm_jobs_module
    use tensor_interface_module
    use tensor_blas1_like_module
+   use tensor_IO_module
    use tensor_WorkingType_module
 
    IMPLICIT NONE
@@ -476,11 +410,12 @@ subroutine pdm_tensor_slave()
    integer(tensor_standard_int) :: SIN1
    integer                           :: INT1,       INT2,       INT3,       INT4
    real(tensor_dp)                   :: REAL1,      REAL2
-   logical                           :: LOG1,       LOG2
+   logical                           :: LOG1,       LOG2,       LOG3
    logical :: bg
    integer(tensor_mpi_kind), parameter :: root = 0
-   character (4) :: at 
-   class(BasicTensor), pointer :: A,B,C,D
+   class(BasicTensor), pointer         :: A,B,C,D
+   character(tensor_name_length)       :: label, fname
+   type(tensor_Ext_Fhandle)            :: fh
    call tensor_stack_push("pdm_tensor_slave")
 #ifdef VAR_MPI
 
@@ -505,7 +440,7 @@ subroutine pdm_tensor_slave()
       call tensor_barrier(.false.)
    case(JOB_INIT_TENSOR_TILED)
 
-      call tensor_buffer(INT1,root=0_tensor_mpi_kind,comm=tensor_work_comm)
+      call tensor_buffer(INT1,root=root,comm=tensor_work_comm)
       call tensor_alloc_mem(intarr1,INT1)
       call tensor_buffer(intarr1,INT1)
       call tensor_buffer(LOG1)
@@ -526,7 +461,7 @@ subroutine pdm_tensor_slave()
 
    case(JOB_INIT_TENSOR_TILED_REPL)
 
-      call tensor_buffer(INT1,root=0_tensor_mpi_kind,comm=tensor_work_comm)
+      call tensor_buffer(INT1,root=root,comm=tensor_work_comm)
       call tensor_alloc_mem(intarr1,INT1)
       call tensor_buffer(intarr1,INT1)
       call tensor_buffer(LOG1)
@@ -540,6 +475,19 @@ subroutine pdm_tensor_slave()
          call tensor_buffer_finalize()
          call BasicTensor_ainit_TiledReplicated(A,intarr1,INT1,at=int(AT_Master),bg=LOG1)
       endif
+      call tensor_free_mem(intarr1)
+
+      A => null()
+
+   case(JOB_INIT_DenseReplicatedTensor)
+
+      call tensor_buffer(INT1,root=root,comm=tensor_work_comm)
+      call tensor_alloc_mem(intarr1,INT1)
+      call tensor_buffer(intarr1,INT1)
+      call tensor_buffer(LOG1,finalize=.true.)
+
+      call BasicTensor_ainit_DenseReplicated(A,intarr1,INT1,at=int(AT_Master),bg=LOG1)
+
       call tensor_free_mem(intarr1)
 
       A => null()
@@ -573,33 +521,37 @@ subroutine pdm_tensor_slave()
    case(JOB_GET_NRM2_TILED)
 
       A=>TensorArray(1)%p
+
       call tensor_buffer(REAL1,root=root,comm=comm)
       call tensor_buffer_finalize()
       select type(A)
       type is (TiledDistributedTensor)
          REAL2 = tensor_TiledDistributed_norm(A,REAL1)
       end select
+
       A=>null()
 
    case(JOB_TENSOR_ZERO)
 
       A=>TensorArray(1)%p
+
       select type(A)
       class is (TiledTensor)
          call PDMTiledTensor_zero(A)
       end select
+
       A => null()
 
    case(JOB_TENSOR_DDOT)
+
+      A=>TensorArray(1)%p
+      B=>TensorArray(2)%p
 
       call tensor_buffer(SIN1,root=root,comm=comm)
       call tensor_alloc_mem(intarr1,SIN1)
       call tensor_buffer(intarr1,SIN1)
       call tensor_buffer(REAL1)
       call tensor_buffer(REAL2,finalize=.true.)
-
-      A=>TensorArray(1)%p
-      B=>TensorArray(2)%p
 
       select type(A)
       type is (TiledDistributedTensor)
@@ -616,6 +568,8 @@ subroutine pdm_tensor_slave()
 
    case(JOB_TENSOR_DDOT_BDENSE)
 
+      A=>TensorArray(1)%p
+
       call tensor_buffer(SIN1,root=root,comm=comm)
       call tensor_alloc_mem(intarr1,SIN1)
       call tensor_buffer(intarr1,SIN1)
@@ -626,8 +580,6 @@ subroutine pdm_tensor_slave()
       call BasicTensor_init_Dense(B,intarr2,bg=bg)
       call tensor_buffer(B%p,product(intarr2),finalize=.true.)
       call tensor_free_mem(intarr2)
-
-      A=>TensorArray(1)%p
 
       select type(A)
       type is (TiledDistributedTensor)
@@ -645,14 +597,14 @@ subroutine pdm_tensor_slave()
 
    case(JOB_ADD_PAR)
 
+      A=>TensorArray(1)%p
+      B=>TensorArray(2)%p
+
       call tensor_buffer(SIN1,root=root,comm=comm)
       call tensor_alloc_mem(intarr1,SIN1)
       call tensor_buffer(intarr1,SIN1)
       call tensor_buffer(REAL1)
       call tensor_buffer(REAL2,finalize=.true.)
-
-      A=>TensorArray(1)%p
-      B=>TensorArray(2)%p
 
       select type(A)
       type is (TiledDistributedTensor)
@@ -669,6 +621,8 @@ subroutine pdm_tensor_slave()
 
    case(JOB_ADD_PAR_BDENSE)
 
+      A=>TensorArray(1)%p
+
       call tensor_buffer(SIN1,root=root,comm=comm)
       call tensor_alloc_mem(intarr1,SIN1)
       call tensor_buffer(intarr1,SIN1)
@@ -679,8 +633,6 @@ subroutine pdm_tensor_slave()
       call BasicTensor_init_Dense(B,intarr2,bg=bg)
       call tensor_buffer(B%p,product(intarr2),finalize=.true.)
       call tensor_free_mem(intarr2)
-
-      A=>TensorArray(1)%p
 
       select type(A)
       type is (TiledDistributedTensor)
@@ -698,14 +650,14 @@ subroutine pdm_tensor_slave()
 
    case(JOB_HMUL_PAR)
 
+      A=>TensorArray(1)%p
+      B=>TensorArray(2)%p
+
       call tensor_buffer(SIN1,root=root,comm=comm)
       call tensor_alloc_mem(intarr1,SIN1)
       call tensor_buffer(intarr1,SIN1)
       call tensor_buffer(REAL1)
       call tensor_buffer(REAL2,finalize=.true.)
-
-      A=>TensorArray(1)%p
-      B=>TensorArray(2)%p
 
       select type(A)
       type is (TiledDistributedTensor)
@@ -722,6 +674,8 @@ subroutine pdm_tensor_slave()
 
    case(JOB_HMUL_PAR_BDENSE)
 
+      A=>TensorArray(1)%p
+
       call tensor_buffer(SIN1,root=root,comm=comm)
       call tensor_alloc_mem(intarr1,SIN1)
       call tensor_buffer(intarr1,SIN1)
@@ -733,13 +687,64 @@ subroutine pdm_tensor_slave()
       call tensor_buffer(B%p,product(intarr2),finalize=.true.)
       call tensor_free_mem(intarr2)
 
-      A=>TensorArray(1)%p
-
       select type(A)
       type is (TiledDistributedTensor)
          select type(B)
          class is (SweetTensor)
             call PDMTensor_hmul_par(REAL1,A,B,intarr1)
+         end select
+      end select
+
+      call tensor_free_mem(intarr1)
+      call tensor_free_all(B)
+
+      A=>null()
+      B=>null()
+
+   case(JOB_CP_ARR)
+
+      A=>TensorArray(1)%p
+      B=>TensorArray(2)%p
+
+      call tensor_buffer(SIN1,root=root,comm=comm)
+      call tensor_alloc_mem(intarr1,SIN1)
+      call tensor_buffer(intarr1,SIN1)
+      call tensor_buffer(REAL1)
+      call tensor_buffer(REAL2,finalize=.true.)
+
+      select type(A)
+      type is (TiledDistributedTensor)
+         select type(B)
+         class is (SweetTensor)
+            call PDMTensor_cp(A,B,intarr1)
+         end select
+      end select
+
+      call tensor_free_mem(intarr1)
+
+      A=>null()
+      B=>null()
+
+   case(JOB_CP_ARR_BDENSE)
+
+      A=>TensorArray(1)%p
+
+      call tensor_buffer(SIN1,root=root,comm=comm)
+      call tensor_alloc_mem(intarr1,SIN1)
+      call tensor_buffer(intarr1,SIN1)
+      call tensor_buffer(REAL1)
+      call tensor_buffer(REAL2)
+      call tensor_alloc_mem(intarr2,SIN1)
+      call tensor_buffer(intarr2,SIN1)
+      call BasicTensor_init_Dense(B,intarr2,bg=bg)
+      call tensor_buffer(B%p,product(intarr2),finalize=.true.)
+      call tensor_free_mem(intarr2)
+
+      select type(A)
+      type is (TiledDistributedTensor)
+         select type(B)
+         class is (SweetTensor)
+            call PDMTensor_cp(A,B,intarr1)
          end select
       end select
 
@@ -785,9 +790,6 @@ subroutine pdm_tensor_slave()
           call tensor_free_mem(intarr4)
       endif
       call tensor_buffer_finalize()
-#ifdef TENSORS_IN_LSDALTON
-      call time_start_phase(PHASE_WORK)
-#endif
 
       select case(JOB)
       case(JOB_TENSOR_CONTRACT_SIMPLE)
@@ -866,6 +868,7 @@ subroutine pdm_tensor_slave()
       B => null()
 
    case(JOB_TENSOR_EXTRACT_OEOS)
+
       A=>TensorArray(1)%p
 
       call tensor_buffer(INT1,root=root,comm=comm)
@@ -895,8 +898,10 @@ subroutine pdm_tensor_slave()
       B => null()
 
    case(JOB_GET_RPA_ENERGY)
+
       A=>TensorArray(1)%p
       B=>TensorArray(2)%p
+
       select type(B)
       type is (TiledDistributedTensor)
          select type(A)
@@ -904,11 +909,15 @@ subroutine pdm_tensor_slave()
             REAL1 = TiledDistributedTensor_get_rpa_energy_parallel(A,B,.false.)
          end select
       end select
+
       A => null()
       B => null()
+
    case(JOB_GET_SOS_ENERGY)
+
       A=>TensorArray(1)%p
       B=>TensorArray(2)%p
+
       select type(B)
       type is (TiledDistributedTensor)
          select type(A)
@@ -916,13 +925,17 @@ subroutine pdm_tensor_slave()
             REAL1 = TiledDistributedTensor_get_rpa_energy_parallel(A,B,.true.)
          end select
       end select
+
       A => null()
       B => null()
+
    case(JOB_GET_MP2_ST_GUESS)
+
       A=>TensorArray(1)%p
       B=>TensorArray(2)%p
       C=>TensorArray(3)%p
       D=>TensorArray(4)%p
+
       call tensor_buffer(INT1,root=root,comm=comm)
       call tensor_buffer(LOG1,finalize=.true.)
 
@@ -931,9 +944,9 @@ subroutine pdm_tensor_slave()
       select type(B)
       type is (TiledDistributedTensor)
       select type(C)
-      class is (DenseTensor)
+      type is (DenseReplicatedTensor)
       select type(D)
-      class is (DenseTensor)
+      type is (DenseReplicatedTensor)
 
          call TiledDistributedTensor_get_starting_guess(A,B,C,D,INT1,LOG1)
 
@@ -946,8 +959,182 @@ subroutine pdm_tensor_slave()
       B=>null()
       C=>null()
       D=>null()
+
+   case(JOB_TENSOR_READ_MPI)
+
+      A=>TensorArray(1)%p
+
+      call tensor_buffer(log1,root=root,comm=comm)
+      if(log1)then
+         call tensor_buffer(label)
+      endif
+      call tensor_buffer(log2)
+      if(log2)then
+         call tensor_buffer(label)
+      endif
+      call tensor_buffer(log3)
+      if(log3)then
+         call tensor_buffer(label)
+         call tensor_buffer(fname)
+         call tensor_buffer(LIN1)
+         INT1 = LIN1
+         call tensor_Ext_Fhandle_init(fh,fname,INT1,label=label)
+      endif
+      call tensor_buffer_finalize()
+
+      select type(A)
+      type is (TiledDistributedTensor)
+         if(log1)then
+            int4 = TiledTensor_read_mpi(A,fname=label)
+         else if (log2) then
+            int4 = TiledTensor_read_mpi(A,label=label)
+         else if (log3) then
+            int4 = TiledTensor_read_mpi(A,ext_file=fh)
+            call tensor_Ext_Fhandle_free(fh)
+         else
+            int4 = TiledTensor_read_mpi(A)
+         endif
+      end select
+
+      A=>null()  
+
+   case(JOB_TENSOR_WRITE_MPI)
+
+      A=>TensorArray(1)%p
+
+      call tensor_buffer(log1,root=root,comm=comm)
+      if(log1)then
+         call tensor_buffer(label)
+      endif
+      call tensor_buffer(log2)
+      if(log2)then
+         call tensor_buffer(label)
+      endif
+      call tensor_buffer(log3)
+      if(log3)then
+         call tensor_buffer(label)
+         call tensor_buffer(fname)
+         call tensor_buffer(LIN1)
+         INT1 = LIN1
+         call tensor_Ext_Fhandle_init(fh,fname,INT1,label=label)
+      endif
+      call tensor_buffer_finalize()
+
+      select type(A)
+      type is (TiledDistributedTensor)
+         if(log1)then
+            int4 = TiledTensor_write_mpi(A,fname=label)
+         else if (log2) then
+            int4 = TiledTensor_write_mpi(A,label=label)
+         else if (log3) then
+            int4 = TiledTensor_write_mpi(A,ext_file=fh)
+            call tensor_Ext_Fhandle_free(fh)
+         else
+            int4 = TiledTensor_write_mpi(A)
+         endif
+      end select
+
+      A=>null()  
+
+   case(JOB_TENSOR_SET_LABEL)
+
+      A=>TensorArray(1)%p
+
+      call tensor_buffer(label,init_size=tensor_name_length,root=root,comm=comm)
+      call tensor_buffer_finalize()
+
+      call BasicTensor_set_label(A, label)
+
+      A=>null()  
+
+   case(JOB_SYNC_REPLICATED)
+
+      A=>TensorArray(1)%p
+
+      call tensor_buffer(int1,root=root,comm=comm)
+      call tensor_buffer_finalize()
+
+      select type(A)
+      type is (DenseReplicatedTensor)
+         call DenseReplicatedTensor_sync(A,fromnode=int1)
+      end select
+
+      A=>null()  
+
+   case(JOB_GET_MP2_ENERGY)
+
+      A=>TensorArray(1)%p
+      B=>TensorArray(2)%p
+
+      select type(A)
+      type is (TiledDistributedTensor)
+      select type(B)
+      type is (TiledDistributedTensor)
+
+         real1 = PDMget_cc_energy_parallel(A,B)
+
+      end select
+      end select
+
+      A=>null()  
+      B=>null()  
+
+   case(JOB_GET_CC_ENERGY)
+
+      A=>TensorArray(1)%p
+      B=>TensorArray(2)%p
+      C=>TensorArray(3)%p
+
+      select type(A)
+      type is (TiledDistributedTensor)
+      select type(B)
+      type is (TiledDistributedTensor)
+      select type(C)
+      type is (DenseReplicatedTensor)
+
+         real1 = PDMget_cc_energy_parallel(A,B,C)
+
+      end select
+      end select
+      end select
+
+      A=>null()  
+      B=>null()  
+      C=>null()  
+
+   case(JOB_PREC_DOUBLES_PAR)
+
+      A=>TensorArray(1)%p
+      B=>TensorArray(2)%p
+      C=>TensorArray(3)%p
+      D=>TensorArray(4)%p
+
+      select type(A)
+      type is (TiledDistributedTensor)
+      select type(B)
+      type is (DenseReplicatedTensor)
+      select type(C)
+      type is (DenseReplicatedTensor)
+      select type(D)
+      type is (TiledDistributedTensor)
+
+         call TiledDistributedTensor_precondition_doubles(A,B,C,D)
+
+      end select
+      end select
+      end select
+      end select
+
+      A=>null()
+      B=>null()
+      C=>null()
+      D=>null()
+
    case default
-        call tensor_status_quit("Unknown job",37)
+
+      print *,"Slave received an invalid job",JOB   
+      call tensor_status_quit("Unknown job",JOB)
+
    end select
 
    ! FIXME: IS THIS REALLY NECESSARY??

@@ -114,6 +114,10 @@ module tensor_error_handler
       implicit none
       integer :: i
       tensor_stack%c =  tensor_stack%c - 1
+      if( tensor_stack%c < 0)then
+         print *, error_b//"tensor_stack_pop"//error_e//" stack below 0"
+         stop 1
+      endif
    end subroutine tensor_stack_pop
 
    subroutine tensor_print_stack()

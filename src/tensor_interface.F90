@@ -158,6 +158,7 @@ module tensor_interface_module
   public tensor_deallocate_dense             ! deallocate the local dense portion
   public tensor_hmul                         ! calculate the hadamard-product of two tensors
   public tensor_dmul                         ! if the tensors are matrices, multiply a matrix with a diagonal matrix
+  public tensor_norm                         ! calculate the lp-norm of a tensor, default is the 2-norm
   public tensor_print_norm_nrm               ! specific norm printing routine for a tensor
   public tensor_barrier                      ! a barrier that is carried out in both modes AT_Master and AT_All
 #ifdef VAR_MPI
@@ -275,7 +276,9 @@ module tensor_interface_module
   public :: tensor_get_offset
   public :: tensor_assoc
   public :: tensor_deassoc
+  public :: tensor_identical
   public :: tensor_get_address
+  public :: tensor_get_addresses
   public :: tensor_is_initialized
   public :: tensor_is_TiledDistributed
   public :: tensor_is_TiledReplicated
@@ -465,8 +468,7 @@ module tensor_interface_module
   !        the new types
   interface tensor_init
      module procedure tensor_init_normal,&
-                    & tensor_init_from_tensor, &
-                    & tensor_init_from_BasicTensor
+                    & tensor_init_from_tensor
   end interface tensor_init
 
   !Author: Patrick Ettenhuber
@@ -540,6 +542,7 @@ contains
   !Intent: Finalize the tensor interface and free all counters
   subroutine tensor_finalize_interface()
      implicit none
+     call tensor_stack_push("tensor_finalize_interface")
 
      ! free the persisten array
      call free_persistent_array()
@@ -550,7 +553,8 @@ contains
      ! free the external memory counter
      if(associated(tensor_counter_ext_mem))call unset_external_mem_ctr()
 
-     ! Free the error handler
+     ! Free the error handler, pop the the current routine from the stack before
+     call tensor_stack_pop()
      call tensor_stack_free()
 
   end subroutine tensor_finalize_interface
@@ -1771,6 +1775,7 @@ contains
      logical,                       intent(in),    optional :: force_sync
      real(tensor_dp), pointer      :: w(:)
      integer(tensor_long_int) :: ws
+     call tensor_stack_push("tensor_contract_class")
 
      if(present(buf))then
         call tensor_buffer_spec_set(buf,[1_tensor_long_int],outsize=ws,p1=w)
@@ -1780,6 +1785,7 @@ contains
         call tensor_contract_cp(pre1,A%p,B%p,m2cA,m2cB,nm2c,pre2,C%p,order=order,force_sync=force_sync)
      endif
 
+     call tensor_stack_pop()
   end subroutine tensor_contract_class
 
 #ifdef VAR_TENSOR_CLASS
@@ -1825,6 +1831,7 @@ contains
      real(tensor_dp),               intent(inout), optional :: wrk(:)
      integer(tensor_long_int), intent(in),    optional :: iwrk
      logical,                       intent(in),    optional :: force_sync
+     call tensor_stack_push("tensor_contract_cp")
 
      select type(A)
      class is (SweetTensor)
@@ -1835,15 +1842,16 @@ contains
               call tensor_contract_class_sweet(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,&
                     &order=order,wrk=wrk,iwrk=iwrk,force_sync=force_sync)
            class default
-              call tensor_status_quit("ERROR(tensor_contract_cp): C needs to be class SweetTensor",-1)
+              call tensor_status_quit("C needs to be class SweetTensor",-1)
            end select
         class default
-           call tensor_status_quit("ERROR(tensor_contract_cp): B needs to be class SweetTensor",-1)
+           call tensor_status_quit("B needs to be class SweetTensor",-1)
         end select
      class default
-        call tensor_status_quit("ERROR(tensor_contract_cp): A needs to be class SweetTensor",-1)
+        call tensor_status_quit("A needs to be class SweetTensor",-1)
      end select
 
+     call tensor_stack_pop()
   end subroutine tensor_contract_cp
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -1900,12 +1908,13 @@ contains
      integer :: maxcharlen, maxcharlenA, maxcharlenB, maxcharlenC
      integer :: lcontr_par(2), rcontr_par(2), lfree_par(2), rfree_par(2)
      character, pointer :: spec(:), str(:), arg_idx(:,:)
-     character(len(contract_spec)) :: cspec, cstr, dstr, estr
-     character(len(contract_spec)) :: left_arg_label, right1_arg_label, right2_arg_label
+     character(len(contract_spec)+1) :: cspec, cstr, dstr, estr
+     character(len(contract_spec)+1) :: left_arg_label, right1_arg_label, right2_arg_label
      integer, pointer :: left_par_pos(:), right_par_pos(:), idx(:)
      logical :: stands_with, comm_s,  comm_sA, comm_sB, comm_sC, check_left, check_right
      integer, pointer :: cmA(:), cmB(:), ordC(:)
      integer :: nm2c
+     call tensor_stack_push("tensor_contract_symbolic_class with:"//contract_spec)
 
      if(present(err)) err = 0
 
@@ -1933,13 +1942,13 @@ contains
      ! parenthesis
      nlpar = count( spec == '(' ); nrpar = count( spec == ')' )
      if( nlpar < 3 )then
-        call tensor_status_quit("ERROR(tensor_contract_symbolic_class): not enough index bearing arguments",4884)
+        call tensor_status_quit("not enough index bearing arguments",4884)
      endif
      if( nlpar > 4 )then
-        call tensor_status_quit("ERROR(tensor_contract_symbolic_class): too many index bearing arguments",4884)
+        call tensor_status_quit("too many index bearing arguments",4884)
      endif
      if( nlpar /= nrpar)then
-        call tensor_status_quit("ERROR(tensor_contract_symbolic_class): unbalanced parenthesis",4884)
+        call tensor_status_quit("unbalanced parenthesis",4884)
      endif
      npar = nlpar
      call tensor_alloc_mem(left_par_pos,npar); call tensor_alloc_mem(right_par_pos,npar)
@@ -1947,7 +1956,7 @@ contains
      ! find the equal sign to split left from right arguments
      neqs = count( spec == '=' )
      if( neqs /= 1 )then
-        call tensor_status_quit("ERROR(tensor_contract_symbolic_class): exactly one equal sign allowed/necessary",4884)
+        call tensor_status_quit("exactly one equal sign allowed/necessary",4884)
      endif
      idx = index( spec, '=' ); do i = 1,l; if (idx(i)==1)then; eq_p = i; exit; endif; enddo
 
@@ -1965,10 +1974,10 @@ contains
      ! the parenthesis)
      write(cstr,*) spec(1:left_par_pos(1)),spec(right_par_pos(1):eq_p)
      if( index( trim(cstr), alpha_s ) /= 0 ) then
-        call tensor_status_quit("ERROR(tensor_contract_symbolic_class): alpha not allowd on the left side of =",4884)
+        call tensor_status_quit("alpha not allowd on the left side of =",4884)
      endif
      if( index( trim(cstr), beta_s ) /= 0 ) then
-        call tensor_status_quit("ERROR(tensor_contract_symbolic_class): beta not allowd on the left side of =",4884)
+        call tensor_status_quit("beta not allowd on the left side of =",4884)
      endif
 
      lfree_par = 0; rfree_par = 0
@@ -1978,7 +1987,7 @@ contains
         maxcharlen = 1
 
         if( left_par_pos(i)>=right_par_pos(i) ) then
-           call tensor_status_quit("ERROR(tensor_contract_symbolic_class): something went wrong finding the parenthesis",4884)
+           call tensor_status_quit("something went wrong finding the parenthesis",4884)
         endif
 
         ! If a comma is detected between the parenthesis we assume a comma
@@ -2017,7 +2026,7 @@ contains
         j = index( trim(cstr), alpha_s )
         if( j /= 0 )then
            if( alpha_p /= 0)then
-              call tensor_status_quit("ERROR(tensor_contract_symbolic_class): prefactor alpha may only appear once",4884)
+              call tensor_status_quit("prefactor alpha may only appear once",4884)
            endif
            alpha_p = r + j
         endif
@@ -2026,7 +2035,7 @@ contains
         j = index( trim(cstr), beta_s )
         if( j /= 0 )then
            if( beta_p /= 0)then
-              call tensor_status_quit("ERROR(tensor_contract_symbolic_class): prefactor beta may only appear once",4884)
+              call tensor_status_quit("prefactor beta may only appear once",4884)
            endif
            beta_p = r + j
         endif
@@ -2053,22 +2062,19 @@ contains
         if( stands_with ) then
            ncontr = ncontr + 1
            if( ncontr > 2 )then
-              call tensor_status_quit("ERROR(tensor_contract_symbolic_class): too many arguments &
-                 &for the contraction",4884)
+              call tensor_status_quit("too many arguments for the contraction",4884)
            endif
            lcontr_par(ncontr) = left_par_pos(i)
            rcontr_par(ncontr) = right_par_pos(i)
            if( ncontr == 1) then
               if( idxs /= tensor_get_mode(A) )then
-                 call tensor_status_quit("ERROR(tensor_contract_symbolic_class): the argument and the&
-                    & input tensor for A have different modes",488)
+                 call tensor_status_quit("the argument and the input tensor for A have different modes",488)
               endif
               maxcharlenA = maxcharlen
               comm_sA     = comm_s
            else
               if( idxs /= tensor_get_mode(B) )then
-                 call tensor_status_quit("ERROR(tensor_contract_symbolic_class): the argument and the&
-                    & input tensor for B have different modes",488)
+                 call tensor_status_quit("the argument and the input tensor for B have different modes",488)
               endif
               maxcharlenB = maxcharlen
               comm_sB     = comm_s
@@ -2076,17 +2082,15 @@ contains
         else
            nfree = nfree + 1
            if( nfree > 2 )then
-              call tensor_status_quit("ERROR(tensor_contract_symbolic_class): only one additional &
-                 &tensor for addition from the right",488)
+              call tensor_status_quit("only one additional tensor for addition from the right",488)
            endif
            if( nfree == 2 .and. maxcharlen /= maxcharlenC)then
-              call tensor_status_quit("ERROR(tensor_contract_symbolic_class): wrong input for the indices in C",488)
+              call tensor_status_quit(" wrong input for the indices in C",488)
            endif
            lfree_par(nfree) = left_par_pos(i)
            rfree_par(nfree) = right_par_pos(i)
            if( idxs /= tensor_get_mode(C) )then
-              call tensor_status_quit("ERROR(tensor_contract_symbolic_class): the argument and the&
-                 & input tensor for C have different modes",488)
+              call tensor_status_quit(" the argument and the input tensor for C have different modes",488)
            endif
            maxcharlenC = maxcharlen
            comm_sC     = comm_s
@@ -2095,14 +2099,14 @@ contains
      enddo
 
      if( (alpha_p /= 0 .and. .not. present(alpha)) .or. (alpha_p == 0 .and. present(alpha)))then
-        call tensor_status_quit("ERROR(tensor_contract_symbolic_class): inconsistent string/input for alpha",4884)
+        call tensor_status_quit("inconsistent string/input for alpha",4884)
      endif
      if( (beta_p /= 0 .and. .not. present(beta)) .or. (beta_p == 0 .and. present(beta)))then
-        call tensor_status_quit("ERROR(tensor_contract_symbolic_class): inconsistent string/input for beta",4884)
+        call tensor_status_quit("inconsistent string/input for beta",4884)
      endif
 
      if(ncontr/=2)then
-        call tensor_status_quit("ERROR(tensor_contract_symbolic_class): something wrong with the contraction specification",4884)
+        call tensor_status_quit("something wrong with the contraction specification",4884)
      endif
 
      ! get the index strings
@@ -2115,7 +2119,7 @@ contains
         write(cstr,*)left1_order
         write(dstr,*)left2_order
         if( trim(cstr) /= trim(dstr) )then
-           call tensor_status_quit("ERROR(tensor_contract_symbolic_class): C has to have the same order left and right of =",4884)
+           call tensor_status_quit("C has to have the same order left and right of =",4884)
         endif
         call tensor_free_mem(left2_order)
      endif
@@ -2131,15 +2135,14 @@ contains
      argC_pr = index( cspec, trim(left_arg_label), back=.true. )
 
      if( nfree==2 .and. argC_pr==argC_pl)then
-        call tensor_status_quit("ERROR(tensor_contract_symbolic_class): labels for C left and right do not match",4884)
+        call tensor_status_quit("labels for C left and right do not match",4884)
      endif
 
      ! check how to update or overwrite the left argument
      if( spec(eq_p-1) == "+" )then
 
         if(  argC_pr > 1 )then
-           call tensor_status_quit("ERROR(tensor_contract_symbolic_class): update specification douplicated by&
-              & += and additional specification of C",4884)
+           call tensor_status_quit("update specification douplicated by += and additional specification of C",4884)
         endif
 
         ! Update
@@ -2297,6 +2300,7 @@ contains
      call tensor_free_mem(cmB)
      call tensor_free_mem(ordC)
 
+     call tensor_stack_pop()
   end subroutine tensor_contract_symbolic_class
 #endif
 
@@ -2763,7 +2767,7 @@ contains
 !
 !  end subroutine tensor_contract_symbolic
 
-  subroutine get_internal_order(str,ord,mC,mode)
+  pure subroutine get_internal_order(str,ord,mC,mode)
      implicit none
      character, intent(in) :: str(:)
      integer, intent(in)   :: mc,mode
@@ -2795,7 +2799,6 @@ contains
      endif
   end subroutine get_internal_order
 
-#ifdef VAR_TENSOR_CLASS
   !> \brief simple general tensor conraction of the type C = pre1 * A * B + pre2 * C
   !> \author Patrick Ettenhuber, Dmitry I. Lyakh (MPI-3 DIL backend)
   recursive subroutine tensor_contract_class_sweet(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,order,wrk,iwrk,force_sync)
@@ -2816,10 +2819,11 @@ contains
      integer:: rorder(C%mode), o(C%mode), sw_order(C%mode)
      character(26), parameter:: elett='abcdefghijklmnopqrstuvwxyz'
      integer(4):: i0,i1,i2,tcm(128)
+     call tensor_stack_push("tensor_contract_class_sweet")
 
      !Argument check:
      if( (A%mode-nmodes2c) + (B%mode-nmodes2c) /= C%mode) then
-        call tensor_status_quit("ERROR(tensor_contract): invalid contraction pattern",-1)
+        call tensor_status_quit("invalid contraction pattern",-1)
      endif
      
      if(present(order))then
@@ -2836,7 +2840,7 @@ contains
 
      do i = 1,nmodes2c
         if(A%dims(m2cA(i))/=B%dims(m2cB(i))) then
-           call tensor_status_quit("ERROR(tensor_contract): Contracted modes in A and B incompatible",-1)
+           call tensor_status_quit("Contracted modes in A and B incompatible",-1)
         endif
      enddo
 
@@ -2846,21 +2850,39 @@ contains
      class is (DenseTensor)
      type is(TiledDistributedTensor)
      class default
-        call tensor_status_quit("ERROR(tensor_contract): Not implemented for type of A",-1)
+        call tensor_status_quit("Not implemented for type of A",-1)
      end select
+
      select type(B)
      class is (DenseTensor)
      type is(TiledDistributedTensor)
      class default
-        call tensor_status_quit("ERROR(tensor_contract): Not implemented for type of B",-1)
+        call tensor_status_quit("Not implemented for type of B",-1)
      end select
+
      select type(C)
      class is (DenseTensor)
+        select type(B)
+        class is (DenseTensor)
+        select type(A)
+        class is (DenseTensor)
+
+           call DenseTensor_contract(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,o,wrk=wrk,iwrk=iwrk)
+
+        class default
+           call tensor_status_quit("If C is a DenseTensor, currently A has to be a DenseTensor,too",-1)
+        end select
+        class default
+           call tensor_status_quit("If C is a DenseTensor, currently B has to be a DenseTensor,too",-1)
+        end select
+
      type is(TiledDistributedTensor)
+
         call lspdm_tensor_contract_class(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,o,&
            & wrk=wrk,iwrk=iwrk,force_sync=force_sync)
+
      class default
-        call tensor_status_quit("ERROR(tensor_contract): Not implemented for type of C",-1)
+        call tensor_status_quit("Not implemented for type of C",-1)
      end select
       
      !i0 = 0
@@ -2916,8 +2938,8 @@ contains
      !endif
 #endif
 
+     call tensor_stack_pop()
   end subroutine tensor_contract_class_sweet
-#endif
 
   !> \brief simple general tensor conraction of the type C = pre1 * A * B + pre2 * C
   !> \author Patrick Ettenhuber, Dmitry I. Lyakh (MPI-3 DIL backend)
@@ -3145,232 +3167,221 @@ contains
 !#endif
 !  end subroutine tensor_contract_normal
 
-!  subroutine tensor_contract_dense_simple(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,order,mem,wrk,iwrk)
-!     implicit none
-!     real(tensor_dp), intent(in)    :: pre1,pre2
-!     type(tensor), intent(in)    :: A,B
-!     integer, intent(in)        :: nmodes2c
-!     integer, intent(in)        :: m2cA(nmodes2c), m2cB(nmodes2c)
-!     type(tensor), intent(inout) :: C
-!     integer, intent(inout)     :: order(C%mode)
-!     real(tensor_dp), intent(in),    optional :: mem
-!     real(tensor_dp), intent(inout), target, optional :: wrk(:)
-!     integer(tensor_long_int), intent(in),     optional :: iwrk
-!     !internal variables
-!     real(tensor_dp), pointer :: wA(:),  wB(:), wC(:)
-!     integer :: ordA(A%mode), ordB(B%mode), ro(C%mode), dims_product(C%mode)
-!     integer :: m_gemm, n_gemm, k_gemm, ldA,ldB
-!     integer :: i,j,k,l
-!     logical :: contraction_mode, use_wrk_space
-!     character :: tA, tB
-!
-!     !in the case of simle matrices do not allocate buffer space
-!     ! TODO: this can be generalized for cases where the modes to contract are
-!     ! the outer modes of a tensor
-!     if(A%mode == 2 .and. B%mode == 2 .and. C%mode == 2)then
-!
-!        m_gemm = C%dims(1)
-!        n_gemm = C%dims(2)
-!        wC => C%elm1
-!
-!        if(order(1) == 1 .and. order(2) == 2)then
-!
-!           select case (m2cA(1))
-!           case(1)
-!              tA = 't'
-!              k_gemm = A%dims(1)
-!           case(2)
-!              tA = 'n'
-!              k_gemm = A%dims(2)
-!           case default
-!              call tensor_status_quit("ERROR(tensor_contract_dense_simple): undefined contraction mode A",-1)
-!           end select
-!           select case (m2cB(1))
-!           case(1)
-!              tB = 'n'
-!           case(2)
-!              tB = 't'
-!           case default
-!              call tensor_status_quit("ERROR(tensor_contract_dense_simple): undefined contraction mode B",-1)
-!           end select
-!
-!
-!           wA => A%elm1
-!           ldA = A%dims(1)
-!           wB => B%elm1
-!           ldB = B%dims(1)
-!
-!
-!        else if(order(1) == 2 .and. order(2) == 1)then
-!
-!           select case (m2cA(1))
-!           case(1)
-!              tB = 'n'
-!              k_gemm = A%dims(1)
-!           case(2)
-!              tB = 't'
-!              k_gemm = A%dims(2)
-!           case default
-!              call tensor_status_quit("ERROR(tensor_contract_dense_simple): undefined contraction mode A",-1)
-!           end select
-!           select case (m2cB(1))
-!           case(1)
-!              tA = 't'
-!           case(2)
-!              tA = 'n'
-!           case default
-!              call tensor_status_quit("ERROR(tensor_contract_dense_simple): undefined contraction mode B",-1)
-!           end select
-!
-!           wA => B%elm1
-!           ldA = B%dims(1)
-!           wB => A%elm1
-!           ldB = A%dims(1)
-!
-!        endif
-!
-!        call dgemm(tA,tB,m_gemm,n_gemm,k_gemm,pre1,wA,ldA,wB,ldB,pre2,wC,m_gemm)
-!
-!        wA => null()
-!        wB => null()
-!        wC => null()
-!
-!     !GENERAL TENSOR CONTRACTION
-!     else
-!
-!        do i = 1, C%mode
-!           ro(order(i)) = i
-!        enddo
-!
-!        if(present(mem))then
-!           !use provided memory information to allcate space
-!           if(mem < (((A%nelms + B%nelms + C%nelms) * 8.0 )/ 1024.0**3))then
-!              print *,"WARNING(tensor_contract_dense_simple): too little memory &
-!                 &given, will try to allocate needed space anyways"
-!           endif
-!           use_wrk_space = .false.
-!        else if(present(wrk).and.present(iwrk))then
-!           !just assoctiate pointers to work space provided
-!           if(A%nelms + B%nelms + C%nelms > iwrk)then
-!              print *,"WARNING(tensor_contract_dense_simple): too small work space &
-!                 &given, will try to allocate needed space"
-!              use_wrk_space = .false.
-!           else
-!              use_wrk_space = .true.
-!           endif
-!        else
-!           use_wrk_space = .false.
-!        endif
-!
-!        if(use_wrk_space)then
-!           wA => wrk(1:A%nelms)
-!           wB => wrk(A%nelms + 1 : A%nelms + B%nelms )
-!           wC => wrk(A%nelms + B%nelms + 1 : A%nelms + B%nelms + C%nelms )
-!        else
-!           call tensor_alloc_mem(wA,A%nelms)
-!           call tensor_alloc_mem(wB,B%nelms)
-!           call tensor_alloc_mem(wC,C%nelms)
-!        endif
-!
-!        m_gemm = 1
-!        n_gemm = 1
-!        !get the uncontracted mode indices of the A and B arrays
-!        k = 1
-!        do i = 1, A%mode
-!           contraction_mode=.false.
-!           do j=1,nmodes2c
-!              contraction_mode = contraction_mode.or.(m2cA(j) == i)
-!           enddo
-!           if(.not.contraction_mode)then
-!              ordA(k) = i
-!              m_gemm  = m_gemm * C%dims(ro(k))
-!              k=k+1
-!           endif
-!        enddo
-!
-!        if(k-1/=A%mode-nmodes2c)then
-!           call tensor_status_quit("ERROR(tensor_contract_dense_simple): something wrong in ordering",-1)
-!        endif
-!
-!        k_gemm = 1
-!        do i = 1,nmodes2c
-!           ordA(k-1+i) = m2cA(i)
-!           ordB(i)     = m2cB(i)
-!           k_gemm      = k_gemm * A%dims(m2cA(i))
-!        end do
-!
-!        l = 1
-!        do i = 1, B%mode
-!           contraction_mode=.false.
-!           do j=1,nmodes2c
-!              contraction_mode = contraction_mode.or.(m2cB(j) == i)
-!           enddo
-!           if(.not.contraction_mode)then
-!              ordB(nmodes2c+l) = i
-!              n_gemm           = n_gemm * C%dims(ro(k))
-!              k=k+1
-!              l=l+1
-!           endif
-!        enddo
-!
-!        call array_reorder(1.0E0_tensor_dp,A%elm1,A%dims,ordA,0.0E0_tensor_dp,wA)
-!
-!        call array_reorder(1.0E0_tensor_dp,B%elm1,B%dims,ordB,0.0E0_tensor_dp,wB)
-!
-!        call dgemm('n','n',m_gemm,n_gemm,k_gemm,1.0E0_tensor_dp,wA,m_gemm,wB,k_gemm,0.0E0_tensor_dp,wC,m_gemm)
-!
-!        do i=1,C%mode
-!           dims_product(i) = C%dims(ro(i))
-!        enddo
-!
-!        !ADD THE FINALIZED TILE TO THE LOCAL TILE IN THE CORRECT ORDER
-!        call array_reorder(pre1,wC,dims_product,order,pre2,C%elm1)
-!
-!        if(use_wrk_space)then
-!           wA => null()
-!           wB => null()
-!           wC => null()
-!        else
-!           call tensor_free_mem(wA)
-!           call tensor_free_mem(wB)
-!           call tensor_free_mem(wC)
-!        endif
-!     endif
-!  end subroutine tensor_contract_dense_simple
+  subroutine DenseTensor_contract(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,order,mem,wrk,iwrk)
+     implicit none
+     real(tensor_dp),    intent(in)    :: pre1,pre2
+     class(DenseTensor), intent(in)    :: A,B
+     integer, intent(in)               :: nmodes2c
+     integer, intent(in)               :: m2cA(nmodes2c), m2cB(nmodes2c)
+     class(DenseTensor), intent(inout) :: C
+     integer, intent(inout)            :: order(C%mode)
+     real(tensor_dp), intent(in),    optional :: mem
+     real(tensor_dp), intent(inout), target, optional :: wrk(:)
+     integer(tensor_long_int), intent(in),     optional :: iwrk
+     !internal variables
+     real(tensor_dp), pointer :: wA(:),  wB(:), wC(:)
+     integer :: ordA(A%mode), ordB(B%mode), ro(C%mode), dims_product(C%mode)
+     integer :: m_gemm, n_gemm, k_gemm, ldA,ldB
+     integer :: i,j,k,l
+     logical :: contraction_mode, use_wrk_space
+     character :: tA, tB
+     call tensor_stack_push("DenseTensor_contract")
+
+     !in the case of simle matrices do not allocate buffer space
+     ! TODO: this can be generalized for cases where the modes to contract are
+     ! the outer modes of a tensor
+     if(A%mode == 2 .and. B%mode == 2 .and. C%mode == 2)then
+
+        m_gemm = C%dims(1)
+        n_gemm = C%dims(2)
+        wC => C%p
+
+        if(order(1) == 1 .and. order(2) == 2)then
+
+           select case (m2cA(1))
+           case(1)
+              tA = 't'
+              k_gemm = A%dims(1)
+           case(2)
+              tA = 'n'
+              k_gemm = A%dims(2)
+           case default
+              call tensor_status_quit("undefined contraction mode A",-1)
+           end select
+           select case (m2cB(1))
+           case(1)
+              tB = 'n'
+           case(2)
+              tB = 't'
+           case default
+              call tensor_status_quit("undefined contraction mode B",-1)
+           end select
+
+
+           wA => A%p
+           ldA = A%dims(1)
+           wB => B%p
+           ldB = B%dims(1)
+
+
+        else if(order(1) == 2 .and. order(2) == 1)then
+
+           select case (m2cA(1))
+           case(1)
+              tB = 'n'
+              k_gemm = A%dims(1)
+           case(2)
+              tB = 't'
+              k_gemm = A%dims(2)
+           case default
+              call tensor_status_quit("undefined contraction mode A",-1)
+           end select
+           select case (m2cB(1))
+           case(1)
+              tA = 't'
+           case(2)
+              tA = 'n'
+           case default
+              call tensor_status_quit("undefined contraction mode B",-1)
+           end select
+
+           wA => B%p
+           ldA = B%dims(1)
+           wB => A%p
+           ldB = A%dims(1)
+
+        endif
+
+        call dgemm(tA,tB,m_gemm,n_gemm,k_gemm,pre1,wA,ldA,wB,ldB,pre2,wC,m_gemm)
+
+        wA => null()
+        wB => null()
+        wC => null()
+
+     !GENERAL TENSOR CONTRACTION
+     else
+
+        do i = 1, C%mode
+           ro(order(i)) = i
+        enddo
+
+        if(present(mem))then
+           !use provided memory information to allcate space
+           if(mem < (((A%nelms + B%nelms + C%nelms) * 8.0 )/ 1024.0**3))then
+              call tensor_warning("little memory given, will try to allocate needed space anyways")
+           endif
+           use_wrk_space = .false.
+        else if(present(wrk).and.present(iwrk))then
+           !just assoctiate pointers to work space provided
+           if(A%nelms + B%nelms + C%nelms > iwrk)then
+              call tensor_warning("too small work space given, will try to allocate needed space")
+              use_wrk_space = .false.
+           else
+              use_wrk_space = .true.
+           endif
+        else
+           use_wrk_space = .false.
+        endif
+
+        if(use_wrk_space)then
+           wA => wrk(1:A%nelms)
+           wB => wrk(A%nelms + 1 : A%nelms + B%nelms )
+           wC => wrk(A%nelms + B%nelms + 1 : A%nelms + B%nelms + C%nelms )
+        else
+           call tensor_alloc_mem(wA,A%nelms)
+           call tensor_alloc_mem(wB,B%nelms)
+           call tensor_alloc_mem(wC,C%nelms)
+        endif
+
+        m_gemm = 1
+        n_gemm = 1
+        !get the uncontracted mode indices of the A and B arrays
+        k = 1
+        do i = 1, A%mode
+           if(.not.any(m2cA == i))then
+              ordA(k) = i
+              m_gemm  = m_gemm * C%dims(ro(k))
+              k=k+1
+           endif
+        enddo
+
+        if(k-1/=A%mode-nmodes2c)then
+           call tensor_status_quit("something wrong in ordering",-1)
+        endif
+
+        k_gemm = 1
+        do i = 1,nmodes2c
+           ordA(k-1+i) = m2cA(i)
+           ordB(i)     = m2cB(i)
+           k_gemm      = k_gemm * A%dims(m2cA(i))
+        end do
+
+        l = 1
+        do i = 1, B%mode
+           if(.not.any(m2cB == i))then
+              ordB(nmodes2c+l) = i
+              n_gemm           = n_gemm * C%dims(ro(k))
+              k=k+1
+              l=l+1
+           endif
+        enddo
+
+        call array_reorder(1.0E0_tensor_dp,A%p,A%dims,ordA,0.0E0_tensor_dp,wA)
+
+        call array_reorder(1.0E0_tensor_dp,B%p,B%dims,ordB,0.0E0_tensor_dp,wB)
+
+        call dgemm('n','n',m_gemm,n_gemm,k_gemm,1.0E0_tensor_dp,wA,m_gemm,wB,k_gemm,0.0E0_tensor_dp,wC,m_gemm)
+
+        do i=1,C%mode
+           dims_product(i) = C%dims(ro(i))
+        enddo
+
+        !ADD THE FINALIZED TILE TO THE LOCAL TILE IN THE CORRECT ORDER
+        call array_reorder(pre1,wC,dims_product,order,pre2,C%p)
+
+        if(use_wrk_space)then
+           wA => null()
+           wB => null()
+           wC => null()
+        else
+           call tensor_free_mem(wA)
+           call tensor_free_mem(wB)
+           call tensor_free_mem(wC)
+        endif
+     endif
+     call tensor_stack_pop()
+  end subroutine DenseTensor_contract
 
 
   !> \brief array dotprduct, the arrays may have different distributions
   !> \author Patrick Ettenhuber
   !> \date some time at the end 2012
   function tensor_dot_new(T1,T2,opt_par,order) result(res)
-    implicit none
-    !> the two arrays to calculate the dotproduct from
-    type(tensor), intent(in)  :: T1, T2
-    !> optional integer specifying on which node the result should be stored
-    integer, optional, intent(in) :: opt_par
-    !> optional, T1 -[order]-> T2
-    integer, optional, intent(in) :: order(:)
-    real(tensor_dp) :: res
-#ifdef VAR_TENSOR_CLASS
-    class(BasicTensor), pointer   :: A, B
+     implicit none
+     !> the two arrays to calculate the dotproduct from
+     type(tensor), intent(in)  :: T1, T2
+     !> optional integer specifying on which node the result should be stored
+     integer, optional, intent(in) :: opt_par
+     !> optional, T1 -[order]-> T2
+     integer, optional, intent(in) :: order(:)
+     real(tensor_dp) :: res
+     class(BasicTensor), pointer   :: A, B
+     call tensor_stack_push("tensor_dot_new")
 
-    A => T1%p
-    B => T2%p
+     A => T1%p
+     B => T2%p
     
-    select type(A)
-    class is (SweetTensor)
-       select type(B)
-       class is (SweetTensor)
-          res = SweetTensor_dot( A, B, opt_par=opt_par, order = order)
-       end select
-    end select
-#else
-    res = 0.0E0_tensor_dp
-#endif
+     select type(A)
+     class is (SweetTensor)
+        select type(B)
+        class is (SweetTensor)
+           res = SweetTensor_dot( A, B, opt_par=opt_par, order = order)
+        end select
+     end select
 
+     call tensor_stack_pop()
   end function tensor_dot_new
 
-#ifdef VAR_TENSOR_CLASS
   function SweetTensor_dot(T1,T2,opt_par,order) result(res)
     implicit none
     !> the two arrays to calculate the dotproduct from
@@ -3387,6 +3398,7 @@ contains
     logical :: simple
     integer(tensor_long_int) :: itest
     real(tensor_dp), external :: ddot
+     call tensor_stack_push("SweetTensor_dot")
 
     if(present(order))then
        o = order
@@ -3397,19 +3409,19 @@ contains
     endif
 
     if(T1%mode/=T2%mode)then
-       call tensor_status_quit("ERROR(SweetTensor_ddot):operation not defined for arrays with&
+       call tensor_status_quit("operation not defined for arrays with&
           & different mode",lspdm_stdout)
     endif
     
 
     if(T1%nelms/=T2%nelms)then
-       call tensor_status_quit("ERROR(BasicTensor_ddot):operation not defined for arrays with&
+       call tensor_status_quit("operation not defined for arrays with&
           & different nelms",lspdm_stdout)
     endif
 
 
     do i =1, T1%mode
-       if(T1%dims(o(i)) /= T2%dims(i)) call tensor_status_quit("ERROR(BasicTensor_ddot): wrong order",lspdm_stdout)
+       if(T1%dims(o(i)) /= T2%dims(i)) call tensor_status_quit("wrong order",lspdm_stdout)
     enddo
 
 
@@ -3469,7 +3481,7 @@ contains
 
        class default
 
-          call tensor_status_quit("ERROR(BasicTensor_ddot):operation not yet implemented",lspdm_stdout)
+          call tensor_status_quit("operation not yet implemented",lspdm_stdout)
 
        end select
 
@@ -3495,19 +3507,19 @@ contains
 
        class default
 
-          call tensor_status_quit("ERROR(BasicTensor_ddot):operation not yet implemented",lspdm_stdout)
+          call tensor_status_quit("operation not yet implemented",lspdm_stdout)
 
        end select
 
 #endif
     class default
 
-        call tensor_status_quit("ERROR(BasicTensor_ddot):operation not yet implemented",lspdm_stdout)
+        call tensor_status_quit("operation not yet implemented",lspdm_stdout)
 
     end select
 
+    call tensor_stack_pop()
   end function SweetTensor_dot
-#endif
 
 
   !> \brief array dotprduct, the arrays may have different distributions
@@ -4007,85 +4019,32 @@ contains
   !Date:   September, 2015
   !Intent: initialization for dense tensors from a tensor
   !Input:
-  !       - template: the template tensor
   !       - bg:       initialize the new tensor on the
   !                   background buffer
+  !       - template: the template tensor is unmodified
   !Output:
-  !       - self:    the tensor to initialize
+  !       - self:     the tensor to initialize
   subroutine tensor_init_from_tensor(self,template,bg)
-    implicit none
-    class(tensor)             :: self
-    class(tensor), intent(in) :: template
-    logical, intent(in), optional :: bg 
+     implicit none
+     class(tensor)                 :: self
+     class(tensor), intent(in)     :: template
+     logical, intent(in), optional :: bg 
+     logical :: bgint
+     call tensor_stack_push("tensor_init_from_tensor")
 
-    call tensor_init_from_BasicTensor(self,template%p,tensor_get_dims(template),bg=bg)
+     bgint = tensor_get_bg(template)
+     if(present(bg)) bgint = bg
 
+     call tensor_init_normal(self,tensor_get_dims(template),&
+        &Ttype=tensor_get_type(template),&
+        &tdim=tensor_get_tdim(template),&
+        &Atype=tensor_get_access_type(template),&
+        &fo=tensor_get_offset(template),bg=bgint)
+
+     call tensor_cp_data(template,self)
+
+     call tensor_stack_pop()
   end subroutine tensor_init_from_tensor
-
-  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
-  !Date:   September, 2015
-  !Intent: initialization for dense tensors from a tensor
-  !Input:
-  !       - template: the template tensor
-  !       - bg:       initialize the new tensor on the
-  !                   background buffer
-  !Output:
-  !       - self:    the tensor to initialize
-  subroutine tensor_init_from_BasicTensor(self,template,dims,bg)
-    implicit none
-    class(tensor)                           :: self
-    class(BasicTensor), pointer, intent(in) :: template
-    integer, intent(in)                     :: dims(:)
-    logical, intent(in), optional :: bg 
-
-    class(BasicTensor), pointer :: S
-    integer                     :: mode
-
-    mode = size(dims)
-
-    select type(template)
-    class is (DenseTensor)
-       call BasicTensor_init_Dense(self%p,dims,bg=bg)
-    type is (TiledTensor)
-       call BasicTensor_init_Tiled(self%p,dims,tdim=int(template%tdim),bg=bg)
-#ifdef VAR_MPI
-    type is (DenseReplicatedTensor)
-       select case(template%mpi%access_type)
-       case( AT_All )
-          call BasicTensor_ainit_DenseReplicated(self%p,dims,mode,int(AT_All),bg=bg)
-       case( AT_Master )
-          call BasicTensor_minit_DenseReplicated(self%p,dims,mode,bg=bg)
-       end select
-    type is (TiledReplicatedTensor)
-       select case(template%mpi%access_type)
-       case( AT_All )
-          call BasicTensor_ainit_TiledReplicated(self%p,dims,mode,int(AT_All),tdim=int(template%tdim),bg=bg)
-       case( AT_Master )
-          call BasicTensor_minit_TiledReplicated(self%p,dims,mode,tdim=int(template%tdim),bg=bg)
-       end select
-    type is (TiledDistributedTensor)
-       select case(template%mpi%access_type)
-       case( AT_All )
-          call BasicTensor_ainit_TiledDistributed(self%p,dims,mode,int(AT_All),tdim=int(template%tdim),bg=bg)
-       case( AT_Master )
-          call BasicTensor_minit_TiledDistributed(self%p,dims,mode,tdim=int(template%tdim),bg=bg)
-       end select
-#endif
-    class default
-       call tensor_status_quit("ERROR(tensor_init_from_tensor_p): template type not implemented",38848)
-    end select
-
-    S => self%p
-
-    select type(template)
-    class is (SweetTensor)
-    select type(S)
-    class is (SweetTensor)
-       call SweetTensor_cp_data(template,S)
-    end select
-    end select
-
-  end subroutine tensor_init_from_BasicTensor
 
 
   !> \author Patrick Ettenhuber
@@ -4972,13 +4931,13 @@ contains
 !
 !  end subroutine tensor_cp_data_normal
   subroutine tensor_cp_data_class(f_T,t_T,order,buf)
-    implicit none
-    type(tensor),intent(inout) :: f_T
-    type(tensor),intent(inout) :: t_T
-    integer, intent(in),optional :: order(:)
-    type(buffer_spec), intent(inout), optional :: buf
-#ifdef VAR_TENSOR_CLASS
-    class(BasicTensor), pointer :: T1, T2
+     implicit none
+     type(tensor),intent(in)    :: f_T
+     type(tensor),intent(inout) :: t_T
+     integer, intent(in),optional :: order(:)
+     type(buffer_spec), intent(inout), optional :: buf
+     class(BasicTensor), pointer :: T1, T2
+     call tensor_stack_push("tensor_cp_data_class")
 
      T1 => f_T%p
      T2 => t_T%p
@@ -4992,11 +4951,9 @@ contains
 
         end select
      end select
-#endif
 
+     call tensor_stack_pop()
   end subroutine tensor_cp_data_class
-#ifdef VAR_TENSOR_CLASS
-#endif
 
 !  subroutine tensor_zero_old(zeroed)
 !     implicit none

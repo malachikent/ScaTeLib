@@ -27,20 +27,17 @@ module tensor_pdm_operations_cc_module
   use tensor_pdm_operations_advanced_module
   use tensor_WorkingType_module
 
-  interface get_cc_energy_parallel
-     module procedure get_cc_energy_parallel_tensor
-  end interface get_cc_energy_parallel
 
   !interface tensor_extract_eos_indices
   !   module procedure tensor_extract_eos_indices_tensor,tensor_extract_eos_indices_tensor
   !end interface tensor_extract_eos_indices
 
+  public :: get_cc_energy_parallel
   public :: lspdm_extract_eos_indices_virt
   public :: lspdm_extract_eos_indices_occ
   public :: lspdm_extract_decnp_indices_virt
   public :: lspdm_extract_decnp_indices_occ
   public :: precondition_doubles_parallel
-  public :: get_cc_energy_parallel
   public :: get_fragment_cc_energy_parallel
   public :: get_rpa_energy_parallel
   public :: get_sosex_cont_parallel
@@ -51,6 +48,8 @@ module tensor_pdm_operations_cc_module
   public :: TiledDistributedTensor_extract_eos_virt
   public :: TiledDistributedTensor_get_rpa_energy_parallel
   public :: TiledDistributedTensor_get_starting_guess
+  public :: PDMget_cc_energy_parallel
+  public :: TiledDistributedTensor_precondition_doubles
 
   private
 
@@ -216,7 +215,7 @@ module tensor_pdm_operations_cc_module
 !  !> \author Patrick Ettenhuber
 !  !> \date December 2012, modified several times afterwards
 !  !> \brief calculate aos cc energy in parallel (PDM)
-!  function get_cc_energy_parallel_tensor(t2,gmo,t1) result(Ec)
+!  function get_cc_energy_parallel(t2,gmo,t1) result(Ec)
 !     implicit none
 !     !> two electron integrals in the mo-basis
 !     type(tensor), intent(inout) :: gmo
@@ -600,12 +599,12 @@ module tensor_pdm_operations_cc_module
 !#else
 !  Ec = 0.0E0_tensor_dp
 !#endif
-!  end function get_cc_energy_parallel_tensor
+!  end function get_cc_energy_parallel
 
   !> \author Patrick Ettenhuber
   !> \date December 2012, modified several times afterwards
   !> \brief calculate aos cc energy in parallel (PDM)
-  function get_cc_energy_parallel_tensor(t2,gmo,t1,buf) result(Ec)
+  function get_cc_energy_parallel(t2,gmo,t1,buf) result(Ec)
      implicit none
      !> two electron integrals in the mo-basis
      type(tensor), intent(inout) :: gmo
@@ -615,8 +614,9 @@ module tensor_pdm_operations_cc_module
      type(tensor), intent(inout),optional :: t1
      type(buffer_spec), intent(inout), optional :: buf
      real(tensor_dp) :: Ec
-#if defined(VAR_TENSOR_CLASS) && defined(VAR_MPI)
      class(BasicTensor), pointer :: g,O,T
+     call tensor_stack_push("get_cc_energy_parallel")
+#ifdef VAR_MPI
 
      g => gmo%p
      T => t2%p
@@ -627,29 +627,43 @@ module tensor_pdm_operations_cc_module
      endif
 
      Ec = 0.0E0_tensor_dp
+
      select type(g)
      type is (TiledDistributedTensor)
-        select type (T)
-        type is (TiledDistributedTensor)
-           if(present(t1))then
-              select type (O)
-              class is (DenseTensor)
-                 Ec = PDMget_cc_energy_parallel(T,g,t1=O,buf=buf)
-              class default
-                 print *,"WARNING(get_cc_energy_parallel_tensor): singles&
-                 & have the wrong type, your cc energy will be zero"
-              end select
-           else
-              Ec = PDMget_cc_energy_parallel(T,g,buf=buf)
-           endif
-        end select
+     select type (T)
+     type is (TiledDistributedTensor)
+
+        if(present(t1))then
+
+           select type (O)
+           class is (DenseReplicatedTensor)
+
+              Ec = PDMget_cc_energy_parallel(T,g,t1=O,buf=buf)
+
+           class default
+
+              call tensor_status_quit("Singles need to be type DenseTensor",7353)
+
+           end select
+
+        else
+
+           Ec = PDMget_cc_energy_parallel(T,g,buf=buf)
+
+        endif
+
      end select
+     end select
+
+#else
+
+     Ec = 0.0E0_tensor_dp
+
 #endif
+     call tensor_stack_pop()
+  end function get_cc_energy_parallel
 
-
-  end function get_cc_energy_parallel_tensor
-
-#if defined(VAR_TENSOR_CLASS) && defined(VAR_MPI)
+#ifdef VAR_MPI
   !> \author Patrick Ettenhuber
   !> \date December 2012, modified several times afterwards
   !> \brief calculate aos cc energy in parallel (PDM)
@@ -660,8 +674,9 @@ module tensor_pdm_operations_cc_module
      !> doubles amplitudes
      type(TiledDistributedTensor), intent(in) :: t2
      !> singles amplitudes, optional so that an MP2 contribution can be calculated
-     class(DenseTensor), intent(inout), optional :: t1
-     type(buffer_spec), intent(inout), optional :: buf
+     class(DenseReplicatedTensor), intent(inout), optional :: t1
+     type(buffer_spec),            intent(inout), optional :: buf
+
      !> on return Ec contains the correlation energy
      real(tensor_dp) :: E1,E2,Ec
      real(tensor_dp),pointer :: t2tile(:,:,:,:),gmotile(:,:,:,:),gmotile1d(:)
@@ -1630,9 +1645,9 @@ module tensor_pdm_operations_cc_module
      select type(p)
      type is (TiledDistributedTensor)
      select type(o)
-     class is (DenseTensor)
+     type is (DenseReplicatedTensor)
      select type(v)
-     class is (DenseTensor)
+     type is (DenseReplicatedTensor)
 
         call TiledDistributedTensor_precondition_doubles(r,o,v,p) 
 
@@ -1654,7 +1669,7 @@ module tensor_pdm_operations_cc_module
      implicit none
      !> doubles residual, occupied and virtual blocks of the fock matrix
      type(TiledDistributedTensor), intent(in)    :: omega2
-     class(DenseTensor), intent(in)              :: ppfock,qqfock
+     class(DenseReplicatedTensor), intent(in)    :: ppfock,qqfock
      !> output is the preconditioned doubles residual
      type(TiledDistributedTensor), intent(inout) :: prec
 
@@ -1678,7 +1693,7 @@ module tensor_pdm_operations_cc_module
         call tensor_status_quit("omega2 and prec have different distributions", 489)
      endif
      !Get the slaves to this routine
-     if(call_slaves(omega2).and.call_slaves(prec))then
+     if(call_slaves(omega2).and.call_slaves(ppfock).and.call_slaves(qqfock).and.call_slaves(prec))then
         call pdm_tensor_sync(JOB_PREC_DOUBLES_PAR,omega2,ppfock,qqfock,prec)
      else if(call_slaves(omega2).or.call_slaves(prec))then
         call tensor_status_quit("access types of pre and omega must be the same", 489)
@@ -1689,8 +1704,8 @@ module tensor_pdm_operations_cc_module
      no   = dims(4)
 
 #ifdef VAR_PTR_RESHAPE
-     of(1:nv,1:nv) => ppfock%p
-     vf(1:no,1:no) => qqfock%p
+     of(1:no,1:no) => ppfock%p
+     vf(1:nv,1:nv) => qqfock%p
 #else
      call c_f_pointer(c_loc(ppfock%p(1)),of,[no,no])
      call c_f_pointer(c_loc(qqfock%p(1)),vf,[nv,nv])
@@ -1835,6 +1850,8 @@ module tensor_pdm_operations_cc_module
 
            call array_reorder(1.0E0_tensor_dp,iajb%p,iajb%dims,[2,4,1,3],0.0E0_tensor_dp,t2%p)
 
+           print *,"after sorting",norm2(t2%p)
+
         case ("CCSD_LAG_RHS")
 
            call array_reorder(-4.0E0_tensor_dp,iajb%p,iajb%dims,[2,4,1,3],0.0E0_tensor_dp,t2%p)
@@ -1848,6 +1865,10 @@ module tensor_pdm_operations_cc_module
            elm4(1:t2%dims(1),1:t2%dims(2),1:t2%dims(3),1:t2%dims(4)) => t2%p
            of(1:oof%dims(1),1:oof%dims(2)) => oof%p
            vf(1:vvf%dims(1),1:vvf%dims(2)) => vvf%p
+
+           print *,"oof before:",norm2(of)
+           print *,"vvf before:",norm2(vf)
+
            !$omp parallel do collapse(3) default(none) private(i,a,j,b) shared(no,nv,elm4,of,vf) schedule(static)
            do j = 1, no
               do i = 1, no
@@ -1861,6 +1882,7 @@ module tensor_pdm_operations_cc_module
            !$omp end parallel do
         endif
 
+           print *,"after prec",norm2(t2%p)
 
      else
 
@@ -1878,7 +1900,20 @@ module tensor_pdm_operations_cc_module
         select type (t2)
         type is (TiledDistributedTensor)
 
-           call TiledDistributedTensor_get_starting_guess(iajb,t2,oof,vvf,specint,prec)
+           
+           select type (oof)
+           type is (DenseReplicatedTensor)
+           select type (vvf)
+           type is (DenseReplicatedTensor)
+
+              call TiledDistributedTensor_get_starting_guess(iajb,t2,oof,vvf,specint,prec)
+
+           class default
+              call tensor_status_quit("when local=.false. vvf needs to be class type DenseReplicatedTensor",7353)
+           end select
+           class default
+              call tensor_status_quit("when local=.false. oof needs to be class type DenseReplicatedTensor",7353)
+           end select
 
         class default
            call tensor_status_quit("when local=.false. t2 needs to be class type TiledDistributedTensor",7353)
@@ -1894,7 +1929,7 @@ module tensor_pdm_operations_cc_module
   subroutine TiledDistributedTensor_get_starting_guess(iajb,t2,oof,vvf,spec,prec) 
      implicit none
      type(TiledDistributedTensor), intent(inout) :: iajb,t2
-     class(DenseTensor),           intent(in)    :: oof,vvf
+     type(DenseReplicatedTensor), intent(in)    :: oof,vvf
      integer,                      intent(in)    :: spec
      logical,                      intent(in)    :: prec
 
@@ -1967,6 +2002,10 @@ module tensor_pdm_operations_cc_module
         db = t2tdim(2)
         di = t2tdim(3)
         dj = t2tdim(4)
+        !da = t2%ti(lt)%d(1)
+        !db = t2%ti(lt)%d(2)
+        !di = t2%ti(lt)%d(3)
+        !dj = t2%ti(lt)%d(4)
 
         !get offset for global indices
         call get_midx(gtidx,o,t2%ntpm,t2%mode)
@@ -2021,7 +2060,7 @@ module tensor_pdm_operations_cc_module
         select case(spec)
         case(MP2AMP)
            !$omp  parallel do default(none) shared(c,o,t,oof,vvf,&
-           !$OMP  da,db,di,dj) private(i,j,a,b) collapse(3)
+           !$omp  da,db,di,dj) private(i,j,a,b) collapse(3) schedule(static)
            do j=1,dj
               do i=1,di
                  do b=1,db
@@ -2036,7 +2075,7 @@ module tensor_pdm_operations_cc_module
            !$omp end parallel do
         case(CCSD_LAG_RHS)
            !$omp  parallel do default(none) shared(c,e,o,t,oof,vvf,&
-           !$omp  da,db,di,dj) private(i,j,a,b) collapse(3)
+           !$omp  da,db,di,dj) private(i,j,a,b) collapse(3) schedule(static)
            do j=1,dj
               do i=1,di
                  do b=1,db
@@ -2063,8 +2102,10 @@ module tensor_pdm_operations_cc_module
                     do a=1,da
 
                        t(a,b,i,j) = t(a,b,i,j) / &
-                          & (of(o(3)+i,o(3)+i) - vf(o(1)+a,o(1)+a) &
-                          &+ of(o(4)+j,o(4)+j) - vf(o(2)+b,o(2)+b))
+                          & (of(o(3)+i,o(3)+i) &
+                          &- vf(o(1)+a,o(1)+a) &
+                          &+ of(o(4)+j,o(4)+j) &
+                          &- vf(o(2)+b,o(2)+b))
 
                     enddo 
                  enddo

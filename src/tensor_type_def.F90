@@ -101,7 +101,7 @@ module tensor_type_def_module
 !     procedure :: random                  => tensor_random
      !procedure :: assoc                   => tensor_assoc
      !procedure :: deassoc                 => tensor_deassoc
-     !procedure :: get_addr                => tensor_get_address
+     !procedure :: get_addr                => tensor_get_addresses
      !procedure :: is_TiledDistributed     => tensor_is_TiledDistributed
      !procedure :: is_TiledReplicated      => tensor_is_TiledReplicated
      !procedure :: is_Dense                => tensor_is_Dense
@@ -315,6 +315,8 @@ module tensor_type_def_module
   public :: SweetTensor_assoc
   public :: SweetTensor_free_all
   public :: SweetTensor_deassoc
+  public :: BasicTensor_get_bg_stat
+  public :: BasicTensor_set_label
   !public :: tensor_get_nelms
   !public :: tensor_get_mode
   !public :: tensor_get_nlti
@@ -326,7 +328,7 @@ module tensor_type_def_module
   !public :: tensor_get_ntpm_idx
   !public :: tensor_assoc
   !public :: tensor_deassoc
-  !public :: tensor_get_address
+  !public :: tensor_get_addresses
   !public :: tensor_is_TiledDistributed
   !public :: tensor_is_TiledReplicated
   !public :: tensor_is_Dense
@@ -655,7 +657,7 @@ module tensor_type_def_module
 !    call tensor_free_aux(self)
 !
 !  end subroutine tensor_deassoc
-!  pure subroutine tensor_get_address(self,addr)
+!  pure subroutine tensor_get_addresses(self,addr)
 !     implicit none
 !     class(tensor), intent(in)  :: self
 !     integer, intent(out)       :: addr(:)
@@ -664,7 +666,7 @@ module tensor_type_def_module
 !     else
 !        addr = -1
 !     endif
-!  end subroutine tensor_get_address
+!  end subroutine tensor_get_addresses
 !  !> \author Patrick Ettenhuber
 !  !> \date October 2015
 !  !> \brief check if tensor is tiled distributed
@@ -1078,5 +1080,26 @@ module tensor_type_def_module
 
   end function label_get_filename
 
+  pure function BasicTensor_get_bg_stat(T) result(bg)
+     implicit none
+     logical                        :: bg
+     class(BasicTensor), intent(in) :: T
+     bg = T%bg_alloc
+  end function BasicTensor_get_bg_stat
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   February, 2016
+  !Intent: Get the label of a tensor
+  !Input:
+  !       - label: the tensor label
+  !Output:
+  !       - self:  The BasicTensor
+  pure subroutine BasicTensor_set_label(self,label)
+     implicit none
+     class(BasicTensor), intent(inout) :: self
+     character*(*),intent(in)          :: label
+     write(self%label,*) trim(label)
+     self%label = adjustl(self%label)
+  end subroutine BasicTensor_set_label
 
 end module tensor_type_def_module

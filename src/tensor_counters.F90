@@ -192,13 +192,26 @@ module tensor_counters_module
   subroutine tensor_free_counters()
      implicit none
      integer(tensor_standard_int) :: i
+     logical :: all_ok
+     call tensor_stack_push("tensor_free_counters")
 
      !write (*,*) "Tensor memory finalization:"
      !write (*,*) "---------------------------"
 
+     all_ok = .true.
+
      do i=1,tensor_nmem_idx
 
-        if (counters(i)%curr_ /= 0) call tensor_status_quit("ERROR(tensor_free_counters): memory counter not zero",332)
+        if (counters(i)%curr_ /= 0)then
+           write (*,'(a)',advance='no') "Currently allocated bytes of type"
+           call write_string_for_type(i)
+           write (*,*) counters(i)%curr_
+           !write (*,'(a)',advance='no') "Max       allocated bytes of type"
+           !call write_string_for_type(i)
+           !write (*,*) counters(i)%high_
+           write (*,*) "--------------------------------------------------------------------------"
+           all_ok = .false.
+        endif
 
         !write (*,'(a)',advance='no') "Currently allocated bytes of type"
         !call write_string_for_type(i)
@@ -209,6 +222,12 @@ module tensor_counters_module
         !write (*,*) "--------------------------------------------------------------------------"
 
      enddo
+
+     if(.not.all_ok)then
+        call tensor_status_quit("memory counter not zero",332)
+     endif
+
+     call tensor_stack_pop()
   end subroutine tensor_free_counters
 
   subroutine write_string_for_type(i)
