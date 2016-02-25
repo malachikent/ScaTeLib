@@ -1,7 +1,7 @@
 !This module provides an infrastructure for distributed tensor algebra
 !that avoids loading full tensors into RAM of a single node.
 !AUTHOR: Dmitry I. Lyakh: quant4me@gmail.com, liakhdi@ornl.gov
-!REVISION: 2016/02/11 (started 2014/09/01).
+!REVISION: 2016/02/25 (started 2014/09/01).
 !DISCLAIMER:
 ! This code was developed in support of the INCITE project CHP100
 ! at the National Center for Computational Sciences at
@@ -1027,7 +1027,7 @@
         end subroutine dil_subtensor_permute
 !----------------------------------------------------------------
         subroutine dil_subtensor_align(obji,tens_tiled,ierr,objo)
-!Returns a subtensor, aligned with respect to a given distributed tensor,
+!Returns a subtensor aligned with respect to a given distributed tensor,
 !which contains the given input subtensor. If <objo> is absent,
 !the original subtensor will be replaced by the aligned one.
         implicit none
@@ -1047,6 +1047,7 @@
          enddo
          if(errc.eq.0) then
           in_place=.true.; if(present(objo)) in_place=.false.
+          if(.not.in_place) objo%rank=obji%rank
           do i=1,obji%rank
            j=mod(obji%lbnd(i)-IND_NUM_START,int(tens_tiled%tdim(i),INTD))
            if(in_place) then
@@ -1062,7 +1063,7 @@
             if(obji%lbnd(i)+obji%dims(i).gt.IND_NUM_START+int(tens_tiled%dims(i),INTD))&
              &obji%dims(i)=(IND_NUM_START+int(tens_tiled%dims(i),INTD))-obji%lbnd(i)
            else
-            objo%dims(i)=obji%dims(i)+(int(tens_tiled%tdim(i),INTD)-j)
+            objo%dims(i)=objo%dims(i)+(int(tens_tiled%tdim(i),INTD)-j)
             if(objo%lbnd(i)+objo%dims(i).gt.IND_NUM_START+int(tens_tiled%dims(i),INTD))&
              &objo%dims(i)=(IND_NUM_START+int(tens_tiled%dims(i),INTD))-objo%lbnd(i)
            endif
@@ -5309,15 +5310,21 @@
 #else
         real(real_kind), pointer:: slice_tmp(:),tile_tmp(:),tl(:)
 #endif
-        integer(INTD):: n2o(MAX_TENSOR_RANK),mlndx_in(MAX_TENSOR_RANK),mlndx_out(MAX_TENSOR_RANK)
+        integer(INTD):: n2o(MAX_TENSOR_RANK),mlndx_in(MAX_TENSOR_RANK),mlndx_out(MAX_TENSOR_RANK),impir,sl
         integer(INTL):: volp,volc,par_slice_vol,out_slice_vol,in_tile_vol
         type(subtens_t):: out_subtens,in_subtens
         logical:: win_lck,trivial
+!       character(1024):: str !debug
 
         errc=0; nullify(slice_tmp); nullify(tile_tmp); nullify(tl)
         if(present(locked)) then; win_lck=locked; else; win_lck=.false.; endif !by default MPI windows are assumed unlocked
         if(tens_in%mode.gt.0.and.tens_out%mode.eq.tens_in%mode) then
          n=tens_in%mode
+!        impir=my_mpi_rank(tensor_work_comm) !debug
+!        write(*,'("#DEBUG(DIL)[",i5,"]: dil_tensor_redistribute:")') impir !debug
+!        write(*,'("#DEBUG(DIL)[",i5,"]: IN :",32(1x,i7))') impir,tens_in%dims(1:n),tens_in%tdim(1:n) !debug
+!        write(*,'("#DEBUG(DIL)[",i5,"]: O2N:",32(1x,i7))') impir,o2n(1:n) !debug
+!        write(*,'("#DEBUG(DIL)[",i5,"]: OUT:",32(1x,i7))') impir,tens_out%dims(1:n),tens_out%tdim(1:n) !debug
          if(present(o2n)) then
           trivial=permutation_trivial(n,o2n,errc)
          else
@@ -5344,10 +5351,16 @@
              do i=1,n; mlndx_in(i)=IND_NUM_START+(mlndx_out(i)-1)*tens_out%tdim(i); enddo !dimension lower bounds
              do i=1,n; mlndx_out(i)=min(mlndx_in(i)+tens_out%tdim(i)-1,IND_NUM_START+tens_out%dims(i)-1); enddo !upper bounds
              call dil_subtensor_set(out_subtens,n,mlndx_in,mlndx_out,errc); if(errc.ne.0) then; errc=3; exit tloop; endif
+!            call dil_subtensor_print(out_subtens,str,sl) !debug
+!            write(*,'("#DEBUG(DIL)[",i5,"]: out_subtens: ",A128)') impir,str(1:sl) !debug
              if(.not.trivial) then
               call dil_subtensor_permute(out_subtens,n2o,errc); if(errc.ne.0) then; errc=4; exit tloop; endif
+!             call dil_subtensor_print(out_subtens,str,sl) !debug
+!             write(*,'("#DEBUG(DIL)[",i5,"]: out_subtens permuted: ",A128)') impir,str(1:sl) !debug
              endif
              call dil_subtensor_align(out_subtens,tens_in,errc,in_subtens) !"in_subtens" contains the parental slice configuration
+!            call dil_subtensor_print(in_subtens,str,sl) !debug
+!            write(*,'("#DEBUG(DIL)[",i5,"]: parental slice: ",A128)') impir,str(1:sl) !debug
              if(errc.ne.0) then; errc=5; exit tloop; endif
              volp=dil_subtensor_vol(in_subtens)  !parental slice volume
              volc=dil_subtensor_vol(out_subtens) !target slice volume
