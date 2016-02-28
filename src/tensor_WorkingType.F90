@@ -674,17 +674,17 @@ contains
   
      select case(o)
      case('+')
-        call tensor_set_element_basic(self%p,idx,elm+tensor_get_element_basic(self%p,idx))
+        call tensor_set_element_basic(self%p,idx,tensor_get_element_basic(self%p,idx)+elm)
      case('-')
-        call tensor_set_element_basic(self%p,idx,elm-tensor_get_element_basic(self%p,idx))
-     case('_')
         call tensor_set_element_basic(self%p,idx,tensor_get_element_basic(self%p,idx)-elm)
      case('*')
-        call tensor_set_element_basic(self%p,idx,elm*tensor_get_element_basic(self%p,idx))
+        call tensor_set_element_basic(self%p,idx,tensor_get_element_basic(self%p,idx)*elm)
      case('/')
-        call tensor_set_element_basic(self%p,idx,elm/tensor_get_element_basic(self%p,idx))
-     case('\')
         call tensor_set_element_basic(self%p,idx,tensor_get_element_basic(self%p,idx)/elm)
+     case('_')
+        call tensor_set_element_basic(self%p,idx,elm-tensor_get_element_basic(self%p,idx))
+     case('\')
+        call tensor_set_element_basic(self%p,idx,elm/tensor_get_element_basic(self%p,idx))
      case default
         call tensor_status_quit("unkown operator, allowed choices are + - _ * / \",7353)
      end select
