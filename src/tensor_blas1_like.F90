@@ -86,7 +86,7 @@ contains
 
      include "tensor_blas1_post.inc"
 
-     call tensor_mpi_barrier(tensor_work_comm)
+     !call tensor_mpi_barrier(tensor_work_comm)
 
   end subroutine PDMTensor_add_par
 

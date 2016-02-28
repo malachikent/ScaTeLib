@@ -847,7 +847,7 @@ contains
   !Output:
   !       -x:   result tensor
   !       -buf: buffer information
-  subroutine tensor_add_class(x,b,y,a,order,buf)
+  subroutine tensor_add_class(x,b,y,a,order,buf,DataAsync)
      implicit none
      type(tensor), intent(inout)        :: x
      type(tensor), intent(in)           :: y
@@ -855,6 +855,7 @@ contains
      integer,          intent(in),    optional :: order(:)
      real(tensor_dp),  intent(in),    optional :: a
      type(buffer_spec),intent(inout), optional :: buf
+     logical, intent(in) ,optional         :: DataAsync
 
 #ifdef VAR_TENSOR_CLASS
      class(BasicTensor), pointer :: T1, T2
@@ -867,7 +868,7 @@ contains
         select type(T2)
         class is (SweetTensor)
 
-           call SweetTensor_add(T1,b,T2,a=a,order=order,buf=buf)
+           call SweetTensor_add(T1,b,T2,a=a,order=order,buf=buf,DataAsync=DataAsync)
 
         end select
      end select
@@ -876,7 +877,7 @@ contains
   end subroutine tensor_add_class
 
 #ifdef VAR_TENSOR_CLASS
-  subroutine SweetTensor_add(x,b,y,a,order,buf)
+  subroutine SweetTensor_add(x,b,y,a,order,buf,DataAsync)
      implicit none
      !> array input, this is the result array with overwritten data
      class(SweetTensor), intent(inout) :: x
@@ -888,10 +889,12 @@ contains
      integer, intent(in), optional :: order(x%mode)
      !> optional argument to scale x on the fly
      real(tensor_dp), intent(in), optional :: a
-     type(buffer_spec), optional :: buf
+     type(buffer_spec), optional           :: buf
+     logical, intent(in) ,optional         :: DataAsync
      real(tensor_dp),pointer :: buffer(:)
      real(tensor_dp) :: pre1
      integer :: ti,i,nel,o(x%mode), ro(x%mode)
+     logical :: UpdateFullTensorFromOneNode
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
 #endif
@@ -899,6 +902,8 @@ contains
      pre1 = 1.0E0_tensor_dp
      if(present(a))pre1 = a
 
+     UpdateFullTensorFromOneNode=.false.
+     if(present(DataAsync))UpdateFullTensorFromOneNode=DataAsync
 
 
      if(x%mode/=y%mode)call tensor_status_quit("ERROR(SweetTensor_add): modes of arrays not compatible",-1)
@@ -943,23 +948,7 @@ contains
 
         type is (TiledDistributedTensor)
 
-           call tensor_alloc_mem(buffer,y%tsize)
-           !TODO:IMPLEMENT MULTIPLE BUFFERING AND MOVE TO lspdm_tensor_operations!!!!!!
-           do ti=1,y%ntiles
-
-              nel = get_Tsize_c(int(ti),int(y%dims),int(y%tdim),int(y%mode))
-
-#ifdef TENSORS_IN_LSDALTON
-              call time_start_phase( PHASE_COMM )
-#endif
-              call TiledDistributedTensor_get_tile(y,int(ti,kind=tensor_standard_int),buffer,nel)
-#ifdef TENSORS_IN_LSDALTON
-              call time_start_phase( PHASE_WORK )
-#endif
-
-              call tile_in_fort(b,buffer,ti,int(y%tdim),pre1,x%p,x%dims,int(x%mode),ro)
-           enddo
-           call tensor_free_mem(buffer)
+           call TiledDistributedTensor_gather(b,y,pre1,x%p,x%nelms,buf=buf)
 
 #endif
 
@@ -971,7 +960,15 @@ contains
      type is (TiledDistributedTensor)
 
         select type(y)
-        class is (SweetTensor)
+        class is (DenseTensor)
+
+        if( UpdateFullTensorFromOneNode )then
+           call TiledDistributedTensor_scatter(b,y%p,pre1,x,y%nelms,buf=buf)
+        else
+           call PDMTensor_add_par(pre1,x,b,y,o,buf=buf)
+        endif
+
+        class is (TiledDistributedTensor)
 
            call PDMTensor_add_par(pre1,x,b,y,o,buf=buf)
 
