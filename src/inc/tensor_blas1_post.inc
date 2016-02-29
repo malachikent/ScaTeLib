@@ -17,5 +17,6 @@
      endif
 
      !critical barrier if synchronization is not achieved by other measures
-     if( tensor_always_sync ) call tensor_mpi_barrier(tensor_work_comm)
+     if( tensor_always_sync .or. fs ) call tensor_mpi_barrier(tensor_work_comm)
+
      call tensor_stack_pop()

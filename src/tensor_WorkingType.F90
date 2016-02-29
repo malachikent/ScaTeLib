@@ -111,6 +111,7 @@ public :: tensor_get_mode
 public :: tensor_get_dims
 public :: tensor_get_tdim
 public :: tensor_get_actd
+public :: tensor_get_amtd
 public :: tensor_get_tsze
 public :: tensor_get_ntpm
 public :: tensor_get_dims_idx
@@ -193,6 +194,12 @@ interface tensor_acc_tile
    module procedure tensor_acctile_modeidx_c,tensor_acctile_combidx_c 
 end interface tensor_acc_tile
 #endif
+interface tensor_get_amtd
+   module procedure tensor_get_amtd_c,tensor_get_amtd_m
+end interface tensor_get_amtd
+interface tensor_get_actd
+   module procedure tensor_get_actd_c,tensor_get_actd_m
+end interface tensor_get_actd
 
 interface get_residence_of_tile
    module procedure get_residence_of_tile44444, &
@@ -2322,7 +2329,7 @@ contains
      !> input, the index of the tile in modular form and the number of elements
      integer,intent(in)            :: modidx(tensor_get_mode(T))
      !> input the fortan array which should be transferred to the tile
-     real(tensor_dp),intent(inout) :: fort(tensor_get_nelms(T))
+     real(tensor_dp),intent(inout) :: fort(tensor_get_actd_m(T,modidx))
      logical, optional, intent(in) :: flush_it
      integer(tensor_mpi_kind),intent(inout), optional :: req
      integer, optional, intent(in) :: tdim(:)
@@ -2360,7 +2367,7 @@ contains
      implicit none
      class(tensor),intent(in) ::T
      integer,intent(in)            :: modidx(tensor_get_mode(T))
-     real(tensor_dp),intent(inout) :: fort(tensor_get_nelms(T))
+     real(tensor_dp),intent(inout) :: fort(tensor_get_actd_m(T,modidx))
      logical, optional, intent(in) :: flush_it
      integer(tensor_mpi_kind),intent(inout),optional :: req
      integer, optional, intent(in) :: tdim(:)
@@ -2398,7 +2405,7 @@ contains
      implicit none
      class(tensor),intent(in) :: T
      integer,intent(in)            :: modidx(tensor_get_mode(T))
-     real(tensor_dp),intent(inout) :: fort(tensor_get_nelms(T))
+     real(tensor_dp),intent(inout) :: fort(tensor_get_actd_m(T,modidx))
      logical, optional, intent(in) :: flush_it
      integer(tensor_mpi_kind), intent(inout), optional :: req
      integer, optional, intent(in) :: tdim(:)
@@ -2478,7 +2485,7 @@ contains
      !> input, the index of the tile in modular form and the number of elements
      integer,intent(in)            :: cidx
      !> input the fortan array which should be transferred to the tile
-     real(tensor_dp),intent(inout) :: fort(tensor_get_nelms(T))
+     real(tensor_dp),intent(inout) :: fort(tensor_get_actd_c(T,cidx))
      logical, optional, intent(in) :: flush_it
      integer(tensor_mpi_kind),intent(inout), optional :: req
      integer, optional, intent(in) :: tdim(:)
@@ -2489,7 +2496,7 @@ contains
 
      Tp => T%p
 
-     nelms = tensor_get_nelms(T)
+     nelms = tensor_get_actd_c(T,cidx)
 
      select type(Tp)
 #ifdef VAR_MPI
@@ -2529,7 +2536,7 @@ contains
      implicit none
      class(tensor),intent(in)  ::T
      integer,intent(in)            :: cidx
-     real(tensor_dp),intent(inout) :: fort(tensor_get_nelms(T))
+     real(tensor_dp),intent(inout) :: fort(tensor_get_actd_c(T,cidx))
      logical, optional, intent(in) :: flush_it
      integer(tensor_mpi_kind),intent(inout),optional :: req
      integer, optional, intent(in) :: tdim(:)
@@ -2541,7 +2548,8 @@ contains
 
      Tp => T%p
 
-     nelms = tensor_get_nelms(T)
+     nelms = tensor_get_actd_c(T,cidx)
+
      select type(Tp)
 #ifdef VAR_MPI
      type is (TiledDistributedTensor)
@@ -2580,7 +2588,7 @@ contains
      implicit none
      class(tensor),intent(in) ::T
      integer,intent(in)            :: cidx
-     real(tensor_dp),intent(inout) :: fort(tensor_get_nelms(T))
+     real(tensor_dp),intent(inout) :: fort(tensor_get_actd_c(T,cidx))
      logical, optional, intent(in) :: flush_it
      integer(tensor_mpi_kind),intent(inout),optional :: req
      integer, optional, intent(in) :: tdim(:)
@@ -2592,7 +2600,7 @@ contains
 
      Tp => T%p
 
-     nelms = tensor_get_nelms(T)
+     nelms = tensor_get_actd_c(T,cidx)
      select type(Tp)
 #ifdef VAR_MPI
      type is (TiledDistributedTensor)
@@ -3211,13 +3219,34 @@ contains
   !       - tidx: the global tile index
   !Output:
   !       - tdim: the (actual) tile dimensions
-  pure function tensor_get_actd(self,tidx) result(tdim)
+  pure function tensor_get_amtd_c(self,tidx) result(tdim)
      implicit none
      class(tensor), intent(in) :: self
      integer,       intent(in) :: tidx
      integer                   :: tdim(tensor_get_mode(self))
      tdim = get_Tsize_m(tidx,tensor_get_dims(self),tensor_get_tdim(self),tensor_get_mode(self))
-  end function tensor_get_actd
+  end function tensor_get_amtd_c
+  pure function tensor_get_amtd_m(self,tidx) result(tdim)
+     implicit none
+     class(tensor), intent(in) :: self
+     integer,       intent(in) :: tidx(tensor_get_mode(self))
+     integer                   :: tdim(tensor_get_mode(self))
+     tdim = get_Tsize_m(tidx,tensor_get_dims(self),tensor_get_tdim(self),tensor_get_mode(self))
+  end function tensor_get_amtd_m
+  pure function tensor_get_actd_c(self,tidx) result(tdim)
+     implicit none
+     class(tensor), intent(in) :: self
+     integer,       intent(in) :: tidx
+     integer                   :: tdim
+     tdim = get_Tsize_c(tidx,tensor_get_dims(self),tensor_get_tdim(self),tensor_get_mode(self))
+  end function tensor_get_actd_c
+  pure function tensor_get_actd_m(self,tidx) result(tdim)
+     implicit none
+     class(tensor), intent(in) :: self
+     integer,       intent(in) :: tidx(tensor_get_mode(self))
+     integer                   :: tdim
+     tdim = get_Tsize_c(tidx,tensor_get_dims(self),tensor_get_tdim(self),tensor_get_mode(self))
+  end function tensor_get_actd_m
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   February, 2016
@@ -3249,23 +3278,27 @@ contains
   !Date:   February, 2016
   !Intent: copy a sweet tensor
   !Input:
+  !       - force_sync: synchronize nodes after the operation
   !       - order: reorder while copying
   !Output:
   !       - f_T: from tensor
   !       - t_T: to   tensor
   !       - buf: optional buffer specification
-  subroutine SweetTensor_cp_data(f_T,t_T,order,buf)
+  subroutine SweetTensor_cp_data(f_T,t_T,order,buf,DataAsync,force_sync)
     implicit none
     class(SweetTensor),intent(in)    :: f_T
     class(SweetTensor),intent(inout) :: t_T
     integer, intent(in),optional :: order(t_T%mode)
-     type(buffer_spec), intent(inout), optional :: buf
+    type(buffer_spec), intent(inout), optional :: buf
+    logical, intent(in), optional :: force_sync,DataAsync
     integer :: i
     real(tensor_dp) :: tilemem,MemFree
     integer :: o(f_T%mode),ro(f_T%mode)
+    logical :: fs, UpdateFullTensorFromOneNode
+    call tensor_stack_push("SweetTensor_cp_data")
+
     if(f_T%nelms/=t_T%nelms)then
-      call tensor_status_quit("ERROR(SweetTensor_cp_data):arrays need the same number of& 
-      & elements",lspdm_stdout)
+      call tensor_status_quit("arrays need the same number of elements",7353)
     endif
 
     if(present(order))then
@@ -3278,6 +3311,11 @@ contains
     do i = 1, f_T%mode
        ro(o(i)) = i
     enddo
+
+    fs = .false.
+    if(present(force_sync))fs=force_sync
+    UpdateFullTensorFromOneNode=.false.
+    if(present(DataAsync))UpdateFullTensorFromOneNode=DataAsync
     
     select type(f_T)
     class is (DenseTensor)
@@ -3287,27 +3325,20 @@ contains
        class is (DenseTensor)
 
           call array_reorder(1.0E0_tensor_dp,f_T%p,t_T%dims,o,0.0E0_tensor_dp,t_T%p)
+          fs = .false.
 
 #ifdef VAR_MPI
        type is (TiledDistributedTensor)
 
-          if(t_T%mpi%access_type==AT_All)then
-
-             do i=1,t_T%nlti
-                call tile_from_fort(1.0E0_tensor_dp,f_T%p,f_T%dims,int(t_T%mode),&
-                   &0.0E0_tensor_dp,t_T%ti(i)%t,int(t_T%ti(i)%gt),int(t_T%tdim),o)
-             enddo
-
-          else
-
-             !call tensor_scatter(1.0E0_tensor_dp,f_T%p,0.0E0_tensor_dp,t_T,f_T%nelms,order=order,buf=buf)
+          if(UpdateFullTensorFromOneNode)then
              call TiledDistributedTensor_scatter(1.0E0_tensor_dp,f_T%p,0.0E0_tensor_dp,t_T,f_T%nelms,order=order,buf=buf)
-
+          else
+             call PDMTensor_cp(t_T,f_T,ro,force_sync=force_sync)
           endif
 
 #endif
        class default
-          call tensor_status_quit("ERROR(SweetTensor_cp_data):operation not yet implemented",lspdm_stdout)
+          call tensor_status_quit("operation not yet implemented",lspdm_stdout)
        end select
 
 
@@ -3318,23 +3349,22 @@ contains
        select type(t_T)
        class is (DenseTensor)
 
-          !call cp_tileddata2fort(f_T,t_T%elm1,f_T%nelms,.true.,order = o)
           call TiledDistributedTensor_gather(1.0E0_tensor_dp,f_T,0.0E0_tensor_dp,t_T%p,t_T%nelms,order=order,buf=buf)
 
        type is (TiledDistributedTensor)
 
-             call PDMTensor_cp(t_T,f_T,ro)
+          call PDMTensor_cp(t_T,f_T,ro,force_sync=force_sync)
 
        class default
 
-          call tensor_status_quit("ERROR(SweetTensor_cp_data):operation not yet  implemented",lspdm_stdout)
+          call tensor_status_quit("operation not yet implemented 1",lspdm_stdout)
 
        end select
 
 
 #endif
     class default
-       call tensor_status_quit("ERROR(SweetTensor_cp_data):operation not yet  implemented",lspdm_stdout)
+       call tensor_status_quit("operation not yet implemented 2",lspdm_stdout)
     end select
 
 #ifdef VAR_MPI
@@ -3343,6 +3373,7 @@ contains
        call DenseReplicatedTensor_sync(t_T)
     end select
 #endif
+    call tensor_stack_pop()
   end subroutine SweetTensor_cp_data
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)

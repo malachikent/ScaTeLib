@@ -12,7 +12,7 @@
      integer :: i,j,k,l, sq
      integer(tensor_long_int), parameter :: one = 1
      integer :: ltA,nltiB
-     logical :: B_dense, B_rep, locA, locB, found , simple
+     logical :: B_dense, B_rep, locA, locB, found , simple, fs
      real(tensor_dp), pointer :: w(:), t(:)
      real(tensor_dp) :: res 
      integer(tensor_long_int) :: itest
@@ -25,6 +25,8 @@
      call tensor_stack_push(srname)
 
      res = 0.0E0_tensor_dp
+     fs  = .true.
+     if(present(force_sync))fs=force_sync
 
      call tensor_get_rank(me, master)
      call tensor_get_size(nnod)
@@ -104,6 +106,7 @@
 
            call tensor_buffer(B%mode,root=root,comm=tensor_work_comm)
            call tensor_buffer(order,B%mode)
+           call tensor_buffer(fs)
            call tensor_buffer(pre1)
            call tensor_buffer(pre2,finalize=.true.)
 
@@ -112,6 +115,7 @@
 
            call tensor_buffer(B%mode,root=root,comm=tensor_work_comm)
            call tensor_buffer(order,B%mode)
+           call tensor_buffer(fs)
            call tensor_buffer(pre1)
            call tensor_buffer(pre2)
            call tensor_buffer(B%dims,B%mode)

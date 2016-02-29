@@ -3755,19 +3755,24 @@ module tensor_pdm_operations_simple_module
     call tensor_stack_pop()
   end subroutine TiledTensor_cp_data2fort
 
-  subroutine BasicTensor_scale(T,sc)
+  subroutine BasicTensor_scale(T,sc,force_sync)
      implicit none
      class(BasicTensor)          :: T
      real(tensor_dp), intent(in) :: sc
+     logical, intent(in),optional :: force_sync
 #ifdef VAR_MPI
      integer     :: i,ntiles
      integer(tensor_mpi_kind), parameter :: root = 0
      integer(tensor_mpi_kind) :: me
 #endif
      real(tensor_dp) :: sc_int
+     logical :: fs 
      call tensor_stack_push("BasicTensor_scale")
 
      sc_int = sc
+
+     fs = .false.
+     if(present(force_sync))fs=force_sync
 
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_COMM )
@@ -3787,6 +3792,7 @@ module tensor_pdm_operations_simple_module
      select type(T)
      class is (DenseTensor)
         call dscal(int(T%nelms),sc_int,T%p,1)
+        fs = .false.
 
 #ifdef VAR_MPI
      type is (TiledReplicatedTensor)
@@ -3799,13 +3805,14 @@ module tensor_pdm_operations_simple_module
            call dscal(int(T%ti(i)%e),sc_int,T%ti(i)%t,1)
         enddo
 
+
 #endif
      class default
         call tensor_status_quit("Type not yet implemented",lspdm_stdout)
      end select
 
 #ifdef VAR_MPI
-     if( tensor_always_sync ) call tensor_mpi_barrier(tensor_work_comm)
+     if( tensor_always_sync .or. fs) call tensor_mpi_barrier(tensor_work_comm)
 #endif
 
     call tensor_stack_pop()

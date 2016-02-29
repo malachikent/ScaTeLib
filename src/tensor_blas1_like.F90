@@ -40,13 +40,14 @@ contains
   !arrays must have the same tiling parameters, otherwise it is not implemented
   !> \author Patrick Ettenhuber
   !> \date October 2015
-  function PDMTensor_dot_par(A,B,dest,o,buf) result(res)
+  function PDMTensor_dot_par(A,B,dest,o,buf,force_sync) result(res)
      implicit none
      class(TiledDistributedTensor), intent(in) :: A
      class(SweetTensor), intent(in)            :: B
      integer, intent(in)                       :: dest
      integer, intent(in)                       :: o(B%mode)
      type(buffer_spec), intent(in), optional   :: buf
+     logical, intent(in), optional                :: force_sync
      !internal variables
      real(tensor_dp) :: pre1, pre2
      integer, parameter       :: JOB        = JOB_TENSOR_DDOT 
@@ -68,13 +69,14 @@ contains
   !> \brief add two tensors together
   !> \author Patrick Ettenhuber
   !> \date October 2015
-  subroutine PDMTensor_add_par(pre1,A,pre2,B,o,buf)
+  subroutine PDMTensor_add_par(pre1,A,pre2,B,o,buf,force_sync)
      implicit none
      class(TiledDistributedTensor), intent(inout) :: A
      class(SweetTensor), intent(in)               :: B
      integer, intent(in)                          :: o(B%mode)
      type(buffer_spec), intent(in), optional      :: buf
      real(tensor_dp) :: pre1, pre2
+     logical, intent(in), optional                :: force_sync
      !internal variables
      integer, parameter       :: JOB        = JOB_ADD_PAR
      integer, parameter       :: JOB_BDENSE = JOB_ADD_PAR_BDENSE
@@ -86,20 +88,19 @@ contains
 
      include "tensor_blas1_post.inc"
 
-     !call tensor_mpi_barrier(tensor_work_comm)
-
   end subroutine PDMTensor_add_par
 
   !> \brief calculate the hadamard product of two tensors
   !> \author Patrick Ettenhuber
   !> \date October 2015
-  subroutine PDMTensor_hmul_par(pre1,A,B,o,buf)
+  subroutine PDMTensor_hmul_par(pre1,A,B,o,buf,force_sync)
      implicit none
      class(TiledDistributedTensor), intent(inout) :: A
      class(SweetTensor), intent(in)               :: B
      integer, intent(in)                          :: o(B%mode)
      type(buffer_spec), intent(in), optional      :: buf
      real(tensor_dp) :: pre1, pre2
+     logical, intent(in), optional                :: force_sync
      !internal variables
      integer, parameter       :: JOB        = JOB_HMUL_PAR
      integer, parameter       :: JOB_BDENSE = JOB_HMUL_PAR_BDENSE
@@ -114,20 +115,19 @@ contains
 
      include "tensor_blas1_post.inc"
 
-     call tensor_mpi_barrier(tensor_work_comm)
-
   end subroutine PDMTensor_hmul_par
 
   !> \brief cp data
   !> \author Patrick Ettenhuber
   !> \date October 2015
-  subroutine PDMTensor_cp(A,B,o,buf)
+  subroutine PDMTensor_cp(A,B,o,buf,force_sync)
      implicit none
      class(TiledDistributedTensor), intent(inout) :: A
      class(SweetTensor), intent(in)               :: B
      integer, intent(in)                          :: o(B%mode)
      type(buffer_spec), intent(in), optional      :: buf
      real(tensor_dp) :: pre1, pre2
+     logical, intent(in), optional                :: force_sync
      !internal variables
      integer, parameter       :: JOB        = JOB_CP_ARR
      integer, parameter       :: JOB_BDENSE = JOB_CP_ARR_BDENSE
@@ -139,8 +139,6 @@ contains
         !$omp end workshare
 
      include "tensor_blas1_post.inc"
-
-     call tensor_mpi_barrier(tensor_work_comm)
 
   end subroutine PDMTensor_cp
 #else

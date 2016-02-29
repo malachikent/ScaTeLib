@@ -550,6 +550,7 @@ subroutine pdm_tensor_slave()
       call tensor_buffer(SIN1,root=root,comm=comm)
       call tensor_alloc_mem(intarr1,SIN1)
       call tensor_buffer(intarr1,SIN1)
+      call tensor_buffer(LOG1)
       call tensor_buffer(REAL1)
       call tensor_buffer(REAL2,finalize=.true.)
 
@@ -557,7 +558,7 @@ subroutine pdm_tensor_slave()
       type is (TiledDistributedTensor)
          select type(B)
          class is (SweetTensor)
-            REAL1 = PDMTensor_dot_par(A,B,0,intarr1)
+            REAL1 = PDMTensor_dot_par(A,B,0,intarr1,force_sync=LOG1)
          end select
       end select
 
@@ -573,6 +574,7 @@ subroutine pdm_tensor_slave()
       call tensor_buffer(SIN1,root=root,comm=comm)
       call tensor_alloc_mem(intarr1,SIN1)
       call tensor_buffer(intarr1,SIN1)
+      call tensor_buffer(LOG1)
       call tensor_buffer(REAL1)
       call tensor_buffer(REAL2)
       call tensor_alloc_mem(intarr2,SIN1)
@@ -585,7 +587,7 @@ subroutine pdm_tensor_slave()
       type is (TiledDistributedTensor)
          select type(B)
          class is (SweetTensor)
-            REAL1 = PDMTensor_dot_par(A,B,0,intarr1)
+            REAL1 = PDMTensor_dot_par(A,B,0,intarr1,force_sync=LOG1)
          end select
       end select
 
@@ -603,6 +605,7 @@ subroutine pdm_tensor_slave()
       call tensor_buffer(SIN1,root=root,comm=comm)
       call tensor_alloc_mem(intarr1,SIN1)
       call tensor_buffer(intarr1,SIN1)
+      call tensor_buffer(LOG1)
       call tensor_buffer(REAL1)
       call tensor_buffer(REAL2,finalize=.true.)
 
@@ -610,7 +613,7 @@ subroutine pdm_tensor_slave()
       type is (TiledDistributedTensor)
          select type(B)
          class is (SweetTensor)
-            call PDMTensor_add_par(REAL1,A,REAL2,B,intarr1)
+            call PDMTensor_add_par(REAL1,A,REAL2,B,intarr1,force_sync=LOG1)
          end select
       end select
 
@@ -626,6 +629,7 @@ subroutine pdm_tensor_slave()
       call tensor_buffer(SIN1,root=root,comm=comm)
       call tensor_alloc_mem(intarr1,SIN1)
       call tensor_buffer(intarr1,SIN1)
+      call tensor_buffer(LOG1)
       call tensor_buffer(REAL1)
       call tensor_buffer(REAL2)
       call tensor_alloc_mem(intarr2,SIN1)
@@ -656,6 +660,7 @@ subroutine pdm_tensor_slave()
       call tensor_buffer(SIN1,root=root,comm=comm)
       call tensor_alloc_mem(intarr1,SIN1)
       call tensor_buffer(intarr1,SIN1)
+      call tensor_buffer(LOG1)
       call tensor_buffer(REAL1)
       call tensor_buffer(REAL2,finalize=.true.)
 
@@ -663,7 +668,7 @@ subroutine pdm_tensor_slave()
       type is (TiledDistributedTensor)
          select type(B)
          class is (SweetTensor)
-            call PDMTensor_hmul_par(REAL1,A,B,intarr1)
+            call PDMTensor_hmul_par(REAL1,A,B,intarr1,force_sync=LOG1)
          end select
       end select
 
@@ -679,6 +684,7 @@ subroutine pdm_tensor_slave()
       call tensor_buffer(SIN1,root=root,comm=comm)
       call tensor_alloc_mem(intarr1,SIN1)
       call tensor_buffer(intarr1,SIN1)
+      call tensor_buffer(LOG1)
       call tensor_buffer(REAL1)
       call tensor_buffer(REAL2)
       call tensor_alloc_mem(intarr2,SIN1)
@@ -691,7 +697,7 @@ subroutine pdm_tensor_slave()
       type is (TiledDistributedTensor)
          select type(B)
          class is (SweetTensor)
-            call PDMTensor_hmul_par(REAL1,A,B,intarr1)
+            call PDMTensor_hmul_par(REAL1,A,B,intarr1,force_sync=LOG1)
          end select
       end select
 
@@ -709,6 +715,7 @@ subroutine pdm_tensor_slave()
       call tensor_buffer(SIN1,root=root,comm=comm)
       call tensor_alloc_mem(intarr1,SIN1)
       call tensor_buffer(intarr1,SIN1)
+      call tensor_buffer(LOG1)
       call tensor_buffer(REAL1)
       call tensor_buffer(REAL2,finalize=.true.)
 
@@ -716,7 +723,7 @@ subroutine pdm_tensor_slave()
       type is (TiledDistributedTensor)
          select type(B)
          class is (SweetTensor)
-            call PDMTensor_cp(A,B,intarr1)
+            call PDMTensor_cp(A,B,intarr1,force_sync=LOG1)
          end select
       end select
 
@@ -732,6 +739,7 @@ subroutine pdm_tensor_slave()
       call tensor_buffer(SIN1,root=root,comm=comm)
       call tensor_alloc_mem(intarr1,SIN1)
       call tensor_buffer(intarr1,SIN1)
+      call tensor_buffer(LOG1)
       call tensor_buffer(REAL1)
       call tensor_buffer(REAL2)
       call tensor_alloc_mem(intarr2,SIN1)
@@ -744,7 +752,7 @@ subroutine pdm_tensor_slave()
       type is (TiledDistributedTensor)
          select type(B)
          class is (SweetTensor)
-            call PDMTensor_cp(A,B,intarr1)
+            call PDMTensor_cp(A,B,intarr1,force_sync=LOG1)
          end select
       end select
 

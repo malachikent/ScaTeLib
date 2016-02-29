@@ -269,6 +269,7 @@ module tensor_interface_module
   public :: tensor_local_tile_ptr
   public :: tensor_local_tile_dims_idx
   public :: tensor_get_actd
+  public :: tensor_get_amtd
   public :: tensor_get_ntpm
   public :: tensor_get_dims_idx
   public :: tensor_get_tdim_idx
@@ -373,19 +374,6 @@ module tensor_interface_module
   end interface print_norm
 
  
-  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
-  !Date:   September, 2015
-  !Intent: Interface for tensor additions for the old and 
-  !        the new types
-  interface tensor_add
-!     module procedure tensor_add_normal,&
-!                    & tensor_add_arr2fullfort,&
-!                    & tensor_add_fullfort2arr
-!#ifdef VAR_TENSOR_CLASS
-     module procedure tensor_add_class
-!#endif
-  end interface tensor_add
-
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   September, 2015
   !Intent: Interface for zeroing a tensor 
@@ -847,7 +835,7 @@ contains
   !Output:
   !       -x:   result tensor
   !       -buf: buffer information
-  subroutine tensor_add_class(x,b,y,a,order,buf,DataAsync)
+  subroutine tensor_add(x,b,y,a,order,buf,DataAsync,force_sync)
      implicit none
      type(tensor), intent(inout)        :: x
      type(tensor), intent(in)           :: y
@@ -855,7 +843,7 @@ contains
      integer,          intent(in),    optional :: order(:)
      real(tensor_dp),  intent(in),    optional :: a
      type(buffer_spec),intent(inout), optional :: buf
-     logical, intent(in) ,optional         :: DataAsync
+     logical, intent(in) ,optional         :: DataAsync,force_sync
 
 #ifdef VAR_TENSOR_CLASS
      class(BasicTensor), pointer :: T1, T2
@@ -868,16 +856,16 @@ contains
         select type(T2)
         class is (SweetTensor)
 
-           call SweetTensor_add(T1,b,T2,a=a,order=order,buf=buf,DataAsync=DataAsync)
+           call SweetTensor_add(T1,b,T2,a=a,order=order,buf=buf,DataAsync=DataAsync,force_sync=force_sync)
 
         end select
      end select
 #endif
 
-  end subroutine tensor_add_class
+  end subroutine tensor_add
 
 #ifdef VAR_TENSOR_CLASS
-  subroutine SweetTensor_add(x,b,y,a,order,buf,DataAsync)
+  subroutine SweetTensor_add(x,b,y,a,order,buf,DataAsync,force_sync)
      implicit none
      !> array input, this is the result array with overwritten data
      class(SweetTensor), intent(inout) :: x
@@ -890,7 +878,7 @@ contains
      !> optional argument to scale x on the fly
      real(tensor_dp), intent(in), optional :: a
      type(buffer_spec), optional           :: buf
-     logical, intent(in) ,optional         :: DataAsync
+     logical, intent(in) ,optional         :: DataAsync, force_sync
      real(tensor_dp),pointer :: buffer(:)
      real(tensor_dp) :: pre1
      integer :: ti,i,nel,o(x%mode), ro(x%mode)
@@ -965,12 +953,12 @@ contains
         if( UpdateFullTensorFromOneNode )then
            call TiledDistributedTensor_scatter(b,y%p,pre1,x,y%nelms,buf=buf)
         else
-           call PDMTensor_add_par(pre1,x,b,y,o,buf=buf)
+           call PDMTensor_add_par(pre1,x,b,y,o,buf=buf,force_sync=force_sync)
         endif
 
         class is (TiledDistributedTensor)
 
-           call PDMTensor_add_par(pre1,x,b,y,o,buf=buf)
+           call PDMTensor_add_par(pre1,x,b,y,o,buf=buf,force_sync=force_sync)
 
         class default
            call tensor_status_quit("ERROR(SweetTensor_add):not yet implemented y%itype 2",lspdm_stdout)
@@ -3473,7 +3461,7 @@ contains
           enddo
 
        
-          res = PDMTensor_dot_par( T2, T1, dest, ro )
+          res = PDMTensor_dot_par( T2, T1, dest, ro, force_sync=.false. )
 #endif
 
        class default
@@ -3492,7 +3480,7 @@ contains
           if(T1%mpi%access_type==AT_Master)dest=0
           if(present(opt_par))dest=opt_par
 
-          res = PDMTensor_dot_par( T1, T2, dest, o)
+          res = PDMTensor_dot_par( T1, T2, dest, o, force_sync=.false.)
 
        type is(TiledDistributedTensor)
 
@@ -3500,7 +3488,7 @@ contains
           if(T1%mpi%access_type==AT_Master)dest=0
           if(present(opt_par))dest=opt_par
 
-          res = PDMTensor_dot_par( T1,T2,dest, o)
+          res = PDMTensor_dot_par( T1,T2,dest, o, force_sync=.false.)
 
        class default
 
@@ -4048,7 +4036,7 @@ contains
         &Atype=tensor_get_access_type(template),&
         &fo=tensor_get_offset(template),bg=bgint)
 
-     call tensor_cp_data(template,self)
+     call tensor_cp_data(template,self,force_sync=.true.)
 
      call tensor_stack_pop()
   end subroutine tensor_init_from_tensor
@@ -4937,12 +4925,13 @@ contains
 !    end select
 !
 !  end subroutine tensor_cp_data_normal
-  subroutine tensor_cp_data_class(f_T,t_T,order,buf)
+  subroutine tensor_cp_data_class(f_T,t_T,order,buf,DataAsync,force_sync)
      implicit none
      type(tensor),intent(in)    :: f_T
      type(tensor),intent(inout) :: t_T
      integer, intent(in),optional :: order(:)
      type(buffer_spec), intent(inout), optional :: buf
+     logical, intent(in) ,optional         :: DataAsync,force_sync
      class(BasicTensor), pointer :: T1, T2
      call tensor_stack_push("tensor_cp_data_class")
 
@@ -4954,7 +4943,7 @@ contains
         select type(T2)
         class is (SweetTensor)
 
-           call SweetTensor_cp_data(T1,T2,order=order,buf=buf)
+           call SweetTensor_cp_data(T1,T2,order=order,buf=buf,DataAsync=DataAsync,force_sync=force_sync)
 
         end select
      end select
@@ -5334,15 +5323,17 @@ contains
   !Intent: Scale a tensor
   !Input:
   !       - sc : the scaling factor
+  !       - force_sync : force_sync
   !Output:
   !       - T :  the scaled tensor
-  subroutine tensor_scale_new(T,sc)
+  subroutine tensor_scale_new(T,sc,force_sync)
     implicit none
-    type(tensor)             :: T
-    real(tensor_dp), intent(in)  :: sc
+    type(tensor)                  :: T
+    real(tensor_dp),   intent(in) :: sc
+    logical, optional, intent(in) :: force_sync
     
 #ifdef VAR_TENSOR_CLASS
-    call BasicTensor_scale(T%p,sc)
+    call BasicTensor_scale(T%p,sc,force_sync=force_sync)
 #endif
   end subroutine tensor_scale_new
 
