@@ -1,4 +1,13 @@
 
+        if( simple )then
+           ! load new tiles
+           select type(B)
+           class is (TiledDistributedTensor)
+              if( .not. B%mpi%offset == A%mpi%offset)then
+                 call fill_buffer_for_blas1_like(asyncB,ltA,A,B,buffB,o,.true.)
+              endif
+           end select
+        endif
      enddo LocalTiles
 
      if(.not.B_dense)then

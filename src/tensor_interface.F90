@@ -847,6 +847,7 @@ contains
 
 #ifdef VAR_TENSOR_CLASS
      class(BasicTensor), pointer :: T1, T2
+     call tensor_stack_push("tensor_add")
 
      T1 => x%p
      T2 => y%p
@@ -862,6 +863,7 @@ contains
      end select
 #endif
 
+     call tensor_stack_pop()
   end subroutine tensor_add
 
 #ifdef VAR_TENSOR_CLASS
@@ -883,6 +885,8 @@ contains
      real(tensor_dp) :: pre1
      integer :: ti,i,nel,o(x%mode), ro(x%mode)
      logical :: UpdateFullTensorFromOneNode
+     call tensor_stack_push("SweetTensor_add")
+
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
 #endif
@@ -981,6 +985,8 @@ contains
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
 #endif
+
+     call tensor_stack_pop()
   end subroutine SweetTensor_add
 #endif
 

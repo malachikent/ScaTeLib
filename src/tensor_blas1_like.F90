@@ -83,7 +83,8 @@ contains
      character(17), parameter :: srname     = "PDMTensor_add_par"
      include "tensor_blas1_pre.inc"
 
-        if( pre1 /= 1.0E0_tensor_dp) call dscal(nelmsTA,pre1,wA,1)
+        if( abs(pre1 - 0.0E0_tensor_dp) < 1.0E-13_tensor_dp) wA = 0.0E0_tensor_dp
+        if( abs(pre1 - 1.0E0_tensor_dp) > 1.0E-13_tensor_dp) call dscal(nelmsTA,pre1,wA,1)
         call daxpy(nelmsTA,pre2,wB,1,wA,1)
 
      include "tensor_blas1_post.inc"
@@ -134,9 +135,10 @@ contains
      character(12), parameter :: srname     = "PDMTensor_cp"
      include "tensor_blas1_pre.inc"
 
-        !$omp workshare
-        wA = wB
-        !$omp end workshare
+        !omp workshare
+        !wA = wB
+        call dcopy(nelmsTA,wB,1,wA,1)
+        !omp end workshare
 
      include "tensor_blas1_post.inc"
 

@@ -90,6 +90,7 @@
 
      do i = 1, B%mode
         if(tdimB(i) /= A%tdim(o(i)))then
+           print *,"tdim in mode",i,tdimB(i),A%tdim(o(i))
            call tensor_status_quit("tdim for B does not match with A",-1)
         endif
      enddo
@@ -156,9 +157,10 @@
         call tensor_async_buffer_initialize(asyncB,nbuffsB)
      endif
 
+
      select type(B)
      type is (TiledDistributedTensor)
-        if( B%mpi%offset /= A%mpi%offset .or. .not. simple )then
+        if( .not. (B%mpi%offset == A%mpi%offset.and.simple) )then
            call fill_buffer_for_blas1_like(asyncB,0,A,B,buffB,o,.true.)
         endif
      end select
@@ -179,7 +181,7 @@
         !get number of elements in tiles for A and B
         tdimA   =  A%ti(ltA)%d
         nelmsTA =  A%ti(ltA)%e
-        wA      => A%ti(ltA)%t
+        wA      => A%p(1+(ltA-1)*A%tsize:nelmsTA+(ltA-1)*A%tsize)
 
         cmidB   = get_cidx(mB, ntpmB,B%mode)
         
@@ -200,25 +202,24 @@
 
 
            if( B%mpi%offset == A%mpi%offset .and. simple )then
-              dummy => B%ti(ltA)%t
+              dummy => B%p(1+(ltA-1)*A%tsize:nelmsTA+(ltA-1)*A%tsize)
            else
               ! find tile in buffer
               call tensor_async_buf_find_tile_pos_in_buf(asyncB,int(cmidB),ibufB,found)
               if( .not. found) call tensor_status_quit("B tile must be present",-1)  
               ! flush the window
               call tensor_async_buf_make_sure_tile_is_here(asyncB,B,cmidB)
-              ! load new tiles
-              call fill_buffer_for_blas1_like(asyncB,ltA,A,B,buffB,o,.true.)
 
-              dummy => buffB(:,ibufB)
+              dummy => buffB(1:nelmsTA,ibufB)
            endif
 
            if( simple )then
-              wB => dummy
+              wB => dummy(1:nelmsTA)
            else
               call array_reorder(1.0E0_tensor_dp,dummy,tdimB,ro,0.0E0_tensor_dp,wB)
+              ! load new tiles
+              call fill_buffer_for_blas1_like(asyncB,ltA,A,B,buffB,o,.true.)
            endif
 
-           asyncB%l(ibufB) = .false.
 
         end select

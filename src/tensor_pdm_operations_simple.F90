@@ -255,7 +255,10 @@ module tensor_pdm_operations_simple_module
      class(tensor_async_buffer) :: buf
      call tensor_stack_push("tensor_async_buffer_check_no_l")
 
-     if( any(buf%l) ) call tensor_status_quit(".true. found",-1)
+     if( any(buf%l) ) then
+       print *,"Buffer needed",buf%l
+       call tensor_status_quit(".true. found",-1)
+     endif
 
      call tensor_stack_pop()
   end subroutine tensor_async_buffer_check_no_l
@@ -1117,8 +1120,7 @@ module tensor_pdm_operations_simple_module
      implicit none
      !> array to zero
      class(TiledTensor),intent(inout) :: self
-     integer :: i, ntiles
-     real(tensor_dp), pointer :: t(:)
+     integer :: i
      call tensor_stack_push("PDMTiledTensor_zero")
 #ifdef VAR_MPI
 #ifdef TENSORS_IN_LSDALTON
@@ -1127,20 +1129,11 @@ module tensor_pdm_operations_simple_module
      !get the slaves here
      if(call_slaves(self)) call pdm_tensor_sync(JOB_TENSOR_ZERO,self)
 
-     select type(self)
-     type is (TiledReplicatedTensor)
-        ntiles = self%ntiles
-     type is (TiledDistributedTensor)
-        ntiles = self%nlti
-     class default
-     end select
-
-     !$omp parallel do default(none) shared(self,t,ntiles) private(i)
-     do i=1,ntiles
-        t => self%ti(i)%t
-        t = 0.0E0_tensor_dp
+     !omp workshare
+     do i = 1,size(self%p)
+        self%p(i)=0.0E0_tensor_dp
      enddo
-     !$omp end parallel do
+     !omp end workshare
 
      if( tensor_always_sync ) call tensor_mpi_barrier(tensor_work_comm)
 #endif
@@ -1871,7 +1864,9 @@ module tensor_pdm_operations_simple_module
      endif
 
      !critical barrier if synchronization is not achieved by other measures
-     if( sync .or. tensor_always_sync ) call tensor_mpi_barrier(tensor_work_comm)
+     if( sync .or. tensor_always_sync )then
+        call tensor_mpi_barrier(tensor_work_comm)
+     endif
 
      call tensor_stack_pop()
   end subroutine lspdm_tensor_contract_class
@@ -2217,7 +2212,7 @@ module tensor_pdm_operations_simple_module
 
      maxintmp = tmps / T%tsize
 
-     call tensor_alloc_mem(req,maxintmp)
+     !call tensor_alloc_mem(req,maxintmp)
 
      lock_was_not_set = .not.T%lock_set(1)
      if( alloc_in_dummy .and. lock_was_not_set)call BasicTensor_lock_wins(T,'s', all_nodes = .true. )
@@ -2230,13 +2225,19 @@ module tensor_pdm_operations_simple_module
         bidx = mod(i-1,maxintmp)+1
 
         if( i>maxintmp )then
+#ifdef USE_REQUEST_MPI3_ROUTINES
+           call tensor_mpi_wait(req(bidx))
+#else
            if(alloc_in_dummy)then
-              nelintile = get_Tsize_c(i-maxintmp,int(T%dims),int(T%tdim),int(T%mode))
-              call tensor_mpi_wait(req(bidx))
-
+#if VAR_BRUTE_FLUSH
+              call TiledDistributedTensor_flush_win(T,gtidx=i-maxintmp)
+#else
+              call TiledDistributedTensor_flush_win(T,gtidx=i-maxintmp,local=.true.,only_owner=.true.)
+#endif
            else
               if(T%lock_set(i-maxintmp)) call BasicTensor_unlock_win(T,i-maxintmp)
            endif
+#endif
         endif
 
         nelintile = get_Tsize_c(i,int(T%dims),int(T%tdim),int(T%mode))
@@ -2245,23 +2246,34 @@ module tensor_pdm_operations_simple_module
         b = 1 +( bidx - 1 ) * T%tsize
         e = b + nelintile - 1
 
+#ifdef USE_REQUEST_MPI3_ROUTINES
+        ls = arr%lock_set(1)
+#else
         if( alloc_in_dummy )then
            ls = T%lock_set(1)
         else
            ls = T%lock_set(i)
         endif
+#endif
 
         call tile_from_fort(pre1,fort,fullfortdim,mode,0.0E0_tensor_dp,tmp(b:e),i,tdim,o)
 
         iti = i
 
+#ifdef USE_REQUEST_MPI3_ROUTINES
+        if(abs(pre2-0.0E0_tensor_dp) < 1.0E-13_tensor_dp)then
+           call TiledDistributedTensor_putt88_c(T,iti,tmp(b:e),nelintile,req=req(bidx))
+        else
+           call TiledDistributedTensor_acct88_c(T,iti,tmp(b:e),nelintile,req=req(bidx))
+        endif
+#else
         if( alloc_in_dummy )then
            ! Again a workaround for the PGI compiler
            !call put_acc(T,iti,tmp(b:e),nelintile,req=req(bidx))
            if(abs(pre2-0.0E0_tensor_dp) < 1.0E-13_tensor_dp)then
-              call TiledDistributedTensor_putt88_c(T,iti,tmp(b:e),nelintile,req=req(bidx))
+              call TiledDistributedTensor_putt88_c(T,iti,tmp(b:e),nelintile)!,req=req(bidx))
            else
-              call TiledDistributedTensor_acct88_c(T,iti,tmp(b:e),nelintile,req=req(bidx))
+              call TiledDistributedTensor_acct88_c(T,iti,tmp(b:e),nelintile)!,req=req(bidx))
            endif
         else
            ! Again a workaround for the PGI compiler
@@ -2272,8 +2284,7 @@ module tensor_pdm_operations_simple_module
               call TiledDistributedTensor_acct88_c(T,iti,tmp(b:e),nelintile)
            endif
         endif
-
-        elms_sent = elms_sent + nelintile
+#endif
 
      enddo
 
@@ -2283,28 +2294,40 @@ module tensor_pdm_operations_simple_module
         minstart = 1
      endif
 
+#ifdef USE_REQUEST_MPI3_ROUTINES
+     do i=minstart, arr%ntiles
+        !nelintile = get_Tsize_c(i,int(T%dims),int(T%tdim),int(T%mode))
+        bidx = mod(i-1,maxintmp)+1
+        call tensor_mpi_wait(req(bidx))
+     enddo
+     if(arr%lock_set(1).and.lock_was_not_set)then
+        call tensor_unlock_wins(arr, all_nodes = .true.)
+     endif
+#else
 
      if( alloc_in_dummy )then
-        do i=minstart, T%ntiles
-           nelintile = get_Tsize_c(i,int(T%dims),int(T%tdim),int(T%mode))
-           bidx      = mod(i-1,maxintmp)+1
-           call tensor_mpi_wait(req(bidx))
-        enddo
-        call tensor_mpi_win_flush(T%wi(1), local = .true.)
         if(T%lock_set(1).and.lock_was_not_set) call BasicTensor_unlock_wins(T, all_nodes = .true.)
      else
         do i=minstart, T%ntiles
            if(T%lock_set(i))call BasicTensor_unlock_win(T,i)
         enddo
      endif
+#endif
+     if(internal_alloc)then
+        if( .not.lock_was_not_set .and. alloc_in_dummy )call tensor_mpi_win_flush(T%wi(1), local = .false.)
+     endif
 
-     call tensor_free_mem(req)
      tmp  => null()
      call tensor_buffer_spec_unset(buf_)
 
      if(.not.present(buf))then
         call tensor_buffer_spec_free(buf_)
      endif
+
+#ifdef USE_REQUEST_MPI3_ROUTINES
+     call tensor_free_mem(req)
+#endif
+
 
 #else
      call tensor_status_quit("this routine is FORTRAN 2003 only",-1)
@@ -2602,8 +2625,8 @@ module tensor_pdm_operations_simple_module
      endif
 #else
 
-     print *,"WARNING(BasicTensor_flush_win): it is not recommended to use this &
-        &without mpi 3, if you have mpi 3 make sure you comile with VAR_HAVE_MPI3"
+     call tensor_warning("it is not recommended to use this &
+        &without mpi 3, if you have mpi 3 make sure you comile with VAR_HAVE_MPI3")
 
      if( all_tiles )then
 
@@ -3447,9 +3470,15 @@ module tensor_pdm_operations_simple_module
 
      call tensor_async_buf_find_tile_pos_in_buf(buf,cmidT,ibufT,found)
 
+     ! set to not needed anymore
+     if( found ) buf%l(ibufT) =.false.
+
+#ifdef USE_REQUEST_MPI3_ROUTINES
+     !call tensor_mpi_wait(buf%r(ibufT))
+#endif
+
      if( alloc_in_dummy )then
 
-        !call tensor_mpi_wait(reqA(ibufA))
         if( buf%f(ibufT) )then
            nnod8 = T%mpi%nnod
            offs8 = T%mpi%offset
@@ -3457,12 +3486,11 @@ module tensor_pdm_operations_simple_module
            gt8   = buf%i(ibufT)
 
 #ifdef VAR_BRUTE_FLUSH
+           ! Flush a window irrespective of the nodes
            call TiledDistributedTensor_flush_win(T, gtidx=cmidT)
-#else
-           call TiledDistributedTensor_flush_win(T, gtidx=cmidT, only_owner=.true., local = .true.)
-#endif
 
            call get_residence_of_tile_basic(nnod8,offs8,tsze8,gt8,node8,pos8,idx8,widx8)
+
            flushed_node = node8
            dpos         = pos8
            didx         = idx8
@@ -3487,6 +3515,11 @@ module tensor_pdm_operations_simple_module
 
               endif
            enddo
+#else
+           ! Only flush the owner
+           call TiledDistributedTensor_flush_win(T, gtidx=cmidT, only_owner=.true., local = .true.)
+           buf%f(ibufT) = .false.
+#endif
 
         endif
 
@@ -3517,17 +3550,12 @@ module tensor_pdm_operations_simple_module
      real(tensor_dp), pointer :: t(:)
      call tensor_stack_push("fill_buffer_for_blas1_like")
 
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase(PHASE_WORK)
-#endif
-
      maxcntr         = A%nlti
      break_condition = ( count(buf%l) < buf%n ) .and. (current < maxcntr)
      next            = current + 1
 
      do while (break_condition)
-        
-        
+
         !get the global combined and global mode indices of the current C tile
         gc = A%ti(next)%gt
 
@@ -3544,7 +3572,7 @@ module tensor_pdm_operations_simple_module
         cmidB   = get_cidx(mB,B%ntpm,B%mode)
 
         call check_if_new_instance_needed(cmidB,buf%i,buf%n,get_new,pos=ibufB,set_needed=buf%l)
-
+       
         if( get_new .and. load_it )then
 
            call find_free_pos_in_buf(buf%l,buf%n,ibufB,found)
@@ -3555,7 +3583,7 @@ module tensor_pdm_operations_simple_module
               call time_start_phase( PHASE_COMM )
 #endif
 
-              call TiledDistributedTensor_get_tile(B,cmidB,bbuf(:,ibufB),nelmsTA)
+              call TiledDistributedTensor_get_tile(B,cmidB,bbuf(:,ibufB),nelmsTA,flush_it=.false.)
 
 
 #ifdef TENSORS_IN_LSDALTON
@@ -3827,22 +3855,20 @@ module tensor_pdm_operations_simple_module
      implicit none
      class(BasicTensor), pointer :: p
      integer :: i, ntiles
-     type(tile), pointer         :: t(:)
-
       
      select type(p)
      class is (DenseTensor)
-        !$omp workshare
-        p%p=0.0E0_tensor_dp
-        !$omp end workshare
-     type is (TiledTensor)
-        ntiles =  p%ntiles
-        t      => p%ti
-        !$omp parallel do default(none) shared(t,ntiles) private(i)
-        do i=1,ntiles
-           t(i)%t = 0.0E0_tensor_dp
+        !omp workshare
+        do i = 1,size(p%p)
+           p%p(i)=0.0E0_tensor_dp
         enddo
-        !$omp end parallel do
+        !omp end workshare
+     type is (TiledTensor)
+        !omp workshare
+        do i = 1,size(p%p)
+           p%p(i)=0.0E0_tensor_dp
+        enddo
+        !omp end workshare
 #ifdef VAR_MPI 
      type is(TiledReplicatedTensor)
         call PDMTiledTensor_zero(p)
