@@ -940,7 +940,7 @@ contains
 
         type is (TiledDistributedTensor)
 
-           call TiledDistributedTensor_gather(b,y,pre1,x%p,x%nelms,buf=buf)
+           call TiledDistributedTensor_gather(b,y,pre1,x%p,x%nelms,order=ro,buf=buf)
 
 #endif
 

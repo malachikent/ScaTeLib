@@ -1464,6 +1464,7 @@ module tensor_pdm_operations_cc_module
      ! Avoid compiler warnings
      Ec = 0.0E0_tensor_dp
 
+#ifdef VAR_MPI
      select type(T)
      type is (TiledDistributedTensor)
      select type(G)
@@ -1473,6 +1474,7 @@ module tensor_pdm_operations_cc_module
 
      end select
      end select
+#endif
 
      call tensor_stack_pop()
   end function get_rpa_energy_parallel
@@ -1494,6 +1496,7 @@ module tensor_pdm_operations_cc_module
      ! Avoid compiler warnings
      Ec = 0.0E0_tensor_dp
 
+#ifdef VAR_MPI
      select type(T)
      type is (TiledDistributedTensor)
      select type(G)
@@ -1503,9 +1506,11 @@ module tensor_pdm_operations_cc_module
 
      end select
      end select
+#endif
 
      call tensor_stack_pop()
   end function get_sosex_cont_parallel
+#ifdef VAR_MPI
   function TiledDistributedTensor_get_rpa_energy_parallel(t2,gmo,sos) result(Ec)
      implicit none
      !> two electron integrals in the mo-basis
@@ -1622,6 +1627,7 @@ module tensor_pdm_operations_cc_module
 
      call tensor_stack_pop()
   end function TiledDistributedTensor_get_rpa_energy_parallel
+#endif
 
 
   subroutine precondition_doubles_parallel(omega2,ppfock,qqfock,prec)
@@ -1640,6 +1646,7 @@ module tensor_pdm_operations_cc_module
      p => prec%p
 
 
+#ifdef VAR_MPI
      select type(r)
      type is (TiledDistributedTensor)
      select type(p)
@@ -1655,12 +1662,14 @@ module tensor_pdm_operations_cc_module
      end select
      end select
      end select
+#endif
 
 
      call tensor_stack_pop()
   end subroutine precondition_doubles_parallel
 
 
+#ifdef VAR_MPI
   !> \brief doubles preconditionning routine for pdm distributed doubles
   !amplitudes
   !> \author Patrick Ettenhuber
@@ -1780,6 +1789,7 @@ module tensor_pdm_operations_cc_module
 #endif
      call tensor_stack_pop()
   end subroutine TiledDistributedTensor_precondition_doubles
+#endif
 
 
   subroutine get_starting_guess(iajb,t2, oof, vvf, local, spec, prec)
@@ -1835,6 +1845,7 @@ module tensor_pdm_operations_cc_module
 
      if( local )then
 
+#ifdef VAR_MPI
         select type (iajb)
         type is (TiledDistributedTensor)
            call tensor_status_quit("when local=.true. iajb needs to be class DenseTensor",7353)
@@ -1844,13 +1855,12 @@ module tensor_pdm_operations_cc_module
         type is (TiledDistributedTensor)
            call tensor_status_quit("when local=.true. t2 needs to be class DenseTensor",7353)
         end select
+#endif
 
         select case(spec)
         case("MP2AMP")
 
            call array_reorder(1.0E0_tensor_dp,iajb%p,iajb%dims,[2,4,1,3],0.0E0_tensor_dp,t2%p)
-
-           print *,"after sorting",norm2(t2%p)
 
         case ("CCSD_LAG_RHS")
 
@@ -1866,8 +1876,10 @@ module tensor_pdm_operations_cc_module
            of(1:oof%dims(1),1:oof%dims(2)) => oof%p
            vf(1:vvf%dims(1),1:vvf%dims(2)) => vvf%p
 
-           print *,"oof before:",norm2(of)
-           print *,"vvf before:",norm2(vf)
+
+           print *,"t2%p",norm2(elm4)
+           print *,"of",norm2(of)
+           print *,"vf",norm2(vf)
 
            !$omp parallel do collapse(3) default(none) private(i,a,j,b) shared(no,nv,elm4,of,vf) schedule(static)
            do j = 1, no
@@ -1880,10 +1892,11 @@ module tensor_pdm_operations_cc_module
               enddo
            enddo
            !$omp end parallel do
+           print *,"after",norm2(elm4)
+
         endif
 
-           print *,"after prec",norm2(t2%p)
-
+#ifdef VAR_MPI
      else
 
         select case(spec)
@@ -1921,11 +1934,14 @@ module tensor_pdm_operations_cc_module
         class default
            call tensor_status_quit("when local=.false. iajb needs to be type TiledDistributedTensor",7353)
         end select
+#endif
 
      endif
 
      call tensor_stack_pop()
   end subroutine SweetTensor_get_starting_guess
+
+#ifdef VAR_MPI
   subroutine TiledDistributedTensor_get_starting_guess(iajb,t2,oof,vvf,spec,prec) 
      implicit none
      type(TiledDistributedTensor), intent(inout) :: iajb,t2
@@ -1946,7 +1962,6 @@ module tensor_pdm_operations_cc_module
      call tensor_stack_push("TiledDistributedTensor_get_starting_guess")
 
      call tensor_get_rank(me)
-#ifdef VAR_MPI
 
      no = oof%dims(1)
      nv = vvf%dims(1)
@@ -2126,9 +2141,10 @@ module tensor_pdm_operations_cc_module
      endif
 
      call tensor_mpi_barrier(tensor_work_comm)
-#endif
+
      call tensor_stack_pop()
   end subroutine TiledDistributedTensor_get_starting_guess
+#endif
 
 !  subroutine lspdm_get_combined_SingleDouble_amplitudes(t1,t2,u)
 !     implicit none

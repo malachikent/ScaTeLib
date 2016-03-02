@@ -3905,6 +3905,7 @@ module tensor_pdm_operations_advanced_module
       integer(tensor_long_int) :: ws
       call tensor_stack_push("tensor_fetch_cols")
 
+#ifdef VAR_MPI
       Tp => T%p
       select type(Tp)
       type is(TiledDistributedTensor)
@@ -3916,10 +3917,12 @@ module tensor_pdm_operations_advanced_module
             call TiledDistributedTensor_fetch_cols(Tp,colsn,fort,n,rowsn,symmetric=symmetric)
          endif
       end select
+#endif
 
       call tensor_stack_pop()
    end subroutine tensor_fetch_cols
 
+#ifdef VAR_MPI
    subroutine TiledDistributedTensor_fetch_cols(T,colsn,fort,n,rowsn,wrk,iwrk,symmetric)
       implicit none
       type(TiledDistributedTensor),intent(in) :: T
@@ -4256,6 +4259,7 @@ module tensor_pdm_operations_advanced_module
 #endif
       call tensor_stack_pop()
    end subroutine TiledDistributedTensor_fetch_cols
+#endif
 
 !  subroutine tensor_set_label(T,label)
 !     class(tensor), intent(inout)  :: T

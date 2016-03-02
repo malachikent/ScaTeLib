@@ -1536,6 +1536,7 @@ contains
            end do
         end do
         elm = elm**(1.0_tensor_dp/x_int)
+#ifdef VAR_MPI 
      type is (TiledReplicatedTensor)
         nt  =  self%ntiles
         do t = 1, nt
@@ -1546,7 +1547,6 @@ contains
            end do
         end do
         elm = elm**(1.0_tensor_dp/x_int)
-#ifdef VAR_MPI 
      type is (TiledDistributedTensor)
         elm = tensor_TiledDistributed_norm(self,x_int)
 #endif
@@ -1908,145 +1908,9 @@ contains
   end subroutine tensor_set_access_type_p
 #endif
 
-  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
-  !Date:   October 2015
-  !Intent: get the access type of a tensor
-  !Input:
-  !       - self: the tensor
-  !Output:
-  !       - at: access type, possible values are AT_All, AT_Master
-  !             and AT_None
-  pure function tensor_get_access_type(self) result(at)
-    implicit none
-    integer                   :: at
-    class(tensor), intent(in) :: self
-
-    at = BasicTensor_get_access_type(self%p)
-
-  end function tensor_get_access_type
-  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
-  !Date:   October 2015
-  !Intent: get the access type of a BasicTensor
-  !Input:
-  !       - self: the BasicTensor
-  !Output:
-  !       - at: access type, possible values are AT_All, AT_Master
-  !             and AT_None
-  pure function BasicTensor_get_access_type(self) result(at)
-    implicit none
-    integer                        :: at
-    class(BasicTensor), intent(in) :: self
-
-    select type(self)
-    type is(DenseReplicatedTensor)
-       at = self%mpi%access_type
-    type is(TiledDistributedTensor)
-       at = self%mpi%access_type
-    type is(TiledReplicatedTensor)
-       at = self%mpi%access_type
-    class default
-       at = AT_None
-    end select
-
-  end function BasicTensor_get_access_type
-
-  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
-  !Date:   February, 2016
-  !Intent: get the integer type of a tensor
-  !Input:
-  !       - self: the tensor
-  !Output:
-  !       - Ttype: integer type defined in tensor_parameters.F90
-  function tensor_get_type(self) result(Ttype)
-    implicit none
-    integer                  :: Ttype
-    class(tensor),intent(in) :: self
-    call tensor_stack_push("tensor_get_type")
-
-    Ttype = BasicTensor_get_type(self%p)
-
-    call tensor_stack_pop()
-  end function tensor_get_type
-  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
-  !Date:   February, 2016
-  !Intent: get the integer type of a tensor
-  !Input:
-  !       - self: the tensor
-  !Output:
-  !       - Ttype: integer type defined in tensor_parameters.F90
-  function BasicTensor_get_type(self) result(Ttype)
-     implicit none
-     class(BasicTensor) :: self
-     integer :: Ttype
-     call tensor_stack_push("BasicTensor_get_type")
-
-     select type(self)
-     type is(DenseTensor1D)
-        Ttype = TT_DenseTensor
-     type is(DenseTensor2D)
-        Ttype = TT_DenseTensor
-     type is(DenseTensor3D)
-        Ttype = TT_DenseTensor
-     type is(DenseTensor4D)
-        Ttype = TT_DenseTensor
-     type is(DenseTensor5D)
-        Ttype = TT_DenseTensor
-     type is(DenseTensor6D)
-        Ttype = TT_DenseTensor
-     type is(DenseTensor7D)
-        Ttype = TT_DenseTensor
-     type is(DenseTensorND)
-        Ttype = TT_DenseTensor
-     type is(DenseReplicatedTensor)
-        Ttype = TT_DenseReplicatedTensor
-     type is(TiledDistributedTensor)
-        Ttype = TT_TiledDistributedTensor
-     type is(TiledReplicatedTensor)
-        Ttype = TT_TiledReplicatedTensor
-     class default
-        call tensor_status_quit("unknown tensor type",4886)
-     end select
-
-     call tensor_stack_pop()
-  end function BasicTensor_get_type
 
 
 
-  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
-  !Date:   October 2015
-  !Intent: get the access type of a tensor as a string for easy printing and
-  !        debugging
-  !Input:
-  !       - self: the tensor
-  !Output:
-  !       - at: access type as string
-  function tensor_get_access_type_str(self) result(ats)
-     implicit none
-     !> output  tensor
-     class(tensor) :: self
-     integer :: at
-     character(13) :: ats
-     call tensor_stack_push("tensor_get_access_type_str")
-
-#ifdef VAR_TENSOR_CLASS
-     at = BasicTensor_get_access_type(self%p)
-
-     select case(at)
-     case(AT_None)
-        ats = "None"
-     case(AT_Master)
-        ats = "Master"
-     case(AT_All)
-        ats = "All"
-     case default
-        call tensor_status_quit("wrong access type",4886)
-     end select
-#else
-     ats = "None"
-#endif
-
-     call tensor_stack_pop()
-  end function tensor_get_access_type_str
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   October 2015
@@ -3400,4 +3264,143 @@ contains
      logical :: init
      init = associated(self%p)
   end function tensor_is_initialized
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   February, 2016
+  !Intent: get the integer type of a tensor
+  !Input:
+  !       - self: the tensor
+  !Output:
+  !       - Ttype: integer type defined in tensor_parameters.F90
+  function tensor_get_type(self) result(Ttype)
+    implicit none
+    integer                  :: Ttype
+    class(tensor),intent(in) :: self
+    call tensor_stack_push("tensor_get_type")
+
+    Ttype = BasicTensor_get_type(self%p)
+
+    call tensor_stack_pop()
+  end function tensor_get_type
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   February, 2016
+  !Intent: get the integer type of a tensor
+  !Input:
+  !       - self: the tensor
+  !Output:
+  !       - Ttype: integer type defined in tensor_parameters.F90
+  function BasicTensor_get_type(self) result(Ttype)
+     implicit none
+     class(BasicTensor) :: self
+     integer :: Ttype
+     call tensor_stack_push("BasicTensor_get_type")
+
+     select type(self)
+     type is(DenseTensor1D)
+        Ttype = TT_DenseTensor
+     type is(DenseTensor2D)
+        Ttype = TT_DenseTensor
+     type is(DenseTensor3D)
+        Ttype = TT_DenseTensor
+     type is(DenseTensor4D)
+        Ttype = TT_DenseTensor
+     type is(DenseTensor5D)
+        Ttype = TT_DenseTensor
+     type is(DenseTensor6D)
+        Ttype = TT_DenseTensor
+     type is(DenseTensor7D)
+        Ttype = TT_DenseTensor
+     type is(DenseTensorND)
+        Ttype = TT_DenseTensor
+#ifdef VAR_MPI
+     type is(DenseReplicatedTensor)
+        Ttype = TT_DenseReplicatedTensor
+     type is(TiledDistributedTensor)
+        Ttype = TT_TiledDistributedTensor
+     type is(TiledReplicatedTensor)
+        Ttype = TT_TiledReplicatedTensor
+#endif
+     class default
+        call tensor_status_quit("unknown tensor type",4886)
+     end select
+
+     call tensor_stack_pop()
+  end function BasicTensor_get_type
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: get the access type of a tensor
+  !Input:
+  !       - self: the tensor
+  !Output:
+  !       - at: access type, possible values are AT_All, AT_Master
+  !             and AT_None
+  pure function tensor_get_access_type(self) result(at)
+    implicit none
+    integer                   :: at
+    class(tensor), intent(in) :: self
+
+    at = BasicTensor_get_access_type(self%p)
+
+  end function tensor_get_access_type
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: get the access type of a tensor as a string for easy printing and
+  !        debugging
+  !Input:
+  !       - self: the tensor
+  !Output:
+  !       - at: access type as string
+  function tensor_get_access_type_str(self) result(ats)
+     implicit none
+     !> output  tensor
+     class(tensor) :: self
+     integer :: at
+     character(13) :: ats
+     call tensor_stack_push("tensor_get_access_type_str")
+
+     at = BasicTensor_get_access_type(self%p)
+
+     select case(at)
+     case(AT_None)
+        ats = "None"
+     case(AT_Master)
+        ats = "Master"
+     case(AT_All)
+        ats = "All"
+     case default
+        call tensor_status_quit("wrong access type",4886)
+     end select
+
+     call tensor_stack_pop()
+  end function tensor_get_access_type_str
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: get the access type of a BasicTensor
+  !Input:
+  !       - self: the BasicTensor
+  !Output:
+  !       - at: access type, possible values are AT_All, AT_Master
+  !             and AT_None
+  pure function BasicTensor_get_access_type(self) result(at)
+    implicit none
+    integer                        :: at
+    class(BasicTensor), intent(in) :: self
+
+    select type(self)
+#ifdef VAR_MPI
+    type is(DenseReplicatedTensor)
+       at = self%mpi%access_type
+    type is(TiledDistributedTensor)
+       at = self%mpi%access_type
+    type is(TiledReplicatedTensor)
+       at = self%mpi%access_type
+#endif
+    class default
+       at = AT_None
+    end select
+
+  end function BasicTensor_get_access_type
 end module tensor_WorkingType_module
