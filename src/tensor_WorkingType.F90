@@ -3202,7 +3202,7 @@ contains
 
        class is (DenseTensor)
 
-          call array_reorder(1.0E0_tensor_dp,f_T%p,t_T%dims,o,0.0E0_tensor_dp,t_T%p)
+          call array_reorder(1.0E0_tensor_dp,f_T%p,f_T%dims,o,0.0E0_tensor_dp,t_T%p)
           fs = .false.
 
 #ifdef VAR_MPI
