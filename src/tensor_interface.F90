@@ -2837,17 +2837,20 @@ contains
      enddo
 
 
-#ifdef VAR_MPI
      select type(A)
      class is (DenseTensor)
+#ifdef VAR_MPI
      type is(TiledDistributedTensor)
+#endif
      class default
         call tensor_status_quit("Not implemented for type of A",-1)
      end select
 
      select type(B)
      class is (DenseTensor)
+#ifdef VAR_MPI
      type is(TiledDistributedTensor)
+#endif
      class default
         call tensor_status_quit("Not implemented for type of B",-1)
      end select
@@ -2868,11 +2871,12 @@ contains
            call tensor_status_quit("If C is a DenseTensor, currently B has to be a DenseTensor,too",-1)
         end select
 
+#ifdef VAR_MPI
      type is(TiledDistributedTensor)
 
         call lspdm_tensor_contract_class(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,o,&
            & wrk=wrk,iwrk=iwrk,force_sync=force_sync)
-
+#endif
      class default
         call tensor_status_quit("Not implemented for type of C",-1)
      end select
@@ -2928,7 +2932,6 @@ contains
      !if(k-1/=C%mode) then
      !   call tensor_status_quit("ERROR(tensor_contract): this should have resulted in a seg fault earlier",-1)
      !endif
-#endif
 
      call tensor_stack_pop()
   end subroutine tensor_contract_class_sweet

@@ -3300,19 +3300,19 @@ contains
     Ttype = BasicTensor_get_type(self%p)
     select case(Ttype)
     case (TT_DenseTensor)
-       write(nom,'(A)') "DenseTensor"
+       nom = "DenseTensor"
     case (TT_TiledTensor)
-       write(nom,'(A)') "TiledTensor"
+       nom = "TiledTensor"
 #ifdef VAR_MPI
     case (TT_DenseReplicatedTensor)
-       write(nom,'(A)') "DenseReplicatedTensor"
+       nom = "DenseReplicatedTensor"
     case (TT_TiledReplicatedTensor)
-       write(nom,'(A)') "TiledReplicatedTensor"
+       nom = "TiledReplicatedTensor"
     case (TT_TiledDistributedTensor)
-       write(nom,'(A)') "TiledDistributedTensor"
+       nom = "TiledDistributedTensor"
 #endif
     case default
-       write(nom,'(A)') "Unknown"
+       nom = "Unknown"
     end select
 
     call tensor_stack_pop()
