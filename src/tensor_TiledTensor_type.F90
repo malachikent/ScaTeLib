@@ -348,6 +348,7 @@ module tensor_TiledTensor_type_module
   subroutine TiledTensor_free_all(self)
      implicit none
      class(TiledTensor) :: self
+     call tensor_stack_push("TiledTensor_free_all")
 
      call TiledTensor_free_tiles(self)
 
@@ -376,6 +377,7 @@ module tensor_TiledTensor_type_module
 
      call SweetTensor_free_all(self)
 
+     call tensor_stack_pop()
   end subroutine TiledTensor_free_all
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -630,6 +632,7 @@ module tensor_TiledTensor_type_module
   subroutine TiledDistributedTensor_free_all(self)
      implicit none
      class(TiledDistributedTensor) :: self
+     call tensor_stack_push("TiledDistributedTensor_free_all")
 
      call TiledTensor_free_all(self)
 
@@ -639,6 +642,7 @@ module tensor_TiledTensor_type_module
      self%mpi=> null()
 
 
+     call tensor_stack_pop()
   end subroutine TiledDistributedTensor_free_all
 #endif
 

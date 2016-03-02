@@ -789,9 +789,11 @@ contains
     implicit none
     !> the tensor to free
     class(tensor) :: self
+    call tensor_stack_push("tensor_free with: "//trim(tensor_get_label(self)))
 
     call tensor_free_p(self%p)
 
+    call tensor_stack_pop()
   end subroutine tensor_free
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -2654,7 +2656,7 @@ contains
   !       - label: the label
   !Output:
   !       - self: The tensor
-  pure subroutine tensor_set_label(self,label)
+  subroutine tensor_set_label(self,label)
      implicit none
      class(tensor), intent(inout) :: self
      character*(*),intent(in)     :: label

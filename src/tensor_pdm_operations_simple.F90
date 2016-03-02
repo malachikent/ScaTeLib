@@ -3886,7 +3886,7 @@ module tensor_pdm_operations_simple_module
     implicit none
     !> the tensor to free
     class(BasicTensor), pointer, intent(inout) :: T
-    call tensor_stack_push("tensor_free_p")
+    call tensor_stack_push("tensor_free_p with:"//trim(T%label))
 
     if(.not.associated(T))then
        call tensor_status_quit("tensor is not initialized",84)
@@ -3937,7 +3937,9 @@ module tensor_pdm_operations_simple_module
     type is(TiledReplicatedTensor)
        call TiledReplicatedTensor_free_all(T)
     type is(TiledDistributedTensor)
+       print *,"freeing tiled dist"
        call TiledDistributedTensor_free_all(T)
+       print *,"freeing tiled dist done"
 #endif
     class default
        call tensor_status_quit("type not implemented",84)
@@ -3946,6 +3948,33 @@ module tensor_pdm_operations_simple_module
     call tensor_stack_pop()
   end subroutine tensor_free_all
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   February, 2016
+  !Intent: Get the label of a tensor
+  !Input:
+  !       - label: the tensor label
+  !Output:
+  !       - self:  The BasicTensor
+  subroutine BasicTensor_set_label(self,label)
+     implicit none
+     class(BasicTensor), intent(inout) :: self
+     character*(*),intent(in)          :: label
+     character(tensor_name_length)     :: lab_int
+     integer(tensor_mpi_kind), parameter :: root = 0
+
+#ifdef VAR_MPI
+     if(call_slaves(self))then
+        call pdm_tensor_sync(JOB_TENSOR_SET_LABEL,self)
+        write(lab_int,'(A)') trim(label)
+        call tensor_buffer(lab_int,init_size=tensor_name_length,root=root,comm=tensor_work_comm)
+        call tensor_buffer_finalize()
+     endif
+#endif
+
+     write(self%label,*) trim(label)
+     self%label = adjustl(self%label)
+
+  end subroutine BasicTensor_set_label
 #endif
 
 

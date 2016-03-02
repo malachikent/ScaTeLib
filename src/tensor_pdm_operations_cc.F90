@@ -1877,10 +1877,6 @@ module tensor_pdm_operations_cc_module
            vf(1:vvf%dims(1),1:vvf%dims(2)) => vvf%p
 
 
-           print *,"t2%p",norm2(elm4)
-           print *,"of",norm2(of)
-           print *,"vf",norm2(vf)
-
            !$omp parallel do collapse(3) default(none) private(i,a,j,b) shared(no,nv,elm4,of,vf) schedule(static)
            do j = 1, no
               do i = 1, no
@@ -1892,7 +1888,6 @@ module tensor_pdm_operations_cc_module
               enddo
            enddo
            !$omp end parallel do
-           print *,"after",norm2(elm4)
 
         endif
 

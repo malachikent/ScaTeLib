@@ -4047,8 +4047,8 @@ module tensor_pdm_operations_advanced_module
 #endif
 
       lock_was_not_set =  BasicTensor_get_win_locked(T,1)
-      if( lock_was_not_set .or. .not. alloc_in_dummy )then
-         call BasicTensor_lock_wins(T,'s', all_nodes = alloc_in_dummy,check =.true. )
+      if( .not. lock_was_not_set )then
+         call BasicTensor_lock_wins(T,'s', all_nodes = .true., check =.true. )
       endif
 
       if(internal_alloc)then
@@ -4077,8 +4077,6 @@ module tensor_pdm_operations_advanced_module
          if(i_tile>maxintmp)then
 
             i = tilesn(i_tile-maxintmp)
-
-            !print *,"receiving tile in",i
 
             call get_midx(i,tidx,T%ntpm,mode)
             offs = tidx
@@ -4248,7 +4246,7 @@ module tensor_pdm_operations_advanced_module
       call tensor_free_mem(req)
 #endif
 
-      if( alloc_in_dummy .and. lock_was_not_set )call BasicTensor_unlock_wins(T, all_nodes = .true. )
+      if( .not. lock_was_not_set )call BasicTensor_unlock_wins(T, all_nodes = .true. , check =.false.)
       if( .not. alloc_in_dummy )then
          do i = 1, T%nwins
             if(BasicTensor_get_win_locked(T,i))call tensor_status_quit("a window is not freed",-1)

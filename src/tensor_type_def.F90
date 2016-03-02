@@ -316,7 +316,6 @@ module tensor_type_def_module
   public :: SweetTensor_free_all
   public :: SweetTensor_deassoc
   public :: BasicTensor_get_bg_stat
-  public :: BasicTensor_set_label
   !public :: tensor_get_nelms
   !public :: tensor_get_mode
   !public :: tensor_get_nlti
@@ -395,23 +394,25 @@ module tensor_type_def_module
   subroutine BasicTensor_free_all(self)
      implicit none
      class(BasicTensor) :: self
+     call tensor_stack_push("BasicTensor_free_all")
+
+#ifdef VAR_MPI
+
+     call tensor_free_mem(self%p,self%c,bg=self%bg_alloc)
+
+#else
+
+     call tensor_free_mem(self%p,bg=self%bg_alloc)
+     self%c = c_null_ptr
+
+#endif
 
      deallocate( self%bg_alloc )
      deallocate( self%label    )
 
      self%bg_alloc   => null()
 
-#ifdef VAR_MPI
-
-     call tensor_free_mem(self%p,self%c)
-
-#else
-
-     call tensor_free_mem(self%p)
-     self%c = c_null_ptr
-
-#endif
-
+     call tensor_stack_pop()
   end subroutine BasicTensor_free_all
 
   ! SweetTensor specific routines
@@ -449,15 +450,18 @@ module tensor_type_def_module
   subroutine SweetTensor_free_all(self)
      implicit none
      class(SweetTensor) :: self
+     call tensor_stack_push("SweetTensor_free_all")
 
      call SweetTensor_deassoc(self)
 
      call BasicTensor_free_all(self)
 
+     call tensor_stack_pop()
   end subroutine SweetTensor_free_all
   subroutine SweetTensor_deassoc(self)
      implicit none
      class(SweetTensor) :: self
+     call tensor_stack_push("SweetTensor_deassoc")
 
      deallocate(self%mode)
      deallocate(self%nelms)
@@ -467,6 +471,7 @@ module tensor_type_def_module
 
      call tensor_free_mem(self%dims)
 
+     call tensor_stack_pop()
   end subroutine SweetTensor_deassoc
 
 
@@ -1087,19 +1092,5 @@ module tensor_type_def_module
      bg = T%bg_alloc
   end function BasicTensor_get_bg_stat
 
-  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
-  !Date:   February, 2016
-  !Intent: Get the label of a tensor
-  !Input:
-  !       - label: the tensor label
-  !Output:
-  !       - self:  The BasicTensor
-  pure subroutine BasicTensor_set_label(self,label)
-     implicit none
-     class(BasicTensor), intent(inout) :: self
-     character*(*),intent(in)          :: label
-     write(self%label,*) trim(label)
-     self%label = adjustl(self%label)
-  end subroutine BasicTensor_set_label
 
 end module tensor_type_def_module
