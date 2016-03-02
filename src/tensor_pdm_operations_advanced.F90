@@ -3779,12 +3779,10 @@ module tensor_pdm_operations_advanced_module
 !     !begin with sanity checks
 !     if(T%mode/=mode)then
 !        print *,"ERROR(cp_data2tiled_lowmem):mode of array does not match mode of tiled_array"
-!        stop 1
 !     endif
 !     do i=1,mode
 !        if(T%dims(i)/=dims(i))then
 !           print *,"ERROR(cp_data2tiled_lowmem):dims in input do not match dims of tiled_array"
-!           stop 1
 !        endif
 !     enddo
 !     ! corresponding elements

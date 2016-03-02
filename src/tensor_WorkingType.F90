@@ -1536,12 +1536,21 @@ contains
            end do
         end do
         elm = elm**(1.0_tensor_dp/x_int)
+     type is (TiledReplicatedTensor)
+        nt  =  self%ntiles
+        do t = 1, nt
+           tp => BasicTensor_local_tile_ptr(self,int(t))
+           e  =  self%ti(t)%e
+           do i = 1, e
+              elm = elm + abs(tp(i))**x_int
+           end do
+        end do
+        elm = elm**(1.0_tensor_dp/x_int)
 #ifdef VAR_MPI 
      type is (TiledDistributedTensor)
         elm = tensor_TiledDistributed_norm(self,x_int)
 #endif
      class default
-        stop 1
         call tensor_status_quit("wrong type",38)
      end select
 
@@ -1559,6 +1568,7 @@ contains
      class(BasicTensor), pointer :: p
      integer :: i, ntiles
      type(tile), pointer         :: t(:)
+     call tensor_stack_push("BasicTensor_random")
 
       
      select type(p)
@@ -1579,9 +1589,10 @@ contains
         call PDMTiledTensor_random(p)
 #endif
      class default
-        call tensor_status_quit("ERROR(tensor_zero):not yet implemented",-1)
+        call tensor_status_quit("not yet implemented",-1)
      end select
 
+     call tensor_stack_pop()
   end subroutine BasicTensor_random
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)

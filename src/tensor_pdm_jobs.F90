@@ -36,7 +36,7 @@ use tensor_counters_module
   integer,parameter :: JOB_TENSOR_EXTRACT_OEOS         = 31
   integer,parameter :: JOB_TENSOR_EXTRACT_ODECNP       = 32
   integer,parameter :: JOB_TENSOR_EXTRACT_VDECNP       = 33
-  integer,parameter :: JOB_INIT_TENSOR_TILED_REPL      = 34
+  integer,parameter :: JOB_INIT_TiledReplicatedTensor  = 34
   integer,parameter :: JOB_TENSOR_SET_LABEL            = 35
   integer,parameter :: JOB_GET_MP2_ST_GUESS            = 36
   integer,parameter :: JOB_tensor_rand                 = 37

@@ -2760,7 +2760,7 @@ module tensor_pdm_operations_simple_module
      if(present(bg))bg_int = bg
      tdim_present = present(tdim)
 
-     call pdm_tensor_sync(JOB_INIT_TENSOR_TILED)
+     call pdm_tensor_sync(JOB_INIT_TiledReplicatedTensor)
 
      call tensor_buffer(mode,root=0_tensor_mpi_kind,comm=tensor_work_comm)
      call tensor_buffer(dims,mode)
@@ -3326,8 +3326,6 @@ module tensor_pdm_operations_simple_module
 
         T%lock_set(wi_idx) = .false.
 
-     class default
-        call tensor_status_quit("Type not implemented",-1)  
      end select
 
 #ifdef TENSORS_IN_LSDALTON

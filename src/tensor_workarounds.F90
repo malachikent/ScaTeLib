@@ -78,7 +78,6 @@ module tensor_workarounds_module
 !    if(present(scal1))then
 !      print *,"ERROR(copy_subblock):wrong input, the scal2 only exists for being&
 !      & able to use function pointers"
-!      stop 1
 !    endif
 !
 !    if(present(scal2))then

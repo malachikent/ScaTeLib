@@ -416,7 +416,7 @@ subroutine pdm_tensor_slave()
    class(BasicTensor), pointer         :: A,B,C,D
    character(tensor_name_length)       :: label, fname
    type(tensor_Ext_Fhandle)            :: fh
-   call tensor_stack_push("pdm_tensor_slave")
+   call tensor_stack_push("pdm_tensor_slave - begnning")
 #ifdef VAR_MPI
 
    comm = tensor_work_comm
@@ -428,6 +428,11 @@ subroutine pdm_tensor_slave()
    n = 0
    bg = .false.
    call pdm_tensor_sync(JOB,TensorArray,n) !Job is output
+
+   ! Write the Job info to the stack
+   write(label,'(A,I4)') "pdm_tensor_slave - job:",JOB
+   call tensor_stack_pop()
+   call tensor_stack_push(trim(label))
 
    select case(JOB)
    case(JOB_GENERIC_C)
@@ -459,7 +464,7 @@ subroutine pdm_tensor_slave()
 
       A => null()
 
-   case(JOB_INIT_TENSOR_TILED_REPL)
+   case(JOB_INIT_TiledReplicatedTensor)
 
       call tensor_buffer(INT1,root=root,comm=tensor_work_comm)
       call tensor_alloc_mem(intarr1,INT1)

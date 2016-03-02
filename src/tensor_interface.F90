@@ -3993,9 +3993,9 @@ contains
      case(TT_TiledReplicatedTensor)
         select case(at)
         case (AT_Master)
-           call tensor_minit_TiledReplicated(T,dims,bg=bg)
+           call tensor_minit_TiledReplicated(T,dims,tdim=tdim,bg=bg)
         case(AT_All)
-           call tensor_ainit_TiledReplicated(T,dims,bg=bg)
+           call tensor_ainit_TiledReplicated(T,dims,tdim=tdim,bg=bg)
         case default
            call tensor_status_quit("for MPI tensors&
            & you need to specify an access_type TT_TiledReplicatedTensor",7353)
@@ -4003,9 +4003,9 @@ contains
      case(TT_TiledDistributedTensor)
         select case(at)
         case (AT_Master)
-           call tensor_minit_TiledDistributed(T,dims,tdim=tdim,bg=bg)
+           call tensor_minit_TiledDistributed(T,dims,tdim=tdim,bg=bg,fo=fo)
         case(AT_All)
-           call tensor_ainit_TiledDistributed(T,dims,tdim=tdim,bg=bg)
+           call tensor_ainit_TiledDistributed(T,dims,tdim=tdim,bg=bg,fo=fo)
         case default
            call tensor_status_quit("for MPI tensors&
            & you need to specify an access_type, TT_TiledDistributedTensor",7353)
