@@ -134,6 +134,7 @@ module tensor_interface_module
   ! User-level subroutines for different tensor operations
   public tensor_get_data_ptr                 ! get a pointer to the local data portion of a tensor
   public tensor_get_type                     ! get the integer type of a tensor
+  public tensor_get_type_str                 ! get the string identifier of a tensor
   public tensor_get_win                      ! get the window handle of a tensor
   public tensor_get_access_type              ! get the access type of a tensor
   public tensor_set_elm                      ! set a specific element of a tensor
@@ -3624,21 +3625,18 @@ contains
      implicit none
      type(tensor), intent(inout) :: arr
      integer,  intent(in) :: order(:)
-#ifdef VAR_TENSOR_CLASS
      class(BasicTensor), pointer :: T
-
+     call tensor_stack_push("tensor_reorder_new")
 
      T => arr%p
-
 
      select type(T)
      class is (SweetTensor)
         call tensor_reorder_new_p(T,order)
      end select
-#endif
 
+     call tensor_stack_pop()
   end subroutine tensor_reorder_new
-#ifdef VAR_TENSOR_CLASS
   subroutine tensor_reorder_new_p(arr,order)
 
      implicit none
@@ -3654,16 +3652,17 @@ contains
      real(tensor_dp) :: tcpu1,twall1,tcpu2,twall2
      integer(tensor_long_int) :: nelms
      logical :: bg
+     call tensor_stack_push("tensor_reorder_new_p")
 
 
-     print*,"!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!"
-     print*,"THIS FUNCTION IS DEPRECATED AND SHOULD NOT BE USED ANYMORE: tensor_reorder"
+     call tensor_warning("THIS FUNCTION IS DEPRECATED AND SHOULD NOT BE USED ANYMORE")
 
 
      nelms = arr%nelms
      do i=1,arr%mode
         new_dims(i) = arr%dims(order(i))
      end do
+
      bg=(tensor_bg_init().and.nelms<=tensor_bg_free())
 
      select type(arr)
@@ -3682,11 +3681,10 @@ contains
 
         call tensor_free_mem(new_data,bg=bg)
 
-
-
      class default
-        call tensor_status_quit("ERROR(tensor_reorder) only implemented for dense arrs yet",-1)
+        call tensor_status_quit("only implemented for dense and will \emph{not} be extended",-1)
      end select
+
      select type(arr)
      type is (DenseTensor2D)
         arr%elm(1:arr%dims(1),1:arr%dims(2)) => arr%p
@@ -3697,8 +3695,8 @@ contains
      end select
 
 
+     call tensor_stack_pop()
   end subroutine tensor_reorder_new_p
-#endif
 
 
   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!

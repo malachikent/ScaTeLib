@@ -146,6 +146,7 @@ public :: tensor_get_offset
 public :: tensor_switch_access
 public :: tensor_identify
 public :: tensor_get_type
+public :: tensor_get_type_str
 public :: tensor_set_access_type
 public :: tensor_get_access_type
 public :: tensor_get_access_type_str
@@ -3282,6 +3283,40 @@ contains
 
     call tensor_stack_pop()
   end function tensor_get_type
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   February, 2016
+  !Intent: get the type of a tensor as string for debugging
+  !Input:
+  !       - self: the tensor
+  !Output:
+  !       - nom: a string for the type 
+  function tensor_get_type_str(self) result(nom)
+    implicit none
+    character(tensor_name_length) :: nom
+    class(tensor),intent(in)      :: self
+    integer :: Ttype
+    call tensor_stack_push("tensor_get_type_str")
+
+    Ttype = BasicTensor_get_type(self%p)
+    select case(Ttype)
+    case (TT_DenseTensor)
+       write(nom,'(A)') "DenseTensor"
+    case (TT_TiledTensor)
+       write(nom,'(A)') "TiledTensor"
+#ifdef VAR_MPI
+    case (TT_DenseReplicatedTensor)
+       write(nom,'(A)') "DenseReplicatedTensor"
+    case (TT_TiledReplicatedTensor)
+       write(nom,'(A)') "TiledReplicatedTensor"
+    case (TT_TiledDistributedTensor)
+       write(nom,'(A)') "TiledDistributedTensor"
+#endif
+    case default
+       write(nom,'(A)') "Unknown"
+    end select
+
+    call tensor_stack_pop()
+  end function tensor_get_type_str
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   February, 2016
