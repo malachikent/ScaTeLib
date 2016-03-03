@@ -2,9 +2,13 @@
   interface array_reorder
     module procedure array_reorder_dp
 #ifdef VAR_REAL_SP
-    module procedure array_reorder_sp
+    module procedure array_reorder_sp, array_reorder_sp_mixed_interface
 #endif
   end interface array_reorder
+
+  interface array_extract_block
+    module procedure array_extract_block_dp
+  end interface array_extract_block
 
 #ifdef VAR_OPENACC
   public :: array_reorder_acc
@@ -35,7 +39,8 @@
      integer, intent(in) :: order(:)
      real(tensor_dp), intent(in)    :: array_in(product(dims))
      real(tensor_dp), intent(inout) :: array_out(product(dims))
-     integer(tensor_acc_handle), optional :: tens_acc_async, tens_acc_wait
+     integer(tensor_acc_handle),intent(in), optional :: tens_acc_async
+     integer(tensor_acc_handle),intent(in), optional :: tens_acc_wait
      logical :: use_acc
 
 #ifdef VAR_OPENACC
@@ -107,6 +112,22 @@
   end subroutine array_reorder_dp
 
 #ifdef VAR_REAL_SP
+  subroutine array_reorder_sp_mixed_interface(pre1,array_in,dims,order,pre2,array_out,tens_acc_async,tens_acc_wait)
+     implicit none
+     real(tensor_dp), intent(in)    :: pre1,pre2
+     integer,         intent(in)    :: dims(:)
+     integer,         intent(in)    :: order(:)
+     real(tensor_sp), intent(in)    :: array_in(product(dims))
+     real(tensor_sp), intent(inout) :: array_out(product(dims))
+     integer(tensor_acc_handle),intent(in), optional :: tens_acc_async
+     integer(tensor_acc_handle),intent(in), optional :: tens_acc_wait
+
+     real(tensor_sp) :: p1, p2
+     p1 = pre1
+     p2 = pre2
+     call array_reorder_sp(p1,array_in,dims,order,p2,array_out,tens_acc_async=tens_acc_async,tens_acc_wait=tens_acc_wait)
+  end subroutine array_reorder_sp_mixed_interface
+
   subroutine array_reorder_sp(pre1,array_in,dims,order,pre2,array_out,tens_acc_async,tens_acc_wait)
      implicit none
      real(tensor_sp), intent(in)::    pre1,pre2
@@ -114,13 +135,19 @@
      integer, intent(in) :: order(:)
      real(tensor_sp), intent(in)    :: array_in(product(dims))
      real(tensor_sp), intent(inout) :: array_out(product(dims))
-     integer(tensor_acc_handle), optional :: tens_acc_async, tens_acc_wait
+     integer(tensor_acc_handle),intent(in), optional :: tens_acc_async
+     integer(tensor_acc_handle),intent(in), optional :: tens_acc_wait
+     
+     real(tensor_dp) :: p1,p2
 #ifdef VAR_OPENACC
      logical :: use_acc
      use_acc = present(tens_acc_async).or.present(tens_acc_wait)
 #else
      logical, parameter :: use_acc = .false.
 #endif
+
+     p1 = real(pre1,kind=tensor_dp)
+     p2 = real(pre2,kind=tensor_dp)
 
      if(size(order) /= size(dims)) then
         call tensor_status_quit("ERROR(tensor_reorder_sp): size of dims and order&
@@ -131,30 +158,91 @@
      case (1)
         call tensor_status_quit("ERROR(tensor_reorder_sp): 1d sorting not yet implemented",98439)
      case (2)
-        if( use_acc )then
-           call tensor_status_quit("ERROR(tensor_reorder_sp): acc 2d sorting not yet implemented",8484)
+        !if( use_acc )then
+           call tensor_status_quit("ERROR(tensor_reorder_sp): sp 2d sorting not yet implemented",8484)
           !call array_reorder_2d_acc(pre1,array_in,dims(1),dims(2),order,&
           !      &pre2,array_out,tens_acc_async,async_wait=tens_acc_wait)
-        else
-           call array_reorder_2d(pre1,array_in,dims(1),dims(2),order,pre2,array_out)
-        endif
+        !else
+           !call array_reorder_2d_sp(pre1,array_in,dims(1),dims(2),order,pre2,array_out)
+        !endif
      case (3)
         if( use_acc )then
-           call array_reorder_3d_acc(pre1,array_in,dims(1),dims(2),dims(3),order,&
-                 &pre2,array_out,tens_acc_async,async_wait=tens_acc_wait)
+           call array_reorder_3d_sp_acc(p1,array_in,dims(1),dims(2),dims(3),order,&
+                 &p2,array_out,tens_acc_async,async_wait=tens_acc_wait)
         else
-           call array_reorder_3d(pre1,array_in,dims(1),dims(2),dims(3),order,pre2,array_out)
+           call array_reorder_3d_sp(p1,array_in,dims(1),dims(2),dims(3),order,p2,array_out)
         endif
      case (4)
         if( use_acc )then
-           call array_reorder_4d_acc(pre1,array_in,dims(1),dims(2),dims(3),dims(4),order,&
-                 &pre2,array_out,tens_acc_async,async_wait=tens_acc_ait)
+           call array_reorder_4d_sp_acc(p1,array_in,dims(1),dims(2),dims(3),dims(4),order,&
+                 &p2,array_out,tens_acc_async,async_wait=tens_acc_wait)
         else
-           call array_reorder_4d(pre1,array_in,dims(1),dims(2),dims(3),dims(4),order,pre2,array_out)
+           call array_reorder_4d_sp(p1,array_in,dims(1),dims(2),dims(3),dims(4),order,p2,array_out)
         endif
      end select
   end subroutine array_reorder_sp
 #endif
+
+  subroutine array_extract_block_dp(pre1,array_in,dims,fels,sdim,order,pre2,array_out,tens_acc_async,tens_acc_wait)
+     implicit none
+     real(tensor_dp), intent(in)::    pre1,pre2
+     integer, intent(in) :: dims(:), sdim(:), fels(:)
+     integer, intent(in) :: order(:)
+     real(tensor_dp), intent(in)    :: array_in(product(dims))
+     real(tensor_dp), intent(inout) :: array_out(product(sdim))
+     integer(tensor_acc_handle),intent(in), optional :: tens_acc_async
+     integer(tensor_acc_handle),intent(in), optional :: tens_acc_wait
+     logical :: use_acc
+     integer :: fel, nelms
+#ifdef VAR_OPENACC
+     use_acc = present(tens_acc_async).or.present(tens_acc_wait)
+#else
+     use_acc = .false.
+#endif
+
+     if(size(order) /= size(dims) .or. size(order) /= size(sdim) .or. size(order) /= size(fels)) then
+        call tensor_status_quit("ERROR(tensor_extract_block_dp): sizes of the input arrays need to&
+           & match",3844)
+     endif
+
+     if( use_acc )then
+        call tensor_status_quit("ERROR(tensor_extract_block_dp): acc block extraction not yet implemented",8848)
+     endif
+
+     select case(size(dims))
+     case (1)
+        nelms = sdim(1)
+        fel   = fels(1)
+        if(abs(pre2-0.0E0_tensor_dp)<1.0E-13_tensor_dp)then
+           if(abs(pre1-0.0E0_tensor_dp)<1.0E-13_tensor_dp)then
+              !$omp workshare
+              array_out = 0.0E0_tensor_dp
+              !$omp end workshare
+           else if(abs(pre1-1.0E0_tensor_dp)<1.0E-13_tensor_dp)then
+              !$omp workshare
+              array_out = array_in(fel:fel+nelms-1)
+              !$omp end workshare
+           else
+              !$omp workshare
+              array_out = pre1*array_in(fel:fel+nelms-1)
+              !$omp end workshare
+           endif
+        else if(abs(pre2-1.0E0_tensor_dp)<1.0E-13_tensor_dp)then
+           if(abs(pre1-0.0E0_tensor_dp)<1.0E-13_tensor_dp)then
+              ! do nothing
+           else
+              call daxpy(nelms,pre1,array_in(fel),1,array_out,1)
+           endif
+        else 
+
+           call dscal(nelms,pre2,array_out,1)
+           call daxpy(nelms,pre1,array_in(fel),1,array_out,1)
+
+        endif
+     case default
+        call array_extract_nd(pre1,array_in,dims,fels,sdim,order,pre2,array_out)
+     end select
+  end subroutine array_extract_block_dp
 
 
   !> \brief general array reordering routine, can add to destination matrix
@@ -351,8 +439,8 @@
   !> \author Patrick Ettenhuber, adapted scheme from Marcin Ziolkowski
   subroutine array_reorder_4d_sp(pre1,array_in,d1,d2,d3,d4,order,pre2,array_out)
     implicit none
-    integer,intent(in) ::        d1,d2,d3,d4
-    real(tensor_sp), intent(in)::    array_in(long1*d1*d2*d3*d4)
+    integer,         intent(in) :: d1,d2,d3,d4
+    real(tensor_sp), intent(in) :: array_in(long1*d1*d2*d3*d4)
     real(tensor_dp), intent(in) :: pre1,pre2
     real(tensor_sp), intent(inout):: array_out(long1*d1*d2*d3*d4)
     integer, dimension(4), intent(in) :: order
@@ -368,8 +456,8 @@
     integer(tensor_long_int) :: vec_size64
     real(tensor_sp) :: pre1_sp,pre2_sp
 
-    pre1_sp = real(pre1,kind=4)
-    pre2_sp = real(pre2,kind=4)
+    pre1_sp = pre1
+    pre2_sp = pre2
 
     vec_size64 = int(d1*d2*d3*d4,kind=8)
     if(vec_size64>tensor_max_int)then
@@ -737,9 +825,9 @@
 
     implicit none
 
-    integer,intent(in) ::        d1,d2,d3,d4
-    real(tensor_sp), intent(in)::    array_in(long1*d1*d2*d3*d4)
-    real(tensor_dp), intent(in) :: pre1,pre2
+    integer,         intent(in)   :: d1,d2,d3,d4
+    real(tensor_sp), intent(in)   :: array_in(long1*d1*d2*d3*d4)
+    real(tensor_dp), intent(in)   :: pre1,pre2
     real(tensor_sp), intent(inout):: array_out(long1*d1*d2*d3*d4)
     integer, dimension(4), intent(in) :: order
     integer(tensor_acc_handle), intent(in) :: async_idx
@@ -758,8 +846,8 @@
     integer(tensor_acc_handle) :: async_idx2
     real(tensor_sp) :: pre1_sp,pre2_sp
 
-    pre1_sp = real(pre1,kind=4)
-    pre2_sp = real(pre2,kind=4)
+    pre1_sp = pre1
+    pre2_sp = pre2
 
     vec_size64 = int(d1*d2*d3*d4,kind=8)
     if(vec_size64>tensor_max_int)then
@@ -1013,9 +1101,9 @@
   !> \author Janus Juul Eriksen, adapted scheme from Marcin Ziolkowski (Patrick Ettenhuber)
   subroutine array_reorder_3d_sp(pre1,array_in,d1,d2,d3,order,pre2,array_out)
     implicit none
-    integer,intent(in) ::        d1,d2,d3
-    real(tensor_sp), intent(in)::    array_in(long1*d1*d2*d3)
-    real(tensor_dp), intent(in) :: pre1,pre2
+    integer,         intent(in)   :: d1,d2,d3
+    real(tensor_sp), intent(in)   :: array_in(long1*d1*d2*d3)
+    real(tensor_dp), intent(in)   :: pre1,pre2
     real(tensor_sp), intent(inout):: array_out(long1*d1*d2*d3)
     integer, dimension(3), intent(in) :: order
 
@@ -1030,8 +1118,8 @@
     real(tensor_dp) :: tcpu1,twallong1,tcpu2,twall2
     real(tensor_sp) :: pre1_sp,pre2_sp
 
-    pre1_sp = real(pre1,kind=4)
-    pre2_sp = real(pre2,kind=4)
+    pre1_sp = pre1
+    pre2_sp = pre2
 
 
     vec_size64 = int(d1*d2*d3,kind=8)
@@ -1194,7 +1282,7 @@
     implicit none
 
     integer,intent(in) ::        d1,d2,d3
-    real(tensor_sp), intent(in)::    array_in((long1*d1)*d2*d3)
+    real(tensor_sp), intent(in) :: array_in((long1*d1)*d2*d3)
     real(tensor_dp), intent(in) :: pre1,pre2
     real(tensor_sp), intent(inout):: array_out((long1*d1)*d2*d3)
     integer, dimension(3), intent(in) :: order
@@ -1213,8 +1301,8 @@
     integer(tensor_acc_handle) :: async_idx2
     real(tensor_sp) :: pre1_sp,pre2_sp
 
-    pre1_sp = real(pre1,kind=4)
-    pre2_sp = real(pre2,kind=4)
+    pre1_sp = pre1
+    pre2_sp = pre2
 
     wait_arg = .false.
     if (present(async_wait)) wait_arg = .true.
@@ -1861,3 +1949,209 @@
     end select
 
   end subroutine tile_from_fort
+
+  !> \autor Patrick Ettenhuber
+  !> \brief Subroutine to extract a subarray from an array
+  !> \date February, 2016
+  subroutine array_extract_nd(pre1,array,dims,fels,sdim,o,pre2,subarray)
+    implicit none
+    !> scaling factors
+    real(tensor_dp) :: pre1,pre2
+    !> dimension infortmation about how to interpret data
+    integer, intent(in) :: dims(:),fels(:),sdim(:),o(:)
+    !> input array with data in arbtirary order
+    real(tensor_dp), intent(in)    :: array(product(dims))
+    real(tensor_dp), intent(inout) :: subarray(product(sdim))
+    integer :: i,cc,ccels,nelms,k, pos1
+    integer :: order_type,a,b,c,d
+    integer :: mode 
+    integer :: smidx(size(dims)), amidx(size(dims)), ssdim(size(sdim)), ro(size(o))
+
+
+    mode = size(dims)
+
+    order_type=0
+    do i=1,mode
+      if(o(i)/=i)order_type=-1
+    enddo
+
+    select case(mode)
+    case(4)
+       if(o(1)==1.and.o(2)==2.and.o(3)==3.and.o(4)==4)order_type = 0
+       if(o(1)==3.and.o(2)==4.and.o(3)==1.and.o(4)==2)order_type = 1
+       if(o(1)==4.and.o(2)==1.and.o(3)==2.and.o(4)==3)order_type = 2
+       if(o(1)==2.and.o(2)==3.and.o(3)==4.and.o(4)==1)order_type = 3
+       if(o(1)==1.and.o(2)==2.and.o(3)==4.and.o(4)==3)order_type = 4
+       if(o(1)==1.and.o(2)==4.and.o(3)==2.and.o(4)==3)order_type = 5
+       if(o(1)==1.and.o(2)==3.and.o(3)==4.and.o(4)==2)order_type = 6
+       if(o(1)==3.and.o(2)==1.and.o(3)==2.and.o(4)==4)order_type = 7
+       if(o(1)==2.and.o(2)==3.and.o(3)==1.and.o(4)==4)order_type = 8
+       if(o(1)==2.and.o(2)==1.and.o(3)==3.and.o(4)==4)order_type = 9
+       if(o(1)==4.and.o(2)==3.and.o(3)==1.and.o(4)==2)order_type = 10
+       if(o(1)==4.and.o(2)==2.and.o(3)==3.and.o(4)==1)order_type = 11
+       if(o(1)==3.and.o(2)==4.and.o(3)==2.and.o(4)==1)order_type = 12
+       if(o(1)==2.and.o(2)==4.and.o(3)==1.and.o(4)==3)order_type = 13
+       if(o(1)==3.and.o(2)==2.and.o(3)==1.and.o(4)==4)order_type = 14
+       if(o(1)==1.and.o(2)==3.and.o(3)==2.and.o(4)==4)order_type = 15
+       if(o(1)==4.and.o(2)==1.and.o(3)==3.and.o(4)==2)order_type = 16
+       if(o(1)==2.and.o(2)==1.and.o(3)==4.and.o(4)==3)order_type = 17
+       if(o(1)==4.and.o(2)==3.and.o(3)==2.and.o(4)==1)order_type = 18
+       if(o(1)==2.and.o(2)==4.and.o(3)==3.and.o(4)==1)order_type = 19
+       if(o(1)==1.and.o(2)==4.and.o(3)==3.and.o(4)==2)order_type = 20
+       if(o(1)==3.and.o(2)==1.and.o(3)==4.and.o(4)==2)order_type = 21
+       if(o(1)==3.and.o(2)==2.and.o(3)==4.and.o(4)==1)order_type = 22
+       if(o(1)==4.and.o(2)==2.and.o(3)==1.and.o(4)==3)order_type = 23
+    case(3)
+       if(o(1)==1.and.o(2)==2.and.o(3)==3)            order_type = 0
+       if(o(1)==3.and.o(2)==1.and.o(3)==2)            order_type = 24
+       if(o(1)==2.and.o(2)==3.and.o(3)==1)            order_type = 25
+       if(o(1)==1.and.o(2)==3.and.o(3)==2)            order_type = 26
+       if(o(1)==2.and.o(2)==1.and.o(3)==3)            order_type = 27
+       if(o(1)==3.and.o(2)==2.and.o(3)==1)            order_type = 28
+    case(2)
+       if(o(1)==1.and.o(2)==2)                        order_type = 0
+       if(o(1)==2.and.o(2)==1)                        order_type = 29
+    end select
+
+    select case(order_type)
+    case(0)
+
+       ! number of elements in the subrarray an number of consecutive elements
+       ! to transfer at a time
+       nelms = product(sdim)
+       ccels = sdim(1)
+       do i = 2, mode
+          if( dims(i-1) <= sdim(i-1)) ccels = ccels * sdim(i)
+       enddo
+       cc = ccels
+
+       if( abs(pre2-1.0E0_tensor_dp) > 1.0E-13_tensor_dp )then
+          call dscal(nelms,pre2,subarray,1)
+       endif
+
+       if( abs(pre2) <= 1.0E-13_tensor_dp)then
+          ! loop over the elements in the subrarray in consecutive chunks
+          !$omp parallel do default(none) private(i,k,smidx,amidx,pos1) firstprivate(ccels) &
+          !$omp& shared(nelms,cc,sdim,mode,fels,dims,array,subarray) schedule(guided)
+          do i=1,nelms,cc
+             ! reduce the number of consectutive elements for the last chunk
+             if(i+cc>nelms) ccels = mod(nelms,ccels)
+             !get the mode-index in the subarray
+             call get_midx(i,smidx,sdim,mode)
+             ! get the position of the first element in the consecutive stretch in the full array
+             do k=1,mode; amidx(k) = fels(k) + smidx(k) - 1; enddo; pos1=get_cidx(amidx,dims,mode)
+             !copy
+             call dcopy(ccels,array(pos1),1,subarray(i),1)
+          enddo
+          !$omp end parallel do
+
+          if( abs(pre1-1.0E0_tensor_dp) > 1.0E-13_tensor_dp )then
+             call dscal(nelms,pre1,subarray,1)
+          endif
+       else
+          ! loop over the elements in the subrarray in consecutive chunks
+          !$omp parallel do default(none) private(i,k,smidx,amidx,pos1) firstprivate(ccels) &
+          !$omp& shared(nelms,cc,sdim,mode,fels,dims,array,subarray,pre1) schedule(guided)
+          do i=1,nelms,cc
+             ! reduce the number of consectutive elements for the last chunk
+             if(i+ccels>nelms) ccels = mod(nelms,ccels)
+             !get the mode-index in the subarray
+             call get_midx(i,smidx,sdim,mode)
+             ! get the position of the first element in the consecutive stretch in the full array
+             do k=1,mode; amidx(k) = fels(k) + smidx(k) - 1; enddo; pos1=get_cidx(amidx,dims,mode)
+             !add
+             call daxpy(ccels,pre1,array(pos1),1,subarray(i),1)
+          enddo
+          !$omp end parallel do
+       endif
+
+    case(1)
+       call manual_3412_reordering_f2t(sdim,dims,fels,pre1,array,pre2,subarray)
+    case(2)
+       call manual_4123_reordering_f2t(sdim,dims,fels,pre1,array,pre2,subarray)
+    case(3)
+       call manual_2341_reordering_f2t(sdim,dims,fels,pre1,array,pre2,subarray)
+    case(4)
+       call manual_1243_reordering_f2t(sdim,dims,fels,pre1,array,pre2,subarray)
+    case(5)
+       call manual_1423_reordering_f2t(sdim,dims,fels,pre1,array,pre2,subarray)
+    case(6)
+       call manual_1342_reordering_f2t(sdim,dims,fels,pre1,array,pre2,subarray)
+    case(7)
+       call manual_3124_reordering_f2t(sdim,dims,fels,pre1,array,pre2,subarray)
+    case(8)
+       call manual_2314_reordering_f2t(sdim,dims,fels,pre1,array,pre2,subarray)
+    case(9)
+       call manual_2134_reordering_f2t(sdim,dims,fels,pre1,array,pre2,subarray)
+    case(10)
+       call manual_4312_reordering_f2t(sdim,dims,fels,pre1,array,pre2,subarray)
+    case(11)
+       call manual_4231_reordering_f2t(sdim,dims,fels,pre1,array,pre2,subarray)
+    case(12)
+       call manual_3421_reordering_f2t(sdim,dims,fels,pre1,array,pre2,subarray)
+    case(13)
+       call manual_2413_reordering_f2t(sdim,dims,fels,pre1,array,pre2,subarray)
+    case(14)
+       call manual_3214_reordering_f2t(sdim,dims,fels,pre1,array,pre2,subarray)
+    case(15)
+       call manual_1324_reordering_f2t(sdim,dims,fels,pre1,array,pre2,subarray)
+    case(16)
+       call manual_4132_reordering_f2t(sdim,dims,fels,pre1,array,pre2,subarray)
+    case(17)
+       call manual_2143_reordering_f2t(sdim,dims,fels,pre1,array,pre2,subarray)
+    case(18)
+       call manual_4321_reordering_f2t(sdim,dims,fels,pre1,array,pre2,subarray)
+    case(19)
+       call manual_2431_reordering_f2t(sdim,dims,fels,pre1,array,pre2,subarray)
+    case(20)
+       call manual_1432_reordering_f2t(sdim,dims,fels,pre1,array,pre2,subarray)
+    case(21)
+       call manual_3142_reordering_f2t(sdim,dims,fels,pre1,array,pre2,subarray)
+    case(22)
+       call manual_3241_reordering_f2t(sdim,dims,fels,pre1,array,pre2,subarray)
+    case(23)
+       call manual_4213_reordering_f2t(sdim,dims,fels,pre1,array,pre2,subarray)
+    case(24)
+       call manual_312_reordering_f2t(sdim,dims,fels,pre1,array,pre2,subarray)
+    case(25)
+       call manual_231_reordering_f2t(sdim,dims,fels,pre1,array,pre2,subarray)
+    case(26)
+       call manual_132_reordering_f2t(sdim,dims,fels,pre1,array,pre2,subarray)
+    case(27)
+       call manual_213_reordering_f2t(sdim,dims,fels,pre1,array,pre2,subarray)
+    case(28)
+       call manual_321_reordering_f2t(sdim,dims,fels,pre1,array,pre2,subarray)
+    case(29)
+       call manual_21_reordering_f2t(sdim,dims,fels,pre1,array,pre2,subarray)
+    case default
+#ifdef VAR_DEBUG
+       print *,"WARNING(array_extract_nd): expensive default tile_from_array",o
+#endif
+
+       do k=1,mode
+          ssdim(k) = sdim(o(k))
+          ro(o(k)) = k
+       enddo
+
+       !count elements in the current tile for loop over elements
+       !identify their original position and put them in tile
+       nelms=product(sdim)
+       do i = 1,nelms
+          !get mode index of element in tile
+          call get_midx(i,smidx,ssdim,mode)
+          do k=1,mode
+             amidx(k)=smidx(ro(k)) + fels(ro(k)) - 1
+          enddo
+
+          pos1=get_cidx(amidx,dims,mode)
+
+          if(abs(pre2)<1.0E-13_tensor_dp)then
+             subarray(i)=pre1*array(pos1)
+          else
+             subarray(i)=pre2*subarray(i)+pre1*array(pos1)
+          endif
+
+       enddo
+    end select
+
+  end subroutine array_extract_nd

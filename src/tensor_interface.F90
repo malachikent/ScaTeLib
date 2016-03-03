@@ -174,6 +174,7 @@ module tensor_interface_module
   public dil_prepare_buffer                  ! prepare a work buffer for a tensor contraction
   public dil_tensor_contract                 ! contract tensors (pipelined)
   public dil_tensor_contract_finalize        ! finalize a non-blocking tensor contraction
+  public dil_tensor_redistribute             ! makes a copy of a distributed tensor with a different tiling or dimension order
   public dil_debug_to_file_start             ! start redirecting debugging information into a file
   public dil_debug_to_file_finish            ! finish redirecting debugging information into a file
   public dil_array_print                     ! print a whole (local) array or its part
@@ -1559,6 +1560,7 @@ contains
 !   end subroutine tensor_hmul_normal
 
   !Author: Patrick Ettenhuber
+  !Date:   late 2015
   !Intent: add a scaled array to another array. The data may have different
   !        distributions in the two arrays to be added.
   !        adding according to A = alpha * A * B 
@@ -1909,6 +1911,7 @@ contains
      call tensor_stack_push("tensor_contract_symbolic_class with:"//contract_spec)
 
      if(present(err)) err = 0
+
 
      ! we assume that the order of tensors reference in the input string is C=1, A=2 and B=3
 

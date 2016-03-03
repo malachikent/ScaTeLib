@@ -3961,7 +3961,7 @@ module tensor_pdm_operations_simple_module
      integer(tensor_mpi_kind), parameter :: root = 0
 
 #ifdef VAR_MPI
-     if(call_slaves(self))then
+     if(call_slaves(self,ignore=.true.))then
         call pdm_tensor_sync(JOB_TENSOR_SET_LABEL,self)
         write(lab_int,'(A)') trim(label)
         call tensor_buffer(lab_int,init_size=tensor_name_length,root=root,comm=tensor_work_comm)

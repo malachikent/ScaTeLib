@@ -139,11 +139,11 @@ Using {\scate} a tensor may be initialize for a serial implementation using the 
 \begin{itemize}
 \subfuncint{tensor_init}{The interface to initialize general tensors contains the following subroutines:}{457}{461}{src/tensor_interface.F90}
 \begin{itemize}
-\subfuncint{tensor_init_normal}{}{4012}{4036}{src/tensor_interface.F90}
-\subfuncint{tensor_init_from_tensor}{}{4098}{4111}{src/tensor_interface.F90}
-\subfuncint{tensor_init_from_tensor_p}{}{4119}{4132}{src/tensor_interface.F90}
+\subfuncint{tensor_init_normal}{}{4066}{4090}{src/tensor_interface.F90}
+\subfuncint{tensor_init_from_tensor}{}{4152}{4165}{src/tensor_interface.F90}
+\subfuncint{tensor_init_from_tensor_p}{}{4173}{4186}{src/tensor_interface.F90}
 \end{itemize}
-\subfuncint{tensor_free}{Free a general tensor}{4294}{4301}{src/tensor_interface.F90}
+\subfuncint{tensor_free}{Free a general tensor}{4348}{4355}{src/tensor_interface.F90}
 \end{itemize}
 
 \subsection{Using tensor functions} \label{sec:UsingSerial}
@@ -152,7 +152,7 @@ After the initalization described in Sections~\ref{sec:InitFinalSerial} and~\ref
 After the initialization of a tensor with \refSFI{tensor_init} the tensor has to be populated with data. As already explained to zero a tensor, the function \refSFI{tensor_zero} is to be called. In order to populate a tensor with random numbers the function \refSFI{tensor_random} should be used. 
 \begin{itemize}
 \subfuncint{tensor_zero}{}{378}{381}{src/tensor_interface.F90}
-\subfuncint{tensor_random}{}{5205}{5212}{src/tensor_interface.F90}
+\subfuncint{tensor_random}{}{5259}{5266}{src/tensor_interface.F90}
 \end{itemize}
 
 However, in order to populate a tensor with more meaningful data different functionality provided by {\scate} may be used. Depending on the specific needs of the implementor it may be more appropriate to use one or another based on performance, memory and ease of use. For example if a fortran array with the data to be converted into the tensor format exists, then the function \refSFI{tensor_convert} may be used to copy the data from a fortran array to the tensor format, or the function \refSFI{tensor_cp_data} may be used to copy data from one tensor to another.
@@ -163,8 +163,8 @@ However, in order to populate a tensor with more meaningful data different funct
 
 If none of these functions meet the requirements of the host program, there is the (slow) possibility to put elements into a specific position in the tensor or get an element from a specific position of a tensor. For this pupose there exist the subroutine \refSFI{tensor_set_elm} and the function \refSFI{tensor_get_elm}, respectively.
 \begin{itemize}
-\subfuncint{tensor_set_elm}{}{6314}{6328}{src/tensor_interface.F90}
-\subfuncint{tensor_get_elm}{}{6254}{6268}{src/tensor_interface.F90}
+\subfuncint{tensor_set_elm}{}{6368}{6382}{src/tensor_interface.F90}
+\subfuncint{tensor_get_elm}{}{6308}{6322}{src/tensor_interface.F90}
 \end{itemize}
 
 
@@ -319,31 +319,31 @@ This section contains descriptions of all public subroutines, functions and inte
 \subfuncint{tensor_add_arr2fullfort}{}{1376}{1397}{src/tensor_interface.F90}
 \end{itemize}
 \begin{itemize}
-\subfuncint{tensor_convert_tensor2fort}{General tensor to fortran array conversion. This routine is interfaced by the following interfaces}{4907}{4925}{src/tensor_interface.F90}
+\subfuncint{tensor_convert_tensor2fort}{General tensor to fortran array conversion. This routine is interfaced by the following interfaces}{4961}{4979}{src/tensor_interface.F90}
 \begin{itemize}
-\interfacedto{tensor_convert_tensor2fort_wrapper1}{generated}{4447}{4455}{src/tensor_interface.F90}
-\interfacedto{tensor_convert_tensor2fort_wrapper2}{generated}{4458}{4464}{src/tensor_interface.F90}
-\interfacedto{tensor_convert_tensor2fort_wrapper3}{generated}{4467}{4473}{src/tensor_interface.F90}
-\interfacedto{tensor_convert_tensor2fort_wrapper4}{generated}{4476}{4482}{src/tensor_interface.F90}
+\interfacedto{tensor_convert_tensor2fort_wrapper1}{generated}{4501}{4509}{src/tensor_interface.F90}
+\interfacedto{tensor_convert_tensor2fort_wrapper2}{generated}{4512}{4518}{src/tensor_interface.F90}
+\interfacedto{tensor_convert_tensor2fort_wrapper3}{generated}{4521}{4527}{src/tensor_interface.F90}
+\interfacedto{tensor_convert_tensor2fort_wrapper4}{generated}{4530}{4536}{src/tensor_interface.F90}
 \end{itemize}
-\subfuncint{tensor_convert_fort2arr}{General fortran array to tensor conversion routine. This routine is interfaced by the following interfaces.}{4525}{4543}{src/tensor_interface.F90}
+\subfuncint{tensor_convert_fort2arr}{General fortran array to tensor conversion routine. This routine is interfaced by the following interfaces.}{4579}{4597}{src/tensor_interface.F90}
 \begin{itemize}
-\interfacedto{tensor_convert_fort2tensor_wrapper1}{generated}{4486}{4494}{src/tensor_interface.F90}
-\interfacedto{tensor_convert_fort2tensor_wrapper2}{generated}{4497}{4503}{src/tensor_interface.F90}
-\interfacedto{tensor_convert_fort2tensor_wrapper3}{generated}{4506}{4512}{src/tensor_interface.F90}
-\interfacedto{tensor_convert_fort2tensor_wrapper4}{generated}{4515}{4521}{src/tensor_interface.F90}
+\interfacedto{tensor_convert_fort2tensor_wrapper1}{generated}{4540}{4548}{src/tensor_interface.F90}
+\interfacedto{tensor_convert_fort2tensor_wrapper2}{generated}{4551}{4557}{src/tensor_interface.F90}
+\interfacedto{tensor_convert_fort2tensor_wrapper3}{generated}{4560}{4566}{src/tensor_interface.F90}
+\interfacedto{tensor_convert_fort2tensor_wrapper4}{generated}{4569}{4575}{src/tensor_interface.F90}
 \end{itemize}
 \end{itemize}
 \subfuncint{tensor_scale}{This interface refers to the following subtoutines:}{405}{408}{src/tensor_interface.F90}
 \begin{itemize}
-\subfuncint{tensor_scale_new}{}{5579}{5589}{src/tensor_interface.F90}
-\subfuncint{tensor_scale_old}{}{5596}{5606}{src/tensor_interface.F90}
+\subfuncint{tensor_scale_new}{}{5633}{5643}{src/tensor_interface.F90}
+\subfuncint{tensor_scale_old}{}{5650}{5660}{src/tensor_interface.F90}
 \end{itemize}
 \subfuncint{tensor_contract}{This generic interface has two basic members, one contraction routine with a numerical input pattern and one contraction routine with a symbolic input pattern:}{446}{450}{src/tensor_interface.F90}
 \begin{itemize}
-\subfuncint{tensor_contract_class}{}{1724}{1767}{src/tensor_interface.F90}
-\subfuncint{tensor_contract_symbolic_class}{}{1843}{1878}{src/tensor_interface.F90}
-\subfuncint{tensor_contract_symbolic}{}{2305}{2340}{src/tensor_interface.F90}
+\subfuncint{tensor_contract_class}{}{1752}{1795}{src/tensor_interface.F90}
+\subfuncint{tensor_contract_symbolic_class}{}{1871}{1906}{src/tensor_interface.F90}
+\subfuncint{tensor_contract_symbolic}{}{2334}{2369}{src/tensor_interface.F90}
 \end{itemize}
 \end{enumerate}
 
@@ -362,8 +362,8 @@ The ``old'' tensor type is the type
 \begin{itemize}
 %\subfuncin{test_tensor_add}{Test tensor additions with all nodes in the routine}{1305}{1305}{src/tensor_tester.F90}
 %\subfuncin{test_tensor_add_master}{Test master directed tensor additions}{1438}{1438}{src/tensor_tester.F90}
-\interfacedto{test_tensor_add}{generated}{1310}{1314}{src/tensor_tester.F90}
-\interfacedto{test_tensor_add_master}{generated}{1443}{1447}{src/tensor_tester.F90}
+\interfacedto{test_tensor_add}{generated}{1350}{1354}{src/tensor_tester.F90}
+\interfacedto{test_tensor_add_master}{generated}{1483}{1487}{src/tensor_tester.F90}
 \end{itemize}
 
 
