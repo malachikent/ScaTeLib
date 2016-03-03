@@ -3937,9 +3937,7 @@ module tensor_pdm_operations_simple_module
     type is(TiledReplicatedTensor)
        call TiledReplicatedTensor_free_all(T)
     type is(TiledDistributedTensor)
-       print *,"freeing tiled dist"
        call TiledDistributedTensor_free_all(T)
-       print *,"freeing tiled dist done"
 #endif
     class default
        call tensor_status_quit("type not implemented",84)

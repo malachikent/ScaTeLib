@@ -1143,6 +1143,14 @@ subroutine pdm_tensor_slave()
       C=>null()
       D=>null()
 
+   case(JOB_tensor_rand)
+
+      A=>TensorArray(1)%p
+
+      call BasicTensor_random(A)
+
+      A=>null()
+
    case default
 
       print *,"Slave received an invalid job",JOB   

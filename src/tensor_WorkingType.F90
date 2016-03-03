@@ -182,6 +182,7 @@ public :: BasicTensor_get_win_locked
 public :: SweetTensor_cp_data
 public :: get_residence_of_tile
 public :: tensor_bcast_data
+public :: BasicTensor_random
 private
 
 #ifdef VAR_MPI
@@ -576,9 +577,9 @@ contains
   !       - d:      the actual tile dimension of mode i
   pure function tensor_local_tile_dims_idx(self,lt_idx,modei) result(d)
      implicit none
-     integer                       :: d
+     integer                   :: d
      class(tensor), intent(in) :: self
-     integer,intent(in)            :: lt_idx, modei
+     integer,intent(in)        :: lt_idx, modei
      integer :: dims(tensor_get_mode(self))
      dims = BasicTensor_local_tile_dims(self%p,lt_idx)
      d    = dims(modei)
@@ -2509,9 +2510,9 @@ contains
   !       - wi:   the window handle   
   pure function tensor_get_win(T,widx) result(wi)
      implicit none
-     class(tensor), intent(in)             :: T
-     integer(tensor_mpi_kind), intent(in) :: widx
-     integer(tensor_mpi_kind)             :: wi
+     class(tensor), intent(in) :: T
+     integer, intent(in)       :: widx
+     integer(tensor_mpi_kind)  :: wi
      wi = BasicTensor_get_win(T%p,widx)
   end function tensor_get_win
 
@@ -2525,8 +2526,8 @@ contains
   !       - wi:   the window handle   
   pure function BasicTensor_get_win(self,widx) result(wi)
      implicit none
-     class(BasicTensor), intent(in)            :: self
-     integer(tensor_mpi_kind), intent(in) :: widx
+     class(BasicTensor), intent(in) :: self
+     integer, intent(in)            :: widx
      integer(tensor_mpi_kind)             :: wi
      select type(self)
 #ifdef VAR_MPI
@@ -2550,9 +2551,9 @@ contains
   !       - l:    is the window marked as locked
   pure function tensor_get_win_locked(T,widx) result(l)
      implicit none
-     class(tensor), intent(in)             :: T
-     integer(tensor_mpi_kind), intent(in) :: widx
-     logical                                   :: l
+     logical                   :: l
+     class(tensor), intent(in) :: T
+     integer, intent(in)       :: widx
      l = BasicTensor_get_win_locked(T%p,widx)
   end function tensor_get_win_locked
 
@@ -2567,7 +2568,7 @@ contains
   pure function BasicTensor_get_win_locked(self,widx) result(l)
      implicit none
      class(BasicTensor), intent(in)            :: self
-     integer(tensor_mpi_kind), intent(in) :: widx
+     integer, intent(in)                       :: widx
      logical                                   :: l
      select type(self)
 #ifdef VAR_MPI
@@ -2590,9 +2591,9 @@ contains
   !       - T:    the tensor
   pure subroutine tensor_set_win_locked(T,widx,l)
      implicit none
-     class(tensor), intent(inout)          :: T
-     integer(tensor_mpi_kind), intent(in) :: widx
-     logical, intent(in)                       :: l
+     class(tensor), intent(inout) :: T
+     integer, intent(in)          :: widx
+     logical, intent(in)          :: l
      call BasicTensor_set_win_locked(T%p,widx,l)
   end subroutine tensor_set_win_locked
 
@@ -2606,9 +2607,9 @@ contains
   !       - self: The BasicTensor
   pure subroutine BasicTensor_set_win_locked(self,widx,l)
      implicit none
-     class(BasicTensor), intent(inout)         :: self
-     integer(tensor_mpi_kind), intent(in) :: widx
-     logical, intent(in)                       :: l
+     class(BasicTensor), intent(inout) :: self
+     integer, intent(in)               :: widx
+     logical, intent(in)               :: l
 #ifdef VAR_MPI
      select type(self)
      class is (TiledReplicatedTensor)
@@ -3277,8 +3278,8 @@ contains
   !       - Ttype: integer type defined in tensor_parameters.F90
   function tensor_get_type(self) result(Ttype)
     implicit none
-    integer                  :: Ttype
-    class(tensor),intent(in) :: self
+    integer(tensor_standard_int) :: Ttype
+    class(tensor),intent(in)     :: self
     call tensor_stack_push("tensor_get_type")
 
     Ttype = BasicTensor_get_type(self%p)
@@ -3375,8 +3376,8 @@ contains
   !             and AT_None
   pure function tensor_get_access_type(self) result(at)
     implicit none
-    integer                   :: at
-    class(tensor), intent(in) :: self
+    integer(tensor_standard_int) :: at
+    class(tensor), intent(in)    :: self
 
     at = BasicTensor_get_access_type(self%p)
 

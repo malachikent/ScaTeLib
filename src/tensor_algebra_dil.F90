@@ -693,7 +693,7 @@
         case('d','D')
          if(associated(targ%tens_distr_p)) then
           do i=1,tensor_get_mode(targ%tens_distr_p)
-           dil_get_arg_tile_vol=dil_get_arg_tile_vol*tensor_get_tdim_idx(targ%tens_distr_p,i)
+           dil_get_arg_tile_vol=dil_get_arg_tile_vol*tensor_get_tdim_idx(targ%tens_distr_p,int(i))
           enddo
          else
           errc=1
@@ -1041,14 +1041,14 @@
         if(obji%rank.gt.0.and.obji%rank.eq.tensor_get_mode(tens_tiled)) then
          do i=1,obji%rank
           if(obji%lbnd(i).lt.IND_NUM_START.or.obji%lbnd(i)+obji%dims(i).gt.&
-             &IND_NUM_START+tensor_get_dims_idx(tens_tiled,i)) then
+             &IND_NUM_START+tensor_get_dims_idx(tens_tiled,int(i))) then
            errc=1; exit
           endif
          enddo
          if(errc.eq.0) then
           in_place=.true.; if(present(objo)) in_place=.false.
           do i=1,obji%rank
-           j=mod(obji%lbnd(i)-IND_NUM_START,int(tensor_get_tdim_idx(tens_tiled,i),INTD))
+           j=mod(obji%lbnd(i)-IND_NUM_START,int(tensor_get_tdim_idx(tens_tiled,int(i)),INTD))
            if(in_place) then
             obji%lbnd(i)=obji%lbnd(i)-j
             obji%dims(i)=obji%dims(i)+j
@@ -1056,15 +1056,15 @@
             objo%lbnd(i)=obji%lbnd(i)-j
             objo%dims(i)=obji%dims(i)+j
            endif
-           j=mod(obji%lbnd(i)+obji%dims(i)-IND_NUM_START,int(tensor_get_tdim_idx(tens_tiled,i),INTD))
+           j=mod(obji%lbnd(i)+obji%dims(i)-IND_NUM_START,int(tensor_get_tdim_idx(tens_tiled,int(i)),INTD))
            if(in_place) then
-            obji%dims(i)=obji%dims(i)+(int(tensor_get_tdim_idx(tens_tiled,i),INTD)-j)
-            if(obji%lbnd(i)+obji%dims(i).gt.IND_NUM_START+int(tensor_get_dims_idx(tens_tiled,i),INTD))&
-             &obji%dims(i)=(IND_NUM_START+int(tensor_get_dims_idx(tens_tiled,i),INTD))-obji%lbnd(i)
+            obji%dims(i)=obji%dims(i)+(int(tensor_get_tdim_idx(tens_tiled,int(i)),INTD)-j)
+            if(obji%lbnd(i)+obji%dims(i).gt.IND_NUM_START+int(tensor_get_dims_idx(tens_tiled,int(i)),INTD))&
+             &obji%dims(i)=(IND_NUM_START+int(tensor_get_dims_idx(tens_tiled,int(i)),INTD))-obji%lbnd(i)
            else
-            objo%dims(i)=obji%dims(i)+(int(tensor_get_tdim_idx(tens_tiled,i),INTD)-j)
-            if(objo%lbnd(i)+objo%dims(i).gt.IND_NUM_START+int(tensor_get_dims_idx(tens_tiled,i),INTD))&
-             &objo%dims(i)=(IND_NUM_START+int(tensor_get_dims_idx(tens_tiled,i),INTD))-objo%lbnd(i)
+            objo%dims(i)=obji%dims(i)+(int(tensor_get_tdim_idx(tens_tiled,int(i)),INTD)-j)
+            if(objo%lbnd(i)+objo%dims(i).gt.IND_NUM_START+int(tensor_get_dims_idx(tens_tiled,int(i)),INTD))&
+             &objo%dims(i)=(IND_NUM_START+int(tensor_get_dims_idx(tens_tiled,int(i)),INTD))-objo%lbnd(i)
            endif
           enddo
          endif
@@ -2847,7 +2847,7 @@
          if(ierr.eq.0) then !subsequent iterations
           i=1
           do while(i.le.n)
-           signa(i)=signa(i)+tensor_get_tdim_idx(tens_full,i)
+           signa(i)=signa(i)+tensor_get_tdim_idx(tens_full,int(i))
            if(signa(i).lt.subtens%lbnd(i)+subtens%dims(i)) then
             exit
            else
@@ -2860,10 +2860,10 @@
           if(.not.NO_CHECK) then
            if(subtens%rank.eq.n.and.n.le.MAX_TENSOR_RANK) then
             do i=1,n
-             if(subtens%lbnd(i).lt.1.or.subtens%lbnd(i).gt.tensor_get_dims_idx(tens_full,i)) then; ierr=1; return; endif
+             if(subtens%lbnd(i).lt.1.or.subtens%lbnd(i).gt.tensor_get_dims_idx(tens_full,int(i))) then; ierr=1; return; endif
              if(subtens%dims(i).lt.1) then; ierr=2; return; endif
-             if(subtens%lbnd(i)+subtens%dims(i)-1_INTD.gt.tensor_get_dims_idx(tens_full,i)) then; ierr=3; return; endif
-             if(tensor_get_ntpm_idx(tens_full,i).le.0) then; ierr=4; return; endif
+             if(subtens%lbnd(i)+subtens%dims(i)-1_INTD.gt.tensor_get_dims_idx(tens_full,int(i))) then; ierr=3; return; endif
+             if(tensor_get_ntpm_idx(tens_full,int(i)).le.0) then; ierr=4; return; endif
             enddo
            else
             ierr=5; return
@@ -2874,12 +2874,12 @@
           return
          endif
 !Get tile dimensions:
-         do i=1,n; sdims(i)=min(tensor_get_dims_idx(tens_full,i)-signa(i)+1,tensor_get_tdim_idx(tens_full,i)); enddo
+         do i=1,n; sdims(i)=min(tensor_get_dims_idx(tens_full,int(i))-signa(i)+1,tensor_get_tdim_idx(tens_full,int(i))); enddo
 !Get the global tile number (`Keep consistent with get_cidx):
          tile_num=1; m=1 !Assumes that Global Tile Numeration starts from 1
          do i=1,n
-          tile_num=tile_num+((signa(i)-1_INTD)/tensor_get_tdim_idx(tens_full,i))*m
-          m=m*tensor_get_ntpm_idx(tens_full,i)
+          tile_num=tile_num+((signa(i)-1_INTD)/tensor_get_tdim_idx(tens_full,int(i)))*m
+          m=m*tensor_get_ntpm_idx(tens_full,int(i))
          enddo
         else
          ierr=6
@@ -2918,7 +2918,7 @@
              call tensor_mpi_win_lock(int(tile_host,tensor_mpi_kind),tensor_get_win(tens_arr,tile_win),'s')
              call tensor_set_win_locked(tens_arr,tile_win,.true.)
           endif
-          call tensor_get_tile(tens_arr,int(tile_num,tensor_standard_int),buf%buf_ptr(buf_end+1_INTL:))
+          call tensor_get_tile(tens_arr,int(tile_num),buf%buf_ptr(buf_end+1_INTL:))
           if(DIL_DEBUG) write(CONS_OUT,'(" [Ok]:",16(1x,i6))') signa(1:tensor_get_mode(tens_arr))
           buf_end=buf_end+tile_vol
          elseif(k.gt.0) then
@@ -3172,7 +3172,7 @@
             call tensor_mpi_win_lock(int(tile_host,tensor_mpi_kind),tensor_get_win(tens_arr,tile_win) ,'s')
             call tensor_set_win_locked(tens_arr,tile_win,.true.)
           endif
-          call tensor_get_tile(tens_arr,int(tile_num,tensor_standard_int),bufi(buf_end+1_INTL:buf_end+tile_vol))
+          call tensor_get_tile(tens_arr,int(tile_num),bufi(buf_end+1_INTL:buf_end+tile_vol))
 !          if(DIL_DEBUG) write(CONS_OUT,'(" [Ok]:",16(1x,i6))') signa(1:tens_arr%mode)
           buf_end=buf_end+tile_vol
          elseif(k.gt.0) then
@@ -3363,7 +3363,7 @@
             call tensor_mpi_win_lock(int(tile_host,tensor_mpi_kind),tensor_get_win(tens_arr,tile_win) ,'s')
             call tensor_set_win_locked(tens_arr,tile_win,.true.)
           endif
-          call tensor_get_tile(tens_arr,int(tile_num,tensor_standard_int),bufi)
+          call tensor_get_tile(tens_arr,int(tile_num),bufi)
           if(DIL_DEBUG) write(CONS_OUT,'(" [Ok]:",16(1x,i6))') signa(1:n)
           if(DIL_DEBUG) write(CONS_OUT,'(3x,"#DEBUG(DIL): Unlock(Get) on ",i9,"(",l1,"): ",i7,"/",i11)',ADVANCE='NO')&
            &tile_num,new_rw,tile_host,tensor_get_win(tens_arr,tile_win)
@@ -3572,14 +3572,14 @@
           if(j.le.tcontr%contr_spec%ndims_contr) then !contracted position
            if(tcontr%left_arg%store_type.eq.'d'.or.tcontr%left_arg%store_type.eq.'D') then
             if(associated(tcontr%left_arg%tens_distr_p)) then
-             tct(j)=tensor_get_tdim_idx(tcontr%left_arg%tens_distr_p,i); tiled=.true.
+             tct(j)=tensor_get_tdim_idx(tcontr%left_arg%tens_distr_p,int(i)); tiled=.true.
             else
              ierr=7; return
             endif
            endif
            if(tcontr%right_arg%store_type.eq.'d'.or.tcontr%right_arg%store_type.eq.'D') then
             if(associated(tcontr%right_arg%tens_distr_p)) then
-             k=tensor_get_tdim_idx(tcontr%right_arg%tens_distr_p,rn2o(j))
+             k=tensor_get_tdim_idx(tcontr%right_arg%tens_distr_p,int(rn2o(j)))
              if(tiled.and.k.ne.tct(j)) then; ierr=8; return; endif !trap: corresponding dimensions have different tiling
              tct(j)=k; tiled=.true.
             else
@@ -3589,14 +3589,14 @@
           else !left position
            if(tcontr%left_arg%store_type.eq.'d'.or.tcontr%left_arg%store_type.eq.'D') then
             if(associated(tcontr%left_arg%tens_distr_p)) then
-             tct(j)=tensor_get_tdim_idx(tcontr%left_arg%tens_distr_p,i); tiled=.true.
+             tct(j)=tensor_get_tdim_idx(tcontr%left_arg%tens_distr_p,int(i)); tiled=.true.
             else
              ierr=10; return
             endif
            endif
            if(tcontr%dest_arg%store_type.eq.'d'.or.tcontr%dest_arg%store_type.eq.'D') then
             if(associated(tcontr%dest_arg%tens_distr_p)) then
-             k=tensor_get_tdim_idx(tcontr%dest_arg%tens_distr_p,dn2o(j-tcontr%contr_spec%ndims_contr))
+             k=tensor_get_tdim_idx(tcontr%dest_arg%tens_distr_p,int(dn2o(j-tcontr%contr_spec%ndims_contr)))
              if(tiled.and.k.ne.tct(j)) then; ierr=11; return; endif !trap: corresponding dimensions have different tiling
              tct(j)=k; tiled=.true.
             else
@@ -3614,14 +3614,14 @@
            tcu(nl+j)=IND_NUM_START+tcontr%contr_spec%rbase(i)+tcontr%contr_spec%rdims(i)-1_INTD
            if(tcontr%right_arg%store_type.eq.'d'.or.tcontr%right_arg%store_type.eq.'D') then
             if(associated(tcontr%right_arg%tens_distr_p)) then
-             tct(nl+j)=tensor_get_tdim_idx(tcontr%right_arg%tens_distr_p,i); tiled=.true.
+             tct(nl+j)=tensor_get_tdim_idx(tcontr%right_arg%tens_distr_p,int(i)); tiled=.true.
             else
              ierr=13; return
             endif
            endif
            if(tcontr%dest_arg%store_type.eq.'d'.or.tcontr%dest_arg%store_type.eq.'D') then
             if(associated(tcontr%dest_arg%tens_distr_p)) then
-             k=tensor_get_tdim_idx(tcontr%dest_arg%tens_distr_p,dn2o(tcontr%contr_spec%ndims_left+j))
+             k=tensor_get_tdim_idx(tcontr%dest_arg%tens_distr_p,int(dn2o(tcontr%contr_spec%ndims_left+j)))
              if(tiled.and.k.ne.tct(nl+j)) then; ierr=14; return; endif !trap: corresponding dimensions have different tiling
              tct(nl+j)=k; tiled=.true.
             else
@@ -3948,11 +3948,11 @@
          if(j.le.cspec%ndims_contr) then !contracted multi-index
           l=l+1; lb(l)=IND_NUM_START+cspec%lbase(i); ub(l)=lb(l)+cspec%ldims(i)-1; ip(l)=j
           if(.not.arg_loc(1)) then
-           sb(l)=tensor_get_tdim_idx(larr,i) !segmented dim
+           sb(l)=tensor_get_tdim_idx(larr,int(i)) !segmented dim
            mc=mc*min(sb(l),cspec%ldims(i))
           else
            if(.not.arg_loc(2)) then
-            sb(l)=tensor_get_tdim_idx(rarr,prmn(j,2)) !segmented dim
+            sb(l)=tensor_get_tdim_idx(rarr,int(prmn(j,2))) !segmented dim
             mc=mc*min(sb(l),cspec%ldims(i))
            else
             sb(l)=-cspec%ldims(i) !non-segmented dim (mark it negative)
@@ -3968,11 +3968,11 @@
          if(j.le.cspec%ndims_left) then !left multi-index
           k=k+1; lb(k)=IND_NUM_START+cspec%dbase(i); ub(k)=lb(k)+cspec%ddims(i)-1; ip(k)=j
           if(.not.arg_loc(0)) then
-           sb(k)=tensor_get_tdim_idx(darr,i) !segmented dim
+           sb(k)=tensor_get_tdim_idx(darr,int(i)) !segmented dim
            ml=ml*min(sb(k),cspec%ddims(i))
           else
            if(.not.arg_loc(1)) then
-            sb(k)=tensor_get_tdim_idx(larr,prmn(cspec%ndims_contr+ip(k),1)) !segmented dim
+            sb(k)=tensor_get_tdim_idx(larr,int(prmn(cspec%ndims_contr+ip(k),1))) !segmented dim
             ml=ml*min(sb(k),cspec%ddims(i))
            else
             sb(k)=-cspec%ddims(i) !non-segmented dim (mark it negative)
@@ -3983,11 +3983,11 @@
          else !right multi-index
           l=l+1; lb(l)=IND_NUM_START+cspec%dbase(i); ub(l)=lb(l)+cspec%ddims(i)-1; ip(l)=j-cspec%ndims_left
           if(.not.arg_loc(0)) then
-           sb(l)=tensor_get_tdim_idx(darr,i) !segmented dim
+           sb(l)=tensor_get_tdim_idx(darr,int(i)) !segmented dim
            mr=mr*min(sb(l),cspec%ddims(i))
           else
            if(.not.arg_loc(2)) then
-            sb(l)=tensor_get_tdim_idx(rarr,prmn(cspec%ndims_contr+ip(l),2)) !segmented dim
+            sb(l)=tensor_get_tdim_idx(rarr,int(prmn(cspec%ndims_contr+ip(l),2))) !segmented dim
             mr=mr*min(sb(l),cspec%ddims(i))
            else
             sb(l)=-cspec%ddims(i) !non-segmented dim (mark it negative)
@@ -4415,7 +4415,7 @@
           if(associated(darg%tens_distr_p)) then
            do i=1,nd; if(cspec%dbase(i).lt.0) then; j=1; exit; endif; enddo
            if(j.ne.0) then; call cleanup(14_INTD); return; endif
-           do i=1,nd; if(cspec%dbase(i)+cspec%ddims(i)-1.gt.tensor_get_dims_idx(darg%tens_distr_p,i)) then;&
+           do i=1,nd; if(cspec%dbase(i)+cspec%ddims(i)-1.gt.tensor_get_dims_idx(darg%tens_distr_p,int(i))) then;&
                  & j=2; exit; endif; enddo
            if(j.ne.0) then; call cleanup(15_INTD); return; endif
           else
@@ -4438,7 +4438,7 @@
           if(associated(larg%tens_distr_p)) then
            do i=1,nl; if(cspec%lbase(i).lt.0) then; j=1; exit; endif; enddo
            if(j.ne.0) then; call cleanup(20_INTD); return; endif
-           do i=1,nl; if(cspec%lbase(i)+cspec%ldims(i)-1.gt.tensor_get_dims_idx(larg%tens_distr_p,i)) then;&
+           do i=1,nl; if(cspec%lbase(i)+cspec%ldims(i)-1.gt.tensor_get_dims_idx(larg%tens_distr_p,int(i))) then;&
                  &j=2; exit; endif; enddo
            if(j.ne.0) then; call cleanup(21_INTD); return; endif
           else
@@ -4461,7 +4461,7 @@
           if(associated(rarg%tens_distr_p)) then
            do i=1,nr; if(cspec%rbase(i).lt.0) then; j=1; exit; endif; enddo
            if(j.ne.0) then; call cleanup(26_INTD); return; endif
-           do i=1,nr; if(cspec%rbase(i)+cspec%rdims(i)-1.gt.tensor_get_dims_idx(rarg%tens_distr_p,i)) then;&
+           do i=1,nr; if(cspec%rbase(i)+cspec%rdims(i)-1.gt.tensor_get_dims_idx(rarg%tens_distr_p,int(i))) then;&
                  & j=2; exit; endif; enddo
            if(j.ne.0) then; call cleanup(27_INTD); return; endif
           else
@@ -5023,7 +5023,7 @@
          integer(INTD):: j0
          oto=.true.
          do j0=1,tensor_get_mode(tdistr)
-          if(tslice%dims(j0).gt.tensor_get_tdim_idx(tdistr,j0)) then; oto=.false.; exit; endif
+          if(tslice%dims(j0).gt.tensor_get_tdim_idx(tdistr,int(j0))) then; oto=.false.; exit; endif
          enddo
          return
          end function one_tile_only
@@ -5333,25 +5333,25 @@
          if(errc.eq.0) then
           if(trivial) then
            do i=1,n
-            if(tensor_get_dims_idx(tens_in,i).ne.tensor_get_dims_idx(tens_out,i)) then; errc=1; exit; endif
+            if(tensor_get_dims_idx(tens_in,int(i)).ne.tensor_get_dims_idx(tens_out,int(i))) then; errc=1; exit; endif
            enddo
           else
            do i=1,n
-            if(tensor_get_dims_idx(tens_in,i).ne.tensor_get_dims_idx(tens_out,o2n(i))) then; errc=2; exit; endif
+            if(tensor_get_dims_idx(tens_in,int(i)).ne.tensor_get_dims_idx(tens_out,int(o2n(i)))) then; errc=2; exit; endif
            enddo
            if(errc.eq.0) call permutation_invert(n,o2n,n2o,errc)
           endif
           if(errc.eq.0) then
            par_slice_vol=0_INTL; out_slice_vol=0_INTL
-           in_tile_vol=1_INTL; do i=1,n; in_tile_vol=in_tile_vol*tensor_get_tdim_idx(tens_in,i); enddo
+           in_tile_vol=1_INTL; do i=1,n; in_tile_vol=in_tile_vol*tensor_get_tdim_idx(tens_in,int(i)); enddo
            call cpu_ptr_alloc(tl,in_tile_vol,errc) !temporary buffer for "dil_tens_fetch()"
            if(errc.eq.0) then
             tloop: do l=1,tensor_get_nlti(tens_out) !loop over local tiles of the destination tensor
-             call get_midx(tensor_local_tile_gt(tens_out,l),mlndx_out,&
+             call get_midx(tensor_local_tile_gt(tens_out,int(l)),mlndx_out,&
                 &tensor_get_ntpm(tens_out),tensor_get_mode(tens_out))
-             do i=1,n; mlndx_in(i)=IND_NUM_START+(mlndx_out(i)-1)*tensor_get_tdim_idx(tens_out,i); enddo !dimension lower bounds
-             do i=1,n; mlndx_out(i)=min(mlndx_in(i)+tensor_get_tdim_idx(tens_out,i)-1,&
-                   &IND_NUM_START+tensor_get_dims_idx(tens_out,i)-1); enddo !upper bounds
+             do i=1,n; mlndx_in(i)=IND_NUM_START+(mlndx_out(i)-1)*tensor_get_tdim_idx(tens_out,int(i)); enddo !dimension lower bounds
+             do i=1,n; mlndx_out(i)=min(mlndx_in(i)+tensor_get_tdim_idx(tens_out,int(i))-1,&
+                   &IND_NUM_START+tensor_get_dims_idx(tens_out,int(i))-1); enddo !upper bounds
              call dil_subtensor_set(out_subtens,n,mlndx_in,mlndx_out,errc); if(errc.ne.0) then; errc=3; exit tloop; endif
              if(.not.trivial) then
               call dil_subtensor_permute(out_subtens,n2o,errc); if(errc.ne.0) then; errc=4; exit tloop; endif
@@ -5382,12 +5382,12 @@
               if(volp.gt.volc) then !slicing
                call dil_tens_fetch(tens_in,in_subtens,slice_tmp,errc,win_lck,tl)
                if(errc.ne.0) then; errc=10; exit tloop; endif
-               ltp => tensor_local_tile_ptr(tens_out,l)
+               ltp => tensor_local_tile_ptr(tens_out,int(l))
                call dil_tensor_slice(n,slice_tmp,in_subtens%dims,ltp,out_subtens%dims,&
                                     &(out_subtens%lbnd(1:n)-in_subtens%lbnd(1:n)),errc)
                if(errc.ne.0) then; errc=11; exit tloop; endif
               else !no slicing
-               ltp => tensor_local_tile_ptr(tens_out,l)
+               ltp => tensor_local_tile_ptr(tens_out,int(l))
                call dil_tens_fetch(tens_in,in_subtens,ltp,errc,win_lck,tl)
                if(errc.ne.0) then; errc=12; exit tloop; endif
               endif
@@ -5398,13 +5398,13 @@
                call dil_tensor_slice(n,slice_tmp,in_subtens%dims,tile_tmp,out_subtens%dims,&
                                     &(out_subtens%lbnd(1:n)-in_subtens%lbnd(1:n)),errc)
                if(errc.ne.0) then; errc=14; exit tloop; endif
-               ltp => tensor_local_tile_ptr(tens_out,l)
+               ltp => tensor_local_tile_ptr(tens_out,int(l))
                call dil_tensor_transpose(n,out_subtens%dims,o2n,tile_tmp,ltp,errc)
                if(errc.ne.0) then; errc=15; exit tloop; endif
               else !no slicing
                call dil_tens_fetch(tens_in,in_subtens,slice_tmp,errc,win_lck,tl)
                if(errc.ne.0) then; errc=16; exit tloop; endif
-               ltp => tensor_local_tile_ptr(tens_out,l)
+               ltp => tensor_local_tile_ptr(tens_out,int(l))
                call dil_tensor_transpose(n,in_subtens%dims,o2n,slice_tmp,ltp,errc)
                if(errc.ne.0) then; errc=17; exit tloop; endif
               endif
@@ -5476,7 +5476,7 @@
  !Loop over local tiles and zero them individually:
         vlu=0E0_tensor_dp; if(present(val)) vlu=val
         do lti=1,tensor_get_nlti(a)
-         ltp => tensor_local_tile_ptr(a,lti)
+         ltp => tensor_local_tile_ptr(a,int(lti))
 !$OMP WORKSHARE
          ltp = vlu
 !$OMP END WORKSHARE
@@ -5700,7 +5700,7 @@
          enddo
          if(errc.eq.0) then
           tloop: do i=1,tensor_get_nlti(tens)
-           call get_midx(tensor_local_tile_gt(tens,i),mlndx,&
+           call get_midx(tensor_local_tile_gt(tens,int(i)),mlndx,&
               &tensor_get_ntpm(tens),tensor_get_mode(tens))
            do j=1,tensor_get_mode(tens)
             if(deps(j).ne.0) then
@@ -5715,8 +5715,8 @@
              dps(j)=0
             endif
            enddo
-           dims(1:tensor_get_mode(tens) )=tensor_local_tile_dims(tens,i)
-           ltp => tensor_local_tile_ptr(tens,i)
+           dims(1:tensor_get_mode(tens) )=tensor_local_tile_dims(tens,int(i))
+           ltp => tensor_local_tile_ptr(tens,int(i))
            nrm=nrm+dil_array_sym_norm1(ltp,int(tensor_get_mode(tens),INTD),dims,dps,errc)
            if(errc.ne.0) then; errc=2; exit tloop; endif
           enddo tloop
@@ -5759,7 +5759,7 @@
          enddo
          if(errc.eq.0) then
           tloop: do i=1,tensor_get_nlti(tens)
-           call get_midx(tensor_local_tile_gt(tens,i),mlndx,tensor_get_ntpm(tens),tensor_get_mode(tens))
+           call get_midx(tensor_local_tile_gt(tens,int(i)),mlndx,tensor_get_ntpm(tens),tensor_get_mode(tens))
            do j=1,tensor_get_mode(tens)
             if(deps(j).ne.0) then
              if(mlndx(j).lt.mlndx(deps(j))) then
@@ -5773,9 +5773,9 @@
              dps(j)=0
             endif
            enddo
-           do j=1,tensor_get_mode(tens); bss(j)=(mlndx(j)-1)*tensor_get_tdim_idx(tens,j)+IND_NUM_START; enddo
-           dims(1:tensor_get_mode(tens))=tensor_local_tile_dims(tens,i)
-           ltp => tensor_local_tile_ptr(tens,i)
+           do j=1,tensor_get_mode(tens); bss(j)=(mlndx(j)-1)*tensor_get_tdim_idx(tens,int(j))+IND_NUM_START; enddo
+           dims(1:tensor_get_mode(tens))=tensor_local_tile_dims(tens,int(i))
+           ltp => tensor_local_tile_ptr(tens,int(i))
            val=dil_array_sym_hash(ltp,int(tensor_get_mode(tens),INTD),dims,dps,errc,bss)
            if(errc.ne.0) then; errc=2; exit tloop; endif
            hs=hs+val
@@ -5943,13 +5943,13 @@
         if(tensor_get_mode(tens).gt.0) then
          tloop: do i=1,tensor_get_nlti(tens)
           l=len_trim(tname); fname(1:l+5)=tname(1:l)//'_tile'; l=l+5
-          call get_midx(tensor_local_tile_gt(tens,i),mlndx,tensor_get_ntpm(tens),tensor_get_mode(tens))
-          do j=1,tensor_get_mode(tens); signa(j)=(mlndx(j)-1)*tensor_get_tdim_idx(tens,j)+IND_NUM_START; enddo
-          vol=1; do j=1,tensor_get_mode(tens); base(j)=vol; vol=vol*tensor_local_tile_dims_idx(tens,i,j); enddo
-          if(vol.eq.tensor_local_tile_nelms(tens,i)) then
+          call get_midx(tensor_local_tile_gt(tens,int(i)),mlndx,tensor_get_ntpm(tens),tensor_get_mode(tens))
+          do j=1,tensor_get_mode(tens); signa(j)=(mlndx(j)-1)*tensor_get_tdim_idx(tens,int(j))+IND_NUM_START; enddo
+          vol=1; do j=1,tensor_get_mode(tens); base(j)=vol; vol=vol*tensor_local_tile_dims_idx(tens,int(i),int(j)); enddo
+          if(vol.eq.tensor_local_tile_nelms(tens,int(i))) then
            do j=1,tensor_get_mode(tens); call int2str(signa(j),fname(l+1:),k); l=l+k+1; fname(l:l)='.'; enddo
            open(fh,file=fname(1:l)//'dat',form='FORMATTED',status='unknown')
-           ltp => tensor_local_tile_ptr(tens,i)
+           ltp => tensor_local_tile_ptr(tens,int(i))
            do l0=1,vol
             if(abs(ltp(l0)).ge.mval) then
              l1=l0-1; do k=tensor_get_mode(tens),1,-1; mlndx(k)=l1/base(k)+IND_NUM_START; l1=mod(l1,base(k)); enddo
@@ -6283,7 +6283,7 @@
         endif
         asgn=1E0_tensor_dp; if(present(antisym)) then; if(antisym) asgn=-1E0_tensor_dp; endif !symmetry/antisymmetry choice
 !Determine sorting parameters:
-        ntb=0; do i=1,n; ntb=max(ntb,int(tensor_get_ntpm_idx(dtens,i),INTD)); enddo !ntb: max number of segments per dimension in <dtens>
+        ntb=0; do i=1,n; ntb=max(ntb,int(tensor_get_ntpm_idx(dtens,int(i)),INTD)); enddo !ntb: max number of segments per dimension in <dtens>
         if(ntb.le.0) then; call proc_clean(3_INTD); return; endif
         ntl=tensor_get_nlti(dtens) !ntl: number of local tiles of <dtens>
         if(ntl.le.0) then; call proc_clean(0_INTD); return; endif !no local tiles --> no work
@@ -6294,7 +6294,7 @@
 !Create a list of local tiles of <dtens>:
         do i=1,ntl
          tnum(i)=i !local tile number is the value
-         call get_midx(tensor_local_tile_gt(dtens,i),mlndx,tensor_get_ntpm(dtens),tensor_get_mode(dtens))
+         call get_midx(tensor_local_tile_gt(dtens,int(i)),mlndx,tensor_get_ntpm(dtens),tensor_get_mode(dtens))
          do j=1,n; tkey(j,i)=int(mlndx(j),INTD); enddo !tile multi-index is the key
         enddo
 !Set dimension priorities for sorting (external dimensions, common between <dtens> and <stens>):
@@ -6320,9 +6320,9 @@
 !         do i=1,ntl; write(CONS_OUT,'(1x,i7,3x,16(1x,i3))') tnum(i),tkey(1:n,i); enddo
 !        endif !debug end
 !Allocate temporary buffers:
-        max_slice_vol=tensor_get_dims_idx(stens,fd) !the composite dimension (r<=s) is taken fully
+        max_slice_vol=tensor_get_dims_idx(stens,int(fd)) !the composite dimension (r<=s) is taken fully
         do i=1,tensor_get_mode(stens)
-         if(i.ne.fd) max_slice_vol=max_slice_vol*tensor_get_tdim_idx(stens,i) !other source dimensions are segmented
+         if(i.ne.fd) max_slice_vol=max_slice_vol*tensor_get_tdim_idx(stens,int(i)) !other source dimensions are segmented
         enddo
         call cpu_ptr_alloc(slice,max_slice_vol,ierr)
         if(ierr.ne.0) then; call proc_clean(9_INTD); return; endif
@@ -6340,12 +6340,12 @@
  !Fetch a new <stens> slice (gather and prepare):
   !Set slice bounds:
           sbas(fd)=1              !sbas(1:n-1): slice bases (dimension #fd starts from the beginning)
-          sdim(fd)=tensor_get_dims_idx(stens,fd) !sdim(1:n-1): slice dimension extents (dimension #fd is full)
+          sdim(fd)=tensor_get_dims_idx(stens,int(fd)) !sdim(1:n-1): slice dimension extents (dimension #fd is full)
           do i=1,n-2 !loop over the external dimensions
            k=ip1(i) !k: position in <dtens>
            j=ip2(i) !j: corresponding position in <stens>
-           sbas(j)=(tkey(k,l)-1)*tensor_get_tdim_idx(dtens,k)+1 !dimension base offset (numeration from 1)
-           sdim(j)=tensor_local_tile_dims_idx(dtens,tnum(l),k)        !dimension extent
+           sbas(j)=(tkey(k,l)-1)*tensor_get_tdim_idx(dtens,int(k))+1 !dimension base offset (numeration from 1)
+           sdim(j)=tensor_local_tile_dims_idx(dtens,int(tnum(l)),int(k))        !dimension extent
           enddo
           ll=1; do i=1,tensor_get_mode(stens); sb(i)=ll; ll=ll*sdim(i); enddo !addressing bases for the current <stens> slice
           call dil_subtensor_set(subt,int(tensor_get_mode(stens),INTD),sbas(1:tensor_get_mode(stens)),&
@@ -6368,16 +6368,16 @@
 !         if(DIL_DEBUG) write(CONS_OUT,'("#DEBUG(DIL::dil_distr_tens_insert_sym2)[",i4,"]: Slice vol/norm = ",i13,1x,D22.14)')&
 !          &impir,dil_subtensor_vol(subt),dil_array_norm1(slice,dil_subtensor_vol(subt)) !debug
  !Set addressing arithmetic:
-         bd1=(tkey(ud1,l)-1)*tensor_get_tdim_idx(dtens,ud1)+1 !base orbital for index r (numeration from 1)
-         bd2=(tkey(ud2,l)-1)*tensor_get_tdim_idx(dtens,ud2)+1 !base orbital for index s (numeration from 1)
-         ll=1; do i=1,n; db(i)=ll; ll=ll*tensor_local_tile_dims_idx(dtens,tnum(l),i); enddo !addressing bases for the current <dtens> tile
+         bd1=(tkey(ud1,l)-1)*tensor_get_tdim_idx(dtens,int(ud1))+1 !base orbital for index r (numeration from 1)
+         bd2=(tkey(ud2,l)-1)*tensor_get_tdim_idx(dtens,int(ud2))+1 !base orbital for index s (numeration from 1)
+         ll=1; do i=1,n; db(i)=ll; ll=ll*tensor_local_tile_dims_idx(dtens,int(tnum(l)),int(i)); enddo !addressing bases for the current <dtens> tile
  !Accumulate:
          ld=1; ls=1 !destination/source addresses (start from 1)
   !Loop over symmetric indices:
-         do i2=0,tensor_local_tile_dims_idx(dtens,tnum(l),ud2)-1 !tile offset for index s
+         do i2=0,tensor_local_tile_dims_idx(dtens,int(tnum(l)),int(ud2))-1 !tile offset for index s
           l2=bd2+i2 !absolute value of index s
           ld=ld+i2*db(ud2) !mount into the destination address
-          do i1=0,tensor_local_tile_dims_idx(dtens,tnum(l),ud1)-1 !tile offset for index r
+          do i1=0,tensor_local_tile_dims_idx(dtens,int(tnum(l)),int(ud1))-1 !tile offset for index r
            l1=bd1+i1 !absolute value of index r
            ld=ld+i1*db(ud1) !mount into the destination address
            if(l1.le.l2) then
@@ -6391,7 +6391,7 @@
   !Loop over external indices:
            if(n-2.gt.0) then !non-empty external multi-index
             mlndx(1:n-2)=0; m=tnum(l); i=1
-            ltp => tensor_local_tile_ptr(dtens,m)
+            ltp => tensor_local_tile_ptr(dtens,int(m))
             do while(i.le.n-2)
              if(i.eq.1) then
               ltp(ld)=ltp(ld)+slice(ls)*dsgn
@@ -6411,7 +6411,7 @@
              endif
             enddo
            else !empty external multi-index
-            ltp => tensor_local_tile_ptr(dtens,tnum(l))
+            ltp => tensor_local_tile_ptr(dtens,int(tnum(l)))
             ltp(ld)=ltp(ld)+slice(ls)*dsgn
            endif
            ls=ls-l12*sb(fd) !unmount
@@ -6489,7 +6489,7 @@
 !Create a list of unique (a,b) pairs needed:
         nlp=0 !will be the actual list length
         do i=1,ntl
-         call get_midx(tensor_local_tile_gt(dtens,i),mlndx,tensor_get_ntpm(dtens),tensor_get_mode(dtens))
+         call get_midx(tensor_local_tile_gt(dtens,int(i)),mlndx,tensor_get_ntpm(dtens),tensor_get_mode(dtens))
          if(mlndx(3).lt.mlndx(4)) then
           nlp=nlp+1; tkey(1:2,nlp)=mlndx(2:1:-1); tnum(nlp)=-i
          elseif(mlndx(3).gt.mlndx(4)) then
@@ -6521,11 +6521,11 @@
   !Set slice bounds:
           sbas(3)=1; sdim(3)=tensor_get_dims_idx(stens,3) !3rd dimension is full [i<=j]
           if(tnum(l).lt.0) then !(a,b) --> (b,a)
-           sbas(1)=(cml(1)-1)*tensor_get_tdim_idx(dtens,2)+1; sdim(1)=tensor_local_tile_dims_idx(dtens,abs(tnum(l)),2)
-           sbas(2)=(cml(2)-1)*tensor_get_tdim_idx(dtens,1)+1; sdim(2)=tensor_local_tile_dims_idx(dtens,abs(tnum(l)),1)
+           sbas(1)=(cml(1)-1)*tensor_get_tdim_idx(dtens,2)+1; sdim(1)=tensor_local_tile_dims_idx(dtens,int(abs(tnum(l))),2)
+           sbas(2)=(cml(2)-1)*tensor_get_tdim_idx(dtens,1)+1; sdim(2)=tensor_local_tile_dims_idx(dtens,int(abs(tnum(l))),1)
           else !(a,b) --> (a,b)
-           sbas(1)=(cml(1)-1)*tensor_get_tdim_idx(dtens,1)+1; sdim(1)=tensor_local_tile_dims_idx(dtens,abs(tnum(l)),1)
-           sbas(2)=(cml(2)-1)*tensor_get_tdim_idx(dtens,2)+1; sdim(2)=tensor_local_tile_dims_idx(dtens,abs(tnum(l)),2)
+           sbas(1)=(cml(1)-1)*tensor_get_tdim_idx(dtens,1)+1; sdim(1)=tensor_local_tile_dims_idx(dtens,int(abs(tnum(l))),1)
+           sbas(2)=(cml(2)-1)*tensor_get_tdim_idx(dtens,2)+1; sdim(2)=tensor_local_tile_dims_idx(dtens,int(abs(tnum(l))),2)
           endif
           ll=1; do i=1,3; sb(i)=ll; ll=ll*sdim(i); enddo !addressing bases for the current <stens> slice
           call dil_subtensor_set(subt,3_INTD,sbas(1:3),sbas(1:3)+sdim(1:3)-1_INTD,ierr); if(ierr.ne.0) exit tloop
@@ -6547,21 +6547,21 @@
 !          &impir,dil_subtensor_vol(subt),dil_array_norm1(slice,dil_subtensor_vol(subt)) !debug
  !Set the addressing arithmetic:
          m=abs(tnum(l)); if(tnum(l).lt.0) then; invrs=.true.; else; invrs=.false.; endif !m: local tile number
-         ltp => tensor_local_tile_ptr(dtens,m)
-         call get_midx(tensor_local_tile_gt(dtens,m),mlndx,tensor_get_ntpm(dtens),tensor_get_mode(dtens))
-         do i=1,4; mlndx(i)=(mlndx(i)-1)*tensor_get_tdim_idx(dtens,i)+1; enddo !beginning offsets for the <dtens> tile
-         ll=1; do i=1,4; db(i)=ll; ll=ll*tensor_local_tile_dims_idx(dtens,m,i); enddo !addressing bases for the <dtens> tile
+         ltp => tensor_local_tile_ptr(dtens,int(m))
+         call get_midx(tensor_local_tile_gt(dtens,int(m)),mlndx,tensor_get_ntpm(dtens),tensor_get_mode(dtens))
+         do i=1,4; mlndx(i)=(mlndx(i)-1)*tensor_get_tdim_idx(dtens,int(i))+1; enddo !beginning offsets for the <dtens> tile
+         ll=1; do i=1,4; db(i)=ll; ll=ll*tensor_local_tile_dims_idx(dtens,int(m),int(i)); enddo !addressing bases for the <dtens> tile
  !Accumulate:
          ld=1; ls=1 !array indexing starts from 1
          if(invrs) then !dtens(a,b,i<=j)+=stens(b,a,[i<=j])
-          do j=mlndx(4),mlndx(4)+tensor_local_tile_dims_idx(dtens,m,4)-1
+          do j=mlndx(4),mlndx(4)+tensor_local_tile_dims_idx(dtens,int(m),4)-1
            lj=j-mlndx(4); ld=ld+lj*db(4)
-           do i=mlndx(3),min(j,mlndx(3)+tensor_local_tile_dims_idx(dtens,m,3)-1)
+           do i=mlndx(3),min(j,mlndx(3)+tensor_local_tile_dims_idx(dtens,int(m),3)-1)
             li=i-mlndx(3); ld=ld+li*db(3)
             ij=(i-1_INTD)+(j-1_INTD)*j/2_INTD; ls=ls+ij*sb(3)
-            do b=0,tensor_local_tile_dims_idx(dtens,m,2)-1
+            do b=0,tensor_local_tile_dims_idx(dtens,int(m),2)-1
              ld=ld+b*db(2); ls=ls+b
-             do a=0,tensor_local_tile_dims_idx(dtens,m,1)-1
+             do a=0,tensor_local_tile_dims_idx(dtens,int(m),1)-1
               ld=ld+a; ls=ls+a*sb(2)
               ltp(ld)=ltp(ld)+slice(ls)
               ls=ls-a*sb(2); ld=ld-a
@@ -6574,14 +6574,14 @@
            ld=ld-lj*db(4)
           enddo !j
          else !dtens(a,b,j>i)+=stens(a,b,[i<j])
-          do i=mlndx(4),mlndx(4)+tensor_local_tile_dims_idx(dtens,m,4)-1
+          do i=mlndx(4),mlndx(4)+tensor_local_tile_dims_idx(dtens,int(m),4)-1
            li=i-mlndx(4); ld=ld+li*db(4)
-           do j=max(mlndx(3),i+1),mlndx(3)+tensor_local_tile_dims_idx(dtens,m,3)-1
+           do j=max(mlndx(3),i+1),mlndx(3)+tensor_local_tile_dims_idx(dtens,int(m),3)-1
             lj=j-mlndx(3); ld=ld+lj*db(3)
             ij=(i-1_INTD)+(j-1_INTD)*j/2_INTD; ls=ls+ij*sb(3)
-            do b=0,tensor_local_tile_dims_idx(dtens,m,2)-1
+            do b=0,tensor_local_tile_dims_idx(dtens,int(m),2)-1
              ld=ld+b*db(2); ls=ls+b*sb(2)
-             do a=0,tensor_local_tile_dims_idx(dtens,m,1)-1
+             do a=0,tensor_local_tile_dims_idx(dtens,int(m),1)-1
               ltp(ld+a)=ltp(ld+a)+slice(ls+a)
              enddo !a
              ls=ls-b*sb(2); ld=ld-b*db(2)

@@ -3417,12 +3417,12 @@ module tensor_pdm_operations_advanced_module
 
         endif
 
-        if( .not. alloc_in_dummy ) call tensor_lock_win(T,tnr,'s',assert=mode)
+        if( .not. alloc_in_dummy ) call tensor_lock_win(T,int(tnr),'s',assert=mode)
 
 #ifdef USE_REQUEST_MPI3_ROUTINES
-        call tensor_get_tile(T,tnr,bg_buf(:,pos),req=req(pos))
+        call tensor_get_tile(T,int(tnr),bg_buf(:,pos),req=req(pos))
 #else
-        call tensor_get_tile(T,tnr,bg_buf(:,pos),flush_it=(.not.alloc_in_dummy))
+        call tensor_get_tile(T,int(tnr),bg_buf(:,pos),flush_it=(.not.alloc_in_dummy))
 #endif
 
         buf_pos(pos) = tnr
