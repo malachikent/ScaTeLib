@@ -48,7 +48,7 @@ program simple_tensor_use
    print *,"on rank",me,"of",nn,"Before tensor_allocation, bytes_used:",bytes_used
 
    !Here we need to call ainit since all nodes will call this at the same time
-   call tensor_ainit(A,[140,144,124,180],4,atype="TDAR",local=(nn==1),tdims=[2,2,2,2])
+   call tensor_ainit(A,[140,144,124,180],Ttype=TT_TiledDistributedTensor,local=(nn==1),tdim=[2,2,2,2])
 
    print *,"After allocation, bytes_used:        ",bytes_used
 

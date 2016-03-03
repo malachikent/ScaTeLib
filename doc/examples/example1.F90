@@ -36,7 +36,7 @@ program simple_tensor_use
    print *,"Before tensor_allocation, bytes_used:",bytes_used
 
    !please feel free to test any tensor operation here!
-   call tensor_init(A,[140,144,124,180],4)
+   call tensor_init(A,[140,144,124,180])
 
    print *,"After allocation, bytes_used:        ",bytes_used
 

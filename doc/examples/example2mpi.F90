@@ -45,7 +45,7 @@ program simple_tensor_use
 
 
    !please feel free to test any tensor operation here!
-   call tensor_ainit(A,[140,144,124,180],4,atype="TDAR",local=(nn==1),tdims=[20,19,18,17])
+   call tensor_ainit(A,[140,144,124,180],Ttype=TT_TiledDistributedTensor,local=(nn==1),tdim=[20,19,18,17])
 
    ! Give the tensor a label, all (only) alphanumerical characters bcome the
    ! file name with the extension .tns
@@ -65,7 +65,7 @@ program simple_tensor_use
    ! that the tile dimensions now are different. The tensor is thus distributed
    ! differently than before but the data is the same. Indeed, also a dense
    ! tensor could be declared here and the code would still work, try it!
-   call tensor_ainit(B,[140,144,124,180],4,atype="TDAR",local=(nn==1),tdims=[8,9,10,11])
+   call tensor_ainit(B,[140,144,124,180],Ttype=TT_TiledDistributedTensor,local=(nn==1),tdim=[8,9,10,11])
 
    ! Give the tensor a label, all alphanumerical characters
    io_err = tensor_read(B,fname="Thisbecmesmyfilename.tns")

@@ -34,9 +34,9 @@ program simple_tensor_use
    call tensor_initialize_interface(tensor_comm_null, mem_ctr = bytes_used)
 
    !please feel free to test any tensor operation here!
-   call tensor_init(A,[d1,d2,d3,d4],4)
-   call tensor_init(B,[d4,d1,d2],3)
-   call tensor_init(C,[d1,d3,d1],3)
+   call tensor_init(A,[d1,d2,d3,d4])
+   call tensor_init(B,[d4,d1,d2])
+   call tensor_init(C,[d1,d3,d1])
 
    call tensor_random(A)
    call tensor_random(B)

@@ -33,7 +33,7 @@ program simple_tensor_use
 
 
    !please feel free to test any tensor operation here!
-   call tensor_init(A,[140,144,124,180],4)
+   call tensor_init(A,[140,144,124,180])
 
    ! Give the tensor a label, all (only) alphanumerical characters bcome the
    ! file name with the extension .tns
@@ -50,7 +50,7 @@ program simple_tensor_use
    call tensor_free(A)
 
    ! Now initialize tensor B with the same dimensions and read the file
-   call tensor_init(B,[140,144,124,180],4)
+   call tensor_init(B,[140,144,124,180])
 
    ! Give the tensor a label, all alphanumerical characters
    io_err = tensor_read(B,fname="Thisbecmesmyfilename.tns")

@@ -55,9 +55,9 @@ program simple_tensor_use
    call tensor_initialize_interface(mpi_comm_world, mem_ctr = bytes_used)
 
    !please feel free to test any tensor operation here!
-   call tensor_ainit(A,[d1,d2,d3,d4],4,tdims=[s1,s2,s3,s4],atype="TDAR",local=(nn==1))
-   call tensor_ainit(B,[d4,d1,d2],   3,tdims=[s4,s1,s2],   atype="TDAR",local=(nn==1))
-   call tensor_ainit(C,[d1,d3,d1],   3,tdims=[s1,s3,s1],   atype="TDAR",local=(nn==1))
+   call tensor_ainit(A,[d1,d2,d3,d4],tdim=[s1,s2,s3,s4], Ttype=TT_TiledDistributedTensor,local=(nn==1))
+   call tensor_ainit(B,[d4,d1,d2],   tdim=[s4,s1,s2],    Ttype=TT_TiledDistributedTensor,local=(nn==1))
+   call tensor_ainit(C,[d1,d3,d1],   tdim=[s1,s3,s1],    Ttype=TT_TiledDistributedTensor,local=(nn==1))
 
    call tensor_random(A)
    call tensor_random(B)
