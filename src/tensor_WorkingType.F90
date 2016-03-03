@@ -102,8 +102,6 @@ public :: tensor_ainit_TiledReplicated
 public :: tensor_minit_TiledReplicated
 public :: tensor_ainit_TiledDistributed
 public :: tensor_minit_TiledDistributed
-public :: BasicTensor_init_Dense
-public :: BasicTensor_init_Tiled
 public :: tensor_free
 public :: tensor_get_bg
 public :: tensor_get_nelms
@@ -125,7 +123,7 @@ public :: tensor_upd_elm
 public :: tensor_get_win
 public :: tensor_set_win_locked
 public :: tensor_get_win_locked
-public :: tensor_set_data
+!public :: tensor_set_data
 public :: tensor_print_tiles
 public :: tensor_norm
 public :: tensor_zero
@@ -199,6 +197,7 @@ end interface tensor_acc_tile
 interface tensor_get_amtd
    module procedure tensor_get_amtd_c,tensor_get_amtd_m
 end interface tensor_get_amtd
+
 interface tensor_get_actd
    module procedure tensor_get_actd_c,tensor_get_actd_m
 end interface tensor_get_actd
