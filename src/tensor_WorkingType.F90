@@ -199,9 +199,9 @@ interface tensor_get_amtd
    module procedure tensor_get_amtd_c,tensor_get_amtd_m
 end interface tensor_get_amtd
 
-!interface tensor_get_actd
-!   module procedure tensor_get_actd_c,tensor_get_actd_m
-!end interface tensor_get_actd
+interface tensor_get_actd
+   module procedure tensor_get_actd_c,tensor_get_actd_m
+end interface tensor_get_actd
 
 interface get_residence_of_tile
    module procedure get_residence_of_tile44444, &
