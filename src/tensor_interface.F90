@@ -3711,6 +3711,7 @@ contains
   !> \author Patrick Ettenhuber
   !> \date January 2013
   subroutine tensor_minit(T, dims, Ttype, local, tdim, fo, bg)
+     implicit none
      type(tensor),                 intent(inout)        :: T
      integer,                      intent(in)           :: dims(:)
      integer(tensor_standard_int), intent(in), optional :: Ttype
@@ -3722,15 +3723,13 @@ contains
      real(tensor_dp) :: time_minit
      call tensor_stack_push("tensor_minit")
 
+     print *,"In minit"
+
      !set defaults
      tt  = TT_DenseTensor
      if(present(Ttype)) tt  = Ttype
      loc = .false.
      if(present(local)) loc = local
-
-     do i=1, size(dims)
-        if (dims(i) == 0) call tensor_status_quit("0 dimendion not allowed",-1)
-     end do
 
      if(loc) tt = TT_DenseTensor
 
@@ -3739,6 +3738,7 @@ contains
      call tensor_stack_pop()
   end subroutine tensor_minit
   subroutine tensor_ainit(T, dims, Ttype, local, tdim, fo, bg)
+     implicit none
      type(tensor),                 intent(inout)        :: T
      integer,                      intent(in)           :: dims(:)
      integer(tensor_standard_int), intent(in), optional :: Ttype
@@ -3755,10 +3755,6 @@ contains
      if(present(Ttype)) tt  = Ttype
      loc = .false.
      if(present(local)) loc = local
-
-     do i=1, size(dims)
-        if (dims(i) == 0) call tensor_status_quit("0 dimendion not allowed",-1)
-     end do
 
      if(loc) tt = TT_DenseTensor
 
@@ -3961,13 +3957,31 @@ contains
      integer, intent(in),optional :: fo
      logical, intent(in),optional :: bg 
 
-     integer :: it, at
+     integer :: it, at, i
      call tensor_stack_push("tensor_init_normal")
 
+     ! Sanity check: initialized
+     if(associated(T%p))then
+        if( associated(T%p%p)) then
+           if( len(trim(tensor_get_label(T))) > 0 )then
+              call tensor_status_quit("Tensor is initialized as: "//trim(tensor_get_label(T)),-1)
+           else
+              call tensor_status_quit("Tensor is initialized",-1)
+           endif
+        else
+           call tensor_status_quit("Tensor is initialized incorrectly",-1)
+        endif
+     endif
+
+     ! Sanity check: dimensionality
+     do i=1, size(dims)
+        if (dims(i) == 0) call tensor_status_quit("0 dimendion not allowed",-1)
+     end do
+
+     ! Sanity check: tiled dimensions
      if(present(tdim))then
         if( size(tdim) /= size(dims) )then
-           call tensor_status_quit("tdim and dims &
-              &need to have the same size",7353)
+           call tensor_status_quit("tdim and dims need to have the same mode (size)",7353)
         endif
      endif
 

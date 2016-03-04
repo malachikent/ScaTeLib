@@ -165,12 +165,14 @@ module tensor_DenseTensor_type_module
      logical, optional, intent(in) :: bg
      class(DenseTensor) :: self
      integer(tensor_long_int) :: n
+     call tensor_stack_push("DenseTensor_init_all")
 
      n = product(dims)
      call SweetTensor_init_all(self,dims,mode,n,bg=bg)
 
      call DenseTensor_assoc(self,dims,mode)
 
+     call tensor_stack_pop()
   end subroutine DenseTensor_init_all
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -186,6 +188,7 @@ module tensor_DenseTensor_type_module
      integer, intent(in) :: mode
      integer, intent(in) :: dims(mode)
      class(DenseTensor) :: self
+     call tensor_stack_push("DenseTensor_assoc")
 
      select type(self)
      class is (DenseTensor1D)
@@ -233,8 +236,10 @@ module tensor_DenseTensor_type_module
         self%elm(1:self%nelms) => self%p
 
      class default
-        call tensor_status_quit("ERROR(DenseTensor_init_all): wrong tensor type", 43884)
+        call tensor_status_quit("wrong tensor type", 43884)
      end select
+
+     call tensor_stack_pop()
   end subroutine DenseTensor_assoc
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -245,10 +250,12 @@ module tensor_DenseTensor_type_module
   subroutine DenseTensor_free_all(self)
      implicit none
      class(DenseTensor) :: self
+     call tensor_stack_push("DenseTensor_free_all")
 
      call DenseTensor_deassoc(self)
      call SweetTensor_free_all(self)
 
+     call tensor_stack_pop()
   end subroutine DenseTensor_free_all
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -259,6 +266,7 @@ module tensor_DenseTensor_type_module
   subroutine DenseTensor_deassoc(self)
      implicit none
      class(DenseTensor) :: self
+     call tensor_stack_push("DenseTensor_deassoc")
 
      select type(self)
      class is (DenseTensor1D)
@@ -280,6 +288,8 @@ module tensor_DenseTensor_type_module
      class default
         call tensor_status_quit("ERROR(DenseTensor_deassoc): wrong tensor type", 43884)
      end select
+
+     call tensor_stack_pop()
   end subroutine DenseTensor_deassoc
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -296,10 +306,11 @@ module tensor_DenseTensor_type_module
      integer, intent(in) :: idx(self%mode)
      real(tensor_dp)     :: elm
      integer :: cidx, m
+     call tensor_stack_push("DenseTensor_get_element")
 
      do m = 1, self%mode
         if(idx(m) <= 0 .or. idx(m) > self%dims(m))then
-           call tensor_status_quit("ERROR(DenseTensor_get_element): get out of bounds",838)
+           call tensor_status_quit("get out of bounds",838)
         endif
      enddo
 
@@ -322,9 +333,10 @@ module tensor_DenseTensor_type_module
         cidx = get_cidx(idx,self%dims,self%mode)
         elm  = self%elm(cidx)
      class default
-        call tensor_status_quit("ERROR(DenseTensor_get_element): unkown DenseTensor ",838)
+        call tensor_status_quit("unkown DenseTensor ",838)
      end select
 
+     call tensor_stack_pop()
   end function DenseTensor_get_element
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -340,10 +352,11 @@ module tensor_DenseTensor_type_module
      integer, intent(in) :: idx(self%mode)
      real(tensor_dp), intent(in) :: elm
      integer :: cidx, m
+     call tensor_stack_push("DenseTensor_set_element")
 
      do m = 1, self%mode
         if(idx(m) <= 0 .or. idx(m) > self%dims(m))then
-           call tensor_status_quit("ERROR(DenseTensor_set_element): set out of bounds",838)
+           call tensor_status_quit("set out of bounds",838)
         endif
      enddo
 
@@ -366,9 +379,10 @@ module tensor_DenseTensor_type_module
         cidx = get_cidx(idx,self%dims,self%mode)
         self%elm(cidx) = elm
      class default
-        call tensor_status_quit("ERROR(DenseTensor_set_element): unkown DenseTensor ",838)
+        call tensor_status_quit("unkown DenseTensor ",838)
      end select
 
+     call tensor_stack_pop()
   end subroutine DenseTensor_set_element
 
   ! may be implemented soon
@@ -448,12 +462,14 @@ module tensor_DenseTensor_type_module
      logical, optional, intent(in) :: bg
      class(DenseReplicatedTensor)  :: self
      integer(tensor_long_int) :: n
+     call tensor_stack_push("DenseReplicatedTensor_init_all")
 
      allocate(self%mpi)
      call self%mpi%init_basic(access_type,address)
 
      call DenseTensor_init_all(self,dims,mode)
 
+     call tensor_stack_pop()
   end subroutine DenseReplicatedTensor_init_all
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   January, 2016
@@ -463,6 +479,7 @@ module tensor_DenseTensor_type_module
   subroutine DenseReplicatedTensor_free_all(self)
      implicit none
      class(DenseReplicatedTensor)  :: self
+     call tensor_stack_push("DenseReplicatedTensor_free_all")
 
      call DenseTensor_free_all(self)
 
@@ -471,6 +488,7 @@ module tensor_DenseTensor_type_module
 
      self%mpi=> null()
 
+     call tensor_stack_pop()
   end subroutine DenseReplicatedTensor_free_all
 #endif
 
