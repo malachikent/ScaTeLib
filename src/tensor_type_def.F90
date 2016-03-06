@@ -430,7 +430,7 @@ module tensor_type_def_module
         endif
      enddo
 
-     write(fname,'(A)') sh
+     write(fname,*) sh
 
      call tensor_free_mem(sh)
 

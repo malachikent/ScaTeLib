@@ -3723,8 +3723,6 @@ contains
      real(tensor_dp) :: time_minit
      call tensor_stack_push("tensor_minit")
 
-     print *,"In minit"
-
      !set defaults
      tt  = TT_DenseTensor
      if(present(Ttype)) tt  = Ttype
