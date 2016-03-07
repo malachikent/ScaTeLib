@@ -1600,7 +1600,7 @@ module tensor_pdm_operations_simple_module
      type is (TiledDistributedTensor)
         call tensor_alloc_mem(buf_posB,nbuffsB)
         call tensor_alloc_mem(buf_logB,nbuffsB)
-        call tensor_alloc_mem(nfB,     nbuffsA)
+        call tensor_alloc_mem(nfB,     nbuffsB)
         buf_posB = -1
         buf_logB = .false.
         call fill_buffer_for_tensor_contract_class(0,nbuffsB,buf_logB,buf_posB,&
