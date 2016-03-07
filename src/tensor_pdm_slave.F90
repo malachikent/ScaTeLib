@@ -182,9 +182,6 @@
 !      call tensor_free_mem(intarr2)
 !   case(JOB_CHANGE_ACCESS_TYPE)
 !      call change_access_type_td(A,INT1)
-!   case(JOB_tensor_SCALE)
-!      call tensor_mpi_bcast(REAL1,master,comm)
-!      call tensor_scale_td(A,REAL1)
 !   case(JOB_GET_SOS_ENERGY)
 !      write(*,*) 'Johannes SOS ene'
 !      REAL1 = get_sosex_cont_parallel(A,B)
@@ -1151,6 +1148,17 @@ subroutine pdm_tensor_slave()
 
       A=>null()
 
+   case(JOB_tensor_SCALE)
+
+      A=>TensorArray(1)%p
+      call tensor_mpi_bcast(REAL1,root,comm)
+
+      select type(A)
+      type is (TiledDistributedTensor)
+         call TiledDistributedTensor_scale(A,REAL1)
+      end select
+
+      A=>null()
    case default
 
       print *,"Slave received an invalid job",JOB   

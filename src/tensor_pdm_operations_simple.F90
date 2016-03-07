@@ -276,37 +276,6 @@ module tensor_pdm_operations_simple_module
      call tensor_stack_pop()
   end subroutine tensor_async_buffer_free
 
-  !> \brief routine to get a free address in the persisten array
-  !> \autor Patrick Ettenhuber
-  function get_free_address(occ_addr) result(addr)
-     implicit none
-     !> retrurn value with the address
-     integer :: addr
-     !> logical which tells the routine to set the value of the found address to occupied
-     logical, intent(in) :: occ_addr
-     call tensor_stack_push("get_free_address")
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_WORK )
-#endif
-
-     if(p_arr%arrays_in_use==n_arrays)then
-        call tensor_status_quit("ERROR(get_free_address):max number of arrays in p_arr allocated, change&
-           & the parameter n_arrays in lsutil/lspdm_tensor_operations.F90 and recompile",-1)
-     endif
-
-     do addr=1,p_arr%arrays_in_use+1
-        if(p_arr%free_addr_on_node(addr))then
-           if(occ_addr)p_arr%free_addr_on_node(addr) = .false.
-           call tensor_stack_pop()
-           return
-        endif
-     enddo
-
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_WORK )
-#endif
-     call tensor_stack_pop()
-  end function get_free_address
 
   !> \brief calculate the default tile-dimensions for the tiled dirtributed
   !array. default tile dimensions are currently a compromize between data
@@ -436,7 +405,7 @@ module tensor_pdm_operations_simple_module
            !endif
         endif
 
-        if(checked>=p_arr%arrays_in_use) exit LoopAllAllocd
+        if(checked>=(n_arrays-count(p_arr%free_addr_on_node))) exit LoopAllAllocd
 
      enddo LoopAllAllocd
 
@@ -578,7 +547,7 @@ module tensor_pdm_operations_simple_module
                  &nmsg_put,mb_put,time_pdm_put,speed_put
               write(*,'(I6," get: ",f15.4," MB in ",f15.4," s, bandwidth ",f15.4," MB/s")') &
                  &nmsg_get,mb_get,time_pdm_get,speed_get
-              write(*,'(" currently",I4," arrays allocated")')p_arr%arrays_in_use
+              write(*,'(" currently",I4," Tensors allocated")') n_arrays-count(p_arr%free_addr_on_node)
               write(*,'("")')
            endif
            call tensor_mpi_barrier(tensor_work_comm)
@@ -593,7 +562,7 @@ module tensor_pdm_operations_simple_module
         infoonmaster(me*nmeminfo+1:me*nmeminfo+nmeminfo)=get_mem(1:nmeminfo)
 
         if(present(narr_allocd))then
-           narr_allocd(me+1) = p_arr%arrays_in_use
+           narr_allocd(me+1) = n_arrays-count(p_arr%free_addr_on_node)
            call tensor_mpi_allreduce(narr_allocd,nnod,tensor_work_comm)
         endif
         call tensor_mpi_allreduce(infoonmaster,nmeminfo*nnod,tensor_work_comm)
@@ -2530,7 +2499,7 @@ module tensor_pdm_operations_simple_module
      implicit none
      type(TiledDistributedTensor) :: T
      real(tensor_dp) :: sc
-     integer     :: i
+     integer     :: n
      integer(tensor_mpi_kind), parameter :: root = 0
      call tensor_stack_push("TiledDistributedTensor_scale")
 
@@ -2545,9 +2514,8 @@ module tensor_pdm_operations_simple_module
      call time_start_phase( PHASE_WORK )
 #endif
 
-     do i=1,T%nlti
-        call dscal(int(T%ti(i)%e),sc,T%ti(i)%t,1)
-     enddo
+     n = size(T%p)
+     call dscal(T%p,sc,T%p,1)
 
      if( tensor_always_sync ) call tensor_mpi_barrier(tensor_work_comm)
 
@@ -2708,9 +2676,7 @@ module tensor_pdm_operations_simple_module
      endif
 
      !Find a free position in the persisitent array.
-     p_arr%curr_addr_on_node = get_free_address(.true.)
-     addr                    = p_arr%curr_addr_on_node
-     p_arr%arrays_in_use     = p_arr%arrays_in_use + 1
+     addr = get_free_address(.true.)
 
      ! allocate and init the tensor
      allocate(p_arr%a(addr)%p, source = Temp)
@@ -2801,9 +2767,7 @@ module tensor_pdm_operations_simple_module
      endif
 
      !Find a free position in the persisitent array.
-     p_arr%curr_addr_on_node   = get_free_address(.true.)
-     addr                      = p_arr%curr_addr_on_node
-     p_arr%arrays_in_use       = p_arr%arrays_in_use + 1
+     addr = get_free_address(.true.)
 
      ! allocate and init the tensor
      allocate(p_arr%a(addr)%p, source = Temp)
@@ -2906,9 +2870,7 @@ module tensor_pdm_operations_simple_module
      endif
 
      !Find a free position in the persisitent array.
-     p_arr%curr_addr_on_node   = get_free_address(.true.)
-     addr                      = p_arr%curr_addr_on_node
-     p_arr%arrays_in_use       = p_arr%arrays_in_use + 1
+     addr = get_free_address(.true.)
 
      ! allocate and init the tensor
      allocate(p_arr%a(addr)%p, source = Temp)

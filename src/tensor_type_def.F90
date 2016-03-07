@@ -155,20 +155,10 @@ module tensor_type_def_module
   !> persistent array type-def
   type persistent_array
      !> collection of arrays
-     !type(tensor),pointer :: a(:)
      type(BasicWorkingTypeTensor),pointer :: a(:)
-     !> current address on node
-     integer :: curr_addr_on_node  = 1
-     !> counter for how many arrays were allocated in the persisten array
-     integer :: arrays_allocated   = 0
-     !> counter for how many arrays were deallocated
-     integer :: arrays_deallocated = 0
-     !> conter for the arrays currently in use
-     integer :: arrays_in_use      = 0
      !> offset for the first tile allocation to get a better load distribution
-     integer :: new_offset         = 0
-     !> list of n logicals as indicator wheter an adress is free to allocate a
-     !new array
+     integer :: new_offset = 0
+     !> list of n logicals as indicator wheter an adress is free to allocate a new array
      logical,pointer :: free_addr_on_node(:) => null()
   end type persistent_array
 
@@ -188,6 +178,7 @@ module tensor_type_def_module
   public :: SweetTensor_deassoc
   public :: BasicTensor_get_bg_stat
   public :: label_get_filename
+  public :: get_free_address
 
   private
 
@@ -376,7 +367,9 @@ module tensor_type_def_module
   subroutine tensor_mpi_info_free(self)
      implicit none
      class(tensor_mpi_info) :: self
+     integer(tensor_mpi_kind) :: me
      call tensor_stack_push("tensor_mpi_info_free")
+
 
      if(associated(self%nnod))       deallocate(self%nnod)
      if(associated(self%comm))       deallocate(self%comm)
@@ -390,11 +383,12 @@ module tensor_type_def_module
      self%offset      => null()
      self%access_type => null()
 
+     call tensor_get_rank(me)
+     call set_free_address(self%addr(me+1))
      call tensor_free_mem(self%addr)
 
      call tensor_stack_pop()
   end subroutine tensor_mpi_info_free
-
 #endif
 #endif
 
@@ -446,5 +440,45 @@ module tensor_type_def_module
      bg = T%bg_alloc
   end function BasicTensor_get_bg_stat
 
+  !> \brief routine to get a free address in the persisten array
+  !> \autor Patrick Ettenhuber
+  function get_free_address(occ_addr) result(addr)
+     implicit none
+     !> retrurn value with the address
+     integer(tensor_standard_int) :: addr
+     !> logical which tells the routine to set the value of the found address to occupied
+     logical, intent(in) :: occ_addr
+     call tensor_stack_push("get_free_address")
 
+     if(count(p_arr%free_addr_on_node)==0)then
+        call tensor_status_quit("max number of arrays in p_arr allocated, change&
+           & the parameter n_arrays in lsutil/lspdm_tensor_operations.F90 and recompile",-1)
+     endif
+
+     FindAddr: do addr=1,n_arrays-count(p_arr%free_addr_on_node)+1
+
+        if(p_arr%free_addr_on_node(addr))then
+
+           if(occ_addr) p_arr%free_addr_on_node(addr) = .false.
+
+           exit FindAddr
+
+        endif
+
+     enddo FindAddr
+
+     call tensor_stack_pop()
+  end function get_free_address
+
+  !> \brief free an adress in the persistent array
+  !> \autor Patrick Ettenhuber
+  subroutine set_free_address(addr)
+     implicit none
+     integer(tensor_standard_int), intent(in) :: addr
+     call tensor_stack_push("set_free_address")
+
+     p_arr%free_addr_on_node(addr) = .true.
+
+     call tensor_stack_pop()
+  end subroutine set_free_address
 end module tensor_type_def_module
