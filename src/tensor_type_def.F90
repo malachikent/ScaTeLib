@@ -445,7 +445,7 @@ module tensor_type_def_module
   function get_free_address(occ_addr) result(addr)
      implicit none
      !> retrurn value with the address
-     integer :: addr
+     integer(tensor_standard_int) :: addr
      !> logical which tells the routine to set the value of the found address to occupied
      logical, intent(in) :: occ_addr
      call tensor_stack_push("get_free_address")
@@ -474,8 +474,7 @@ module tensor_type_def_module
   !> \autor Patrick Ettenhuber
   subroutine set_free_address(addr)
      implicit none
-     !> retrurn value with the address
-     integer, intent(in) :: addr
+     integer(tensor_standard_int), intent(in) :: addr
      call tensor_stack_push("set_free_address")
 
      p_arr%free_addr_on_node(addr) = .true.
