@@ -295,7 +295,7 @@ contains
      implicit none
      !> the tensor to free
      class(tensor), intent(in) :: self
-     integer                       :: dims(tensor_get_mode(self))
+     integer                   :: dims(tensor_get_mode(self))
      dims = BasicTensor_get_dims(self%p,tensor_get_mode(self))
   end function tensor_get_dims
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -393,6 +393,7 @@ contains
 
      call tensor_stack_pop()
   end function tensor_get_address
+
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   August 2015
   !Intent: get the addresses in the persisten array of a tensor
@@ -422,9 +423,10 @@ contains
      implicit none
      !> the tensor to free
      class(tensor), intent(in) :: self
-     integer                       :: tdim(tensor_get_mode(self))
+     integer                   :: tdim(tensor_get_mode(self))
      tdim = BasicTensor_get_tdim(self%p,tensor_get_mode(self))
   end function tensor_get_tdim
+
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   February, 2016
   !Intent: get the (requested) tile size
@@ -2208,8 +2210,11 @@ contains
      !> input, the index of the tile in modular form and the number of elements
      integer,intent(in)            :: modidx(tensor_get_mode(T))
      !> input the fortan array which should be transferred to the tile
-     !real(tensor_dp),intent(inout) :: fort(tensor_get_actd_m(T,modidx))
-     real(tensor_dp),intent(inout) :: fort(get_Tsize_c(modidx,tensor_get_dims(T),tensor_get_tdim(T),tensor_get_mode(T)))
+#ifdef VAR_INTEL
+     real(tensor_dp),intent(inout) :: fort(get_Tsize_cm(modidx,tensor_get_dims(T),tensor_get_tdim(T),tensor_get_mode(T)))
+#else
+     real(tensor_dp),intent(inout) :: fort(tensor_get_actd_m(T,modidx))
+#endif
      logical, optional, intent(in) :: flush_it
      integer(tensor_mpi_kind),intent(inout), optional :: req
      integer, optional, intent(in) :: tdim(:)
@@ -2247,8 +2252,11 @@ contains
      implicit none
      class(tensor),intent(in) ::T
      integer,intent(in)            :: modidx(tensor_get_mode(T))
-     !real(tensor_dp),intent(inout) :: fort(tensor_get_actd_m(T,modidx))
-     real(tensor_dp),intent(inout) :: fort(get_Tsize_c(modidx,tensor_get_dims(T),tensor_get_tdim(T),tensor_get_mode(T)))
+#ifdef VAR_INTEL
+     real(tensor_dp),intent(inout) :: fort(get_Tsize_cm(modidx,tensor_get_dims(T),tensor_get_tdim(T),tensor_get_mode(T)))
+#else
+     real(tensor_dp),intent(inout) :: fort(tensor_get_actd_m(T,modidx))
+#endif
      logical, optional, intent(in) :: flush_it
      integer(tensor_mpi_kind),intent(inout),optional :: req
      integer, optional, intent(in) :: tdim(:)
@@ -2286,8 +2294,11 @@ contains
      implicit none
      class(tensor),intent(in) :: T
      integer,intent(in)            :: modidx(tensor_get_mode(T))
-     !real(tensor_dp),intent(inout) :: fort(tensor_get_actd_m(T,modidx))
-     real(tensor_dp),intent(inout) :: fort(get_Tsize_c(modidx,tensor_get_dims(T),tensor_get_tdim(T),tensor_get_mode(T)))
+#ifdef VAR_INTEL
+     real(tensor_dp),intent(inout) :: fort(get_Tsize_cm(modidx,tensor_get_dims(T),tensor_get_tdim(T),tensor_get_mode(T)))
+#else
+     real(tensor_dp),intent(inout) :: fort(tensor_get_actd_m(T,modidx))
+#endif
      logical, optional, intent(in) :: flush_it
      integer(tensor_mpi_kind), intent(inout), optional :: req
      integer, optional, intent(in) :: tdim(:)
@@ -2367,8 +2378,11 @@ contains
      !> input, the index of the tile in modular form and the number of elements
      integer,intent(in)            :: cidx
      !> input the fortan array which should be transferred to the tile
-     !real(tensor_dp),intent(inout) :: fort(tensor_get_actd_c(T,cidx))
-     real(tensor_dp),intent(inout) :: fort(get_Tsize_c(cidx,tensor_get_dims(T),tensor_get_tdim(T),tensor_get_mode(T)))
+#ifdef VAR_INTEL
+     real(tensor_dp),intent(inout) :: fort(get_Tsize_cc(cidx,tensor_get_dims(T),tensor_get_tdim(T),tensor_get_mode(T)))
+#else
+     real(tensor_dp),intent(inout) :: fort(tensor_get_actd_c(T,cidx))
+#endif
      logical, optional, intent(in) :: flush_it
      integer(tensor_mpi_kind),intent(inout), optional :: req
      integer, optional, intent(in) :: tdim(:)
@@ -2419,8 +2433,11 @@ contains
      implicit none
      class(tensor),intent(in)  ::T
      integer,intent(in)            :: cidx
-     !real(tensor_dp),intent(inout) :: fort(tensor_get_actd_c(T,cidx))
-     real(tensor_dp),intent(inout) :: fort(get_Tsize_c(cidx,tensor_get_dims(T),tensor_get_tdim(T),tensor_get_mode(T)))
+#ifdef VAR_INTEL
+     real(tensor_dp),intent(inout) :: fort(get_Tsize_cc(cidx,tensor_get_dims(T),tensor_get_tdim(T),tensor_get_mode(T)))
+#else
+     real(tensor_dp),intent(inout) :: fort(tensor_get_actd_c(T,cidx))
+#endif
      logical, optional, intent(in) :: flush_it
      integer(tensor_mpi_kind),intent(inout),optional :: req
      integer, optional, intent(in) :: tdim(:)
@@ -2472,8 +2489,11 @@ contains
      implicit none
      class(tensor),intent(in) ::T
      integer,intent(in)            :: cidx
-     !real(tensor_dp),intent(inout) :: fort(tensor_get_actd_c(T,cidx))
-     real(tensor_dp),intent(inout) :: fort(get_Tsize_c(cidx,tensor_get_dims(T),tensor_get_tdim(T),tensor_get_mode(T)))
+#ifdef VAR_INTEL
+     real(tensor_dp),intent(inout) :: fort(get_Tsize_cc(cidx,tensor_get_dims(T),tensor_get_tdim(T),tensor_get_mode(T)))
+#else
+     real(tensor_dp),intent(inout) :: fort(tensor_get_actd_c(T,cidx))
+#endif
      logical, optional, intent(in) :: flush_it
      integer(tensor_mpi_kind),intent(inout),optional :: req
      integer, optional, intent(in) :: tdim(:)

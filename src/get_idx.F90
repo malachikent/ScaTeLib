@@ -16,6 +16,8 @@ module get_idx_mod
   public :: get_ntpm
   public :: get_residence_of_tile_basic
   public :: get_Tsize_c, get_Tsize_m
+  public :: get_Tsize_cm, get_Tsize_cc
+  public :: get_Tsize_mc, get_Tsize_mm
 
   private
 

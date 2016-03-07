@@ -4507,59 +4507,66 @@ contains
     real(tensor_dp), intent(inout) :: fort(:)
     integer, intent(in), optional :: order(:)
     type(buffer_spec), intent(inout), optional :: buf
-#ifdef VAR_TENSOR_CLASS
     class(BasicTensor), pointer :: p
+    call tensor_stack_push("tensor_conv_tensor2fort_wrapper1")
     p=>T%p
     select type(p)
     class is (SweetTensor)
+       if( size(fort) < p%nelms ) call tensor_status_quit('fortran array too small',7353)
        call tensor_conv_tensor2fort(p,fort,p%nelms,order=order,buf=buf)
     end select
-#endif
+    call tensor_stack_pop()
   end subroutine tensor_conv_tensor2fort_wrapper1
+  ! Wrapper
   subroutine tensor_conv_tensor2fort_wrapper2(T,fort,order,buf)
     implicit none
     type(tensor), intent(inout) :: T
     real(tensor_dp), intent(inout) :: fort(:,:)
     integer, intent(in), optional :: order(:)
     type(buffer_spec), intent(inout), optional :: buf
-#ifdef VAR_TENSOR_CLASS
     class(BasicTensor), pointer :: p
+    call tensor_stack_push("tensor_conv_tensor2fort_wrapper2")
     p=>T%p
     select type(p)
     class is (SweetTensor)
+       if( size(fort) < p%nelms ) call tensor_status_quit('fortran array too small',7353)
        call tensor_conv_tensor2fort(p,fort,p%nelms,order=order,buf=buf)
     end select
-#endif
+    call tensor_stack_pop()
   end subroutine tensor_conv_tensor2fort_wrapper2
+  ! Wrapper
   subroutine tensor_conv_tensor2fort_wrapper3(T,fort,order,buf)
     implicit none
     type(tensor), intent(inout) :: T
     real(tensor_dp), intent(inout) :: fort(:,:,:)
     integer, intent(in), optional :: order(:)
     type(buffer_spec), intent(inout), optional :: buf
-#ifdef VAR_TENSOR_CLASS
     class(BasicTensor), pointer :: p
     p=>T%p
+    call tensor_stack_push("tensor_conv_tensor2fort_wrapper3")
     select type(p)
     class is (SweetTensor)
+       if( size(fort) < p%nelms ) call tensor_status_quit('fortran array too small',7353)
        call tensor_conv_tensor2fort(p,fort,p%nelms,order=order,buf=buf)
     end select
-#endif
+    call tensor_stack_pop()
   end subroutine tensor_conv_tensor2fort_wrapper3
+  ! Wrapper
   subroutine tensor_conv_tensor2fort_wrapper4(T,fort,order,buf)
     implicit none
     type(tensor), intent(inout) :: T
     real(tensor_dp), intent(inout) :: fort(:,:,:,:)
     integer, intent(in), optional :: order(:)
     type(buffer_spec), intent(inout), optional :: buf
-#ifdef VAR_TENSOR_CLASS
     class(BasicTensor), pointer :: p
+    call tensor_stack_push("tensor_conv_tensor2fort_wrapper4")
     p=>T%p
     select type(p)
     class is (SweetTensor)
+       if( size(fort) < p%nelms ) call tensor_status_quit('fortran array too small',7353)
        call tensor_conv_tensor2fort(p,fort,p%nelms,order=order,buf=buf)
     end select
-#endif
+    call tensor_stack_pop()
   end subroutine tensor_conv_tensor2fort_wrapper4
 
   !\brief all the following wrappers are necessary to use the conversion routine
@@ -4567,65 +4574,71 @@ contains
   subroutine tensor_conv_fort2tensor_wrapper1(fortA,T,order,buf)
     implicit none
     type(tensor), intent(inout) :: T
-    real(tensor_dp), intent(in) :: fortA(*)
+    real(tensor_dp), intent(in) :: fortA(:)
     integer, intent(in),optional :: order(:)
     type(buffer_spec), intent(inout), optional :: buf
-#ifdef VAR_TENSOR_CLASS
     class(BasicTensor), pointer :: p
+    call tensor_stack_push("tensor_conv_fort2tensor_wrapper1")
     p=>T%p
     select type(p)
     class is (SweetTensor)
+       if( size(fortA) < p%nelms ) call tensor_status_quit('fortran array too small',7353)
        call tensor_conv_fort2T(fortA,p,p%nelms,order=order,buf=buf)
     end select
-#endif
+    call tensor_stack_pop()
   end subroutine tensor_conv_fort2tensor_wrapper1
+  ! Wrapper
   subroutine tensor_conv_fort2tensor_wrapper2(fortA,T,order,buf)
     implicit none
     real(tensor_dp), intent(in) :: fortA(:,:)
     type(tensor), intent(inout) :: T
     type(buffer_spec), intent(inout), optional :: buf
     integer, intent(in),optional :: order(:)
-#ifdef VAR_TENSOR_CLASS
     class(BasicTensor), pointer :: p
+    call tensor_stack_push("tensor_conv_fort2tensor_wrapper2")
     p=>T%p
     select type(p)
     class is (SweetTensor)
+       if( size(fortA) < p%nelms ) call tensor_status_quit('fortran array too small',7353)
        call tensor_conv_fort2T(fortA,p,p%nelms,order=order,buf=buf)
     end select
-#endif
+    call tensor_stack_pop()
   end subroutine tensor_conv_fort2tensor_wrapper2
+  ! Wrapper
   subroutine tensor_conv_fort2tensor_wrapper3(fortA,T,order,buf)
     implicit none
     real(tensor_dp), intent(in) :: fortA(:,:,:)
     type(tensor), intent(inout) :: T
     integer, intent(in),optional :: order(:)
     type(buffer_spec), intent(inout), optional :: buf
-#ifdef VAR_TENSOR_CLASS
     class(BasicTensor), pointer :: p
+    call tensor_stack_push("tensor_conv_fort2tensor_wrapper3")
     p=>T%p
     select type(p)
     class is (SweetTensor)
+       if( size(fortA) < p%nelms ) call tensor_status_quit('fortran array too small',7353)
        call tensor_conv_fort2T(fortA,p,p%nelms,order=order,buf=buf)
     end select
-#endif
+    call tensor_stack_pop()
   end subroutine tensor_conv_fort2tensor_wrapper3
+  ! Wrapper
   subroutine tensor_conv_fort2tensor_wrapper4(fortA,T,order,buf)
     implicit none
     real(tensor_dp), intent(in) :: fortA(:,:,:,:)
     type(tensor), intent(inout) :: T
     integer, intent(in),optional :: order(:)
     type(buffer_spec), intent(inout), optional :: buf
-#ifdef VAR_TENSOR_CLASS
     class(BasicTensor), pointer :: p
+    call tensor_stack_push("tensor_conv_fort2tensor_wrapper4")
     p=>T%p
     select type(p)
     class is (SweetTensor)
+       if( size(fortA) < p%nelms ) call tensor_status_quit('fortran array too small',7353)
        call tensor_conv_fort2T(fortA,p,p%nelms,order=order,buf=buf)
     end select
-#endif
+    call tensor_stack_pop()
   end subroutine tensor_conv_fort2tensor_wrapper4
 
-#ifdef VAR_TENSOR_CLASS
   !> \brief put data of a fortan array into an arbitrary array
   !> \author Patrick Ettenhuber
   !> \date late 2012
@@ -4645,6 +4658,7 @@ contains
     integer :: i,o(T%mode),fullfortdims(T%mode), gt, td(T%mode), mo
     real(tensor_dp), pointer :: tt(:)
     logical :: simpleord
+    call tensor_stack_push("tensor_conv_fort2T")
 
     simpleord = .true.
 
@@ -4660,7 +4674,7 @@ contains
        simpleord = simpleord.and.(o(i)==i)
     enddo
 
-    if(nelms/=T%nelms)call tensor_status_quit("ERROR(tensor_conv_fort2T): dimensions are not the same",-1)
+    if(nelms/=T%nelms)call tensor_status_quit("dimensions are not the same",-1)
 
     select type(T)
     class is (DenseTensor)
@@ -4674,7 +4688,7 @@ contains
     type is (TiledTensor)
 
        !call cp_data2tiled_lowmem(T,fortA,T%dims,int(T%mode))
-       call tensor_status_quit("ERROR(tensor_conv_fort2T): type not implemented",-1)
+       call tensor_status_quit("type not implemented",-1)
 
 #ifdef VAR_MPI
     type is(TiledDistributedTensor)
@@ -4694,7 +4708,7 @@ contains
 
 #endif
     class default
-       call tensor_status_quit("ERROR(tensor_conv_fort2T) the Tay type is not implemented",-1)
+       call tensor_status_quit("the Tay type is not implemented",-1)
     end select
 
 
@@ -4705,30 +4719,10 @@ contains
     end select
 #endif
 
+    call tensor_stack_pop()
  end subroutine tensor_conv_fort2T
-#endif
-
- !> \brief change the init type for a fortan array
- !> \author Patrick Ettenhuber
- !> \date late 2012
-! subroutine change_access_type(arr,totype)
-!    implicit none
-!    !> array to chage the init type
-!    type(tensor),intent(inout) :: arr
-!    !> type to change it to
-!    integer,intent(in) :: totype
-!#ifdef VAR_MPI
-!    if(arr%itype==TT_TiledDistributedTensor.or.arr%itype==TT_DenseReplicatedTensor.or. &
-!       & totype==TT_TiledDistributedTensor.or.totype==TT_DenseReplicatedTensor)then
-!       call change_access_type_td(arr,totype)
-!    else
-!       call tensor_status_quit("ERROR(change_access_type): what you want to do is not implemented",-1)
-!    endif
-!#endif
-!  end subroutine change_access_type
 
   
-#ifdef VAR_TENSOR_CLASS
   !> \brief put data of an arbitrary array into a basic fortan type array
   !> \author Patrick Ettenhuber
   !> \date October 2015
@@ -4747,6 +4741,7 @@ contains
     real(tensor_dp) :: tilemem,MemFree
     integer :: i,o(T%mode),fullfortdims(T%mode)
     logical :: simpleord
+    call tensor_stack_push("tensor_conv_tensor2fort")
 
     simpleord = .true.
 
@@ -4763,8 +4758,7 @@ contains
     enddo
 
 
-    if(nelms/=T%nelms)call tensor_status_quit("ERROR(tensor_convert_tensor2fort):array&
-       &dimensions are not the same",lspdm_stdout)
+    if(nelms/=T%nelms)call tensor_status_quit("array dimensions are not the same",7353)
 
 
     select type(T)
@@ -4775,19 +4769,7 @@ contains
           call dcopy(int(nelms),T%p,1,fort,1)
        else
 
-          select case(T%mode)
-          case(2)
-             call array_reorder_2d(1.0E0_tensor_dp,T%p,T%dims(1),T%dims(2),&
-                &o,0.0E0_tensor_dp,fort)
-          case(3)
-             call array_reorder_3d(1.0E0_tensor_dp,T%p,T%dims(1),T%dims(2),&
-                &T%dims(3),o,0.0E0_tensor_dp,fort)
-          case(4)
-             call array_reorder_4d(1.0E0_tensor_dp,T%p,T%dims(1),T%dims(2),&
-                &T%dims(3),T%dims(4),o,0.0E0_tensor_dp,fort)
-          case default
-             call tensor_status_quit("ERROR(tensor_convert_fort2T): mode not implemented",-1)
-          end select
+          call array_reorder(1.0E0_tensor_dp,T%p,T%dims,o,0.0E0_tensor_dp,fort)
 
        endif
 
@@ -4799,154 +4781,22 @@ contains
        call TiledDistributedTensor_gather(1.0E0_tensor_dp,T,0.0E0_tensor_dp,fort,nelms,order=order,buf=buf)
 #endif
     end select
+
+    call tensor_stack_pop()
   end subroutine tensor_conv_tensor2fort
-#endif
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
-  !Date:   late 2012
-  !Intent: put data of an arbitrary array into a basic fortan type array
+  !Date:   late 2015
+  !Intent: copy data from a tensor to a tensor
   !Input:
-  !       - nelms : number of elements of fort
+  !       - f_T :  from Tensor
   !       - order : optional reorder argument 
-  !       - iwrk :  optional length of the working space
+  !       - force_sync : force synchronization of the nodes after the operation
+  !       - DataAsync : perform remote update from one node only (One-sided)
   !Output:
-  !       - arr :   input tensor (data not modified)
+  !       - t_T :   to Tensor
   !       - fort :  result array
-  !       - wrk :   optional working space
-!  subroutine tensor_convert_tensor2fort(arr,fort,nelms,order,wrk,iwrk)
-!    implicit none
-!    type(tensor),                  intent(inout)     :: arr
-!    integer(tensor_long_int), intent(in)        :: nelms
-!    real(tensor_dp),               intent(inout)     :: fort(nelms)
-!    integer,         intent(in),    optional         :: order(arr%mode)
-!    real(tensor_dp), intent(inout), optional, target :: wrk(*)
-!    integer(tensor_long_int), intent(in), optional, target :: iwrk
-!
-!    real(tensor_dp) :: tilemem,MemFree
-!    integer :: i,o(arr%mode),fullfortdims(arr%mode)
-!    logical :: simpleord
-!
-!    simpleord = .true.
-!
-!    do  i=1,arr%mode
-!      o(i)=i
-!    enddo
-!    if(present(order))o=order
-!    do  i=1,arr%mode
-!      fullfortdims(o(i))=arr%dims(i)
-!    enddo
-!
-!    do  i=1,arr%mode
-!      simpleord = simpleord.and.(o(i)==i)
-!    enddo
-!
-!
-!    if(nelms/=arr%nelms)call tensor_status_quit("ERROR(tensor_convert_tensor2fort):array&
-!    &dimensions are not the same",lspdm_stdout)
-!
-!
-!    select case(arr%itype)
-!
-!    case(TT_DenseTensor,TT_DenseReplicatedTensor)
-!
-!       if(simpleord)then
-!          call dcopy(int(nelms),arr%elm1,1,fort,1)
-!       else
-!          call array_reorder(1.0E0_tensor_dp,arr%elm1,arr%dims,o,0.0E0_tensor_dp,fort)
-!       endif
-!
-!    case(TT_TiledTensor)
-!       call cp_tileddata2fort(arr,fort,nelms,.false.,order=order)
-!    case(TT_TiledDistributedTensor)
-!#ifdef VAR_MPI
-!       call tensor_gather(1.0E0_tensor_dp,arr,0.0E0_tensor_dp,fort,nelms,oo=order,wrk=wrk,iwrk=iwrk)
-!#endif
-!    end select
-!  end subroutine tensor_convert_tensor2fort
-!
-!
-!  
-!
-!  !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!  !!!!!   ARRAY UTILITIES !!!!!!!!! !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!  !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!  subroutine tensor_cp_data_normal(from_arr,to_arr,order,wrk,iwrk)
-!    implicit none
-!    type(tensor),intent(inout) :: from_arr
-!    type(tensor),intent(inout) :: to_arr
-!    integer, intent(in),optional :: order(to_arr%mode)
-!    real(tensor_dp),intent(inout),target,optional :: wrk(*)
-!    integer(8),intent(in),optional,target:: iwrk
-!    integer :: i
-!    real(tensor_dp) :: tilemem,MemFree
-!    integer :: o(from_arr%mode)
-!    if(from_arr%nelms/=to_arr%nelms)then
-!      call tensor_status_quit("ERROR(tensor_cp_data_normal):arrays need the same number of& 
-!      & elements",lspdm_stdout)
-!    endif
-!
-!    do i=1,from_arr%mode
-!       o(i) = i
-!    enddo
-!    if(present(order)) o = order
-!    
-!    select case(from_arr%itype)
-!
-!
-!    case(TT_DenseTensor,TT_DenseReplicatedTensor)
-!       select case(to_arr%itype)
-!
-!       case(TT_DenseTensor,TT_DenseReplicatedTensor)
-!
-!          call tensor_convert(from_arr, to_arr%elm1, order = o)
-!#ifdef VAR_MPI
-!          if(to_arr%itype == TT_DenseReplicatedTensor)call tensor_sync_replicated(to_arr)
-!#endif
-!
-!       case(TT_TiledDistributedTensor)
-!
-!#ifdef VAR_MPI
-!          if(to_arr%access_type==AT_All)then
-!             do i=1,to_arr%nlti
-!                call tile_from_fort(1.0E0_tensor_dp,from_arr%elm1,from_arr%dims,int(to_arr%mode),&
-!                   &0.0E0_tensor_dp,to_arr%ti(i)%t,int(to_arr%ti(i)%gt),int(to_arr%tdim),o)
-!             enddo
-!          else
-!             call tensor_scatter(1.0E0_tensor_dp,from_arr%elm1,0.0E0_tensor_dp,to_arr,from_arr%nelms,oo=o,wrk=wrk,iwrk=iwrk)
-!          endif
-!#endif
-!
-!       case default
-!          call tensor_status_quit("ERROR(tensor_cp_data_normal):operation not yet implemented",lspdm_stdout)
-!       end select
-!
-!
-!
-!    case(TT_TiledDistributedTensor)
-!
-!       select case(to_arr%itype)
-!       case(TT_DenseTensor)
-!
-!          call cp_tileddata2fort(from_arr,to_arr%elm1,from_arr%nelms,.true.,order = o)
-!
-!#ifdef VAR_MPI
-!       case(TT_TiledDistributedTensor)
-!
-!          call tensor_cp_tiled(from_arr,to_arr,o)
-!#endif
-!
-!       case default
-!
-!          call tensor_status_quit("ERROR(tensor_cp_data_normal):operation not yet  implemented",lspdm_stdout)
-!
-!       end select
-!
-!
-!    case default
-!        call tensor_status_quit("ERROR(tensor_cp_data_normal):operation not yet  implemented",lspdm_stdout)
-!    end select
-!
-!  end subroutine tensor_cp_data_normal
+  !       - buf :   optional buffer space
   subroutine tensor_cp_data_class(f_T,t_T,order,buf,DataAsync,force_sync)
      implicit none
      type(tensor),intent(in)    :: f_T
@@ -4973,124 +4823,15 @@ contains
      call tensor_stack_pop()
   end subroutine tensor_cp_data_class
 
-!  subroutine tensor_zero_old(zeroed)
-!     implicit none
-!     type(tensor) :: zeroed
-!     integer :: i
-!
-!      
-!     select case(zeroed%itype)
-!     case(TT_DenseTensor)
-!        zeroed%elm1=0.0E0_tensor_dp
-!     case(TT_DenseReplicatedTensor)
-!        zeroed%elm1=0.0E0_tensor_dp
-!#ifdef VAR_MPI
-!        call tensor_sync_replicated(zeroed)
-!#endif
-!     case(TT_TiledTensor)
-!        if (zeroed%atype=='RTAR') then
-!#ifdef VAR_MPI
-!           call tensor_zero_tiled_dist(zeroed)
-!#endif
-!        else
-!           do i=1,zeroed%ntiles
-!              zeroed%ti(i)%t=0.0E0_tensor_dp
-!           enddo
-!        end if
-!     case(TT_TiledDistributedTensor,TT_TiledReplicatedTensor)
-!#ifdef VAR_MPI
-!        call tensor_zero_tiled_dist(zeroed)
-!#endif
-!     case default
-!        call tensor_status_quit("ERROR(tensor_zero):not yet implemented",-1)
-!     end select
-!
-!  end subroutine tensor_zero_old
-!
-!
-!
-!  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
-!  !Date:   late 2012
-!  !Intent: Fill a tensor with random numbers
-!  !Output:
-!  !       - T : the randomized tensor
-!  subroutine tensor_random(T)
-!     implicit none
-!     type(tensor), intent(inout) :: T
-!     integer :: i
-!
-!     select case(T%itype)
-!     case(TT_DenseTensor)
-!        call random_seed()
-!        call random_number(T%elm1)
-!     case(TT_DenseReplicatedTensor)
-!        call random_seed()
-!        call random_number(T%elm1)
-!#ifdef VAR_MPI
-!        call tensor_sync_replicated(T)
-!#endif
-!     case(TT_TiledTensor)
-!        if (T%atype=='RTAR') then
-!#ifdef VAR_MPI
-!           call tensor_rand_tiled_dist(T)
-!#endif
-!        else
-!           call random_seed()
-!           do i=1,T%ntiles
-!              call random_number(T%ti(i)%t)
-!           enddo
-!        end if
-!     case(TT_TiledDistributedTensor,TT_TiledReplicatedTensor)
-!#ifdef VAR_MPI
-!        call tensor_rand_tiled_dist(T)
-!#endif
-!     case default
-!        call tensor_status_quit("ERROR(tensor_rand):not yet implemented",-1)
-!     end select
-!
-!  end subroutine tensor_random
-!
-!
-!  subroutine tensor_print_tile_norm(arr,globtinr,nrm,returnsquared)
-!    implicit none
-!    type(tensor),intent(in) :: arr
-!    integer,intent(in) :: globtinr
-!    real(tensor_dp),intent(inout),optional::nrm
-!    logical,intent(in),optional :: returnsquared
-!    real(tensor_dp)::norm
-!    integer :: loctinr,i,j,on
-!    logical :: squareback
-!    squareback=.false.
-!    if(present(returnsquared))squareback=returnsquared
-!    norm=0.0d0
-!    if(globtinr>arr%ntiles)then
-!      call tensor_status_quit("ERROR(tensor_print_tile_norm):tile does not exist",lspdm_stdout)
-!    endif 
-!    select case(arr%itype)
-!      case(TT_DenseTensor)
-!        print *,"WARNING INVALID OPTION(tensor_print_tile_norm):no tiles in dense array"     
-!        do i=1,arr%nelms
-!          norm=norm+arr%elm1(i)*arr%elm1(i)
-!        enddo
-!        on = 1
-!      case(TT_TiledTensor)
-!        do j=1,arr%ti(globtinr)%e
-!          norm=norm + arr%ti(globtinr)%t(j) * arr%ti(globtinr)%t(j)
-!        enddo
-!        on = 1
-!#ifdef VAR_MPI
-!      case(TT_TiledDistributedTensor)
-!        call tensor_tiled_pdm_print_ti_nrm(arr,globtinr,on,norm)
-!#endif
-!    end select
-!    if(.not.squareback)norm=sqrt(norm)
-!    if(present(nrm))nrm=norm
-!    if(.not.present(nrm))then
-!    if(.not.squareback)write(lspdm_stdout,'("LOCAL TILE NORM ON",I3,f20.15)')on,norm
-!    if(squareback)write(lspdm_stdout,'("LOCAL TILE NORM^2 ON",I3,f20.15)')on,norm
-!    endif
-!  end subroutine tensor_print_tile_norm
-!
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   late 2015
+  !Intent: tensor print norm
+  !Input:
+  !       - T :  the Tensor
+  !       - returnsquared :  return the squared norm
+  !Output:
+  !       - nrm : optional nrm output, if present the routine will not print
+  !               anything
   subroutine tensor_print_norm_nrm(T,nrm,returnsquared)
     implicit none
     type(tensor),    intent(in) :: T
@@ -5102,13 +4843,25 @@ contains
     call tensor_stack_push("tensor_print_norm_nrm")
     squareback=.false.
     if(present(returnsquared))squareback=returnsquared
-    norm=tensor_norm(T)
+
+    norm=tensor_norm(T,x=2.0E0_tensor_dp)
+
+    if( squareback ) norm = norm*norm
+
     if(.not.squareback.and..not.present(nrm)) print *,"NORM:",norm
-    if(     squareback.and..not.present(nrm)) print *,"NORM^2:",norm**2
+    if(     squareback.and..not.present(nrm)) print *,"NORM^2:",norm
     if(                         present(nrm)) nrm=norm
     call tensor_stack_pop()
   end subroutine tensor_print_norm_nrm
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   late 2015
+  !Intent: tensor print norm
+  !Input:
+  !       - T :             the Tensor
+  !       - returnsquared : return the squared norm
+  !       - msg :           the messageto print
+  !       - print :         shall we print?
   subroutine tensor_print_norm_customprint(T,msg,returnsquared,print_)
     implicit none
     character*(*), intent(in) :: msg
@@ -5126,9 +4879,9 @@ contains
     squareback=.false.
     if(present(returnsquared))squareback=returnsquared
 
-    norm=tensor_norm(T)
+    norm=tensor_norm(T,x=2.0E0_tensor_dp)
 
-    if(squareback) norm = norm**2
+    if(squareback) norm = norm*norm
 
     if(prnt) print *,msg,norm
 
@@ -5191,6 +4944,7 @@ contains
 
   end subroutine tensor_print_mem_info
 
+  ! Wrapper
   subroutine print_norm_fort_wrapper1_nrm(fort,nelms,nrm,square)
     implicit none
     real(tensor_dp),intent(in) :: fort(:)
@@ -5201,6 +4955,7 @@ contains
     if(present(nrm).and.present(square))call print_norm_fort_nrm(fort,nelms,nrm,square)
     if(.not.present(nrm).and..not.present(square))call print_norm_fort_nrm(fort,nelms)
   end subroutine print_norm_fort_wrapper1_nrm
+  ! Wrapper
   subroutine print_norm_fort_wrapper2_nrm(fort,nelms,nrm,square)
     implicit none
     real(tensor_dp),intent(in) :: fort(:,:)
@@ -5211,6 +4966,7 @@ contains
     if(present(nrm).and.present(square))call print_norm_fort_nrm(fort,nelms,nrm,square)
     if(.not.present(nrm).and..not.present(square))call print_norm_fort_nrm(fort,nelms)
   end subroutine print_norm_fort_wrapper2_nrm
+  ! Wrapper
   subroutine print_norm_fort_wrapper3_nrm(fort,nelms,nrm,square)
     implicit none
     real(tensor_dp),intent(in) :: fort(:,:,:)
@@ -5221,6 +4977,7 @@ contains
     if(present(nrm).and.present(square))call print_norm_fort_nrm(fort,nelms,nrm,square)
     if(.not.present(nrm).and..not.present(square))call print_norm_fort_nrm(fort,nelms)
   end subroutine print_norm_fort_wrapper3_nrm
+  ! Wrapper
   subroutine print_norm_fort_wrapper4_nrm(fort,nelms,nrm,square)
     implicit none
     real(tensor_dp),intent(in) :: fort(:,:,:,:)
@@ -5231,6 +4988,7 @@ contains
     if(present(nrm).and.present(square))call print_norm_fort_nrm(fort,nelms,nrm,square)
     if(.not.present(nrm).and..not.present(square))call print_norm_fort_nrm(fort,nelms)
   end subroutine print_norm_fort_wrapper4_nrm
+  ! Wrapper
   subroutine print_norm_fort_nolen1_customprint(fort,msg)
     implicit none
     real(tensor_dp),intent(in) :: fort(:)
@@ -5239,6 +4997,7 @@ contains
     nelms = size(fort)
     call print_norm_fort_customprint(fort,nelms,msg)
   end subroutine print_norm_fort_nolen1_customprint
+  ! Wrapper
   subroutine print_norm_fort_nolen2_customprint(fort,msg)
     implicit none
     real(tensor_dp),intent(in) :: fort(:,:)
@@ -5247,6 +5006,7 @@ contains
     nelms = size(fort)
     call print_norm_fort_customprint(fort,nelms,msg)
   end subroutine print_norm_fort_nolen2_customprint
+  ! Wrapper
   subroutine print_norm_fort_nolen3_customprint(fort,msg)
     implicit none
     real(tensor_dp),intent(in) :: fort(:,:,:)
@@ -5255,6 +5015,7 @@ contains
     nelms = size(fort)
     call print_norm_fort_customprint(fort,nelms,msg)
   end subroutine print_norm_fort_nolen3_customprint
+  ! Wrapper
   subroutine print_norm_fort_nolen4_customprint(fort,msg)
     implicit none
     real(tensor_dp),intent(in) :: fort(:,:,:,:)
@@ -5263,6 +5024,7 @@ contains
     nelms = size(fort)
     call print_norm_fort_customprint(fort,nelms,msg)
   end subroutine print_norm_fort_nolen4_customprint
+  ! Wrapper
   subroutine print_norm_fort_wrapper1_customprint(fort,nelms,msg,square)
     implicit none
     real(tensor_dp),intent(in) :: fort(:)
@@ -5272,6 +5034,7 @@ contains
     if(.not.present(square))call print_norm_fort_customprint(fort,nelms,msg)
     if(present(square))call print_norm_fort_customprint(fort,nelms,msg,square)
   end subroutine print_norm_fort_wrapper1_customprint
+  ! Wrapper
   subroutine print_norm_fort_wrapper2_customprint(fort,nelms,msg,square)
     implicit none
     real(tensor_dp),intent(in) :: fort(:,:)
@@ -5281,6 +5044,7 @@ contains
     if(.not.present(square))call print_norm_fort_customprint(fort,nelms,msg)
     if(present(square))call print_norm_fort_customprint(fort,nelms,msg,square)
   end subroutine print_norm_fort_wrapper2_customprint
+  ! Wrapper
   subroutine print_norm_fort_wrapper3_customprint(fort,nelms,msg,square)
     implicit none
     real(tensor_dp),intent(in) :: fort(:,:,:)
@@ -5290,6 +5054,7 @@ contains
     if(.not.present(square))call print_norm_fort_customprint(fort,nelms,msg)
     if(present(square))call print_norm_fort_customprint(fort,nelms,msg,square)
   end subroutine print_norm_fort_wrapper3_customprint
+  ! Wrapper
   subroutine print_norm_fort_wrapper4_customprint(fort,nelms,msg,square)
     implicit none
     real(tensor_dp),intent(in) :: fort(:,:,:,:)
@@ -5300,6 +5065,7 @@ contains
     if(present(square))call print_norm_fort_customprint(fort,nelms,msg,square)
   end subroutine print_norm_fort_wrapper4_customprint
 
+  ! print a norm of a fortran array
   subroutine print_norm_fort_nrm(fort,nelms,nrm,returnsquared)
     implicit none
     real(tensor_dp),intent(in) :: fort(*)
@@ -5320,6 +5086,7 @@ contains
     if(.not.present(nrm).and.squareback)print *,"NORM^2:",norm
     if(present(nrm))nrm=norm
   end subroutine print_norm_fort_nrm
+  ! print a norm of a fortran array with a customized message
   subroutine print_norm_fort_customprint(fort,nelms,string,returnsquared)
     implicit none
     real(tensor_dp),intent(in) :: fort(*)
@@ -5359,35 +5126,8 @@ contains
 #endif
   end subroutine tensor_scale_new
 
-  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
-  !Date:   late 2012
-  !Intent: Scale a tensor
-  !Input:
-  !       - sc :   the scaling factor
-  !Output:
-  !       - arr :  the scaled tensor
-!  subroutine tensor_scale_old(arr,sc)
-!    implicit none
-!    type(tensor)                :: arr
-!    real(tensor_dp), intent(in) :: sc
-!    
-!    select case(arr%itype)
-!    case(TT_DenseTensor)
-!      call dscal(int(arr%nelms),sc,arr%elm1,1)
-!    case(TT_DenseReplicatedTensor)
-!      call dscal(int(arr%nelms),sc,arr%elm1,1)
-!#ifdef VAR_MPI
-!      call tensor_sync_replicated(arr)
-!#endif
-!    case(TT_TiledDistributedTensor)
-!#ifdef VAR_MPI
-!      call tensor_scale_td(arr,sc)
-!#endif
-!    case default
-!      call tensor_status_quit("ERROR(tensor_scale):not yet implemented",lspdm_stdout)
-!    end select
-!  end subroutine tensor_scale_old
 
+  ! find batch sizes for a tensor
   subroutine get_symm_tensor_segmenting_simple(nnodes,a,b,a_seg,b_seg,mem_p_tile,seg_scheme)
      implicit none
      integer, intent(in)  :: a,b,nnodes,seg_scheme
@@ -5692,6 +5432,7 @@ contains
   end subroutine tensor_extract_eos_indices
 
 
+  ! Extract virtual EOS indices and leave occupied indices untouched
   subroutine tensor_extract_eos_indices_virt(Arr,tensor_full,nEOS,EOS_idx,decnp)
 
      implicit none
@@ -5798,6 +5539,7 @@ contains
      call tensor_stack_pop()
   end subroutine tensor_extract_eos_indices_virt
 
+  ! Extract occupied EOS indices and leave virtual indices untouched
   subroutine tensor_extract_eos_indices_occ(Arr,tensor_full,nEOS,EOS_idx,decnp)
      implicit none
      !> Array where EOS indices where are extracted
