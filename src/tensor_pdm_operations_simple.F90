@@ -2499,7 +2499,7 @@ module tensor_pdm_operations_simple_module
      implicit none
      type(TiledDistributedTensor) :: T
      real(tensor_dp) :: sc
-     integer     :: i
+     integer     :: n
      integer(tensor_mpi_kind), parameter :: root = 0
      call tensor_stack_push("TiledDistributedTensor_scale")
 
@@ -2514,9 +2514,8 @@ module tensor_pdm_operations_simple_module
      call time_start_phase( PHASE_WORK )
 #endif
 
-     do i=1,T%nlti
-        call dscal(int(T%ti(i)%e),sc,T%ti(i)%t,1)
-     enddo
+     n = size(T%p)
+     call dscal(T%p,sc,T%p,1)
 
      if( tensor_always_sync ) call tensor_mpi_barrier(tensor_work_comm)
 
