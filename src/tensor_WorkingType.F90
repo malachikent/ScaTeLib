@@ -692,12 +692,12 @@ contains
         call tensor_set_element_basic(self%p,idx,tensor_get_element_basic(self%p,idx)*elm)
      case('/')
         call tensor_set_element_basic(self%p,idx,tensor_get_element_basic(self%p,idx)/elm)
-     case('_')
-        call tensor_set_element_basic(self%p,idx,elm-tensor_get_element_basic(self%p,idx))
-     case('\')
-        call tensor_set_element_basic(self%p,idx,elm/tensor_get_element_basic(self%p,idx))
+     !case('_')
+     !   call tensor_set_element_basic(self%p,idx,elm-tensor_get_element_basic(self%p,idx))
+     !case('\')
+     !   call tensor_set_element_basic(self%p,idx,elm/tensor_get_element_basic(self%p,idx))
      case default
-        call tensor_status_quit("unkown operator, allowed choices are + - _ * / \",7353)
+        call tensor_status_quit("unkown operator, allowed choices are + - * /",7353)
      end select
 
      call tensor_stack_pop()
@@ -2210,8 +2210,10 @@ contains
      !> input, the index of the tile in modular form and the number of elements
      integer,intent(in)            :: modidx(tensor_get_mode(T))
      !> input the fortan array which should be transferred to the tile
-#ifdef VAR_INTEL
+#if defined(VAR_INTEL) 
      real(tensor_dp),intent(inout) :: fort(get_Tsize_cm(modidx,tensor_get_dims(T),tensor_get_tdim(T),tensor_get_mode(T)))
+#elif defined(VAR_PGI)
+     real(tensor_dp),intent(inout) :: fort(:)
 #else
      real(tensor_dp),intent(inout) :: fort(tensor_get_actd_m(T,modidx))
 #endif
@@ -2252,8 +2254,10 @@ contains
      implicit none
      class(tensor),intent(in) ::T
      integer,intent(in)            :: modidx(tensor_get_mode(T))
-#ifdef VAR_INTEL
+#if defined(VAR_INTEL) 
      real(tensor_dp),intent(inout) :: fort(get_Tsize_cm(modidx,tensor_get_dims(T),tensor_get_tdim(T),tensor_get_mode(T)))
+#elif defined(VAR_PGI)
+     real(tensor_dp),intent(inout) :: fort(:)
 #else
      real(tensor_dp),intent(inout) :: fort(tensor_get_actd_m(T,modidx))
 #endif
@@ -2294,8 +2298,10 @@ contains
      implicit none
      class(tensor),intent(in) :: T
      integer,intent(in)            :: modidx(tensor_get_mode(T))
-#ifdef VAR_INTEL
+#if defined(VAR_INTEL)
      real(tensor_dp),intent(inout) :: fort(get_Tsize_cm(modidx,tensor_get_dims(T),tensor_get_tdim(T),tensor_get_mode(T)))
+#elif defined(VAR_PGI)
+     real(tensor_dp),intent(inout) :: fort(:)
 #else
      real(tensor_dp),intent(inout) :: fort(tensor_get_actd_m(T,modidx))
 #endif
@@ -2378,8 +2384,10 @@ contains
      !> input, the index of the tile in modular form and the number of elements
      integer,intent(in)            :: cidx
      !> input the fortan array which should be transferred to the tile
-#ifdef VAR_INTEL
+#if defined(VAR_INTEL)
      real(tensor_dp),intent(inout) :: fort(get_Tsize_cc(cidx,tensor_get_dims(T),tensor_get_tdim(T),tensor_get_mode(T)))
+#elif defined(VAR_PGI)
+     real(tensor_dp),intent(inout) :: fort(:)
 #else
      real(tensor_dp),intent(inout) :: fort(tensor_get_actd_c(T,cidx))
 #endif
@@ -2433,8 +2441,10 @@ contains
      implicit none
      class(tensor),intent(in)  ::T
      integer,intent(in)            :: cidx
-#ifdef VAR_INTEL
+#if defined(VAR_INTEL) 
      real(tensor_dp),intent(inout) :: fort(get_Tsize_cc(cidx,tensor_get_dims(T),tensor_get_tdim(T),tensor_get_mode(T)))
+#elif defined(VAR_PGI)
+     real(tensor_dp),intent(inout) :: fort(:)
 #else
      real(tensor_dp),intent(inout) :: fort(tensor_get_actd_c(T,cidx))
 #endif
@@ -2489,8 +2499,10 @@ contains
      implicit none
      class(tensor),intent(in) ::T
      integer,intent(in)            :: cidx
-#ifdef VAR_INTEL
+#if defined(VAR_INTEL)
      real(tensor_dp),intent(inout) :: fort(get_Tsize_cc(cidx,tensor_get_dims(T),tensor_get_tdim(T),tensor_get_mode(T)))
+#elif defined(VAR_PGI)
+     real(tensor_dp),intent(inout) :: fort(:)
 #else
      real(tensor_dp),intent(inout) :: fort(tensor_get_actd_c(T,cidx))
 #endif
