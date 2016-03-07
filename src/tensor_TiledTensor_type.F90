@@ -362,8 +362,8 @@ module tensor_TiledTensor_type_module
         deallocate(self%nWins)
         self%nlti  => null()
         self%nWins => null()
-        call tensor_free_mem(self%Wi,self%nWins)
-        call tensor_free_mem(self%lock_set,self%nWins)
+        call tensor_free_mem(self%Wi)
+        call tensor_free_mem(self%lock_set)
      end select
 #endif
 

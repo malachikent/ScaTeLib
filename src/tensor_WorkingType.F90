@@ -1140,6 +1140,8 @@ contains
      select type(self)
      class is (SweetTensor)
         mode = self%mode
+     class default
+        mode = 0
      end select
   end function BasicTensor_get_mode
 
