@@ -2319,7 +2319,7 @@ module tensor_pdm_operations_simple_module
      real(tensor_dp), pointer  :: tmp(:)
      integer(tensor_long_int) :: tmps
      integer               :: elms_sent,last_flush_i,j,bidx, itest
-     logical               :: internal_alloc,lock_outside,so,consecutive,ff,ls,lock_was_not_set
+     logical               :: lock_outside,so,consecutive,ff,ls,lock_was_not_set
      integer               :: maxintmp,b,e,minstart
      integer(tensor_mpi_kind),pointer :: req(:)
      real(tensor_dp)   :: nrm
@@ -2399,14 +2399,6 @@ module tensor_pdm_operations_simple_module
 
      else
 
-        if(internal_alloc)then
-#ifdef VAR_DEBUG
-           print *,'WARNING(tensor_gather):Allocating internally'
-#endif
-           tmps = T%tsize
-           call tensor_alloc_mem(tmp,tmps)
-        endif
-
         maxintmp = tmps / T%tsize
 
         call tensor_alloc_mem(req,maxintmp)
@@ -2428,14 +2420,20 @@ module tensor_pdm_operations_simple_module
 
               nelintile = get_Tsize_c(i-maxintmp,int(T%dims),int(T%tdim),int(T%mode))
 
+#ifdef USE_REQUEST_MPI3_ROUTINES
+              call tensor_mpi_wait(req(bidx))
+#else
               if( alloc_in_dummy ) then
-                 call tensor_mpi_wait(req(bidx))
+#ifdef VAR_BRUTE_FLUSH
+                 call TiledDistributedTensor_flush_win(T, gtidx=i-maxintmp)
+#else
+                 call TiledDistributedTensor_flush_win(T, gtidx=i-maxintmp, only_owner=.true., local = .true.)
+#endif
               else
                  if(.not.T%lock_set(i-maxintmp)) call tensor_status_quit("lock has to be set here 1!",-1)
                  call BasicTensor_unlock_win(T,i-maxintmp)
               endif
-              !call pn(tmp(b:e),nelintile,norm=nrm)
-              !write(*,'("have tile",I9," :",g9.3)')i-maxintmp,nrm
+#endif
               call tile_in_fort(pre1,tmp(b:e),i-maxintmp,tdim,pre2,fort,fullfortdim,mode,o)
            endif
 
@@ -2462,23 +2460,27 @@ module tensor_pdm_operations_simple_module
 
            nelintile = get_Tsize_c(i,int(T%dims),int(T%tdim),int(T%mode))
 
+#ifdef USE_REQUEST_MPI3_ROUTINES
+           call tensor_mpi_wait(req(bidx))
+#else
            if( alloc_in_dummy )then
-              call tensor_mpi_wait(req(bidx))
+#ifdef VAR_BRUTE_FLUSH
+              call TiledDistributedTensor_flush_win(T, gtidx=i)
+#else
+              call TiledDistributedTensor_flush_win(T, gtidx=i, only_owner=.true., local = .true.)
+#endif
            else
               if(.not.T%lock_set(i)) call tensor_status_quit("lock has to be set here 2!",-1)
               call BasicTensor_unlock_win(T,i)
            endif
+#endif
 
            !call pn(tmp(b:e),nelintile,norm=nrm)
            call tile_in_fort(pre1,tmp(b:e),i,tdim,pre2,fort,fullfortdim,mode,o)
 
         enddo
 
-        if(internal_alloc)then
-           call tensor_free_mem(tmp)
-        else
-           tmp  => null()
-        endif
+        tmp  => null()
         call tensor_free_mem(req)
      endif
      if( alloc_in_dummy .and. lock_was_not_set )call BasicTensor_unlock_wins(T, all_nodes = .true. )
