@@ -31,6 +31,7 @@ module tensor_mpi_interface_module
 
    private
 
+   ! mpi bcast wrapper
    interface tensor_mpi_bcast
 #ifdef VAR_MPI
       module procedure tensor_mpi_bcast_std_int_s,&
@@ -55,6 +56,7 @@ module tensor_mpi_interface_module
 #endif
    end interface tensor_mpi_bcast
 
+   ! mpi reduce wrapper
    interface tensor_mpi_reduce
 #ifdef VAR_MPI
       module procedure tensor_mpi_reduce_tensor_dp_s,&
