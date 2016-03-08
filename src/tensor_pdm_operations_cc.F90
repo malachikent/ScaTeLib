@@ -1,3 +1,13 @@
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+! Author:   Patrick Ettenhuber (pettenhuber@gmail.com)
+! Date:     June, 2015
+! File:     This file contains coupled cluster specific operations
+! License : This file is subject to all the licensing conditions under which
+!           ScaTeLib is distributed
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
 module tensor_pdm_operations_cc_module
   use,intrinsic :: iso_c_binding,only:c_f_pointer,c_loc,c_ptr
 
@@ -54,552 +64,6 @@ module tensor_pdm_operations_cc_module
   private
 
   contains
-
-  !> \author Patrick Ettenhuber
-  !> \date December 2012
-  !> \brief calculate fragment eos cc energy in parallel (PDM)
-!  function get_fragment_cc_energy_parallel(t1,t2,gmo,occ_num,virt_num,occ_idx,virt_idx) result(fEc)
-!     implicit none
-!     !> singles amplitudes
-!     type(tensor), intent(inout) :: t1
-!     !> two electron integrals in the mo-basis
-!     type(tensor), intent(inout) :: gmo
-!     !> doubles amplitudes
-!     type(tensor), intent(in) :: t2
-!     !> number of occupied indices
-!     integer, intent(in) :: occ_num
-!     !> number of virtual indices
-!     integer, intent(in) :: virt_num
-!     !> referencing the occupied indices of the fragment to the full basis
-!     integer, intent(in) :: occ_idx(occ_num)
-!     !> referencing the virtueal indices of the fragment to the full basis
-!     integer, intent(in) :: virt_idx(virt_num)
-!     !> return-calue fEc contains the fragment correlation energy
-!     real(tensor_dp) :: Evirt,Eocc,fEc
-!     real(tensor_dp),pointer :: t(:,:,:,:)
-!     integer :: lt,i,j,a,b,o(t2%mode),fr_i,fr_j,fr_a,fr_b
-!     integer :: i_high,j_high,a_high,b_high
-!     logical :: use_bg
-!     integer(tensor_mpi_kind), parameter :: root = 0
-!     integer(tensor_mpi_kind) :: rank, nnod
-!
-!     Eocc  = 0.0E0_tensor_dp
-!     Evirt = 0.0E0_tensor_dp
-!     fEc   = 0.0E0_tensor_dp
-!
-!     call tensor_get_rank(rank)
-!     call tensor_get_size(nnod)
-!
-!#ifdef VAR_MPI
-!     !Get the slaves to this routine
-!     if(rank == root)then
-!#ifdef TENSORS_IN_LSDALTON
-!        call time_start_phase(PHASE_COMM)
-!#endif
-!
-!        call pdm_tensor_sync(JOB_GET_FRAG_CC_ENERGY,t1,t2,gmo)
-!
-!        call tensor_buffer(occ_num,root=root,comm=tensor_work_comm)
-!        call tensor_buffer(occ_idx,occ_num)
-!        call tensor_buffer(virt_num)
-!        call tensor_buffer(virt_idx,virt_num,finalize=.true.)
-!
-!#ifdef TENSORS_IN_LSDALTON
-!        call time_start_phase(PHASE_WORK)
-!#endif
-!     endif
-!     use_bg = (tensor_bg_init()) .and. (tensor_bg_free() > gmo%nelms)
-!     call memory_allocate_tensor_dense(gmo,use_bg)
-!
-!#ifdef TENSORS_IN_LSDALTON
-!     call time_start_phase(PHASE_COMM)
-!#endif
-!     call cp_tileddata2fort(gmo,gmo%elm1,gmo%nelms,.true.)
-!#ifdef TENSORS_IN_LSDALTON
-!     call time_start_phase(PHASE_WORK)
-!#endif
-!
-!
-!     do lt=1,t2%nlti
-!#ifdef VAR_PTR_RESHAPE
-!        t(1:t2%ti(lt)%d(1),1:t2%ti(lt)%d(2),1:t2%ti(lt)%d(3),1:t2%ti(lt)%d(4)) => t2%ti(lt)%t
-!#elif defined(COMPILER_UNDERSTANDS_FORTRAN_2003)
-!        call c_f_pointer(c_loc(t2%ti(lt)%t(1)),t,t2%ti(lt)%d)
-!#else
-!        call tensor_status_quit("ERROR, YOUR COMPILER IS NOT F2003 COMPATIBLE",-1)
-!#endif
-!        !get offset for global indices
-!        call get_midx(t2%ti(lt)%gt,o,t2%ntpm,t2%mode)
-!
-!        do j=1,t2%mode
-!           o(j)=(o(j)-1)*t2%tdim(j)
-!        enddo
-!
-!        !find the limits of the current tile
-!        a_high= t2%ti(lt)%d(1)
-!        b_high= t2%ti(lt)%d(2)
-!        i_high= t2%ti(lt)%d(3)
-!        j_high= t2%ti(lt)%d(4)
-!
-!
-!        ! Energy using occupied scheme
-!        ! ****************************
-!        do j=1,occ_num
-!           fr_j = occ_idx(j)-o(4)   ! occupied EOS index in occupied AOS list
-!           if(j_high>=fr_j.and.fr_j>0)then 
-!              do i=1,occ_num
-!                 fr_i = occ_idx(i)-o(3)
-!                 if(i_high>=fr_i.and.fr_i>0)then
-!                    do b=1,t2%ti(lt)%d(2)
-!                       do a=1,t2%ti(lt)%d(1)
-!
-!                          Eocc = Eocc + &
-!                             & ( t(a,b,fr_i,fr_j) + t1%elm2(a+o(1),fr_i+o(3))*t1%elm2(b+o(2),fr_j+o(4)) ) * &
-!                             & ( 2.0E0_tensor_dp*gmo%elm4(fr_i+o(3),a+o(1),fr_j+o(4),b+o(2)) &
-!                             & - gmo%elm4(fr_i+o(3),b+o(2),fr_j+o(4),a+o(1)) )
-!
-!                       end do
-!                    end do
-!                 endif
-!              end do
-!           endif
-!        end do
-!
-!        ! Energy using virtual scheme
-!        do a=1,virt_num
-!           fr_a = virt_idx(a)-o(1)
-!           if(a_high>=fr_a.and.fr_a>0)then
-!              do j=1,t2%ti(lt)%d(4)
-!                 do b=1,virt_num
-!                    fr_b = virt_idx(b)-o(2)  ! virtual EOS index in occupied AOS list
-!                    if(b_high>=fr_b.and.fr_b>0)then
-!                       do i=1,t2%ti(lt)%d(3)
-!
-!                          Evirt = Evirt + &
-!                             & ( t(fr_a,fr_b,i,j) + t1%elm2(fr_a+o(1),i+o(3))*t1%elm2(fr_b+o(2),j+o(4)) ) * &
-!                             & ( 2.0E0_tensor_dp*gmo%elm4(i+o(3),fr_a+o(1),j+o(4),fr_b+o(2)) &
-!                             &- gmo%elm4(i+o(3),fr_b+o(2),j+o(4),fr_a+o(1)) )
-!
-!                       end do
-!                    endif
-!                 end do
-!              end do
-!           endif
-!        end do
-!
-!        nullify(t)
-!
-!     enddo
-!
-!     ! Hybrid scheme: Mixture of occupied and virtual partitioning schemes
-!     ! Ehybrid = 1/2* (Eocc + Evirt)
-!
-!     call tensor_deallocate_dense(gmo)
-!
-!#ifdef TENSORS_IN_LSDALTON
-!     call time_start_phase(PHASE_COMM)
-!#endif
-!     call tensor_mpi_reduce(Eocc,  root, tensor_work_comm)
-!     call tensor_mpi_reduce(Evirt, root, tensor_work_comm)
-!#ifdef TENSORS_IN_LSDALTON
-!     call time_start_phase(PHASE_WORK)
-!#endif
-!
-!     fEc = 0.50E0_tensor_dp*(Eocc + Evirt)
-!
-!     if( tensor_always_sync ) call tensor_mpi_barrier(tensor_work_comm)
-!
-!#endif
-!  end function get_fragment_cc_energy_parallel
-!
-!  !> \author Patrick Ettenhuber
-!  !> \date December 2012, modified several times afterwards
-!  !> \brief calculate aos cc energy in parallel (PDM)
-!  function get_cc_energy_parallel(t2,gmo,t1) result(Ec)
-!     implicit none
-!     !> two electron integrals in the mo-basis
-!     type(tensor), intent(inout) :: gmo
-!     !> doubles amplitudes
-!     type(tensor), intent(in) :: t2
-!     !> singles amplitudes, optional so that an MP2 contribution can be calculated
-!     type(tensor), intent(inout),optional :: t1
-!     !> on return Ec contains the correlation energy
-!     real(tensor_dp) :: E1,E2,Ec
-!     real(tensor_dp),pointer :: t2tile(:,:,:,:),gmotile(:,:,:,:),gmotile1d(:)
-!     real(tensor_dp),pointer :: gmo_tile(:)
-!     integer :: lt,i,j,a,b,o(t2%mode),da,db,di,dj,gmo_ts
-!     integer :: order_c(gmo%mode), gmo_ctidx(gmo%mode), gmo_ctdim(gmo%mode), cbuf
-!     real(tensor_dp), pointer :: gmo_ctile_buf(:,:),gmo_ctile(:,:,:,:)
-!     integer :: order_e(gmo%mode), gmo_etidx(gmo%mode), gmo_etdim(gmo%mode), ebuf
-!     integer(tensor_standard_int) :: gmo_ccidx, gmo_ecidx
-!     real(tensor_dp), pointer :: gmo_etile(:,:,:,:)
-!#ifdef VAR_PTR_RESHAPE
-!     real(tensor_dp), contiguous, pointer :: gmo_tile_buf(:,:)
-!#else
-!     real(tensor_dp), pointer :: gmo_tile_buf(:,:)
-!#endif
-!     integer :: nt,nbuffs,nbuffs_c, nbuffs_e
-!     integer(tensor_mpi_kind) :: mode
-!     integer(tensor_long_int) :: tiledim
-!     integer, pointer :: table_iajb(:,:), table_ibja(:,:)
-!     integer(tensor_mpi_kind), pointer :: reqC(:),reqE(:)
-!     integer(tensor_mpi_kind), parameter :: root = 0
-!     integer(tensor_mpi_kind) :: me, nnod
-!     integer :: tdim(4)
-!#ifdef VAR_MPI
-!#ifdef TENSORS_IN_LSDALTON
-!     call time_start_phase( PHASE_WORK )
-!#endif
-!
-!     call tensor_get_rank(me)
-!
-!     mode = MPI_MODE_NOCHECK
-!
-!     !reorder gmo to have the same order as t2 - both coulomb and exchange parts
-!     order_c   = [2,4,1,3]
-!     order_e   = [4,2,1,3]
-!
-!     do i=1,gmo%mode
-!        if(gmo%dims(order_c(i)) /= t2%dims(i))then
-!           call tensor_status_quit("ERROR(get_cc_energy_parallel):the assumed sorting of the&
-!              & gmos and t2 amplitudes is incorrect",443)
-!        endif
-!     enddo
-!     !Get the slaves to this routine
-!     if(me == root)then
-!#ifdef TENSORS_IN_LSDALTON
-!        call time_start_phase( PHASE_COMM )
-!#endif
-!        if(present(t1))then
-!           call pdm_tensor_sync(JOB_GET_CC_ENERGY,t2,gmo,t1)
-!        else
-!           call pdm_tensor_sync(JOB_GET_MP2_ENERGY,t2,gmo)
-!        endif
-!#ifdef TENSORS_IN_LSDALTON
-!        call time_start_phase( PHASE_WORK )
-!#endif
-!     endif
-!
-!     nbuffs = 6
-!     if(mod(nbuffs,2)/=0)call tensor_status_quit("ERROR(get_cc_energy_parallel): nbuffs must be an even number",3)
-!     nbuffs_c = nbuffs/2
-!     nbuffs_e = nbuffs/2
-!
-!     call tensor_alloc_mem(gmo_tile_buf,int(gmo%tsize),int(nbuffs))
-!
-!     E1=0.0E0_tensor_dp
-!     E2=0.0E0_tensor_dp
-!     Ec=0.0E0_tensor_dp
-!
-!     if( alloc_in_dummy )then
-!        call tensor_lock_wins(gmo,'s',all_nodes = .true.)
-!#ifdef USE_REQUEST_MPI3_ROUTINES
-!        call tensor_alloc_mem(reqC,nbuffs_c)
-!        call tensor_alloc_mem(reqE,nbuffs_e)
-!#endif
-!     endif
-!
-!     !Preload nbuffs_c tiles
-!     do lt=1,min(nbuffs_c-1,t2%nlti)
-!
-!        !get offset for global indices and tile indices for gmo
-!        call get_midx(t2%ti(lt)%gt,o,t2%ntpm,t2%mode)
-!        do j=1,t2%mode
-!           gmo_ctidx(order_c(j)) = o(j)
-!           gmo_etidx(order_e(j)) = o(j)
-!        enddo
-!
-!        call get_tile_dim(gmo_ctdim,gmo,gmo_ctidx)
-!        call get_tile_dim(gmo_etdim,gmo,gmo_etidx)
-!
-!
-!        gmo_ts = 1
-!        do j=1,gmo%mode
-!#ifdef VAR_DEBUG
-!           if(gmo_ctdim(order_c(j)) /= gmo_etdim(order_e(j)))then
-!              print *,me,j,"wrong",gmo_ctdim(order_c(j)),gmo_etdim(order_e(j)),"tdim",gmo_ctdim,",",gmo_etdim
-!              call tensor_status_quit("ERROR(get_cc_energy_parallel): something wrong with the gmo tiles",-1)
-!           endif
-!#endif
-!           gmo_ts = gmo_ts * gmo_ctdim(j)
-!        enddo
-!
-!        cbuf = mod(lt,nbuffs_c) + 1
-!
-!        gmo_ccidx = get_cidx(gmo_ctidx,gmo%ntpm,gmo%mode)
-!        gmo_ecidx = get_cidx(gmo_etidx,gmo%ntpm,gmo%mode)
-!
-!        !GET COULOMB TILE
-!#ifdef TENSORS_IN_LSDALTON
-!        call time_start_phase( PHASE_COMM )
-!#endif
-!#ifdef USE_REQUEST_MPI3_ROUTINES
-!        call TiledDistributedTensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts,req=reqC(cbuf))
-!#else
-!        if( .not. alloc_in_dummy )then
-!           call tensor_lock_win(gmo,gmo_ccidx,'s',assert = mode)
-!        endif
-!        call TiledDistributedTensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts)
-!#endif
-!#ifdef TENSORS_IN_LSDALTON
-!        call time_start_phase( PHASE_WORK )
-!#endif
-!
-!        !GET EXCHANGE TILE
-!        if(gmo_ccidx/=gmo_ecidx)then
-!           ebuf = nbuffs_c + mod(lt,nbuffs_c) + 1
-!#ifdef TENSORS_IN_LSDALTON
-!           call time_start_phase( PHASE_COMM )
-!#endif
-!#ifdef USE_REQUEST_MPI3_ROUTINES
-!           call TiledDistributedTensor_get_tile(gmo,gmo_ecidx,gmo_tile_buf(:,ebuf),gmo_ts,req=reqE(cbuf))
-!#else
-!           if( .not. alloc_in_dummy )then
-!              call tensor_lock_win(gmo,gmo_ecidx,'s',assert = mode)
-!           endif
-!           call TiledDistributedTensor_get_tile(gmo,gmo_ecidx,gmo_tile_buf(:,ebuf),gmo_ts)
-!#endif
-!#ifdef TENSORS_IN_LSDALTON
-!           call time_start_phase( PHASE_WORK )
-!#endif
-!        else
-!           ebuf = cbuf
-!        endif
-!
-!
-!     enddo
-!
-!
-!     !DO LOOP OVER LOCAL TILES OF T2
-!     do lt=1,t2%nlti
-!
-!
-!        !PREFETCH TILES
-!        nt = lt + nbuffs_c - 1
-!        if( nt <= t2%nlti )then
-!           !get offset for global indices and tile indices for gmo
-!           call get_midx(t2%ti(nt)%gt,o,t2%ntpm,t2%mode)
-!           do j=1,t2%mode
-!              gmo_ctidx(order_c(j)) = o(j)
-!              gmo_etidx(order_e(j)) = o(j)
-!           enddo
-!
-!           call get_tile_dim(gmo_ctdim,gmo,gmo_ctidx)
-!           call get_tile_dim(gmo_etdim,gmo,gmo_etidx)
-!
-!
-!           gmo_ts = 1
-!           do j=1,gmo%mode
-!#ifdef VAR_DEBUG
-!              if(gmo_ctdim(order_c(j)) /= gmo_etdim(order_e(j)))then
-!                 print *,me,j,"wrong",gmo_ctdim(order_c(j)),gmo_etdim(order_e(j)),"tdim",gmo_ctdim,",",gmo_etdim
-!                 call tensor_status_quit("ERROR(get_cc_energy_parallel): something wrong with the gmo tiles",-1)
-!              endif
-!#endif
-!              gmo_ts = gmo_ts * gmo_ctdim(j)
-!           enddo
-!
-!           cbuf = mod(nt,nbuffs_c) + 1
-!
-!           gmo_ccidx = get_cidx(gmo_ctidx,gmo%ntpm,gmo%mode)
-!           gmo_ecidx = get_cidx(gmo_etidx,gmo%ntpm,gmo%mode)
-!
-!           !GET COULOMB TILE
-!#ifdef TENSORS_IN_LSDALTON
-!           call time_start_phase( PHASE_COMM )
-!#endif
-!#ifdef USE_REQUEST_MPI3_ROUTINES
-!           call TiledDistributedTensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts,req=reqC(cbuf))
-!#else
-!           if( .not. alloc_in_dummy )then
-!              call tensor_lock_win(gmo,gmo_ccidx,'s',assert = mode)
-!           endif
-!           call TiledDistributedTensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts)
-!#endif
-!#ifdef TENSORS_IN_LSDALTON
-!           call time_start_phase( PHASE_WORK )
-!#endif
-!
-!           !GET EXCHANGE TILE
-!           if(gmo_ccidx/=gmo_ecidx)then
-!              ebuf = nbuffs_c + mod(nt,nbuffs_c) + 1
-!#ifdef TENSORS_IN_LSDALTON
-!              call time_start_phase( PHASE_COMM )
-!#endif
-!#ifdef USE_REQUEST_MPI3_ROUTINES
-!              call TiledDistributedTensor_get_tile(gmo,gmo_ecidx,gmo_tile_buf(:,ebuf),gmo_ts,req=reqE(cbuf))
-!#else
-!              if( .not. alloc_in_dummy )then
-!                 call tensor_lock_win(gmo,gmo_ecidx,'s',assert = mode)
-!              endif
-!              call TiledDistributedTensor_get_tile(gmo,gmo_ecidx,gmo_tile_buf(:,ebuf),gmo_ts)
-!#endif
-!#ifdef TENSORS_IN_LSDALTON
-!              call time_start_phase( PHASE_WORK )
-!#endif
-!           else
-!              ebuf = cbuf
-!           endif
-!
-!        endif
-!
-!        !get offset for global indices and tile indices for gmo
-!        call get_midx(t2%ti(lt)%gt,o,t2%ntpm,t2%mode)
-!        do j=1,t2%mode
-!           gmo_ctidx(order_c(j)) = o(j)
-!           gmo_etidx(order_e(j)) = o(j)
-!           o(j)=(o(j)-1)*t2%tdim(j)
-!        enddo
-!
-!        call get_tile_dim(gmo_ctdim,gmo,gmo_ctidx)
-!        call get_tile_dim(gmo_etdim,gmo,gmo_etidx)
-!
-!
-!        gmo_ts = 1
-!        do j=1,gmo%mode
-!#ifdef VAR_DEBUG
-!           if(gmo_ctdim(order_c(j)) /= gmo_etdim(order_e(j)))then
-!              print *,me,j,"wrong",gmo_ctdim(order_c(j)),gmo_etdim(order_e(j)),"tdim",gmo_ctdim,",",gmo_etdim
-!              call tensor_status_quit("ERROR(get_cc_energy_parallel): something wrong with the gmo tiles",-1)
-!           endif
-!#endif
-!           gmo_ts = gmo_ts * gmo_ctdim(j)
-!        enddo
-!
-!        cbuf = mod(lt,nbuffs_c) + 1
-!
-!        gmo_ccidx = get_cidx(gmo_ctidx,gmo%ntpm,gmo%mode)
-!        gmo_ecidx = get_cidx(gmo_etidx,gmo%ntpm,gmo%mode)
-!
-!#ifdef TENSORS_IN_LSDALTON
-!        call time_start_phase( PHASE_COMM )
-!#endif
-!#ifdef USE_REQUEST_MPI3_ROUTINES
-!        call tensor_mpi_wait(reqC(cbuf))
-!#else
-!        if( alloc_in_dummy )then
-!#ifdef VAR_BRUTE_FLUSH
-!           call tensor_flush_win(gmo, gtidx = int(gmo_ccidx))
-!#else
-!           call tensor_flush_win(gmo, gtidx = int(gmo_ccidx), local = .false., only_owner=.true.)
-!#endif
-!        else
-!           call tensor_unlock_win(gmo,int(gmo_ccidx))
-!        endif
-!#endif
-!#ifdef TENSORS_IN_LSDALTON
-!        call time_start_phase( PHASE_WORK )
-!#endif
-!
-!        if(gmo_ccidx/=gmo_ecidx)then
-!           ebuf = nbuffs_c + mod(lt,nbuffs_c) + 1
-!#ifdef TENSORS_IN_LSDALTON
-!           call time_start_phase( PHASE_COMM )
-!#endif
-!#ifdef USE_REQUEST_MPI3_ROUTINES
-!           call tensor_mpi_wait(reqE(cbuf))
-!#else
-!           if( alloc_in_dummy )then
-!#ifdef VAR_BRUTE_FLUSH
-!              call tensor_flush_win(gmo, gtidx = int(gmo_ecidx))
-!#else
-!              call tensor_flush_win(gmo, gtidx = int(gmo_ecidx), local = .false., only_owner=.true.)
-!#endif
-!           else
-!              call tensor_unlock_win(gmo,int(gmo_ecidx))
-!           endif
-!#endif
-!#ifdef TENSORS_IN_LSDALTON
-!           call time_start_phase( PHASE_WORK )
-!#endif
-!        else
-!           ebuf = cbuf
-!        endif
-!
-!        tdim = t2%ti(lt)%d
-!#ifdef VAR_PTR_RESHAPE
-!     gmo_ctile(1:gmo_ctdim(1),1:gmo_ctdim(2),1:gmo_ctdim(3),1:gmo_ctdim(4)) => gmo_tile_buf(1:,cbuf)
-!     gmo_etile(1:gmo_etdim(1),1:gmo_etdim(2),1:gmo_etdim(3),1:gmo_etdim(4)) => gmo_tile_buf(1:,ebuf)
-!     t2tile(1:tdim(1),1:tdim(2),1:tdim(3),1:tdim(4)) => t2%ti(lt)%t
-!#elif defined(COMPILER_UNDERSTANDS_FORTRAN_2003)
-!     call c_f_pointer(c_loc(gmo_tile_buf(1,cbuf)),gmo_ctile,gmo_ctdim)
-!     call c_f_pointer(c_loc(gmo_tile_buf(1,ebuf)),gmo_etile,gmo_etdim)
-!     call c_f_pointer(c_loc(t2%ti(lt)%t(1)),t2tile,tdim)
-!#else
-!     call tensor_status_quit("ERROR, YOUR COMPILER IS NOT F2003 COMPATIBLE",-1)
-!#endif
-!
-!     da = tdim(1)
-!     db = tdim(2)
-!     di = tdim(3)
-!     dj = tdim(4)
-!     !count over local indices
-!     !$OMP  PARALLEL DO DEFAULT(NONE) SHARED(o,t2tile,gmo_ctile,gmo_etile,&
-!     !$OMP  da,db,di,dj) PRIVATE(i,j,a,b) REDUCTION(+:E1,E2) COLLAPSE(3)
-!     do j=1,dj
-!        do i=1,di
-!           do b=1,db
-!              do a=1,da
-!
-!                 E2 = E2 + t2tile(a,b,i,j)*&
-!                    & (2.0E0_tensor_dp*  gmo_ctile(i,a,j,b) - gmo_etile(i,b,j,a))
-!              enddo 
-!           enddo
-!        enddo
-!     enddo
-!     !$OMP END PARALLEL DO
-!     if(present(t1))then
-!        !$OMP  PARALLEL DO DEFAULT(NONE) SHARED(o,t1,gmo_ctile,gmo_etile,&
-!        !$OMP  da,db,di,dj) PRIVATE(i,j,a,b) REDUCTION(+:E1,E2) COLLAPSE(3)
-!        do j=1,dj
-!           do i=1,di
-!              do b=1,db
-!                 do a=1,da
-!
-!                    E1 = E1 + ( t1%elm2(a+o(1),i+o(3))*t1%elm2(b+o(2),j+o(4)) ) * &
-!                       (2.0E0_tensor_dp*gmo_ctile(i,a,j,b)-gmo_etile(i,b,j,a))
-!
-!                 enddo 
-!              enddo
-!           enddo
-!        enddo
-!        !$OMP END PARALLEL DO
-!     endif
-!     t2tile    => null()
-!     gmo_ctile => null()
-!     gmo_etile => null()
-!  enddo
-!
-!  if( alloc_in_dummy )then
-!     call tensor_unlock_wins(gmo,all_nodes = .true.)
-!#ifdef USE_REQUEST_MPI3_ROUTINES
-!     call tensor_free_mem(reqC)
-!     call tensor_free_mem(reqE)
-!#endif
-!  endif
-!
-!#ifdef TENSORS_IN_LSDALTON
-!  call time_start_phase( PHASE_COMM )
-!#endif
-!  if(present(t1))call tensor_mpi_reduce(E1,root,tensor_work_comm)
-!  call tensor_mpi_reduce(E2,root,tensor_work_comm)
-!#ifdef TENSORS_IN_LSDALTON
-!  call time_start_phase( PHASE_WORK )
-!#endif
-!
-!  if(present(t1))then
-!     Ec=E1+E2
-!  else
-!     Ec=E2
-!  endif
-!
-!  call tensor_free_mem(gmo_tile_buf)
-!
-!  if( tensor_always_sync ) call tensor_mpi_barrier(tensor_work_comm)
-!#else
-!  Ec = 0.0E0_tensor_dp
-!#endif
-!  end function get_cc_energy_parallel
 
   !> \author Patrick Ettenhuber
   !> \date December 2012, modified several times afterwards
@@ -1076,6 +540,8 @@ module tensor_pdm_operations_cc_module
 
 
 #ifdef VAR_MPI
+
+  ! extract occ EOS and DECNP indices
   subroutine TiledDistributedTensor_extract_eos_virt(Arr,tensor_full,nEOS,EOS_idx,decnp)
      implicit none
      !> Array where EOS indices where are extracted
@@ -1225,6 +691,7 @@ module tensor_pdm_operations_cc_module
      call tensor_stack_pop()
   end subroutine TiledDistributedTensor_extract_eos_virt
 
+  ! extract occ EOS and DECNP indices
   subroutine TiledDistributedTensor_extract_eos_occ(Arr,tensor_full,nEOS,EOS_idx,decnp)
      implicit none
      !> Array where EOS indices where are extracted
@@ -1373,79 +840,7 @@ module tensor_pdm_operations_cc_module
   end subroutine TiledDistributedTensor_extract_eos_occ
 #endif
 
-!  subroutine get_info_for_mpi_get_and_reorder_t1(arr,table_iajb,table_ibja, &
-!        & dims,ord,t1,t1tile)
-!     implicit none
-!
-!     type(tensor), intent(in) :: arr, t1
-!     integer, intent(inout) :: table_iajb(:,:), table_ibja(:,:)   
-!     integer, intent(in) :: dims(4), ord(4)
-!     real(tensor_dp), intent(inout) :: t1tile(:)
-!
-!     !> mode and combined idices of the tile:
-!     integer :: timode(4), ticomb
-!     !> mode index of the elmt in the tile:
-!     integer :: modeinti(4)
-!     !> mode idex of the elmt in dense array
-!     integer ::  modeinde(4)
-!
-!     integer :: source, pos, k, idx, da, db, di, dj, a, b, i, j, dpos, didx, dwidx
-!#ifdef VAR_MPI
-!     da = dims(1)
-!     db = dims(2)
-!     di = dims(3)
-!     dj = dims(4)
-!
-!     ! Make table of indices:
-!     !$OMP  PARALLEL DO DEFAULT(NONE) SHARED(arr,ord,t1,t1tile, &
-!     !$OMP  table_iajb,table_ibja,da,db,di,dj) PRIVATE(i,j,k,a,b,idx,pos, &
-!     !$OMP  source,modeinde,modeinti,timode,ticomb,dpos,didx,dwidx) COLLAPSE(3)
-!     do j=1,dj
-!        do i=1,di
-!           do b=1,db
-!              do a=1,da
-!                 ! get combined index for tiles:
-!                 idx = a + (b-1)*da + (i-1)*da*db + (j-1)*da*db*di
-!
-!                 ! GET G_IAJB ELMT FROM PDM ARRAY:    
-!                 modeinde = [i+ord(3),a+ord(1),j+ord(4),b+ord(2)]
-!                 ! get tile mode index:
-!                 do k=1,arr%mode
-!                    timode(k)   = (modeinde(k)-1)/arr%tdim(k) + 1
-!                    modeinti(k) = mod((modeinde(k)-1) , arr%tdim(k)) + 1
-!                 end do
-!                 ticomb = get_cidx(timode,arr%ntpm,arr%mode)
-!                 pos    = get_cidx(modeinti,arr%tdim,arr%mode)
-!                 call get_residence_of_tile(arr, ticomb, source, dpos, didx, dwidx)
-!
-!                 ! get tile elmts from source:
-!                 table_iajb(idx,:) = [pos,source,ticomb]
-!
-!                 ! GET G_IBJA ELMT FROM PDM ARRAY:    
-!                 modeinde = [i+ord(3),b+ord(2),j+ord(4),a+ord(1)]
-!                 ! get tile mode index:
-!                 do k=1,arr%mode
-!                    timode(k)   = (modeinde(k)-1)/arr%tdim(k) + 1
-!                    modeinti(k) = mod((modeinde(k)-1) , arr%tdim(k)) + 1
-!                 end do
-!                 ticomb = get_cidx(timode,arr%ntpm,arr%mode)
-!                 pos    = get_cidx(modeinti,arr%tdim,arr%mode)
-!                 call get_residence_of_tile(arr, ticomb, source, dpos, didx, dwidx)
-!
-!                 ! get tile elmts from source:
-!                 table_ibja(idx,:) = [pos,source,ticomb]
-!
-!                 ! reorder t1 contributions into one big tile:
-!                 t1tile(idx) = t1%elm2(a+ord(1),i+ord(3))*t1%elm2(b+ord(2),j+ord(4))
-!              enddo 
-!           enddo
-!        enddo
-!     enddo
-!     !$OMP END PARALLEL DO
-!#endif
-!  end subroutine get_info_for_mpi_get_and_reorder_t1
-!
-!
+  ! get rpa energy in parallel
   function get_rpa_energy_parallel(t2,gmo) result(Ec)
      implicit none
      !> two electron integrals in the mo-basis
@@ -1478,6 +873,7 @@ module tensor_pdm_operations_cc_module
 
      call tensor_stack_pop()
   end function get_rpa_energy_parallel
+  ! so sex
   function get_sosex_cont_parallel(t2,gmo) result(Ec)
      implicit none
      !> two electron integrals in the mo-basis
@@ -1511,6 +907,8 @@ module tensor_pdm_operations_cc_module
      call tensor_stack_pop()
   end function get_sosex_cont_parallel
 #ifdef VAR_MPI
+
+  ! get rpa energy in parallel
   function TiledDistributedTensor_get_rpa_energy_parallel(t2,gmo,sos) result(Ec)
      implicit none
      !> two electron integrals in the mo-basis
@@ -1630,6 +1028,7 @@ module tensor_pdm_operations_cc_module
 #endif
 
 
+  ! precondition the doubles (divide omega2 by the diagonal parts of pp and qq fock)
   subroutine precondition_doubles_parallel(omega2,ppfock,qqfock,prec)
      implicit none
      !> doubles residual, occupied and virtual blocks of the fock matrix
@@ -1792,6 +1191,20 @@ module tensor_pdm_operations_cc_module
 #endif
 
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   2014
+  !Intent: Generate a starting guess for the CC solver in LSDalton 
+  !        for TiledDistrbutedTensors
+  !Input:
+  !       -oof: occupied-occupied fock matrix
+  !       -vvf: virtual-virtual fock matrix
+  !       -local: use the DenseTensor algorithm
+  !       -prec: use oof and vvf to precondition the starting guess
+  !       -spec: which kind of starting guess
+  !Output:
+  !       -iajb: the two electron integrals on input 
+  !              (indices according to the name)
+  !       -t2: the starting guess given as (abij)
   subroutine get_starting_guess(iajb,t2, oof, vvf, local, spec, prec)
      implicit none
      type(tensor), intent(inout) :: iajb, t2, oof, vvf
@@ -1826,6 +1239,20 @@ module tensor_pdm_operations_cc_module
      call tensor_stack_pop()
   end subroutine get_starting_guess
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   2014
+  !Intent: Generate a starting guess for the CC solver in LSDalton 
+  !        for TiledDistrbutedTensors
+  !Input:
+  !       -oof: occupied-occupied fock matrix
+  !       -vvf: virtual-virtual fock matrix
+  !       -local: use the DenseTensor algorithm
+  !       -prec: use oof and vvf to precondition the starting guess
+  !       -spec: which kind of starting guess
+  !Output:
+  !       -iajb: the two electron integrals on input 
+  !              (indices according to the name)
+  !       -t2: the starting guess given as (abij)
   subroutine SweetTensor_get_starting_guess(iajb,t2, oof, vvf, local, spec, prec)
      implicit none
      class(SweetTensor), intent(inout) :: iajb, t2
@@ -1937,10 +1364,24 @@ module tensor_pdm_operations_cc_module
   end subroutine SweetTensor_get_starting_guess
 
 #ifdef VAR_MPI
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   2014
+  !Intent: Generate a starting guess for the CC solver in LSDalton 
+  !        for TiledDistrbutedTensors
+  !Input:
+  !       -oof: occupied-occupied fock matrix
+  !       -vvf: virtual-virtual fock matrix
+  !       -prec: use oof and vvf to precondition the starting guess
+  !       -spec: which kind of starting guess
+  !Output:
+  !       -iajb: the two electron integrals on input 
+  !              (indices according to the name)
+  !       -t2: the starting guess given as (abij)
   subroutine TiledDistributedTensor_get_starting_guess(iajb,t2,oof,vvf,spec,prec) 
      implicit none
      type(TiledDistributedTensor), intent(inout) :: iajb,t2
-     type(DenseReplicatedTensor), intent(in)    :: oof,vvf
+     type(DenseReplicatedTensor),  intent(in)    :: oof,vvf
      integer,                      intent(in)    :: spec
      logical,                      intent(in)    :: prec
 
@@ -2141,117 +1582,4 @@ module tensor_pdm_operations_cc_module
   end subroutine TiledDistributedTensor_get_starting_guess
 #endif
 
-!  subroutine lspdm_get_combined_SingleDouble_amplitudes(t1,t2,u)
-!     implicit none
-!     !> Singles amplitudes t1(a,i)
-!     type(tensor),intent(in) :: t1
-!     !> Doubles amplitudes t2(a,i,b,j)
-!     type(tensor),intent(in) :: t2
-!     !> Combined single+double amplitudes
-!     type(tensor),intent(inout) :: u
-!     integer :: i,j,a,b,nocc,nvirt,da,db,di,dj,gtnr,lt,nelt
-!     integer :: o(4)
-!     real(tensor_dp), pointer :: tt(:,:,:,:), ut(:,:,:,:)
-!     real(tensor_dp), pointer :: ttile(:)
-!     integer(tensor_mpi_kind), parameter :: root = 0
-!     integer(tensor_mpi_kind) :: me, nnod
-!
-!     call tensor_get_rank(me)
-!
-!#ifdef VAR_MPI
-!#ifdef TENSORS_IN_LSDALTON
-!     call time_start_phase( PHASE_COMM )
-!#endif
-!     if( t2%access_type == AT_Master .and. me == root)then
-!        if(t1%itype == TT_DenseReplicatedTensor.or.t1%itype==TT_TiledDistributedTensor)then
-!           call pdm_tensor_sync(JOB_GET_COMBINEDT1T2_1,t1,t2,u)
-!        else if(t1%itype == TT_DenseTensor)then
-!           call pdm_tensor_sync(JOB_GET_COMBINEDT1T2_2,t2,u)
-!           call tensor_buffer(t1%dims,2,root=root,comm=tensor_work_comm)
-!           call tensor_buffer(t1%elm1,t1%nelms,finalize=.true.)
-!        else
-!           call tensor_status_quit("ERROR(lspdm_get_combined_SingleDouble_amplitudes):no valid t1%itype",-1)
-!        endif
-!     endif
-!#ifdef TENSORS_IN_LSDALTON
-!     call time_start_phase( PHASE_WORK )
-!#endif
-!
-!     select case(t1%itype)
-!     case(TT_DenseTensor,TT_DenseReplicatedTensor)
-!
-!        call tensor_alloc_mem(ttile,u%tsize)
-!
-!        do lt = 1, u%nlti
-!
-!           gtnr = u%ti(lt)%gt
-!
-!           nelt = u%ti(lt)%e
-!
-!           call get_midx(gtnr,o,u%ntpm,u%mode)
-!
-!           !This is just a copy since we enforced u to have the same
-!           !distribution as t, but for the sake of generality we use the MPI_GET
-!           !to perform the copy. For now, prefetching is not necessary
-!#ifdef TENSORS_IN_LSDALTON
-!           call time_start_phase( PHASE_COMM )
-!#endif
-!           call TiledDistributedTensor_get_tile(t2,int(gtnr,kind=tensor_standard_int),ttile,nelt)
-!#ifdef TENSORS_IN_LSDALTON
-!           call time_start_phase( PHASE_WORK )
-!#endif
-!
-!           !Facilitate access
-!#ifdef VAR_PTR_RESHAPE
-!           ut(1:u%ti(lt)%d(1),1:u%ti(lt)%d(2),1:u%ti(lt)%d(3),1:u%ti(lt)%d(4)) => u%ti(lt)%t
-!           tt(1:u%ti(lt)%d(1),1:u%ti(lt)%d(2),1:u%ti(lt)%d(3),1:u%ti(lt)%d(4)) => ttile
-!#elif defined(COMPILER_UNDERSTANDS_FORTRAN_2003)
-!           call c_f_pointer( c_loc(u%ti(lt)%t(1)), ut, u%ti(lt)%d )
-!           call c_f_pointer( c_loc(ttile(1)),      tt, u%ti(lt)%d )
-!#else
-!           call tensor_status_quit("ERROR, YOUR COMPILER IS NOT F2003 COMPATIBLE",-1)
-!#endif
-!
-!           !get offset for tile counting
-!           do j=1,u%mode
-!              o(j)=(o(j)-1)*u%tdim(j)
-!           enddo
-!
-!           da = u%ti(lt)%d(1)
-!           di = u%ti(lt)%d(2)
-!           db = u%ti(lt)%d(3)
-!           dj = u%ti(lt)%d(4)
-!
-!           do j=1,dj
-!              do b=1,db
-!                 do i=1,di
-!                    do a=1,da
-!                       ut(a,i,b,j) = tt(a,i,b,j) + t1%elm2(o(1)+a,o(2)+i) * t1%elm2(o(3)+b,o(4)+j)
-!                    end do
-!                 end do
-!              end do
-!           end do
-!
-!
-!           ut => null()
-!           tt => null()
-!        enddo
-!
-!        call tensor_free_mem(ttile)
-!
-!     case default
-!        call tensor_status_quit("ERROR(lspdm_get_combined_SingleDouble_amplitudes): not yet&
-!           & implemented for tiled t1, but it should be simple :)",-1)
-!     end select
-!
-!#ifdef TENSORS_IN_LSDALTON
-!     call time_start_phase( PHASE_IDLE )
-!#endif
-!     call tensor_mpi_barrier(tensor_work_comm)
-!#ifdef TENSORS_IN_LSDALTON
-!     call time_start_phase( PHASE_WORK )
-!#endif
-!#endif
-!
-!  end subroutine lspdm_get_combined_SingleDouble_amplitudes
 end module tensor_pdm_operations_cc_module

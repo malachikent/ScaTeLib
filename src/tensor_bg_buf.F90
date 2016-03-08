@@ -1,7 +1,15 @@
 !\author Patrick Ettenhuber
-! The purpose of this module is to provide a background allcated space of
-! memory, which the application may use. This can prevent alloc-dealloc overhead
-! and prevent the memory from getting fragmented
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+! Author:   Patrick Ettenhuber (pettenhuber@gmail.com)
+! Date:     June, 2015
+! File:     The purpose of this module is to provide a background allcated space 
+!           of memory, which the application may use. This can prevent 
+!           alloc-dealloc overhead  and prevent the memory from getting fragmented
+! License : This file is subject to all the licensing conditions under which
+!           ScaTeLib is distributed
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 module tensor_bg_buf_module
   use,intrinsic :: iso_c_binding,only:c_ptr,c_null_ptr,c_loc,c_associated
 
@@ -50,6 +58,7 @@ module tensor_bg_buf_module
 
   contains
 
+  ! initialize the bg buffer from LSDalton
   subroutine tensor_initialize_bg_buf_from_lsdalton_bg_buf(max_pointers,init,offset,nmax,max_usage,p,&
         &c,n,f_addr,c_addr,c_mdel,e_mdel,n_mdel,n_prev,l_mdel,f_mdel)
      integer, target     :: max_pointers
@@ -85,6 +94,7 @@ module tensor_bg_buf_module
      buf_tensor_dp%l_mdel     =>   l_mdel
      buf_tensor_dp%f_mdel     =>   f_mdel
   end subroutine tensor_initialize_bg_buf_from_lsdalton_bg_buf
+  ! free the bg buffer from LSDalton
   subroutine tensor_free_bg_buf()
      implicit none
      tensor_max_bg_pointers   =   0
@@ -104,6 +114,8 @@ module tensor_bg_buf_module
      buf_tensor_dp%l_mdel     =>  null() 
      buf_tensor_dp%f_mdel     =>  null() 
   end subroutine tensor_free_bg_buf
+
+  ! clear the bg buffer
   subroutine tensor_clear_mdel_bg_buf(this)
      implicit none
      class(tensor_bg_buf_dp_type), intent(inout) :: this
@@ -131,6 +143,7 @@ module tensor_bg_buf_module
      endif
   end subroutine tensor_clear_mdel_bg_buf
 
+  ! check if the background buffer is initizlized
   function tensor_bg_init() result(init)
      implicit none
      logical :: init
@@ -141,6 +154,7 @@ module tensor_bg_buf_module
      endif
   end function tensor_bg_init
 
+  ! number of elements in bg
   function tensor_bg_n() result(n)
      implicit none
      integer(tensor_long_int) :: n
@@ -151,6 +165,7 @@ module tensor_bg_buf_module
      endif
   end function tensor_bg_n
 
+  ! free the bg buf
   function tensor_bg_free() result(n)
      implicit none
      integer(tensor_long_int) :: n

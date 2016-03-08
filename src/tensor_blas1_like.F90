@@ -1,3 +1,12 @@
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+! Author:   Patrick Ettenhuber (pettenhuber@gmail.com)
+! Date:     June, 2015
+! File:     This file contains the blas1 like PDM tensor operations
+! License : This file is subject to all the licensing conditions under which
+!           ScaTeLib is distributed
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 module tensor_blas1_like_module
 use,intrinsic :: iso_c_binding,only:c_f_pointer,c_loc
 
@@ -36,10 +45,17 @@ private
 contains
 
 #ifdef VAR_MPI
-  !> \brief calculate the dot product of two parallel distributed arrays. the
-  !arrays must have the same tiling parameters, otherwise it is not implemented
-  !> \author Patrick Ettenhuber
-  !> \date October 2015
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: calcualte the dot product of two tensors
+  !Input:
+  !       -A: source tensor 1
+  !       -B: source tensor 2
+  !       -o: B-[order]->A
+  !       -buf: buffer specification
+  !       -force_sync: synchronize the nodes after the operation
+  !Output:
+  !       -res: the dot product
   function PDMTensor_dot_par(A,B,dest,o,buf,force_sync) result(res)
      implicit none
      class(TiledDistributedTensor), intent(in) :: A
@@ -66,9 +82,17 @@ contains
 
   end function PDMTensor_dot_par
 
-  !> \brief add two tensors together
-  !> \author Patrick Ettenhuber
-  !> \date October 2015
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: add two tensors
+  !Input:
+  !       -pre1: scaling factor for the operation
+  !       -B: source tensor
+  !       -o: B-[order]->A
+  !       -buf: buffer specification
+  !       -force_sync: synchronize the nodes after the operation
+  !Output:
+  !       -A: destination tensor
   subroutine PDMTensor_add_par(pre1,A,pre2,B,o,buf,force_sync)
      implicit none
      class(TiledDistributedTensor), intent(inout) :: A
@@ -91,9 +115,17 @@ contains
 
   end subroutine PDMTensor_add_par
 
-  !> \brief calculate the hadamard product of two tensors
-  !> \author Patrick Ettenhuber
-  !> \date October 2015
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: calculate the hadamard product of two tensors
+  !Input:
+  !       -pre1: scaling factor for the operation
+  !       -B: source tensor
+  !       -o: B-[order]->A
+  !       -buf: buffer specification
+  !       -force_sync: synchronize the nodes after the operation
+  !Output:
+  !       -A: destination tensor
   subroutine PDMTensor_hmul_par(pre1,A,B,o,buf,force_sync)
      implicit none
      class(TiledDistributedTensor), intent(inout) :: A
@@ -118,9 +150,16 @@ contains
 
   end subroutine PDMTensor_hmul_par
 
-  !> \brief cp data
-  !> \author Patrick Ettenhuber
-  !> \date October 2015
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: cp PDM tensor data
+  !Input:
+  !       -B: source tensor
+  !       -o: B-[order]->A
+  !       -buf: buffer specification
+  !       -force_sync: synchronize the nodes after the operation
+  !Output:
+  !       -A: destination tensor
   subroutine PDMTensor_cp(A,B,o,buf,force_sync)
      implicit none
      class(TiledDistributedTensor), intent(inout) :: A
@@ -144,6 +183,7 @@ contains
 
   end subroutine PDMTensor_cp
 #else
+  ! Dummy routine to avoid warnings
   subroutine tensor_blas1_like_module_dummy()
      implicit none
   end subroutine tensor_blas1_like_module_dummy

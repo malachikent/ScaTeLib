@@ -678,6 +678,22 @@ contains
      call tensor_stack_pop()
   end subroutine tensor_add
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   September, 2015
+  !Intent: add a scaled array to another array. The data may have 
+  !        different distributions in the two arrays to be added.
+  !        adding according to x = (a *) x + b * y where a is optional
+  !Input:
+  !       -b: scaling factor for y
+  !       -y: tensor to be scaled and added to x
+  !       -a: optional scaling of x
+  !       -order: optional reorder argument from x to match y  (x -> y)
+  !       -DataAsync: do remote updates from the calling node
+  !       -force_sync: synchronize the nodes after the operation, this
+  !                    argument is ignored for if DataAsync=.true.
+  !Output:
+  !       -x:   result tensor
+  !       -buf: buffer information
   subroutine SweetTensor_add(x,b,y,a,order,buf,DataAsync,force_sync)
      implicit none
      !> array input, this is the result array with overwritten data
@@ -841,6 +857,17 @@ contains
 
   end subroutine tensor_dmul
 
+  !Author: Patrick Ettenhuber (based on Thomas Kjaergaads implementation)
+  !Intent: a scaled diagonal matrix d times a matrix y is added to a scaled
+  !        matrix a*x according to x = (a *) x + b * d * y where a is optional
+  !Input:
+  !       -x: result tensor
+  !       -b: scaling factor for y
+  !       -d: diagonal matrix
+  !       -y: tensor to be scaled and added to x
+  !       -a: optional scaling of x
+  !       -order: optional reorder argument from y to match x  (y -> x) (here
+  !               only transposition)
   subroutine SweetTensor_dmul(x,b,d,y,a,order)
      implicit none
      !> array input, this is the result array with overwritten data
@@ -1050,7 +1077,18 @@ contains
      end select
 
      call tensor_stack_pop()
-   end subroutine tensor_hmul
+  end subroutine tensor_hmul
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   late 2015
+  !Intent: add a scaled array to another array. The data may have different
+  !        distributions in the two arrays to be added.
+  !        adding according to A = alpha * A * B 
+  !Input:
+  !       -A: result tensor
+  !       -B: second tensor of the product
+  !       -alpha: scaling factor for the result
+  !       -order: optional reorder argument from A to match B  (A -> B)
   subroutine SweetTensor_hmul(alpha,x,y,order)
      implicit none
      !> scaling factor 

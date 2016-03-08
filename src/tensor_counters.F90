@@ -1,4 +1,12 @@
-
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+! Author:   Patrick Ettenhuber (pettenhuber@gmail.com)
+! Date:     June, 2015
+! File:     This file contains the basic counters for ScaTeLib
+! License : This file is subject to all the licensing conditions under which
+!           ScaTeLib is distributed
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 module tensor_counters_module
 
    use tensor_error_handler
@@ -189,6 +197,10 @@ module tensor_counters_module
   contains
 
   
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   late 2015
+  !Intent: free all tensor counters and quit with an error 
+  !        if there is memory allocated
   subroutine tensor_free_counters()
      implicit none
      integer(tensor_standard_int) :: i
@@ -230,6 +242,11 @@ module tensor_counters_module
      call tensor_stack_pop()
   end subroutine tensor_free_counters
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   beginning 2015
+  !Intent: write the string for a type
+  !Output:
+  !       -i: the identifier for the string
   subroutine write_string_for_type(i)
      implicit none
      integer(tensor_standard_int) :: i
@@ -264,17 +281,34 @@ module tensor_counters_module
      end select
   end subroutine write_string_for_type
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   beginning 2015
+  !Intent: set the external memory counter
+  !Output:
+  !       -mem_ctr: the variable in which the memory should be counted
   subroutine set_external_mem_ctr(mem_ctr)
      implicit none
      integer(tensor_long_int), target :: mem_ctr
      tensor_counter_ext_mem => mem_ctr
   end subroutine set_external_mem_ctr
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   beginning 2015
+  !Intent: free the external memory counter
   subroutine unset_external_mem_ctr()
      implicit none
      tensor_counter_ext_mem => null()
   end subroutine unset_external_mem_ctr
 
 #ifdef VAR_MPI
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   beginning 2015
+  !Intent: Initialize mpi counters
+  !Input:
+  !       -nmpi_ops:    number of defined mpi operations
+  !       -ndata_types: number of defined data types
+  !Output:
+  !       -c: the mpi counters
   subroutine tensor_init_mpi_counter(c,nmpi_ops,ndata_types)
      implicit none
      integer(tensor_standard_int), intent(in) :: nmpi_ops,ndata_types

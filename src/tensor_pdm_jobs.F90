@@ -62,6 +62,7 @@ use tensor_counters_module
 
   contains
 
+  ! Dummy subroutine to avoid warnings
   subroutine lspdm_slave_jobs_module_dummy()
      implicit none
   end subroutine lspdm_slave_jobs_module_dummy

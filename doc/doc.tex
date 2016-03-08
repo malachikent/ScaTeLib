@@ -139,10 +139,10 @@ Using {\scate} a tensor may be initialize for a serial implementation using the 
 \begin{itemize}
 \subfuncint{tensor_init}{The interface to initialize general tensors contains the following subroutines:}{416}{420}{src/tensor_interface.F90}
 \begin{itemize}
-\subfuncint{tensor_init_normal}{}{2533}{2554}{src/tensor_interface.F90}
-\subfuncint{tensor_init_from_tensor}{}{2633}{2649}{src/tensor_interface.F90}
+\subfuncint{tensor_init_normal}{}{2571}{2592}{src/tensor_interface.F90}
+\subfuncint{tensor_init_from_tensor}{}{2671}{2687}{src/tensor_interface.F90}
 \end{itemize}
-\subfuncint{tensor_free}{Free a general tensor}{784}{791}{src/tensor_WorkingType.F90}
+\subfuncint{tensor_free}{Free a general tensor}{803}{810}{src/tensor_WorkingType.F90}
 \end{itemize}
 
 \subsection{Using tensor functions} \label{sec:UsingSerial}
@@ -150,8 +150,8 @@ After the initalization described in Sections~\ref{sec:InitFinalSerial} and~\ref
 
 After the initialization of a tensor with \refSFI{tensor_init} the tensor has to be populated with data. As already explained to zero a tensor, the function \refSFI{tensor_zero} is to be called. In order to populate a tensor with random numbers the function \refSFI{tensor_random} should be used. 
 \begin{itemize}
-\subfuncint{tensor_zero}{}{837}{844}{src/tensor_WorkingType.F90}
-\subfuncint{tensor_random}{}{852}{859}{src/tensor_WorkingType.F90}
+\subfuncint{tensor_zero}{}{856}{863}{src/tensor_WorkingType.F90}
+\subfuncint{tensor_random}{}{871}{878}{src/tensor_WorkingType.F90}
 \end{itemize}
 
 However, in order to populate a tensor with more meaningful data different functionality provided by {\scate} may be used. Depending on the specific needs of the implementor it may be more appropriate to use one or another based on performance, memory and ease of use. For example if a fortran array with the data to be converted into the tensor format exists, then the function \refSFI{tensor_convert} may be used to copy the data from a fortran array to the tensor format, or the function \refSFI{tensor_cp_data} may be used to copy data from one tensor to another.
@@ -162,8 +162,8 @@ However, in order to populate a tensor with more meaningful data different funct
 
 If none of these functions meet the requirements of the host program, there is the (slow) possibility to put elements into a specific position in the tensor or get an element from a specific position of a tensor. For this pupose there exist the subroutine \refSFI{tensor_set_elm} and the function \refSFI{tensor_get_elm}, respectively.
 \begin{itemize}
-\subfuncint{tensor_set_elm}{}{646}{658}{src/tensor_WorkingType.F90}
-\subfuncint{tensor_get_elm}{}{626}{638}{src/tensor_WorkingType.F90}
+\subfuncint{tensor_set_elm}{}{656}{668}{src/tensor_WorkingType.F90}
+\subfuncint{tensor_get_elm}{}{636}{648}{src/tensor_WorkingType.F90}
 \end{itemize}
 
 
@@ -315,13 +315,13 @@ This section contains descriptions of all public subroutines, functions and inte
 \end{itemize}
 \begin{itemize}
 \end{itemize}
-\subfuncint{tensor_scale}{This interface refers to the following subtoutines:}{3338}{3350}{src/tensor_interface.F90}
+\subfuncint{tensor_scale}{This interface refers to the following subtoutines:}{3376}{3388}{src/tensor_interface.F90}
 \begin{itemize}
 \end{itemize}
 \subfuncint{tensor_contract}{This generic interface has two basic members, one contraction routine with a numerical input pattern and one contraction routine with a symbolic input pattern:}{408}{412}{src/tensor_interface.F90}
 \begin{itemize}
-\subfuncint{tensor_contract_class}{}{1189}{1227}{src/tensor_interface.F90}
-\subfuncint{tensor_contract_symbolic_class}{}{1307}{1341}{src/tensor_interface.F90}
+\subfuncint{tensor_contract_class}{}{1227}{1265}{src/tensor_interface.F90}
+\subfuncint{tensor_contract_symbolic_class}{}{1345}{1379}{src/tensor_interface.F90}
 \end{itemize}
 \end{enumerate}
 
@@ -340,8 +340,8 @@ The ``old'' tensor type is the type
 \begin{itemize}
 %\subfuncin{test_tensor_add}{Test tensor additions with all nodes in the routine}{1305}{1305}{src/tensor_tester.F90}
 %\subfuncin{test_tensor_add_master}{Test master directed tensor additions}{1438}{1438}{src/tensor_tester.F90}
-\interfacedto{test_tensor_add}{generated}{838}{849}{src/tensor_tester.F90}
-\interfacedto{test_tensor_add_master}{generated}{978}{989}{src/tensor_tester.F90}
+\interfacedto{test_tensor_add}{generated}{843}{854}{src/tensor_tester.F90}
+\interfacedto{test_tensor_add_master}{generated}{983}{994}{src/tensor_tester.F90}
 \end{itemize}
 
 

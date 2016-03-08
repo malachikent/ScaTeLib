@@ -185,24 +185,34 @@ public :: BasicTensor_random
 private
 
 #ifdef VAR_MPI
+
+!get a tile interface
 interface tensor_get_tile
    module procedure tensor_gettile_modeidx_c,tensor_gettile_combidx_c 
 end interface tensor_get_tile
+
+!put a tile interface
 interface tensor_put_tile
    module procedure tensor_puttile_modeidx_c,tensor_puttile_combidx_c 
 end interface tensor_put_tile
+
+!accumulate a tile interface
 interface tensor_acc_tile
    module procedure tensor_acctile_modeidx_c,tensor_acctile_combidx_c 
 end interface tensor_acc_tile
 #endif
+
+!get the actual tile dimensions 
 interface tensor_get_amtd
    module procedure tensor_get_amtd_c,tensor_get_amtd_m
 end interface tensor_get_amtd
 
+!get the actual tile size (product of the tile dimensions)
 interface tensor_get_actd
    module procedure tensor_get_actd_c,tensor_get_actd_m
 end interface tensor_get_actd
 
+!calculate the storage parameters of a tile
 interface get_residence_of_tile
    module procedure get_residence_of_tile44444, &
                   & get_residence_of_tile44448, &
@@ -723,7 +733,7 @@ contains
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   February, 2016
-  !Intent: initialize the tensor as Dense Replicated
+  !Intent: initialize the tensor as Dense Replicated in all access phase
   !Input:
   !       - dims: full dimensions in each mode (dimensions)
   !       - bg:   allocated on the background buffer
@@ -744,6 +754,15 @@ contains
 #endif
 
   end subroutine tensor_ainit_DenseReplicated
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   February, 2016
+  !Intent: initialize the tensor as Dense Replicated in master access phase
+  !Input:
+  !       - dims: full dimensions in each mode (dimensions)
+  !       - bg:   allocated on the background buffer
+  !Output:
+  !       - self: the tensor
   subroutine tensor_minit_DenseReplicated(self,dims,bg)
     implicit none
     class(tensor)                 :: self
@@ -3190,6 +3209,7 @@ contains
      integer                   :: tdim
      tdim = get_Tsize_c(tidx,tensor_get_dims(self),tensor_get_tdim(self),tensor_get_mode(self))
   end function tensor_get_actd_c
+  ! Wrapper
   pure function tensor_get_actd_m(self,tidx) result(tdim)
      implicit none
      class(tensor), intent(in) :: self
