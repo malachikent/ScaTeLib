@@ -1,9 +1,15 @@
-!> @file
-!> This is the file where all higher order pdm operations should go, especially,
-!everything that has to do with arrays, allocating, feeing and so on, the one
-!sided wrappers should go to lspdm_base_module
-!> \author Patrick Ettenhuber
-!> \date April 2013
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!
+! Author:   Patrick Ettenhuber (pettenhuber@gmail.com)
+! Date:     April, 2013
+! File:     This is the file where all higher order pdm operations should go, 
+!           especially, everything that has to do with arrays, allocating, 
+!           freeing and so on, the one sided wrappers should go to 
+! License : This file is subject to all the licensing conditions under which
+!           ScaTeLib is distributed
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
 module tensor_pdm_operations_simple_module
   use,intrinsic :: iso_c_binding,only:c_f_pointer,c_loc
 
@@ -48,13 +54,6 @@ module tensor_pdm_operations_simple_module
      module procedure TiledDistributedTensor_flush_win
   end interface BasicTensor_flush_win
 
-!!!  !interface tensor_scatter
-!!!  !   module procedure tensor_scatter_old, TiledDistributedTensor_scatter
-!!!  !end interface tensor_scatter
-!!!
-!!!  !interface tensor_gather
-!!!  !   module procedure tensor_gather_old, TiledDistributedTensor_gather
-!!!  !end interface tensor_gather
 #ifdef COMPILER_UNDERSTANDS_FORTRAN_2003
   ! abstract interfaces for adding and putting
   abstract interface
@@ -566,13 +565,22 @@ module tensor_pdm_operations_simple_module
   end subroutine set_signal_for_slaves
 
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   beginning 2012
+  !Intent: small print norm routine
+  !Input:
+  !       -output: output file unit
+  !       -allaccs: called in an all access phase
+  !Output:
+  !       -infoonmaster: reduce the info to master
+  !       -narr_allocd:  number of tensors allocated
   subroutine print_mem_per_node(output,allaccs,infoonmaster,narr_allocd)
      implicit none
+     integer(tensor_long_int),optional  :: infoonmaster(:)
+     integer(tensor_long_int),optional  :: narr_allocd(:)
      integer, intent(in) :: output
      logical,intent(in)  :: allaccs
      integer(tensor_long_int), parameter :: nmeminfo = 9
-     integer(tensor_long_int),optional  :: infoonmaster(:)
-     integer(tensor_long_int),optional  :: narr_allocd(:)
      integer(tensor_long_int) :: get_mem(nmeminfo)
      integer(tensor_mpi_kind) :: i
      integer :: allallocd
@@ -696,7 +704,13 @@ module tensor_pdm_operations_simple_module
   end subroutine print_mem_per_node
 
 
-#ifdef VAR_TENSOR_CLASS
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   beginning 2012
+  !Intent: get a tensor from the persisten array given an address
+  !Input:
+  !       -addr: the address of the tensor
+  !Output:
+  !       -T: the tensor
   function get_tensor_from_parr_new(addr) result(T)
      implicit none
      !> the address of the array to extract
@@ -708,6 +722,13 @@ module tensor_pdm_operations_simple_module
      call tensor_stack_pop()
   end function get_tensor_from_parr_new
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   January, 2016
+  !Intent: Sync the master and the slaves in a master access
+  !        phase, jobonly
+  !Output:
+  !       -job: the job identifier, input for master 
+  !             output for slaves
   subroutine pdm_tensor_sync_wrapper0(job)
      implicit none
      integer                                  :: job
@@ -727,6 +748,15 @@ module tensor_pdm_operations_simple_module
 
      call tensor_stack_pop()
   end subroutine pdm_tensor_sync_wrapper0
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October, 2015
+  !Intent: Sync the master and the slaves in a master access
+  !        phase, one tensor
+  !Output:
+  !       -job: the job identifier, input for master 
+  !             output for slaves
+  !       -T:   the tensor for the job
   subroutine pdm_tensor_sync_wrapper1(job,T)
      implicit none
      integer                                 :: job
@@ -758,6 +788,16 @@ module tensor_pdm_operations_simple_module
      deallocate(W)
      call tensor_stack_pop()
   end subroutine pdm_tensor_sync_wrapper1
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October, 2015
+  !Intent: Sync the master and the slaves in a master access
+  !        phase, two tensors
+  !Output:
+  !       -job: the job identifier, input for master 
+  !             output for slaves
+  !       -T:   tensor 1 for the job, input master, output slaves
+  !       -U:   tensor 2 for the job, input master, output slaves
   subroutine pdm_tensor_sync_wrapper2(job,T,U)
      implicit none
      integer                                  :: job
@@ -791,6 +831,17 @@ module tensor_pdm_operations_simple_module
 #endif
      call tensor_stack_pop()
   end subroutine pdm_tensor_sync_wrapper2
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October, 2015
+  !Intent: Sync the master and the slaves in a master access
+  !        phase, three tensors
+  !Output:
+  !       -job: the job identifier, input for master 
+  !             output for slaves
+  !       -T:   tensor 1 for the job, input master, output slaves
+  !       -U:   tensor 2 for the job, input master, output slaves
+  !       -V:   tensor 3 for the job, input master, output slaves
   subroutine pdm_tensor_sync_wrapper3(job,T,U,V)
      implicit none
      integer                                  :: job
@@ -826,6 +877,18 @@ module tensor_pdm_operations_simple_module
 
      call tensor_stack_pop()
   end subroutine pdm_tensor_sync_wrapper3
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October, 2015
+  !Intent: Sync the master and the slaves in a master access
+  !        phase, four tensors
+  !Output:
+  !       -job: the job identifier, input for master 
+  !             output for slaves
+  !       -T:   tensor 1 for the job, input master, output slaves
+  !       -U:   tensor 2 for the job, input master, output slaves
+  !       -V:   tensor 3 for the job, input master, output slaves
+  !       -X:   tensor 4 for the job, input master, output slaves
   subroutine pdm_tensor_sync_wrapper4(job,T,U,V,X)
      implicit none
      integer                                  :: job
@@ -864,11 +927,15 @@ module tensor_pdm_operations_simple_module
      call tensor_stack_pop()
   end subroutine pdm_tensor_sync_wrapper4
 
-  !> \brief main subroutine for the communication of nodes on grid handling 
-  !arr structures. this routine assumes, that always the process with rank 0 in
-  !the given communicator is the "manager"
-  !> \author Patrick Ettenhuber
-  !> \date October 2015
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October, 2015
+  !Intent: Sync the master and the slaves in a master access
+  !        phase, n tensors
+  !Output:
+  !       -job: the job identifier, input for master 
+  !             output for slaves
+  !       -T:   tensor array for the job, input master, output slaves
+  !       -n:   number of tensors to be synced
   subroutine pdm_tensor_sync_new(job,T,n)
      implicit none
      !> job is input for master and output for slaves, the arguments have to be
@@ -1268,6 +1335,7 @@ module tensor_pdm_operations_simple_module
      call tensor_stack_pop()
   end subroutine DenseReplicatedTensor_sync
 
+  ! contract pdm arrays
   subroutine lspdm_tensor_contract_class(pre1,A,B,m2cA,m2cB,nmodes2c,pre2,C,o,mem,wrk,iwrk,force_sync)
      implicit none
      real(tensor_dp), intent(in)    :: pre1,pre2
@@ -1927,6 +1995,17 @@ module tensor_pdm_operations_simple_module
      call tensor_stack_pop()
   end subroutine lspdm_tensor_contract_class
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October, 2015
+  !Intent: make sure that the tile is arrived to perform operations
+  !Input:
+  !       -T:     tensor
+  !       -cmidT: combined mode index for the tile in T
+  !       -intT:  array with the tile numbers in the buffer
+  !       -ibufT: position of the tile in intT
+  !       -nbuffs: number of buffers, lenght of nfT and intT
+  !Output:
+  !       -nfT:   logical array that tells whether a flush is necessary
   subroutine make_sure_tile_is_here_class(T,cmidT,nfT,intT,ibufT,nbuffs)
      implicit none
      type(TiledDistributedTensor), intent(in) :: T
@@ -1989,6 +2068,27 @@ module tensor_pdm_operations_simple_module
 
      call tensor_stack_pop()
   end subroutine make_sure_tile_is_here_class
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October, 2015
+  !Intent: fill the buffer for the tensor contraction
+  !Input:
+  !       -T:     tensor for which the buffer shall be filled
+  !       -A:     tensor A of the contraction
+  !       -B:     tensor B of the contraction
+  !       -C:     tensor C of the contraction
+  !       -current: current tile in C for which we want to fill
+  !       -nbuffs: number of available buffer positions
+  !       -m2cA:  modes to contract in A
+  !       -m2cB:  modes to contract in B
+  !       -nm2c:  number of modes to contract
+  !       -order: order of the result to C
+  !       -load_it: specify whether to load the tile
+  !Output:
+  !       -intlist: list of tiles in the buffer
+  !       -loglist: list of occupancies in the buffer
+  !       -nf:      list of need flushes for the buffer
+  !       -buf:     the buffer space
   subroutine fill_buffer_for_tensor_contract_class(current,nbuffs,loglist,intlist,&
         &nf,T,buf,A,B,m2cA,m2cB,nm2c,C,order,load_it)
      implicit none
@@ -2188,7 +2288,21 @@ module tensor_pdm_operations_simple_module
      call tensor_stack_pop()
 
   end subroutine fill_buffer_for_tensor_contract_class
-  ! arr = pre1 * fort + pre2 * arr
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October, 2015
+  !Intent: one-sided scattering routine for the distribution 
+  !        of a fortran array to a TiledDistributedTensor
+  !Input:
+  !       -pre1:  scaling factor for fort
+  !       -fort:  fortran array with the data
+  !       -pre2:  scaling factor for T, if 0 we use MPI_PUT 
+  !               instead of MPI_ACCUMULATE
+  !       -nelms: number of elements of the tensor
+  !       -order: reorder the fortran data to the tensor data
+  !Output:
+  !       -T:   the TiledDistributedTensor
+  !       -buf: working space specification
   subroutine TiledDistributedTensor_scatter(pre1,fort,pre2,T,nelms,order,buf)
      implicit none
      real(tensor_dp),intent(in)                 :: pre1,pre2
@@ -2391,6 +2505,20 @@ module tensor_pdm_operations_simple_module
      call tensor_stack_pop()
   end subroutine TiledDistributedTensor_scatter
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October, 2015
+  !Intent: one-sided gathering routine for collecting a
+  !        TiledDistributedTensor into a fortran array
+  !Input:
+  !       -pre1:  scaling factor for T
+  !       -T:     the TiledDistributedTensor
+  !       -pre2:  scaling factor for T, if 0 we use MPI_PUT 
+  !               instead of MPI_ACCUMULATE
+  !       -nelms: number of elements of the tensor
+  !       -order: reorder the fortran data to the tensor data
+  !Output:
+  !       -fort: fortran array with the data
+  !       -buf:  working space specification
   subroutine TiledDistributedTensor_gather(pre1,T,pre2,fort,nelms,order,buf)
      implicit none
      real(tensor_dp),intent(in)                :: pre1,pre2
@@ -2584,6 +2712,13 @@ module tensor_pdm_operations_simple_module
      call tensor_stack_pop()
   end subroutine TiledDistributedTensor_gather
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October, 2015
+  !Intent: scale a TiledDistributedTensor
+  !Input:
+  !       -sc: scaling factor for T
+  !Output:
+  !       -T:  the TiledDistributedTensor
   subroutine TiledDistributedTensor_scale(T,sc)
      implicit none
      type(TiledDistributedTensor) :: T
@@ -2611,6 +2746,19 @@ module tensor_pdm_operations_simple_module
      call tensor_stack_pop()
   end subroutine TiledDistributedTensor_scale
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October, 2015
+  !Intent: flush the window of a TiledDistributedTensor
+  !Input:
+  !       -node:  flush the window with the target node, if this 
+  !               argument is not given we call MPI_FLUSH_ALL
+  !       -gtidx: flush the window associated with one tile, if 
+  !               this argument is not given all tiles are flushed
+  !               on all nodes
+  !       -local: call MPI_FLUSH_LOCAL(_ALL) rather than MPI_FLUSH(_ALL)
+  !       -only_owner: similar to giving node, but works with gtidx
+  !Output:
+  !       -T:  the TiledDistributedTensor
   subroutine TiledDistributedTensor_flush_win(T,node,gtidx,local,only_owner)
      implicit none
      type(TiledDistributedTensor) :: T
@@ -2712,9 +2860,17 @@ module tensor_pdm_operations_simple_module
 
      call tensor_stack_pop()
   end subroutine TiledDistributedTensor_flush_win
-  !> \author Patrick Ettenhuber
-  !> \date September 2015
-  !> \brief initialization for tiled replicated tensors
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October, 2015
+  !Intent: Initialize a DenseReplicatedTensor master access
+  !Input:
+  !       -dims: dimension information
+  !       -mode: mode of the tensor
+  !       -tdim: tile dimensions
+  !       -bg:   allocate on the bg buffer
+  !Output:
+  !       -T:  the Tensor
   subroutine BasicTensor_minit_DenseReplicated(T,dims,mode,bg)
      implicit none
      !> output  tensor
@@ -2739,6 +2895,18 @@ module tensor_pdm_operations_simple_module
 
      call tensor_stack_pop()
   end subroutine BasicTensor_minit_DenseReplicated
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October, 2015
+  !Intent: Initialize a DenseReplicatedTensor general
+  !Input:
+  !       -dims: dimension information
+  !       -mode: mode of the tensor
+  !       -at:   access type
+  !       -tdim: tile dimensions
+  !       -bg:   allocate on the bg buffer
+  !Output:
+  !       -T:  the Tensor
   subroutine BasicTensor_ainit_DenseReplicated(T,dims,mode,at,bg)
      implicit none
      !> output  tensor
@@ -2777,6 +2945,7 @@ module tensor_pdm_operations_simple_module
 
      call tensor_stack_pop()
      contains
+        ! Workaround for GNU error
         subroutine init_base(T,dims,mode,at,addr,bg)
            implicit none
            !> output  tensor
@@ -2796,9 +2965,17 @@ module tensor_pdm_operations_simple_module
            call tensor_stack_pop()
         end subroutine init_base
   end subroutine BasicTensor_ainit_DenseReplicated
-  !> \author Patrick Ettenhuber
-  !> \date September 2015
-  !> \brief initialization for tiled replicated tensors
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October, 2015
+  !Intent: Initialize a TiledReplicatedTensor for  master access
+  !Input:
+  !       -dims: dimension information
+  !       -mode: mode of the tensor
+  !       -tdim: tile dimensions
+  !       -bg:   allocate on the bg buffer
+  !Output:
+  !       -T:  the Tensor
   subroutine BasicTensor_minit_TiledReplicated(T,dims,mode,tdim,bg)
      implicit none
      !> output  tensor
@@ -2829,6 +3006,18 @@ module tensor_pdm_operations_simple_module
 
      call tensor_stack_pop()
   end subroutine BasicTensor_minit_TiledReplicated
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October, 2015
+  !Intent: Initialize a TiledReplicatedTensor general
+  !Input:
+  !       -dims: dimension information
+  !       -mode: mode of the tensor
+  !       -at:   access type
+  !       -tdim: tile dimensions
+  !       -bg:   allocate on the bg buffer
+  !Output:
+  !       -T:  the Tensor
   subroutine BasicTensor_ainit_TiledReplicated(T,dims,mode,at,tdim,bg)
      implicit none
      !> output  tensor
@@ -2868,6 +3057,7 @@ module tensor_pdm_operations_simple_module
 
      call tensor_stack_pop()
      contains
+        ! Workaround for GNU error
         subroutine init_base(T,dims,mode,at,addr,tdim,bg,fo)
            implicit none
            !> output  tensor
@@ -2890,9 +3080,17 @@ module tensor_pdm_operations_simple_module
         end subroutine init_base
   end subroutine BasicTensor_ainit_TiledReplicated
 
-  !> \author Patrick Ettenhuber
-  !> \date September 2015
-  !> \brief initialization for tiled distributed tensors
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October, 2015
+  !Intent: Initialize a TiledDistributedTensor master access
+  !Input:
+  !       -dims: dimension information
+  !       -mode: mode of the tensor
+  !       -tdim: tile dimensions
+  !       -bg:   allocate on the bg buffer
+  !       -fo:   force offset
+  !Output:
+  !       -T:  the Tensor
   subroutine BasicTensor_minit_TiledDistributed(T,dims,mode,tdim,bg,fo)
      implicit none
      !> output  tensor
@@ -2928,6 +3126,18 @@ module tensor_pdm_operations_simple_module
      call tensor_stack_pop()
   end subroutine BasicTensor_minit_TiledDistributed
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October, 2015
+  !Intent: Initialize a TiledDistributedTensor general
+  !Input:
+  !       -dims: dimension information
+  !       -mode: mode of the tensor
+  !       -at:   access type
+  !       -tdim: tile dimensions
+  !       -bg:   allocate on the bg buffer
+  !       -fo:   force offset
+  !Output:
+  !       -T:  the Tensor
   subroutine BasicTensor_ainit_TiledDistributed(T,dims,mode,at,tdim,bg,fo)
      implicit none
      !> output  tensor
@@ -2975,6 +3185,7 @@ module tensor_pdm_operations_simple_module
 
      call tensor_stack_pop()
      contains
+        ! Workaround
         subroutine init_base(T,dims,mode,at,addr,tdim,bg,fo)
            implicit none
            !> output  tensor
@@ -2997,6 +3208,13 @@ module tensor_pdm_operations_simple_module
         end subroutine init_base
   end subroutine BasicTensor_ainit_TiledDistributed
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October, 2015
+  !Intent: Identify a tensor on the slaves and switch its 
+  !        access phase. This subroutine is collective and 
+  !        tensor_buffer aware
+  !Output:
+  !       -self:  the Tensor
   subroutine BasicTensor_switch_access(self)
     implicit none
     !> intput\output tensor
@@ -3134,6 +3352,15 @@ module tensor_pdm_operations_simple_module
 
     call tensor_stack_pop()
   end subroutine BasicTensor_switch_access
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   February, 2016
+  !Intent: Broadcast the data of a tensor. This subroutine is
+  !        collective and tensor_buffer aware
+  !Output:
+  !       -self:  the Tensor
+  !       -Ttype: the Tensor type on root
+  !       -root:  the root of the communication
   subroutine BasicTensor_bcast_data(self,Ttype,root)
      implicit none
      !> intput\output tensor
@@ -3170,6 +3397,12 @@ module tensor_pdm_operations_simple_module
      call tensor_stack_pop()
   end subroutine BasicTensor_bcast_data
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October, 2015
+  !Intent: Identify a tensor on the slaves. This 
+  !        subroutine is collective and tensor_buffer aware
+  !Output:
+  !       -self:  the Tensor
   subroutine BasicTensor_identify(self)
     implicit none
     !> intput\output tensor
@@ -3245,11 +3478,24 @@ module tensor_pdm_operations_simple_module
 
      call tensor_stack_pop()
   end subroutine BasicTensor_identify
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October, 2015
+  !Intent: call the slaves if the tensor is of the correct type 
+  !        and when called from master.
+  !Input:
+  !       -T: the tensor
+  !       -ignore: ignore if the tensor is not an mpi type tensor
+  !                per default this subroutine will quit if the 
+  !                tensor is not of the correct type
+  !Output:
+  !       -cs: logical call slaves
   function call_slaves(T,ignore) result(cs)
      implicit none
      logical :: cs
-     class(BasicTensor) :: T
+     class(BasicTensor), intent(in) :: T
      logical, intent(in), optional :: ignore
+
      integer(tensor_mpi_kind) :: me, nn
      logical :: master, ign
      call tensor_stack_push("call_slaves")
@@ -3283,6 +3529,15 @@ module tensor_pdm_operations_simple_module
   end function call_slaves
 
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October, 2015
+  !Intent: Lock the window for a BasicTensor if possible
+  !Input:
+  !       -ti_idx: tile idx, to decide which slave and window to lock
+  !       -locktype: 'e' for MPI_LOCK_EXCLUSIVE, 's' for MPI_LOCK_SHARED
+  !       -asser: mpi assertion
+  !Output:
+  !       -T: the tensor
   subroutine tensor_class_lock_win8(T,ti_idx,locktype,assert)
      implicit none
      class(BasicTensor) :: T
@@ -3316,6 +3571,16 @@ module tensor_pdm_operations_simple_module
 #endif
      call tensor_stack_pop()
   end subroutine tensor_class_lock_win8
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   July, 2013
+  !Intent: Lock the window for a BasicTensor if possible
+  !Input:
+  !       -ti_idx: tile idx, to decide which slave and window to lock
+  !       -locktype: 'e' for MPI_LOCK_EXCLUSIVE, 's' for MPI_LOCK_SHARED
+  !       -asser: mpi assertion
+  !Output:
+  !       -T: the tensor
   subroutine tensor_class_lock_win4(T,ti_idx,locktype,assert)
      implicit none
      class(BasicTensor) :: T
@@ -3350,6 +3615,13 @@ module tensor_pdm_operations_simple_module
      call tensor_stack_pop()
   end subroutine tensor_class_lock_win4
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   July, 2013
+  !Intent: Unlock the window for a BasicTensor if possible
+  !Input:
+  !       -ti_idx: tile idx, to decide which slave and window to lock
+  !Output:
+  !       -T: the tensor
   subroutine BasicTensor_unlock_win(T,ti_idx)
      implicit none
      class(BasicTensor) :: T
@@ -3384,6 +3656,15 @@ module tensor_pdm_operations_simple_module
 #endif
      call tensor_stack_pop()
   end subroutine BasicTensor_unlock_win
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   July, 2013
+  !Intent: Lock all windows on all nodes for a tensor
+  !Input:
+  !       -locktype: 'e' for MPI_LOCK_EXCLUSIVE, 's' for MPI_LOCK_SHARED
+  !       -asser: mpi assertion
+  !Output:
+  !       -T: the tensor
   subroutine BasicTensor_lock_wins(T,locktype,assert,all_nodes,check)
      implicit none
      class(BasicTensor) :: T
@@ -3436,9 +3717,14 @@ module tensor_pdm_operations_simple_module
      call tensor_stack_pop()
   end subroutine BasicTensor_lock_wins
 
-  !\> \brief unlock all windows of a tensor 
-  !\> \author Patrick Ettenhuber
-  !\> \date July 2013
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   July, 2013
+  !Intent: Unlock all windows on all nodes for a tensor
+  !Input:
+  !       -check: check the lock state before unlocking (safe mode)
+  !       -all_nodes: call mpi_unlock_all
+  !Output:
+  !       -T: the tensor
   subroutine BasicTensor_unlock_wins(T,check,all_nodes)
      implicit none
      class(BasicTensor) :: T
@@ -3506,6 +3792,14 @@ module tensor_pdm_operations_simple_module
      call tensor_stack_pop()
   end subroutine BasicTensor_unlock_wins
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   December, 2015
+  !Intent: Make sure the tile is here for an async buf and a Tensor
+  !Input:
+  !       -T: the tensor
+  !       -cmidT: the combined index of the tile
+  !Output:
+  !       -buf: the async buf
   subroutine tensor_async_buf_make_sure_tile_is_here(buf,T,cmidT)
      implicit none
      class(tensor_async_buffer) :: buf
@@ -3582,7 +3876,18 @@ module tensor_pdm_operations_simple_module
      call tensor_stack_pop()
   end subroutine tensor_async_buf_make_sure_tile_is_here
 
-
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   December, 2015
+  !Intent: Fill the buffer for blas 1 like tensor operations
+  !Input:
+  !       -current: current load idx
+  !       -A: tensor A
+  !       -B: tensor B
+  !       -cmidT: the combined index of the tile
+  !       -order: B-[order]->A
+  !       load_it: load the tile
+  !Output:
+  !       -bbuf: the buffer space
   subroutine fill_buffer_for_blas1_like(buf,current,A,B,bbuf,order,load_it)
      implicit none
      class(tensor_async_buffer)     :: buf
@@ -3653,6 +3958,15 @@ module tensor_pdm_operations_simple_module
      enddo
      call tensor_stack_pop()
   end subroutine fill_buffer_for_blas1_like
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   December, 2015
+  !Intent: Calculate the lp norm for a tensor T
+  !Input:
+  !       -T: the tensor
+  !       -x: the l of the lp norm
+  !Output:
+  !       -nrm: t the norm
   function tensor_TiledDistributed_norm(T,x) result(nrm)
      implicit none
      type(TiledDistributedTensor), intent(in) :: T
@@ -3698,6 +4012,14 @@ module tensor_pdm_operations_simple_module
      call tensor_stack_pop()
   end function tensor_TiledDistributed_norm
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   July, 2013
+  !Intent: Lock the local (on the current node) windows of a tensor
+  !Input:
+  !       -locktype: 'e' for MPI_LOCK_EXCLUSIVE, 's' for MPI_LOCK_SHARED
+  !       -asser: mpi assertion
+  !Output:
+  !       -T: the tensor
   subroutine BasicTensor_lock_local_wins(T,locktype,assert)
      implicit none
      class(BasicTensor) :: T
@@ -3734,6 +4056,12 @@ module tensor_pdm_operations_simple_module
 #endif
      call tensor_stack_pop()
   end subroutine BasicTensor_lock_local_wins
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   July, 2013
+  !Intent: Unlock the local (on the current node) windows of a tensor
+  !Output:
+  !       -T: the tensor
   subroutine BasicTensor_unlock_local_wins(T)
      implicit none
      class(BasicTensor) :: T
@@ -3772,57 +4100,66 @@ module tensor_pdm_operations_simple_module
 #endif    
 
 
-  subroutine TiledTensor_cp_data2fort(arr,fort,nelms,order)
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   July, 2013
+  !Intent: copy data from a TiledTensor to a fortran array
+  !Input:
+  !       -T:     the tensor
+  !       -nelms: the number of elements of the tensor
+  !       -order: sort T-[order]->fort
+  !Output:
+  !       -fort: the output fortran array
+  subroutine TiledTensor_cp_data2fort(T,fort,nelms,order)
      implicit none
-     class(TiledTensor),intent(in) :: arr
+     class(TiledTensor),intent(in) :: T
      integer(tensor_long_int), intent(in) :: nelms
      real(tensor_dp),intent(inout) :: fort(nelms)
-     integer, intent(in), optional :: order(arr%mode)
-     integer :: i,j,k,minimode(arr%mode),o(arr%mode), mode
-     integer :: glbmodeidx(arr%mode),glbidx,nelintile,tdim(arr%mode),fullfortdim(arr%mode)
+     integer, intent(in), optional :: order(T%mode)
+     integer :: i,j,k,minimode(T%mode),o(T%mode), mode
+     integer :: glbmodeidx(T%mode),glbidx,nelintile,tdim(T%mode),fullfortdim(T%mode)
      real(tensor_dp), pointer :: tmp(:)
      call tensor_stack_push("TiledTensor_cp_data2fort")
 
-     tdim = arr%tdim
-     mode = arr%mode
+     tdim = T%tdim
+     mode = T%mode
 
 
-     if(nelms/=arr%nelms)call tensor_status_quit("array dimensions are not the same",lspdm_stdout)
+     if(nelms/=T%nelms)call tensor_status_quit("array dimensions are not the same",lspdm_stdout)
 
 #ifdef VAR_MPI
-     select type(arr)
+     select type(T)
      type is (TiledDistributedTensor)
-        call tensor_alloc_mem(tmp,arr%tsize)
+        call tensor_alloc_mem(tmp,T%tsize)
      end select
 #endif
 
-     do i=1,arr%mode
+     do i=1,T%mode
         o(i)=i
      enddo
      if(present(order))o=order
 
-     do i = 1, arr%mode
-        fullfortdim(i) = arr%dims(o(i))
+     do i = 1, T%mode
+        fullfortdim(i) = T%dims(o(i))
      enddo
 
-     do i=1,arr%ntiles
+     do i=1,T%ntiles
 
-        nelintile = get_Tsize_c(i,int(arr%dims),int(arr%tdim),int(arr%mode))
+        nelintile = get_Tsize_c(i,int(T%dims),int(T%tdim),int(T%mode))
 
-        select type(arr)
+        select type(T)
 #ifdef VAR_MPI
         type is (TiledDistributedTensor)
-           call TiledDistributedTensor_get_tile(arr,int(i,kind=tensor_standard_int),tmp,nelintile)
+           call TiledDistributedTensor_get_tile(T,int(i,kind=tensor_standard_int),tmp,nelintile)
 #endif
         class is (TiledTensor)
-           tmp => arr%ti(i)%t
+           tmp => T%ti(i)%t
         end select
 
         call tile_in_fort(1.0E0_tensor_dp,tmp,i,tdim,0.0E0_tensor_dp,fort,fullfortdim,mode,o)
      enddo
 
 #ifdef VAR_MPI
-     select type(arr)
+     select type(T)
      type is (TiledDistributedTensor)
         call tensor_free_mem(tmp)
      end select
@@ -3832,6 +4169,14 @@ module tensor_pdm_operations_simple_module
     call tensor_stack_pop()
   end subroutine TiledTensor_cp_data2fort
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   July, 2013
+  !Intent: scale a BasicTensor
+  !Input:
+  !       -sc: scaling factor for T
+  !       -force_sync: synchronize the nodes
+  !Output:
+  !       -T:     the tensor
   subroutine BasicTensor_scale(T,sc,force_sync)
      implicit none
      class(BasicTensor)          :: T
@@ -3930,9 +4275,11 @@ module tensor_pdm_operations_simple_module
 
   end subroutine BasicTensor_zero
 
-  !> \author Patrick Ettenhuber
-  !> \date September 2015
-  !> \brief freeing routine for the hierarchical tensor type rather than the monolithic type
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   September, 2015
+  !Intent: freeing a tensor
+  !Output:
+  !       -T: the tensor
   subroutine tensor_free_p(T)
     implicit none
     !> the tensor to free
@@ -3957,6 +4304,11 @@ module tensor_pdm_operations_simple_module
   end subroutine tensor_free_p
 
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   September, 2015
+  !Intent: freeing routine for the hierarchical tensor type
+  !Output:
+  !       -T: the tensor
   subroutine tensor_free_all(T)
     implicit none
     !> the tensor to free
@@ -4025,410 +4377,5 @@ module tensor_pdm_operations_simple_module
      self%label = adjustl(self%label)
 
   end subroutine BasicTensor_set_label
-#endif
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-!  subroutine tensor_set_element_tiled(self,idx,elm)
-!     implicit none
-!     type(tensor)  :: self
-!     integer, intent(in) :: idx(self%mode)
-!     real(tensor_dp), intent(in) :: elm
-!     integer :: tile_comb, post_comb
-!     integer :: tile_mode(self%mode)
-!     integer :: post_mode(self%mode)
-!     integer :: tile_dims(self%mode)
-!     integer :: m
-!     integer(tensor_long_int) :: rank, pos, tidx, widx
-!
-!     !identify tile and position in tile and the tile dimensions
-!     do m = 1, self%mode
-!
-!        if(idx(m) <= 0 .or. idx(m) > self%dims(m))then
-!           call tensor_status_quit("ERROR(tensor_set_element_tiled): set out of bounds",838)
-!        endif
-!
-!        tile_mode(m) =    ( (idx(m)-1) / self%tdim(m) ) + 1
-!        post_mode(m) = mod( (idx(m)-1) , self%tdim(m) ) + 1
-!
-!        if( tile_mode(m) * self%tdim(m) <= self%dims(m))then
-!           tile_dims(m) = self%tdim(m)
-!        else
-!           tile_dims(m) = mod( self%dims(m), self%tdim(m))
-!        endif
-!
-!     enddo
-!
-!     tile_comb = get_cidx(tile_mode,self%ntpm,self%mode)
-!     post_comb = get_cidx(post_mode,tile_dims,self%mode)
-!
-!     select case (self%itype)
-!     case(TT_TiledTensor,TT_TiledReplicatedTensor)
-!        self%ti(tile_comb)%t(post_comb) = elm
-!
-!#ifdef VAR_MPI
-!     case(TT_TiledDistributedTensor)
-!
-!       call get_residence_of_tile_basic(&
-!          &int(self%nnod,  kind=tensor_long_int),&
-!          &int(self%offset,kind=tensor_long_int),&
-!          &int(self%tsize,     kind=tensor_long_int),&
-!          &int(tile_comb,      kind=tensor_long_int),&
-!          & rank, pos, tidx, widx)
-!
-!       if(.not.self%lock_set(widx))then
-!          call tensor_mpi_win_lock(int(rank,kind=tensor_mpi_kind),self%wi(widx),'e')
-!       endif
-!
-!       call tensor_mpi_put(elm,tidx+post_comb-1,int(rank,kind=tensor_mpi_kind),self%wi(widx))
-!
-!       if(.not.self%lock_set(widx))then
-!          call tensor_mpi_win_unlock(int(rank,kind=tensor_mpi_kind),self%wi(widx))
-!       else
-!          call tensor_mpi_win_flush(int(rank,kind=tensor_mpi_kind),self%wi(widx))
-!       endif
-!
-!#endif
-!    case default
-!       call tensor_status_quit("ERROR(tensor_set_element_tiled): unkown TiledTensor or VAR_MPI not set",838)
-!    end select
-!
-!end subroutine tensor_set_element_tiled
-
-!function tensor_get_element_tiled(self,idx) result(elm)
-!   implicit none
-!   class(tensor)  :: self
-!   integer, intent(in) :: idx(self%mode)
-!   real(tensor_dp) :: elm
-!   integer :: tile_comb, post_comb
-!   integer :: tile_mode(self%mode)
-!   integer :: post_mode(self%mode)
-!   integer :: tile_dims(self%mode)
-!   integer :: m
-!   integer(tensor_long_int) :: rank, pos, tidx, widx
-!
-!   !identify tile and position in tile and the tile dimensions
-!   do m = 1, self%mode
-!
-!      if(idx(m) <= 0 .or. idx(m) > self%dims(m))then
-!         call tensor_status_quit("ERROR(tensor_get_element_tiled): get out of bounds",838)
-!      endif
-!
-!      tile_mode(m) =    ( (idx(m)-1) / self%tdim(m) ) + 1
-!      post_mode(m) = mod( (idx(m)-1) , self%tdim(m) ) + 1
-!      if( tile_mode(m) * self%tdim(m) <= self%dims(m))then
-!         tile_dims(m) = self%tdim(m)
-!      else
-!         tile_dims(m) = mod( self%dims(m), self%tdim(m))
-!      endif
-!   enddo
-!   tile_comb = get_cidx(tile_mode,self%ntpm,self%mode)
-!   post_comb = get_cidx(post_mode,tile_dims,self%mode)
-!
-!   select case(self%itype)
-!   case(TT_TiledTensor, TT_TiledReplicatedTensor)
-!      elm = self%ti(tile_comb)%t(post_comb)
-!#ifdef VAR_MPI
-!   case(TT_TiledDistributedTensor )
-!
-!      call get_residence_of_tile_basic(&
-!         &int(self%nnod,  kind=tensor_long_int),&
-!         &int(self%offset,kind=tensor_long_int),&
-!         &int(self%tsize,     kind=tensor_long_int),&
-!         &int(tile_comb,      kind=tensor_long_int),&
-!         & rank, pos, tidx, widx)
-!
-!      if(.not.self%lock_set(widx))then
-!         call tensor_mpi_win_lock(int(rank,kind=tensor_mpi_kind),self%wi(widx),'e')
-!      endif
-!
-!      call tensor_mpi_get(elm,tidx+post_comb-1,int(rank,kind=tensor_mpi_kind),self%wi(widx))
-!
-!      if(.not.self%lock_set(widx))then
-!         call tensor_mpi_win_unlock(int(rank,kind=tensor_mpi_kind),self%wi(widx))
-!      else
-!         call tensor_mpi_win_flush(int(rank,kind=tensor_mpi_kind),self%wi(widx))
-!      endif
-!
-!#endif
-!   case default
-!      call tensor_status_quit("ERROR(tensor_get_element_tiled): unkown tensor or VAR_MPI not set",838)
-!   end select
-!
-!end function tensor_get_element_tiled
-
-  !> \brief main subroutine for the communication of nodes on grid handling 
-  !arr structures. this routine assumes, that always the process with rank 0 in
-  !the given communicator is the "manager"
-  !> \author Patrick Ettenhuber
-  !> \date May 2012
-!  subroutine pdm_tensor_sync_old(job,a,b,c,d)
-!     implicit none
-!     !> job is input for master and output for slaves, the arguments have to be
-!     !in the job paramenters list in top of this file
-!     integer                          :: job
-!     !> the communicator on which this routine should work
-!     !integer(tensor_mpi_kind),intent(in) :: comm
-!     !the array(s) to be passed to the slaves for which the operation is
-!     !performed
-!     type(tensor)                      :: a
-!     type(tensor),optional             :: b,c,d
-!
-!     !> comm arrays
-!     integer,pointer                  :: TMPI(:), dims(:)
-!     !character :: TMPC(12)
-!     integer :: i, j, context,modes(3),counter, stat,ierr,basic
-!     integer(tensor_mpi_kind)            :: sendctr,me,nn, comm
-!     integer(tensor_mpi_kind), parameter :: root = 0
-!     logical                          :: loc
-!#ifdef TENSORS_IN_LSDALTON
-!     call time_start_phase( PHASE_WORK )
-!#endif
-!
-!     modes=0
-!#ifdef VAR_MPI
-!     comm = tensor_work_comm
-!
-!     call tensor_get_rank(me)
-!     call tensor_get_size(nn)
-!
-!     basic = 12
-!
-!     loc = .false.
-!     if(loc) call tensor_status_quit("ERROR(pdm_tensor_sync): this feature has been deactivated",-1)
-!
-!     if( me == root) then
-!        !**************************************************************************************
-!        !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!code for MASTER!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!        !**************************************************************************************
-!        !Wake up slaves
-!#ifdef TENSORS_IN_LSDALTON
-!        call time_start_phase( PHASE_COMM )
-!#endif
-!        call tensor_mpi_bcast( TENSOR_SLAVES_TO_SLAVE_ROUTINE, me, tensor_work_comm)
-!#ifdef TENSORS_IN_LSDALTON
-!        call time_start_phase( PHASE_WORK )
-!#endif
-!        !1     = JOB
-!        !2-5   = address in slot a-c
-!        !5-8   = modes a-c
-!        !9-13  = zero -> bool passed as integer for a-c
-!        !rest specifies dimensions
-!        counter = basic
-!        !if (present(A)) then
-!           counter     = counter+2*A%mode
-!        !endif
-!        if (present(B)) then
-!           counter     = counter+2*B%mode
-!        endif
-!        if (present(C)) then
-!           counter     = counter+2*C%mode
-!        endif
-!        if (present(D)) then
-!           counter     = counter+2*D%mode
-!        endif
-!
-!#ifdef TENSORS_IN_LSDALTON
-!        call time_start_phase( PHASE_COMM )
-!#endif
-!        call tensor_mpi_bcast(counter,root,comm)
-!#ifdef TENSORS_IN_LSDALTON
-!        call time_start_phase( PHASE_WORK )
-!#endif
-!
-!        call tensor_alloc_mem(TMPI,counter)
-!
-!        !change counter and basic for checking in the end
-!        TMPI(1) = counter
-!        counter = basic
-!        basic   = TMPI(1) 
-!
-!        !get comm vector done
-!        TMPI    = 0
-!        TMPI(1) = job
-!        !if (present(A)) then
-!           TMPI(6)                        = A%mode
-!           if(A%zeros) TMPI(10)           = 1
-!           TMPI(counter+1:counter+A%mode) = A%dims
-!           counter = counter + A%mode
-!           TMPI(counter+1:counter+A%mode) = A%tdim
-!           counter = counter + A%mode
-!        !endif
-!        if (present(B)) then
-!           TMPI(7)                        = B%mode
-!           if(B%zeros) TMPI(11)            = 1
-!           TMPI(counter+1:counter+B%mode) = B%dims
-!           counter = counter + B%mode
-!           TMPI(counter+1:counter+B%mode) = B%tdim
-!           counter = counter + B%mode
-!        endif
-!        if (present(C)) then
-!           TMPI(8)                        = C%mode
-!           if(C%zeros) TMPI(12)           = 1
-!           TMPI(counter+1:counter+C%mode) = C%dims
-!           counter = counter + C%mode
-!           TMPI(counter+1:counter+C%mode) = C%tdim
-!           counter = counter + C%mode
-!        endif
-!        if (present(D)) then
-!           TMPI(10)                       = D%mode
-!           if(D%zeros) TMPI(13)           = 1
-!           TMPI(counter+1:counter+D%mode) = D%dims
-!           counter = counter + D%mode
-!           TMPI(counter+1:counter+D%mode) = D%tdim
-!           counter = counter + D%mode
-!        endif
-!
-!        if(counter/=basic)call tensor_status_quit("ERROR(pdm_tensor_sync):different number of&
-!           & elements for MASTER",lspdm_stdout)
-!        !if(loc)then
-!        !if(nn>1.and.present(A).and..not.associated(A%addr_loc))&
-!        !&call tensor_status_quit("ERROR(pdm_tensor_sync):addr_loc for array A not associated",lspdm_stdout)
-!        !if(nn>1.and.present(B).and..not.associated(B%addr_loc))&
-!        !&call tensor_status_quit("ERROR(pdm_tensor_sync):addr_loc for array B not associated",lspdm_stdout)
-!        !if(nn>1.and.present(C).and..not.associated(C%addr_loc))&
-!        !&call tensor_status_quit("ERROR(pdm_tensor_sync):addr_loc for array C not associated",lspdm_stdout)
-!        !if(nn>1.and.present(D).and..not.associated(D%addr_loc))&
-!        !&call tensor_status_quit("ERROR(pdm_tensor_sync):addr_loc for array D not associated",lspdm_stdout)
-!        !else
-!        if(nn>1)then
-!           if(.not.associated(A%addr_p_arr))&
-!              &call tensor_status_quit("ERROR(pdm_tensor_sync):addr_p_arr for array A not associated",lspdm_stdout)
-!        endif
-!        if(nn>1.and.present(B))then
-!           if(.not.associated(B%addr_p_arr))&
-!              &call tensor_status_quit("ERROR(pdm_tensor_sync):addr_p_arr for array B not associated",lspdm_stdout)
-!        endif
-!        if(nn>1.and.present(C))then
-!           if(.not.associated(C%addr_p_arr))&
-!              &call tensor_status_quit("ERROR(pdm_tensor_sync):addr_p_arr for array C not associated",lspdm_stdout)
-!        endif
-!        if(nn>1.and.present(D))then
-!           if(.not.associated(D%addr_p_arr))&
-!              &call tensor_status_quit("ERROR(pdm_tensor_sync):addr_p_arr for array D not associated",lspdm_stdout)
-!        endif
-!        !endif
-!
-!
-!        do sendctr=1,nn-1
-!           TMPI(2)  = A%addr_p_arr(sendctr+1)
-!           if (present(B)) TMPI(3)  = B%addr_p_arr(sendctr+1)
-!           if (present(C)) TMPI(4)  = C%addr_p_arr(sendctr+1)
-!           if (present(D)) TMPI(5)  = D%addr_p_arr(sendctr+1)
-!
-!#ifdef TENSORS_IN_LSDALTON
-!           call time_start_phase( PHASE_COMM )
-!#endif
-!           call tensor_mpi_sendrecv( TMPI, counter, comm, root, sendctr)
-!#ifdef TENSORS_IN_LSDALTON
-!           call time_start_phase( PHASE_WORK )
-!#endif
-!        enddo
-!        call tensor_free_mem(TMPI)
-!
-!
-!     else  
-!
-!        !**************************************************************************************
-!        !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!code for SLAVES!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!        !**************************************************************************************
-!#ifdef TENSORS_IN_LSDALTON
-!        call time_start_phase( PHASE_COMM )
-!#endif
-!        call tensor_mpi_bcast( counter, root, comm )
-!        call tensor_alloc_mem( TMPI, counter )
-!        call tensor_mpi_sendrecv( TMPI, counter, comm, root, me)
-!#ifdef TENSORS_IN_LSDALTON
-!        call time_start_phase( PHASE_WORK )
-!#endif
-!
-!        !get data from info vector; THIS COUNTER CONSTRUCTION HAS TO BE REWRITTEN
-!        !if NEEDED FOR NOW IT IS CONVENIENT, BECAUSE IT IS SIMPLE
-!        counter = basic
-!        job = TMPI(1) !slaves needs to know what to do
-!        !1     = JOB
-!        !2-5   = address in slot a-c
-!        !6-9   = modes a-c
-!        !10-13 = zero -> bool passed as integer for a-c
-!        !rest specifies dimensions
-!        if (TMPI(2).gt.0) then
-!           A = p_arr%a(TMPI(2))
-!        else
-!           if(TMPI(6).gt.0)then
-!              A%mode                = TMPI(6)
-!              if(TMPI(10)==1) A%zeros= .true.
-!              call tensor_set_dims(A,TMPI(counter+1:counter+A%mode),int(A%mode))
-!              counter = counter + A%mode
-!              call tensor_set_tdims(A,TMPI(counter+1:counter+A%mode),int(A%mode))
-!              counter = counter + A%mode
-!           endif
-!        endif
-!        if (TMPI(3).gt.0) then
-!           B = p_arr%a(TMPI(3))
-!        else
-!           if(TMPI(7).gt.0)then
-!              B%mode                = TMPI(7)
-!              if(TMPI(11)==1)B%zeros= .true.
-!              call tensor_set_dims(B,TMPI(counter+1:counter+B%mode),int(B%mode))
-!              counter = counter + B%mode
-!              call tensor_set_tdims(B,TMPI(counter+1:counter+B%mode),int(B%mode))
-!              counter = counter + B%mode
-!           endif
-!        endif
-!        if (TMPI(4).gt. 0) then
-!           C = p_arr%a(TMPI(4))
-!        else
-!           if(TMPI(8).gt.0)then
-!              C%mode                = TMPI(8)
-!              if(TMPI(12)==1)C%zeros= .true.
-!              call tensor_set_dims(C,TMPI(counter+1:counter+C%mode),int(C%mode))
-!              counter = counter + C%mode
-!              call tensor_set_tdims(C,TMPI(counter+1:counter+C%mode),int(C%mode))
-!              counter = counter + C%mode
-!           endif
-!        endif
-!        if (TMPI(5).gt. 0) then
-!           !C = associate_to_p_arr(TMPI(4))
-!           D = p_arr%a(TMPI(5))
-!        else
-!           if(TMPI(9).gt.0)then
-!              D%mode                = TMPI(9)
-!              if(TMPI(13)==1)D%zeros= .true.
-!              call tensor_set_dims(D,TMPI(counter+1:counter+D%mode),int(D%mode))
-!              counter = counter + D%mode
-!              call tensor_set_tdims(D,TMPI(counter+1:counter+D%mode),int(D%mode))
-!              counter = counter + D%mode
-!           endif
-!        endif
-!        call tensor_free_mem(TMPI)
-!     endif
-!
-!#ifdef TENSORS_IN_LSDALTON
-!     call time_start_phase( PHASE_WORK )
-!#endif
-!#endif
-!  end subroutine pdm_tensor_sync_old
-
-  !> \author Patrick Ettenhuber
-  !> \date December 2012
-  !> \brief get an array from the persistent array by specifying its address
-!  function get_tensor_from_parr(addr) result(arr)
-!     implicit none
-!     !> the address of the array to extract
-!     integer,intent(in) :: addr
-!     !> array extracted from persisten array 
-!     type(tensor) :: arr
-!     arr=p_arr%a(addr)
-!  end function get_tensor_from_parr
 end module tensor_pdm_operations_simple_module

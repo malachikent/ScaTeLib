@@ -215,7 +215,7 @@ The previous sections were dedicated to the new user which wants to get a quick 
 \PCFlag{VAR_MPI_64BIT_INT}{Precompiler flag for a MPI library that has been compiled with 64bit standard integers which defines the variable~\refVAR{tensor_mpi_kind}. Note that~\refPRECVAR{VAR_MPI_64BIT_INT} is mutually exclusive with~\refPRECVAR{VAR_MPI_32BIT_INT}. This variable is set in \filepath{cmake/custom/mpi/check_mpi.cmake}.}
 \PCFlag{USE_MPI_MOD_F08}{Use the F2008 interface for MPI.}
 \PCFlag{VAR_HAVE_MPI3}{Do es the current mpi compiler support the MPI3 features we need? This is defined in \filepath{cmake/custom/mpi/check_mpi.cmake}.}
-\PCFlag{VAR_SIZEOF_DEFINED}{Is the Fortran 2008 standard function \texttt{storage\_size} defined.}
+%\PCFlag{VAR_SIZEOF_DEFINED}{Is the Fortran 2008 standard function \texttt{storage\_size} defined.}
 \PCFlag{TENSORS_IN_LSDALTON}{Is {\scate} build as a submodule of {\lsdalton}.}
 \PCFlag{USE_REQUEST_MPI3_ROUTINES}{This variable is used for using the \texttt{mpi\_rget}, \texttt{mpi\_rput} and \texttt{mpi\_raccumulate} interfaces rather than \texttt{mpi\_get}, \texttt{mpi\_put} and \texttt{mpi\_accumulate}. OpenMPI seems to be buggy using these up to OpenMPI1.10 and fails with a segmentation fault in \texttt{mpi\_wait}.}
 \PCFlag{VAR_BRUTE_FLUSH}{Flush an MPI window directly after the one--sided operation, disable overlap between communication and computation.}
@@ -340,8 +340,8 @@ The ``old'' tensor type is the type
 \begin{itemize}
 %\subfuncin{test_tensor_add}{Test tensor additions with all nodes in the routine}{1305}{1305}{src/tensor_tester.F90}
 %\subfuncin{test_tensor_add_master}{Test master directed tensor additions}{1438}{1438}{src/tensor_tester.F90}
-\interfacedto{test_tensor_add}{generated}{1349}{1353}{src/tensor_tester.F90}
-\interfacedto{test_tensor_add_master}{generated}{1482}{1486}{src/tensor_tester.F90}
+\interfacedto{test_tensor_add}{generated}{838}{849}{src/tensor_tester.F90}
+\interfacedto{test_tensor_add_master}{generated}{978}{989}{src/tensor_tester.F90}
 \end{itemize}
 
 

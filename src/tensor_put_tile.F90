@@ -23,12 +23,16 @@ use tensor_type_def_module
 #endif
 
 #ifdef VAR_MPI
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: this interface provides a simple access to the necessary routines for
+  !        tile put operations
   interface TiledDistributedTensor_put_tile
      module procedure TiledDistributedTensor_putt44_c,&
-                     &TiledDistributedTensor_putt48_c,&
-                     &TiledDistributedTensor_putt84_c,&
-                     &TiledDistributedTensor_putt88_c,&
-                     &TiledDistributedTensor_puttile_modeidx_c
+        &TiledDistributedTensor_putt48_c,&
+        &TiledDistributedTensor_putt84_c,&
+        &TiledDistributedTensor_putt88_c,&
+        &TiledDistributedTensor_puttile_modeidx_c
   end interface TiledDistributedTensor_put_tile
 
   real(tensor_dp), save :: time_pdm_put          = 0.0E0_tensor_dp
@@ -49,127 +53,21 @@ use tensor_type_def_module
   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   !!!!!!!                   PUT TILES
   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!  subroutine TiledDistributedTensor_puttile_modeidx_t(arr,modidx,fort,nelms,flush_it,req)
-!     implicit none
-!     type(tensor),intent(in) :: arr
-!     integer,intent(in) :: modidx(:),nelms
-!     real(tensor_dp),intent(inout) :: fort(nelms)
-!     logical, optional, intent(in) :: flush_it
-!     integer(tensor_mpi_kind), intent(inout), optional :: req
-!     integer(tensor_long_int) :: gt
-!     integer(tensor_long_int) :: n
-!        gt= get_cidx(modidx,arr%ntpm,arr%mode)
-!        n = nelms
-!        call TiledDistributedTensor_puttile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
-!  end subroutine TiledDistributedTensor_puttile_modeidx_t
-!
-!  subroutine TiledDistributedTensor_putt88_t(arr,globtilenr,fort,nelms,flush_it,req)
-!     implicit none
-!     type(tensor),intent(in) :: arr
-!     integer(tensor_long_int), intent(in) :: globtilenr
-!     integer(tensor_long_int), intent(in) :: nelms
-!     real(tensor_dp),intent(inout) :: fort(nelms)
-!     logical, optional, intent(in) :: flush_it
-!     integer(tensor_mpi_kind), intent(inout), optional :: req
-!     integer(tensor_long_int) :: gt
-!     integer(tensor_long_int) :: n
-!     gt = globtilenr
-!     n  = nelms
-!     call TiledDistributedTensor_puttile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
-!  end subroutine TiledDistributedTensor_putt88_t
-!  subroutine TiledDistributedTensor_putt84_t(arr,globtilenr,fort,nelms,flush_it,req)
-!     implicit none
-!     type(tensor),intent(in) :: arr
-!     integer(tensor_long_int), intent(in) :: globtilenr
-!     integer(tensor_standard_int), intent(in) :: nelms
-!     real(tensor_dp),intent(inout) :: fort(nelms)
-!     logical, optional, intent(in) :: flush_it
-!     integer(tensor_mpi_kind), intent(inout), optional :: req
-!     integer(tensor_long_int) :: gt
-!     integer(tensor_long_int) :: n
-!     gt = globtilenr
-!     n  = nelms
-!     call TiledDistributedTensor_puttile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
-!  end subroutine TiledDistributedTensor_putt84_t
-!  subroutine TiledDistributedTensor_putt48_t(arr,globtilenr,fort,nelms,flush_it,req)
-!     implicit none
-!     type(tensor),intent(in) :: arr
-!     integer(tensor_standard_int), intent(in) :: globtilenr
-!     integer(tensor_long_int), intent(in) :: nelms
-!     real(tensor_dp),intent(inout) :: fort(nelms)
-!     logical, optional, intent(in) :: flush_it
-!     integer(tensor_mpi_kind), intent(inout), optional :: req
-!     integer(tensor_long_int) :: gt
-!     integer(tensor_long_int) :: n
-!     gt = globtilenr
-!     n  = nelms
-!     call TiledDistributedTensor_puttile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
-!  end subroutine TiledDistributedTensor_putt48_t
-!  subroutine TiledDistributedTensor_putt44_t(arr,globtilenr,fort,nelms,flush_it,req)
-!     implicit none
-!     type(tensor),intent(in) :: arr
-!     integer(tensor_standard_int), intent(in) :: globtilenr
-!     integer(tensor_standard_int), intent(in) :: nelms
-!     real(tensor_dp),intent(inout) :: fort(nelms)
-!     logical, optional, intent(in) :: flush_it
-!     integer(tensor_mpi_kind), intent(inout), optional :: req
-!     integer(tensor_long_int) :: gt
-!     integer(tensor_long_int) :: n
-!     gt = globtilenr
-!     n  = nelms
-!     call TiledDistributedTensor_puttile_combidx(arr,gt,fort,n,flush_it=flush_it,req=req)
-!  end subroutine TiledDistributedTensor_putt44_t
-!
-!  subroutine TiledDistributedTensor_puttile_combidx(arr,globtilenr,fort,nelms,flush_it,req)
-!     implicit none
-!     type(tensor),intent(in) :: arr
-!     integer(tensor_long_int),intent(in) :: globtilenr
-!     integer(tensor_long_int),intent(in) :: nelms
-!     real(tensor_dp),intent(inout) :: fort(nelms)
-!     logical, optional, intent(in) :: flush_it
-!     integer(tensor_mpi_kind), intent(inout), optional :: req
-!     logical :: ls
-!     integer(tensor_mpi_kind) :: dest
-!     integer :: pos,dpos
-!     integer(tensor_long_int) :: p,widx
-!     integer(tensor_standard_int) :: gt
-!#ifdef VAR_MPI
-!#ifdef TENSORS_IN_LSDALTON
-!     call time_start_phase( PHASE_COMM )
-!#endif
-!
-!     gt = globtilenr
-!
-!     call get_residence_of_tile(arr,gt,dest,dpos,p,widx)
-!
-!     ls = arr%lock_set(widx)
-!
-!     time_pdm_put          = time_pdm_put - mpi_wtime()
-!
-!     if(.not.ls)call tensor_mpi_win_lock(dest,arr%wi(widx),'s')
-!
-!     if(present(req))then
-!        call tensor_mpi_put(fort,nelms,p,dest,arr%wi(widx),req, fl = flush_it)
-!     else
-!        call tensor_mpi_put(fort,nelms,p,dest,arr%wi(widx), fl = flush_it)
-!     endif
-!
-!     if(present(flush_it))then
-!        if(flush_it) call tensor_mpi_win_flush(arr%wi(widx), rank=dest, local=.false.)
-!     endif
-!
-!     if(.not.ls)call tensor_mpi_win_unlock(dest,arr%wi(widx))
-!
-!     time_pdm_put          = time_pdm_put + mpi_wtime()
-!     bytes_transferred_put = bytes_transferred_put + nelms * tensor_dp
-!     nmsg_put              = nmsg_put + 1
-!
-!#ifdef TENSORS_IN_LSDALTON
-!     call time_start_phase( PHASE_WORK )
-!#endif
-!#endif
-!  end subroutine TiledDistributedTensor_puttile_combidx
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: Put a tile for a Tiled Distributedensor. The tile data is 
+  !        given as a fortran array and a remote update of the tensor is 
+  !        performed with this data
+  !Input:
+  !       - modidx:   the mode index of the tile
+  !       - fort:     the input data for the accumulation
+  !       - nelms:    number of elements in the tile
+  !       - flush_it: flush the window after the call to accumulate
+  !       - req:      request handle for MPI_RPUT rater than
+  !                   MPI_PUT
+  !Output:
+  !       - T:      the TiledDistributedTensor
   subroutine TiledDistributedTensor_puttile_modeidx_c(T,modidx,fort,nelms,flush_it,req)
      implicit none
      type(TiledDistributedTensor),intent(in) :: T
@@ -184,6 +82,20 @@ use tensor_type_def_module
      call TiledDistributedTensor_puttile_combidx(T,gt,fort,n,flush_it=flush_it,req=req)
   end subroutine TiledDistributedTensor_puttile_modeidx_c
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: Put a tile for a Tiled Distributedensor. The tile data is 
+  !        given as a fortran array and a remote update of the tensor is 
+  !        performed with this data
+  !Input:
+  !       - globtilenr:   the tile index
+  !       - fort:     the input data for the accumulation
+  !       - nelms:    number of elements in the tile
+  !       - flush_it: flush the window after the call to accumulate
+  !       - req:      request handle for MPI_RPUT rater than
+  !                   MPI_PUT
+  !Output:
+  !       - T:      the TiledDistributedTensor
   subroutine TiledDistributedTensor_putt88_c(T,globtilenr,fort,nelms,flush_it,req)
      implicit none
      type(TiledDistributedTensor),intent(in) :: T
@@ -198,6 +110,21 @@ use tensor_type_def_module
      n  = nelms
      call TiledDistributedTensor_puttile_combidx(T,gt,fort,n,flush_it=flush_it,req=req)
   end subroutine TiledDistributedTensor_putt88_c
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: Put a tile for a Tiled Distributedensor. The tile data is 
+  !        given as a fortran array and a remote update of the tensor is 
+  !        performed with this data
+  !Input:
+  !       - globtilenr:   the tile index
+  !       - fort:     the input data for the accumulation
+  !       - nelms:    number of elements in the tile
+  !       - flush_it: flush the window after the call to accumulate
+  !       - req:      request handle for MPI_RPUT rater than
+  !                   MPI_PUT
+  !Output:
+  !       - T:      the TiledDistributedTensor
   subroutine TiledDistributedTensor_putt84_c(T,globtilenr,fort,nelms,flush_it,req)
      implicit none
      type(TiledDistributedTensor),intent(in) :: T
@@ -212,6 +139,21 @@ use tensor_type_def_module
      n  = nelms
      call TiledDistributedTensor_puttile_combidx(T,gt,fort,n,flush_it=flush_it,req=req)
   end subroutine TiledDistributedTensor_putt84_c
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: Put a tile for a Tiled Distributedensor. The tile data is 
+  !        given as a fortran array and a remote update of the tensor is 
+  !        performed with this data
+  !Input:
+  !       - globtilenr:   the tile index
+  !       - fort:     the input data for the accumulation
+  !       - nelms:    number of elements in the tile
+  !       - flush_it: flush the window after the call to accumulate
+  !       - req:      request handle for MPI_RPUT rater than
+  !                   MPI_PUT
+  !Output:
+  !       - T:      the TiledDistributedTensor
   subroutine TiledDistributedTensor_putt48_c(T,globtilenr,fort,nelms,flush_it,req)
      implicit none
      type(TiledDistributedTensor),intent(in) :: T
@@ -226,6 +168,21 @@ use tensor_type_def_module
      n  = nelms
      call TiledDistributedTensor_puttile_combidx(T,gt,fort,n,flush_it=flush_it,req=req)
   end subroutine TiledDistributedTensor_putt48_c
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: Put a tile for a Tiled Distributedensor. The tile data is 
+  !        given as a fortran array and a remote update of the tensor is 
+  !        performed with this data
+  !Input:
+  !       - globtilenr:   the tile index
+  !       - fort:     the input data for the accumulation
+  !       - nelms:    number of elements in the tile
+  !       - flush_it: flush the window after the call to accumulate
+  !       - req:      request handle for MPI_RPUT rater than
+  !                   MPI_PUT
+  !Output:
+  !       - T:      the TiledDistributedTensor
   subroutine TiledDistributedTensor_putt44_c(T,globtilenr,fort,nelms,flush_it,req)
      implicit none
      type(TiledDistributedTensor),intent(in) :: T
@@ -240,13 +197,28 @@ use tensor_type_def_module
      n  = nelms
      call TiledDistributedTensor_puttile_combidx(T,gt,fort,n,flush_it=flush_it,req=req)
   end subroutine TiledDistributedTensor_putt44_c
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: Put a tile for a Tiled Distributedensor. The tile data is 
+  !        given as a fortran array and a remote update of the tensor is 
+  !        performed with this data
+  !Input:
+  !       - globtilenr:   the tile index
+  !       - fort:     the input data for the accumulation
+  !       - nelms:    number of elements in the tile
+  !       - flush_it: flush the window after the call to accumulate
+  !       - req:      request handle for MPI_RPUT rater than
+  !                   MPI_PUT
+  !Output:
+  !       - T:      the TiledDistributedTensor
   subroutine TiledDistributedTensor_puttile_combidx(T,globtilenr,fort,nelms,flush_it,req)
      implicit none
      type(TiledDistributedTensor), intent(in) :: T
-     integer(tensor_long_int),intent(in) :: globtilenr
-     integer(tensor_long_int),intent(in) :: nelms
-     real(tensor_dp),intent(inout) :: fort(nelms)
-     logical, optional, intent(in) :: flush_it
+     integer(tensor_long_int),intent(in)      :: globtilenr
+     integer(tensor_long_int),intent(in)      :: nelms
+     real(tensor_dp),intent(inout)            :: fort(nelms)
+     logical, optional, intent(in)            :: flush_it
      integer(tensor_mpi_kind), intent(inout), optional :: req
      logical :: ls
      integer(tensor_mpi_kind) :: dest
@@ -303,6 +275,7 @@ use tensor_type_def_module
 
 
 #else
+   ! Dummy routine if non-mpi build to avoid a warning
    subroutine TiledDistributedTensor_put_tile_dummy_non_mpi()
       implicit none
    end subroutine TiledDistributedTensor_put_tile_dummy_non_mpi

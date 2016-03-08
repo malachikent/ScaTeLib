@@ -339,7 +339,7 @@ module tensor_interface_module
 
 
 
-  !Author: Patrick Ettenhuber
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   late 2012
   !Intent: Convert a fortran array to a tensor and convert a tensor 
   !        to a fortran array depending on the order of the input 
@@ -355,7 +355,7 @@ module tensor_interface_module
                     & tensor_conv_tensor2fort_wrapper4
   end interface tensor_convert
   
-  !Author: Patrick Ettenhuber
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   late 2012
   !Intent: print the norm of a tensor or a fortan array
   interface print_norm
@@ -383,7 +383,7 @@ module tensor_interface_module
 !     module procedure tensor_zero_old
 !  end interface tensor_zero
 
-  !Author: Patrick Ettenhuber
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   September, 2015
   !Intent: Initialize a tensor for a call from all nodes at the same time
 !  interface tensor_ainit
@@ -394,7 +394,7 @@ module tensor_interface_module
 !  end interface tensor_ainit
 
 
-  !Author: Patrick Ettenhuber
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   September, 2015
   !Intent: Copy the data from one tensor to another
   interface tensor_cp_data
@@ -405,7 +405,7 @@ module tensor_interface_module
 !#endif
   end interface tensor_cp_data
 
-  !Author: Patrick Ettenhuber
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   September, 2015
   !Intent: Calculate general tensor contractions (internal contractions 
   !        are not suppoted yet)
@@ -422,7 +422,7 @@ module tensor_interface_module
                     & tensor_init_from_tensor
   end interface tensor_init
 
-  !Author: Patrick Ettenhuber
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   September, 2014
   !Intent: reorder a tenosor, DEPRECATED
   interface tensor_reorder
@@ -521,7 +521,7 @@ contains
      TENSOR_MPI_MSG_LEN = len
   end subroutine tensor_set_mpi_msg_len
 
-  !Author: Patrick Ettenhuber
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Intent: Set the maximum length of a segment used for the construction of
   !        tiles
   !Input:
@@ -559,7 +559,7 @@ contains
 
   end subroutine tensor_set_global_segment_length
 
-  !Author: Patrick Ettenhuber
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Intent: setting the tensor lib to debug mode
   !Input:
   !       -call_slaves: tell the routine whether it is necessary to call the
@@ -582,7 +582,7 @@ contains
      tensor_always_sync = .true.
   end subroutine tensor_set_debug_mode_true
 
-  !Author: Patrick Ettenhuber
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Intent: Always synchronize the nodes after an operation for debugging
   !        purposes
   !Input:
@@ -603,7 +603,7 @@ contains
      tensor_always_sync = .true.
   end subroutine tensor_set_always_sync_true
 
-  !Author: Patrick Ettenhuber
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Intent: Set tensor lib that the the dil backend for contractions is enabled
   !Input:
   !       -call_slaves: tell the routine whether it is necessary to call the
@@ -631,7 +631,7 @@ contains
   end subroutine tensor_set_dil_backend
 
 
-  !Author: Patrick Ettenhuber
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   September, 2015
   !Intent: add a scaled array to another array. The data may have 
   !        different distributions in the two arrays to be added.
@@ -942,7 +942,7 @@ contains
 #endif
   end subroutine SweetTensor_dmul
 
-  !Author: Patrick Ettenhuber
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Intent: Transform the basis of each mode of all input tensors
   !Input: -> see the respective input arguments below
   subroutine tensor_transform_basis(U,nus,tens,whichU,t,maxtensmode,ntens,bg)
@@ -1017,7 +1017,7 @@ contains
   end subroutine tensor_transform_basis
 
 
-  !Author: Patrick Ettenhuber
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   late 2015
   !Intent: add a scaled array to another array. The data may have different
   !        distributions in the two arrays to be added.

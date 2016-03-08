@@ -71,6 +71,7 @@ module tensor_type_def_module
   end type SweetTensor
 
   abstract interface
+     ! 
      function SweetTensor_get_element(self,idx) result(elm)
         import SweetTensor, tensor_dp
         implicit none
@@ -78,6 +79,7 @@ module tensor_type_def_module
         integer, intent(in) :: idx(self%mode)
         real(tensor_dp)     :: elm
      end function SweetTensor_get_element
+     ! 
      subroutine SweetTensor_set_element(self,idx,elm)
         import SweetTensor, tensor_dp
         implicit none
@@ -85,6 +87,7 @@ module tensor_type_def_module
         integer, intent(in) :: idx(self%mode)
         real(tensor_dp),intent(in) :: elm
      end subroutine SweetTensor_set_element
+     ! 
      subroutine SweetTensor_set_data_i(self,dat,order)
         import SweetTensor, tensor_dp
         implicit none
@@ -92,6 +95,7 @@ module tensor_type_def_module
         real(tensor_dp),intent(in)    :: dat(self%nelms)
         integer, optional, intent(in) :: order(self%mode)
      end subroutine SweetTensor_set_data_i
+     ! 
      subroutine SweetTensor_get_data_i(self,dat,order)
         import SweetTensor, tensor_dp
         implicit none
@@ -520,8 +524,13 @@ module tensor_type_def_module
      bg = T%bg_alloc
   end function BasicTensor_get_bg_stat
 
-  !> \brief routine to get a free address in the persisten array
-  !> \autor Patrick Ettenhuber
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   back in 2013
+  !Intent: routine to get a free address in the persistent array
+  !Input:
+  !       -occ_addr: mark the found free address as occupied
+  !Output:
+  !       -addr: true if it is allocated on the bg, false otherwise
   function get_free_address(occ_addr) result(addr)
      implicit none
      !> retrurn value with the address
@@ -550,8 +559,11 @@ module tensor_type_def_module
      call tensor_stack_pop()
   end function get_free_address
 
-  !> \brief free an adress in the persistent array
-  !> \autor Patrick Ettenhuber
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   February, 2016
+  !Intent: mark an address in the persistent array as free
+  !Input:
+  !       -addr: the address
   subroutine set_free_address(addr)
      implicit none
      integer(tensor_standard_int), intent(in) :: addr

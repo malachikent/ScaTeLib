@@ -532,7 +532,7 @@ while ilin < len(slins):
          exit(-1)
 
    # check precompiler flags
-   elif "\PCFlag{" in line:
+   elif line.strip().startswith("\PCFlag{"):
       b_var = line.find("\PCFlag{")+len("\PCFlag{")
       e_var = line.find("}",b_var)
       if( e_var == -1 ):

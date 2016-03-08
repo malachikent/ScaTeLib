@@ -28,6 +28,7 @@ module tensor_tile_type_module
 
    contains
 
+   ! Dummy routine
    subroutine tensor_tile_type_module_dummy()
       implicit none
    end subroutine tensor_tile_type_module_dummy
