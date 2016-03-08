@@ -1,4 +1,21 @@
 #/usr/bin/python
+# The Order of the Code and Documentation (OCD) checker script
+#
+#     .-'''-.           _..._                  
+#    '   _    \      .-'_..._''. _______       
+#  /   /` '.   \   .' .'      '.\\  ___ `'.    
+# .   |     \  '  / .'            ' |--.\  \   
+# |   '      |  '. '              | |    \  '  
+# \    \     / / | |              | |     |  ' 
+#  `.   ` ..' /  | |              | |     |  | 
+#     '-...-'`   . '              | |     ' .' 
+#                 \ '.          . | |___.' /'  
+#                  '. `._____.-'//_______.'/   
+#                    `-.______ / \_______|/    
+# 
+# This ascii art has been generated with: http://patorjk.com/software/taag/#p=display&f=Crazy&t=OCD
+#
+#
 # The purpose of this script is solely to update the documentation of the ScaTeLib doc in doc.tex
 # It is distributed with and under the same licencse agreement as the rest of ScaTeLib
 # author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -35,7 +52,7 @@ def update_old_tensor_type(ofile,slins,ilin,rpath):
       ll_e = line.find("]",ll_b)
 
    if ll_b < fl_b:
-      print "ERROR: please make sure that lastline= occurs after firstline= in line "+str(j)
+      print "My OCD is not pleased: please make sure that lastline= occurs after firstline= in line "+str(j)
 
    # search the tensor_type_def for the correct line numbers
    ttf = open(rpath+"../src/tensor_type_def.F90",'r')
@@ -222,7 +239,17 @@ def update_subfuncint(ofile,slins,ilin,nlist,rpath):
             pb = l.find("(",dd_b)
             ml = l[:pb] 
             while pb != -1:
-               eb  = l.find(")",pb+1)
+               cb = 1
+               eb = pb
+               while cb != 0:
+                  eb += 1
+                  if( eb > len(l)):
+                     print "Did you forget to close a parenthesis in ../"+fpath+" +"+str(il+1)+"?"
+                     exit(-1)
+                  if(l[eb] == ")" ):
+                     cb += -1
+                  if(l[eb] == "(" ):
+                     cb += 1
                nb  = l.find("(",eb+1)
                ml += l[eb+1:nb]
                pb  = nb
@@ -260,6 +287,7 @@ def update_subfuncint(ofile,slins,ilin,nlist,rpath):
             if InVar in Output_args_imp:
                print "Input argument \""+InVar+"\" should actually be an output argument"
             else:
+               print Input_args_imp
                print "Input argument \""+InVar+"\" does not match any intent(in) variables (case sensitive)"
             exit(-1)
       for OutVar in Output_args_doc:
@@ -390,7 +418,7 @@ for root, dirs, files in os.walk(rpath+"../",topdown=True):
 
                # there should be no & between the function name and the argument list !!
                if "&" in func_name:
-                  print "ERROR: uline breaks are not yet supported in the function definition in ",os.path.join(root,fi)," +"+str(iline)+""
+                  print "My OCD is not pleased: uline breaks are not yet supported in the function definition in ",os.path.join(root,fi)," +"+str(iline)+""
                   exit(-1)
 
                jline = iline - 1
@@ -501,14 +529,14 @@ while ilin < len(slins):
          ofile.write(line)
       else:
          print "Update command not found: "+second_part+" of line: "+str(ilin)
-         exit()
+         exit(-1)
 
    # check precompiler flags
    elif "\PCFlag{" in line:
       b_var = line.find("\PCFlag{")+len("\PCFlag{")
       e_var = line.find("}",b_var)
       if( e_var == -1 ):
-         print "ERROR \PCFlag{: parenthesis not closed in line "+str(ilin)
+         print "My OCD is not pleased: \PCFlag{: parenthesis not closed in line "+str(ilin)
          exit(-1)
       doc_precomp.append( line[ b_var : e_var ] )
       ofile.write(line)
@@ -518,7 +546,7 @@ while ilin < len(slins):
       b_var = line.find("\cmakeoption{")+len("\cmakeoption{")
       e_var = line.find("}",b_var)
       if( e_var == -1 ):
-         print "ERROR cmakeoption: parenthesis not closed in line "+str(ilin)
+         print "My OCD is not pleased: cmakeoption: parenthesis not closed in line "+str(ilin)
          exit(-1)
       doc_cmakeop.append( line[ b_var : e_var ] )
       ofile.write(line)
@@ -528,7 +556,7 @@ while ilin < len(slins):
       b_var = line.find("\paramcounter{")+len("\paramcounter{")
       e_var = line.find("}",b_var)
       if( e_var == -1 ):
-         print "ERROR cmakeoption: parenthesis not closed in line "+str(ilin)
+         print "My OCD is not pleased: cmakeoption: parenthesis not closed in line "+str(ilin)
          exit(-1)
       doc_paramco.append( line[ b_var : e_var ] )
       ofile.write(line)
@@ -538,7 +566,7 @@ while ilin < len(slins):
       b_var = line.find("\subfuncint{")+len("\subfuncint{")
       e_var = line.find("}",b_var)
       if( e_var == -1 ):
-         print "ERROR cmakeoption: parenthesis not closed in line "+str(ilin)
+         print "My OCD is not pleased: cmakeoption: parenthesis not closed in line "+str(ilin)
          exit(-1)
       found_and_updated = False
 
@@ -554,7 +582,7 @@ while ilin < len(slins):
       b_var = line.find("\interfacedto{")+len("\interfacedto{")
       e_var = line.find("}",b_var)
       if( e_var == -1 ):
-         print "ERROR cmakeoption: parenthesis not closed in line "+str(ilin)
+         print "My OCD is not pleased: cmakeoption: parenthesis not closed in line "+str(ilin)
          exit(-1)
       found_and_updated = False
 
@@ -566,7 +594,7 @@ while ilin < len(slins):
             break
 
       if not found_and_updated:
-         print "ERROR: could not find function, subroutine or interface ",line[ b_var : e_var ]," in any .F90 file, maybe it is referenced twice by \subfuncint?"
+         print "My OCD is not pleased: could not find function, subroutine or interface ",line[ b_var : e_var ]," in any .F90 file, maybe it is referenced twice by \subfuncint?"
          exit(-1)
 
    # nothing do do, just write the unmodified line
@@ -585,28 +613,28 @@ ok = True
 for defd in doc_precomp:
    if defd not in precompiler_set:
       ok = False
-      print "ERROR: precompiler var "+defd+" is documented but not used"
+      print "My OCD is not pleased: precompiler var "+defd+" is documented but not used"
       exit(-1)
 for defd in precompiler_set:
    if defd not in doc_precomp:
       ok = False
       print defd
-      print "ERROR: precompiler var "+defd+" is used but not documented"
+      print "My OCD is not pleased: precompiler var "+defd+" is used but not documented"
       exit(-1)
 for defd in doc_cmakeop:
    if defd not in cmake_opts_set:
       ok = False
-      print "ERROR: cmake option "+defd+" is documented but not used"
+      print "My OCD is not pleased: cmake option "+defd+" is documented but not used"
       exit(-1)
 for defd in cmake_opts_set:
    if defd not in doc_cmakeop:
       ok = False
       print defd
-      print "ERROR: cmake option "+defd+" is used but not documented"
+      print "My OCD is not pleased: cmake option "+defd+" is used but not documented"
       exit(-1)
 
 #for nlist in funcdoc_data:
-#   print "ERROR: function "+nlist[0]+" is not referred to in doc.tex"
+#   print "My OCD is not pleased: function "+nlist[0]+" is not referred to in doc.tex"
 
 if( ok ):
    # normal termination

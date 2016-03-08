@@ -1,5 +1,5 @@
 execute_process(
-   COMMAND python ${CMAKE_SOURCE_DIR}/doc/update_doc.py
+   COMMAND python ${CMAKE_SOURCE_DIR}/doc/OCDscript.py
    OUTPUT_VARIABLE _output
    OUTPUT_STRIP_TRAILING_WHITESPACE
    )

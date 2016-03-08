@@ -627,16 +627,15 @@ contains
   !Date:   August 2015
   !Intent: get an element from a tensor
   !Input:
-  !       - self: the tensor
   !       - idx:  the modal index of the element to get
   !Output:
+  !       - self: the tensor
   !       - elm:  the element
   function tensor_get_elm(self,idx) result(elm)
      implicit none
-     !> the tensor to free
-     class(tensor) :: self
-     integer, intent(in) :: idx(:)
-     real(tensor_dp) :: elm
+     real(tensor_dp)              :: elm
+     class(tensor), intent(inout) :: self
+     integer,       intent(in)    :: idx(:)
 #ifdef VAR_TENSOR_CLASS
      elm = tensor_get_element_basic(self%p,idx)
 #else
@@ -654,10 +653,9 @@ contains
   !       - self: the tensor
   subroutine tensor_set_elm(self,idx,elm)
      implicit none
-     !> the tensor to free
-     class(tensor) :: self
-     integer, intent(in) :: idx(:)
-     real(tensor_dp), intent(in) :: elm
+     class(tensor),   intent(inout) :: self
+     integer,         intent(in)    :: idx(:)
+     real(tensor_dp), intent(in)    :: elm
      call tensor_set_element_basic(self%p,idx,elm)
   end subroutine tensor_set_elm
 
@@ -790,8 +788,7 @@ contains
   !       - self: the tensor
   subroutine  tensor_free(self)
     implicit none
-    !> the tensor to free
-    class(tensor) :: self
+    class(tensor), intent(inout :: self
     call tensor_stack_push("tensor_free with: "//trim(tensor_get_label(self)))
 
     call tensor_free_p(self%p)
@@ -844,7 +841,7 @@ contains
   !       - self: the tensor
   subroutine tensor_zero(self)
      implicit none
-     class(tensor) :: self
+     class(tensor), intent(inout) :: self
 
 #ifdef VAR_TENSOR_CLASS
      call BasicTensor_zero(self%p)
@@ -859,7 +856,7 @@ contains
   !       - self: the tensor
   subroutine tensor_random(self)
      implicit none
-     class(tensor) :: self
+     class(tensor), intent(inout) :: self
 
 #ifdef VAR_TENSOR_CLASS
      call BasicTensor_random(self%p)

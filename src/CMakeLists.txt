@@ -31,15 +31,15 @@ add_custom_command(
     )
 
 # Perform source code and documentation checking
-#add_custom_command(
-#   OUTPUT ${PROJECT_BINARY_DIR}/DeployAlgorithm # this is just a dummy
-#   COMMAND ${CMAKE_COMMAND} -P ${PROJECT_SOURCE_DIR}/cmake/custom/CheckScaTe.cmake
-#   WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
-#   )
-#add_custom_target(
-#   CheckScaTe
-#   ALL DEPENDS ${PROJECT_BINARY_DIR}/DeployAlgorithm
-#   )
+add_custom_command(
+   OUTPUT ${PROJECT_BINARY_DIR}/DeployAlgorithm # this is just a dummy
+   COMMAND ${CMAKE_COMMAND} -P ${PROJECT_SOURCE_DIR}/cmake/custom/CheckScaTe.cmake
+   WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
+   )
+add_custom_target(
+   CheckScaTe
+   ALL DEPENDS ${PROJECT_BINARY_DIR}/DeployAlgorithm
+   )
 
 
 #build the library

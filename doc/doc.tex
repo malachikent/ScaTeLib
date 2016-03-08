@@ -126,24 +126,23 @@ For the serial use of {\scate} only a BLAS libary is required. For the basic ser
 
 The \refSFI{tensor_initialize_interface} subroutine in its simplest version takes a communicator as input. In the case of non--MPI builds as described here we may pass \refVAR{tensor_comm_null} to the initalization subroutine. Another relevant argument for the \refSFI{tensor_initialize_interface} subroutine is the \texttt{mem\_ctr} argument which will contain the current memory status of the tensor library at a given time.
 \begin{itemize}
-\subfuncint{tensor_initialize_interface}{This is the first function of the tensor interface that needs to be called by the host program in order to use {\scate}. This call initializes memory and mpi counters and allocates some memory.}{489}{511}{src/tensor_interface.F90}
+\subfuncint{tensor_initialize_interface}{This is the first function of the tensor interface that needs to be called by the host program in order to use {\scate}. This call initializes memory and mpi counters and allocates some memory.}{437}{454}{src/tensor_interface.F90}
 \end{itemize}
 
 Upon shutdown with \refSFI{tensor_finalize_interface} will deallocate the necessary quantities \emph{but} not the tensors allcated by the user, thus if an error occurs in this routine, it is most likely a tensor that was not freed by the host program. An example for how to use the \refSFI{tensor_initialize_interface} and \refSFI{tensor_finalize_interface} subroutines is given \filepath{/doc/examples/example1.F90}.
 \begin{itemize}
-\subfuncint{tensor_finalize_interface}{This is the very last function of the tensor interface that needs to be called. All remaining deallocations (except for the tensors allocated by the user) are perforemd and the memory counters are checked.}{535}{538}{src/tensor_interface.F90}
+\subfuncint{tensor_finalize_interface}{This is the very last function of the tensor interface that needs to be called. All remaining deallocations (except for the tensors allocated by the user) are perforemd and the memory counters are checked.}{489}{492}{src/tensor_interface.F90}
 \end{itemize}
 
 \subsection{Initializing and freeing a tensor} \label{sec:InitFreeSerial}
 Using {\scate} a tensor may be initialize for a serial implementation using the \refSFI{tensor_init} interface, only giving the dimensions and the mode of the tensor as demonstrated in \filepath{/doc/examples/example1.F90}. Please note that initializing does not zero the tensor due to performance considerations. In order to zero a tensor, the function \refSFI{tensor_zero} has to be called after the initialization. All the memory associated with a tensor is freed by calling \refSFI{tensor_free}.
 \begin{itemize}
-\subfuncint{tensor_init}{The interface to initialize general tensors contains the following subroutines:}{457}{461}{src/tensor_interface.F90}
+\subfuncint{tensor_init}{The interface to initialize general tensors contains the following subroutines:}{416}{420}{src/tensor_interface.F90}
 \begin{itemize}
-\subfuncint{tensor_init_normal}{}{4066}{4090}{src/tensor_interface.F90}
-\subfuncint{tensor_init_from_tensor}{}{4152}{4165}{src/tensor_interface.F90}
-\subfuncint{tensor_init_from_tensor_p}{}{4173}{4186}{src/tensor_interface.F90}
+\subfuncint{tensor_init_normal}{}{2534}{2555}{src/tensor_interface.F90}
+\subfuncint{tensor_init_from_tensor}{}{2634}{2650}{src/tensor_interface.F90}
 \end{itemize}
-\subfuncint{tensor_free}{Free a general tensor}{4348}{4355}{src/tensor_interface.F90}
+\subfuncint{tensor_free}{Free a general tensor}{784}{791}{src/tensor_WorkingType.F90}
 \end{itemize}
 
 \subsection{Using tensor functions} \label{sec:UsingSerial}
@@ -151,20 +150,20 @@ After the initalization described in Sections~\ref{sec:InitFinalSerial} and~\ref
 
 After the initialization of a tensor with \refSFI{tensor_init} the tensor has to be populated with data. As already explained to zero a tensor, the function \refSFI{tensor_zero} is to be called. In order to populate a tensor with random numbers the function \refSFI{tensor_random} should be used. 
 \begin{itemize}
-\subfuncint{tensor_zero}{}{378}{381}{src/tensor_interface.F90}
-\subfuncint{tensor_random}{}{5259}{5266}{src/tensor_interface.F90}
+\subfuncint{tensor_zero}{}{837}{844}{src/tensor_WorkingType.F90}
+\subfuncint{tensor_random}{}{852}{859}{src/tensor_WorkingType.F90}
 \end{itemize}
 
 However, in order to populate a tensor with more meaningful data different functionality provided by {\scate} may be used. Depending on the specific needs of the implementor it may be more appropriate to use one or another based on performance, memory and ease of use. For example if a fortran array with the data to be converted into the tensor format exists, then the function \refSFI{tensor_convert} may be used to copy the data from a fortran array to the tensor format, or the function \refSFI{tensor_cp_data} may be used to copy data from one tensor to another.
 \begin{itemize}
-\subfuncint{tensor_convert}{}{320}{325}{src/tensor_interface.F90}
-\subfuncint{tensor_cp_data}{}{435}{438}{src/tensor_interface.F90}
+\subfuncint{tensor_convert}{}{342}{347}{src/tensor_interface.F90}
+\subfuncint{tensor_cp_data}{}{397}{400}{src/tensor_interface.F90}
 \end{itemize}
 
 If none of these functions meet the requirements of the host program, there is the (slow) possibility to put elements into a specific position in the tensor or get an element from a specific position of a tensor. For this pupose there exist the subroutine \refSFI{tensor_set_elm} and the function \refSFI{tensor_get_elm}, respectively.
 \begin{itemize}
-\subfuncint{tensor_set_elm}{}{6368}{6382}{src/tensor_interface.F90}
-\subfuncint{tensor_get_elm}{}{6308}{6322}{src/tensor_interface.F90}
+\subfuncint{tensor_set_elm}{}{646}{658}{src/tensor_WorkingType.F90}
+\subfuncint{tensor_get_elm}{}{626}{638}{src/tensor_WorkingType.F90}
 \end{itemize}
 
 
@@ -238,44 +237,44 @@ The previous sections were dedicated to the new user which wants to get a quick 
 \subsection{Other public functions and interfaces}
 This section contains descriptions of all public subroutines, functions and interfaces available for the general user. 
 \begin{enumerate}
-\subfuncint{get_midx}{Calculate a mode index from a combined index. This is an interface to the routines below which provide the possibility to give a 64bit and a 32bit integer for each argument, arbitrarily.}{22}{31}{src/get_idx.F90}
+\subfuncint{get_midx}{Calculate a mode index from a combined index. This is an interface to the routines below which provide the possibility to give a 64bit and a 32bit integer for each argument, arbitrarily.}{24}{33}{src/get_idx.F90}
 \begin{itemize}
-\interfacedto{get_mode_idx8888}{generated}{89}{103}{src/get_idx.F90}
-\interfacedto{get_mode_idx8884}{generated}{106}{120}{src/get_idx.F90}
-\interfacedto{get_mode_idx8848}{generated}{123}{137}{src/get_idx.F90}
-\interfacedto{get_mode_idx8844}{generated}{140}{154}{src/get_idx.F90}
-\interfacedto{get_mode_idx8488}{generated}{157}{171}{src/get_idx.F90}
-\interfacedto{get_mode_idx8484}{generated}{174}{188}{src/get_idx.F90}
-\interfacedto{get_mode_idx8448}{generated}{191}{205}{src/get_idx.F90}
-\interfacedto{get_mode_idx8444}{generated}{208}{222}{src/get_idx.F90}
-\interfacedto{get_mode_idx4888}{generated}{225}{239}{src/get_idx.F90}
-\interfacedto{get_mode_idx4844}{generated}{242}{256}{src/get_idx.F90}
-\interfacedto{get_mode_idx4488}{generated}{259}{273}{src/get_idx.F90}
-\interfacedto{get_mode_idx4484}{generated}{276}{290}{src/get_idx.F90}
-\interfacedto{get_mode_idx4444}{generated}{293}{307}{src/get_idx.F90}
+\interfacedto{get_mode_idx8888}{generated}{91}{105}{src/get_idx.F90}
+\interfacedto{get_mode_idx8884}{generated}{108}{122}{src/get_idx.F90}
+\interfacedto{get_mode_idx8848}{generated}{125}{139}{src/get_idx.F90}
+\interfacedto{get_mode_idx8844}{generated}{142}{156}{src/get_idx.F90}
+\interfacedto{get_mode_idx8488}{generated}{159}{173}{src/get_idx.F90}
+\interfacedto{get_mode_idx8484}{generated}{176}{190}{src/get_idx.F90}
+\interfacedto{get_mode_idx8448}{generated}{193}{207}{src/get_idx.F90}
+\interfacedto{get_mode_idx8444}{generated}{210}{224}{src/get_idx.F90}
+\interfacedto{get_mode_idx4888}{generated}{227}{241}{src/get_idx.F90}
+\interfacedto{get_mode_idx4844}{generated}{244}{258}{src/get_idx.F90}
+\interfacedto{get_mode_idx4488}{generated}{261}{275}{src/get_idx.F90}
+\interfacedto{get_mode_idx4484}{generated}{278}{292}{src/get_idx.F90}
+\interfacedto{get_mode_idx4444}{generated}{295}{309}{src/get_idx.F90}
 \end{itemize}
-\subfuncint{get_cidx}{Calculate a combined index from a mode index. This is an interface to the routines below which provide the possibility to give a 64bit and a 32bit integer for each argument, arbitrarily.}{46}{55}{src/get_idx.F90}
+\subfuncint{get_cidx}{Calculate a combined index from a mode index. This is an interface to the routines below which provide the possibility to give a 64bit and a 32bit integer for each argument, arbitrarily.}{48}{57}{src/get_idx.F90}
 \begin{itemize}
-\interfacedto{get_comp_idx888}{generated}{311}{324}{src/get_idx.F90}
-\interfacedto{get_comp_idx884}{generated}{327}{340}{src/get_idx.F90}
-\interfacedto{get_comp_idx848}{generated}{343}{356}{src/get_idx.F90}
-\interfacedto{get_comp_idx844}{generated}{359}{372}{src/get_idx.F90}
-\interfacedto{get_comp_idx488}{generated}{375}{388}{src/get_idx.F90}
-\interfacedto{get_comp_idx484}{generated}{391}{404}{src/get_idx.F90}
-\interfacedto{get_comp_idx448}{generated}{407}{420}{src/get_idx.F90}
-\interfacedto{get_comp_idx444}{generated}{423}{436}{src/get_idx.F90}
+\interfacedto{get_comp_idx888}{generated}{313}{326}{src/get_idx.F90}
+\interfacedto{get_comp_idx884}{generated}{329}{342}{src/get_idx.F90}
+\interfacedto{get_comp_idx848}{generated}{345}{358}{src/get_idx.F90}
+\interfacedto{get_comp_idx844}{generated}{361}{374}{src/get_idx.F90}
+\interfacedto{get_comp_idx488}{generated}{377}{390}{src/get_idx.F90}
+\interfacedto{get_comp_idx484}{generated}{393}{406}{src/get_idx.F90}
+\interfacedto{get_comp_idx448}{generated}{409}{422}{src/get_idx.F90}
+\interfacedto{get_comp_idx444}{generated}{425}{438}{src/get_idx.F90}
 \end{itemize}
-\subfuncint{get_Tsize_m}{Interface to calculate the dimensions of a tile in each mode from either a modal tile index or a global (column-major tile index.}{66}{72}{src/get_idx.F90}
+\subfuncint{get_Tsize_m}{Interface to calculate the dimensions of a tile in each mode from either a modal tile index or a global (column-major tile index.}{68}{74}{src/get_idx.F90}
 \begin{itemize}
-\interfacedto{get_Tsize_mm}{generated}{510}{524}{src/get_idx.F90}
-\interfacedto{get_Tsize_mc}{generated}{535}{549}{src/get_idx.F90}
+\interfacedto{get_Tsize_mm}{generated}{512}{526}{src/get_idx.F90}
+\interfacedto{get_Tsize_mc}{generated}{537}{551}{src/get_idx.F90}
 \end{itemize}
-\subfuncint{get_Tsize_c}{Interface to calculate the number of elements of a tile in each mode from either a modal tile index or a global (column-major tile index.}{76}{82}{src/get_idx.F90}
+\subfuncint{get_Tsize_c}{Interface to calculate the number of elements of a tile in each mode from either a modal tile index or a global (column-major tile index.}{78}{84}{src/get_idx.F90}
 \begin{itemize}
-\interfacedto{get_Tsize_cc}{generated}{559}{573}{src/get_idx.F90}
-\interfacedto{get_Tsize_cm}{generated}{576}{590}{src/get_idx.F90}
+\interfacedto{get_Tsize_cc}{generated}{561}{575}{src/get_idx.F90}
+\interfacedto{get_Tsize_cm}{generated}{578}{592}{src/get_idx.F90}
 \end{itemize}
-\subfuncint{get_ntpm}{This routine is used for calculting the number of tiles per mode (ntpm), i.e. the number of tiles in each dimension of the tensor.}{440}{455}{src/get_idx.F90}
+\subfuncint{get_ntpm}{This routine is used for calculting the number of tiles per mode (ntpm), i.e. the number of tiles in each dimension of the tensor.}{442}{457}{src/get_idx.F90}
 %\subfuncint{get_residence_of_tile}{Calculate the position parameters of a tile, i.e. the rank of the node, the position in the linear tile storage on that node (local tile number on the remote node), the index of the first element of the tile and the index of the window.}{37}{51}{src/tensor_pdm_basic.F90}
 %\begin{itemize}
 %\interfacedto{get_residence_of_tile44444}{generated}{443}{457}{src/tensor_pdm_basic.F90}
@@ -311,39 +310,18 @@ This section contains descriptions of all public subroutines, functions and inte
 %\interfacedto{get_residence_of_tile88884}{generated}{750}{757}{src/tensor_pdm_basic.F90}
 %\interfacedto{get_residence_of_tile88888}{generated}{760}{767}{src/tensor_pdm_basic.F90}
 %\end{itemize}
-\subfuncint{tensor_add}{General tensor addition interface}{365}{369}{src/tensor_interface.F90}
+\subfuncint{tensor_add}{General tensor addition interface}{634}{658}{src/tensor_interface.F90}
 \begin{itemize}
-\subfuncint{tensor_add_normal}{}{699}{717}{src/tensor_interface.F90}
-\subfuncint{tensor_add_class}{}{827}{847}{src/tensor_interface.F90}
-\subfuncint{tensor_add_fullfort2arr}{}{1321}{1342}{src/tensor_interface.F90}
-\subfuncint{tensor_add_arr2fullfort}{}{1376}{1397}{src/tensor_interface.F90}
 \end{itemize}
 \begin{itemize}
-\subfuncint{tensor_convert_tensor2fort}{General tensor to fortran array conversion. This routine is interfaced by the following interfaces}{4961}{4979}{src/tensor_interface.F90}
-\begin{itemize}
-\interfacedto{tensor_convert_tensor2fort_wrapper1}{generated}{4501}{4509}{src/tensor_interface.F90}
-\interfacedto{tensor_convert_tensor2fort_wrapper2}{generated}{4512}{4518}{src/tensor_interface.F90}
-\interfacedto{tensor_convert_tensor2fort_wrapper3}{generated}{4521}{4527}{src/tensor_interface.F90}
-\interfacedto{tensor_convert_tensor2fort_wrapper4}{generated}{4530}{4536}{src/tensor_interface.F90}
 \end{itemize}
-\subfuncint{tensor_convert_fort2arr}{General fortran array to tensor conversion routine. This routine is interfaced by the following interfaces.}{4579}{4597}{src/tensor_interface.F90}
+\subfuncint{tensor_scale}{This interface refers to the following subtoutines:}{3339}{3351}{src/tensor_interface.F90}
 \begin{itemize}
-\interfacedto{tensor_convert_fort2tensor_wrapper1}{generated}{4540}{4548}{src/tensor_interface.F90}
-\interfacedto{tensor_convert_fort2tensor_wrapper2}{generated}{4551}{4557}{src/tensor_interface.F90}
-\interfacedto{tensor_convert_fort2tensor_wrapper3}{generated}{4560}{4566}{src/tensor_interface.F90}
-\interfacedto{tensor_convert_fort2tensor_wrapper4}{generated}{4569}{4575}{src/tensor_interface.F90}
 \end{itemize}
-\end{itemize}
-\subfuncint{tensor_scale}{This interface refers to the following subtoutines:}{405}{408}{src/tensor_interface.F90}
+\subfuncint{tensor_contract}{This generic interface has two basic members, one contraction routine with a numerical input pattern and one contraction routine with a symbolic input pattern:}{408}{412}{src/tensor_interface.F90}
 \begin{itemize}
-\subfuncint{tensor_scale_new}{}{5633}{5643}{src/tensor_interface.F90}
-\subfuncint{tensor_scale_old}{}{5650}{5660}{src/tensor_interface.F90}
-\end{itemize}
-\subfuncint{tensor_contract}{This generic interface has two basic members, one contraction routine with a numerical input pattern and one contraction routine with a symbolic input pattern:}{446}{450}{src/tensor_interface.F90}
-\begin{itemize}
-\subfuncint{tensor_contract_class}{}{1752}{1795}{src/tensor_interface.F90}
-\subfuncint{tensor_contract_symbolic_class}{}{1871}{1906}{src/tensor_interface.F90}
-\subfuncint{tensor_contract_symbolic}{}{2334}{2369}{src/tensor_interface.F90}
+\subfuncint{tensor_contract_class}{}{1190}{1228}{src/tensor_interface.F90}
+\subfuncint{tensor_contract_symbolic_class}{}{1308}{1342}{src/tensor_interface.F90}
 \end{itemize}
 \end{enumerate}
 
@@ -362,8 +340,8 @@ The ``old'' tensor type is the type
 \begin{itemize}
 %\subfuncin{test_tensor_add}{Test tensor additions with all nodes in the routine}{1305}{1305}{src/tensor_tester.F90}
 %\subfuncin{test_tensor_add_master}{Test master directed tensor additions}{1438}{1438}{src/tensor_tester.F90}
-\interfacedto{test_tensor_add}{generated}{1350}{1354}{src/tensor_tester.F90}
-\interfacedto{test_tensor_add_master}{generated}{1483}{1487}{src/tensor_tester.F90}
+\interfacedto{test_tensor_add}{generated}{1349}{1353}{src/tensor_tester.F90}
+\interfacedto{test_tensor_add_master}{generated}{1482}{1486}{src/tensor_tester.F90}
 \end{itemize}
 
 
