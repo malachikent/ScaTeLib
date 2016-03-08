@@ -2665,7 +2665,7 @@ contains
      ! set the tensor type
      temp_Ttype = tensor_get_type(template)
      if(present(local))then
-        if(local) temp_Type = TT_DenseTensor
+        if(local) temp_Ttype = TT_DenseTensor
      endif
 
      mode = tensor_get_mode(template)
