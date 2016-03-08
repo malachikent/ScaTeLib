@@ -634,7 +634,7 @@ contains
   function tensor_get_elm(self,idx) result(elm)
      implicit none
      real(tensor_dp)              :: elm
-     class(tensor), intent(inout) :: self
+     class(tensor)                :: self
      integer,       intent(in)    :: idx(:)
 #ifdef VAR_TENSOR_CLASS
      elm = tensor_get_element_basic(self%p,idx)
