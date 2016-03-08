@@ -2655,7 +2655,7 @@ contains
      integer :: nt(tensor_get_mode(template))
      integer :: nd(tensor_get_mode(template))
      integer(tensor_standard_int)  :: temp_Ttype
-     integer :: mode
+     integer :: mode, i
      call tensor_stack_push("tensor_init_from_tensor")
 
      ! bg allocation ?
