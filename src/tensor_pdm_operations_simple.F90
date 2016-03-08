@@ -37,11 +37,13 @@ module tensor_pdm_operations_simple_module
   !INTERFACES
   !**********
 #ifdef VAR_MPI
+  ! Interface to lock an MPI window
   interface BasicTensor_lock_win
      module procedure tensor_class_lock_win8, &
                     & tensor_class_lock_win4
   end interface BasicTensor_lock_win
 
+  ! Interface to flush an MPI window
   interface BasicTensor_flush_win
      module procedure TiledDistributedTensor_flush_win
   end interface BasicTensor_flush_win
@@ -54,7 +56,9 @@ module tensor_pdm_operations_simple_module
 !!!  !   module procedure tensor_gather_old, TiledDistributedTensor_gather
 !!!  !end interface tensor_gather
 #ifdef COMPILER_UNDERSTANDS_FORTRAN_2003
+  ! abstract interfaces for adding and putting
   abstract interface
+     ! General acc/put interface
      subroutine put_acc_tile_c(arr,globtilenr,fort,nelms,flush_it,req)
         import TiledDistributedTensor,tensor_long_int, tensor_dp, tensor_mpi_kind
         implicit none
@@ -85,6 +89,7 @@ module tensor_pdm_operations_simple_module
 !#endif
   end type tensor_async_buffer
 
+  ! synchronize the slaves and the master for PDM jobs
   interface pdm_tensor_sync
      module procedure pdm_tensor_sync_new, &
                     & pdm_tensor_sync_wrapper0, &
@@ -96,6 +101,14 @@ module tensor_pdm_operations_simple_module
 
   contains
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   beginning 2012
+  !Intent: small print norm routine
+  !Input:
+  !       -a: double precision array
+  !       -n: number of elements in the array
+  !Output:
+  !       -norm: result
   subroutine pn(a,n,norm)
      implicit none
      integer,intent(in) :: n
@@ -123,6 +136,16 @@ module tensor_pdm_operations_simple_module
      call tensor_stack_pop()
   end subroutine pn
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   March, 2015
+  !Intent: find the position of a tile in a buffer space
+  !Input:
+  !       -tilenr: the global tile number
+  !       -buf:    integer array of tile numbers
+  !       -nbuffs: number of positions in the buffer
+  !Output:
+  !       -pos:    position of tilenr in buf
+  !       -found:  did we find the tile at all
   subroutine find_tile_pos_in_buf(tilenr,buf,nbuffs,pos,found)
      implicit none
      integer(tensor_standard_int), intent(in)  :: tilenr
@@ -145,6 +168,15 @@ module tensor_pdm_operations_simple_module
      call tensor_stack_pop()
   end subroutine find_tile_pos_in_buf
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   March, 2015
+  !Intent: find the position of a tile in a tensor_async_buf type
+  !Input:
+  !       -tilenr: the global tile number
+  !       -buf:    tensor_async_buf type input
+  !Output:
+  !       -pos:    position of tilenr in buf
+  !       -found:  did we find the tile at all
   subroutine tensor_async_buf_find_tile_pos_in_buf(buf,tilenr,pos,found)
      implicit none
      class(tensor_async_buffer) :: buf
@@ -166,6 +198,15 @@ module tensor_pdm_operations_simple_module
      call tensor_stack_pop()
   end subroutine tensor_async_buf_find_tile_pos_in_buf
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   March, 2015
+  !Intent: find a free position in the buffer
+  !Input:
+  !       -buf:    integer array of tile numbers
+  !       -nbuffs: number of positions in the buffer
+  !Output:
+  !       -pos:    free position
+  !       -found:  did we find a free position at all
   subroutine find_free_pos_in_buf(buf,nbuffs,pos,found)
      implicit none
      integer, intent(in)  :: nbuffs
@@ -187,6 +228,18 @@ module tensor_pdm_operations_simple_module
      call tensor_stack_pop()
   end subroutine find_free_pos_in_buf
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   March, 2015
+  !Intent: check if a tile needs to be fetched remotely or 
+  !        if the tile is still in the local buffer
+  !Input:
+  !       -tilenr: the global tile number
+  !       -buf:    integer array of tile numbers
+  !       -nbuffs: number of positions in the buffer
+  !Output:
+  !       -NewN:   new needed => fetch it again
+  !       -pos:    position of tilenr in buf
+  !       -set_needed: set the buffer space to occupied
   subroutine check_if_new_instance_needed(tilenr,buf,nbuffs,NewN,pos,set_needed)
      implicit none
      integer, intent(in)  :: tilenr
@@ -214,6 +267,13 @@ module tensor_pdm_operations_simple_module
      call tensor_stack_pop()
   end subroutine check_if_new_instance_needed
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   March, 2015
+  !Intent: tensor mpi barrier, synchronize the nodes
+  !Input:
+  !       -call_slaves: call the slaves in a master access phase.
+  !                     This argument is the answer to the question
+  !                     "Are we in a master access phase?"
   subroutine tensor_barrier(call_slaves)
      implicit none
      logical, intent(in) :: call_slaves
@@ -233,6 +293,13 @@ module tensor_pdm_operations_simple_module
      call tensor_stack_pop()
   end subroutine tensor_barrier
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   March, 2015
+  !Intent: initialize an async buffer type
+  !Input:
+  !       -n: number of buffer spaces
+  !Output:
+  !       -buf: tensor_async_buffer 
   subroutine tensor_async_buffer_initialize(buf,n)
      implicit none
      class(tensor_async_buffer) :: buf
@@ -250,6 +317,11 @@ module tensor_pdm_operations_simple_module
      call tensor_stack_pop()
   end subroutine tensor_async_buffer_initialize
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   March, 2015
+  !Intent: check that there is no occupied space anymore
+  !Input:
+  !       -buf: tensor_async_buffer 
   subroutine tensor_async_buffer_check_no_l(buf)
      implicit none
      class(tensor_async_buffer) :: buf
@@ -263,6 +335,11 @@ module tensor_pdm_operations_simple_module
      call tensor_stack_pop()
   end subroutine tensor_async_buffer_check_no_l
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   March, 2015
+  !Intent: free the async buffer handle
+  !Input:
+  !       -buf: tensor_async_buffer 
   subroutine tensor_async_buffer_free(buf)
      implicit none
      class(tensor_async_buffer) :: buf
@@ -357,6 +434,9 @@ module tensor_pdm_operations_simple_module
      call tensor_stack_pop()
   end subroutine free_persistent_array
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   some time 2013
+  !Intent: reset the persisten array
   subroutine new_group_reset_persistent_array
      implicit none
      call tensor_stack_push("new_group_reset_persistent_array")
@@ -416,6 +496,7 @@ module tensor_pdm_operations_simple_module
      call tensor_stack_pop()
   end subroutine lspdm_init_global_buffer
 
+  ! reinitialize the global buffer
   subroutine lspdm_reinit_global_buffer(nelms)
      implicit none
      integer(tensor_long_int), intent(in) :: nelms
@@ -470,6 +551,12 @@ module tensor_pdm_operations_simple_module
   end subroutine lspdm_free_global_buffer
 
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   March, 2015
+  !Intent: Set the job number used in the host program 
+  !        to call pdm_tensor_slave
+  !Input:
+  !       -signal_idx: the broadcast signal
   subroutine set_signal_for_slaves(signal_idx)
      implicit none
      integer, intent(in) :: signal_idx
@@ -3868,6 +3955,7 @@ module tensor_pdm_operations_simple_module
 
     call tensor_stack_pop()
   end subroutine tensor_free_p
+
 
   subroutine tensor_free_all(T)
     implicit none

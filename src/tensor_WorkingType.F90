@@ -788,7 +788,7 @@ contains
   !       - self: the tensor
   subroutine  tensor_free(self)
     implicit none
-    class(tensor), intent(inout :: self
+    class(tensor), intent(inout) :: self
     call tensor_stack_push("tensor_free with: "//trim(tensor_get_label(self)))
 
     call tensor_free_p(self%p)

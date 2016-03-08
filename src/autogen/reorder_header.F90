@@ -1,4 +1,5 @@
 
+  ! General reorder interface for arrays
   interface array_reorder
     module procedure array_reorder_dp
 #ifdef VAR_REAL_SP
@@ -6,12 +7,15 @@
 #endif
   end interface array_reorder
 
+  ! Extract a block from an array
   interface array_extract_block
     module procedure array_extract_block_dp
   end interface array_extract_block
 
 #ifdef VAR_OPENACC
   public :: array_reorder_acc
+
+  ! GPU reordering interface
   interface array_reorder_acc
 #ifdef VAR_REAL_SP
     module procedure array_reorder_3d_acc,array_reorder_4d_acc,&
@@ -32,6 +36,7 @@
 
   contains
 
+  ! General double precision array reordering routine
   subroutine array_reorder_dp(pre1,array_in,dims,order,pre2,array_out,tens_acc_async,tens_acc_wait)
      implicit none
      real(tensor_dp), intent(in)::    pre1,pre2
@@ -112,6 +117,8 @@
   end subroutine array_reorder_dp
 
 #ifdef VAR_REAL_SP
+  ! General single precision array reordering routine with a mixed interface of
+  ! double precsion a and single presicion input
   subroutine array_reorder_sp_mixed_interface(pre1,array_in,dims,order,pre2,array_out,tens_acc_async,tens_acc_wait)
      implicit none
      real(tensor_dp), intent(in)    :: pre1,pre2
@@ -128,6 +135,7 @@
      call array_reorder_sp(p1,array_in,dims,order,p2,array_out,tens_acc_async=tens_acc_async,tens_acc_wait=tens_acc_wait)
   end subroutine array_reorder_sp_mixed_interface
 
+  ! General single precision array reordering routine
   subroutine array_reorder_sp(pre1,array_in,dims,order,pre2,array_out,tens_acc_async,tens_acc_wait)
      implicit none
      real(tensor_sp), intent(in)::    pre1,pre2
@@ -183,6 +191,7 @@
   end subroutine array_reorder_sp
 #endif
 
+  ! Extract a subarray from an array
   subroutine array_extract_block_dp(pre1,array_in,dims,fels,sdim,order,pre2,array_out,tens_acc_async,tens_acc_wait)
      implicit none
      real(tensor_dp), intent(in)::    pre1,pre2
