@@ -117,6 +117,10 @@ module tensor_mpi_operations_module
      call tensor_stack_pop()
   end subroutine tensor_get_size
 
+  !Dummy routine to avoid warnings
+  subroutine tensor_buffer_dummy()
+     implicit none
+  end subroutine tensor_buffer_dummy
 
 #ifdef VAR_MPI
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
