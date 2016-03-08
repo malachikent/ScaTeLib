@@ -799,7 +799,6 @@ contains
 
      call tensor_stack_pop()
   end subroutine SweetTensor_add
-#endif
 
 
   !Author: Patrick Ettenhuber (based on Thomas Kjaergaads implementation)
