@@ -188,7 +188,14 @@ module tensor_type_def_module
 
   contains
 
-  ! BasicTensor specific routines
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August, 2015
+  !Intent: Initialize all structures of a BasicTensor
+  !Input:
+  !       -n:  number of elements (on the local node)
+  !       -bg: allocate it on the backgound buffer
+  !Output:
+  !       -self: the BasicTensor to be initialized
   subroutine BasicTensor_init_all(self,n,bg)
      implicit none
      integer(tensor_long_int), intent(in) :: n
@@ -219,8 +226,11 @@ module tensor_type_def_module
   end subroutine BasicTensor_init_all
 
 
-#ifdef VAR_TENSOR_CLASS
-
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August, 2015
+  !Intent: Free all structures of a BasicTensor
+  !Output:
+  !       -self: the BasicTensor to be freed
   subroutine BasicTensor_free_all(self)
      implicit none
      class(BasicTensor) :: self
@@ -245,7 +255,16 @@ module tensor_type_def_module
      call tensor_stack_pop()
   end subroutine BasicTensor_free_all
 
-  ! SweetTensor specific routines
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August, 2015
+  !Intent: Initialize all structures of a SweetTensor
+  !Input:
+  !       -dims: dimensions in the modes
+  !       -mode: mode of the SweetTensor
+  !       -n:  number of elements (on the local node)
+  !       -bg: allocate it on the backgound buffer
+  !Output:
+  !       -self: the SweetTensor to be initialized
   subroutine SweetTensor_init_all(self,dims,mode,n,bg)
      implicit none
      integer, intent(in) :: mode
@@ -262,6 +281,14 @@ module tensor_type_def_module
      call tensor_stack_pop()
   end subroutine SweetTensor_init_all
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   December, 2015
+  !Intent: Associate a SweetTensor to a Fortran array
+  !Input:
+  !       -dims: dimensions in the modes
+  !       -mode: mode of the SweetTensor
+  !Output:
+  !       -self: the SweetTensor to be initialized
   subroutine SweetTensor_assoc(self,dims,mode)
      implicit none
      integer, intent(in) :: mode
@@ -281,6 +308,11 @@ module tensor_type_def_module
      call tensor_stack_pop()
   end subroutine SweetTensor_assoc
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August, 2015
+  !Intent: Free all structures of a SweetTensor
+  !Output:
+  !       -self: the SweetTensor to be freed
   subroutine SweetTensor_free_all(self)
      implicit none
      class(SweetTensor) :: self
@@ -292,6 +324,12 @@ module tensor_type_def_module
 
      call tensor_stack_pop()
   end subroutine SweetTensor_free_all
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   December, 2015
+  !Intent: Deassociate a SweetTensor from a Fortran array
+  !Output:
+  !       -self: the SweetTensor to be deassociated
   subroutine SweetTensor_deassoc(self)
      implicit none
      class(SweetTensor) :: self
@@ -310,6 +348,15 @@ module tensor_type_def_module
 
 
 #ifdef VAR_MPI
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August, 2015
+  !Intent: intialize the mpi information for tensors
+  !Input:
+  !       -access_type: are we in a Master or all access phase
+  !       -address: the local address in the p_arr
+  !Output:
+  !       -self: the mpi information type
   subroutine tensor_mpi_info_init_basic(self,access_type,address)
      implicit none
      class(tensor_mpi_info) :: self
@@ -342,9 +389,17 @@ module tensor_type_def_module
      call tensor_stack_pop()
   end subroutine tensor_mpi_info_init_basic
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August, 2015
+  !Intent: Open a window on a chunk of memory p
+  !Input:
+  !       -n:    the number of elements in the window
+  !Output:
+  !       -self: the mpi information type
+  !       -p:    local chunk of memory (usually BasicTensor%p)
   subroutine tensor_mpi_info_open_window(self,p,n)
      implicit none
-     class(tensor_mpi_info) :: self
+     class(tensor_mpi_info), intent(inout)   :: self
      real(tensor_dp), pointer, intent(inout) :: p(:)
      integer(tensor_long_int), intent(in)    :: n
      call tensor_stack_push("tensor_mpi_info_open_window")
@@ -354,9 +409,14 @@ module tensor_type_def_module
      call tensor_stack_pop()
   end subroutine tensor_mpi_info_open_window
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August, 2015
+  !Intent: close a window on a chunk of memory p
+  !Output:
+  !       -self: the mpi information type
   subroutine tensor_mpi_info_close_window(self)
      implicit none
-     class(tensor_mpi_info) :: self
+     class(tensor_mpi_info), intent(inout) :: self
      call tensor_stack_push("tensor_mpi_info_close_window")
 
      call tensor_mpi_win_free(self%w)
@@ -364,6 +424,11 @@ module tensor_type_def_module
      call tensor_stack_pop()
   end subroutine tensor_mpi_info_close_window
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August, 2015
+  !Intent: free the mpi information for tensors
+  !Output:
+  !       -self: the mpi information type
   subroutine tensor_mpi_info_free(self)
      implicit none
      class(tensor_mpi_info) :: self
@@ -390,8 +455,16 @@ module tensor_type_def_module
      call tensor_stack_pop()
   end subroutine tensor_mpi_info_free
 #endif
-#endif
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   January, 2016
+  !Intent: get the file name of a tensor from the label. Disallowed
+  !        characters are simply ignored. Allowed characters are 
+  !        a-z, A-Z and 0-9 (see allowed_fname_chars)
+  !Input:
+  !       -label: the tensor label
+  !Output:
+  !       -fname: the resulting file name
   function label_get_filename(label) result(fname)
      implicit none
      character*(*), intent(in)     :: label
@@ -433,6 +506,13 @@ module tensor_type_def_module
      call tensor_stack_pop()
   end function label_get_filename
 
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   January, 2016
+  !Intent: inquire wheter a tensor is allocated on the bg buffer
+  !Input:
+  !       -T:  the BasicTensor
+  !Output:
+  !       -bg: true if it is allocated on the bg, false otherwise
   pure function BasicTensor_get_bg_stat(T) result(bg)
      implicit none
      logical                        :: bg

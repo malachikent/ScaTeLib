@@ -11,6 +11,7 @@ module tensor_workarounds_module
 
 #ifdef COMPILER_UNDERSTANDS_FORTRAN_2003
   abstract interface
+    ! Workaround for cray compiler
     subroutine subblock_op(drain,source,nel,scal1,scal2)
     import tensor_dp tensor_long_int
     implicit none
@@ -23,7 +24,9 @@ module tensor_workarounds_module
 #endif
 #endif
 
+   ! Convert integer to cptr interface
    interface int_to_c_ptr
+     !contains
      subroutine int_to_cptr_dummy ( in_, out_ ) bind (c, name="int_to_cptr_impl" )
        use, intrinsic :: iso_c_binding, only: C_INTPTR_T, C_PTR
        integer(C_INTPTR_T), intent(in) :: in_
@@ -126,6 +129,8 @@ module tensor_workarounds_module
 !
 !  end subroutine subtract_subblock
 !#endif
+
+  ! convert integer to cptr
   subroutine int_to_cptr_impl ( in_, out_ ) bind ( c, name="int_to_c_ptr_impl" )
     integer(C_INTPTR_T), intent(in)  :: in_
     integer(C_INTPTR_T), intent(out) :: out_
