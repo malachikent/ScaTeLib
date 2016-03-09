@@ -390,7 +390,7 @@ module tensor_TiledTensor_type_module
      class(TiledTensor) :: self
      integer(tensor_mpi_kind) :: nnod, me
      logical :: master
-     integer(tensor_long_int) :: i, res, pos, from, widx
+     integer(tensor_long_int) :: i, res, pos, from, widx, tsze
      integer :: nlti, os, tidx, loc_idx, counter
      integer :: dims(self%mode), tdim(self%mode), mode
      logical :: doit
@@ -426,19 +426,20 @@ module tensor_TiledTensor_type_module
 
        !Check if the current tile resides on the current node
 
+       tsze = self%tsize
        select type(self)
 #ifdef VAR_MPI
         type is(TiledDistributedTensor)
            call get_residence_of_tile_basic(&
               &int(nnod,kind=tensor_long_int),int(os,kind=tensor_long_int),&
-             &int(self%tsize,kind=tensor_long_int),i,res,pos,from,widx)
+             &tsze,i,res,pos,from,widx)
            doit    = (res==me)
            loc_idx = ((i-1)/nnod) + 1
 #endif
         class default
            call get_residence_of_tile_basic(&
               & 1_tensor_long_int,0_tensor_long_int,&
-              & int(self%tsize,kind=tensor_long_int),i,res,pos,from,widx)
+              & tsze,i,res,pos,from,widx)
            doit    = .true.
            loc_idx = i 
         end select
