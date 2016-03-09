@@ -2319,7 +2319,7 @@ module tensor_pdm_operations_simple_module
      real(tensor_dp), pointer  :: tmp(:)
      integer(tensor_long_int) :: tmps
      integer               :: elms_sent,last_flush_i,j
-     logical               :: internal_alloc,lock_outside,ls
+     logical               :: lock_outside,ls
      integer               :: maxintmp,b,e,minstart,bidx
      integer(tensor_mpi_kind),pointer   :: req(:)
      integer(tensor_long_int) :: itest,iti, nelintile
@@ -2483,9 +2483,6 @@ module tensor_pdm_operations_simple_module
         enddo
      endif
 #endif
-     if(internal_alloc)then
-        if( .not.lock_was_not_set .and. alloc_in_dummy )call tensor_mpi_win_flush(T%wi(1), local = .false.)
-     endif
 
      tmp  => null()
      call tensor_buffer_spec_unset(buf_)
