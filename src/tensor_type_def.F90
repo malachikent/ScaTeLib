@@ -183,6 +183,8 @@ module tensor_type_def_module
   public :: BasicTensor_get_bg_stat
   public :: label_get_filename
   public :: get_free_address
+  public :: BasicTensor_init_label
+  public :: BasicTensor_free_label
 
   private
 
@@ -191,6 +193,33 @@ module tensor_type_def_module
 
 
   contains
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   March, 2016
+  !Intent: Initialize the label of a basic tensor
+  !Output:
+  !       -self: the BasicTensor for which the label 
+  !              is initialized
+  subroutine BasicTensor_init_label(self)
+     implicit none
+     class(BasicTensor) :: self
+     allocate( self%label    )
+     ! Set initial label empty
+     write(self%label, *) ""
+  end subroutine BasicTensor_init_label
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   March, 2016
+  !Intent: Free the label of a basic tensor
+  !Output:
+  !       -self: the BasicTensor for which the label 
+  !              is freed
+  subroutine BasicTensor_free_label(self)
+     implicit none
+     class(BasicTensor) :: self
+     deallocate( self%label    )
+     self%label => null()
+  end subroutine BasicTensor_free_label
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   August, 2015
@@ -208,14 +237,12 @@ module tensor_type_def_module
      call tensor_stack_push("BasicTensor_init_all")
 
      allocate( self%bg_alloc )
-     allocate( self%label    )
 
      ! set if another buffer space is used for the allocation
      self%bg_alloc =.false.
      if(present(bg))self%bg_alloc = bg
 
-     ! Set initial label empty
-     write(self%label, *) ""
+     call BasicTensor_init_label(self)
 
 #ifdef VAR_MPI
 
@@ -252,9 +279,10 @@ module tensor_type_def_module
 #endif
 
      deallocate( self%bg_alloc )
-     deallocate( self%label    )
-
      self%bg_alloc   => null()
+
+     call BasicTensor_free_label(self)
+
 
      call tensor_stack_pop()
   end subroutine BasicTensor_free_all

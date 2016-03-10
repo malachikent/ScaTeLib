@@ -944,16 +944,20 @@ contains
   !       - fort: the double precision fortran array
   !       - dims: the dimension information of how to interpret the data in
   !               fort
+  !       - label: label the tensor
   !Output:
   !       - self: the tensor
-  subroutine tensor_assoc(self,fort,dims)
+  subroutine tensor_assoc(self,fort,dims,label)
     implicit none
     !> output  tensor
     class(tensor)           :: self
     integer, intent(in)     :: dims(:)
     real(tensor_dp), target :: fort(product(dims))
+    character*(*), intent(in), optional :: label
 
     call DenseTensor_assoc_main(self%p,fort,dims)
+
+    if(present( label )) call tensor_set_label(self,label)
 
   end subroutine tensor_assoc
 
@@ -1674,6 +1678,7 @@ contains
     select type(T)
     class is(DenseTensor)
        call SweetTensor_assoc(T,dims,mode)
+       call BasicTensor_init_label(T)
        T%p => fort
        call DenseTensor_assoc(T,dims,mode)
     class default
@@ -1703,6 +1708,7 @@ contains
     select type(T)
     class is(DenseTensor)
        call DenseTensor_deassoc(T)
+       call BasicTensor_free_label(T)
        T%p => null()
        call SweetTensor_deassoc(T)
     class default
@@ -3263,8 +3269,8 @@ contains
     logical, intent(in), optional :: force_sync,DataAsync
     integer :: i
     real(tensor_dp) :: tilemem,MemFree
-    integer :: o(f_T%mode),ro(f_T%mode)
-    logical :: fs, UpdateFullTensorFromOneNode
+    integer :: o(f_T%mode),ro(f_T%mode), n
+    logical :: fs, UpdateFullTensorFromOneNode, simple
     call tensor_stack_push("SweetTensor_cp_data")
 
     if(f_T%nelms/=t_T%nelms)then
@@ -3278,8 +3284,10 @@ contains
           o(i) = i
        enddo
     endif
+    simple = .true.
     do i = 1, f_T%mode
        ro(o(i)) = i
+       if(o(i)/=1) simple=.false.
     enddo
 
     fs = .false.
@@ -3294,7 +3302,12 @@ contains
 
        class is (DenseTensor)
 
-          call array_reorder(1.0E0_tensor_dp,f_T%p,f_T%dims,o,0.0E0_tensor_dp,t_T%p)
+          if( simple )then
+             n = size(f_T%p)
+             call dcopy(n,f_T%p,1,t_T%p,1)
+          else
+             call array_reorder(1.0E0_tensor_dp,f_T%p,f_T%dims,o,0.0E0_tensor_dp,t_T%p)
+          endif
           fs = .false.
 
 #ifdef VAR_MPI

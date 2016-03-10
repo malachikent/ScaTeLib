@@ -2360,7 +2360,7 @@ module tensor_pdm_operations_simple_module
 
 
      if(pre2/=0.0E0_tensor_dp.and.pre2/=1.0E0_tensor_dp)then
-        call TiledDistributedTensor_scale(T,pre2)
+        call BasicTensor_scale(T,pre2)
      endif
 
      !CHECK WHICH BUFFERING METHOD TO USE
@@ -2708,40 +2708,6 @@ module tensor_pdm_operations_simple_module
 
      call tensor_stack_pop()
   end subroutine TiledDistributedTensor_gather
-
-  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
-  !Date:   October, 2015
-  !Intent: scale a TiledDistributedTensor
-  !Input:
-  !       -sc: scaling factor for T
-  !Output:
-  !       -T:  the TiledDistributedTensor
-  subroutine TiledDistributedTensor_scale(T,sc)
-     implicit none
-     type(TiledDistributedTensor) :: T
-     real(tensor_dp) :: sc
-     integer     :: n
-     integer(tensor_mpi_kind), parameter :: root = 0
-     call tensor_stack_push("TiledDistributedTensor_scale")
-
-     if(call_slaves(T))then
-#ifdef TENSORS_IN_LSDALTON
-        call time_start_phase( PHASE_COMM )
-#endif
-        call pdm_tensor_sync(JOB_tensor_SCALE,T)
-        call tensor_mpi_bcast(sc,root,tensor_work_comm)
-     endif
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_WORK )
-#endif
-
-     n = size(T%p)
-     call dscal(T%p,sc,T%p,1)
-
-     if( tensor_always_sync ) call tensor_mpi_barrier(tensor_work_comm)
-
-     call tensor_stack_pop()
-  end subroutine TiledDistributedTensor_scale
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   October, 2015
@@ -4180,12 +4146,11 @@ module tensor_pdm_operations_simple_module
      real(tensor_dp), intent(in) :: sc
      logical, intent(in),optional :: force_sync
 #ifdef VAR_MPI
-     integer     :: i,ntiles
      integer(tensor_mpi_kind), parameter :: root = 0
-     integer(tensor_mpi_kind) :: me
 #endif
      real(tensor_dp) :: sc_int
      logical :: fs 
+     integer :: n
      call tensor_stack_push("BasicTensor_scale")
 
      sc_int = sc
@@ -4193,45 +4158,29 @@ module tensor_pdm_operations_simple_module
      fs = .false.
      if(present(force_sync))fs=force_sync
 
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_COMM )
-#endif
 
 #ifdef VAR_MPI
      if(call_slaves(T,ignore=.true.))then
         call pdm_tensor_sync(JOB_TENSOR_SCALE,T)
-        call tensor_mpi_bcast(sc_int,root,tensor_work_comm)
+        call tensor_buffer(sc_int,root=root,comm=tensor_work_comm)
+        call tensor_buffer(fs,finalize=.true.)
      endif
 #endif
 
-#ifdef TENSORS_IN_LSDALTON
-     call time_start_phase( PHASE_WORK )
-#endif
 
+     n = size(T%p)
+     call dscal(n,sc,T%p,1)
+
+
+#ifdef VAR_MPI
      select type(T)
-     class is (DenseTensor)
-        call dscal(int(T%nelms),sc_int,T%p,1)
-        fs = .false.
-
-#ifdef VAR_MPI
-     type is (TiledReplicatedTensor)
-        do i=1,T%ntiles
-           call dscal(int(T%ti(i)%e),sc_int,T%ti(i)%t,1)
-        enddo
-
      type is (TiledDistributedTensor)
-        do i=1,T%nlti
-           call dscal(int(T%ti(i)%e),sc_int,T%ti(i)%t,1)
-        enddo
-
-
-#endif
-     class default
-        call tensor_status_quit("Type not yet implemented",lspdm_stdout)
+        if( tensor_always_sync .or. fs) call tensor_mpi_barrier(tensor_work_comm)
+     type is(TiledReplicatedTensor)
+        if( tensor_always_sync .or. fs) call tensor_mpi_barrier(tensor_work_comm)
+     type is(DenseReplicatedTensor)
+        if( tensor_always_sync .or. fs) call tensor_mpi_barrier(tensor_work_comm)
      end select
-
-#ifdef VAR_MPI
-     if( tensor_always_sync .or. fs) call tensor_mpi_barrier(tensor_work_comm)
 #endif
 
     call tensor_stack_pop()

@@ -587,23 +587,16 @@
         A=>TensorArray(1)%p
         B=>TensorArray(2)%p
         C=>TensorArray(3)%p
-        D=>TensorArray(4)%p
-  
-        call tensor_buffer(INT1,root=root,comm=comm)
-        call tensor_buffer(LOG1,finalize=.true.)
   
         select type(A)
         type is (TiledDistributedTensor)
         select type(B)
-        type is (TiledDistributedTensor)
+        type is (DenseReplicatedTensor)
         select type(C)
         type is (DenseReplicatedTensor)
-        select type(D)
-        type is (DenseReplicatedTensor)
   
-           call TiledDistributedTensor_get_starting_guess(A,B,C,D,INT1,LOG1)
+           call TiledDistributedTensor_get_starting_guess(A,B,C)
   
-        end select
         end select
         end select
         end select
@@ -611,7 +604,6 @@
         A=>null()
         B=>null()
         C=>null()
-        D=>null()
   
      case(JOB_TENSOR_READ_MPI)
   
@@ -794,12 +786,11 @@
      case(JOB_tensor_SCALE)
   
         A=>TensorArray(1)%p
-        call tensor_mpi_bcast(REAL1,root,comm)
+
+        call tensor_buffer(real1,root=root,comm=comm)
+        call tensor_buffer(log1, finalize=.true.)
   
-        select type(A)
-        type is (TiledDistributedTensor)
-           call TiledDistributedTensor_scale(A,REAL1)
-        end select
+        call BasicTensor_scale(A,real1,force_sync=log1)
   
         A=>null()
      case default

@@ -2501,9 +2501,10 @@ contains
   !                dimensions)
   !       - fo:    specify the node which holds the first tile
   !       - bg:    allocation on the background buffer
+  !       - label: label the tensor
   !Output:
   !       - T:      the tensor to initialize
-  subroutine tensor_minit(T, dims, Ttype, local, tdim, fo, bg)
+  subroutine tensor_minit(T, dims, Ttype, local, tdim, fo, bg, label)
      implicit none
      type(tensor),                 intent(inout)        :: T
      integer,                      intent(in)           :: dims(:)
@@ -2511,6 +2512,7 @@ contains
      integer,                      intent(in), optional :: tdim(:)
      logical,                      intent(in), optional :: local, bg
      integer,                      intent(in), optional :: fo
+     character*(*),                intent(in), optional :: label
      integer(tensor_standard_int) :: tt
      logical :: loc
      real(tensor_dp) :: time_minit
@@ -2524,7 +2526,7 @@ contains
 
      if(loc) tt = TT_DenseTensor
 
-     call tensor_init_normal(T,dims,Ttype=tt,Atype=AT_Master,tdim=tdim,bg=bg)
+     call tensor_init_normal(T,dims,Ttype=tt,Atype=AT_Master,tdim=tdim,bg=bg,label=label)
 
      call tensor_stack_pop()
   end subroutine tensor_minit
@@ -2540,9 +2542,10 @@ contains
   !                dimensions)
   !       - fo:    specify the node which holds the first tile
   !       - bg:    allocation on the background buffer
+  !       - label: label the tensor
   !Output:
   !       - T:      the tensor to initialize
-  subroutine tensor_ainit(T, dims, Ttype, local, tdim, fo, bg)
+  subroutine tensor_ainit(T, dims, Ttype, local, tdim, fo, bg, label)
      implicit none
      type(tensor),                 intent(inout)        :: T
      integer,                      intent(in)           :: dims(:)
@@ -2550,6 +2553,7 @@ contains
      integer,                      intent(in), optional :: tdim(:)
      logical,                      intent(in), optional :: local, bg
      integer,                      intent(in), optional :: fo
+     character*(*),                intent(in), optional :: label
      integer(tensor_standard_int) :: tt
      logical :: loc
      real(tensor_dp) :: time_minit
@@ -2563,7 +2567,7 @@ contains
 
      if(loc) tt = TT_DenseTensor
 
-     call tensor_init_normal(T,dims,Ttype=tt,Atype=AT_All,tdim=tdim,bg=bg)
+     call tensor_init_normal(T,dims,Ttype=tt,Atype=AT_All,tdim=tdim,bg=bg,label=label)
 
      call tensor_stack_pop()
   end subroutine tensor_ainit
@@ -2579,9 +2583,10 @@ contains
   !                dimensions)
   !       - fo:    specify the node which holds the first tile
   !       - bg:    allocation on the background buffer
+  !       - label: label the tensor
   !Output:
   !       - T:      the tensor to initialize
-  subroutine tensor_init_normal(T,dims,Ttype,Atype,tdim,fo,bg)
+  subroutine tensor_init_normal(T,dims,Ttype,Atype,tdim,fo,bg,label)
      implicit none
      type(tensor), intent(inout)  :: T
      integer,      intent(in)     :: dims(:)
@@ -2590,6 +2595,7 @@ contains
      integer(tensor_standard_int), intent(in),optional :: Atype
      integer, intent(in),optional :: fo
      logical, intent(in),optional :: bg 
+     character*(*),                intent(in), optional :: label
 
      integer :: it, at, i
      call tensor_stack_push("tensor_init_normal")
@@ -2665,6 +2671,8 @@ contains
 #endif
      end select
 
+     if(present(label)) call tensor_set_label(T,label)
+
      call tensor_stack_pop()
   end subroutine tensor_init_normal
 
@@ -2673,18 +2681,26 @@ contains
   !Intent: initialization for dense tensors from a tensor
   !Input:
   !       - template: the template tensor is unmodified
-  !       - local:    overwrite the template type by TT_DenseTensor
+  !       - Ttype:    the integer type TT_<something> (see doc) to 
+  !                   overwrite the template type
+  !       - local:    overwrite the template type and Ttype by 
+  !                   TT_DenseTensor
   !       - order:    reorder argument template -[order]-> self
   !       - bg:       initialize the new tensor on the background buffer
+  !       - label:    label the tensor whith a different label 
+  !                   than template
   !Output:
   !       - self:     the tensor to initialize
-  subroutine tensor_init_from_tensor(self,template,local,order,bg)
+  subroutine tensor_init_from_tensor(self,template,Ttype,local,order,&
+        &bg,label)
      implicit none
      class(tensor)                 :: self
      class(tensor), intent(in)     :: template
      logical, intent(in), optional :: local
      logical, intent(in), optional :: bg 
      integer, intent(in), optional :: order(tensor_get_mode(template))
+     integer(tensor_standard_int), intent(in),optional :: Ttype
+     character*(*),                intent(in), optional :: label
      logical :: bgint
      integer :: o(tensor_get_mode(template))
      integer :: tt(tensor_get_mode(template))
@@ -2693,6 +2709,7 @@ contains
      integer :: nd(tensor_get_mode(template))
      integer(tensor_standard_int)  :: temp_Ttype
      integer :: mode, i
+     character(tensor_name_length) :: lab
      call tensor_stack_push("tensor_init_from_tensor")
 
      ! bg allocation ?
@@ -2701,9 +2718,14 @@ contains
 
      ! set the tensor type
      temp_Ttype = tensor_get_type(template)
+     if(present(Ttype)) temp_Ttype = Ttype
      if(present(local))then
         if(local) temp_Ttype = TT_DenseTensor
      endif
+
+     ! set the tensor label
+     write(lab,*) "Copy of "//trim(tensor_get_label(template))
+     if(present(label)) write(lab,*) trim(label)
 
      mode = tensor_get_mode(template)
 
@@ -2717,8 +2739,8 @@ contains
      endif
      do i=1,mode; nd(i) = td(o(i)); nt(i) = tt(o(i)); enddo
 
-     call tensor_init_normal(self,nd,Ttype=temp_Ttype,tdim=nt,&
-        &Atype=tensor_get_access_type(template),fo=tensor_get_offset(template),bg=bgint)
+     call tensor_init_normal(self,nd,Ttype=temp_Ttype,tdim=nt,Atype=tensor_get_access_type(template),&
+        &fo=tensor_get_offset(template),bg=bgint,label=lab)
 
      call tensor_cp_data(template,self,order=o,force_sync=.true.)
 
@@ -3067,7 +3089,7 @@ contains
      type(buffer_spec), intent(inout), optional :: buf
      logical, intent(in) ,optional         :: DataAsync,force_sync
      class(BasicTensor), pointer :: T1, T2
-     call tensor_stack_push("tensor_cp_data_class")
+     call tensor_stack_push("tensor_cp_data_class from: "//trim(tensor_get_label(f_T))//" to: "//trim(tensor_get_label(t_T)))
 
      T1 => f_T%p
      T2 => t_T%p
@@ -3076,7 +3098,7 @@ contains
      class is (SweetTensor)
         select type(T2)
         class is (SweetTensor)
-
+          
            call SweetTensor_cp_data(T1,T2,order=order,buf=buf,DataAsync=DataAsync,force_sync=force_sync)
 
         end select
@@ -3387,9 +3409,8 @@ contains
     real(tensor_dp),   intent(in) :: sc
     logical, optional, intent(in) :: force_sync
     
-#ifdef VAR_TENSOR_CLASS
     call BasicTensor_scale(T%p,sc,force_sync=force_sync)
-#endif
+
   end subroutine tensor_scale
 
 
