@@ -453,44 +453,44 @@ module tensor_pdm_operations_simple_module
      integer(tensor_long_int) :: nelms
      call tensor_stack_push("lspdm_init_global_buffer")
 
-     me = 0
-#ifdef VAR_MPI
-     call tensor_get_rank(me)
+!     me = 0
+!#ifdef VAR_MPI
+!     call tensor_get_rank(me)
+!
+!     if( me == 0 .and. call_slaves_from_slaveroutine )then
+!        call pdm_tensor_sync(JOB_LSPDM_INIT_GLOBAL_BUFFER)
+!     endif
+!
+!#endif
+     call tensor_warning("needs to be reimplemented")
 
-     if( me == 0 .and. call_slaves_from_slaveroutine )then
-        call pdm_tensor_sync(JOB_LSPDM_INIT_GLOBAL_BUFFER)
-     endif
-
-#endif
-     call tensor_status_quit("needs to be reimplemented",-1)
-
-     if( gm_buf%init )then
-        call tensor_status_quit("global buffer already initialized",-1)
-     endif
-
-     !Find the buffer size based on the allocated arrays
-     checked  = 0
-     nelms    = 0
-     gm_buf%n = 0
-     LoopAllAllocd: do i=1,n_arrays
-
-        if(.not.p_arr%free_addr_on_node(i))then
-           !if(p_arr%a(i)%itype==TT_TiledDistributedTensor.or.p_arr%a(i)%itype==TT_TiledReplicatedTensor)then
-
-              !nelms = max(nelms,long1*2*p_arr%a(i)%tsize)
-
-              !counter for fast exit
-              checked = checked + 1
-           !endif
-        endif
-
-        if(checked>=(n_arrays-count(p_arr%free_addr_on_node))) exit LoopAllAllocd
-
-     enddo LoopAllAllocd
-
-     call lspdm_reinit_global_buffer(nelms)
-
-     gm_buf%init = .true.
+!     if( gm_buf%init )then
+!        call tensor_status_quit("global buffer already initialized",-1)
+!     endif
+!
+!     !Find the buffer size based on the allocated arrays
+!     checked  = 0
+!     nelms    = 0
+!     gm_buf%n = 0
+!     LoopAllAllocd: do i=1,n_arrays
+!
+!        if(.not.p_arr%free_addr_on_node(i))then
+!           !if(p_arr%a(i)%itype==TT_TiledDistributedTensor.or.p_arr%a(i)%itype==TT_TiledReplicatedTensor)then
+!
+!              !nelms = max(nelms,long1*2*p_arr%a(i)%tsize)
+!
+!              !counter for fast exit
+!              checked = checked + 1
+!           !endif
+!        endif
+!
+!        if(checked>=(n_arrays-count(p_arr%free_addr_on_node))) exit LoopAllAllocd
+!
+!     enddo LoopAllAllocd
+!
+!     call lspdm_reinit_global_buffer(nelms)
+!
+!     gm_buf%init = .true.
 
      call tensor_stack_pop()
   end subroutine lspdm_init_global_buffer
