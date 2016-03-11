@@ -525,27 +525,28 @@ module tensor_pdm_operations_simple_module
      logical, intent(in) :: call_slaves_from_slaveroutine
      integer(tensor_mpi_kind) :: me
      call tensor_stack_push("lspdm_free_global_buffer")
-
-     me = 0
-#ifdef VAR_MPI
-     call tensor_get_rank(me)
-
-     if( me == 0 .and. call_slaves_from_slaveroutine )then
-        call pdm_tensor_sync(JOB_LSPDM_FREE_GLOBAL_BUFFER)
-     endif
-
-#endif
-
-     if( .not. gm_buf%init )then
-        call tensor_status_quit("global buffer not initialized",-1)
-     endif
-
-     if(associated(gm_buf%buf))then
-        call tensor_free_mem(gm_buf%buf)
-     endif
-
-     gm_buf%n    = 0
-     gm_buf%init = .false.
+     call tensor_warning("currently this is not implemented")
+!
+!     me = 0
+!#ifdef VAR_MPI
+!     call tensor_get_rank(me)
+!
+!     if( me == 0 .and. call_slaves_from_slaveroutine )then
+!        call pdm_tensor_sync(JOB_LSPDM_FREE_GLOBAL_BUFFER)
+!     endif
+!
+!#endif
+!
+!     if( .not. gm_buf%init )then
+!        call tensor_status_quit("global buffer not initialized",-1)
+!     endif
+!
+!     if(associated(gm_buf%buf))then
+!        call tensor_free_mem(gm_buf%buf)
+!     endif
+!
+!     gm_buf%n    = 0
+!     gm_buf%init = .false.
      call tensor_stack_pop()
   end subroutine lspdm_free_global_buffer
 
