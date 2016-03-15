@@ -2418,7 +2418,7 @@ module tensor_pdm_operations_simple_module
         e = b + nelintile - 1
 
 #ifdef USE_REQUEST_MPI3_ROUTINES
-        ls = arr%lock_set(1)
+        ls = T%lock_set(1)
 #else
         if( alloc_in_dummy )then
            ls = T%lock_set(1)
@@ -2466,13 +2466,13 @@ module tensor_pdm_operations_simple_module
      endif
 
 #ifdef USE_REQUEST_MPI3_ROUTINES
-     do i=minstart, arr%ntiles
+     do i=minstart, T%ntiles
         !nelintile = get_Tsize_c(i,int(T%dims),int(T%tdim),int(T%mode))
         bidx = mod(i-1,maxintmp)+1
         call tensor_mpi_wait(req(bidx))
      enddo
-     if(arr%lock_set(1).and.lock_was_not_set)then
-        call tensor_unlock_wins(arr, all_nodes = .true.)
+     if(T%lock_set(1).and.lock_was_not_set)then
+        call BasicTensor_unlock_wins(T, all_nodes = .true.)
      endif
 #else
 
