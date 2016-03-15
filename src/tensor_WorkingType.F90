@@ -576,7 +576,9 @@ contains
      integer(tensor_long_int)      :: nelms
      class(tensor), intent(in) :: self
      integer,intent(in)            :: lt_idx
-     nelms = product(BasicTensor_local_tile_dims(self%p,lt_idx))
+     integer :: dims(tensor_get_mode(self))
+     dims  = BasicTensor_local_tile_dims(self%p,lt_idx)
+     nelms = product(dims)
   end function tensor_local_tile_nelms
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   February, 2016
