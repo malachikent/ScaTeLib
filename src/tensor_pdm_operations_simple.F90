@@ -2382,6 +2382,9 @@ module tensor_pdm_operations_simple_module
      enddo
 
      maxintmp = tmps / T%tsize
+#ifdef USE_REQUEST_MPI3_ROUTINES
+     call tensor_alloc_mem(req,maxintmp)
+#endif
 
      !call tensor_alloc_mem(req,maxintmp)
 

@@ -142,7 +142,7 @@ Using {\scate} a tensor may be initialize for a serial implementation using the 
 \subfuncint{tensor_init_normal}{}{2575}{2598}{src/tensor_interface.F90}
 \subfuncint{tensor_init_from_tensor}{}{2679}{2703}{src/tensor_interface.F90}
 \end{itemize}
-\subfuncint{tensor_free}{Free a general tensor}{803}{810}{src/tensor_WorkingType.F90}
+\subfuncint{tensor_free}{Free a general tensor}{805}{812}{src/tensor_WorkingType.F90}
 \end{itemize}
 
 \subsection{Using tensor functions} \label{sec:UsingSerial}
@@ -150,8 +150,8 @@ After the initalization described in Sections~\ref{sec:InitFinalSerial} and~\ref
 
 After the initialization of a tensor with \refSFI{tensor_init} the tensor has to be populated with data. As already explained to zero a tensor, the function \refSFI{tensor_zero} is to be called. In order to populate a tensor with random numbers the function \refSFI{tensor_random} should be used. 
 \begin{itemize}
-\subfuncint{tensor_zero}{}{856}{863}{src/tensor_WorkingType.F90}
-\subfuncint{tensor_random}{}{871}{878}{src/tensor_WorkingType.F90}
+\subfuncint{tensor_zero}{}{858}{865}{src/tensor_WorkingType.F90}
+\subfuncint{tensor_random}{}{873}{880}{src/tensor_WorkingType.F90}
 \end{itemize}
 
 However, in order to populate a tensor with more meaningful data different functionality provided by {\scate} may be used. Depending on the specific needs of the implementor it may be more appropriate to use one or another based on performance, memory and ease of use. For example if a fortran array with the data to be converted into the tensor format exists, then the function \refSFI{tensor_convert} may be used to copy the data from a fortran array to the tensor format, or the function \refSFI{tensor_cp_data} may be used to copy data from one tensor to another.
@@ -162,8 +162,8 @@ However, in order to populate a tensor with more meaningful data different funct
 
 If none of these functions meet the requirements of the host program, there is the (slow) possibility to put elements into a specific position in the tensor or get an element from a specific position of a tensor. For this pupose there exist the subroutine \refSFI{tensor_set_elm} and the function \refSFI{tensor_get_elm}, respectively.
 \begin{itemize}
-\subfuncint{tensor_set_elm}{}{656}{668}{src/tensor_WorkingType.F90}
-\subfuncint{tensor_get_elm}{}{636}{648}{src/tensor_WorkingType.F90}
+\subfuncint{tensor_set_elm}{}{658}{670}{src/tensor_WorkingType.F90}
+\subfuncint{tensor_get_elm}{}{638}{650}{src/tensor_WorkingType.F90}
 \end{itemize}
 
 
