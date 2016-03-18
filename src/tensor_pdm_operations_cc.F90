@@ -555,7 +555,7 @@ module tensor_pdm_operations_cc_module
      !> extract decnp indices
      logical, intent(in)                 :: decnp
      integer :: nocc,nvirt,i,a,b,j,ix,jx
-     integer, dimension(4) :: new_dims, o, dims, tdim, ntpm
+     integer, dimension(4) :: new_dims, o, dims, ntpm
      integer, pointer :: idxatil(:), idxbtil(:)
      integer :: lt, gt, di, da, dj, db, nidxa, nidxb, a_eos,b_eos, nlti
      real(tensor_dp), pointer :: tile(:,:,:,:), Eos(:,:,:,:), tp(:)
@@ -564,7 +564,6 @@ module tensor_pdm_operations_cc_module
      call tensor_stack_push("TiledDistributedTensor_extract_eos_virt")
 
      call tensor_get_rank(me)
-     call tensor_get_size(nnod)
 
      ! Initialize stuff
      ! ****************
@@ -600,13 +599,16 @@ module tensor_pdm_operations_cc_module
 
         call get_midx(gt,o,ntpm,4)
 
-        tdim =  BasicTensor_local_tile_dims(tensor_full,lt)
+        da = BasicTensor_local_tile_dims_idx(tensor_full,lt,1)
+        di = BasicTensor_local_tile_dims_idx(tensor_full,lt,2)
+        db = BasicTensor_local_tile_dims_idx(tensor_full,lt,3)
+        dj = BasicTensor_local_tile_dims_idx(tensor_full,lt,4)
         tp   => BasicTensor_local_tile_ptr(tensor_full,lt)
 
 #ifdef VAR_PTR_RESHAPE
-        tile(1:tdim(1),1:tdim(2),1:tdim(3),1:tdim(4)) => tp
+        tile(1:da,1:di,1:db,1:dj) => tp
 #elif defined(COMPILER_UNDERSTANDS_FORTRAN_2003)
-        all c_f_pointer(c_loc(tdim(1)),tile,tdim)
+        all c_f_pointer(c_loc(tp(1)),tile,[da,di,db,dj])
 #else
         call tensor_status_quit("ERROR, YOUR COMPILER IS NOT F2003 COMPATIBLE",-1)
 #endif
@@ -616,10 +618,6 @@ module tensor_pdm_operations_cc_module
            o(j)=(o(j)-1)*tensor_full%tdim(j)
         enddo
 
-        da = tdim(1)
-        di = tdim(2)
-        db = tdim(3)
-        dj = tdim(4)
 
         ! GET EOS mapping to the tile
         nidxa = 0
@@ -705,7 +703,7 @@ module tensor_pdm_operations_cc_module
      !> extract decnp indices
      logical, intent(in) :: decnp
      integer :: nocc,nvirt,i,a,b,j,ix,jx
-     integer, dimension(4) :: new_dims, o, dims, tdim, ntpm
+     integer, dimension(4) :: new_dims, o, dims, ntpm
      integer, pointer :: idxitil(:), idxjtil(:)
      integer :: lt, gt, di, da, dj, db, nidxi, nidxj, i_eos, j_eos, nlti
      real(tensor_dp), pointer :: tile(:,:,:,:), Eos(:,:,:,:), tp(:)
@@ -714,7 +712,6 @@ module tensor_pdm_operations_cc_module
      call tensor_stack_push("TiledDistributedTensor_extract_eos_occ")
 
      call tensor_get_rank(me)
-     call tensor_get_size(nnod)
 
      ! Initialize stuff
      ! ****************
@@ -749,13 +746,16 @@ module tensor_pdm_operations_cc_module
 
         call get_midx(gt,o,ntpm,4)
 
-        tdim =  BasicTensor_local_tile_dims(tensor_full,lt)
+        da = BasicTensor_local_tile_dims_idx(tensor_full,lt,1)
+        di = BasicTensor_local_tile_dims_idx(tensor_full,lt,2)
+        db = BasicTensor_local_tile_dims_idx(tensor_full,lt,3)
+        dj = BasicTensor_local_tile_dims_idx(tensor_full,lt,4)
         tp   => BasicTensor_local_tile_ptr(tensor_full,lt)
 
 #ifdef VAR_PTR_RESHAPE
-        tile(1:tdim(1),1:tdim(2),1:tdim(3),1:tdim(4)) => tp
+        tile(1:da,1:di,1:db,1:dj) => tp
 #elif defined(COMPILER_UNDERSTANDS_FORTRAN_2003)
-        all c_f_pointer(c_loc(tdim(1)),tile,tdim)
+        all c_f_pointer(c_loc(tp(1)),tile,[da,di,db,dj])
 #else
         call tensor_status_quit("ERROR, YOUR COMPILER IS NOT F2003 COMPATIBLE",-1)
 #endif
@@ -764,11 +764,6 @@ module tensor_pdm_operations_cc_module
         do j=1,tensor_full%mode
            o(j)=(o(j)-1)*tensor_full%tdim(j)
         enddo
-
-        da = tdim(1)
-        di = tdim(2)
-        db = tdim(3)
-        dj = tdim(4)
 
         ! GET EOS mapping to the tile
         nidxi = 0
