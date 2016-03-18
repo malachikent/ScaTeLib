@@ -22,6 +22,7 @@ program simple_tensor_use
    type(tensor)    :: A,B,C
    integer(kind=8) :: bytes_used
 
+   bytes_used = 0
 
    print *,"Before initialization, bytes_used:   ",bytes_used
 

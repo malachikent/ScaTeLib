@@ -673,7 +673,7 @@ contains
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   August 2015
-  !Intent: updatte an element in a tensor, TODO: Implement an accumulate verion!
+  !Intent: updatte an element in a tensor as self .op. elm
   !Input:
   !       - idx:  the modal index of the element to set
   !       - elm:  the element to set
@@ -682,12 +682,13 @@ contains
   !       - self: the tensor
   subroutine tensor_upd_elm(self,idx,elm,op)
      implicit none
-     !> the tensor to free
-     class(tensor) :: self
-     integer, intent(in) :: idx(:)
-     character, intent(in), optional :: op
-     real(tensor_dp), intent(in) :: elm
+     class(tensor)                         :: self
+     integer,         intent(in)           :: idx(:)
+     character,       intent(in), optional :: op
+     real(tensor_dp), intent(in)           :: elm
+
      character :: o
+
      o = '+'
      if(present(op)) o = op
 
@@ -695,8 +696,10 @@ contains
   
      select case(o)
      case('+')
+        !TODO: Implement an accumulate verion!
         call tensor_set_element_basic(self%p,idx,tensor_get_element_basic(self%p,idx)+elm)
      case('-')
+        !TODO: Implement an accumulate verion!
         call tensor_set_element_basic(self%p,idx,tensor_get_element_basic(self%p,idx)-elm)
      case('*')
         call tensor_set_element_basic(self%p,idx,tensor_get_element_basic(self%p,idx)*elm)

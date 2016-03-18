@@ -1,11 +1,12 @@
 
 depend_list=doc.tex \
 	    bib.bib \
-	    update_doc.py \
-	    ../src/*.F90
+	    OCDscript.py \
+	    ../src/*.F90 \
+	    ../src/autogen/*.F90
 
 doc.pdf: $(depend_list)
-	python update_doc.py
+	python OCDscript.py
 	pdflatex doc
 	bibtex doc
 	pdflatex doc

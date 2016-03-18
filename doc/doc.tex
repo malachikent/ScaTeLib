@@ -7,6 +7,7 @@
 \usepackage{verbatim}
 \usepackage{hyperref}
 \usepackage{ifthen}
+\usepackage[onehalfspacing]{setspace}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% From:  http://tex.stackexchange.com/questions/146062/trouble-defining-a-macro-that-typesets-underscore-characters-as
@@ -58,13 +59,13 @@
 %Parameters and counters (arg1: param or counter name, arg2: description)
 \newcommand{\paramcounter}[2]{\item \utexttt{#1}: \labVAR{#1} #2}
 %Subroutines, Functions and Interfaces (arg1: sfi name, arg2: description, arg3: first line, arg4: last line, arg5: file path)
-\newcommand{\subfuncint}[5]{%
+\newcommand{\subfuncint}[5]{\begin{singlespace}%
   \item{\utexttt{#1}} \labSFI{#1} in: \filepath{#5}: #3 \\ 
     \lstinputlisting[language=Fortran, firstline=#3, lastline=#4]{../#5}%
-    \ifthenelse{\equal{#2}{}}{}{\textbf{Description:} #2}%
+    \ifthenelse{\equal{#2}{}}{}{\textbf{Description:} #2}\end{singlespace}%
   }
-\newcommand{\interfacedto}[5]{%
-  \item{\utexttt{#1}} \labSFI{#1} location: \filepath{#5} lines: #3-#4 %
+\newcommand{\interfacedto}[5]{\begin{singlespace}%
+  \item{\utexttt{#1}} \labSFI{#1} location: \filepath{#5} lines: #3-#4\end{singlespace}%
     %\lstinputlisting[language=Fortran, firstline=#3, lastline=#4]{../#5}%
   }
 
@@ -124,46 +125,53 @@ For the serial use of {\scate} only a BLAS libary is required. For the basic ser
 \subsection{initialization and finalization} \label{sec:InitFinalSerial}
 {\scate} is initialized calling the \refSFI{tensor_initialize_interface} subroutine before the tensor library is operational. in the very end, before the program is finished \refSFI{tensor_finalize_interface} must be called to free the remaining pointers. In principle, {\scate} may be initialized and finalized arbitrarily often during the execution of the host program, but it is not recommended. 
 
-The \refSFI{tensor_initialize_interface} subroutine in its simplest version takes a communicator as input. In the case of non--MPI builds as described here we may pass \refVAR{tensor_comm_null} to the initalization subroutine. Another relevant argument for the \refSFI{tensor_initialize_interface} subroutine is the \texttt{mem\_ctr} argument which will contain the current memory status of the tensor library at a given time.
+The \refSFI{tensor_initialize_interface} subroutine in its simplest version takes a communicator as input. In the case of non--MPI builds here we may pass \refVAR{tensor_comm_null} to the initalization subroutine. Another relevant argument for the \refSFI{tensor_initialize_interface} subroutine is the \texttt{mem\_ctr} argument which has to be initialized at call--time and will contain the current memory status of the tensor library at a given time.
 \begin{itemize}
-\subfuncint{tensor_initialize_interface}{This is the first function of the tensor interface that needs to be called by the host program in order to use {\scate}. This call initializes memory and mpi counters and allocates some memory.}{437}{454}{src/tensor_interface.F90}
+\subfuncint{tensor_initialize_interface}{This is the first function of the tensor interface that needs to be called by the host program in order to use {\scate}. This call initializes memory and mpi counters and allocates some memory.}{436}{453}{src/tensor_interface.F90}
 \end{itemize}
-
 Upon shutdown with \refSFI{tensor_finalize_interface} will deallocate the necessary quantities \emph{but} not the tensors allcated by the user, thus if an error occurs in this routine, it is most likely a tensor that was not freed by the host program. An example for how to use the \refSFI{tensor_initialize_interface} and \refSFI{tensor_finalize_interface} subroutines is given \filepath{/doc/examples/example1.F90}.
 \begin{itemize}
-\subfuncint{tensor_finalize_interface}{This is the very last function of the tensor interface that needs to be called. All remaining deallocations (except for the tensors allocated by the user) are perforemd and the memory counters are checked.}{489}{492}{src/tensor_interface.F90}
+\subfuncint{tensor_finalize_interface}{This is the very last function of the tensor interface that needs to be called. All remaining deallocations (except for the tensors allocated by the user) are perforemd and the memory counters are checked.}{488}{491}{src/tensor_interface.F90}
 \end{itemize}
+An example of how to use the \refSFI{tensor_initialize_interface} and \refSFI{tensor_finalize_interface} functions can be found in the file \filepath{doc/examples/example1.F90}.
 
 \subsection{Initializing and freeing a tensor} \label{sec:InitFreeSerial}
-Using {\scate} a tensor may be initialize for a serial implementation using the \refSFI{tensor_init} interface, only giving the dimensions and the mode of the tensor as demonstrated in \filepath{/doc/examples/example1.F90}. Please note that initializing does not zero the tensor due to performance considerations. In order to zero a tensor, the function \refSFI{tensor_zero} has to be called after the initialization. All the memory associated with a tensor is freed by calling \refSFI{tensor_free}.
+Using {\scate} a tensor may be initialize for a serial implementation using the \refSFI{tensor_init} interface, only giving the dimensions of the tensor as demonstrated in \filepath{/doc/examples/example1.F90}. Please note that initializing does not zero the tensor due to performance considerations. In order to zero a tensor, the function \refSFI{tensor_zero} has to be called after the initialization. All the memory associated with a tensor is freed by calling \refSFI{tensor_free}.
 \begin{itemize}
-\subfuncint{tensor_init}{The interface to initialize general tensors contains the following subroutines:}{416}{420}{src/tensor_interface.F90}
+\subfuncint{tensor_init}{The interface to initialize general tensors contains the following subroutines:}{416}{419}{src/tensor_interface.F90}
 \begin{itemize}
-\subfuncint{tensor_init_normal}{}{2575}{2598}{src/tensor_interface.F90}
-\subfuncint{tensor_init_from_tensor}{}{2679}{2703}{src/tensor_interface.F90}
+\subfuncint{tensor_init_normal}{}{2576}{2599}{src/tensor_interface.F90}
+\subfuncint{tensor_init_from_tensor}{}{2680}{2704}{src/tensor_interface.F90}
 \end{itemize}
-\subfuncint{tensor_free}{Free a general tensor}{805}{812}{src/tensor_WorkingType.F90}
+\subfuncint{tensor_free}{Free a general tensor}{808}{815}{src/tensor_WorkingType.F90}
 \end{itemize}
 
 \subsection{Using tensor functions} \label{sec:UsingSerial}
-After the initalization described in Sections~\ref{sec:InitFinalSerial} and~\ref{sec:InitFreeSerial} any operation defined in the public interface in \filepath{/src/tensor_interface.F90} will be available. The functionality that is available for local tensors in a serial installation of {\scate} is a subset of the full functionality and the additional functionality from using MPI builds will be explained in Section~\ref{sec:parSec}.
+After the initalization described in Sections~\ref{sec:InitFinalSerial} and~\ref{sec:InitFreeSerial} any operation defined in the public interface in \filepath{src/tensor_interface.F90} will be available. The functionality that is available for local tensors in a serial installation of {\scate} is a subset of the full functionality and the additional functionality from using MPI builds will be explained in Section~\ref{sec:parSec}.
 
+\subsubsection{Populating a tensor with data}
 After the initialization of a tensor with \refSFI{tensor_init} the tensor has to be populated with data. As already explained to zero a tensor, the function \refSFI{tensor_zero} is to be called. In order to populate a tensor with random numbers the function \refSFI{tensor_random} should be used. 
 \begin{itemize}
-\subfuncint{tensor_zero}{}{858}{865}{src/tensor_WorkingType.F90}
-\subfuncint{tensor_random}{}{873}{880}{src/tensor_WorkingType.F90}
+\subfuncint{tensor_zero}{}{861}{868}{src/tensor_WorkingType.F90}
+\subfuncint{tensor_random}{}{876}{883}{src/tensor_WorkingType.F90}
 \end{itemize}
-
-However, in order to populate a tensor with more meaningful data different functionality provided by {\scate} may be used. Depending on the specific needs of the implementor it may be more appropriate to use one or another based on performance, memory and ease of use. For example if a fortran array with the data to be converted into the tensor format exists, then the function \refSFI{tensor_convert} may be used to copy the data from a fortran array to the tensor format, or the function \refSFI{tensor_cp_data} may be used to copy data from one tensor to another.
+However, in order to populate a tensor with more meaningful data different functionality provided by {\scate} may be used. Depending on the specific needs of the implementor it may be more appropriate to use one of the following functions after considering these parameters: performance, memory and ease of use. For example if a fortran array with the data to be converted into the tensor format exists, then the function \refSFI{tensor_convert} may be used to copy the data from a fortran array to the tensor format, or the function \refSFI{tensor_cp_data} may be used to copy data from one tensor to another.
 \begin{itemize}
 \subfuncint{tensor_convert}{}{342}{347}{src/tensor_interface.F90}
 \subfuncint{tensor_cp_data}{}{397}{400}{src/tensor_interface.F90}
 \end{itemize}
-
-If none of these functions meet the requirements of the host program, there is the (slow) possibility to put elements into a specific position in the tensor or get an element from a specific position of a tensor. For this pupose there exist the subroutine \refSFI{tensor_set_elm} and the function \refSFI{tensor_get_elm}, respectively.
+If none of these functions meet the requirements of the host program, there is the (slow) possibility to put elements into a specific position in the tensor or get an element from a specific position of a tensor. For this pupose there exist the subroutine \refSFI{tensor_set_elm} and the function \refSFI{tensor_get_elm}, respectively. For completeness we name the function \refSFI{tensor_upd_elm} which may be used to update an element of a tensor. 
 \begin{itemize}
 \subfuncint{tensor_set_elm}{}{658}{670}{src/tensor_WorkingType.F90}
 \subfuncint{tensor_get_elm}{}{638}{650}{src/tensor_WorkingType.F90}
+\subfuncint{tensor_upd_elm}{}{674}{688}{src/tensor_WorkingType.F90}
+\end{itemize}
+\subsubsection{Tensor operations}
+Once the tensors contain meaningful data several algebraic tensor functions are currently available. The functions presented here are implemented for all tensor classes and any implementation should therefore work with all implemented tensor classes, however for optimization purposes some of the functions have addional arguments.
+\begin{itemize}
+\subfuncint{tensor_add}{}{633}{657}{src/tensor_interface.F90}
+\subfuncint{tensor_hmul}{}{1046}{1062}{src/tensor_interface.F90}
+\subfuncint{tensor_ddot}{}{2220}{2237}{src/tensor_interface.F90}
 \end{itemize}
 
 
@@ -310,14 +318,7 @@ This section contains descriptions of all public subroutines, functions and inte
 %\interfacedto{get_residence_of_tile88884}{generated}{750}{757}{src/tensor_pdm_basic.F90}
 %\interfacedto{get_residence_of_tile88888}{generated}{760}{767}{src/tensor_pdm_basic.F90}
 %\end{itemize}
-\subfuncint{tensor_add}{General tensor addition interface}{634}{658}{src/tensor_interface.F90}
-\begin{itemize}
-\end{itemize}
-\begin{itemize}
-\end{itemize}
-\subfuncint{tensor_scale}{This interface refers to the following subtoutines:}{3398}{3410}{src/tensor_interface.F90}
-\begin{itemize}
-\end{itemize}
+\subfuncint{tensor_scale}{This interface refers to the following subtoutines:}{3402}{3414}{src/tensor_interface.F90}
 \subfuncint{tensor_contract}{This generic interface has two basic members, one contraction routine with a numerical input pattern and one contraction routine with a symbolic input pattern:}{408}{412}{src/tensor_interface.F90}
 \begin{itemize}
 \subfuncint{tensor_contract_class}{}{1227}{1265}{src/tensor_interface.F90}

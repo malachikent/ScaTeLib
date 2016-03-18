@@ -415,8 +415,7 @@ module tensor_interface_module
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   September, 2015
-  !Intent: Interface to tensor initializations for the old and 
-  !        the new types
+  !Intent: Interface for tensor initializations
   interface tensor_init
      module procedure tensor_init_normal,&
                     & tensor_init_from_tensor
@@ -1046,14 +1045,15 @@ contains
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   late 2015
-  !Intent: add a scaled array to another array. The data may have different
-  !        distributions in the two arrays to be added.
+  !Intent: add a scaled array to another array. The data may 
+  !        have different distributions in the two arrays.
   !        adding according to A = alpha * A * B 
   !Input:
-  !       -A: result tensor
   !       -B: second tensor of the product
   !       -alpha: scaling factor for the result
   !       -order: optional reorder argument from A to match B  (A -> B)
+  !Output:
+  !       -A: result tensor
   subroutine tensor_hmul(alpha,A,B,order)
      implicit none
      real(tensor_dp),intent(in) :: alpha
@@ -2223,8 +2223,9 @@ contains
   !Input:
   !       - T1 : tensor 1
   !       - T2 : tensor 2
-  !       - opt_par : optional integer specifying on which node the result
-  !                   should be stored, default 0
+  !       - opt_par : optional integer specifying on which 
+  !                   node the result should be stored,
+  !                   default 0
   !       - order : order argument T1 -[order]-> T2
   !Output:
   !       - res :  result of the operation
@@ -2574,7 +2575,7 @@ contains
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   January 2015
-  !Intent: Main initialization routine
+  !Intent: General tensor initialization
   !Input:
   !       - dims:  the dimensions
   !       - Ttype: the integer type TT_<something> (see doc)
@@ -2678,7 +2679,7 @@ contains
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   September, 2015
-  !Intent: initialization for dense tensors from a tensor
+  !Intent: copy intialization
   !Input:
   !       - template: the template tensor is unmodified
   !       - Ttype:    the integer type TT_<something> (see doc) to 
@@ -2724,8 +2725,11 @@ contains
      endif
 
      ! set the tensor label
-     write(lab,*) "Copy of "//trim(tensor_get_label(template))
-     if(present(label)) write(lab,*) trim(label)
+     if(present(label))then
+        write(lab,*) trim(label)
+     else
+        write(lab,*) "Copy of "//trim(tensor_get_label(template))
+     endif
 
      mode = tensor_get_mode(template)
 
