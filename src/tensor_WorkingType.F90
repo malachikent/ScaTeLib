@@ -176,6 +176,7 @@ public :: BasicTensor_get_nlti
 public :: BasicTensor_get_ntpm
 public :: BasicTensor_local_tile_gt
 public :: BasicTensor_local_tile_dims
+public :: BasicTensor_local_tile_dims_idx
 public :: BasicTensor_get_win_locked
 public :: BasicTensor_init_Dense
 public :: SweetTensor_cp_data
@@ -263,6 +264,7 @@ contains
      class(tensor), intent(in) :: self
      nelms = BasicTensor_get_nelms(self%p)
   end function tensor_get_nelms
+
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   August 2015
   !Intent: get the number of elements from a tensor
@@ -276,6 +278,7 @@ contains
      class(tensor), intent(in) :: self
      bg = BasicTensor_get_bg_stat(self%p)
   end function tensor_get_bg
+
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   August 2015
   !Intent: get the mode of a tensor
@@ -288,12 +291,9 @@ contains
      !> the tensor to free
      class(tensor), intent(in) :: self
      integer :: mode
-#ifdef VAR_TENSOR_CLASS
      mode = BasicTensor_get_mode(self%p)
-#else
-     mode = 1
-#endif
   end function tensor_get_mode
+
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   August 2015
   !Intent: get the dimensions of a tensor
@@ -306,8 +306,12 @@ contains
      !> the tensor to free
      class(tensor), intent(in) :: self
      integer                   :: dims(tensor_get_mode(self))
-     dims = BasicTensor_get_dims(self%p,tensor_get_mode(self))
+     integer                   :: d(tensor_get_mode(self))
+     ! Intel workraound
+     d    = BasicTensor_get_dims(self%p,tensor_get_mode(self))
+     dims = d
   end function tensor_get_dims
+
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   August 2015
   !Intent: get the dimension of mode i of a tensor
@@ -323,13 +327,11 @@ contains
      integer,intent(in)            :: modei
      integer                       :: d
      integer                       :: dims(tensor_get_mode(self))
-#ifdef VAR_TENSOR_CLASS
+     ! Intel workraound
      dims = BasicTensor_get_dims(self%p,tensor_get_mode(self))
-#else
-     dims = 0
-#endif
-     d = dims(modei)
+     d    = dims(modei)
   end function tensor_get_dims_idx
+
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   August 2015
   !Intent: get the addresses in the persisten array of a tensor
@@ -561,8 +563,13 @@ contains
      class(tensor), intent(in) :: self
      integer,intent(in)            :: lt_idx
      integer :: dims(tensor_get_mode(self))
-     dims = BasicTensor_local_tile_dims(self%p,lt_idx)
+
+     integer :: d(tensor_get_mode(self))
+     ! Intel workaround
+     d    = BasicTensor_local_tile_dims(self%p,lt_idx)
+     dims = d
   end function tensor_local_tile_dims
+
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   February, 2016
   !Intent: get the (actual) nuber of elements of a local (on the current node) tile of a tensor
@@ -580,23 +587,22 @@ contains
      dims  = BasicTensor_local_tile_dims(self%p,lt_idx)
      nelms = product(dims)
   end function tensor_local_tile_nelms
+
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   February, 2016
   !Intent: get the (actual) mode i dimension of a local (on the current node) tile of a tensor
   !Input:
   !       - self:   the tensor
   !       - lt_idx: local tile index
-  !       - modei:  mode i of the dimension array to be returned
+  !       - imode:  mode i of the dimension array to be returned
   !Output:
   !       - d:      the actual tile dimension of mode i
-  pure function tensor_local_tile_dims_idx(self,lt_idx,modei) result(d)
+  pure function tensor_local_tile_dims_idx(self,lt_idx,imode) result(d)
      implicit none
      integer                   :: d
      class(tensor), intent(in) :: self
-     integer,intent(in)        :: lt_idx, modei
-     integer :: dims(tensor_get_mode(self))
-     dims = BasicTensor_local_tile_dims(self%p,lt_idx)
-     d    = dims(modei)
+     integer,intent(in)        :: lt_idx, imode
+     d = BasicTensor_local_tile_dims_idx(self%p,lt_idx,imode)
   end function tensor_local_tile_dims_idx
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -628,11 +634,7 @@ contains
      !> the tensor to free
      class(tensor), intent(in) :: self
      real(tensor_dp), pointer :: ptr(:)
-#ifdef VAR_TENSOR_CLASS
      ptr => BasicTensor_get_data_ptr(self%p)
-#else
-     ptr => null()
-#endif
   end function tensor_get_data_ptr
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -648,11 +650,7 @@ contains
      real(tensor_dp)              :: elm
      class(tensor)                :: self
      integer,       intent(in)    :: idx(:)
-#ifdef VAR_TENSOR_CLASS
      elm = tensor_get_element_basic(self%p,idx)
-#else
-     elm = 0
-#endif
   end function tensor_get_elm
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -829,9 +827,7 @@ contains
      implicit none
      !> the tensor to free
      class(tensor) :: self
-#ifdef VAR_TENSOR_CLASS
      call tensor_print_tiles_p(self%p)
-#endif
   end subroutine tensor_print_tiles
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -850,11 +846,7 @@ contains
      real(tensor_dp), intent(in), optional :: x
      real(tensor_dp) :: elm
      call tensor_stack_push("tensor_norm")
-#ifdef VAR_TENSOR_CLASS
      elm = BasicTensor_norm(self%p,x=x)
-#else
-     elm = 0.0E0_tensor_dp
-#endif
      call tensor_stack_pop()
   end function tensor_norm
 
@@ -866,11 +858,11 @@ contains
   subroutine tensor_zero(self)
      implicit none
      class(tensor), intent(inout) :: self
+     call tensor_stack_push("tensor_zero")
 
-#ifdef VAR_TENSOR_CLASS
      call BasicTensor_zero(self%p)
-#endif
 
+     call tensor_stack_pop()
   end subroutine tensor_zero
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -881,11 +873,11 @@ contains
   subroutine tensor_random(self)
      implicit none
      class(tensor), intent(inout) :: self
+     call tensor_stack_push("tensor_random")
 
-#ifdef VAR_TENSOR_CLASS
      call BasicTensor_random(self%p)
-#endif
 
+     call tensor_stack_pop()
   end subroutine tensor_random
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -959,11 +951,13 @@ contains
     integer, intent(in)     :: dims(:)
     real(tensor_dp), target :: fort(product(dims))
     character*(*), intent(in), optional :: label
+    call tensor_stack_push("tensor_assoc")
 
     call DenseTensor_assoc_main(self%p,fort,dims)
 
     if(present( label )) call tensor_set_label(self,label)
 
+    call tensor_stack_pop()
   end subroutine tensor_assoc
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -979,11 +973,11 @@ contains
     implicit none
     !> output  tensor
     class(tensor) :: self
+    call tensor_stack_push("tensor_deassoc")
 
-#ifdef VAR_TENSOR_CLASS
     call tensor_deassoc_p(self%p)
-#endif
 
+    call tensor_stack_pop()
   end subroutine tensor_deassoc
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -1000,7 +994,7 @@ contains
     logical :: is_type
     class(BasicTensor), pointer :: T
 
-#if defined(VAR_MPI) && defined(VAR_TENSOR_CLASS)
+#ifdef VAR_MPI
     T => self%p
 
     select type(T)
@@ -1029,7 +1023,7 @@ contains
     logical :: is_type
     class(BasicTensor), pointer :: T
 
-#if defined(VAR_MPI) && defined(VAR_TENSOR_CLASS)
+#ifdef VAR_MPI
     T => self%p
 
     select type(T)
@@ -1058,7 +1052,6 @@ contains
     logical :: is_type
     class(BasicTensor), pointer :: T
 
-#ifdef VAR_TENSOR_CLASS
     T => self%p
 
     select type(T)
@@ -1067,9 +1060,6 @@ contains
     class default
        is_type = .false.
     end select
-#else
-    is_type = .false.
-#endif
 
   end function tensor_is_Dense
 
@@ -1087,7 +1077,7 @@ contains
     logical :: is_type
     class(BasicTensor), pointer :: T
 
-#if defined(VAR_MPI) && defined(VAR_TENSOR_CLASS)
+#ifdef VAR_MPI
     T => self%p
 
     select type(T)
@@ -1117,7 +1107,7 @@ contains
     integer,optional, intent(in) :: from
     class(BasicTensor), pointer :: T
     
-#if defined(VAR_MPI) && defined(VAR_TENSOR_CLASS)
+#ifdef VAR_MPI
     T => self%p
 
     select type(T)
@@ -1130,10 +1120,6 @@ contains
 
   end subroutine tensor_sync_replicated
 
-
-
-  !ONLY TENSOR CLASS
-#ifdef VAR_TENSOR_CLASS
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   October 2015
   !Intent: get the number of elements in a BasicTensor
@@ -1751,7 +1737,34 @@ contains
         dims = -1
      end select
   end function BasicTensor_local_tile_dims
+
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   August 2015
+  !Intent: get the (actual) dimensions of a local (on the current node) tile of a BasicTensor
+  !Input:
+  !       - self:   the BasicTensor
+  !       - lt_idx: local tile index
+  !Output:
+  !       - dims:   the actual tile dimensions
+  pure function BasicTensor_local_tile_dims_idx(self,lt_idx,imode) result(d)
+     implicit none
+     !> the tensor to free
+     class(BasicTensor), intent(in) :: self
+     integer,intent(in) :: lt_idx, imode
+     integer :: d
+     select type(self)
+#ifdef VAR_MPI 
+     type is (TiledDistributedTensor)
+        d = self%ti(lt_idx)%d(imode)
 #endif
+     class is (TiledTensor)
+        d = self%tdim(imode)
+     class is (DenseTensor)
+        d = self%dims(imode)
+     class default
+        d = -1
+     end select
+  end function BasicTensor_local_tile_dims_idx
 
 
 !MPI DEPENDENT ROUTINES  
@@ -1907,13 +1920,9 @@ contains
     class(tensor) :: self
     integer, intent(in) :: at
 
-#ifdef VAR_TENSOR_CLASS
     call tensor_set_access_type_p(self%p,at)
-#endif
 
   end subroutine tensor_set_access_type
-
-#ifdef VAR_TENSOR_CLASS
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   October 2015
@@ -1941,11 +1950,6 @@ contains
     end select
 
   end subroutine tensor_set_access_type_p
-#endif
-
-
-
-
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   October 2015
@@ -1970,7 +1974,6 @@ contains
      real(tensor_dp) :: p1,p2
      call tensor_stack_push("tensor_gather")
 
-#ifdef VAR_TENSOR_CLASS
      p1 = 1.0E0_tensor_dp
      p2 = 0.0E0_tensor_dp
 
@@ -1985,7 +1988,6 @@ contains
      class default
         call tensor_status_quit("only for type TiledDistributedTensor",7353)
      end select
-#endif
 
      call tensor_stack_pop()
   end subroutine tensor_gather
@@ -2013,7 +2015,6 @@ contains
      real(tensor_dp) :: p1,p2
      call tensor_stack_push("tensor_scatter")
 
-#ifdef VAR_TENSOR_CLASS
      p1 = 1.0E0_tensor_dp
      p2 = 0.0E0_tensor_dp
 
@@ -2028,7 +2029,7 @@ contains
      class default
         call tensor_status_quit("only for type TiledDistributedTensor",7353)
      end select
-#endif
+
      call tensor_stack_pop()
   end subroutine tensor_scatter
 
@@ -2049,17 +2050,19 @@ contains
      logical, intent(in), optional :: local,only_owner
      class(BasicTensor), pointer :: TD
      call tensor_stack_push("tensor_flush_win")
-#ifdef VAR_TENSOR_CLASS
+
      TD => T%p
+
      select type(TD)
      type is (TiledDistributedTensor)
         call  TiledDistributedTensor_flush_win(TD,node=node,gtidx=gtidx,local=local,only_owner=only_owner)
      class default
         call tensor_status_quit("only for type TiledDistributedTensor",-1)
      end select
-#endif
+
      call tensor_stack_pop()
   end subroutine tensor_flush_win
+
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   February, 2016
   !Intent: Lock a specific tile of a tensor
@@ -2079,6 +2082,7 @@ contains
      call BasicTensor_lock_win(T%p,widx,locktype,assert=assert)
      call tensor_stack_pop()
   end subroutine tensor_lock_win
+
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   February, 2016
   !Intent: Unlock a specific tile of a tensor
@@ -2112,9 +2116,9 @@ contains
      integer(tensor_mpi_kind), optional,intent(in) :: assert
      logical, optional,intent(in) :: all_nodes, check
      call tensor_stack_push("tensor_lock_wins")
-#ifdef VAR_TENSOR_CLASS
+
      call BasicTensor_lock_wins(T%p,locktype,assert=assert,all_nodes=all_nodes,check=check)
-#endif
+
      call tensor_stack_pop()
   end subroutine tensor_lock_wins
 
@@ -2132,9 +2136,9 @@ contains
      logical, intent(in),optional:: check
      logical, optional,intent(in) :: all_nodes
      call tensor_stack_push("tensor_unlock_wins")
-#ifdef VAR_TENSOR_CLASS
+
      call BasicTensor_unlock_wins(T%p,check=check,all_nodes=all_nodes)
-#endif
+
      call tensor_stack_pop()
   end subroutine tensor_unlock_wins
 
@@ -2152,9 +2156,9 @@ contains
      character, intent(in) :: locktype
      integer(tensor_mpi_kind), optional,intent(in) :: assert
      call tensor_stack_push("tensor_lock_local_wins")
-#ifdef VAR_TENSOR_CLASS
+
      call BasicTensor_lock_local_wins(T%p,locktype,assert=assert)
-#endif
+
      call tensor_stack_pop()
   end subroutine tensor_lock_local_wins
 
@@ -2167,9 +2171,9 @@ contains
      implicit none
      class(tensor) :: T
      call tensor_stack_push("tensor_unlock_local_wins")
-#ifdef VAR_TENSOR_CLASS
+
      call BasicTensor_unlock_local_wins(T%p)
-#endif
+
      call tensor_stack_pop()
   end subroutine tensor_unlock_local_wins
 
@@ -2390,6 +2394,8 @@ contains
      call BasicTensor_unlock_win(T%p,ti_idx)
      call tensor_stack_pop()
   end subroutine tensor_tile_unlock_win
+
+! endif VAR_MPI
 #endif
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
@@ -3395,6 +3401,7 @@ contains
 
     call tensor_stack_pop()
   end function tensor_get_type
+
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   February, 2016
   !Intent: get the type of a tensor as string for debugging
