@@ -671,7 +671,7 @@ contains
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   August 2015
-  !Intent: updatte an element in a tensor as self .op. elm
+  !Intent: update an element in a tensor as self .op. elm
   !Input:
   !       - idx:  the modal index of the element to set
   !       - elm:  the element to set
@@ -842,9 +842,9 @@ contains
   !       - elm: the norm
   function tensor_norm(self,x) result(elm)
      implicit none
-     class(tensor) :: self
+     class(tensor),   intent(in)           :: self
+     real(tensor_dp)                       :: elm
      real(tensor_dp), intent(in), optional :: x
-     real(tensor_dp) :: elm
      call tensor_stack_push("tensor_norm")
      elm = BasicTensor_norm(self%p,x=x)
      call tensor_stack_pop()

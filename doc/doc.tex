@@ -168,11 +168,18 @@ If none of these functions meet the requirements of the host program, there is t
 \end{itemize}
 \subsubsection{Tensor operations}
 Once the tensors contain meaningful data several algebraic tensor functions are currently available. The functions presented here are implemented for all tensor classes and any implementation should therefore work with all implemented tensor classes, however for optimization purposes some of the functions have addional arguments.
-\begin{itemize}
+\begin{enumerate}
+\subfuncint{tensor_scale}{}{3402}{3414}{src/tensor_interface.F90}
+\subfuncint{tensor_norm}{}{833}{847}{src/tensor_WorkingType.F90}
 \subfuncint{tensor_add}{}{633}{657}{src/tensor_interface.F90}
 \subfuncint{tensor_hmul}{}{1046}{1062}{src/tensor_interface.F90}
 \subfuncint{tensor_ddot}{}{2220}{2237}{src/tensor_interface.F90}
+\subfuncint{tensor_contract}{Tensor contract supports a numerical and a symbolic interface:}{408}{412}{src/tensor_interface.F90}
+\begin{itemize}
+\subfuncint{tensor_contract_symbolic_class}{}{1345}{1379}{src/tensor_interface.F90}
+\subfuncint{tensor_contract_class}{}{1227}{1265}{src/tensor_interface.F90}
 \end{itemize}
+\end{enumerate}
 
 
 \section{Parallel usage of {\scate}} \label{sec:parSec}
@@ -318,12 +325,6 @@ This section contains descriptions of all public subroutines, functions and inte
 %\interfacedto{get_residence_of_tile88884}{generated}{750}{757}{src/tensor_pdm_basic.F90}
 %\interfacedto{get_residence_of_tile88888}{generated}{760}{767}{src/tensor_pdm_basic.F90}
 %\end{itemize}
-\subfuncint{tensor_scale}{This interface refers to the following subtoutines:}{3402}{3414}{src/tensor_interface.F90}
-\subfuncint{tensor_contract}{This generic interface has two basic members, one contraction routine with a numerical input pattern and one contraction routine with a symbolic input pattern:}{408}{412}{src/tensor_interface.F90}
-\begin{itemize}
-\subfuncint{tensor_contract_class}{}{1227}{1265}{src/tensor_interface.F90}
-\subfuncint{tensor_contract_symbolic_class}{}{1345}{1379}{src/tensor_interface.F90}
-\end{itemize}
 \end{enumerate}
 
 \subsection{The implemented tensor types}
