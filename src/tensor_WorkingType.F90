@@ -615,7 +615,6 @@ contains
   !       - ptr:   the pointer
   function tensor_local_tile_ptr(self,lt_idx) result(ptr)
      implicit none
-     !> the tensor to free
      class(tensor), intent(in) :: self
      integer,intent(in) :: lt_idx
      real(tensor_dp), pointer :: ptr(:)
@@ -631,9 +630,8 @@ contains
   !       - ptr:   the pointer
   function tensor_get_data_ptr(self) result(ptr)
      implicit none
-     !> the tensor to free
-     class(tensor), intent(in) :: self
-     real(tensor_dp), pointer :: ptr(:)
+     real(tensor_dp), pointer    :: ptr(:)
+     class(tensor),   intent(in) :: self
      ptr => BasicTensor_get_data_ptr(self%p)
   end function tensor_get_data_ptr
 

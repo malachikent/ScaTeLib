@@ -135,16 +135,32 @@ Upon shutdown with \refSFI{tensor_finalize_interface} will deallocate the necess
 \end{itemize}
 An example of how to use the \refSFI{tensor_initialize_interface} and \refSFI{tensor_finalize_interface} functions can be found in the file \filepath{doc/examples/example1.F90}.
 
+
 \subsection{Initializing and freeing a tensor} \label{sec:InitFreeSerial}
-Using {\scate} a tensor may be initialize for a serial implementation using the \refSFI{tensor_init} interface, only giving the dimensions of the tensor as demonstrated in \filepath{/doc/examples/example1.F90}. Please note that initializing does not zero the tensor due to performance considerations. In order to zero a tensor, the function \refSFI{tensor_zero} has to be called after the initialization. All the memory associated with a tensor is freed by calling \refSFI{tensor_free}.
+Using {\scate} a tensor may be initialize for a serial implementation using the \refSFI{tensor_init_normal} subroutine of the \refSFI{tensor_init} interface, only giving the dimensions of the tensor as demonstrated in \filepath{/doc/examples/example1.F90}. The default initializtion with \refSFI{tensor_init_normal} will initialize a \refVAR{TT_DenseTensor} (see Section~\ref{sec:LocalTensorTypes}). Please note that initializing does not zero the tensor due to performance considerations. In order to zero a tensor, the function \refSFI{tensor_zero} has to be called after the initialization. Alternatively, a tensor may be initialized as an existing tensor (a copy constructor) by calling the \refSFI{tensor_init_from_tensor} subroutine of the \refSFI{tensor_init} interface. Thereby, the specifications of the template tensor may be altered (overwritten) for the new tensor to be allocated as explained below.  All the memory associated with a tensor is freed by calling \refSFI{tensor_free}.
+
 \begin{itemize}
 \subfuncint{tensor_init}{The interface to initialize general tensors contains the following subroutines:}{416}{419}{src/tensor_interface.F90}
 \begin{itemize}
 \subfuncint{tensor_init_normal}{}{2576}{2599}{src/tensor_interface.F90}
 \subfuncint{tensor_init_from_tensor}{}{2680}{2704}{src/tensor_interface.F90}
 \end{itemize}
-\subfuncint{tensor_free}{Free a general tensor}{806}{813}{src/tensor_WorkingType.F90}
+\subfuncint{tensor_free}{Free a general tensor}{804}{811}{src/tensor_WorkingType.F90}
 \end{itemize}
+
+\subsection{Type tensor}
+The type tensor is an opaque object where the user is not meant to directly modify any class objects. Rather the user has a set of maintenance functions available which may be used to extract or modify the tensor. The direct access to the locally stored data of a tensor is possible with the function \refSFI{tensor_get_data_ptr}, but the modification of this data recommended only for experts after carefully studying the storage types described in Sections~\ref{sec:LocalTensorTypes} and~\ref{sec:PDMTensorTypes}.
+\begin{itemize}
+\subfuncint{tensor_get_data_ptr}{}{624}{634}{src/tensor_WorkingType.F90}
+\end{itemize}
+
+\subsection{Local tensor types}\label{sec:LocalTensorTypes}
+In oder to request different tensor types from the allocation the input parameter \texttt{Ttype} to \refSFI{tensor_init} has to be set accordingly. The currently supported (memory) local tensor types are.
+\begin{itemize}
+    \paramcounter{TT_DenseTensor} A tensor with the data stored in a single (1d) fortran array in fortan ordering, e.g. a tensor with dimensions $[3,4,5]$ would be stored in a 1d array of size $3\cdot4\cdot5$ and addressing occurrs with a column major numbering of the elements. 
+    \paramcounter{TT_TiledTensor} A tensor with the data stored in a single (1d) fortran array, but the data is sorted in terms of tiles (subarrays) of the full tensor.
+\end{itemize}
+
 
 \subsection{Using tensor functions} \label{sec:UsingSerial}
 After the initalization described in Sections~\ref{sec:InitFinalSerial} and~\ref{sec:InitFreeSerial} any operation defined in the public interface in \filepath{src/tensor_interface.F90} will be available. The functionality that is available for local tensors in a serial installation of {\scate} is a subset of the full functionality and the additional functionality from using MPI builds will be explained in Section~\ref{sec:parSec}.
@@ -152,8 +168,8 @@ After the initalization described in Sections~\ref{sec:InitFinalSerial} and~\ref
 \subsubsection{Populating a tensor with data}
 After the initialization of a tensor with \refSFI{tensor_init} the tensor has to be populated with data. As already explained to zero a tensor, the function \refSFI{tensor_zero} is to be called. In order to populate a tensor with random numbers the function \refSFI{tensor_random} should be used. 
 \begin{itemize}
-\subfuncint{tensor_zero}{}{853}{860}{src/tensor_WorkingType.F90}
-\subfuncint{tensor_random}{}{868}{875}{src/tensor_WorkingType.F90}
+\subfuncint{tensor_zero}{}{851}{858}{src/tensor_WorkingType.F90}
+\subfuncint{tensor_random}{}{866}{873}{src/tensor_WorkingType.F90}
 \end{itemize}
 However, in order to populate a tensor with more meaningful data different functionality provided by {\scate} may be used. Depending on the specific needs of the implementor it may be more appropriate to use one of the following functions after considering these parameters: performance, memory and ease of use. For example if a fortran array with the data to be converted into the tensor format exists, then the function \refSFI{tensor_convert} may be used to copy the data from a fortran array to the tensor format, or the function \refSFI{tensor_cp_data} may be used to copy data from one tensor to another.
 \begin{itemize}
@@ -162,15 +178,15 @@ However, in order to populate a tensor with more meaningful data different funct
 \end{itemize}
 If none of these functions meet the requirements of the host program, there is the (slow) possibility to put elements into a specific position in the tensor or get an element from a specific position of a tensor. For this pupose there exist the subroutine \refSFI{tensor_set_elm} and the function \refSFI{tensor_get_elm}, respectively. For completeness we name the function \refSFI{tensor_upd_elm} which may be used to update an element of a tensor. 
 \begin{itemize}
-\subfuncint{tensor_set_elm}{}{656}{668}{src/tensor_WorkingType.F90}
-\subfuncint{tensor_get_elm}{}{640}{652}{src/tensor_WorkingType.F90}
-\subfuncint{tensor_upd_elm}{}{672}{686}{src/tensor_WorkingType.F90}
+\subfuncint{tensor_set_elm}{}{654}{666}{src/tensor_WorkingType.F90}
+\subfuncint{tensor_get_elm}{}{638}{650}{src/tensor_WorkingType.F90}
+\subfuncint{tensor_upd_elm}{}{670}{684}{src/tensor_WorkingType.F90}
 \end{itemize}
-\subsubsection{Tensor operations}
+\subsubsection{Tensor operations}\label{sec:TensorOperations}
 Once the tensors contain meaningful data several algebraic tensor functions are currently available. The functions presented here are implemented for all tensor classes and any implementation should therefore work with all implemented tensor classes, however for optimization purposes some of the functions have addional arguments.
 \begin{enumerate}
 \subfuncint{tensor_scale}{}{3402}{3414}{src/tensor_interface.F90}
-\subfuncint{tensor_norm}{}{833}{847}{src/tensor_WorkingType.F90}
+\subfuncint{tensor_norm}{}{831}{845}{src/tensor_WorkingType.F90}
 \subfuncint{tensor_add}{}{633}{657}{src/tensor_interface.F90}
 \subfuncint{tensor_hmul}{}{1046}{1062}{src/tensor_interface.F90}
 \subfuncint{tensor_ddot}{}{2220}{2237}{src/tensor_interface.F90}
@@ -184,8 +200,35 @@ Once the tensors contain meaningful data several algebraic tensor functions are 
 
 \section{Parallel usage of {\scate}} \label{sec:parSec}
 \subsection{Requirements and setup}
-For using {\scate} in parallel bot a working BLAS library and an MPI library are required.
-\subsection{Initialization}
+For the serial use of {\scate} both a BLAS and a MPI libary are required. For the MPI parallel setup the option \refOPT{fc} should be set to the mpi wrapper for the fortran compiler (usually \texttt{mpif90}) and \refOPT{type} may be set according to the desired build. All the remaining configuration options should be identified and set by the {\cmake} build system.
+
+\subsection{initialization and finalization} \label{sec:InitFinalPar}
+As in the serial case described in Section~\ref{sec:InitFinalSerial}, {\scate} is initialized calling \refSFI{tensor_initialize_interface} and finalized by calling \refSFI{tensor_initialize_finalize}. It is crucial that the \refSFI{tensor_initialize_interface} subroutine is called after the MPI subroutine \texttt{MPI\_INIT} and that \refSFI{tensor_initialize_finalize} is called before the MPI subroutine \texttt{MPI\_FINALIZE}. In a parallel run the \texttt{mem\_ctr} argument to \refSFI{tensor_initialize_interface} will only count the locally allocated memory. Furthermore, if the host program has a dedicated slave routine from which the slaves are woken up to do jobs, the (optional) argument \texttt{pdm\_slaves\_signal} needs to be set to the (integer) signal which is broadcasted from the master in order to identify the job for the call to the \refSFI{pdm_tensor_slave} subroutine (see Section~\ref{sec:AccessPhases}). For an example of how {\scate} is initialized and finalized for MPI builds the reader is referred to \filepath{doc/examples/example1mpi.F90} for a simple invocation and to \filepath{doc/examples/example3bmpi.F90} for an example that uses the argument \texttt{pdm\_slaves\_signal}.
+
+The \refSFI{tensor_initialize_interface} subroutine in its simplest version takes a communicator as input. Any choice of communicator is valid and the communicator may be switched during execution time calling \refSFI{tensor_set_comm}, however, the user should be aware that only one--sided MPI operations are possible if the communicator in the host program and in {\scate} do not match, otherwise the user will prodce a dead--lock. 
+\begin{itemize}
+\subfuncint{tensor_set_comm}{}{31}{38}{src/tensor_pdm_basic.F90}
+\end{itemize}
+
+\subsection{PDM tensor types}\label{sec:PDMTensorTypes}
+
+\subsection{Master access phase versus All access phase}\label{sec:AccessPhases}
+The user of {\scate} has to distinguish between two different ways of accessing the tensor operations for MPI parallel calculations. The host program may be written such that the master and the slaves go through the same code simultaneously and therefore call any tensor operation at the same time. This way of accessing the tensor operations will be called \emph{all access phase} and is indicated in {\scate} with the access type variable \refVAR{AT_All}. When a PDM tensor is to be initialized the \texttt{Atype} parameter of the subroutine \refSFI{tensor_init_normal} has to be set to \refVAR{AT_All}. Alternatively the wrapper \refSFI{tensor_ainit} should be called for tensor initializations in an all access phase. Examples for an all access phase can be found in \filepath{doc/examples/example1mpi.F90}, \filepath{doc/examples/example2mpi.F90}, and \filepath{doc/examples/example3mpi.F90}.
+\begin{itemize}
+\subfuncint{tensor_ainit}{}{2535}{2557}{src/tensor_interface.F90}
+\end{itemize}
+
+Alternatively the host program may be written such that tensor operations are only called by the master node and that the slaves have to be woken up for each tensor operation. This way of accessing the tensor operations will henceforth be called emph{master access phase} and is indicated in {\scate} with the access type variable \refVAR{AT_Master}. When a distributed or replicated tensor is to be initialized the \texttt{Atype} parameter of the subroutine \refSFI{tensor_init_normal} has to be set to \refVAR{AT_Master}. Alternatively the wrapper \refSFI{tensor_minit} should be called for tensor initializations in an all access phase. 
+\begin{itemize}
+\subfuncint{tensor_minit}{}{2494}{2516}{src/tensor_interface.F90}
+\end{itemize}
+
+For a master access phase it is important that the slaves are directed to the {\scate} routines. This is mediated by the subroutine \refSFI{pdm_tensor_slave}. In order for the master to know which slave job corresponds to calling it is necessary to set the argument \texttt{pdm\_slaves\_signal} in the call to \refSFI{tensor_initialize_interface}. An example of how a master access program is implemented may be found in \filepath{doc/examples/example3bmpi.F90}.
+\begin{itemize}
+\subfuncint{pdm_tensor_slave}{}{13}{17}{src/tensor_pdm_slave.F90}
+\end{itemize}
+
+Once the tensors are allocated with either \refVAR{AT_All} or \refVAR{AT_Master} (or through the respective wrappers) all the following subroutines will operate according to the specified access types. For subroutines which take more than one tensor as input it is invalid to pass tensors with different access types. Usually this can be avoided by sticking to one of the above mentioned programming models, however, more complex host program may use both types of accessing the tensor library in different parts of the program. There are two steps involved in getting from a master access phase to an all access phase, i) identification of the 
 
 \subsection{Contractions}
 cite this\cite{SandiaTensorContraction:2015}
