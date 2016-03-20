@@ -128,7 +128,7 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %Writing style fo software packages
-\newcommand{\scate}{\textbf{S}ca\textbf{T}e\textbf{L}ib}
+\newcommand{\scate}{\textbf{ScaTeLib}}
 \newcommand{\lsdalton}{\href{http://daltonprogram.org/}{\sc LSDalton}}
 \newcommand{\autocmake}{\href{https://autocmake.readthedocs.org/en/latest/}{Autocmake}}
 \newcommand{\cmake}{\href{https://cmake.org/}{CMake}}
@@ -245,13 +245,13 @@ Using {\scate} a tensor may be initialize for a serial implementation using the 
 \subfuncint{tensor_init_normal}{}{2576}{2599}{src/tensor_interface.F90}
 \subfuncint{tensor_init_from_tensor}{}{2680}{2704}{src/tensor_interface.F90}
 \end{itemize}
-\subfuncint{tensor_free}{Free a general tensor}{804}{811}{src/tensor_WorkingType.F90}
+\subfuncint{tensor_free}{Free a general tensor}{829}{836}{src/tensor_WorkingType.F90}
 \end{itemize}
 
 \subsection{Type tensor}
 The type tensor is an opaque object where the user is not meant to directly modify any class objects. Rather the user has a set of maintenance functions available which may be used to extract or modify the tensor. The direct access to the locally stored data of a tensor is possible with the function \refSFI{tensor_get_data_ptr}, but the modification of this data recommended only for experts after carefully studying the storage types described in Sections~\ref{sec:LocalTensorTypes} and~\ref{sec:PDMTensorTypes}.
 \begin{itemize}
-\subfuncint{tensor_get_data_ptr}{}{624}{634}{src/tensor_WorkingType.F90}
+\subfuncint{tensor_get_data_ptr}{}{649}{659}{src/tensor_WorkingType.F90}
 \end{itemize}
 
 \subsection{Local tensor types}\label{sec:LocalTensorTypes}
@@ -260,7 +260,7 @@ In oder to request different tensor types from the allocation the input paramete
     \paramcounter{TT_DenseTensor} A tensor with the data stored in a single (1d) fortran array in fortan ordering, e.g. a tensor with dimensions $[2,3,4]$ would be stored in a 1d array of size $2\cdot3\cdot4=24$ and addressing occurrs with a column major numbering of the elements. The local storage of the \refVAR{TT_DenseTensor} (see Fig.~\ref{fig:tensor}) elements may thus be written as\\ $[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]$.
     \paramcounter{TT_TiledTensor} A tensor with the data stored in a single (1d) fortran array, but the data is sorted in terms of tiles (subarrays) of the full tensor, which again are sorted using a column major indexing. For a tiled tensor the single stretch of memory contains the tile tiles in colomn major ordering with patting for the remainder. The local storage of the \refVAR{TT_TiledTensor} (see Fig.~\ref{fig:tensor}) elements may thus be written as\\ 
 $[[1, 2, 3, 4, 7, 8, 9, 10]_1, [5, 6, 11, 12, -, -, -, -]_2, [13, 14, 15, 16, 19, 20, 21, 22]_3, [17, 18, 23, 24, -, -, -, -]_4]$\\
-where the logical storage unit for a tile is indicated by the inner square brackets and the tile index stored in that unit is indicated by the subscript.
+where the logical storage unit for a tile is indicated by the inner square brackets and the tile index stored in that unit is indicated by the subscript. A pointer to any local tile may be obtained using the function \refSFI{tensor_local_tile_ptr}, the actual number of elements of a local tile may be obtained with \refSFI{tensor_local_tile_dims}.
 \end{itemize}
 
 \begin{figure}[tb]
@@ -277,6 +277,10 @@ where the logical storage unit for a tile is indicated by the inner square brack
   \end{center}
 \end{figure}
 
+\begin{itemize}
+\subfuncint{tensor_local_tile_ptr}{}{632}{645}{src/tensor_WorkingType.F90}
+\subfuncint{tensor_local_tile_dims}{}{576}{589}{src/tensor_WorkingType.F90}
+\end{itemize}
 
 \subsection{Using tensor functions} \label{sec:UsingSerial}
 After the initalization described in Sections~\ref{sec:InitFinalSerial} and~\ref{sec:InitFreeSerial} any operation defined in the public interface in \filepath{src/tensor_interface.F90} will be available. The functionality that is available for local tensors in a serial installation of {\scate} is a subset of the full functionality and the additional functionality from using MPI builds will be explained in Section~\ref{sec:parSec}.
@@ -284,8 +288,8 @@ After the initalization described in Sections~\ref{sec:InitFinalSerial} and~\ref
 \subsubsection{Populating a tensor with data}
 After the initialization of a tensor with \refSFI{tensor_init} the tensor has to be populated with data. As already explained to zero a tensor, the function \refSFI{tensor_zero} is to be called. In order to populate a tensor with random numbers the function \refSFI{tensor_random} should be used. 
 \begin{itemize}
-\subfuncint{tensor_zero}{}{851}{858}{src/tensor_WorkingType.F90}
-\subfuncint{tensor_random}{}{866}{873}{src/tensor_WorkingType.F90}
+\subfuncint{tensor_zero}{}{876}{883}{src/tensor_WorkingType.F90}
+\subfuncint{tensor_random}{}{891}{898}{src/tensor_WorkingType.F90}
 \end{itemize}
 However, in order to populate a tensor with more meaningful data different functionality provided by {\scate} may be used. Depending on the specific needs of the implementor it may be more appropriate to use one of the following functions after considering these parameters: performance, memory and ease of use. For example if a fortran array with the data to be converted into the tensor format exists, then the function \refSFI{tensor_convert} may be used to copy the data from a fortran array to the tensor format, or the function \refSFI{tensor_cp_data} may be used to copy data from one tensor to another.
 \begin{itemize}
@@ -294,15 +298,15 @@ However, in order to populate a tensor with more meaningful data different funct
 \end{itemize}
 If none of these functions meet the requirements of the host program, there is the (slow) possibility to put elements into a specific position in the tensor or get an element from a specific position of a tensor. For this pupose there exist the subroutine \refSFI{tensor_set_elm} and the function \refSFI{tensor_get_elm}, respectively. For completeness we name the function \refSFI{tensor_upd_elm} which may be used to update an element of a tensor. 
 \begin{itemize}
-\subfuncint{tensor_set_elm}{}{654}{666}{src/tensor_WorkingType.F90}
-\subfuncint{tensor_get_elm}{}{638}{650}{src/tensor_WorkingType.F90}
-\subfuncint{tensor_upd_elm}{}{670}{684}{src/tensor_WorkingType.F90}
+\subfuncint{tensor_set_elm}{}{679}{691}{src/tensor_WorkingType.F90}
+\subfuncint{tensor_get_elm}{}{663}{675}{src/tensor_WorkingType.F90}
+\subfuncint{tensor_upd_elm}{}{695}{709}{src/tensor_WorkingType.F90}
 \end{itemize}
 \subsubsection{Tensor operations}\label{sec:TensorOperations}
 Once the tensors contain meaningful data several algebraic tensor functions are currently available. The functions presented here are implemented for all tensor classes and any implementation should therefore work with all implemented tensor classes, however for optimization purposes some of the functions have addional arguments.
 \begin{enumerate}
 \subfuncint{tensor_scale}{}{3402}{3414}{src/tensor_interface.F90}
-\subfuncint{tensor_norm}{}{831}{845}{src/tensor_WorkingType.F90}
+\subfuncint{tensor_norm}{}{856}{870}{src/tensor_WorkingType.F90}
 \subfuncint{tensor_add}{}{633}{657}{src/tensor_interface.F90}
 \subfuncint{tensor_hmul}{}{1046}{1062}{src/tensor_interface.F90}
 \subfuncint{tensor_ddot}{}{2220}{2237}{src/tensor_interface.F90}
@@ -334,10 +338,36 @@ In oder to request different tensor types from the allocation the input paramete
     \paramcounter{TT_TiledDistributedTensor} is a \refVAR{TT_TiledTensor} with the tiles distributed in a round robin fahsion over all the nodes. If the number of tiles $n_{t}$ is not dividable by the number of nodes $n_{n}$ the first tile of the next tensor to be allocated will be stored on node nr $mod(n_t,n_n)$, this will be called \emph{offset} and may be obtained for a specific tensor calling the function \refSFI{tensor_get_offset}. As an example we consider the tensor from Section~\ref{sec:LocalTensorTypes} using two nodes and assume an offset of $1$ The local storage of the elements on each node may then be written as\\ 
 Node 0: $[[5, 6, 11, 12, -, -, -, -]_2, [17, 18, 23, 24, -, -, -, -]_4]$\\
 Node 1: $[[1, 2, 3, 4, 7, 8, 9, 10]_1,  [13, 14, 15, 16, 19, 20, 21, 22]_3]$\\
+As in the case of a \refVAR{TT_TiledTensor} a pointer to a local tile may be obtained by calling \refSFI{tensor_local_tile_ptr} and the respective dimensions with \refSFI{tensor_local_tile_dims} giving the \emph{local} rather than the global index of the tile. Note that on both nodes 0 and 1 the locally available tile numbers are 1 and 2. If node 0 (1) needs access to the data of tiles 1 or 3 (2 or 4) the data may be accesses with \refSFI{tensor_get_tile}, \refSFI{tensor_put_tile} or \refSFI{tensor_acc_tile} depending on the operation to be performed with the data (Note: those functions also work with local tiles). Furthermore, the dimensions of remote tiles need to be calculated with the functions \refSFI{tensor_get_amtd} and \refSFI{tensor_get_actd}.
 \end{itemize}
 
 \begin{itemize}
-\subfuncint{tensor_get_offset}{}{2768}{2778}{src/tensor_WorkingType.F90}
+\subfuncint{tensor_get_offset}{}{2798}{2808}{src/tensor_WorkingType.F90}
+\subfuncint{tensor_get_tile}{}{190}{193}{src/tensor_WorkingType.F90}
+%\begin{itemize}
+%\subfuncint{tensor_gettile_modeidx_c}{}{624}{634}{src/tensor_WorkingType.F90}
+%\subfuncint{tensor_gettile_combidx_c}{}{624}{634}{src/tensor_WorkingType.F90}
+%\end{itemize}
+\subfuncint{tensor_put_tile}{}{197}{200}{src/tensor_WorkingType.F90}
+%\begin{itemize}
+%\subfuncint{tensor_puttile_modeidx_c}{}{624}{634}{src/tensor_WorkingType.F90}
+%\subfuncint{tensor_puttile_combidx_c}{}{624}{634}{src/tensor_WorkingType.F90}
+%\end{itemize}
+\subfuncint{tensor_acc_tile}{}{204}{207}{src/tensor_WorkingType.F90}
+%\begin{itemize}
+%\subfuncint{tensor_acctile_modeidx_c}{}{624}{634}{src/tensor_WorkingType.F90}
+%\subfuncint{tensor_acctile_combidx_c}{}{624}{634}{src/tensor_WorkingType.F90}
+%\end{itemize}
+\subfuncint{tensor_get_amtd}{}{212}{222}{src/tensor_WorkingType.F90}
+%\begin{itemize}
+%\subfuncint{tensor_get_amtd_c}{}{624}{634}{src/tensor_WorkingType.F90}
+%\subfuncint{tensor_get_amtd_m}{}{624}{634}{src/tensor_WorkingType.F90}
+%\end{itemize}
+\subfuncint{tensor_get_actd}{}{226}{236}{src/tensor_WorkingType.F90}
+%\begin{itemize}
+%\subfuncint{tensor_get_actd_c}{}{624}{634}{src/tensor_WorkingType.F90}
+%\subfuncint{tensor_get_actd_m}{}{624}{634}{src/tensor_WorkingType.F90}
+%\end{itemize}
 \end{itemize}
 
 \subsection{Master access phase versus All access phase}\label{sec:AccessPhases}

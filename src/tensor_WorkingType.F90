@@ -187,31 +187,55 @@ private
 
 #ifdef VAR_MPI
 
-!get a tile interface
-interface tensor_get_tile
-   module procedure tensor_gettile_modeidx_c,tensor_gettile_combidx_c 
-end interface tensor_get_tile
-
-!put a tile interface
-interface tensor_put_tile
-   module procedure tensor_puttile_modeidx_c,tensor_puttile_combidx_c 
-end interface tensor_put_tile
-
-!accumulate a tile interface
-interface tensor_acc_tile
-   module procedure tensor_acctile_modeidx_c,tensor_acctile_combidx_c 
-end interface tensor_acc_tile
-#endif
-
-!get the actual tile dimensions 
-interface tensor_get_amtd
-   module procedure tensor_get_amtd_c,tensor_get_amtd_m
-end interface tensor_get_amtd
-
-!get the actual tile size (product of the tile dimensions)
-interface tensor_get_actd
-   module procedure tensor_get_actd_c,tensor_get_actd_m
-end interface tensor_get_actd
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: Wrapper for getting a tile from a tensor
+  interface tensor_get_tile
+     module procedure tensor_gettile_modeidx_c,tensor_gettile_combidx_c 
+  end interface tensor_get_tile
+  
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: Wrapper for putting a tile into a tensor
+  interface tensor_put_tile
+     module procedure tensor_puttile_modeidx_c,tensor_puttile_combidx_c 
+  end interface tensor_put_tile
+  
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   October 2015
+  !Intent: Wrapper for accumulating a tile in a tensor
+  interface tensor_acc_tile
+     module procedure tensor_acctile_modeidx_c,tensor_acctile_combidx_c 
+  end interface tensor_acc_tile
+  #endif
+  
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   February, 2016
+  !Intent: calcualte (actual) tile dimensions, wrapper 
+  !        to get_Tsize for the general user, where 
+  !        input is a tensor
+  !Input:
+  !       - self: the tensor
+  !       - tidx: the global tile index
+  !Output:
+  !       - tdim: the (actual) tile dimensions
+  interface tensor_get_amtd
+     module procedure tensor_get_amtd_c,tensor_get_amtd_m
+  end interface tensor_get_amtd
+  
+  !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
+  !Date:   February, 2016
+  !Intent: calcualte (actual) tile size, wrapper 
+  !        to get_Tsize for the general user, where 
+  !        input is a tensor
+  !Input:
+  !       - self: the tensor
+  !       - tidx: the global tile index
+  !Output:
+  !       - tdim: the (actual) tile size
+  interface tensor_get_actd
+     module procedure tensor_get_actd_c,tensor_get_actd_m
+  end interface tensor_get_actd
 
 !calculate the storage parameters of a tile
 interface get_residence_of_tile
@@ -543,16 +567,16 @@ contains
   !       - gt:     global tile index
   pure function tensor_local_tile_gt(self,lt_idx) result(gt)
      implicit none
-     !> the tensor to free
+     integer                   :: gt
      class(tensor), intent(in) :: self
-     integer,intent(in) :: lt_idx
-     integer :: gt
+     integer,       intent(in) :: lt_idx
      gt = BasicTensor_local_tile_gt(self%p,lt_idx)
   end function tensor_local_tile_gt
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   August 2015
-  !Intent: get the (actual) dimensions of a local (on the current node) tile of a tensor
+  !Intent: get the (actual) dimensions of a local 
+  !        (on the current node) tile of a tensor
   !Input:
   !       - self:   the tensor
   !       - lt_idx: local tile index
@@ -560,9 +584,9 @@ contains
   !       - dims:   the actual tile dimensions
   pure function tensor_local_tile_dims(self,lt_idx) result(dims)
      implicit none
-     class(tensor), intent(in) :: self
-     integer,intent(in)            :: lt_idx
      integer :: dims(tensor_get_mode(self))
+     class(tensor), intent(in) :: self
+     integer,intent(in)        :: lt_idx
 
      integer :: d(tensor_get_mode(self))
      ! Intel workaround
@@ -607,7 +631,8 @@ contains
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   August 2015
-  !Intent: get a pointer to a local (on the current node) tile of a tensor
+  !Intent: get a pointer to a local (on the current node) 
+  !        tile of a tensor
   !Input:
   !       - self:   the tensor
   !       - lt_idx: local tile index
@@ -615,9 +640,9 @@ contains
   !       - ptr:   the pointer
   function tensor_local_tile_ptr(self,lt_idx) result(ptr)
      implicit none
+     real(tensor_dp), pointer  :: ptr(:)
      class(tensor), intent(in) :: self
-     integer,intent(in) :: lt_idx
-     real(tensor_dp), pointer :: ptr(:)
+     integer,       intent(in) :: lt_idx
      ptr => BasicTensor_local_tile_ptr(self%p,lt_idx)
   end function tensor_local_tile_ptr
 
@@ -2270,15 +2295,17 @@ contains
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   October 2015
-  !Intent: Get a tile from a tensor. The tile data is given as a fortran
-  !        array and a remote update of the tensor is performed with this data
+  !Intent: Get a tile from a tensor. The tile data is given as a 
+  !        fortran array and a remote update of the tensor is 
+  !        performed with this data
   !Input:
   !       - T:        the tensor
   !       - modidx:   the mode index of the tile
   !       - flush_it: flush the window after the call to get
-  !       - req:      request handle for MPI_RGET rater than MPI_GET
-  !       - tdim:     the (requested) tile dimensions required when this is 
-  !                   called with a DenseTensor
+  !       - req:      request handle for MPI_RGET rater than 
+  !                   MPI_GET
+  !       - tdim:     the (requested) tile dimensions required 
+  !                   when this is called with a DenseTensor
   !Output:
   !       - fort:     the output data from the get operaation
   subroutine tensor_gettile_modeidx_c(T,modidx,fort,flush_it,req,tdim)
@@ -2286,7 +2313,10 @@ contains
      class(tensor),intent(in) ::T
      integer,intent(in)            :: modidx(tensor_get_mode(T))
 #if defined(VAR_INTEL) 
-     real(tensor_dp),intent(inout) :: fort(get_Tsize_cm(modidx,tensor_get_dims(T),tensor_get_tdim(T),tensor_get_mode(T)))
+     real(tensor_dp),intent(inout) :: fort(get_Tsize_cm(modidx,&
+                                     &tensor_get_dims(T),&
+                                     &tensor_get_tdim(T),&
+                                     &tensor_get_mode(T)))
 #elif defined(VAR_PGI)
      real(tensor_dp),intent(inout) :: fort(:)
 #else
@@ -2314,7 +2344,7 @@ contains
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   October 2015
-  !Intent: Accumulate a tile for a tensor. The tile data is given as a fortran
+  !Intent: Put a tile in a tensor. The tile data is given as a fortran
   !        array and a remote update of the tensor is performed with this data
   !Input:
   !       - modidx:   the mode index of the tile
@@ -3197,42 +3227,45 @@ contains
 
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   February, 2016
-  !Intent: calcualte (actual) tile dimensions, wrapper to get_Tsize for the
-  !        general user, where input is a tensor
+  !Intent: calcualte (actual) tile dimensions, wrapper 
+  !        to get_Tsize for the general user, where 
+  !        input is a tensor
   !Input:
   !       - self: the tensor
   !       - tidx: the global tile index
   !Output:
   !       - tdim: the (actual) tile dimensions
+
+  !Wrapper
   pure function tensor_get_amtd_c(self,tidx) result(tdim)
      implicit none
+     integer                   :: tdim(tensor_get_mode(self))
      class(tensor), intent(in) :: self
      integer,       intent(in) :: tidx
-     integer                   :: tdim(tensor_get_mode(self))
      tdim = get_Tsize_m(tidx,tensor_get_dims(self),tensor_get_tdim(self),tensor_get_mode(self))
   end function tensor_get_amtd_c
   ! Wrapper
   pure function tensor_get_amtd_m(self,tidx) result(tdim)
      implicit none
+     integer                   :: tdim(tensor_get_mode(self))
      class(tensor), intent(in) :: self
      integer,       intent(in) :: tidx(tensor_get_mode(self))
-     integer                   :: tdim(tensor_get_mode(self))
      tdim = get_Tsize_m(tidx,tensor_get_dims(self),tensor_get_tdim(self),tensor_get_mode(self))
   end function tensor_get_amtd_m
   ! Wrapper
   pure function tensor_get_actd_c(self,tidx) result(tdim)
      implicit none
+     integer                   :: tdim
      class(tensor), intent(in) :: self
      integer,       intent(in) :: tidx
-     integer                   :: tdim
      tdim = get_Tsize_c(tidx,tensor_get_dims(self),tensor_get_tdim(self),tensor_get_mode(self))
   end function tensor_get_actd_c
   ! Wrapper
   pure function tensor_get_actd_m(self,tidx) result(tdim)
      implicit none
+     integer                   :: tdim
      class(tensor), intent(in) :: self
      integer,       intent(in) :: tidx(tensor_get_mode(self))
-     integer                   :: tdim
      tdim = get_Tsize_c(tidx,tensor_get_dims(self),tensor_get_tdim(self),tensor_get_mode(self))
   end function tensor_get_actd_m
 
