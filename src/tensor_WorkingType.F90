@@ -2750,6 +2750,7 @@ contains
      fname=label_get_filename(BasicTensor_get_label(self))
      call tensor_stack_pop()
   end function BasicTensor_get_filename
+
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   February, 2016
   !Intent: Get the label of a tensor
@@ -2763,6 +2764,7 @@ contains
      character(tensor_name_length)  :: label
      label=adjustl(trim(self%label))
   end function BasicTensor_get_label
+
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   February, 2016
   !Intent: Get the mpi offset
@@ -2772,10 +2774,11 @@ contains
   !       - offset: the mpi offset
   pure function tensor_get_offset(T) result(offset)
      implicit none
+     integer                   :: offset
      class(tensor), intent(in) :: T
-     integer                       :: offset
      offset = BasicTensor_get_mpi_offset(T%p)
   end function tensor_get_offset
+
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   February, 2016
   !Intent: Get the mpi offset
