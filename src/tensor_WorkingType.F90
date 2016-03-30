@@ -207,7 +207,7 @@ private
   interface tensor_acc_tile
      module procedure tensor_acctile_modeidx_c,tensor_acctile_combidx_c 
   end interface tensor_acc_tile
-  #endif
+#endif
   
   !Author: Patrick Ettenhuber (pettenhuber@gmail.com)
   !Date:   February, 2016
@@ -584,8 +584,8 @@ contains
   !       - dims:   the actual tile dimensions
   pure function tensor_local_tile_dims(self,lt_idx) result(dims)
      implicit none
-     integer :: dims(tensor_get_mode(self))
      class(tensor), intent(in) :: self
+     integer :: dims(tensor_get_mode(self))
      integer,intent(in)        :: lt_idx
 
      integer :: d(tensor_get_mode(self))
@@ -3239,17 +3239,17 @@ contains
   !Wrapper
   pure function tensor_get_amtd_c(self,tidx) result(tdim)
      implicit none
-     integer                   :: tdim(tensor_get_mode(self))
      class(tensor), intent(in) :: self
+     integer                   :: tdim(tensor_get_mode(self))
      integer,       intent(in) :: tidx
      tdim = get_Tsize_m(tidx,tensor_get_dims(self),tensor_get_tdim(self),tensor_get_mode(self))
   end function tensor_get_amtd_c
   ! Wrapper
   pure function tensor_get_amtd_m(self,tidx) result(tdim)
      implicit none
-     integer                   :: tdim(tensor_get_mode(self))
      class(tensor), intent(in) :: self
      integer,       intent(in) :: tidx(tensor_get_mode(self))
+     integer                   :: tdim(tensor_get_mode(self))
      tdim = get_Tsize_m(tidx,tensor_get_dims(self),tensor_get_tdim(self),tensor_get_mode(self))
   end function tensor_get_amtd_m
   ! Wrapper
