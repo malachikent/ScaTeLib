@@ -547,7 +547,7 @@ module tensor_tester_module
 
     call tensor_free(T2)
 
-    call tensor_contract(T3,'T3(ij) = T1(ikl) * T4(ljk)',T1,T4,force_sync=.true.)
+    call tensor_contract(T3,'T3(ij) = T3T1T3(ikl) * T4(ljk)',T1,T4,force_sync=.true.)
     !call tensor_contract(1.0E0_tensor_dp,T1,T4,[2,3],[3,1],2,0.0E0_tensor_dp,T3,force_sync=.true.)
 
     check3 = tensor_norm(T3)

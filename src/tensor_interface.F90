@@ -1391,7 +1391,7 @@ contains
      character(4), parameter:: beta_s  = 'beta'
      integer :: argC_pl, argC_pr, alpha_p, beta_p, eq_p
      integer :: k,l,m,n, offs, idxs, r,s, nfree, ncontr, strlen
-     integer :: nlpar, nrpar, neqs, npar, sublen
+     integer :: nlpar, nrpar, neqs, npar, sublen, isearch, jsearch
      integer :: maxcharlen, maxcharlenA, maxcharlenB, maxcharlenC
      integer :: lcontr_par(2), rcontr_par(2), lfree_par(2), rfree_par(2)
      character, pointer :: spec(:), str(:), arg_idx(:,:)
@@ -1401,6 +1401,7 @@ contains
      logical :: stands_with, comm_s,  comm_sA, comm_sB, comm_sC, check_left, check_right
      integer, pointer :: cmA(:), cmB(:), ordC(:)
      integer :: nm2c
+     logical :: foundRight
      call tensor_stack_push("tensor_contract_symbolic_class with:"//contract_spec)
 
      if(present(err)) err = 0
@@ -1500,8 +1501,7 @@ contains
            idxs = right_par_pos(i)-left_par_pos(i)-1
         endif
 
-        ! extract the string between two parenthesis to check for the presence
-        ! of alpha or beta
+        ! extract the string between two parenthesis to check for the presence of alpha or beta
         r = right_par_pos(i)
         if( i < npar)then
            s = left_par_pos(i+1)
@@ -1552,20 +1552,17 @@ contains
            if( ncontr > 2 )then
               call tensor_status_quit("too many arguments for the contraction",4884)
            endif
-           lcontr_par(ncontr) = left_par_pos(i)
-           rcontr_par(ncontr) = right_par_pos(i)
+           lcontr_par(ncontr) = left_par_pos(i); rcontr_par(ncontr) = right_par_pos(i)
            if( ncontr == 1) then
               if( idxs /= tensor_get_mode(A) )then
                  call tensor_status_quit("the argument and the input tensor for A have different modes",488)
               endif
-              maxcharlenA = maxcharlen
-              comm_sA     = comm_s
+              maxcharlenA = maxcharlen; comm_sA     = comm_s
            else
               if( idxs /= tensor_get_mode(B) )then
                  call tensor_status_quit("the argument and the input tensor for B have different modes",488)
               endif
-              maxcharlenB = maxcharlen
-              comm_sB     = comm_s
+              maxcharlenB = maxcharlen; comm_sB     = comm_s
            endif
         else
            nfree = nfree + 1
@@ -1600,12 +1597,12 @@ contains
      ! get the index strings
      call tensor_alloc_mem(left1_order,  maxcharlenC*tensor_get_mode(C))
      call get_internal_order(spec(lfree_par(1)+1:rfree_par(1)-1),left1_order, maxcharlenC, int(tensor_get_mode(C)))
+
      ! check whether the orders of C coincide
      if( nfree == 2 )then
         call tensor_alloc_mem(left2_order,  maxcharlenC*tensor_get_mode(C))
         call get_internal_order(spec(lfree_par(2)+1:rfree_par(2)-1),left2_order, maxcharlenC, int(tensor_get_mode(C)))
-        write(cstr,*)left1_order
-        write(dstr,*)left2_order
+        write(cstr,*)left1_order; write(dstr,*)left2_order
         if( trim(cstr) /= trim(dstr) )then
            call tensor_status_quit("C has to have the same order left and right of =",4884)
         endif
@@ -1621,6 +1618,11 @@ contains
      ! check if the label of C occurs once more in the string besides being left argument
      argC_pl = index( cspec, trim(left_arg_label) )
      argC_pr = index( cspec, trim(left_arg_label), back=.true. )
+     
+     ! check whether the label on the right hand side was really the label we have been looking for
+     isearch = argC_pr; jsearch = argC_pr; do while( isearch <= l .and. spec(isearch)/='('); isearch = isearch + 1; end do
+     do while(spec(jsearch)/=')'.and.spec(jsearch)/='+'.and.spec(jsearch)/='-'.and.spec(jsearch)/='='); jsearch=jsearch - 1; enddo
+     jsearch = jsearch + 1; foundRight = (argC_pr /= argC_pl) .and. (isearch - jsearch == left_arg_len)
 
      if( nfree==2 .and. argC_pr==argC_pl)then
         call tensor_status_quit("labels for C left and right do not match",4884)
@@ -1638,7 +1640,7 @@ contains
 
      else
 
-        if(  argC_pr /= argC_pl)then
+        if( foundRight )then
 
            ! Scaled addition
            pre2 = 1.0E0_tensor_dp

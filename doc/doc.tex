@@ -242,8 +242,8 @@ Using {\scate} a tensor may be initialize for a serial implementation using the 
 \begin{itemize}
 \subfuncint{tensor_init}{The interface to initialize general tensors contains the following subroutines:}{416}{419}{src/tensor_interface.F90}
 \begin{itemize}
-\subfuncint{tensor_init_normal}{}{2576}{2599}{src/tensor_interface.F90}
-\subfuncint{tensor_init_from_tensor}{}{2680}{2704}{src/tensor_interface.F90}
+\subfuncint{tensor_init_normal}{}{2578}{2601}{src/tensor_interface.F90}
+\subfuncint{tensor_init_from_tensor}{}{2682}{2706}{src/tensor_interface.F90}
 \end{itemize}
 \subfuncint{tensor_free}{Free a general tensor}{829}{836}{src/tensor_WorkingType.F90}
 \end{itemize}
@@ -305,11 +305,11 @@ If none of these functions meet the requirements of the host program, there is t
 \subsubsection{Tensor operations}\label{sec:TensorOperations}
 Once the tensors contain meaningful data several algebraic tensor functions are currently available. The functions presented here are implemented for all tensor classes and any implementation should therefore work with all implemented tensor classes, however for optimization purposes some of the functions have addional arguments.
 \begin{enumerate}
-\subfuncint{tensor_scale}{}{3402}{3414}{src/tensor_interface.F90}
+\subfuncint{tensor_scale}{}{3404}{3416}{src/tensor_interface.F90}
 \subfuncint{tensor_norm}{}{856}{870}{src/tensor_WorkingType.F90}
 \subfuncint{tensor_add}{}{633}{657}{src/tensor_interface.F90}
 \subfuncint{tensor_hmul}{}{1046}{1062}{src/tensor_interface.F90}
-\subfuncint{tensor_ddot}{}{2220}{2237}{src/tensor_interface.F90}
+\subfuncint{tensor_ddot}{}{2222}{2239}{src/tensor_interface.F90}
 \subfuncint{tensor_contract}{Tensor contract supports a numerical and a symbolic interface:}{408}{412}{src/tensor_interface.F90}
 \begin{itemize}
 \subfuncint{tensor_contract_symbolic_class}{}{1345}{1379}{src/tensor_interface.F90}
@@ -373,12 +373,12 @@ As in the case of a \refVAR{TT_TiledTensor} a pointer to a local tile may be obt
 \subsection{Master access phase versus All access phase}\label{sec:AccessPhases}
 The user of {\scate} has to distinguish between two different ways of accessing the tensor operations for MPI parallel calculations. The host program may be written such that the master and the slaves go through the same code simultaneously and therefore call any tensor operation at the same time. This way of accessing the tensor operations will be called \emph{all access phase} and is indicated in {\scate} with the access type variable \refVAR{AT_All}. When a PDM tensor is to be initialized the \texttt{Atype} parameter of the subroutine \refSFI{tensor_init_normal} has to be set to \refVAR{AT_All}. Alternatively the wrapper \refSFI{tensor_ainit} should be called for tensor initializations in an all access phase. Examples for an all access phase can be found in \filepath{doc/examples/example1mpi.F90}, \filepath{doc/examples/example2mpi.F90}, and \filepath{doc/examples/example3mpi.F90}.
 \begin{itemize}
-\subfuncint{tensor_ainit}{}{2535}{2557}{src/tensor_interface.F90}
+\subfuncint{tensor_ainit}{}{2537}{2559}{src/tensor_interface.F90}
 \end{itemize}
 
 Alternatively the host program may be written such that tensor operations are only called by the master node and that the slaves have to be woken up for each tensor operation. This way of accessing the tensor operations will henceforth be called emph{master access phase} and is indicated in {\scate} with the access type variable \refVAR{AT_Master}. When a distributed or replicated tensor is to be initialized the \texttt{Atype} parameter of the subroutine \refSFI{tensor_init_normal} has to be set to \refVAR{AT_Master}. Alternatively the wrapper \refSFI{tensor_minit} should be called for tensor initializations in an all access phase. 
 \begin{itemize}
-\subfuncint{tensor_minit}{}{2494}{2516}{src/tensor_interface.F90}
+\subfuncint{tensor_minit}{}{2496}{2518}{src/tensor_interface.F90}
 \end{itemize}
 
 For a master access phase it is important that the slaves are directed to the {\scate} routines. This is mediated by the subroutine \refSFI{pdm_tensor_slave}. In order for the master to know which slave job corresponds to calling it is necessary to set the argument \texttt{pdm\_slaves\_signal} in the call to \refSFI{tensor_initialize_interface}. An example of how a master access program is implemented may be found in \filepath{doc/examples/example3bmpi.F90}.
