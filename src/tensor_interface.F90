@@ -1616,13 +1616,36 @@ contains
      left_arg_label = adjustl(left_arg_label)
 
      ! check if the label of C occurs once more in the string besides being left argument
-     argC_pl = index( cspec, trim(left_arg_label) )
-     argC_pr = index( cspec, trim(left_arg_label), back=.true. )
-     
-     ! check whether the label on the right hand side was really the label we have been looking for
-     isearch = argC_pr; jsearch = argC_pr; do while( isearch <= l .and. spec(isearch)/='('); isearch = isearch + 1; end do
-     do while(spec(jsearch)/=')'.and.spec(jsearch)/='+'.and.spec(jsearch)/='-'.and.spec(jsearch)/='='); jsearch=jsearch - 1; enddo
-     jsearch = jsearch + 1; foundRight = (argC_pr /= argC_pl) .and. (isearch - jsearch == left_arg_len)
+     argC_pl    = index( cspec, trim(left_arg_label) )
+     argC_pr    = index( cspec, trim(left_arg_label), back=.true. )
+     n          = 0
+     foundRight = .false.
+
+     do while (argC_pr /= argC_pl)
+        m = argC_pr !store the value for argC_pr
+
+        ! check whether the label on the right hand side was really the label we have been looking for
+        isearch = argC_pr; jsearch = argC_pr; do while( isearch <= l .and. spec(isearch)/='('); isearch = isearch + 1; end do
+        do while( spec(jsearch)/=')'.and.&
+                 &spec(jsearch)/='*'.and.&
+                 &spec(jsearch)/='+'.and.&
+                 &spec(jsearch)/='-'.and.&
+                 &spec(jsearch)/='='.and.jsearch>0)
+           jsearch=jsearch - 1
+        enddo
+        ! See if it really is the label for c by comparing the lengths
+        jsearch    = jsearch + 1
+        foundRight = (argC_pr /= argC_pl) .and. (isearch - jsearch == left_arg_len)
+        
+        if(foundRight) n = n + 1
+
+        !find the next in the shortened string
+        argC_pr = index( cspec(1:argC_pr-1), trim(left_arg_label), back=.true. )
+     enddo
+
+     if( foundRight ) argC_pr = m
+
+     if( n>1 ) call tensor_status_quit("label for C identified more than once to the right of =",4884)
 
      if( nfree==2 .and. argC_pr==argC_pl)then
         call tensor_status_quit("labels for C left and right do not match",4884)
