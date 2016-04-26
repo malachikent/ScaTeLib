@@ -1104,7 +1104,7 @@ module tensor_pdm_operations_cc_module
      enddo
 
      !Get the slaves to this routine
-     if(call_slaves(omega2).and.call_slaves(ppfock).and.call_slaves(qqfock).and.call_slaves(prec))then
+     if(call_slaves(omega2).and.call_slaves(ppfock,ignore=.true.).and.call_slaves(qqfock,ignore=.true.).and.call_slaves(prec))then
         call pdm_tensor_sync(JOB_PREC_DOUBLES_PAR,omega2,ppfock,qqfock,prec)
         select case(order)
         case('vvoo')
@@ -1135,8 +1135,6 @@ module tensor_pdm_operations_cc_module
         call tensor_buffer(qqfock%mode)
         call tensor_buffer(qqfock%dims,qqfock%mode)
         call tensor_buffer(qqfock%p,qqfock%nelms,finalize=.true.)
-     else
-        call tensor_status_quit("pre and omega must be parallel distributed", 489)
      endif
 
      ! Works for both vovo and vvoo but needs to be changed for any other
@@ -1259,7 +1257,7 @@ module tensor_pdm_operations_cc_module
 
                           prec(a,b,i,j) = source(a,b,i,j) / &
                              ( of(i+dims(3),i+dims(3)) - vf(a+dims(1),a+dims(1)) + &
-                             of(j+dims(4),j+dims(4)) - vf(b+dims(2),b+dims(2)) - freq)
+                             of(j+dims(4),j+dims(4)) - vf(b+dims(2),b+dims(2)) + freq)
 
                        enddo 
                     enddo
@@ -1295,7 +1293,7 @@ module tensor_pdm_operations_cc_module
 
                           prec(a,b,i,j) = source(a,b,i,j) / &
                              ( of(i+dims(3),1) - vf(a+dims(1),1) + &
-                             of(j+dims(4),1) - vf(b+dims(2),1) - freq )
+                             of(j+dims(4),1) - vf(b+dims(2),1) + freq )
 
                        enddo 
                     enddo
@@ -1339,7 +1337,7 @@ module tensor_pdm_operations_cc_module
 
                           prec(a,i,b,j) = source(a,i,b,j) / &
                              ( of(i+dims(3),i+dims(3)) - vf(a+dims(1),a+dims(1)) + &
-                             of(j+dims(4),j+dims(4)) - vf(b+dims(2),b+dims(2)) - freq)
+                             of(j+dims(4),j+dims(4)) - vf(b+dims(2),b+dims(2)) + freq)
 
                        enddo 
                     enddo
@@ -1375,7 +1373,7 @@ module tensor_pdm_operations_cc_module
 
                           prec(a,i,b,j) = source(a,i,b,j) / &
                              ( of(i+dims(3),1) - vf(a+dims(1),1) + &
-                             of(j+dims(4),1) - vf(b+dims(2),1) - freq)
+                             of(j+dims(4),1) - vf(b+dims(2),1) + freq)
 
                        enddo 
                     enddo
