@@ -409,7 +409,7 @@
   
      case(  JOB_TENSOR_CONTRACT_SIMPLE,  &
            &JOB_TENSOR_CONTRACT_ABDENSE, &
-           &JOB_TENSOR_CONTRACT_ADENSE,  &
+          2&JOB_TENSOR_CONTRACT_ADENSE,  &
            &JOB_TENSOR_CONTRACT_BDENSE)
   
         call tensor_buffer(INT1,root=root,comm=comm)
@@ -754,6 +754,12 @@
         C=>TensorArray(3)%p
         D=>TensorArray(4)%p
   
+        call tensor_buffer(int1,root=root,comm=comm)
+        call tensor_buffer(log1)
+        if(log1) call tensor_buffer(real1)
+        call tensor_buffer_finalize()
+
+
         select type(A)
         type is (TiledDistributedTensor)
         select type(B)
@@ -763,7 +769,22 @@
         select type(D)
         type is (TiledDistributedTensor)
   
-           call TiledDistributedTensor_precondition_doubles(A,B,C,D)
+           select case(int1)
+           case(1)
+              if(log1)then
+                 call TiledDistributedTensor_precondition_doubles(A,B,C,D,'vvoo',freq=real1)
+              else
+                 call TiledDistributedTensor_precondition_doubles(A,B,C,D,'vvoo')
+              endif
+           case(2)
+              if(log1)then
+                 call TiledDistributedTensor_precondition_doubles(A,B,C,D,'vovo',freq=real1)
+              else
+                 call TiledDistributedTensor_precondition_doubles(A,B,C,D,'vovo')
+              endif
+           case default
+              call tensor_status_quit("Wrong identifier for precondition doubles",7353)
+           end select
   
         end select
         end select
@@ -773,6 +794,64 @@
         A=>null()
         B=>null()
         C=>null()
+        D=>null()
+
+     case(JOB_PREC_DOUBLES_PAR_FOCKDENSE)
+  
+        A=>TensorArray(1)%p
+        D=>TensorArray(2)%p
+  
+        call tensor_buffer(int1,root=root,comm=comm)
+        call tensor_buffer(log1)
+        if(log1) call tensor_buffer(real1)
+        call tensor_buffer(sin1)
+        call tensor_alloc_mem(intarr1,sin1)
+        call tensor_buffer(intarr1,sin1)
+        call BasicTensor_init_Dense(B,intarr1,bg=bg)
+        call tensor_buffer(B%p,product(intarr1))
+        call tensor_free_mem(intarr1)
+        call tensor_buffer(sin1)
+        call tensor_alloc_mem(intarr1,sin1)
+        call tensor_buffer(intarr1,sin1)
+        call BasicTensor_init_Dense(C,intarr1,bg=bg)
+        call tensor_buffer(C%p,product(intarr1),finalize=.true.)
+        call tensor_free_mem(intarr1)
+
+
+        select type(A)
+        type is (TiledDistributedTensor)
+        select type(B)
+        class is (DenseTensor)
+        select type(C)
+        class is (DenseTensor)
+        select type(D)
+        type is (TiledDistributedTensor)
+  
+           select case(int1)
+           case(1)
+              if(log1)then
+                 call TiledDistributedTensor_precondition_doubles(A,B,C,D,'vvoo',freq=real1)
+              else
+                 call TiledDistributedTensor_precondition_doubles(A,B,C,D,'vvoo')
+              endif
+           case(2)
+              if(log1)then
+                 call TiledDistributedTensor_precondition_doubles(A,B,C,D,'vovo',freq=real1)
+              else
+                 call TiledDistributedTensor_precondition_doubles(A,B,C,D,'vovo')
+              endif
+           case default
+              call tensor_status_quit("Wrong identifier for precondition doubles",7353)
+           end select
+  
+        end select
+        end select
+        end select
+        end select
+  
+        A=>null()
+        call tensor_free_all(B)
+        call tensor_free_all(C)
         D=>null()
   
      case(JOB_tensor_rand)
