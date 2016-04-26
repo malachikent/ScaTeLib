@@ -409,7 +409,7 @@
   
      case(  JOB_TENSOR_CONTRACT_SIMPLE,  &
            &JOB_TENSOR_CONTRACT_ABDENSE, &
-          2&JOB_TENSOR_CONTRACT_ADENSE,  &
+           &JOB_TENSOR_CONTRACT_ADENSE,  &
            &JOB_TENSOR_CONTRACT_BDENSE)
   
         call tensor_buffer(INT1,root=root,comm=comm)

@@ -1031,7 +1031,7 @@ module tensor_pdm_operations_cc_module
      type(tensor), intent(in) :: omega2,ppfock,qqfock
      !> output is the preconditioned doubles residual
      type(tensor), intent(inout) :: prec
-     character(4)         intent(in)       :: order
+     character(4),    intent(in) :: order
      real(tensor_dp), intent(in), optional :: freq
 
      class(BasicTensor), pointer :: r,o,v,p
@@ -1078,14 +1078,14 @@ module tensor_pdm_operations_cc_module
      class(DenseTensor), intent(in)              :: ppfock,qqfock
      !> output is the preconditioned doubles residual
      type(TiledDistributedTensor), intent(inout) :: prec
-     character(4)         intent(in)             :: order
+     character(4),         intent(in)            :: order
      real(tensor_dp), intent(in), optional :: freq
 
      integer :: lt,a, b, i, j, dims(4)
      real(tensor_dp),pointer :: drain_m(:,:,:,:), of(:,:), vf(:,:)
      real(tensor_dp),pointer :: source_p(:), source_m(:,:,:,:), drain_p(:)
      real(tensor_dp) :: nrm
-     integer :: t(4), da, db, di, dj, gt, nv, no
+     integer :: t(4), d1, d2, d3, d4, gt, nv, no
      integer(tensor_mpi_kind), parameter :: root = 0
      integer(tensor_mpi_kind) :: me, nnod
      integer(tensor_long_int) :: tilenel
@@ -1130,10 +1130,10 @@ module tensor_pdm_operations_cc_module
         call tensor_buffer(present(freq))
         if(present(freq)) call tensor_buffer(freq)
         call tensor_buffer(ppfock%mode)
-        call tensor_buffer(ppfock%dims)
+        call tensor_buffer(ppfock%dims,ppfock%mode)
         call tensor_buffer(ppfock%p,ppfock%nelms)
         call tensor_buffer(qqfock%mode)
-        call tensor_buffer(qqfock%dims)
+        call tensor_buffer(qqfock%dims,qqfock%mode)
         call tensor_buffer(qqfock%p,qqfock%nelms,finalize=.true.)
      else
         call tensor_status_quit("pre and omega must be parallel distributed", 489)
@@ -1154,7 +1154,7 @@ module tensor_pdm_operations_cc_module
         call c_f_pointer(c_loc(qqfock%p(1)),vf,[nv,nv])
 #endif
         mode2 = .true.
-     else (ppfock%mode == 1 .and. qqfock%mode == 1) then
+     else if (ppfock%mode == 1 .and. qqfock%mode == 1) then
 #ifdef VAR_PTR_RESHAPE
         of(1:no,1:1) => ppfock%p
         vf(1:nv,1:1) => qqfock%p
@@ -1207,7 +1207,7 @@ module tensor_pdm_operations_cc_module
            dims(j)=(dims(j)-1)*prec%tdim(j)
         enddo
 
-        call Tile_precondition_doubles(prec,source,of,vf,dims,order,freq=freq)
+        call Tile_precondition_doubles(drain_m,source_m,of,vf,dims,order,freq=freq)
 
         drain_m  => null()
         drain_p  => null()
@@ -1232,6 +1232,8 @@ module tensor_pdm_operations_cc_module
      character(4),    intent(in) :: order
      real(tensor_dp), intent(in), optional :: freq
      logical :: mode2
+     integer :: da, db, di, dj
+     integer ::  a,  b,  i,  j
      call tensor_stack_push("Tile_precondition_doubles with "//order )
      
      ! Does not matter if this is not true for small systems where no or nv == 1
@@ -1291,9 +1293,9 @@ module tensor_pdm_operations_cc_module
                     do b=1,db
                        do a=1,da
 
-                          drain_m(a,b,i,j) = source_m(a,b,i,j) / &
+                          prec(a,b,i,j) = source(a,b,i,j) / &
                              ( of(i+dims(3),1) - vf(a+dims(1),1) + &
-                             of(j+dims(4),1) - vf(b+dims(2),1) - freq)
+                             of(j+dims(4),1) - vf(b+dims(2),1) - freq )
 
                        enddo 
                     enddo
@@ -1308,7 +1310,7 @@ module tensor_pdm_operations_cc_module
                     do b=1,db
                        do a=1,da
 
-                          drain_m(a,b,i,j) = source_m(a,b,i,j) / &
+                          prec(a,b,i,j) = source(a,b,i,j) / &
                              ( of(i+dims(3),1) - vf(a+dims(1),1) + &
                              of(j+dims(4),1) - vf(b+dims(2),1) )
 
@@ -1328,7 +1330,7 @@ module tensor_pdm_operations_cc_module
 
         if( mode2 )then
            if(present(freq))then
-              !$omp parallel do default(none) shared(source,source,dims,&
+              !$omp parallel do default(none) shared(source,prec,dims,&
               !$omp vf,of,da,db,di,dj,freq) private(i,j,a,b) collapse(3) schedule(static)
               do j=1,dj
                  do b=1,db
@@ -1345,7 +1347,7 @@ module tensor_pdm_operations_cc_module
               enddo
               !$omp end parallel do
            else
-              !$omp parallel do default(none) shared(source,source,dims,&
+              !$omp parallel do default(none) shared(source,prec,dims,&
               !$omp vf,of,da,db,di,dj) private(i,j,a,b) collapse(3) schedule(static)
               do j=1,dj
                  do b=1,db
@@ -1364,7 +1366,7 @@ module tensor_pdm_operations_cc_module
            endif
         else
            if(present(freq))then
-              !$omp parallel do default(none) shared(source,source,dims,&
+              !$omp parallel do default(none) shared(source,prec,dims,&
               !$omp vf,of,da,db,di,dj,freq) private(i,j,a,b) collapse(3) schedule(static)
               do j=1,dj
                  do b=1,db
@@ -1381,7 +1383,7 @@ module tensor_pdm_operations_cc_module
               enddo
               !$omp end parallel do
            else
-              !$omp parallel do default(none) shared(source,source,dims,&
+              !$omp parallel do default(none) shared(source,prec,dims,&
               !$omp vf,of,da,db,di,dj) private(i,j,a,b) collapse(3) schedule(static)
               do j=1,dj
                  do b=1,db

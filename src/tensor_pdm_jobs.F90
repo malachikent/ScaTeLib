@@ -59,6 +59,7 @@ use tensor_counters_module
   integer,parameter :: JOB_GET_COMBINEDT1T2_2          = 54
   integer,parameter :: JOB_TENSOR_READ_MPI             = 55
   integer,parameter :: JOB_TENSOR_WRITE_MPI            = 56
+  integer,parameter :: JOB_PREC_DOUBLES_PAR_FOCKDENSE  = 57
 
   contains
 
