@@ -1336,8 +1336,8 @@ module tensor_pdm_operations_cc_module
                        do a=1,da
 
                           prec(a,i,b,j) = source(a,i,b,j) / &
-                             ( of(i+dims(3),i+dims(3)) - vf(a+dims(1),a+dims(1)) + &
-                             of(j+dims(4),j+dims(4)) - vf(b+dims(2),b+dims(2)) + freq)
+                             ( of(i+dims(2),i+dims(2)) - vf(a+dims(1),a+dims(1)) + &
+                             of(j+dims(4),j+dims(4)) - vf(b+dims(3),b+dims(3)) + freq)
 
                        enddo 
                     enddo
@@ -1353,8 +1353,8 @@ module tensor_pdm_operations_cc_module
                        do a=1,da
 
                           prec(a,i,b,j) = source(a,i,b,j) / &
-                             ( of(i+dims(3),i+dims(3)) - vf(a+dims(1),a+dims(1)) + &
-                             of(j+dims(4),j+dims(4)) - vf(b+dims(2),b+dims(2)) )
+                             ( of(i+dims(2),i+dims(2)) - vf(a+dims(1),a+dims(1)) + &
+                             of(j+dims(4),j+dims(4)) - vf(b+dims(3),b+dims(3)) )
 
                        enddo 
                     enddo
@@ -1372,8 +1372,8 @@ module tensor_pdm_operations_cc_module
                        do a=1,da
 
                           prec(a,i,b,j) = source(a,i,b,j) / &
-                             ( of(i+dims(3),1) - vf(a+dims(1),1) + &
-                             of(j+dims(4),1) - vf(b+dims(2),1) + freq)
+                             ( of(i+dims(2),1) - vf(a+dims(1),1) + &
+                             of(j+dims(4),1) - vf(b+dims(3),1) + freq)
 
                        enddo 
                     enddo
@@ -1389,8 +1389,8 @@ module tensor_pdm_operations_cc_module
                        do a=1,da
 
                           prec(a,i,b,j) = source(a,i,b,j) / &
-                             ( of(i+dims(3),1) - vf(a+dims(1),1) + &
-                             of(j+dims(4),1) - vf(b+dims(2),1) )
+                             ( of(i+dims(2),1) - vf(a+dims(1),1) + &
+                             of(j+dims(4),1) - vf(b+dims(3),1) )
 
                        enddo 
                     enddo
