@@ -68,7 +68,7 @@ module tensor_pdm_operations_cc_module
   !> \author Patrick Ettenhuber
   !> \date December 2012, modified several times afterwards
   !> \brief calculate aos cc energy in parallel (PDM)
-  function get_cc_energy_parallel(t2,gmo,t1,buf) result(Ec)
+  function get_cc_energy_parallel(t2,gmo,t1,buf,pref) result(Ec)
      implicit none
      !> two electron integrals in the mo-basis
      type(tensor), intent(inout) :: gmo
@@ -78,6 +78,7 @@ module tensor_pdm_operations_cc_module
      type(tensor), intent(inout),optional :: t1
      type(buffer_spec), intent(inout), optional :: buf
      real(tensor_dp) :: Ec
+     real(tensor_dp), intent(in),optional :: pref
      class(BasicTensor), pointer :: g,O,T
      call tensor_stack_push("get_cc_energy_parallel")
 #ifdef VAR_MPI
@@ -96,7 +97,27 @@ module tensor_pdm_operations_cc_module
      type is (TiledDistributedTensor)
      select type (T)
      type is (TiledDistributedTensor)
+      
+      if(present(pref))then
+        if(present(t1))then
 
+           select type (O)
+           class is (DenseReplicatedTensor)
+
+              Ec = PDMget_cc_coulomb_energy_parallel(T,g,t1=O,buf=buf,pref=pref)
+
+           class default
+
+              call tensor_status_quit("Singles need to be type DenseTensor",7353)
+
+           end select
+
+        else
+
+           Ec = PDMget_cc_coulomb_energy_parallel(T,g,buf=buf,pref=pref)
+
+        endif
+      else
         if(present(t1))then
 
            select type (O)
@@ -115,7 +136,7 @@ module tensor_pdm_operations_cc_module
            Ec = PDMget_cc_energy_parallel(T,g,buf=buf)
 
         endif
-
+      endif
      end select
      end select
 
@@ -126,6 +147,306 @@ module tensor_pdm_operations_cc_module
 #endif
      call tensor_stack_pop()
   end function get_cc_energy_parallel
+
+#ifdef VAR_MPI
+  !> \author Dmytro Bykov
+  !> \date May 2016, modified from Patrick to get UNREST functionality
+  !> \brief calculate cc coulomb energy in parallel (PDM)
+  function PDMget_cc_coulomb_energy_parallel(t2,gmo,t1,buf,pref) result(Ec)
+     implicit none
+     !> two electron integrals in the mo-basis
+     type(TiledDistributedTensor), intent(inout) :: gmo
+     !> doubles amplitudes
+     type(TiledDistributedTensor), intent(in) :: t2
+     !> singles amplitudes, optional so that an MP2 contribution can be calculated
+     class(DenseReplicatedTensor), intent(inout), optional :: t1
+     type(buffer_spec),            intent(inout), optional :: buf
+     real(tensor_dp),              intent(in),    optional :: pref
+
+     !> on return Ec contains the correlation energy
+     real(tensor_dp) :: E1,E2,Ec
+     real(tensor_dp),pointer :: t2tile(:,:,:,:),gmotile(:,:,:,:),gmotile1d(:)
+     real(tensor_dp),pointer :: gmo_tile(:)
+     integer :: lt,i,j,a,b,o(t2%mode),da,db,di,dj,gmo_ts
+     integer :: gmo_ctidx(gmo%mode), gmo_ctdim(gmo%mode), cbuf
+     real(tensor_dp), pointer :: gmo_ctile_buf(:,:),gmo_ctile(:,:,:,:)
+     integer(tensor_standard_int) :: gmo_ccidx
+     real(tensor_dp), pointer :: t1p(:,:)
+#ifdef VAR_PTR_RESHAPE
+     real(tensor_dp), contiguous, pointer :: gmo_tile_buf(:,:), tmp(:)
+#else
+     real(tensor_dp), pointer :: gmo_tile_buf(:,:), tmp(:)
+#endif
+     integer :: nt,nbuffs,nbuffs_c
+     integer(tensor_mpi_kind) :: mode
+     integer(tensor_long_int) :: tiledim
+     integer, pointer :: table_iajb(:,:), table_ibja(:,:)
+     integer(tensor_mpi_kind), pointer :: reqC(:)
+     integer(tensor_mpi_kind), parameter :: root = 0
+     integer(tensor_mpi_kind) :: me, nnod
+     type(buffer_spec) :: buf_
+     integer :: t1d(2)
+     !integer, parameter, dimension(4) :: order_c   = [2,4,1,3]
+     integer, parameter, dimension(4) :: order_c   = [1,2,3,4]
+     !integer, parameter, dimension(4) :: order_e   = [4,2,1,3]
+     call tensor_stack_push("PDMget_cc_coulomb_energy_parallel")
+#ifdef VAR_MPI
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_WORK )
+#endif
+
+     call tensor_get_rank(me)
+
+     mode = MPI_MODE_NOCHECK
+
+     !reorder gmo to have the same order as t2 - both coulomb and exchange parts
+     do i=1,gmo%mode
+        if(gmo%dims(order_c(i)) /= t2%dims(i))then
+           call tensor_status_quit("the assumed sorting of the&
+              & gmos and t2 amplitudes is incorrect",443)
+        endif
+     enddo
+     
+     if( present(buf) )then
+        buf_ = buf
+     else
+        call tensor_buffer_spec_init(buf_)
+     endif
+
+     !Get the slaves to this routine
+     if(me == root)then
+#ifdef TENSORS_IN_LSDALTON
+        call time_start_phase( PHASE_COMM )
+#endif
+        if(present(t1))then
+           call pdm_tensor_sync(JOB_GET_CC_ENERGY,t2,gmo,t1)
+        else
+           call pdm_tensor_sync(JOB_GET_MP2_ENERGY,t2,gmo)
+        endif
+#ifdef TENSORS_IN_LSDALTON
+        call time_start_phase( PHASE_WORK )
+#endif
+     endif
+
+     nbuffs = 6
+     if(mod(nbuffs,2)/=0) call tensor_status_quit("nbuffs must be an even number",3)
+
+
+     nbuffs_c = nbuffs/2
+
+     !call tensor_alloc_mem(gmo_tile_buf,int(gmo%tsize),int(nbuffs))
+     call tensor_buffer_spec_set(buf_,[2_tensor_long_int*gmo%tsize*nbuffs], p1=tmp)
+     gmo_tile_buf(1:gmo%tsize,1:nbuffs) => tmp
+
+     if(present(t1))then
+        t1d = t1%dims
+        t1p(1:t1d(1),1:t1d(2)) => t1%p
+     endif
+
+     E1=0.0E0_tensor_dp
+     E2=0.0E0_tensor_dp
+     Ec=0.0E0_tensor_dp
+
+     if( alloc_in_dummy )then
+        call BasicTensor_lock_wins(gmo,'s',all_nodes = .true.)
+#ifdef USE_REQUEST_MPI3_ROUTINES
+        call tensor_alloc_mem(reqC,nbuffs_c)
+#endif
+     endif
+
+     !Preload nbuffs_c tiles
+     do lt=1,min(nbuffs_c-1,t2%nlti)
+
+        !get offset for global indices and tile indices for gmo
+        call get_midx(t2%ti(lt)%gt,o,t2%ntpm,t2%mode)
+        do j=1,t2%mode
+           gmo_ctidx(order_c(j)) = o(j)
+        enddo
+
+        gmo_ctdim = get_Tsize_m(gmo_ctidx,int(gmo%dims),int(gmo%tdim),int(gmo%mode))
+
+        gmo_ts = product(gmo_ctdim)
+
+        cbuf = mod(lt,nbuffs_c) + 1
+
+        gmo_ccidx = get_cidx(gmo_ctidx,gmo%ntpm,gmo%mode)
+
+        !GET COULOMB TILE
+#ifdef TENSORS_IN_LSDALTON
+        call time_start_phase( PHASE_COMM )
+#endif
+#ifdef USE_REQUEST_MPI3_ROUTINES
+        call TiledDistributedTensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts,req=reqC(cbuf))
+#else
+        if( .not. alloc_in_dummy )then
+           call BasicTensor_lock_win(gmo,gmo_ccidx,'s',assert = mode)
+        endif
+        call TiledDistributedTensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts)
+#endif
+#ifdef TENSORS_IN_LSDALTON
+        call time_start_phase( PHASE_WORK )
+#endif
+
+     enddo
+
+     !DO LOOP OVER LOCAL TILES OF T2
+     do lt=1,t2%nlti
+
+        !PREFETCH TILES
+        nt = lt + nbuffs_c - 1
+        if( nt <= t2%nlti )then
+           !get offset for global indices and tile indices for gmo
+           call get_midx(t2%ti(nt)%gt,o,t2%ntpm,t2%mode)
+           do j=1,t2%mode
+              gmo_ctidx(order_c(j)) = o(j)
+           enddo
+
+           gmo_ctdim = get_Tsize_m(gmo_ctidx,int(gmo%dims),int(gmo%tdim),int(gmo%mode))
+
+           gmo_ts = product(gmo_ctdim)
+
+           cbuf = mod(nt,nbuffs_c) + 1
+
+           gmo_ccidx = get_cidx(gmo_ctidx,gmo%ntpm,gmo%mode)
+
+           !GET COULOMB TILE
+#ifdef TENSORS_IN_LSDALTON
+           call time_start_phase( PHASE_COMM )
+#endif
+#ifdef USE_REQUEST_MPI3_ROUTINES
+           call TiledDistributedTensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts,req=reqC(cbuf))
+#else
+           if( .not. alloc_in_dummy )then
+              call BasicTensor_lock_win(gmo,gmo_ccidx,'s',assert = mode)
+           endif
+           call TiledDistributedTensor_get_tile(gmo,gmo_ccidx,gmo_tile_buf(:,cbuf),gmo_ts)
+#endif
+#ifdef TENSORS_IN_LSDALTON
+           call time_start_phase( PHASE_WORK )
+#endif
+
+        endif
+
+        !get offset for global indices and tile indices for gmo
+        call get_midx(t2%ti(lt)%gt,o,t2%ntpm,t2%mode)
+        do j=1,t2%mode
+           gmo_ctidx(order_c(j)) = o(j)
+           o(j)=(o(j)-1)*t2%tdim(j)
+        enddo
+
+        gmo_ctdim = get_Tsize_m(gmo_ctidx,int(gmo%dims),int(gmo%tdim),int(gmo%mode))
+
+        gmo_ts = product(gmo_ctdim)
+
+        cbuf = mod(lt,nbuffs_c) + 1
+
+        gmo_ccidx = get_cidx(gmo_ctidx,gmo%ntpm,gmo%mode)
+
+#ifdef TENSORS_IN_LSDALTON
+        call time_start_phase( PHASE_COMM )
+#endif
+#ifdef USE_REQUEST_MPI3_ROUTINES
+        call tensor_mpi_wait(reqC(cbuf))
+#else
+        if( alloc_in_dummy )then
+#ifdef VAR_BRUTE_FLUSH
+           call BasicTensor_flush_win(gmo, gtidx = int(gmo_ccidx))
+#else
+           call BasicTensor_flush_win(gmo, gtidx = int(gmo_ccidx), local = .false., only_owner=.true.)
+#endif
+        else
+           call BasicTensor_unlock_win(gmo,int(gmo_ccidx))
+        endif
+#endif
+#ifdef TENSORS_IN_LSDALTON
+        call time_start_phase( PHASE_WORK )
+#endif
+
+#if defined(VAR_PTR_RESHAPE)
+        gmo_ctile(1:gmo_ctdim(1),1:gmo_ctdim(2),1:gmo_ctdim(3),1:gmo_ctdim(4)) => gmo_tile_buf(1:,cbuf)
+        t2tile(1:t2%ti(lt)%d(1),1:t2%ti(lt)%d(2),1:t2%ti(lt)%d(3),1:t2%ti(lt)%d(4)) => t2%ti(lt)%t
+#elif defined(COMPILER_UNDERSTANDS_FORTRAN_2003)
+        call c_f_pointer(c_loc(gmo_tile_buf(1,cbuf)),gmo_ctile,gmo_ctdim)
+        call c_f_pointer(c_loc(t2%ti(lt)%t(1)),t2tile,t2%ti(lt)%d)
+#else
+        call tensor_status_quit("ERROR, YOUR COMPILER IS NOT F2003 COMPATIBLE",-1)
+#endif
+
+        da = t2%ti(lt)%d(1)
+        db = t2%ti(lt)%d(3)
+        di = t2%ti(lt)%d(2)
+        dj = t2%ti(lt)%d(4)
+        !count over local indices
+        !$OMP  PARALLEL DO DEFAULT(NONE) SHARED(o,t2tile,gmo_ctile,&
+        !$OMP  da,db,di,dj,pref) PRIVATE(i,j,a,b) REDUCTION(+:E1,E2) COLLAPSE(3)
+        do j=1,dj
+           do i=1,di
+              do b=1,db
+                 do a=1,da
+                   E2 = E2 + t2tile(a,i,b,j) * &
+                      & pref *  gmo_ctile(a,i,b,j)
+                 enddo 
+              enddo
+           enddo
+        enddo
+        !$OMP END PARALLEL DO
+
+        if(present(t1))then
+           !$OMP  PARALLEL DO DEFAULT(NONE) SHARED(o,t1p,gmo_ctile,&
+           !$OMP  da,db,di,dj,pref) PRIVATE(i,j,a,b) REDUCTION(+:E1,E2) COLLAPSE(3)
+           do j=1,dj
+              do i=1,di
+                 do b=1,db
+                    do a=1,da
+                        E1 = E1 + ( t1p(a+o(1),i+o(3))*t1p(b+o(2),j+o(4)) ) * &
+                                  & pref * gmo_ctile(a,i,b,j)
+                     enddo 
+                  enddo
+               enddo
+            enddo
+            !$OMP END PARALLEL DO
+        endif
+        t2tile    => null()
+        gmo_ctile => null()
+     enddo
+
+     if( alloc_in_dummy )then
+        call BasicTensor_unlock_wins(gmo,all_nodes = .true.)
+#ifdef USE_REQUEST_MPI3_ROUTINES
+        call tensor_free_mem(reqC)
+#endif
+     endif
+
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_COMM )
+#endif
+     if(present(t1))call tensor_mpi_reduce(E1,root,tensor_work_comm)
+     call tensor_mpi_reduce(E2,root,tensor_work_comm)
+#ifdef TENSORS_IN_LSDALTON
+     call time_start_phase( PHASE_WORK )
+#endif
+
+     if(present(t1))then
+        Ec=E1+E2
+     else
+        Ec=E2
+     endif
+
+     gmo_tile_buf => null()
+     tmp          => null()
+     call tensor_buffer_spec_unset(buf_)
+
+     if( tensor_always_sync ) call tensor_mpi_barrier(tensor_work_comm)
+
+     if( .not. present(buf) )then
+        call tensor_buffer_spec_free(buf_)
+     endif
+#else
+     Ec = 0.0E0_tensor_dp
+#endif
+     call tensor_stack_pop()
+  end function PDMget_cc_coulomb_energy_parallel
+#endif
 
 #ifdef VAR_MPI
   !> \author Patrick Ettenhuber
