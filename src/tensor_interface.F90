@@ -258,6 +258,7 @@ module tensor_interface_module
   public get_sosex_cont_parallel             ! CC specific: calculate the sosex contribution to the rpa energy
   public get_starting_guess                  ! CC specific: get the MP2 starting guess for a CC calculation
   public precondition_doubles_parallel       ! CC specific: preconditioning of doubles
+  public precondition_doubles_unrest_parallel! CC specific: preconditioning of doubles
 
 !#ifdef VAR_PGI
   ! tensor class functions workaround for PGI

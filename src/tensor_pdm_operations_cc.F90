@@ -48,6 +48,7 @@ module tensor_pdm_operations_cc_module
   public :: lspdm_extract_decnp_indices_virt
   public :: lspdm_extract_decnp_indices_occ
   public :: precondition_doubles_parallel
+  public :: precondition_doubles_unrest_parallel
   public :: get_fragment_cc_energy_parallel
   public :: get_rpa_energy_parallel
   public :: get_sosex_cont_parallel
@@ -188,6 +189,7 @@ module tensor_pdm_operations_cc_module
      integer :: t1d(2)
      !integer, parameter, dimension(4) :: order_c   = [2,4,1,3]
      integer, parameter, dimension(4) :: order_c   = [1,2,3,4]
+     logical :: calls
      !integer, parameter, dimension(4) :: order_e   = [4,2,1,3]
      call tensor_stack_push("PDMget_cc_coulomb_energy_parallel")
 #ifdef VAR_MPI
@@ -214,7 +216,15 @@ module tensor_pdm_operations_cc_module
      endif
 
      !Get the slaves to this routine
-     if(me == root)then
+     calls = .false.
+     if(call_slaves(t2) .and. call_slaves(gmo))then
+     calls = .true.
+     else if(.not.call_slaves(t2) .and. call_slaves(gmo))then
+     call tensor_status_quit("wrong input",7353)
+     else if(call_slaves(t2) .and. .not.call_slaves(gmo))then
+     call tensor_status_quit("wrong input",7353)
+     endif
+     if(calls)then
 #ifdef TENSORS_IN_LSDALTON
         call time_start_phase( PHASE_COMM )
 #endif
@@ -421,7 +431,11 @@ module tensor_pdm_operations_cc_module
      call time_start_phase( PHASE_COMM )
 #endif
      if(present(t1))call tensor_mpi_reduce(E1,root,tensor_work_comm)
-     call tensor_mpi_reduce(E2,root,tensor_work_comm)
+     if(calls)then
+       call tensor_mpi_reduce(E2,root,tensor_work_comm)
+     else
+       call tensor_mpi_allreduce(E2,tensor_work_comm)
+     endif
 #ifdef TENSORS_IN_LSDALTON
      call time_start_phase( PHASE_WORK )
 #endif
@@ -1343,6 +1357,56 @@ module tensor_pdm_operations_cc_module
   end function TiledDistributedTensor_get_rpa_energy_parallel
 #endif
 
+  ! precondition the doubles UNRESTRICTED (divide omega2 by the diagonal parts of pp and qq fock)
+  subroutine precondition_doubles_unrest_parallel(omega2,ppfock,qqfock,ppfockb,qqfockb,prec,freq)
+
+     implicit none
+     !> doubles residual, occupied and virtual blocks of the fock matrix
+     type(tensor), intent(in) :: omega2, ppfock, qqfock
+     type(tensor), intent(in) ::         ppfockb,qqfockb
+     !> output is the preconditioned doubles residual
+     type(tensor), intent(inout) :: prec
+     real(tensor_dp), intent(in), optional :: freq
+
+     class(BasicTensor), pointer :: r,p,o,v,ob,vb
+     call tensor_stack_push("precondition_doubles_parallel")
+
+     r  => omega2%p
+     p  => prec%p
+     o  => ppfock%p
+     v  => qqfock%p
+     ob => ppfockb%p
+     vb => qqfockb%p
+
+
+#ifdef VAR_MPI
+     select type(r)
+     type is (TiledDistributedTensor)
+     select type(p)
+     type is (TiledDistributedTensor)
+     select type(o)
+     class is (DenseTensor)
+     select type(v)
+     class is (DenseTensor)
+     select type(ob)
+     class is (DenseTensor)
+     select type(vb)
+     class is (DenseTensor)
+
+        call TiledDistributedTensor_precondition_doubles_unrest(r,o,v,ob,vb,p,freq=freq) 
+
+     end select
+     end select
+     end select
+     end select
+     end select
+     end select
+#endif
+
+
+     call tensor_stack_pop()
+  end subroutine precondition_doubles_unrest_parallel
+
 
   ! precondition the doubles (divide omega2 by the diagonal parts of pp and qq fock)
   subroutine precondition_doubles_parallel(omega2,ppfock,qqfock,prec,order,freq)
@@ -1388,6 +1452,164 @@ module tensor_pdm_operations_cc_module
 
 
 #ifdef VAR_MPI
+
+  !> \brief doubles preconditionning routine for pdm distributed doubles
+  !UNRESTRICTED amplitudes
+  !> \author Dmytro Bykov
+  !> \date june 2016
+  subroutine TiledDistributedTensor_precondition_doubles_unrest(omega2,ppfock,qqfock,ppfockb,qqfockb,prec,freq)
+     implicit none
+     !> doubles residual, occupied and virtual blocks of the fock matrix
+     type(TiledDistributedTensor), intent(in)    :: omega2
+     class(DenseTensor), intent(in)              :: ppfock,qqfock
+     class(DenseTensor), intent(in)              :: ppfockb,qqfockb
+     !> output is the preconditioned doubles residual
+     type(TiledDistributedTensor), intent(inout) :: prec
+     real(tensor_dp), intent(in), optional :: freq
+
+     integer :: lt,a, b, i, j, dims(4)
+     real(tensor_dp),pointer :: drain_m(:,:,:,:), of(:,:), vf(:,:), ofb(:,:), vfb(:,:)
+     real(tensor_dp),pointer :: source_p(:), source_m(:,:,:,:), drain_p(:)
+     real(tensor_dp) :: nrm
+     integer :: t(4), d1, d2, d3, d4, gt, nv, no, nvb, nob
+     integer(tensor_mpi_kind), parameter :: root = 0
+     integer(tensor_mpi_kind) :: me, nnod
+     integer(tensor_long_int) :: tilenel
+     logical :: mode2
+     character(4) :: ord(4)
+     call tensor_stack_push("TiledDistributedTensor_precondition_doubles")
+
+#ifdef VAR_MPI
+     call tensor_get_rank(me)
+
+     !CHECK if the distributions are the same, if it becomes necessary, that they
+     !are not, then this routine has to be rewritten
+     do i = 1, omega2%mode
+        if(omega2%dims(i)/=prec%dims(i)) call tensor_status_quit("omega2 and prec have different dimensions", 489)
+        if(omega2%tdim(i)/=prec%tdim(i)) call tensor_status_quit("omega2 and prec have different distributions", 489)
+     enddo
+
+     !Get the slaves to this routine
+     if(call_slaves(omega2).and.call_slaves(ppfock,ignore=.true.).and.call_slaves(qqfock,ignore=.true.).and.call_slaves(prec))then
+        call pdm_tensor_sync(JOB_PREC_DOUBLES_PAR,omega2,ppfock,qqfock,prec)
+        call pdm_tensor_sync(JOB_PREC_DOUBLES_PAR,omega2,ppfockb,qqfockb,prec)
+        call tensor_buffer(2,root=root,comm=tensor_work_comm)
+        call tensor_buffer(present(freq))
+        if(present(freq)) call tensor_buffer(freq)
+        call tensor_buffer_finalize()
+
+     else if(call_slaves(omega2).and.call_slaves(prec))then
+        call pdm_tensor_sync(JOB_PREC_DOUBLES_PAR_FOCKDENSE,omega2,prec)
+        call tensor_buffer(2,root=root,comm=tensor_work_comm)
+        call tensor_buffer(present(freq))
+        if(present(freq)) call tensor_buffer(freq)
+        call tensor_buffer(ppfock%mode)
+        call tensor_buffer(ppfock%dims,ppfock%mode)
+        call tensor_buffer(ppfock%p,ppfock%nelms)
+        call tensor_buffer(ppfockb%mode)
+        call tensor_buffer(ppfockb%dims,ppfockb%mode)
+        call tensor_buffer(ppfockb%p,ppfockb%nelms)
+        call tensor_buffer(qqfockb%mode)
+        call tensor_buffer(qqfockb%dims,qqfockb%mode)
+        call tensor_buffer(qqfockb%p,qqfockb%nelms)
+        call tensor_buffer(qqfock%mode)
+        call tensor_buffer(qqfock%dims,qqfock%mode)
+        call tensor_buffer(qqfock%p,qqfock%nelms,finalize=.true.)
+     endif
+
+     ! Works for both vovo and vvoo but needs to be changed for any other
+     ! orderings
+     dims = omega2%dims
+     nv  = dims(1)
+     no  = dims(2)
+     nvb = dims(3)
+     nob = dims(4)
+
+     if(ppfock%mode == 2 .and. qqfock%mode == 2) then
+#ifdef VAR_PTR_RESHAPE
+        of(1:no,1:no) => ppfock%p
+        vf(1:nv,1:nv) => qqfock%p
+        ofb(1:nob,1:nob) => ppfockb%p
+        vfb(1:nvb,1:nvb) => qqfockb%p
+#else
+        call c_f_pointer(c_loc(ppfock%p(1)),of,[no,no])
+        call c_f_pointer(c_loc(qqfock%p(1)),vf,[nv,nv])
+        call c_f_pointer(c_loc(ppfockb%p(1)),ofb,[nob,nob])
+        call c_f_pointer(c_loc(qqfockb%p(1)),vfb,[nvb,nvb])
+#endif
+        mode2 = .true.
+     else if (ppfock%mode == 1 .and. qqfock%mode == 1) then
+#ifdef VAR_PTR_RESHAPE
+        of(1:no,1:1) => ppfock%p
+        vf(1:nv,1:1) => qqfock%p
+        ofb(1:nob,1:1) => ppfockb%p
+        vfb(1:nvb,1:1) => qqfockb%p
+#else
+        call c_f_pointer(c_loc(ppfock%p(1)),of,[no,1])
+        call c_f_pointer(c_loc(qqfock%p(1)),vf,[nv,1])
+        call c_f_pointer(c_loc(ppfockb%p(1)),ofb,[nob,1])
+        call c_f_pointer(c_loc(qqfockb%p(1)),vfb,[nvb,1])
+#endif
+        mode2 = .false.
+     else
+        call tensor_status_quit("ppfock must both be mode=1 or mode=2", 489)
+     endif
+
+     !TODO: introduce prefetching of tiles, but not so important if the offset
+     !for prec and omega2 is chosen to be the same
+
+     !do a loop over the local tiles of the preconditioned matrix and get the
+     !corresponding tiles of the residual to form the preconditioned residual
+     do lt=1,prec%nlti
+
+
+        drain_p => prec%ti(lt)%t
+        tilenel  = prec%ti(lt)%e
+        gt       = prec%ti(lt)%gt
+
+        d1 = prec%ti(lt)%d(1)
+        d2 = prec%ti(lt)%d(2)
+        d3 = prec%ti(lt)%d(3)
+        d4 = prec%ti(lt)%d(4)
+
+
+        if( prec%mpi%offset == omega2%mpi%offset )then
+           source_p => omega2%ti(lt)%t
+        else
+           source_p => prec%ti(lt)%t
+           call TiledDistributedTensor_get_tile(omega2,gt,source_p,tilenel,flush_it=.true.)
+        endif
+
+
+#ifdef VAR_PTR_RESHAPE
+        source_m(1:d1,1:d2,1:d3,1:d4) => source_p
+        drain_m(1:d1,1:d2,1:d3,1:d4)  => drain_p
+#else
+        call c_f_pointer(c_loc(source_p(1)),source_m,[d1,d2,d3,d4])
+        call c_f_pointer(c_loc(drain_p(1)), drain_m, [d1,d2,d3,d4])
+#endif
+
+        !get offset for global indices
+        call get_midx(prec%ti(lt)%gt,dims,prec%ntpm,prec%mode)
+        do j=1,prec%mode
+           dims(j)=(dims(j)-1)*prec%tdim(j)
+        enddo
+
+        call Tile_precondition_doubles_unrest(drain_m,source_m,of,vf,ofb,vfb,dims,freq=freq)
+
+        drain_m  => null()
+        drain_p  => null()
+        source_m => null()
+        source_p => null()
+     enddo
+
+     !crucial barrier, wait for all slaves to finish their jobs
+     call tensor_mpi_barrier(tensor_work_comm)
+
+#endif
+     call tensor_stack_pop()
+  end subroutine TiledDistributedTensor_precondition_doubles_unrest
+
   !> \brief doubles preconditionning routine for pdm distributed doubles
   !amplitudes
   !> \author Patrick Ettenhuber
@@ -1540,6 +1762,106 @@ module tensor_pdm_operations_cc_module
 #endif
      call tensor_stack_pop()
   end subroutine TiledDistributedTensor_precondition_doubles
+
+  subroutine Tile_precondition_doubles_unrest(prec,source,of,vf,ofb,vfb,dims,freq)
+     implicit none
+     real(tensor_dp), intent(inout) :: prec(:,:,:,:)
+     real(tensor_dp), intent(in) :: source(:,:,:,:)
+     real(tensor_dp), intent(in) :: of(:,:)
+     real(tensor_dp), intent(in) :: vf(:,:)
+     real(tensor_dp), intent(in) :: ofb(:,:)
+     real(tensor_dp), intent(in) :: vfb(:,:)
+     integer,         intent(in) :: dims(4)
+     real(tensor_dp), intent(in), optional :: freq
+     logical :: mode2
+     integer :: da, db, di, dj
+     integer ::  a,  b,  i,  j
+     call tensor_stack_push("Tile_precondition_doubles with vovo" )
+     
+     ! Does not matter if this is not true for small systems where no or nv == 1
+     mode2 = size(of,2) /= 1
+     
+     da = size(prec,1)
+     di = size(prec,2)
+     db = size(prec,3)
+     dj = size(prec,4)
+
+     if( mode2 )then
+        if(present(freq))then
+           !$omp parallel do default(none) shared(source,prec,dims,&
+           !$omp vf,of,vfb,ofb,da,db,di,dj,freq) private(i,j,a,b) collapse(3) schedule(static)
+           do j=1,dj
+              do b=1,db
+                 do i=1,di
+                    do a=1,da
+
+                       prec(a,i,b,j) = source(a,i,b,j) / &
+                          ( -of(i+dims(2),i+dims(2)) + vf(a+dims(1),a+dims(1)) - &
+                          ofb(j+dims(4),j+dims(4)) + vfb(b+dims(3),b+dims(3)) + freq)
+
+                    enddo 
+                 enddo
+              enddo
+           enddo
+           !$omp end parallel do
+        else
+           !$omp parallel do default(none) shared(source,prec,dims,&
+           !$omp vf,of,vfb,ofb,da,db,di,dj) private(i,j,a,b) collapse(3) schedule(static)
+           do j=1,dj
+              do b=1,db
+                 do i=1,di
+                    do a=1,da
+
+                       prec(a,i,b,j) = source(a,i,b,j) / &
+                          ( -of(i+dims(2),i+dims(2)) + vf(a+dims(1),a+dims(1)) - &
+                          ofb(j+dims(4),j+dims(4)) + vfb(b+dims(3),b+dims(3)) )
+
+                    enddo 
+                 enddo
+              enddo
+           enddo
+           !$omp end parallel do
+        endif
+     else
+        if(present(freq))then
+           !$omp parallel do default(none) shared(source,prec,dims,&
+           !$omp vf,of,vfb,ofb,da,db,di,dj,freq) private(i,j,a,b) collapse(3) schedule(static)
+           do j=1,dj
+              do b=1,db
+                 do i=1,di
+                    do a=1,da
+
+                       prec(a,i,b,j) = source(a,i,b,j) / &
+                          ( -of(i+dims(2),1) + vf(a+dims(1),1) - &
+                          ofb(j+dims(4),1) + vfb(b+dims(3),1) + freq)
+
+                    enddo 
+                 enddo
+              enddo
+           enddo
+           !$omp end parallel do
+        else
+           !$omp parallel do default(none) shared(source,prec,dims,&
+           !$omp vf,of,vfb,ofb,da,db,di,dj) private(i,j,a,b) collapse(3) schedule(static)
+           do j=1,dj
+              do b=1,db
+                 do i=1,di
+                    do a=1,da
+
+                       prec(a,i,b,j) = source(a,i,b,j) / &
+                          ( -of(i+dims(2),1) + vf(a+dims(1),1) - &
+                          ofb(j+dims(4),1) + vfb(b+dims(3),1) )
+
+                    enddo 
+                 enddo
+              enddo
+           enddo
+           !$omp end parallel do
+        endif
+     endif
+
+     call tensor_stack_pop()
+  end subroutine Tile_precondition_doubles_unrest
 
   subroutine Tile_precondition_doubles(prec,source,of,vf,dims,order,freq)
      implicit none
