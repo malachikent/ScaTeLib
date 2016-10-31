@@ -190,7 +190,8 @@ module tensor_type_def_module
 
   !> definition of the persistent array 
   type(persistent_array), save :: p_arr
-
+  !define this paramere here - otherwise uninitiated - Fix me please
+  integer(8) ::  tensor_bytes_per_tensor = 8 !Warning Needs modification!
 
   contains
 
