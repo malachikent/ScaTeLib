@@ -1,7 +1,7 @@
 !This module provides an infrastructure for distributed tensor algebra
 !that avoids loading full tensors into RAM of a single node.
 !AUTHOR: Dmitry I. Lyakh: quant4me@gmail.com, liakhdi@ornl.gov
-!REVISION: 2016/02/25 (started 2014/09/01).
+!REVISION: 2017/03/03 (started 2014/09/01).
 !DISCLAIMER:
 ! This code was developed in support of the INCITE project CHP100
 ! at the National Center for Computational Sciences at
@@ -5327,7 +5327,6 @@
         if(present(locked)) then; win_lck=locked; else; win_lck=.false.; endif !by default MPI windows are assumed unlocked
         if(tensor_get_mode(tens_in).gt.0.and.tensor_get_mode(tens_out).eq.tensor_get_mode(tens_in)) then
          n=tensor_get_mode(tens_in)
-
 !        impir=my_mpi_rank(tensor_work_comm) !debug
 !        write(*,'("#DEBUG(DIL)[",i5,"]: dil_tensor_redistribute:")') impir !debug
 !        write(*,'("#DEBUG(DIL)[",i5,"]: IN :",32(1x,i7))') impir,tens_in%dims(1:n),tens_in%tdim(1:n) !debug
@@ -5444,12 +5443,12 @@
         if(associated(tl)) call cpu_ptr_free(tl,errc)
         if(present(ierr).and.errc.ne.0) then; if(ierr.eq.0) ierr=24; endif
         call tensor_mpi_barrier(tensor_work_comm)
-#ifdef VAR_HAVE_MPI3
-        call MPI_WIN_SYNC(tensor_get_win(tens_out,1),errc) !`This will only work with a single MPI window per tensor (alloc_in_dummy=.true.)
-        if(present(ierr).and.errc.ne.0) then; if(ierr.eq.0) ierr=25; endif
-#else
-        call tensor_status_quit('ERROR(dil_tensor_redistribute): no MPI3',383)
-#endif
+!#ifdef VAR_HAVE_MPI3
+!        call MPI_WIN_SYNC(tensor_get_win(tens_out,1),errc) !`This will only work with a single MPI window per tensor (alloc_in_dummy=.true.)
+!        if(present(ierr).and.errc.ne.0) then; if(ierr.eq.0) ierr=25; endif
+!#else
+!        call tensor_status_quit('ERROR(dil_tensor_redistribute): no MPI3',383)
+!#endif
         call tensor_mpi_barrier(tensor_work_comm)
         return
         end subroutine dil_tensor_redistribute
@@ -5966,7 +5965,7 @@
            ltp => tensor_local_tile_ptr(tens,int(i))
            do l0=1,vol
             if(abs(ltp(l0)).ge.mval) then
-             l1=l0-1; do k=tensor_get_mode(tens),1,-1; mlndx(k)=l1/base(k)+IND_NUM_START; l1=mod(l1,base(k)); enddo
+             l1=l0-1; do k=tensor_get_mode(tens),1,-1; mlndx(k)=l1/base(k)+signa(k); l1=mod(l1,base(k)); enddo
              write(fh,'(D22.13,3x,16(1x,i4))') ltp(l0),mlndx(1:tensor_get_mode(tens))
             endif
            enddo
@@ -5976,7 +5975,7 @@
           endif
          enddo tloop
         else
-         errc=1
+         errc=2
         endif
         if(present(ierr)) ierr=errc
         return
