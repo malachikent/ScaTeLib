@@ -58,7 +58,7 @@ def main():
       force_rewrite = True
     
   if not source_dir_present:
-     print "--SOURCE_DIR= has not been provided"
+     print("--SOURCE_DIR= has not been provided")
      exit()
 
 
@@ -92,7 +92,7 @@ def main():
        scriptmod = os.path.getmtime(tensordir+"/autogen/reorder_header.F90")
   # radovan: this should not be done here but taken care of by (c)make
     if(scriptmod>reordmod or writenew):
-      print "REORDER GENERATOR IS NEWER THAN REORDERING FILES - GENERATING NEW ONES"
+      print("REORDER GENERATOR IS NEWER THAN REORDERING FILES - GENERATING NEW ONES")
       writenew = True
 
 
@@ -122,7 +122,7 @@ def main():
      if(not os.path.exists(path)):
         writenew = True
      if(writenew and not write_new_old):
-        print "SOME FILES MISSING, GENERATING FROM SCRATCH"
+        print("SOME FILES MISSING, GENERATING FROM SCRATCH")
 
   if(not writenew):
     c = open(installdir+"reorder_frontend.F90",'r')
@@ -220,7 +220,7 @@ def produce_files(installdir,tensordir,args,names,minr,maxr):
             acc = True
             addition = "sp"
          else:
-            print "MAKE SURE YOUR CASE IS IMPLEMENTED AND SET THE SWITCHES CORRECTLY"
+            print("MAKE SURE YOUR CASE IS IMPLEMENTED AND SET THE SWITCHES CORRECTLY")
             exit(0)
 
          #OPEN THE FILES TO GENERATE
@@ -521,7 +521,7 @@ def write_subroutine_body(f,idxarr,perm,modes,args,ad,acc):
               else:
                 newidx += abc[perm[j]]+","
             else:
-              print "INVALID STUFF HAPPENING HERE"
+              print("INVALID STUFF HAPPENING HERE")
             if(idxarr[j] in newu):
               if ad == "f2t":
                 oldidx += "b"+abc[idxarr[j]]+"f+"+abc[idxarr[j]]+","
@@ -533,7 +533,7 @@ def write_subroutine_body(f,idxarr,perm,modes,args,ad,acc):
               else:
                 oldidx += abc[idxarr[j]]+","
             else:
-              print "INVALID STUFF HAPPENING HERE"
+              print("INVALID STUFF HAPPENING HERE")
         else:
           for j in range(modes):
             if ad == "t2f":
@@ -916,7 +916,7 @@ module reorder_tester_module\n\
     f.write(words)
     pc = 0
     maxperms = factorial(mode)
-    for perm in permutations(list(xrange(mode))):
+    for perm in permutations(list(range(mode))):
       testcase="\
           call cpu_time(begw1)\n\
           suc=.true.\n\
@@ -1044,7 +1044,7 @@ module reorder_tester_module\n\
     f.write(words)
     pc = 0
     maxperms = factorial(mode)
-    for perm in permutations(list(xrange(mode))):
+    for perm in permutations(list(range(mode))):
 
       #TEST THE FROM FORT REORDERINGS
       testcase="\
@@ -1268,11 +1268,11 @@ def permutations(iterable):
     r = n
     if r > n:
         return
-    indices = range(n)
-    cycles = range(n, n-r, -1)
+    indices = list(range(n))
+    cycles = list(range(n, n-r, -1))
     yield tuple(pool[i] for i in indices[:r])
     while n:
-        for i in reversed(range(r)):
+        for i in reversed(list(range(r))):
             cycles[i] -= 1
             if cycles[i] == 0:
                 indices[i:] = indices[i+1:] + indices[i:i+1]
@@ -1294,10 +1294,10 @@ def combinations(iterable, r):
     n = len(pool)
     if r > n:
         return
-    indices = range(r)
+    indices = list(range(r))
     yield tuple(pool[i] for i in indices)
     while True:
-        for i in reversed(range(r)):
+        for i in reversed(list(range(r))):
             if indices[i] != i + n - r:
                 break
         else:
