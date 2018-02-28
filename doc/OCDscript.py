@@ -52,7 +52,7 @@ def update_old_tensor_type(ofile,slins,ilin,rpath):
       ll_e = line.find("]",ll_b)
 
    if ll_b < fl_b:
-      print "My OCD is not pleased: please make sure that lastline= occurs after firstline= in line "+str(j)
+      print("My OCD is not pleased: please make sure that lastline= occurs after firstline= in line "+str(j))
 
    # search the tensor_type_def for the correct line numbers
    ttf = open(rpath+"../src/tensor_type_def.F90",'r')
@@ -131,8 +131,8 @@ def update_subfuncint(ofile,slins,ilin,nlist,rpath):
          if l.strip().startswith("!Intent:"):
             IntentFound = True
          if len(l.strip()) > 70:
-            print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il+1)
-            print "The line is too long to be documented"
+            print("Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il+1))
+            print("The line is too long to be documented")
             exit(-1)
 
          if l.strip().startswith("!") and "Input" in l:
@@ -141,8 +141,8 @@ def update_subfuncint(ofile,slins,ilin,nlist,rpath):
                ReadOutput = False
                input_b    = il
             else:
-               print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il+1)
-               print "To be read again. The functional comment is \"!Input:\""
+               print("Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il+1))
+               print("To be read again. The functional comment is \"!Input:\"")
                exit(-1)
          if l.strip().startswith("!") and "Output" in l:
             if l.strip().startswith("!Output:"):
@@ -150,8 +150,8 @@ def update_subfuncint(ofile,slins,ilin,nlist,rpath):
                ReadInput  = False
                output_b   = il
             else:
-               print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il+1)
-               print "To be read again. The functional comment is \"!Output:\""
+               print("Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il+1))
+               print("To be read again. The functional comment is \"!Output:\"")
                exit(-1)
 
          if il >= sub_d :
@@ -159,8 +159,8 @@ def update_subfuncint(ofile,slins,ilin,nlist,rpath):
             ReadInput  = False
 
          if (ReadInput or ReadOutput)  and not (AuthorFound and DateFound and IntentFound):
-            print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il+1)
-            print "Author, Date and Intent need to be defined before Input/Output"
+            print("Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il+1))
+            print("Author, Date and Intent need to be defined before Input/Output")
             exit(-1)
 
          if ReadInput and il > input_b:
@@ -170,8 +170,8 @@ def update_subfuncint(ofile,slins,ilin,nlist,rpath):
             else:
                # The first l needs to contain the - thus beg_d must!! be defined here
                if (len(l) - len(l.replace("!"," ").lstrip())) != beg_d :
-                  print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il+1)
-                  print "A continuation line needs to start at the same offset as the line after the argument"
+                  print("Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il+1))
+                  print("A continuation line needs to start at the same offset as the line after the argument")
                   exit(-1)
                else:
                   contin = True
@@ -181,8 +181,8 @@ def update_subfuncint(ofile,slins,ilin,nlist,rpath):
                arg_b = l.find("-")
                arg_e = l.find(":",arg_b)
                if(arg_c and arg_e == -1):
-                  print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il+1)
-                  print "an input argument ends with :"
+                  print("Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il+1))
+                  print("an input argument ends with :")
                   exit(-1)
                beg_d = arg_e + 1 + len(l[arg_e+1:]) - len(l[arg_e+1:].lstrip()) 
 
@@ -197,8 +197,8 @@ def update_subfuncint(ofile,slins,ilin,nlist,rpath):
             else:
                # The first line needs to contain the - thus beg_d must!! be defined here
                if (len(l) - len(l.replace("!"," ").lstrip())) != beg_d :
-                  print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il+1)
-                  print "A continuation line needs to start at the same offset as the line after the argument"
+                  print("Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il+1))
+                  print("A continuation line needs to start at the same offset as the line after the argument")
                   exit(-1)
                else:
                   contin = True
@@ -208,8 +208,8 @@ def update_subfuncint(ofile,slins,ilin,nlist,rpath):
                arg_b = l.find("-")
                arg_e = l.find(":",arg_b)
                if(arg_c and arg_e == -1):
-                  print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il+1)
-                  print "an output argument ends with :"
+                  print("Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il+1))
+                  print("an output argument ends with :")
                   exit(-1)
                beg_d = arg_e + 1 + len(l[arg_e+1:]) - len(l[arg_e+1:].lstrip()) 
 
@@ -218,21 +218,21 @@ def update_subfuncint(ofile,slins,ilin,nlist,rpath):
 
       if il >= doc_b and il < sub_d:
          if l.find("!") != 2:
-            print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il+1)
-            print "We use three spaces before \"!\" for the documentation"
+            print("Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il+1))
+            print("We use three spaces before \"!\" for the documentation")
             exit(-1)
 
       if il > sub_d and il <= doc_e and not l.strip().startswith("&"):
          if l.strip().startswith("!"):
-            print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il+1)
-            print "No comments allowed in the data declaration, this should be done in the header"
+            print("Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il+1))
+            print("No comments allowed in the data declaration, this should be done in the header")
             exit(-1)
          #skip implicit none line and read the variables
          if not "implicit none" in l.lower() :
             dd_b = l.find("::") + 2
             if( dd_b == -1):
-               print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il+1)
-               print "Variable definitions need a ::"
+               print("Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(il+1))
+               print("Variable definitions need a ::")
                exit(-1)
 
             # Remove parenthesis from the variable declarations
@@ -244,7 +244,7 @@ def update_subfuncint(ofile,slins,ilin,nlist,rpath):
                while cb != 0:
                   eb += 1
                   if( eb > len(l)):
-                     print "Did you forget to close a parenthesis in ../"+fpath+" +"+str(il+1)+"?"
+                     print("Did you forget to close a parenthesis in ../"+fpath+" +"+str(il+1)+"?")
                      exit(-1)
                   if(l[eb] == ")" ):
                      cb += -1
@@ -265,49 +265,49 @@ def update_subfuncint(ofile,slins,ilin,nlist,rpath):
 
    #check if the required fields are present
    if not AuthorFound or not DateFound or not IntentFound:
-      print "Documentation incomplete for "+sub_n+" in ../"+fpath+" +"+str(sub_d)
+      print("Documentation incomplete for "+sub_n+" in ../"+fpath+" +"+str(sub_d))
       if not AuthorFound:
-         print "A documented Subroutine needs an \"!Author:\" field in the header"
+         print("A documented Subroutine needs an \"!Author:\" field in the header")
       if not DateFound:
-         print "A documented Subroutine needs an \"!Date:\" field in the header"
+         print("A documented Subroutine needs an \"!Date:\" field in the header")
       if not IntentFound:
-         print "A documented Subroutine needs an \"!Intent:\" field in the header"
+         print("A documented Subroutine needs an \"!Intent:\" field in the header")
       exit(-1)
 
    # check whether all variables in the arguement list have been documented (for non interface routines)
    if not fl[sub_d].strip().lower().startswith("interface"):
       for InVar in Input_args_doc:
          if InVar not in Argument_list:
-            print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(sub_d)
-            print "Input argument \""+InVar+"\" is documented but not used (case sensitive)"
+            print("Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(sub_d))
+            print("Input argument \""+InVar+"\" is documented but not used (case sensitive)")
             exit(-1)
          del Argument_list[Argument_list.index(InVar)]
          if InVar not in Input_args_imp:
-            print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(sub_d)
+            print("Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(sub_d))
             if InVar in Output_args_imp:
-               print "Input argument \""+InVar+"\" should actually be an output argument"
+               print("Input argument \""+InVar+"\" should actually be an output argument")
             else:
-               print Input_args_imp
-               print "Input argument \""+InVar+"\" does not match any intent(in) variables (case sensitive)"
+               print(Input_args_imp)
+               print("Input argument \""+InVar+"\" does not match any intent(in) variables (case sensitive)")
             exit(-1)
       for OutVar in Output_args_doc:
          if OutVar not in Argument_list:
-            print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(sub_d)
-            print "Output argument \""+OutVar+"\" is documented but not used (case sensitive)"
+            print("Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(sub_d))
+            print("Output argument \""+OutVar+"\" is documented but not used (case sensitive)")
             exit(-1)
          del Argument_list[Argument_list.index(OutVar)]
          if OutVar not in Output_args_imp:
-            print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(sub_d)
+            print("Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(sub_d))
             if OutVar in Input_args_doc:
-               print "Output argument \""+OutVar+"\" should actually be an input argument"
+               print("Output argument \""+OutVar+"\" should actually be an input argument")
             else:
-               print "Output argument \""+OutVar+"\" does not match any intent(inout)/intent(out) variables or variables without intent (case sensitive)"
+               print("Output argument \""+OutVar+"\" does not match any intent(inout)/intent(out) variables or variables without intent (case sensitive)")
             exit(-1)
 
    for arg in Argument_list:
       if len(arg.strip()) > 0 :
-         print "Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(sub_d)
-         print "The following variable has not been documented:",arg.strip()
+         print("Documentation incorrect for "+sub_n+" in ../"+fpath+" +"+str(sub_d))
+         print("The following variable has not been documented:",arg.strip())
          exit(-1)
    del Argument_list
 
@@ -418,7 +418,7 @@ for root, dirs, files in os.walk(rpath+"../",topdown=True):
 
                # there should be no & between the function name and the argument list !!
                if "&" in func_name:
-                  print "My OCD is not pleased: uline breaks are not yet supported in the function definition in ",os.path.join(root,fi)," +"+str(iline)+""
+                  print("My OCD is not pleased: uline breaks are not yet supported in the function definition in ",os.path.join(root,fi)," +"+str(iline)+"")
                   exit(-1)
 
                jline = iline - 1
@@ -428,7 +428,7 @@ for root, dirs, files in os.walk(rpath+"../",topdown=True):
                jline += 1
                #check if there is documentation available
                if( jline == iline ):
-                  print "WARNING: no documentation found for "+func_name+" in ",os.path.join(root.replace(rpath+"../",""),fi)," +"+str(iline)
+                  print("WARNING: no documentation found for "+func_name+" in ",os.path.join(root.replace(rpath+"../",""),fi)," +"+str(iline))
                   docfound = False
 
                # Find the lines following the defininition of a subroutine which should be included in the doc, i.e. all lines beginning with &
@@ -439,8 +439,8 @@ for root, dirs, files in os.walk(rpath+"../",topdown=True):
 
                   #Check that lline does not run to the end of the file
                   if(lline >= len(fl)):
-                     print "The "+lab.lower()+" "+func_name+" in file "+fi+" line "+str(iline)+" was not terminated properly"
-                     print "This means, check for additional spaces between "+lab.lower()+" and "+func_name+" and check if the name is given at the end again"
+                     print("The "+lab.lower()+" "+func_name+" in file "+fi+" line "+str(iline)+" was not terminated properly")
+                     print("This means, check for additional spaces between "+lab.lower()+" and "+func_name+" and check if the name is given at the end again")
                      exit(-1)
 
                   if not fl[lline].upper().strip().startswith("!") and "INTENT(" in fl[lline].upper():
@@ -528,7 +528,7 @@ while ilin < len(slins):
          #write the functional comment
          ofile.write(line)
       else:
-         print "Update command not found: "+second_part+" of line: "+str(ilin)
+         print("Update command not found: "+second_part+" of line: "+str(ilin))
          exit(-1)
 
    # check precompiler flags
@@ -536,7 +536,7 @@ while ilin < len(slins):
       b_var = line.find("\PCFlag{")+len("\PCFlag{")
       e_var = line.find("}",b_var)
       if( e_var == -1 ):
-         print "My OCD is not pleased: \PCFlag{: parenthesis not closed in line "+str(ilin)
+         print("My OCD is not pleased: \PCFlag{: parenthesis not closed in line "+str(ilin))
          exit(-1)
       doc_precomp.append( line[ b_var : e_var ] )
       ofile.write(line)
@@ -546,7 +546,7 @@ while ilin < len(slins):
       b_var = line.find("\cmakeoption{")+len("\cmakeoption{")
       e_var = line.find("}",b_var)
       if( e_var == -1 ):
-         print "My OCD is not pleased: cmakeoption: parenthesis not closed in line "+str(ilin)
+         print("My OCD is not pleased: cmakeoption: parenthesis not closed in line "+str(ilin))
          exit(-1)
       doc_cmakeop.append( line[ b_var : e_var ] )
       ofile.write(line)
@@ -556,7 +556,7 @@ while ilin < len(slins):
       b_var = line.find("\paramcounter{")+len("\paramcounter{")
       e_var = line.find("}",b_var)
       if( e_var == -1 ):
-         print "My OCD is not pleased: cmakeoption: parenthesis not closed in line "+str(ilin)
+         print("My OCD is not pleased: cmakeoption: parenthesis not closed in line "+str(ilin))
          exit(-1)
       doc_paramco.append( line[ b_var : e_var ] )
       ofile.write(line)
@@ -566,7 +566,7 @@ while ilin < len(slins):
       b_var = line.find("\subfuncint{")+len("\subfuncint{")
       e_var = line.find("}",b_var)
       if( e_var == -1 ):
-         print "My OCD is not pleased: cmakeoption: parenthesis not closed in line "+str(ilin)
+         print("My OCD is not pleased: cmakeoption: parenthesis not closed in line "+str(ilin))
          exit(-1)
       found_and_updated = False
 
@@ -582,7 +582,7 @@ while ilin < len(slins):
       b_var = line.find("\interfacedto{")+len("\interfacedto{")
       e_var = line.find("}",b_var)
       if( e_var == -1 ):
-         print "My OCD is not pleased: cmakeoption: parenthesis not closed in line "+str(ilin)
+         print("My OCD is not pleased: cmakeoption: parenthesis not closed in line "+str(ilin))
          exit(-1)
       found_and_updated = False
 
@@ -594,7 +594,7 @@ while ilin < len(slins):
             break
 
       if not found_and_updated:
-         print "My OCD is not pleased: could not find function, subroutine or interface ",line[ b_var : e_var ]," in any .F90 file, maybe it is referenced twice by \subfuncint?"
+         print("My OCD is not pleased: could not find function, subroutine or interface ",line[ b_var : e_var ]," in any .F90 file, maybe it is referenced twice by \subfuncint?")
          exit(-1)
 
    # nothing do do, just write the unmodified line
@@ -606,31 +606,31 @@ while ilin < len(slins):
 
 warn = docfound
 if warn :
-   print "WARNINGS DETECTED!!!"
+   print("WARNINGS DETECTED!!!")
 
 # Sanity checks
 ok = True
 for defd in doc_precomp:
    if defd not in precompiler_set:
       ok = False
-      print "My OCD is not pleased: precompiler var "+defd+" is documented but not used"
+      print("My OCD is not pleased: precompiler var "+defd+" is documented but not used")
       exit(-1)
 for defd in precompiler_set:
    if defd not in doc_precomp:
       ok = False
-      print defd
-      print "My OCD is not pleased: precompiler var "+defd+" is used but not documented"
+      print(defd)
+      print("My OCD is not pleased: precompiler var "+defd+" is used but not documented")
       exit(-1)
 for defd in doc_cmakeop:
    if defd not in cmake_opts_set:
       ok = False
-      print "My OCD is not pleased: cmake option "+defd+" is documented but not used"
+      print("My OCD is not pleased: cmake option "+defd+" is documented but not used")
       exit(-1)
 for defd in cmake_opts_set:
    if defd not in doc_cmakeop:
       ok = False
-      print defd
-      print "My OCD is not pleased: cmake option "+defd+" is used but not documented"
+      print(defd)
+      print("My OCD is not pleased: cmake option "+defd+" is used but not documented")
       exit(-1)
 
 #for nlist in funcdoc_data:
@@ -639,9 +639,9 @@ for defd in cmake_opts_set:
 if( ok ):
    # normal termination
    move(rpath+"doc_work.tex",rpath+"doc.tex")
-   print "TESTSTATUS: GOOD"
+   print("TESTSTATUS: GOOD")
    exit(0)
 else:
    # errors before termination
-   print "ERRORS DETECTED"
+   print("ERRORS DETECTED")
    exit(-1)
