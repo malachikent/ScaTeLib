@@ -251,6 +251,7 @@ module tensor_interface_module
 
   ! Special operations with tensors
   public tensor_extract_eos_indices          ! DEC specific: extract eos indices of a four mode tensor
+  public tensor_extract_eos_indices_unrest   ! DEC specific: extract UNRESTRICTED eos indices
   public get_fragment_cc_energy_parallel     ! DEC specific: calculate the coupled cluster energy of a fragment
   public get_cc_energy_parallel              ! CC specific: calculate the coupled cluster energy
   public get_info_for_mpi_get_and_reorder_t1 !
@@ -3645,7 +3646,7 @@ contains
   !       - tensor_virtEOS: resulting tensor allocated as 
   !                        DenseTensor containing vEOS
   subroutine tensor_extract_eos_indices(tensor_orig,noE,nvE,&
-        &idxo,idxv,tensor_occEOS,tensor_virtEOS,decnp)
+                     &idxo,idxv,tensor_occEOS,tensor_virtEOS,decnp)
     implicit none
     type(tensor),intent(in) :: tensor_orig
     integer,     intent(in) :: noE, nvE
@@ -3723,6 +3724,123 @@ contains
 
     call tensor_stack_pop()
   end subroutine tensor_extract_eos_indices
+
+  !Author: Dmytro Bykov (dmytro.bykov@gmail.com)
+  !Date:   September 2016
+  !        Convention here is (ALPHA,ALPHA,BETA,BETA)
+  !Intent: Extract APHA and BETA EOS indices from array for 
+  !        both occupied and virtual partitioning schemes:
+  !          1. tensor_occEOS: The occupied orbitals not 
+  !             assigned to the central atom are removed 
+  !             while the virtual indices are unchanged.
+  !          2. tensor_virtEOS: The virtual orbitals not 
+  !             assigned to the central atom are removed 
+  !             while the occupied indices are unchanged.
+  !Input:
+  !       - tensor_orig: the original tensor from which 
+  !                      the data is to be extracted
+  !       - noE:  number of ALPHA occupied Eos indices
+  !       - nvE:  number of ALPHA virtual  Eos indices
+  !       - noEb: number of BETA  occupied Eos indices
+  !       - nvEb: number of BETA  virtual  Eos indices
+  !       - idxo: index mapping, pos refers to occupied EOS
+  !               the number at that position to the AOS
+  !       - idxv: index mapping, pos refers to virtual EOS
+  !               the number at that position to the AOS
+  !       - idxob: the same from above but for BETA
+  !       - idxvb: the same from above but for BETA
+  !       - decnp: extract DECNP indices rather than normal
+  !                EOS indices
+  !Output:
+  !       - tensor_occEOS: resulting tensor allocated as 
+  !                        DenseTensor containing oEOS
+  !       - tensor_virtEOS: resulting tensor allocated as 
+  !                        DenseTensor containing vEOS
+  subroutine tensor_extract_eos_indices_unrest(tensor_orig,noE,nvE,&
+        &idxo,idxv,tensor_occEOS,tensor_virtEOS,decnp,noEb,nvEb,idxob,idxvb)
+    implicit none
+    type(tensor),intent(in) :: tensor_orig
+    integer,     intent(in) :: noE, nvE
+    integer,     intent(in) :: idxo(noE), idxv(nvE)
+
+    logical,     intent(in),   optional :: decnp
+    type(tensor),intent(inout),optional :: tensor_occEOS
+    type(tensor),intent(inout),optional :: tensor_virtEOS
+    integer,     intent(in) :: noEb,nvEb
+    integer,     intent(in) :: idxob(noEb), idxvb(nvEb)
+
+    class(BasicTensor), pointer :: Tin, Tout
+    integer :: noA,nvA
+    integer :: noAb,nvAb
+    integer, dimension(4) :: new_dims
+    logical :: np
+    call tensor_stack_push("tensor_extract_eos_indices")
+
+    ! Initialize stuff
+    ! ****************
+    noA = tensor_get_dims_idx(tensor_orig,2)   ! Total number of occupied orbitals
+    nvA = tensor_get_dims_idx(tensor_orig,1)   ! Total number of virtual orbitals
+    noAb = tensor_get_dims_idx(tensor_orig,4)   ! Total number of occupied orbitals
+    nvAb = tensor_get_dims_idx(tensor_orig,3)   ! Total number of virtual orbitals
+    np  = .false.
+    if(present(decnp))np = decnp
+
+    ! Extract virtual EOS indices and leave occupied indices untouched
+    ! ****************************************************************
+
+    if(present(tensor_virtEOS))then
+
+       ! Set the correct dimensions
+       if(np)then
+          new_dims = [nvE,noA,nvA,noA] 
+       else
+          new_dims = [nvE,noA,nvEb,noAb] 
+       endif
+
+       call tensor_init(tensor_virtEOS,new_dims)
+
+       Tin  => tensor_orig%p
+       Tout => tensor_virtEOS%p
+
+       select type(Tin)
+       class is (SweetTensor)
+          select type(Tout)
+          type is (DenseTensor4D)
+             call tensor_extract_eos_indices_virt(Tout,Tin,nvE,idxv(1:nvE),np)
+          end select
+       end select
+
+    endif
+
+    ! Extract occupied EOS indices and leave virtual indices untouched
+    ! ****************************************************************
+
+    if(present(tensor_occEOS))then
+       ! Set the correct dimensions
+       if(np)then
+          new_dims = [nvA,noE,nvA,noA] 
+       else
+          new_dims = [nvA,noE,nvAb,noEb] 
+       endif
+
+       call tensor_init(tensor_occEOS,new_dims)
+
+       Tin  => tensor_orig%p
+       Tout => tensor_occEOS%p
+
+       select type(Tin)
+       class is (SweetTensor)
+          select type(Tout)
+          type is (DenseTensor4D)
+             call tensor_extract_eos_indices_occ_unrest(Tout,Tin,noE,&
+                          &idxo(1:noE),np,noEb,idxob(1:noEb))
+          end select
+       end select
+
+    endif
+
+    call tensor_stack_pop()
+  end subroutine tensor_extract_eos_indices_unrest
 
 
   ! Extract virtual EOS indices and leave occupied indices untouched
@@ -3833,7 +3951,8 @@ contains
   end subroutine tensor_extract_eos_indices_virt
 
   ! Extract occupied EOS indices and leave virtual indices untouched
-  subroutine tensor_extract_eos_indices_occ(Arr,tensor_full,nEOS,EOS_idx,decnp)
+  subroutine tensor_extract_eos_indices_occ(Arr,tensor_full,&
+                                        &nEOS,EOS_idx,decnp)
      implicit none
      !> Array where EOS indices where are extracted
      type(DenseTensor4D),intent(inout) :: Arr
@@ -3845,6 +3964,7 @@ contains
      integer, dimension(nEOS),intent(in) :: EOS_idx
      logical, intent(in) :: decnp
      integer :: nocc,nvirt,i,a,b,j,ix,jx
+     integer :: noccb,nvirtb
      integer, dimension(4) :: new_dims
      call tensor_stack_push("tensor_extract_eos_indices_occ")
 
@@ -3897,7 +4017,6 @@ contains
         end if
      end do
 
-
      ! Extract occupied EOS indices and store in Arr
      ! *********************************************
 
@@ -3946,6 +4065,149 @@ contains
      call tensor_stack_pop()
   end subroutine tensor_extract_eos_indices_occ
 
+  ! Extract occupied EOS indices and leave virtual indices untouched
+  subroutine tensor_extract_eos_indices_occ_unrest(Arr,tensor_full,&
+                                        &nEOS,EOS_idx,decnp,nEOSb,EOS_idxb)
+     implicit none
+     !> Array where EOS indices where are extracted
+     type(DenseTensor4D),intent(inout) :: Arr
+     !> Original array
+     class(SweetTensor),intent(in)     :: tensor_full
+     !> Number of EOS indices
+     integer,intent(in) :: nEOS
+     !> List of EOS indices in the total (EOS+buffer) list of orbitals
+     integer, dimension(nEOS),intent(in) :: EOS_idx
+     !> Number of beta EOS indices
+     integer,intent(in) :: nEOSb
+     !> List of beta EOS indices in the total (EOS+buffer) list of orbitals
+     integer, dimension(nEOSb),intent(in) :: EOS_idxb
+     logical, intent(in) :: decnp
+     integer :: nocc,nvirt,i,a,b,j,ix,jx
+     integer :: noccb,nvirtb
+     integer, dimension(4) :: new_dims
+     call tensor_stack_push("tensor_extract_eos_indices_occ")
+
+     ! Initialize stuff
+     ! ****************
+     nocc     = tensor_full%dims(2)  ! Total number of occupied orbitals
+     nvirt    = tensor_full%dims(1)  ! Total number of virtual orbitals
+     noccb     = tensor_full%dims(4)  ! Total number of beta occupied orbitals
+     nvirtb    = tensor_full%dims(3)  ! Total number of beta virtual orbitals
+
+     ! Sanity checks
+     ! *************
+     if( tensor_full%mode /= 4)then
+        call tensor_status_quit("ERROR(tensor_extract_eos_indices_occ): wrong mode of tensor_full",-1)
+     endif
+
+     ! 1. Positive number of orbitals
+     if( (noccb<1) .or. (nvirtb<1) ) then
+        write(lspdm_stdout,*) 'noccb = ', noccb
+        write(lspdm_stdout,*) 'nvirtb = ', nvirtb
+        call tensor_status_quit('tensor_extract_eos_indices_occ: &
+           & Negative or zero number of orbitals!',lspdm_stdout)
+     end if
+     if( (nocc<1) .or. (nvirt<1) ) then
+        write(lspdm_stdout,*) 'nocc = ', nocc
+        write(lspdm_stdout,*) 'nvirt = ', nvirt
+        call tensor_status_quit('tensor_extract_eos_indices_occ: &
+           & Negative or zero number of orbitals!',lspdm_stdout)
+     end if
+
+     ! 2. Array structure is (virt,occ,virt,occ)
+     if( (nvirtb/=tensor_full%dims(3)) .or. (noccb/=tensor_full%dims(4)) ) then
+        write(lspdm_stdout,*) 'tensor_full%dims(1) = ', tensor_full%dims(1)
+        write(lspdm_stdout,*) 'tensor_full%dims(2) = ', tensor_full%dims(2)
+        write(lspdm_stdout,*) 'tensor_full%dims(3) = ', tensor_full%dims(3)
+        write(lspdm_stdout,*) 'tensor_full%dims(4) = ', tensor_full%dims(4)
+        call tensor_status_quit('tensor_extract_eos_indices_occ_unrest: &
+           & Arr dimensions does not match (virt,occ,virt,occ) structure!',lspdm_stdout)
+     end if
+
+     ! 3. EOS dimension must be smaller than (or equal to) total number of occ orbitals
+     if(nEOSb > noccb) then
+        write(lspdm_stdout,*) 'noccb = ', noccb
+        write(lspdm_stdout,*) 'nEOSb = ', nEOSb
+        call tensor_status_quit('tensor_extract_eos_indices_occ: &
+           & Number of EOS orbitals must be smaller than (or equal to) total number of &
+           & occupied orbitals!',lspdm_stdout)
+     end if
+     if(nEOS > nocc) then
+        write(lspdm_stdout,*) 'nocc = ', nocc
+        write(lspdm_stdout,*) 'nEOS = ', nEOS
+        call tensor_status_quit('tensor_extract_eos_indices_occ: &
+           & Number of EOS orbitals must be smaller than (or equal to) total number of &
+           & occupied orbitals!',lspdm_stdout)
+     end if
+
+     ! 4. EOS indices must not exceed total number of occupied orbitals
+     do i=1,nEOSb
+        if(EOS_idxb(i) > noccb) then
+           write(lspdm_stdout,'(a,i6,a)') 'EOS index number ', i, ' is larger than noccb!'
+           write(lspdm_stdout,*) 'noccb = ', noccb
+           write(lspdm_stdout,*) 'EOS_idxb = ', EOS_idxb(i)
+           call tensor_status_quit('tensor_extract_eos_indices_occ: &
+              & EOS index value larger than nocc!',lspdm_stdout)
+        end if
+     end do
+     do i=1,nEOS
+        if(EOS_idx(i) > nocc) then
+           write(lspdm_stdout,'(a,i6,a)') 'EOS index number ', i, ' is larger than nocc!'
+           write(lspdm_stdout,*) 'nocc = ', nocc
+           write(lspdm_stdout,*) 'EOS_idx = ', EOS_idx(i)
+           call tensor_status_quit('tensor_extract_eos_indices_occ: &
+              & EOS index value larger than nocc!',lspdm_stdout)
+        end if
+     end do
+
+     ! Extract occupied EOS indices and store in Arr
+     ! *********************************************
+
+     ! Initiate Arr with new dimensions (nvirt,nocc_EOS,nvirt,nocc_EOS)
+     !call tensor_init(Arr,new_dims,4)
+
+     select type ( tensor_full )
+     type is ( DenseTensor4D )
+
+        ! Set Arr equal to the EOS indices of the original Arr array (tensor_full)
+        if( decnp )then
+           do j=1,noccb
+              do b=1,nvirtb
+                 do i=1,nEOS
+                    ix=EOS_idx(i)
+                    do a=1,nvirt
+                       Arr%elm(a,i,b,j) = tensor_full%elm(a,ix,b,j)
+                    end do
+                 end do
+              end do
+           end do
+        else
+print*,"I am dense BETA EOS extraction"
+           do j=1,nEOSb
+              jx=EOS_idxb(j)
+              do b=1,nvirtb
+                 do i=1,nEOS
+                    ix=EOS_idx(i)
+                    do a=1,nvirt
+                       Arr%elm(a,i,b,j) = tensor_full%elm(a,ix,b,jx)
+                    end do
+                 end do
+              end do
+           end do
+        endif
+
+#ifdef VAR_MPI
+     type is( TiledDistributedTensor )
+
+        call TiledDistributedTensor_extract_eos_occ(Arr,tensor_full,nEOS,EOS_idx,decnp)
+#endif
+     class default
+        call tensor_status_quit("Tensor type not implemented yet",-1)
+     end select
+
+
+     call tensor_stack_pop()
+  end subroutine tensor_extract_eos_indices_occ_unrest
 
 end module tensor_interface_module
 
