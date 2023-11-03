@@ -875,8 +875,12 @@ module tensor_tester_module
     nnod = 1
     comm = tensor_comm_null
     success = .true.
-    call random_number(pre1)
-    call random_number(pre2)
+    pre1=0
+    pre2=0
+    do while (pre1.LE.pre2)
+      call random_number(pre1)
+      call random_number(pre2)
+    enddo
     call random_number(x)
 #ifdef VAR_MPI
     comm = MPI_COMM_WORLD
