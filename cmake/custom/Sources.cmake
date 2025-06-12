@@ -244,6 +244,9 @@ set(COMMON_SOURCES
     ${PROJECT_SOURCE_DIR}/src/tensor_counters.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_type_def.F90
     ${PROJECT_SOURCE_DIR}/src/tensor_WorkingType.F90
+    
+    ###### personal file for python interface #######
+    ${PROJECT_SOURCE_DIR}/src/tensor_pymods.F90
     )
 
 if(ENABLE_TENSOR_CLASS)

@@ -44,7 +44,7 @@ add_custom_target(
 
 #build the library
 add_library(
-    ScaTeLib
+	ScaTeLib SHARED
     ${MANUAL_REORDERING_SOURCES}
     ${COMMON_SOURCES}
     )

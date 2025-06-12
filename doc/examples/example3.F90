@@ -18,8 +18,11 @@
 
 program simple_tensor_use
    use tensor_interface_module
+   use tensor_buffer_handling_module, only: buffer_spec
    implicit none
+   type(buffer_spec) :: buf
    type(tensor)    :: A,B,C
+   real(tensor_dp), allocatable :: work(:)
    integer(kind=8) :: bytes_used
    integer, parameter :: d1 = 140
    integer, parameter :: d2 = 144
