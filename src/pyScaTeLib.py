@@ -5,10 +5,15 @@ import numpy as np
 lib = ctypes.CDLL("/ccs/home/kentm/scatelib/ScaTeLib/py_build/src/libScaTeLib.so")
 
 lib.get_tensor_handle.argtypes = [ctypes.POINTER(ctypes.c_void_p)]
+lib.release_tensor_handle.argtypes = [ctypes.c_void_p]
+lib.c_tensor_initialize.argtypes = []                         # Explicitly no arguments
+lib.c_tensor_finalize.argtypes = []                           # Explicitly no arguments
+
 lib.c_tensor_init.argtypes = [ctypes.c_void_p,                #handle
                               ctypes.POINTER(ctypes.c_int),   #dims
                               ctypes.c_int                    #num_dims
                             ]
+lib.c_tensor_zero.argtypes = [ctypes.c_void_p]                #handle   
 lib.c_tensor_rand.argtypes = [ctypes.c_void_p]                #handle
                         
 lib.c_tensor_add.argtypes = [ctypes.c_void_p,                 #handle1
@@ -49,17 +54,20 @@ dims_zarray = (ctypes.c_int * num_dimsz)(*dims_z)
 b = 1.0
 
 lib.get_tensor_handle(ctypes.byref(x))
+#lib.release_tensor_handle(ctypes.byref(x))
 
 print(type(x))
 
 lib.get_tensor_handle(ctypes.byref(y))
+#lib.release_tensor_handle(y)
 
 print(type(y))
 
 lib.get_tensor_handle(ctypes.byref(z))
-
-lib.c_tensor_initializer()
-
+#lib.release_tensor_handle(z)
+    
+lib.c_tensor_initialize()
+#lib.release_tensor_handle(x)
 print(type(ctypes.byref(x)))
 
 lib.c_tensor_init(x,dims_xarray,num_dimsx)
