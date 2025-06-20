@@ -2,8 +2,23 @@
       module tensor_py
         use tensor_interface_module
         implicit none
+        private
+
+        public :: get_tensor_handle
+        public :: release_tensor_handle
+        public :: c_tensor_initialize
+        public :: c_tensor_finalize
+        public :: c_tensor_init
+        public :: c_tensor_allinit
+        public :: c_tensor_free
+        public :: c_tensor_zero
+        public :: c_tensor_random
+        public :: c_tensor_add
+        public :: c_tensor_norm
+        public :: c_tensor_contract
 
       contains
+        !Obtains pointer for the tensor derived type and attaches it to a label
         subroutine get_tensor_handle(handle) bind(C, name=&
           "get_tensor_handle")
           use, intrinsic :: iso_c_binding, only: c_ptr, c_loc
@@ -16,6 +31,7 @@
         
         end subroutine get_tensor_handle
 
+        !Releases handle on the object that is passed through
         subroutine release_tensor_handle(handle) bind(C,name=&
           'release_tensor_handle') 
           use, intrinsic :: iso_c_binding, only: c_ptr, c_f_pointer,&
@@ -33,20 +49,26 @@
           deallocate(p)
         
         end subroutine release_tensor_handle
-
-        subroutine c_tensor_initialize(bytes) bind(C, name=&
+        
+        !Initializes ScaTeLib in memory
+        subroutine c_tensor_initialize(com,bytes) bind(C, name=&
           "c_tensor_initialize")
-          use, intrinsic :: iso_c_binding, only:c_long 
+          use, intrinsic :: iso_c_binding, only:c_long,c_int 
           implicit none
           
-          integer(c_long), intent(in), value :: bytes
-          integer(tensor_dp) :: bytes_loc
+          integer(c_int), intent(in), value :: com
+          integer(c_long),intent(in), value :: bytes
+          integer(tensor_int)               :: comm
+          integer(tensor_dp)                :: bytes_loc
+          comm = com
           bytes_loc = bytes
-          call tensor_initialize_interface(tensor_comm_null,mem_ctr=&
+
+          call tensor_initialize_interface(comm,mem_ctr=&
             bytes_loc)
         
         end subroutine c_tensor_initialize
 
+        ! Finalizes ScaTeLib
         subroutine c_tensor_finalize() bind(C, name='c_tensor_finalize')
           use, intrinsic :: iso_c_binding
           implicit none
@@ -54,6 +76,7 @@
           call tensor_finalize_interface()
         end subroutine c_tensor_finalize
 
+        !Initializes tensor object with dimensions
         subroutine c_tensor_init(handle,dims,num_dims)&
            bind(C, name="c_tensor_init")
           use, intrinsic :: iso_c_binding, only: c_ptr,c_f_pointer,&
@@ -80,7 +103,46 @@
           end if
        
         end subroutine c_tensor_init
+
+        ! Initialize tensor in an "All Access" phase
+        subroutine c_tensor_allinit(handle,dims,num_dims) bind(C, name=&
+            "c_tensor_allinit")
+          use,intrinsic :: iso_c_binding, only:c_ptr,c_int,c_f_pointer,&
+          c_associated
+          implicit none
+          
+          type(c_ptr), intent(in), value    :: handle
+          integer(c_int), intent(in), value :: num_dims
+          integer(c_int), intent(in)        :: dims(num_dims)
+          type(tensor), pointer             :: p
+          
+          if (.not. c_associated(handle)) then
+            print *, "Fortran Error: Recieved null handle"
+            return
+          end if
+          call c_f_pointer(handle, p)
+          if (associated(p)) then
+            call tensor_ainit(p,dims=dims(1:num_dims))
+          else
+            print *, "Fortran Error:Handle could not be associated with&
+              Fortran Pointer"
+          end if
+
+        end subroutine c_tensor_allinit
         
+        !Frees tensor from memory (needed for MPI)
+        subroutine c_tensor_free(handle) bind(C, name="c_tensor_free")
+          use, intrinsic :: iso_c_binding, only: c_ptr, c_f_pointer
+          implicit none
+          
+          type(c_ptr), intent(in), value :: handle
+          type(tensor), pointer          :: p
+
+          call c_f_pointer(handle, p)
+          call tensor_free(p)
+        end subroutine c_tensor_free
+
+        !Fills a tensor object with zeros for all elements
         subroutine c_tensor_zero(handle) bind(C, name='c_tensor_zero')
           use, intrinsic :: iso_c_binding, only: c_ptr, c_f_pointer,&
           c_loc, c_associated
@@ -101,7 +163,8 @@
                  Fortran Pointer"
           end if 
         end subroutine c_tensor_zero
-          
+        
+        !Fills a tensor object with random double precision values for all elements
         subroutine c_tensor_random(handle) bind(C,&
           name='c_tensor_rand')
           use, intrinsic :: iso_c_binding, only: c_ptr, c_f_pointer,&
@@ -125,6 +188,7 @@
 
         end subroutine c_tensor_random
 
+        !Adds two tensors together, allows for scaling if needed
         subroutine c_tensor_add(handle1,b,handle2) bind(C, name=&
           "c_tensor_add")
           use, intrinsic :: iso_c_binding, only:c_ptr,c_double, &
@@ -152,6 +216,7 @@
 
         end subroutine c_tensor_add
         
+        !Calculates the norm of a given tensor
         function c_tensor_norm(handle) result(norm) bind(C, name=&
           'c_tensor_norm')
           use, intrinsic :: iso_c_binding, only:c_ptr,c_f_pointer, &
@@ -171,6 +236,7 @@
 
         end function c_tensor_norm
 
+        !Performs the given contraction based on string input
         subroutine c_tensor_contract(handle_C,spec_len,contract_spec_c,&
           handle_A, handle_B) bind(C, name='c_tensor_contract')
           use, intrinsic :: iso_c_binding, only: c_ptr, c_char, &
