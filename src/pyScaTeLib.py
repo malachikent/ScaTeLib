@@ -13,6 +13,10 @@ lib.c_tensor_init.argtypes = [ctypes.c_void_p,                #handle
                               ctypes.POINTER(ctypes.c_int),   #dims
                               ctypes.c_int                    #num_dims
                             ]
+lib.c_tensor_allinit.argtypes = [ctypes.c_void_p,             #handle
+                                 ctypes.POINTER(ctypes.c_int),#dims
+                                 ctypes.c_int                 #num_dims
+                            ]
 lib.c_tensor_zero.argtypes = [ctypes.c_void_p]                #handle   
 lib.c_tensor_rand.argtypes = [ctypes.c_void_p]                #handle
                         
@@ -22,6 +26,11 @@ lib.c_tensor_add.argtypes = [ctypes.c_void_p,                 #handle1
                            ]
 lib.c_tensor_norm.argtypes = [ctypes.c_void_p]
 lib.c_tensor_norm.restype = ctypes.c_double
+
+lib.c_tensor_ddot.argtypes = [ctypes.c_void_p,
+                              ctypes.c_void_p,
+                              ]
+lib.c_tensor_ddot.restype = ctypes.c_double
 
 lib.c_tensor_contract.argtypes = [ctypes.c_void_p,            #handle_C
                                   ctypes.c_size_t,            #The length argument
@@ -40,7 +49,7 @@ num_dims = len(dims_list)
 dims_array = (ctypes.c_int * num_dims)(*dims_list) # C-style array
 
 dims_x = [30,50]
-dims_y = [50,40]
+dims_y = [30,50]
 dims_z = [30,40]
 
 num_dimsx = len(dims_x)
@@ -53,59 +62,48 @@ dims_zarray = (ctypes.c_int * num_dimsz)(*dims_z)
 
 b = 1.0
 
+# grabs a C type memory handle for your tensor
 lib.get_tensor_handle(ctypes.byref(x))
-#lib.release_tensor_handle(ctypes.byref(x))
-
-print(type(x))
-
 lib.get_tensor_handle(ctypes.byref(y))
-#lib.release_tensor_handle(y)
-
-print(type(y))
-
 lib.get_tensor_handle(ctypes.byref(z))
-#lib.release_tensor_handle(z)
     
+# Initializes ScaTeLib in memory
 lib.c_tensor_initialize()
-#lib.release_tensor_handle(x)
-print(type(ctypes.byref(x)))
 
+# Takes C type memory handle and initializes tensors in ScaTeLib
 lib.c_tensor_init(x,dims_xarray,num_dimsx)
 lib.c_tensor_init(y,dims_yarray,num_dimsy)
 lib.c_tensor_init(z,dims_zarray,num_dimsz)
-print(type(x))
 
-print('About to add random values')
+print('About to add random values to x')
 lib.c_tensor_rand(x)
 print('should have random values now')
-print(type(x))
 normx = lib.c_tensor_norm(x)
 print("This is x's norm: ", normx)
-#numpy_array = np.ctypeslib.as_array(buffer1)
 print('Now adding random to y')
 lib.c_tensor_rand(y)
 normy = lib.c_tensor_norm(y)
 print("This is y's norm: ", normy)
 
-#print(type(y))
-#print(type(b))
+# Performs Dot product on Matrices with same number of elements (i.e. identical dimensions)
+dot = lib.c_tensor_ddot(x,y)
+print("This is the norm of Dot Product of x and y: ", dot)
+
+# Perfoms Tensor addition and returns it as the first tensors handle
+# X = X + b*Y
 # print("Attempting tensor_add with x and y")
 # lib.c_tensor_add(x,b,y)
 # print("Add completed")
 # sum_norm = lib.c_tensor_norm(x)
 # print("THis is the norm of the sum of x and y: ", sum_norm)
-print("Initializing contract arguments")
-contract_string = "C(ij) = A(ik) * B(kj)"
-b_contract_string = contract_string.encode('utf-8')
-string_len = len(b_contract_string)
 
-print(f"Attempting tensor_contract with x and y on ",{contract_string},"...")
-
-lib.c_tensor_contract(z,string_len,b_contract_string,x,y)
-
-print("Contract Finished")
-
-normz = lib.c_tensor_norm(z)
-
-print("Norm z from contract: ", normz)
-
+# Performs tensor contraction based on symbolic string input
+# print("Initializing contract arguments")
+# contract_string = "C(ij) = A(ik) * B(kj)"
+# b_contract_string = contract_string.encode('utf-8')
+# string_len = len(b_contract_string)
+# print(f"Attempting tensor_contract with x and y on ",{contract_string},"...")
+# lib.c_tensor_contract(z,string_len,b_contract_string,x,y)
+# print("Contract Finished")
+# normz = lib.c_tensor_norm(z)
+# print("Norm z from contract: ", normz)

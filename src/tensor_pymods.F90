@@ -16,6 +16,7 @@
         public :: c_tensor_add
         public :: c_tensor_norm
         public :: c_tensor_contract
+        public :: c_tensor_ddot
 
       contains
         !Obtains pointer for the tensor derived type and attaches it to a label
@@ -68,11 +69,18 @@
         
         end subroutine c_tensor_initialize
 
+        ! This new initializer passes the special signal needed for the Master/Slave model
+        subroutine c_initialize_master_slave(comm_c, signal) bind(C, name="c_initialize_master_slave")
+            use, intrinsic :: iso_c_binding, only: c_int, c_f_pointer
+            implicit none
+            integer(c_int), value, intent(in) :: comm_c, signal
+            call tensor_initialize_interface(comm_c, pdm_slaves_signal = signal)
+        end subroutine c_initialize_master_slave
+
         ! Finalizes ScaTeLib
         subroutine c_tensor_finalize() bind(C, name='c_tensor_finalize')
           use, intrinsic :: iso_c_binding
           implicit none
-
           call tensor_finalize_interface()
         end subroutine c_tensor_finalize
 
@@ -85,7 +93,7 @@
 
           type(c_ptr), intent(in), value    :: handle
           integer(c_int), intent(in), value :: num_dims
-          integer(c_int), intent(in)        :: dims(num_dims)
+          integer(c_int), intent(in)        :: dims(*)
           type(tensor), pointer             :: p
           
           if (.not. c_associated(handle)) then
@@ -96,7 +104,7 @@
           call c_f_pointer(handle, p)
 
           if (associated(p)) then
-            call tensor_init(p, dims)
+            call tensor_init(p, dims=dims(1:num_dims))
           else 
             print *, "Fortran Error:Handle could not be associated with&
                 Fortan Pointer"
@@ -104,23 +112,78 @@
        
         end subroutine c_tensor_init
 
+        ! Wrapper for the MASTER/SLAVE init
+        subroutine c_tensor_minit(handle, dims, num_dims, ttype, tdims, num_tdims, &
+            label, label_len) bind(C, name="c_tensor_minit")
+            use, intrinsic :: iso_c_binding, only:c_int, c_f_pointer, c_ptr, c_char
+            implicit none
+            type(c_ptr), value, intent(in)      :: handle
+            integer(c_int), intent(in)          :: dims(*)
+            integer(c_int), value, intent(in)   :: num_dims
+            integer(c_int), value, intent(in)   :: ttype
+            integer(c_int), intent(in)          :: tdims(*)
+            integer(c_int), value, intent(in)   :: num_tdims
+            character(kind=c_char), intent(in)  :: label(*)
+            integer(c_int), value, intent(in)   :: label_len
+            
+            type(tensor), pointer               :: p
+            character(len=label_len)            :: f_label
+            call c_f_pointer(handle, p)
+            if (label_len > 0) then
+                f_label = transfer(source=label(1:label_len), mold=f_label)
+            end if
+            if (num_tdims > 0) then
+                call tensor_minit(p, dims=dims(1:num_dims), Ttype=ttype, tdim=tdims(1:num_tdims))
+            else
+                call tensor_minit(p, dims=dims(1:num_dims), Ttype=ttype)
+            end if
+        end subroutine c_tensor_minit
+
+        ! Wrapper for the SLAVE-ONLY listening function
+        subroutine c_pdm_tensor_slave() bind(C, name="c_pdm_tensor_slave")
+            use, intrinsic :: iso_c_binding
+            implicit none
+            call pdm_tensor_slave()
+        end subroutine c_pdm_tensor_slave
+
+        ! Wrapper for the ALL ACCESS init function
+        subroutine c_tensor_ainit(handle, dims, num_dims, ttype, tdims, num_tdims) &
+            bind(C, name="c_tensor_ainit")
+            use, intrinsic :: iso_c_binding, only: c_int, c_f_pointer, c_ptr
+            implicit none
+            type(c_ptr), value, intent(in)      :: handle
+            integer(c_int), intent(in)          :: dims(*)
+            integer(c_int), value, intent(in)   :: num_dims
+            integer(c_int), value, intent(in)   :: ttype
+            integer(c_int), intent(in)          :: tdims(*)
+            integer(c_int), value, intent(in)   :: num_tdims
+            type(tensor), pointer               :: p
+            call c_f_pointer(handle, p)
+            if (num_tdims > 0) then
+                call tensor_ainit(p, dims=dims(1:num_dims), Ttype=ttype, tdim=tdims(1:num_tdims))
+            else
+                call tensor_ainit(p, dims=dims(1:num_dims), Ttype=ttype)
+            end if
+        end subroutine c_tensor_ainit
+
         ! Initialize tensor in an "All Access" phase
         subroutine c_tensor_allinit(handle,dims,num_dims) bind(C, name=&
-            "c_tensor_allinit")
+          "c_tensor_allinit")
           use,intrinsic :: iso_c_binding, only:c_ptr,c_int,c_f_pointer,&
           c_associated
           implicit none
           
           type(c_ptr), intent(in), value    :: handle
           integer(c_int), intent(in), value :: num_dims
-          integer(c_int), intent(in)        :: dims(num_dims)
+          integer(c_int), intent(in)        :: dims(*)
           type(tensor), pointer             :: p
-          
+
           if (.not. c_associated(handle)) then
             print *, "Fortran Error: Recieved null handle"
             return
           end if
           call c_f_pointer(handle, p)
+ 
           if (associated(p)) then
             call tensor_ainit(p,dims=dims(1:num_dims))
           else
@@ -277,7 +340,23 @@
           call tensor_contract(pC, f_contract_spec, pA, pB)
 
         end subroutine c_tensor_contract
+        
+        !Performs Dot Product between tensors with identical dimensions
+        function c_tensor_ddot(handle1, handle2) result(prod) bind(C,&
+            name="c_tensor_ddot")
+          use, intrinsic :: iso_c_binding, only: c_ptr, c_double,&
+            c_f_pointer
+          implicit none
+          
+          type(c_ptr), intent(in), value  :: handle1, handle2
+          real(c_double)                  :: prod
+          type(tensor), pointer           :: T1, T2
 
+          call c_f_pointer(handle1, T1)
+          call c_f_pointer(handle2, T2)
+
+          prod = tensor_ddot(T1,T2)
+        end function c_tensor_ddot
 
       end module tensor_py
 
