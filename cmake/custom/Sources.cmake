@@ -247,6 +247,7 @@ set(COMMON_SOURCES
     
     ###### personal file for python interface #######
     ${PROJECT_SOURCE_DIR}/src/tensor_pymods.F90
+    #${PROJECT_SOURCE_DIR}/src/f2py_mpi.F90
     )
 
 if(ENABLE_TENSOR_CLASS)
@@ -258,7 +259,11 @@ if(ENABLE_TENSOR_CLASS)
 endif()
 
 if(ENABLE_MPI)
-   set(COMMON_SOURCES ${COMMON_SOURCES} ${PROJECT_SOURCE_DIR}/src/tensor_algebra_dil.F90)
+   set(COMMON_SOURCES ${COMMON_SOURCES} 
+     ${PROJECT_SOURCE_DIR}/src/tensor_algebra_dil.F90
+     ####### Custom file for mpi python interface through F90 #######
+     ${PROJECT_SOURCE_DIR}/src/f2py_mpi.F90
+    )
 endif()
 
 set(EXE_SOURCES
