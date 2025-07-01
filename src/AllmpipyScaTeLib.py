@@ -1,0 +1,218 @@
+import ctypes
+import numpy as np
+# from mpi4py import MPI
+#export PYTHONFAULTHANDLER=1
+
+# In mpipyScaTeLib.py
+
+# --- ScaTeLib Tensor Type Constants ---
+TT_None = 0
+TT_DenseTensor = 1            # Serial/Local
+TT_DenseReplicatedTensor = 2  # Parallel
+TT_TiledTensor = 3            # Serial/Local
+TT_TiledDistributedTensor = 4 # Parallel
+TT_TiledReplicatedTensor = 5  # Parallel
+
+# --- ScaTeLib Access Type Constants
+AT_NONE = 0
+AT_MASTER = 1
+AT_ALL = 2
+
+
+
+# --- Load the Shared Library ---
+lib = ctypes.CDLL("/ccs/home/kentm/scatelib/ScaTeLib/py_build_mpi/src/libScaTeLib.so")
+# --- New MPI Binding Function Prototypes ---
+lib.c_mpi_initialize.argtypes = [
+    ctypes.POINTER(ctypes.c_int), # c_comm
+    ctypes.POINTER(ctypes.c_int), # c_rank
+    ctypes.POINTER(ctypes.c_int)  # c_size
+]
+lib.c_mpi_finalize.argtypes = []
+lib.c_mpi_barrier.argtypes = []
+lib.get_tensor_handle.argtypes = [ctypes.POINTER(ctypes.c_void_p)]
+lib.release_tensor_handle.argtypes = [ctypes.c_void_p]
+
+# MASTER/SLAVE initialize for python MPI init
+# lib.c_initialize_master_slave.argtypes = [
+#         ctypes.c_int,                       # comm_c
+#         ctypes.c_long,                      # mem_ctr
+#         ctypes.c_int,                       # signal
+#         ]
+
+# MASTER/SLAVE initialize for when MPI init is internal to ScaTeLib
+lib.c_initialize_master_slave.argtypes = [
+        ctypes.POINTER(ctypes.c_int),                        # rank
+        ctypes.POINTER(ctypes.c_int),                        # size
+        ctypes.POINTER(ctypes.c_int),
+        ]
+lib.c_tensor_initialize.argtypes = [
+        ctypes.c_int,
+        ctypes.c_long]             # comm
+lib.c_tensor_finalize.argtypes = []                           # Explicitly no arguments
+lib.c_pdm_tensor_slave.argtypes = []
+
+############## Serial Tensor init ################
+lib.c_tensor_init.argtypes = [
+      ctypes.c_void_p,                #handle
+      ctypes.POINTER(ctypes.c_int),   #dims
+      ctypes.c_int                    #num_dims
+                            ]
+lib.c_tensor_allinit.argtypes = [
+        ctypes.c_void_p,             #handle
+        np.ctypeslib.ndpointer(dtype=np.int32, flags="C_CONTIGUOUS"), # This tells ctypes to accept a NumPy array
+                            ]
+#################### Parallel Master Tensor init ##################
+lib.c_tensor_minit.argtypes = [
+       ctypes.c_void_p,                                     # handle
+       np.ctypeslib.ndpointer(dtype=np.int32),              # dims
+       ctypes.c_int,                                        # num_dims
+       ctypes.c_int,                                        # ttype (tensor type)
+       np.ctypeslib.ndpointer(dtype=np.int32),              # tdim_dims
+       ctypes.c_int,                                        # num_tdims
+       # ctypes.c_char,                                       # label
+       # ctypes.c_int,                                        # label_len
+                                    ]
+#################### Parallel All Access Tensor init ####################
+lib.c_tensor_ainit.argtypes = [
+       ctypes.c_void_p,                                     # handle
+       np.ctypeslib.ndpointer(dtype=np.int32),              # dims
+       ctypes.c_int,                                        # num_dims
+       ctypes.c_int,                                        # ttype (tensor type)
+       np.ctypeslib.ndpointer(dtype=np.int32),              # tdim_dims
+       ctypes.c_int,                                        # num_tdims
+                                    ]
+
+lib.c_tensor_free.argtypes = [ctypes.c_void_p]                #handle
+lib.c_tensor_zero.argtypes = [ctypes.c_void_p]                #handle   
+lib.c_tensor_rand.argtypes = [ctypes.c_void_p]                #handle
+                        
+lib.c_tensor_add.argtypes = [ctypes.c_void_p,                 #handle1
+                             ctypes.c_double,                 #b
+                             ctypes.c_void_p,                 #handle2
+                           ]
+lib.c_tensor_norm.argtypes = [ctypes.c_void_p]
+lib.c_tensor_norm.restype = ctypes.c_double
+
+lib.c_tensor_contract.argtypes = [
+      ctypes.c_void_p,            #handle_C
+      ctypes.c_size_t,            #The length argument
+      ctypes.c_char_p,            #The contraction string
+      ctypes.c_void_p,            #handle_A
+      ctypes.c_void_p,            #handle_B
+                                  ]
+
+################### MPI Test communicator #####################
+lib.c_test_communicator.argtypes = [ctypes.c_int]
+
+################## SLAVE DEBUGGING #####################
+lib.c_slave_listener_loop.argtypes = []
+lib.c_master_send_exit_signal.argtypes = []
+
+# In mpipyScaTeLib.py, after the argtype definitions
+
+# --- Main parallel logic ---
+rank = ctypes.c_int()
+size = ctypes.c_int()
+
+BYTES_USED = 0
+JOB_TENSOR_SYNC = 3
+TERMINATE_SIGNAL = -1
+#
+BYTES_USED = ctypes.c_long(0)
+JOB_TENSOR_SYNC = ctypes.c_int(3)
+# JOB_TENSOR_SYNC = np.array(3, dtype=np.int32)
+# All processes call the initializer with the same communicator
+# lib.c_initialize_master_slave(fcomm, BYTES_USED, JOB_TENSOR_SYNC)
+lib.c_initialize_master_slave(ctypes.byref(rank), ctypes.byref(size), ctypes.byref(JOB_TENSOR_SYNC))
+# lib.c_tensor_initialize(fcomm)
+py_rank = rank.value
+py_size = size.value
+
+
+print(f"ScaTeLib initialized across {py_size} MPI processes.")
+
+# Define tensor dimensions
+dims_x = np.array([140, 144, 124, 180], dtype=np.int32)#, order='F')
+dims_y = np.array([180, 140, 144], dtype=np.int32)#, order='F')
+dims_z = np.array([140, 124, 140], dtype=np.int32)#, order='F')
+
+tdims_x = np.array([12, 14, 8, 20], dtype=np.int32)#, order='F')
+tdims_y = np.array([20, 12, 14], dtype=np.int32)#, order='F')
+tdims_z = np.array([12, 8, 12], dtype=np.int32)#, order='F')
+#
+# dims_x = np.array([30, 50], dtype=np.int32)#, order='F')
+# dims_y = np.array([50, 40], dtype=np.int32)#, order='F')
+# dims_z = np.array([30, 40], dtype=np.int32)#, order='F')
+
+# Get handles for tensor objects in every process
+x = ctypes.c_void_p()
+y = ctypes.c_void_p()
+z = ctypes.c_void_p()
+lib.get_tensor_handle(ctypes.byref(x))
+lib.get_tensor_handle(ctypes.byref(y))
+lib.get_tensor_handle(ctypes.byref(z))
+
+label_A = b"TensorA"
+label_B = b"TensorB"
+label_C = b"TensorC"
+
+# All processes initialize their tensors.
+# If these were distributed tensors, ScaTeLib would handle the distribution.
+print("Initializing All Access Tensors!")
+lib.c_tensor_ainit(x, dims_x, len(dims_x),TT_DenseReplicatedTensor, tdims_x, len(tdims_x))
+lib.c_tensor_ainit(y, dims_y, len(dims_y),TT_DenseReplicatedTensor, tdims_y, len(tdims_y))
+lib.c_tensor_ainit(z, dims_z, len(dims_z),TT_DenseReplicatedTensor, tdims_z, len(tdims_z))
+print("Initialization Complete!")
+
+# All processes populate their tensors with random data.
+# Note: With MPI, each process has its own random seed by default,
+# so the tensors will be identical across processes (as if replicated).
+print("Randomized elements for tensors")
+lib.c_tensor_rand(x)
+lib.c_tensor_rand(y)
+print("Element inputs complete")
+
+# Perform the contraction in parallel.
+# Every process calls this function. ScaTeLib's internals will
+# use MPI to perform the operation efficiently.
+# contract_string = "C(ij) = A(ik) * B(kj)"
+contract_string = "C(mki) = A(ijkl) * B(lmj)"
+b_contract_string = contract_string.encode('utf-8')
+print("Starting Contraction")
+lib.c_tensor_contract(z, len(b_contract_string), b_contract_string, x, y)
+print("Tensor_contract complete")
+# The result of the contraction is now in tensor z on all processes.
+# Let's have only the master process (rank 0) print the result.
+if py_rank == 0:
+    print("Tensor contraction completed in parallel.")
+    norm_x = lib.c_tensor_norm(x)
+    norm_y = lib.c_tensor_norm(y)
+    norm_z = lib.c_tensor_norm(z)
+    print(f"Norm of A: {norm_x:.4f}")
+    print(f"Norm of B: {norm_y:.4f}")
+    print(f"Norm of C = A * B: {norm_z:.4f}")
+
+# You must free aall the tensors before finalizing
+# --- ROBUST CLEANUP LOGIC ---
+print("\nMaster: Freeing tensors in parallel...")
+lib.c_tensor_free(x)
+lib.c_tensor_free(y)
+lib.c_tensor_free(z)
+print("Master: All tasks complete.")
+print("Master: Sending exit signal to slaves...")
+
+lib.c_mpi_barrier()
+
+if py_size > 1:
+    # Only finalize the library in a true parallel run
+    lib.c_tensor_finalize()
+    if py_rank == 0:
+        print("ScaTeLib finalized successfully.")
+
+# lib.c_mpi_finalize()
+if py_rank == 0:
+    print("Exiting.")
+
+
+
