@@ -7,10 +7,8 @@
         public :: get_tensor_handle
         public :: release_tensor_handle
         public :: c_tensor_initialize
-        public :: c_tensor_finalize
         public :: c_tensor_init
-        public :: c_tensor_allinit
-        public :: c_tensor_free
+        public :: c_tensor_ainit
         public :: c_tensor_zero
         public :: c_tensor_random
         public :: c_tensor_add
@@ -69,39 +67,6 @@
         
         end subroutine c_tensor_initialize
 
-        ! This new initializer passes the special signal needed for the Master/Slave model
-        !subroutine c_initialize_master_slave(comm_c, mem_ctr_c, signal_c)&
-            !bind(C,name="c_initialize_master_slave")
-        subroutine c_initialize_master_slave(rank, size,signal) bind(C,name="c_initialize_master_slave")
-            use, intrinsic :: iso_c_binding, only: c_ptr, c_int, c_long, c_f_pointer
-            use mpi
-            implicit none
-            integer(kind=8)             :: bytes_used = 0
-            integer                     :: ierr
-            integer(c_int), intent(out) :: rank, size
-            integer(c_int), intent(in)  :: signal
-               
-            call mpi_init(ierr)
-            call mpi_comm_rank(mpi_comm_world,rank,ierr)
-            call mpi_comm_size(mpi_comm_world,size,ierr)
-
-            print *,"DEBUG: on rank",rank,"of",size,"Before initialization, bytes_used:   ",bytes_used
-            print *,"DEBUG: I am mpi_comm_world: ", mpi_comm_world
-
-            !Initialize the tensor intrerface
-            call tensor_initialize_interface(mpi_comm_world, mem_ctr = bytes_used, pdm_slaves_signal=signal )
-        end subroutine c_initialize_master_slave
-
-        ! Finalizes ScaTeLib
-        subroutine c_tensor_finalize() bind(C, name='c_tensor_finalize')
-          use mpi
-          use, intrinsic :: iso_c_binding
-          implicit none
-          integer :: ierr
-          call tensor_finalize_interface()
-          call mpi_finalize(ierr)
-        end subroutine c_tensor_finalize
-
         !Initializes tensor object with dimensions
         subroutine c_tensor_init(handle,dims,num_dims)&
            bind(C, name="c_tensor_init")
@@ -130,81 +95,7 @@
        
         end subroutine c_tensor_init
 
-        ! Wrapper for the MASTER/SLAVE init
-        subroutine c_tensor_minit(handle, dims, num_dims, ttype, tdims, num_tdims,&
-            label, label_len) bind(C, name="c_tensor_minit")
-            use, intrinsic :: iso_c_binding, only:c_int, c_f_pointer, c_ptr, c_char
-            use mpi
-            implicit none
-            type(c_ptr), value, intent(in)      :: handle
-            integer(c_int), intent(in)          :: dims(*)
-            integer(c_int), value, intent(in)   :: num_dims
-            integer(c_int), intent(in), value   :: ttype
-            integer(c_int), intent(in)          :: tdims(*)
-            integer(c_int), value, intent(in)   :: num_tdims
-            character(kind=c_char), intent(in)  :: label(*)
-            integer(c_int), value, intent(in)   :: label_len
-            integer(tensor_int)                 :: Tensortype
-            
-            type(tensor), pointer               :: p
-            character(len=label_len)            :: f_label
-            integer                             :: ierr, rank
-
-            ! =================== DEBUGGING CODE TO ADD ===================
-            ! Get our rank so only the master prints
-            call MPI_Comm_rank(MPI_COMM_WORLD, rank, ierr)
-
-            if (rank == 0) then
-                print *, "============================================================"
-                print *, "DEBUG: Inside c_tensor_minit wrapper on Rank 0"
-                print *, "------------------------------------------------------------"
-                print *, "num_dims: ", num_dims, " | dims: ", dims(1:num_dims)
-                print *, "ttype:    ", ttype
-                print *, "num_tdims:", num_tdims, " | tdims:", tdims(1:num_tdims)
-                print *, "label_len:", label_len
-                
-                ! Convert the C character array to a Fortran string to print it
-                if (label_len > 0) then
-                    f_label = transfer(source=label(1:label_len), mold=f_label)
-                    print *, "label: '", trim(f_label), "'"
-                else
-                    print *, "label: (empty)"
-                end if
-                print *, "============================================================"
-                ! Flush the output buffer to make sure we see this before a crash
-                call flush(6) 
-            end if
-            ! ==========================================================
-            Tensortype = ttype
-            call c_f_pointer(handle, p)
-            if (associated(p)) then
-              print *, "ScaTeLib found tensor handle from python"
-            else
-              print *, "Error: Tensor not associated!!!!!!"
-            end if
-            if (label_len > 0) then
-                f_label = transfer(source=label(1:label_len), mold=f_label)
-            end if
-            print *, "tensor minit:"
-            if (num_tdims > 0) then
-                print *, "Tiled Tensor"
-                call tensor_minit(p, dims=dims(1:num_dims), Ttype=Tensortype,&
-                  tdim=tdims(1:num_tdims))
-            else
-                print *, "Dense Tensor"
-                call tensor_minit(p, dims=dims(1:num_dims), Ttype=Tensortype)
-            end if
-            print *, "Tensor has been initialized successfully!"
-        end subroutine c_tensor_minit
-
-        ! Wrapper for the SLAVE-ONLY listening function
-        subroutine c_pdm_tensor_slave() bind(C, name="c_pdm_tensor_slave")
-            use, intrinsic :: iso_c_binding
-            implicit none
-            call pdm_tensor_slave()
-        end subroutine c_pdm_tensor_slave
-
-        ! Wrapper for the ALL ACCESS init function
+        ! Wrapper for the ALL ACCESS init function (Technically MPI but works with Serial build)
         subroutine c_tensor_ainit(handle, dims, num_dims, ttype, tdims, num_tdims) &
             bind(C, name="c_tensor_ainit")
             use, intrinsic :: iso_c_binding, only: c_int, c_f_pointer, c_ptr
@@ -237,46 +128,106 @@
                 call tensor_ainit(p, dims=dims(1:num_dims), Ttype=Tensortype)
             end if
         end subroutine c_tensor_ainit
+        !-----------------------------------------------------------------------------
+        ! c_tensor_from_numpy
+        !-----------------------------------------------------------------------------
+        !> \brief Populates a ScaTeLib tensor with data from a NumPy array.
+        !>
+        !> This function is designed to be called from Python. It receives a pointer
+        !> to the NumPy array's data and copies it into the target tensor's
+        !> internal memory using the library's `tensor_convert` routine.
+        !>
+        !> \param[in] handle The handle to the pre-initialized ScaTeLib tensor.
+        !> \param[in] numpy_array The incoming data array from Python.
+        !> \param[in] num_dims The number of dimensions of the array.
+        !> \param[in] dims The dimensions of the array.
+        !>
+        subroutine c_tensor_from_numpy(handle, numpy_array, num_dims, dims) bind(C, name="c_tensor_from_numpy")
+            use, intrinsic :: iso_c_binding
+            implicit none
 
-        ! Initialize tensor in an "All Access" phase
-        subroutine c_tensor_allinit(handle,dims,num_dims) bind(C, name=&
-          "c_tensor_allinit")
-          use,intrinsic :: iso_c_binding, only:c_ptr,c_int,c_f_pointer,&
-          c_associated
-          implicit none
-          
-          type(c_ptr), intent(in), value    :: handle
-          integer(c_int), intent(in), value :: num_dims
-          integer(c_int), intent(in)        :: dims(*)
-          type(tensor), pointer             :: p
+            ! Arguments from Python
+            type(c_ptr), value, intent(in)      :: handle
+            integer(c_int), value, intent(in)   :: num_dims
+            integer(c_int), intent(in)          :: dims(num_dims)
+            real(c_double), intent(in), target  :: numpy_array(*) ! Assumed-size array
 
-          if (.not. c_associated(handle)) then
-            print *, "Fortran Error: Recieved null handle"
-            return
-          end if
-          call c_f_pointer(handle, p)
- 
-          if (associated(p)) then
-            call tensor_ainit(p,dims=dims(1:num_dims))
-          else
-            print *, "Fortran Error:Handle could not be associated with&
-              Fortran Pointer"
-          end if
+            ! Local Fortran variables
+            type(tensor), pointer               :: p
+            integer, dimension(:), allocatable  :: f_dims
+            integer                             :: i
+            integer                             :: total_elements
 
-        end subroutine c_tensor_allinit
-        
-        !Frees tensor from memory (needed for MPI)
-        subroutine c_tensor_free(handle) bind(C, name="c_tensor_free")
-          use, intrinsic :: iso_c_binding, only: c_ptr, c_f_pointer
-          implicit none
-          
-          type(c_ptr), intent(in), value :: handle
-          type(tensor), pointer          :: p
+            ! Create a temporary Fortran array with the TARGET attribute.
+            real(c_double), allocatable, target :: temp_array(:)
 
-          call c_f_pointer(handle, p)
-          call tensor_free(p)
-        end subroutine c_tensor_free
+            ! Pointers for ranks 1-4
+            real(c_double), pointer             :: d1(:)
+            real(c_double), pointer             :: d2(:,:)
+            real(c_double), pointer             :: d3(:,:,:)
+            real(c_double), pointer             :: d4(:,:,:,:)
 
+            ! Check if the handle is valid
+            if (.not. c_associated(handle)) then
+                print *, "Fortran Error: Received null handle in c_tensor_from_numpy"
+                return
+            end if
+
+            ! Convert the C handle to a Fortran pointer
+            call c_f_pointer(handle, p)
+
+            ! Ensure the Fortran pointer is valid
+            if (.not. associated(p)) then
+                print *, "Fortran Error: Handle could not be associated in c_tensor_from_numpy"
+                return
+            end if
+
+            ! Convert C integer dimensions to Fortran integer dimensions
+            allocate(f_dims(num_dims))
+            do i = 1, num_dims
+                f_dims(i) = dims(i)
+            end do
+
+            ! Allocate the temporary array and copy the data from Python.
+            if (num_dims > 0) then
+                total_elements = product(f_dims)
+            else
+                total_elements = 0
+            end if
+
+            if (total_elements > 0) then
+              allocate(temp_array(total_elements))
+              temp_array = numpy_array(1:total_elements)
+            end if
+
+            ! Use a SELECT CASE block to create a correctly shaped Fortran pointer
+            ! that points to our safe, temporary data. Then, pass that pointer
+            ! to the tensor_convert routine.
+            select case (num_dims)
+            case (1)
+                call c_f_pointer(c_loc(temp_array), d1, f_dims)
+                call tensor_convert(d1, p)
+            case (2)
+                call c_f_pointer(c_loc(temp_array), d2, f_dims)
+                call tensor_convert(d2, p)
+            case (3)
+                call c_f_pointer(c_loc(temp_array), d3, f_dims)
+                call tensor_convert(d3, p)
+            case (4)
+                ! **FIX**: Corrected to point to the safe temporary array.
+                call c_f_pointer(c_loc(temp_array), d4, f_dims)
+                call tensor_convert(d4, p)
+            case default
+                print *, "Fortran Error: ScaTeLib's tensor_convert does not support rank > 4."
+                print *, "Unsupported rank in c_tensor_from_numpy: ", num_dims
+            end select
+
+            deallocate(f_dims)
+            if (allocated(temp_array)) then
+              deallocate(temp_array)
+            end if
+
+          end subroutine c_tensor_from_numpy
         !Fills a tensor object with zeros for all elements
         subroutine c_tensor_zero(handle) bind(C, name='c_tensor_zero')
           use, intrinsic :: iso_c_binding, only: c_ptr, c_f_pointer,&
@@ -429,70 +380,6 @@
 
           prod = tensor_ddot(T1,T2)
         end function c_tensor_ddot
-
-        !>
-        ! \brief This is the new main loop for slave processes.
-        !> It waits for job codes from the master and prints them.
-        !>
-        subroutine c_slave_listener_loop() bind(C, name="c_slave_listener_loop")
-            use, intrinsic :: iso_c_binding
-            use mpi
-            implicit none
-
-            integer :: job
-            integer :: ierr, rank
-            logical :: stay
-
-            ! Define the job codes to match the example program
-            integer, parameter :: JOB_TENSOR_SYNC = 3
-            integer, parameter :: JOB_EXIT = 4
-            integer, parameter :: MASTER_RANK = 0
-
-            call MPI_Comm_rank(MPI_COMM_WORLD, rank, ierr)
-
-            stay = .true.
-            do while(stay)
-                ! 1. Wait for the master to broadcast a job code.
-                call MPI_Bcast(job, 1, MPI_INTEGER, MASTER_RANK, MPI_COMM_WORLD, ierr)
-
-                ! 2. DEBUG STEP: Print the job code we just received.
-                print *, "SLAVE_DEBUG: Rank ", rank, " received job code: ", job
-                call flush(6) ! Ensure the output appears immediately
-
-                ! 3. Act on the job code.
-                select case(job)
-                    case(JOB_TENSOR_SYNC)
-                        ! The master is starting a ScaTeLib operation.
-                        ! Now we call the original black-box function.
-                        call pdm_tensor_slave()
-
-                    case(JOB_EXIT)
-                        ! The master is done. Set the flag to exit the loop.
-                        stay = .false.
-
-                    case default
-                        ! Received an unknown or garbage job code
-                        print *, "SLAVE_DEBUG: Rank ", rank, " received UNKNOWN job code: ", job
-                        stay = .false. ! Exit on error
-                end select
-            end do
-            print *, "SLAVE_DEBUG: Rank ", rank, " exiting listener loop."
-        end subroutine c_slave_listener_loop
-
-        !>
-        ! \brief A simple function for the master to tell slaves to exit.
-        !>
-        subroutine c_master_send_exit_signal() bind(C, name="c_master_send_exit_signal")
-            use, intrinsic :: iso_c_binding
-            use mpi
-            implicit none
-            integer :: ierr
-            integer, parameter :: JOB_EXIT = 4
-            integer, parameter :: MASTER_RANK = 0
-            integer :: job_to_send = JOB_EXIT
-
-            call MPI_Bcast(job_to_send, 1, MPI_INTEGER, MASTER_RANK, MPI_COMM_WORLD, ierr)
-        end subroutine c_master_send_exit_signal
 
       end module tensor_py
 
