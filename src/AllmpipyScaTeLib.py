@@ -1,5 +1,6 @@
 import ctypes
 import numpy as np
+import time
 # from mpi4py import MPI
 #export PYTHONFAULTHANDLER=1
 
@@ -23,12 +24,12 @@ AT_ALL = 2
 # --- Load the Shared Library ---
 lib = ctypes.CDLL("/ccs/home/kentm/scatelib/ScaTeLib/py_build_mpi/src/libScaTeLib.so")
 # --- New MPI Binding Function Prototypes ---
-lib.c_mpi_initialize.argtypes = [
-    ctypes.POINTER(ctypes.c_int), # c_comm
-    ctypes.POINTER(ctypes.c_int), # c_rank
-    ctypes.POINTER(ctypes.c_int)  # c_size
-]
-lib.c_mpi_finalize.argtypes = []
+# lib.c_mpi_initialize.argtypes = [
+#     ctypes.POINTER(ctypes.c_int), # c_comm
+#     ctypes.POINTER(ctypes.c_int), # c_rank
+#     ctypes.POINTER(ctypes.c_int)  # c_size
+# ]
+# lib.c_mpi_finalize.argtypes = []
 lib.c_mpi_barrier.argtypes = []
 lib.get_tensor_handle.argtypes = [ctypes.POINTER(ctypes.c_void_p)]
 lib.release_tensor_handle.argtypes = [ctypes.c_void_p]
@@ -41,7 +42,7 @@ lib.release_tensor_handle.argtypes = [ctypes.c_void_p]
 #         ]
 
 # MASTER/SLAVE initialize for when MPI init is internal to ScaTeLib
-lib.c_initialize_master_slave.argtypes = [
+lib.c_initialize_mpi.argtypes = [
         ctypes.POINTER(ctypes.c_int),                        # rank
         ctypes.POINTER(ctypes.c_int),                        # size
         ctypes.POINTER(ctypes.c_int),
@@ -58,10 +59,10 @@ lib.c_tensor_init.argtypes = [
       ctypes.POINTER(ctypes.c_int),   #dims
       ctypes.c_int                    #num_dims
                             ]
-lib.c_tensor_allinit.argtypes = [
-        ctypes.c_void_p,             #handle
-        np.ctypeslib.ndpointer(dtype=np.int32, flags="C_CONTIGUOUS"), # This tells ctypes to accept a NumPy array
-                            ]
+# lib.c_tensor_allinit.argtypes = [
+#         ctypes.c_void_p,             #handle
+#         np.ctypeslib.ndpointer(dtype=np.int32, flags="C_CONTIGUOUS"), # This tells ctypes to accept a NumPy array
+                            # ]
 #################### Parallel Master Tensor init ##################
 lib.c_tensor_minit.argtypes = [
        ctypes.c_void_p,                                     # handle
@@ -103,7 +104,7 @@ lib.c_tensor_contract.argtypes = [
                                   ]
 
 ################### MPI Test communicator #####################
-lib.c_test_communicator.argtypes = [ctypes.c_int]
+# lib.c_test_communicator.argtypes = [ctypes.c_int]
 
 ################## SLAVE DEBUGGING #####################
 lib.c_slave_listener_loop.argtypes = []
@@ -124,7 +125,12 @@ JOB_TENSOR_SYNC = ctypes.c_int(3)
 # JOB_TENSOR_SYNC = np.array(3, dtype=np.int32)
 # All processes call the initializer with the same communicator
 # lib.c_initialize_master_slave(fcomm, BYTES_USED, JOB_TENSOR_SYNC)
-lib.c_initialize_master_slave(ctypes.byref(rank), ctypes.byref(size), ctypes.byref(JOB_TENSOR_SYNC))
+
+init_start_time = time.time()
+lib.c_initialize_mpi(ctypes.byref(rank), ctypes.byref(size), ctypes.byref(JOB_TENSOR_SYNC))
+init_end_time = time.time()
+init_total_time = init_end_time - init_start_time
+print("ScaTeLib initialized in %.3f seconds" % init_total_time)
 # lib.c_tensor_initialize(fcomm)
 py_rank = rank.value
 py_size = size.value
@@ -212,6 +218,7 @@ if py_size > 1:
 
 # lib.c_mpi_finalize()
 if py_rank == 0:
+    print("ScaTeLib initialization time: %.3f" % init_total_time)
     print("Exiting.")
 
 
