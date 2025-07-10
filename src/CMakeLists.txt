@@ -49,6 +49,10 @@ add_library(
     ${COMMON_SOURCES}
     )
 
+#######################################################
+#---NEW LINE FOR LINKING TO OPENBLAS IF AVAILABLE---
+target_link_libraries(ScaTeLib PUBLIC ${BLAS_LIBRARIES})
+
 #build an executable for testing the framework
 if(NOT BUILT_AS_SUBMODULE)
    add_executable( ScaTeLib.x ${EXE_SOURCES} )
