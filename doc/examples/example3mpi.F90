@@ -15,6 +15,7 @@
 
 ! Compile: mpif90 -I../../build/modules  -c example3mpi.F90 -o example3mpi.F90.o
 ! Link:    mpif90 ../../build/src/CMakeFiles/ScaTeLib.dir/tensor_interface.F90.o example3mpi.F90.o -o example3mpi.x  ../../build/src/libScaTeLib.a ( -framework Accelerate -fopenmp )
+! Shared Link: mpif90 example3mpi.F90.o -L ../build/src -lScaTeLib -lopenblas -Wl,-rpath,/ccs/home/kentm/scatelib/ScaTeLib/py_build_mpi/src -o example3mpi.x
 
 program simple_tensor_use
    use mpi
