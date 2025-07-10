@@ -131,6 +131,7 @@ timing_data['library_initialization_time'] = init_end_time - init_start_time
 
 py_rank = rank.value
 py_size = size.value
+print("I am py_size:", py_size)
 
 
 if py_rank == 0:
@@ -153,7 +154,7 @@ if py_rank == 0:
     tdims_y = np.array([20, 12, 14], dtype=np.int32)#, order='F')
     tdims_z = np.array([12, 8, 12], dtype=np.int32)#, order='F')
 
-    timing_data['problem_size_dims_x'] = [el for el in dims_x]
+    timing_data['problem_size_dims_x'] = [int(el) for el in dims_x]
     # dims_x = np.array([30, 50], dtype=np.int32)#, order='F')
     # dims_y = np.array([50, 40], dtype=np.int32)#, order='F')
     # dims_z = np.array([30, 40], dtype=np.int32)#, order='F')
@@ -245,13 +246,13 @@ if py_rank == 0:
     print("\n" + "="*50)
     print("--- SCALABILITY TEST RESULTS ---")
     print(f"Timestamp: {time.ctime()}")
-    print(f"Number of MPI Ranks: {size}")
+    print(f"Number of MPI Ranks: {py_size}")
     print(f"Problem Size (dims_x): {timing_data.get('problem_size_dims_x', 'N/A')}")
     print("\n--- TIMING DATA (seconds) ---")
     
     # Prepare data for CSV output
     csv_header = "num_ranks," + ",".join(timing_data.keys())
-    csv_data = f"{size}," + ",".join(map(str, timing_data.values()))
+    csv_data = f"{py_size}," + ",".join(map(str, timing_data.values()))
 
     for key, value in timing_data.items():
         if "time" in key:
