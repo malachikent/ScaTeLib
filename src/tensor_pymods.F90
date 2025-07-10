@@ -8,7 +8,7 @@
         public :: release_tensor_handle
         public :: c_tensor_initialize
         public :: c_tensor_init
-        public :: c_tensor_ainit
+        ! public :: c_tensor_ainit
         public :: c_tensor_zero
         public :: c_tensor_random
         public :: c_tensor_add
@@ -95,39 +95,70 @@
        
         end subroutine c_tensor_init
 
-        ! Wrapper for the ALL ACCESS init function (Technically MPI but works with Serial build)
-        subroutine c_tensor_ainit(handle, dims, num_dims, ttype, tdims, num_tdims) &
-            bind(C, name="c_tensor_ainit")
-            use, intrinsic :: iso_c_binding, only: c_int, c_f_pointer, c_ptr
-            implicit none
-            type(c_ptr), value, intent(in)      :: handle
-            integer(c_int), intent(in)          :: dims(*)
-            integer(c_int), value, intent(in)   :: num_dims
-            integer(c_int), value, intent(in)   :: ttype
-            integer(c_int), intent(in)          :: tdims(*)
-            integer(c_int), value, intent(in)   :: num_tdims
-            type(tensor), pointer               :: p
-            integer(tensor_int)                 :: Tensortype
-            ! =================== DEBUGGING CODE TO ADD ===================
-            print *, "============================================================"
-            print *, "DEBUG: Inside c_tensor_ainit wrapper on Rank 0"
-            print *, "------------------------------------------------------------"
-            print *, "num_dims: ", num_dims, " | dims: ", dims(1:num_dims)
-            print *, "ttype:    ", ttype
-            print *, "num_tdims:", num_tdims, " | tdims:", tdims(1:num_tdims)
-            print *, "============================================================"
-            ! Flush the output buffer to make sure we see this before a crash
-            call flush(6) 
-            ! ==========================================================
-            Tensortype = ttype
-            call c_f_pointer(handle, p)
-            if (num_tdims > 0) then
-                call tensor_ainit(p, dims=dims(1:num_dims), Ttype=Tensortype,&
-                  tdim=tdims(1:num_tdims))
-            else
-                call tensor_ainit(p, dims=dims(1:num_dims), Ttype=Tensortype)
-            end if
-        end subroutine c_tensor_ainit
+        ! ! Wrapper for the ALL ACCESS init function (Technically MPI but works with Serial build)
+        ! subroutine c_tensor_ainit(handle, dims, num_dims, ttype, tdims, num_tdims) &
+        !     bind(C, name="c_tensor_ainit")
+        !     use, intrinsic :: iso_c_binding, only: c_int, c_f_pointer, c_ptr
+        !     implicit none
+        !     type(c_ptr), value, intent(in)      :: handle
+        !     integer(c_int), intent(in)          :: dims(*)
+        !     integer(c_int), value, intent(in)   :: num_dims
+        !     integer(c_int), value, intent(in)   :: ttype
+        !     integer(c_int), intent(in)          :: tdims(*)
+        !     integer(c_int), value, intent(in)   :: num_tdims
+        !     type(tensor), pointer               :: p
+        !     integer(tensor_int)                 :: Tensortype
+        !
+        !     integer :: ierr, rank, size
+        !
+        !     ! ===================== CRITICAL DEBUGGING STEP =====================
+        !     ! Get the rank and size *inside this subroutine*
+        !     call MPI_Comm_rank(MPI_COMM_WORLD, rank, ierr)
+        !     call MPI_Comm_size(MPI_COMM_WORLD, size, ierr)
+        !
+        !     ! Print from EVERY rank to see who they think they are
+        !     print *, "DEBUG AINIT: My rank is ", rank, " of ", size
+        !     call flush(6)
+        !     ! ===================================================================
+        !
+        !     ! This barrier ensures all ranks have printed their rank before proceeding.
+        !     ! If the code hangs here, the problem is before the barrier.
+        !     ! If it hangs after, the problem is in your master/slave logic.
+        !     call MPI_Barrier(MPI_COMM_WORLD, ierr)
+        !
+        !     ! Now, check the rank for master/slave logic
+        !     if (rank == 0) then
+        !         ! Master process logic (e.g., MPI_Bcast, MPI_Send)
+        !         print *, "DEBUG AINIT: Rank 0 is entering MASTER logic."
+        !         call flush(6)
+        !         ! ...
+        !     else
+        !         ! Slave process logic (e.g., corresponding MPI_Bcast, MPI_Recv)
+        !         print *, "DEBUG AINIT: Rank ", rank, " is entering SLAVE logic."
+        !         call flush(6)
+        !         ! ...
+        !     end if
+        !
+        !     ! =================== DEBUGGING CODE TO ADD ===================
+        !     print *, "============================================================"
+        !     ! print *, "DEBUG: Inside c_tensor_ainit wrapper on Rank 0"
+        !     print *, "------------------------------------------------------------"
+        !     print *, "num_dims: ", num_dims, " | dims: ", dims(1:num_dims)
+        !     print *, "ttype:    ", ttype
+        !     print *, "num_tdims:", num_tdims, " | tdims:", tdims(1:num_tdims)
+        !     print *, "============================================================"
+        !     ! Flush the output buffer to make sure we see this before a crash
+        !     call flush(6) 
+        !     ! ==========================================================
+        !     Tensortype = ttype
+        !     call c_f_pointer(handle, p)
+        !     if (num_tdims > 0) then
+        !         call tensor_ainit(p, dims=dims(1:num_dims), Ttype=Tensortype,&
+        !           tdim=tdims(1:num_tdims))
+        !     else
+        !         call tensor_ainit(p, dims=dims(1:num_dims), Ttype=Tensortype)
+        !     end if
+        ! end subroutine c_tensor_ainit
         !-----------------------------------------------------------------------------
         ! c_tensor_from_numpy
         !-----------------------------------------------------------------------------
