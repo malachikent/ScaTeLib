@@ -1,6 +1,9 @@
 import ctypes
 import numpy as np
-# from mpi4py import MPI
+import time
+import mpi4py
+mpi4py.rc.initialize = False
+from mpi4py import MPI
 #export PYTHONFAULTHANDLER=1
 
 # In mpipyScaTeLib.py
@@ -23,25 +26,12 @@ AT_ALL = 2
 # --- Load the Shared Library ---
 lib = ctypes.CDLL("/ccs/home/kentm/scatelib/ScaTeLib/py_build_mpi/src/libScaTeLib.so")
 # --- New MPI Binding Function Prototypes ---
-lib.c_mpi_initialize.argtypes = [
-    ctypes.POINTER(ctypes.c_int), # c_comm
-    ctypes.POINTER(ctypes.c_int), # c_rank
-    ctypes.POINTER(ctypes.c_int)  # c_size
-]
-lib.c_mpi_finalize.argtypes = []
 lib.c_mpi_barrier.argtypes = []
+# --- Handle Acquisition ---
 lib.get_tensor_handle.argtypes = [ctypes.POINTER(ctypes.c_void_p)]
-lib.release_tensor_handle.argtypes = [ctypes.c_void_p]
 
-# MASTER/SLAVE initialize for python MPI init
-# lib.c_initialize_master_slave.argtypes = [
-#         ctypes.c_int,                       # comm_c
-#         ctypes.c_long,                      # mem_ctr
-#         ctypes.c_int,                       # signal
-#         ]
-
-# MASTER/SLAVE initialize for when MPI init is internal to ScaTeLib
-lib.c_initialize_master_slave.argtypes = [
+################# ScaTeLib Initializations ################# 
+lib.c_initialize_mpi.argtypes = [
         ctypes.POINTER(ctypes.c_int),                        # rank
         ctypes.POINTER(ctypes.c_int),                        # size
         ctypes.POINTER(ctypes.c_int),
@@ -58,10 +48,7 @@ lib.c_tensor_init.argtypes = [
       ctypes.POINTER(ctypes.c_int),   #dims
       ctypes.c_int                    #num_dims
                             ]
-lib.c_tensor_allinit.argtypes = [
-        ctypes.c_void_p,             #handle
-        np.ctypeslib.ndpointer(dtype=np.int32, flags="C_CONTIGUOUS"), # This tells ctypes to accept a NumPy array
-                            ]
+
 #################### Parallel Master Tensor init ##################
 lib.c_tensor_minit.argtypes = [
        ctypes.c_void_p,                                     # handle
@@ -102,20 +89,30 @@ lib.c_tensor_contract.argtypes = [
       ctypes.c_void_p,            #handle_B
                                   ]
 
+
 ################### MPI Test communicator #####################
-lib.c_test_communicator.argtypes = [ctypes.c_int]
+# lib.c_test_communicator.argtypes = [ctypes.c_int]
 
 ################## SLAVE DEBUGGING #####################
 lib.c_slave_listener_loop.argtypes = []
 lib.c_master_send_exit_signal.argtypes = []
 
+
+#---Timing Data Storage --
+timing_data = {}
 # In mpipyScaTeLib.py, after the argtype definitions
+
+# MPI Python implementation
+# py_comm = MPI.COMM_WORLD
+# py_rank = py_comm.Get_rank()
+# py_size = py_comm.Get_size()
+# f_comm = py_comm.py2f()
 
 # --- Main parallel logic ---
 # fcomm = ctypes.c_int()
 rank = ctypes.c_int()
 size = ctypes.c_int()
-#
+
 
 BYTES_USED = 0
 JOB_TENSOR_SYNC = 3
@@ -123,11 +120,15 @@ TERMINATE_SIGNAL = -1
 #
 BYTES_USED = ctypes.c_long(0)
 JOB_TENSOR_SYNC = ctypes.c_int(3)
+init_start_time = MPI.Wtime()
 # JOB_TENSOR_SYNC = np.array(3, dtype=np.int32)
 # All processes call the initializer with the same communicator
-# lib.c_initialize_master_slave(fcomm, BYTES_USED, JOB_TENSOR_SYNC)
-lib.c_initialize_master_slave(ctypes.byref(rank), ctypes.byref(size), ctypes.byref(JOB_TENSOR_SYNC))
-# lib.c_tensor_initialize(fcomm)
+lib.c_initialize_mpi(ctypes.byref(rank), ctypes.byref(size), ctypes.byref(JOB_TENSOR_SYNC))
+# lib.c_initialize_mpi(f_comm, JOB_TENSOR_SYNC)
+# lib.c_tensor_initialize(f_comm)
+init_end_time = MPI.Wtime()
+timing_data['library_initialization_time'] = init_end_time - init_start_time
+
 py_rank = rank.value
 py_size = size.value
 
@@ -135,15 +136,24 @@ py_size = size.value
 if py_rank == 0:
     print(f"ScaTeLib initialized across {py_size} MPI processes.")
     
+    # --- Problem Definition (Modify for Strong vs. Weak Scaling) ---
+    # For weak scaling, you would scale this base dimension
+    base_dim = 140
+    # Example for weak scaling:
+    # scaled_dim = base_dim * size
+    # dims_x = np.array([scaled_dim, 144, 124, 180], dtype=np.int32)
+    
+
 # Define tensor dimensions
-    dims_x = np.array([140, 144, 124, 180], dtype=np.int32)#, order='F')
-    dims_y = np.array([180, 140, 144], dtype=np.int32)#, order='F')
-    dims_z = np.array([140, 124, 140], dtype=np.int32)#, order='F')
+    dims_x = np.array([base_dim, 144, 124, 180], dtype=np.int32)#, order='F')
+    dims_y = np.array([180, base_dim, 144], dtype=np.int32)#, order='F')
+    dims_z = np.array([base_dim, 124, base_dim], dtype=np.int32)#, order='F')
 
     tdims_x = np.array([12, 14, 8, 20], dtype=np.int32)#, order='F')
     tdims_y = np.array([20, 12, 14], dtype=np.int32)#, order='F')
     tdims_z = np.array([12, 8, 12], dtype=np.int32)#, order='F')
-#
+
+    timing_data['problem_size_dims_x'] = [el for el in dims_x]
     # dims_x = np.array([30, 50], dtype=np.int32)#, order='F')
     # dims_y = np.array([50, 40], dtype=np.int32)#, order='F')
     # dims_z = np.array([30, 40], dtype=np.int32)#, order='F')
@@ -163,18 +173,25 @@ if py_rank == 0:
 # All processes initialize their tensors.
 # If these were distributed tensors, ScaTeLib would handle the distribution.
     print("Initializing Master/Slave Tensors!")
+    tensor_init_start = MPI.Wtime()
     lib.c_tensor_minit(x,dims_x, len(dims_x), TT_TiledDistributedTensor, tdims_x, len(tdims_x), label_A, len(label_A))
     lib.c_tensor_minit(y,dims_y, len(dims_y), TT_TiledDistributedTensor, tdims_y, len(tdims_y), label_B, len(label_B))
     lib.c_tensor_minit(z,dims_z, len(dims_z), TT_TiledDistributedTensor, tdims_z, len(tdims_z), label_C, len(label_C))
+    tensor_init_end = MPI.Wtime()
     print("Initialization Complete!")
-
+    timing_data['tensor_creation_time'] = tensor_init_end - tensor_init_start
+    
+    # lib.c_mpi_barrier()
 # All processes populate their tensors with random data.
 # Note: With MPI, each process has its own random seed by default,
 # so the tensors will be identical across processes (as if replicated).
     print("Randomized elements for tensors")
+    rand_start = MPI.Wtime()
     lib.c_tensor_rand(x)
     lib.c_tensor_rand(y)
+    rand_end = MPI.Wtime()
     print("Element inputs complete")
+    timing_data['data_randomization_time'] = rand_end - rand_start
 
 # Perform the contraction in parallel.
 # Every process calls this function. ScaTeLib's internals will
@@ -183,8 +200,11 @@ if py_rank == 0:
     contract_string = "C(mki) = A(ijkl) * B(lmj)"
     b_contract_string = contract_string.encode('utf-8')
     print("Starting Contraction")
+    contraction_start_time = MPI.Wtime()
     lib.c_tensor_contract(z, len(b_contract_string), b_contract_string, x, y)
+    contraction_end_time = MPI.Wtime()
     print("Tensor_contract complete")
+    timing_data['contraction_time'] = contraction_end_time - contraction_start_time
 # The result of the contraction is now in tensor z on all processes.
 # Let's have only the master process (rank 0) print the result.
     print("Tensor contraction completed in parallel.")
@@ -222,7 +242,36 @@ if py_size > 1:
 
 # lib.c_mpi_finalize()
 if py_rank == 0:
+    print("\n" + "="*50)
+    print("--- SCALABILITY TEST RESULTS ---")
+    print(f"Timestamp: {time.ctime()}")
+    print(f"Number of MPI Ranks: {size}")
+    print(f"Problem Size (dims_x): {timing_data.get('problem_size_dims_x', 'N/A')}")
+    print("\n--- TIMING DATA (seconds) ---")
+    
+    # Prepare data for CSV output
+    csv_header = "num_ranks," + ",".join(timing_data.keys())
+    csv_data = f"{size}," + ",".join(map(str, timing_data.values()))
+
+    for key, value in timing_data.items():
+        if "time" in key:
+            print(f"{key:<30}: {value:.6f}")
+            
+    print("="*50 + "\n")
+
+    # Append results to a CSV file for easy analysis and plotting
+    output_filename = "scalability_results.csv"
+    try:
+        with open(output_filename, 'a') as f:
+            # Write header only if the file is new/empty
+            if f.tell() == 0:
+                f.write(csv_header + "\n")
+            f.write(csv_data + "\n")
+        print(f"Results appended to {output_filename}")
+    except IOError as e:
+        print(f"Error writing to file: {e}")
     print("Exiting.")
+
 
 
 
