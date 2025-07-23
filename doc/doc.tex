@@ -196,6 +196,7 @@ The current setup is provided with {\autocmake} and consequently the options def
 \begin{enumerate}
     \setupoption{fc}{Is used to set the fortran compiler}
     \setupoption{type}{Is used to set the build type, possible values are \texttt{debug}, and \texttt{release}}
+    \setupoption{shared}{Enables the build of shared libraries (`.so`) instead of static (`.a`). This is required for language interoperability.}
     \setupoption{omp}{Enables OpenMP parallelization}
     \setupoption{mpi}{Enables MPI parallelization (an MPI enabled compiler must be present)}
     \setupoption{cmake-options}{Is used to pass any of the {\cmake} options from section~\ref{sec:cmakeopts} directly to {\cmake} (advanced)}
@@ -408,6 +409,7 @@ The previous sections were dedicated to the new user which wants to get a quick 
 {\cmake} options may be set direcly at setup time using the \refOPT{cmake-options} setting and passing one of the following variables followed by \verb!={ON,OFF}! or several of these concatenations with a comma separated list to {\cmake}.
 
 \begin{enumerate}
+\cmakeoption{ENABLE_SHARED_LIBS}{Controls whether to build shared (\texttt{ON}) or static (\texttt{OFF}) libraries. This is the standard CMake variable for this purpose and is controlled by the \refOPT{shared} setup flag.}
 \cmakeoption{ENABLE_CODE_COVERAGE}{Is used to enable MPI parallelization}
 \cmakeoption{ENABLE_FC_SUPPORT}{Please read the {\autocmake}.}
 \cmakeoption{ENABLE_OPENMP}{This enables OpenMP. Please read the {\autocmake} docs.}
