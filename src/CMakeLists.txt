@@ -2,6 +2,7 @@ option(ENABLE_TENSOR_CLASS        "Enable building and testing of the new tesor 
 option(ENABLE_REQUEST_BASED_MPI3  "Use request based one-sided MPI routines of the MPI3 standard" OFF )
 option(USE_MPIF_H                 "Force using mpif.h instead of the mpi modules"                 OFF )
 option(ENABLE_BRUTE_FORCE_FLUSH   "Brute force flush the window instead of being more selective"  OFF )
+option(ENABLE_SHARED_LIBS         "Build shared object libraries for language interoperability"   OFF )
 
 #This is a workaround for a CMake bug
 if(NOT CMAKE_Fortran_COMPILER_ID MATCHES GNU)
@@ -43,8 +44,13 @@ add_custom_target(
 
 
 #build the library
+set(LIB_TYPE STATIC)
+if(ENABLE_SHARED_LIBS)
+  set(LIB_TYPE SHARED)
+endif()
+
 add_library(
-	ScaTeLib SHARED
+  ScaTeLib ${LIB_TYPE}
     ${MANUAL_REORDERING_SOURCES}
     ${COMMON_SOURCES}
     )
@@ -60,4 +66,8 @@ if(NOT BUILT_AS_SUBMODULE)
    SET_TARGET_PROPERTIES(ScaTeLib.x PROPERTIES LINKER_LANGUAGE Fortran)
 endif()
 
-install(TARGETS ScaTeLib ARCHIVE DESTINATION lib)
+install(TARGETS ScaTeLib
+  LIBRARY DESTINATION lib
+  ARCHIVE DESTINATION lib
+  RUNTIME DESTINATION bin
+  )
