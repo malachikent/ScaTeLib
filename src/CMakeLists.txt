@@ -44,7 +44,6 @@ add_custom_target(
 
 
 #build the library
-set(LIB_TYPE STATIC)
 if(ENABLE_SHARED_LIBS)
   set(LIB_TYPE SHARED)
 endif()
