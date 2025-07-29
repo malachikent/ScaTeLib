@@ -4,6 +4,7 @@ import time
 import mpi4py
 mpi4py.rc.initialize = False
 from mpi4py import MPI
+import os
 #export PYTHONFAULTHANDLER=1
 
 # In mpipyScaTeLib.py
@@ -25,6 +26,26 @@ AT_ALL = 2
 
 # --- Load the Shared Library ---
 lib = ctypes.CDLL("/ccs/home/kentm/scatelib/ScaTeLib/py_build_mpi/src/libScaTeLib.so")
+
+# Determining Config flags for ScaTeLib
+lib.get_library_config.argtypes = []
+lib.get_library_config.restype = ctypes.c_int
+
+c_int_type = lib.get_library_config()
+print(c_int_type)
+
+if c_int_type in [2,3,6,7]:
+    npint = np.int64
+    cint = ctypes.c_longlong
+    if c_int_type == 7:
+        mpi_int = ctypes.c_int
+    else:
+        mpi_int = ctypes.c_longlong                 
+else:
+    npint = np.int32
+    cint = ctypes.c_int
+    mpi_int = ctypes.c_int
+
 # --- New MPI Binding Function Prototypes ---
 lib.c_mpi_barrier.argtypes = []
 # --- Handle Acquisition ---
@@ -32,66 +53,62 @@ lib.get_tensor_handle.argtypes = [ctypes.POINTER(ctypes.c_void_p)]
 
 ################# ScaTeLib Initializations ################# 
 lib.c_initialize_mpi.argtypes = [
-        ctypes.POINTER(ctypes.c_int),                        # rank
-        ctypes.POINTER(ctypes.c_int),                        # size
-        ctypes.POINTER(ctypes.c_int),
+        ctypes.POINTER(mpi_int),                    # rank
+        ctypes.POINTER(mpi_int),                    # size
+        ctypes.POINTER(cint),                       # signal
         ]
 lib.c_tensor_initialize.argtypes = [
-        ctypes.c_int,
-        ctypes.c_long]             # comm
-lib.c_tensor_finalize.argtypes = []                           # Explicitly no arguments
+        ctypes.c_int,                               # comm
+        ctypes.c_long]                              # bytes
+lib.c_tensor_finalize.argtypes = []                 # Explicitly no arguments
 lib.c_pdm_tensor_slave.argtypes = []
 
 ############## Serial Tensor init ################
 lib.c_tensor_init.argtypes = [
-      ctypes.c_void_p,                #handle
-      ctypes.POINTER(ctypes.c_int),   #dims
-      ctypes.c_int                    #num_dims
+      ctypes.c_void_p,                              #handle
+      ctypes.POINTER(cint),                         #dims
+      cint                                          #num_dims
                             ]
 
 #################### Parallel Master Tensor init ##################
 lib.c_tensor_minit.argtypes = [
-       ctypes.c_void_p,                                     # handle
-       np.ctypeslib.ndpointer(dtype=np.int32),              # dims
-       ctypes.c_int,                                        # num_dims
-       ctypes.c_int,                                        # ttype (tensor type)
-       np.ctypeslib.ndpointer(dtype=np.int32),              # tdim_dims
-       ctypes.c_int,                                        # num_tdims
-       # ctypes.c_char,                                       # label
-       # ctypes.c_int,                                        # label_len
+       ctypes.c_void_p,                             # handle
+       np.ctypeslib.ndpointer(dtype=npint),         # dims
+       cint,                                        # num_dims
+       cint,                                        # ttype (tensor type)
+       np.ctypeslib.ndpointer(dtype=npint),         # tdim_dims
+       cint,                                        # num_tdims
+       # ctypes.c_char_p,                             # label
+       # cint,                              # label_len
                                     ]
 #################### Parallel All Access Tensor init ####################
 lib.c_tensor_ainit.argtypes = [
-       ctypes.c_void_p,                                     # handle
-       np.ctypeslib.ndpointer(dtype=np.int32),              # dims
-       ctypes.c_int,                                        # num_dims
-       ctypes.c_int,                                        # ttype (tensor type)
-       np.ctypeslib.ndpointer(dtype=np.int32),              # tdim_dims
-       ctypes.c_int,                                        # num_tdims
+       ctypes.c_void_p,                             # handle
+       np.ctypeslib.ndpointer(dtype=npint),         # dims
+       cint,                                        # num_dims
+       cint,                                        # ttype (tensor type)
+       np.ctypeslib.ndpointer(dtype=npint),      # tdim_dims
+       cint,                                        # num_tdims
                                     ]
 
-lib.c_tensor_free.argtypes = [ctypes.c_void_p]                #handle
-lib.c_tensor_zero.argtypes = [ctypes.c_void_p]                #handle   
-lib.c_tensor_rand.argtypes = [ctypes.c_void_p]                #handle
+lib.c_tensor_free.argtypes = [ctypes.c_void_p]      #handle
+lib.c_tensor_zero.argtypes = [ctypes.c_void_p]      #handle   
+lib.c_tensor_rand.argtypes = [ctypes.c_void_p]      #handle
                         
-lib.c_tensor_add.argtypes = [ctypes.c_void_p,                 #handle1
-                             ctypes.c_double,                 #b
-                             ctypes.c_void_p,                 #handle2
+lib.c_tensor_add.argtypes = [ctypes.c_void_p,       #handle1
+                             ctypes.c_double,       #b
+                             ctypes.c_void_p,       #handle2
                            ]
 lib.c_tensor_norm.argtypes = [ctypes.c_void_p]
 lib.c_tensor_norm.restype = ctypes.c_double
 
 lib.c_tensor_contract.argtypes = [
-      ctypes.c_void_p,            #handle_C
-      ctypes.c_size_t,            #The length argument
-      ctypes.c_char_p,            #The contraction string
-      ctypes.c_void_p,            #handle_A
-      ctypes.c_void_p,            #handle_B
+      ctypes.c_void_p,                              #handle_C
+      ctypes.c_size_t,                              #The length argument
+      ctypes.c_char_p,                              #The contraction string
+      ctypes.c_void_p,                              #handle_A
+      ctypes.c_void_p,                              #handle_B
                                   ]
-
-
-################### MPI Test communicator #####################
-# lib.c_test_communicator.argtypes = [ctypes.c_int]
 
 ################## SLAVE DEBUGGING #####################
 lib.c_slave_listener_loop.argtypes = []
@@ -102,16 +119,9 @@ lib.c_master_send_exit_signal.argtypes = []
 timing_data = {}
 # In mpipyScaTeLib.py, after the argtype definitions
 
-# MPI Python implementation
-# py_comm = MPI.COMM_WORLD
-# py_rank = py_comm.Get_rank()
-# py_size = py_comm.Get_size()
-# f_comm = py_comm.py2f()
-
 # --- Main parallel logic ---
-# fcomm = ctypes.c_int()
-rank = ctypes.c_int()
-size = ctypes.c_int()
+rank = mpi_int()
+size = mpi_int()
 
 
 BYTES_USED = 0
@@ -119,13 +129,11 @@ JOB_TENSOR_SYNC = 3
 TERMINATE_SIGNAL = -1
 #
 BYTES_USED = ctypes.c_long(0)
-JOB_TENSOR_SYNC = ctypes.c_int(3)
+JOB_TENSOR_SYNC = cint(3)
 init_start_time = MPI.Wtime()
-# JOB_TENSOR_SYNC = np.array(3, dtype=np.int32)
 # All processes call the initializer with the same communicator
 lib.c_initialize_mpi(ctypes.byref(rank), ctypes.byref(size), ctypes.byref(JOB_TENSOR_SYNC))
-# lib.c_initialize_mpi(f_comm, JOB_TENSOR_SYNC)
-# lib.c_tensor_initialize(f_comm)
+
 init_end_time = MPI.Wtime()
 timing_data['library_initialization_time'] = init_end_time - init_start_time
 
@@ -139,20 +147,29 @@ if py_rank == 0:
     
     # --- Problem Definition (Modify for Strong vs. Weak Scaling) ---
     # For weak scaling, you would scale this base dimension
-    base_dim = 140
+    scale = 1
+    base_dim = 140 * scale
+    print('I am base_dim type: ', type(base_dim))
+    
     # Example for weak scaling:
     # scaled_dim = base_dim * size
     # dims_x = np.array([scaled_dim, 144, 124, 180], dtype=np.int32)
     
 
 # Define tensor dimensions
-    dims_x = np.array([base_dim, 144, 124, 180], dtype=np.int32)#, order='F')
-    dims_y = np.array([180, base_dim, 144], dtype=np.int32)#, order='F')
-    dims_z = np.array([base_dim, 124, base_dim], dtype=np.int32)#, order='F')
+    dims_x = np.array([base_dim, 144, 124, 180], dtype=npint)#, order='F')
+    dims_y = np.array([180, base_dim, 144], dtype=npint)#, order='F')
+    dims_z = np.array([base_dim, 124, base_dim], dtype=npint)#, order='F')
 
-    tdims_x = np.array([12, 14, 8, 20], dtype=np.int32)#, order='F')
-    tdims_y = np.array([20, 12, 14], dtype=np.int32)#, order='F')
-    tdims_z = np.array([12, 8, 12], dtype=np.int32)#, order='F')
+    print('I am dims_x: ', dims_x, 'and type: ', type(dims_x))
+    print('I am length of dims_x: ', len(dims_x), 'and type: ', type(len(dims_x)))
+
+    tdims_x = np.array([12, 14, 8, 20], dtype=npint)#, order='F')
+    tdims_y = np.array([20, 12, 14], dtype=npint)#, order='F')
+    tdims_z = np.array([12, 8, 12], dtype=npint)#, order='F')
+
+    print('I am dims_x: ', dims_x, 'and type: ', type(dims_x))
+    print('I am length of dims_x: ', len(dims_x), 'and type: ', type(len(dims_x)))
 
     timing_data['problem_size_dims_x'] = [int(el) for el in dims_x]
     # dims_x = np.array([30, 50], dtype=np.int32)#, order='F')
@@ -261,7 +278,7 @@ if py_rank == 0:
     print("="*50 + "\n")
 
     # Append results to a CSV file for easy analysis and plotting
-    output_filename = "scalability_results.csv"
+    output_filename = os.getenv('OUTPUT_CSV_PATH', 'scalability_results.csv')#"scalability_results.csv"
     try:
         with open(output_filename, 'a') as f:
             # Write header only if the file is new/empty
