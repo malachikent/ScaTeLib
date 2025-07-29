@@ -10,28 +10,40 @@ module mpi_fortran_bindings_py
 
   ! The MPI definitions are included based on the compiler flags.
   ! This ensures compatibility with different MPI implementations.
+#ifdef VAR_INT64
+      integer(c_long_long), parameter :: ctype_int = 8
+#else 
+      integer(c_int), parameter :: ctype_int = 4
+#endif
 
-  !private
-  !public :: c_mpi_initialize
-  !public :: c_mpi_finalize
-  !public :: c_mpi_barrier
+#ifdef VAR_INT64
+#ifdef VAR_MPI_32BIT_INT
+      integer(c_int), parameter :: ctype_mpi_int = 4
+#else
+      integer(c_long_long), parameter :: ctype_mpi_int = 8
+#endif
+#else
+      integer(c_int), parameter :: ctype_mpi_int = 4
+#endif
+
 
 contains
 
   subroutine c_mpi_barrier() bind(C, name="c_mpi_barrier")
-    integer :: ierr
+    integer(ctype_mpi_int) :: ierr
     call mpi_barrier(MPI_COMM_WORLD, ierr)
   end subroutine c_mpi_barrier
 
   ! This new initializer passes the special signal needed for the Master/Slave model
   subroutine c_initialize_mpi(rank, size, signal) bind(C,name="c_initialize_mpi")
-      use, intrinsic :: iso_c_binding, only: c_ptr, c_int, c_long, c_f_pointer
-      implicit none
-      integer(c_int), intent(out) :: rank, size
-      integer(c_int), intent(in)  :: signal
+      use, intrinsic :: iso_c_binding, only: c_ptr, c_int, c_long, c_f_pointer,&
+        c_long_long
+
+      integer(ctype_mpi_int), intent(out) :: rank, size
+      integer(ctype_int), intent(in)  :: signal
 
       integer(kind=8)             :: bytes_used = 0
-      integer                     :: ierr
+      integer(ctype_mpi_int)      :: ierr
       
       !call tensor_initialize_interface(comm, mem_ctr = bytes_used, pdm_slaves_signal=signal)
       call mpi_init(ierr)
@@ -50,7 +62,7 @@ contains
     use mpi
     use, intrinsic :: iso_c_binding
     implicit none
-    integer :: ierr
+    integer(ctype_mpi_int) :: ierr
     call tensor_finalize_interface()
     call mpi_finalize(ierr)
   end subroutine c_tensor_finalize
@@ -58,21 +70,22 @@ contains
   ! Wrapper for the MASTER/SLAVE init
   subroutine c_tensor_minit(handle, dims, num_dims, ttype, tdims, num_tdims,&
       label, label_len) bind(C, name="c_tensor_minit")
-      use, intrinsic :: iso_c_binding, only:c_int, c_f_pointer, c_ptr, c_char
+      use, intrinsic :: iso_c_binding, only:c_int, c_f_pointer, c_ptr, c_char,&
+        c_long_long
       implicit none
       type(c_ptr), value, intent(in)      :: handle
-      integer(c_int), intent(in)          :: dims(*)
+      integer(ctype_int), intent(in)      :: dims(*)
       integer(c_int), value, intent(in)   :: num_dims
       integer(c_int), intent(in), value   :: ttype
-      integer(c_int), intent(in)          :: tdims(*)
+      integer(ctype_int), intent(in)      :: tdims(*)
       integer(c_int), value, intent(in)   :: num_tdims
       character(kind=c_char), intent(in)  :: label(*)
       integer(c_int), value, intent(in)   :: label_len
-      integer(tensor_int)                 :: Tensortype
+      integer(tensor_standard_int)        :: Tensortype
       
       type(tensor), pointer               :: p
       character(len=label_len)            :: f_label
-      integer                             :: ierr, rank
+      integer(ctype_mpi_int)              :: ierr, rank
 
       ! =================== DEBUGGING CODE TO ADD ===================
       ! Get our rank so only the master prints
@@ -122,21 +135,22 @@ contains
   end subroutine c_tensor_minit
 
 
-  ! Wrapper for the ALL ACCESS init function (Technically MPI but works with Serial build)
+  ! Wrapper for the ALL ACCESS init function (Technically MPI but works with Serial build) ----- Not Fully Operable Yet -----
   subroutine c_tensor_ainit(handle, dims, num_dims, ttype, tdims, num_tdims,&
       label_len, label) bind(C, name="c_tensor_ainit")
-      use, intrinsic :: iso_c_binding, only: c_int, c_f_pointer, c_ptr, c_char
+      use, intrinsic :: iso_c_binding, only: c_int, c_f_pointer, c_ptr, c_char,&
+        c_long_long
       implicit none
       type(c_ptr), value, intent(in)      :: handle
-      integer(c_int), intent(in)          :: dims(*)
+      integer(ctype_int), intent(in)          :: dims(*)
       integer(c_int), value, intent(in)   :: num_dims
       integer(c_int), value, intent(in)   :: ttype
-      integer(c_int), intent(in)          :: tdims(*)
+      integer(ctype_int), intent(in)          :: tdims(*)
       integer(c_int), value, intent(in)   :: num_tdims
       character(kind=c_char), intent(in)  :: label(*)
       integer(c_int), value, intent(in)   :: label_len
       type(tensor), pointer               :: p
-      integer(tensor_int)                 :: Tensortype 
+      integer(tensor_standard_int)        :: Tensortype 
       integer                             :: ierr, rank, size
 
       ! ======================== ROBUST FIX ========================
@@ -152,114 +166,7 @@ contains
       else
           f_label = "" ! Handle empty string case
       end if
-      ! ! ==========================================================
-      ! ! ===================== CRITICAL DEBUGGING STEP =====================
-      ! ! Get the rank and size *inside this subroutine*
-      ! call MPI_Comm_rank(MPI_COMM_WORLD, rank, ierr)
-      ! call MPI_Comm_size(MPI_COMM_WORLD, size, ierr)
-      !
-      ! ! Print from EVERY rank to see who they think they are
-      ! print *, "DEBUG AINIT: My rank is ", rank, " of ", size
-      ! call flush(6)
-      ! ! ===================================================================
-      !
-      ! ! This barrier ensures all ranks have printed their rank before proceeding.
-      ! ! If the code hangs here, the problem is before the barrier.
-      ! ! If it hangs after, the problem is in your master/slave logic.
-      ! call MPI_Barrier(MPI_COMM_WORLD, ierr)
-      !
-      ! ! ===================== FORTRAN POINTER CHECK =====================
-      ! ! This is the most important debugging step now.
-      ! ! First, declare the pointer 'p' that you will associate.
-      ! ! Check if the C handle passed from Python is NULL
-      ! if (.not. c_associated(handle)) then
-      !     print *, "FATAL F90: Rank ", rank, " received a NULL handle from Python!"
-      !     call flush(6)
-      !     ! Abort the entire MPI job immediately because this is a fatal error
-      !     call MPI_Abort(MPI_COMM_WORLD, 99, ierr)
-      ! endif
-      !
-      ! ! Now, associate the C handle with a Fortran pointer
-      ! call c_f_pointer(handle, p)
-      !
-      ! ! Check if the association was successful. This is where it likely fails.
-      ! if (.not. associated(p)) then
-      !     print *, "FATAL F90: Rank ", rank, " FAILED to associate Fortran pointer p."
-      !     call flush(6)
-      !     call MPI_Abort(MPI_COMM_WORLD, 100, ierr)
-      ! endif
-      !
-      ! print *, "DEBUG F90: Rank ", rank, " successfully associated its tensor handle."
-      ! call flush(6)
-      ! ! =================================================================
-      ! if (rank == 0) then
-      !     ! ================= MASTER LOGIC =================
-      !     print *, "DEBUG MASTER: Starting master-specific initialization."
-      !     call flush(6)
-      !
-      !     ! --- BRACKET 1 ---
-      !     ! Example: Broadcasting the tensor dimensions to the slaves.
-      !     print *, "DEBUG MASTER: About to broadcast dimensions."
-      !     call flush(6)
-      !     ! Replace this with your actual MPI call.
-      !     call MPI_Bcast(dims, num_dims, MPI_INTEGER, 0, MPI_COMM_WORLD, ierr)
-      !     print *, "DEBUG MASTER: Broadcast complete."
-      !     call flush(6)
-      !
-      !     ! --- SYNC 1 ---
-      !     ! This barrier is crucial. It synchronizes all processes.
-      !     call MPI_Barrier(MPI_COMM_WORLD, ierr)
-      !
-      !     ! --- BRACKET 2 ---
-      !     print *, "DEBUG MASTER: About to do next step..."
-      !     call flush(6)
-      !     ! ... your next line of master code ...
-      !     print *, "DEBUG MASTER: Finished next step."
-      !     call flush(6)
-      !
-      !     ! --- SYNC 2 ---
-      !     call MPI_Barrier(MPI_COMM_WORLD, ierr)
-      !
-      ! else
-      !     ! ================= SLAVE LOGIC =================
-      !     print *, "DEBUG SLAVE ", rank, ": Starting slave-specific initialization."
-      !     call flush(6)
-      !
-      !     ! --- BRACKET 1 ---
-      !     ! Slaves must make the exact same MPI call to receive the broadcast.
-      !     print *, "DEBUG SLAVE ", rank, ": About to receive broadcast of dimensions."
-      !     call flush(6)
-      !     ! The buffer 'dims' must be large enough to hold 'num_dims' integers.
-      !     call MPI_Bcast(dims, num_dims, MPI_INTEGER, 0, MPI_COMM_WORLD, ierr)
-      !     print *, "DEBUG SLAVE ", rank, ": Broadcast complete."
-      !     call flush(6)
-      !
-      !     ! --- SYNC 1 ---
-      !     ! All processes must hit the barrier.
-      !     call MPI_Barrier(MPI_COMM_WORLD, ierr)
-      !
-      !     ! --- BRACKET 2 ---
-      !     print *, "DEBUG SLAVE ", rank, ": About to do next step..."
-      !     call flush(6)
-      !     ! ... your next line of slave code ...
-      !     print *, "DEBUG SLAVE ", rank, ": Finished next step."
-      !     call flush(6)
-      !
-      !     ! --- SYNC 2 ---
-      !     call MPI_Barrier(MPI_COMM_WORLD, ierr)
-      ! end if
 
-      ! =================== DEBUGGING CODE TO ADD ===================
-      ! print *, "============================================================"
-      ! ! print *, "DEBUG: Inside c_tensor_ainit wrapper on Rank 0"
-      ! print *, "------------------------------------------------------------"
-      ! print *, "num_dims: ", num_dims, " | dims: ", dims(1:num_dims)
-      ! print *, "ttype:    ", ttype
-      ! print *, "num_tdims:", num_tdims, " | tdims:", tdims(1:num_tdims)
-      ! print *, "============================================================"
-      ! ! Flush the output buffer to make sure we see this before a crash
-      ! call flush(6) 
-      ! ! ==========================================================
       Tensortype = ttype
       call c_f_pointer(handle, p)
       if (num_tdims > 0) then
@@ -296,21 +203,26 @@ contains
       use, intrinsic :: iso_c_binding
       implicit none
 
-      integer :: job
-      integer :: ierr, rank
+      integer(ctype_mpi_int) :: job
+      integer(ctype_mpi_int) :: ierr, rank
       logical :: stay
 
       ! Define the job codes to match the example program
-      integer, parameter :: JOB_TENSOR_SYNC = 3
-      integer, parameter :: JOB_EXIT = 4
-      integer, parameter :: MASTER_RANK = 0
+      integer(ctype_mpi_int), parameter :: JOB_TENSOR_SYNC = 3
+      integer(ctype_mpi_int), parameter :: JOB_EXIT = 4
+      integer(ctype_mpi_int), parameter :: MASTER_RANK = 0
 
       call MPI_Comm_rank(MPI_COMM_WORLD, rank, ierr)
 
       stay = .true.
       do while(stay)
           ! 1. Wait for the master to broadcast a job code.
-          call MPI_Bcast(job, 1, MPI_INTEGER, MASTER_RANK, MPI_COMM_WORLD, ierr)
+          ! call MPI_Bcast(job, 1_ctype_mpi_int, MPI_INTEGER8, MASTER_RANK, MPI_COMM_WORLD, ierr)
+#ifdef VAR_INT64
+          call MPI_Bcast(job, 1_ctype_mpi_int, MPI_INTEGER8, MASTER_RANK, MPI_COMM_WORLD, ierr)
+#else 
+          call MPI_Bcast(job, 1_ctype_mpi_int, MPI_INTEGER, MASTER_RANK, MPI_COMM_WORLD, ierr)
+#endif
 
           ! 2. DEBUG STEP: Print the job code we just received.
           print *, "SLAVE_DEBUG: Rank ", rank, " received job code: ", job
@@ -342,12 +254,16 @@ contains
   subroutine c_master_send_exit_signal() bind(C, name="c_master_send_exit_signal")
       use, intrinsic :: iso_c_binding
       implicit none
-      integer :: ierr
-      integer, parameter :: JOB_EXIT = 4
-      integer, parameter :: MASTER_RANK = 0
-      integer :: job_to_send = JOB_EXIT
+      integer(ctype_mpi_int) :: ierr
+      integer(ctype_mpi_int), parameter :: JOB_EXIT = 4
+      integer(ctype_mpi_int), parameter :: MASTER_RANK = 0
+      integer(ctype_mpi_int) :: job_to_send = JOB_EXIT
+#ifdef VAR_INT64
+      call MPI_Bcast(job_to_send, 1_ctype_mpi_int, MPI_INTEGER8, MASTER_RANK, MPI_COMM_WORLD, ierr)
+#else 
+      call MPI_Bcast(job_to_send, 1_ctype_mpi_int, MPI_INTEGER, MASTER_RANK, MPI_COMM_WORLD, ierr)
+#endif
 
-      call MPI_Bcast(job_to_send, 1, MPI_INTEGER, MASTER_RANK, MPI_COMM_WORLD, ierr)
   end subroutine c_master_send_exit_signal
 
 end module mpi_fortran_bindings_py
